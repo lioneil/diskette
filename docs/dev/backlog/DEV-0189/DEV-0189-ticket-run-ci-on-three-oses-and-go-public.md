@@ -1,0 +1,66 @@
+---
+title: Run CI on three OSes and go public
+type: task
+priority: Medium
+assignee: lioneil
+reporter: lioneil
+labels: [v1]
+points: 5
+parent: DEV-0173
+created: 2026-11-26T19:20:46+08:00
+updated: 2026-11-26T19:25:09+08:00
+links: {blocks: [DEV-0190]}
+sprint: SPRINT-0007
+rank: 24366
+---
+
+### Summary
+
+License the code, run CI on Linux, macOS and Windows for every push and pull request, require those checks on `main`, and make the repository public. The repository has no `LICENSE` file, and `.github/workflows/ci.yml` runs only on `workflow_dispatch` and `workflow_call`, on `ubuntu-latest`, because the private repository's Actions minutes ran out; public repositories run Actions without that limit. This is item 3 of DEV-0173.
+
+### Impact
+
+- The code becomes readable and usable by anyone, under the license chosen below.
+- Every branch push and pull request runs the Go checks on three operating systems, so a Windows-only or macOS-only break shows before the merge instead of in a release.
+- `main` refuses a merge until the checks pass, for every contributor and for Dependabot's auto-merge (`.github/workflows/dependabot-merge.yml`).
+- DEV-0190's six-platform smoke job needs public-only arm runners, and its archives include `LICENSE`, so this ticket goes first.
+
+### Approach
+
+- License: add `LICENSE` with the unmodified text of the license the user picks before the build (GPL-3.0-or-later is recommended; every Go and npm dependency checked is MIT, BSD or Apache-2.0, which GPL-3.0 accepts), with the copyright line the user gives, and a `License` section to `README.md` with one line naming it. No per-file headers, since the root `LICENSE` covers the repository.
+- Third-party check before the flip: confirm every Go dependency in `go.mod` and every npm dependency in `web/package-lock.json` is compatible with the chosen license, and that the fonts, icons and illustrations in `web/` carry licenses that allow redistribution. Record the result as a table in a wiki page, `docs/wiki/work/third-party-licenses.md`. DEV-0070 already cleared the npm audit findings.
+- History check before the flip: run a secret scan over all commits (`gitleaks detect` or `trufflehog git file://.`) and read the result. The repository has 541 commits and a `.env` entry in `.gitignore`, and anything found is removed from history or rotated before the repository is public.
+- CI workflow: change `ci.yml` to run `on: push`, `pull_request`, `workflow_dispatch` and `workflow_call`, with `concurrency` keyed on the workflow and ref and `cancel-in-progress: true`. Split it into two jobs:
+  - `web`, on `ubuntu-latest`: `npm ci`, lint, lint rule specs, unit tests and `npm run build`, then uploads `web/dist` as an artifact. `web/embed.go` embeds `all:dist`, so the Go jobs need it.
+  - `test`, a matrix over `ubuntu-latest`, `macos-latest` and `windows-latest`, named `test (${{ matrix.os }})`, with `needs: web`: downloads the `web/dist` artifact, then `gofmt`, `go vet ./...`, `go test ./...` and `go build -o dist/ ./cmd/diskette`. The jobs keep `shell: bash`, so the existing format step runs on Windows through Git Bash. `.gitattributes` has `* text=auto eol=lf`, so checkouts on Windows keep LF endings.
+- Expect Windows and macOS to expose failures the Linux run never saw (path separators in tests, file locking in `github.com/gofrs/flock`, the `testscript` scripts). Fix each in this ticket; a test that cannot run on an OS is skipped with a stated reason and a ticket for it.
+- Required checks: add a `required_status_checks` rule to `.github/rulesets/main.json` with `strict_required_status_checks_policy` true and the contexts `test (ubuntu-latest)`, `test (macos-latest)` and `test (windows-latest)`, plus `web`, because a matrix job that `needs` a failed job is skipped and a skipped required check counts as passing:
+
+  ```
+  {
+    "type": "required_status_checks",
+    "parameters": {
+      "strict_required_status_checks_policy": true,
+      "required_status_checks": [
+        { "context": "web" },
+        { "context": "test (ubuntu-latest)" },
+        { "context": "test (macos-latest)" },
+        { "context": "test (windows-latest)" }
+      ]
+    }
+  }
+  ```
+
+- Dependabot: `dependabot-merge.yml` calls `ci.yml` through `workflow_call` and then runs `gh pr merge`. With CI also on `pull_request`, that call would run the suite twice on each Dependabot pull request, so the `ci` job is dropped and `merge` waits for the required checks with `gh pr merge --auto`.
+- Order of the public flip: land the license, the workflow and the README (DEV-0084) first, push a branch and watch all four checks pass on the three systems, apply the ruleset (`gh api repos/lioneil/diskette/rulesets`, using `.github/rulesets/main.json`), then change the visibility in the repository settings. The flip is the last step and the user does it, since it needs their go-ahead and an admin token.
+
+### Done when
+
+- [ ] `LICENSE` exists in the repository root with the license text, the README names it, and GitHub shows the license badge on the repository page.
+- [ ] `docs/wiki/work/third-party-licenses.md` lists every Go and npm dependency and every font and icon source with its license, and none conflicts with the chosen license.
+- [ ] A secret scan of the full history reports no findings, or each finding is resolved and noted in the pull request.
+- [ ] A push to any branch and a pull request each start `ci.yml`, and a second push to the same branch cancels the first run.
+- [ ] On the same commit, `web`, `test (ubuntu-latest)`, `test (macos-latest)` and `test (windows-latest)` all pass: the Actions run shows four green checks.
+- [ ] `.github/rulesets/main.json` holds the `required_status_checks` rule above, the ruleset is applied, and a pull request with a failing check shows the merge button blocked.
+- [ ] A Dependabot patch pull request still merges on its own after the checks pass (watched once, or shown on the next Dependabot run).
+- [ ] The repository's visibility is Public, and a signed-out browser opens `https://github.com/lioneil/diskette` and reads the README and the `LICENSE`.

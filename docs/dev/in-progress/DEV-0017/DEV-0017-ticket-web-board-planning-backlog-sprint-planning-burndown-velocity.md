@@ -4,7 +4,7 @@ type: epic
 priority: Medium
 reporter: lioneil
 created: 2026-10-28T09:56:51Z
-updated: 2026-11-02T04:47:46+08:00
+updated: 2026-11-26T19:21:18+08:00
 rank: 86016
 ---
 
@@ -17,7 +17,7 @@ Plan and track sprints from the web board: change sprints through the API and MC
 - DEV-0053: Move tickets between sprints and the backlog on the Planning page (8, SPRINT-0002).
 - DEV-0054: See each epic's progress and filter the board to one epic (5, SPRINT-0002).
 - DEV-0057: Show only recent work in the board's Done column (3, SPRINT-0002).
-- DEV-0055: Show a burndown chart for the active sprint (5, backlog).
+- DEV-0055: Show a burndown chart for the active sprint (8, backlog).
 - DEV-0056: Compare committed and completed points on a Reports page (3, backlog).
 
 ### Done when

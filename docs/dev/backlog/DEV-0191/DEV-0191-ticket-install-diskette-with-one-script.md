@@ -1,0 +1,139 @@
+---
+title: Install Diskette with one script
+type: feature
+priority: Medium
+assignee: lioneil
+reporter: lioneil
+labels: [v1]
+points: 5
+parent: DEV-0173
+created: 2026-11-26T19:20:46+08:00
+updated: 2026-11-26T19:25:10+08:00
+sprint: SPRINT-0007
+rank: 24549
+---
+
+### Goal
+
+**As someone who found Diskette on GitHub**, _I want to install the right binary for my machine with one command_, **so that** _I can run `diskette` without Go or Node and without picking a file from the releases page_.
+
+### Need / Pain / Gain
+
+After DEV-0190's release builds there are six archives per release, named by OS and architecture, and a person must pick the right one, check its hash by hand, unpack it and put it on their path. Most people will skip the hash check. A script does the four steps the same way every time and can refuse a download that does not match `checksums.txt`.
+
+### Business Value
+
+The README's install section (DEV-0084) is one line per platform, and a visitor reaches a working `diskette` in under a minute. DEV-0006's self-update replaces the binary this script installs, so both agree on the install location.
+
+### Feature checklist
+
+#### Settings entry
+
+N/A: the script has no settings file. Its options are environment variables, listed under Documentation.
+
+#### Keyboard shortcut
+
+N/A
+
+#### Context menu entry
+
+N/A
+
+#### Keyboard navigation
+
+N/A: a script run in a terminal. It never prompts, so it works piped from `curl`.
+
+#### Accessibility
+
+Output is plain text lines with no color codes and no progress bar, so a screen reader and a log file read the same text. The error lines name the failed step and the next action.
+
+#### Components and styling
+
+N/A: no UI. Two scripts at the repository root, `install.sh` for Linux and macOS (POSIX `sh`) and `install.ps1` for Windows (PowerShell 5.1 and later). What each does:
+
+- Detects the OS (`uname -s`: Linux or Darwin) and the architecture (`uname -m`: `x86_64` or `amd64` becomes `amd64`, `aarch64` or `arm64` becomes `arm64`). Any other value stops the script with `Unsupported platform: <uname output>`.
+- Resolves the version: `DISKETTE_VERSION` when set (for example `0.1.0`), else the latest release, read from the redirect of `https://github.com/lioneil/diskette/releases/latest`, which needs no API token and no rate limit.
+- Downloads `diskette_<version>_<os>_<arch>.tar.gz` (a `.zip` on Windows) and `checksums.txt` from that release into a temp directory, using `curl` or `wget`, whichever exists.
+- Checks the archive's SHA-256 against its line in `checksums.txt` with `sha256sum` or `shasum -a 256`. A mismatch deletes the download and exits 1 with the two hashes. A missing line exits 1.
+- Unpacks `diskette` and installs it to `$DISKETTE_INSTALL_DIR`, default `$HOME/.local/bin` (`%LOCALAPPDATA%\Programs\diskette` on Windows), creating the folder when missing. An existing `diskette` there is replaced, so the script also upgrades.
+- Makes no change to a shell profile, the registry or the user's path. When the install folder is not on `PATH`, the script prints the line to add.
+- Runs `diskette --version` from the installed file and prints the result as proof.
+
+The script is POSIX `sh`, passes `shellcheck`, and `install.ps1` passes `Invoke-ScriptAnalyzer`.
+
+#### Responsive layout
+
+N/A
+
+#### Read-only board
+
+N/A
+
+#### Empty, loading and error states
+
+The success output, on a machine with a path that includes the folder:
+
+```
+Downloading diskette 0.1.0 for linux/amd64
+Checksum OK
+Installed /home/ada/.local/bin/diskette
+diskette 0.1.0
+```
+
+When the folder is not on `PATH`, a fifth line follows:
+
+```
+Add /home/ada/.local/bin to your PATH to run diskette from anywhere.
+```
+
+Errors go to stderr, one line each, exit code 1:
+
+- `Unsupported platform: FreeBSD amd64`
+- `curl or wget is required`
+- `Release 9.9.9 was not found`
+- `Checksum mismatch: expected <hash>, got <hash>`
+- `Cannot write to /usr/local/bin: run again with DISKETTE_INSTALL_DIR set to a folder you own`
+
+A failed run leaves no partial `diskette` in the install folder: the script unpacks into the temp directory and moves the file last.
+
+#### Live updates
+
+N/A
+
+#### CLI, MCP and API parity
+
+N/A: the script installs the CLI, and has no MCP tool or `/api/v1` route. DEV-0006's `diskette update` is the in-binary counterpart.
+
+#### Bulk operations
+
+N/A: one binary per run.
+
+#### Documentation
+
+The README's install section (DEV-0084) shows:
+
+```
+curl -fsSL https://raw.githubusercontent.com/lioneil/diskette/main/install.sh | sh
+```
+
+```
+irm https://raw.githubusercontent.com/lioneil/diskette/main/install.ps1 | iex
+```
+
+and lists `DISKETTE_VERSION` and `DISKETTE_INSTALL_DIR`. A short wiki page, `docs/wiki/work/install-script.md`, says how to test the scripts against a release. The top of each script holds a comment block with the same options, which `sh install.sh --help` prints.
+
+### Out of Scope
+
+- Homebrew, Scoop, winget, apt, Docker images and `go install` support.
+- Verifying a signature or provenance attestation. Checksums protect against a corrupted download only, and a signed release is a later ticket.
+- Changing the shell profile or the Windows path.
+- Self-update from the installed binary (DEV-0006).
+- Installing the `dsk` alias.
+
+### Additional information
+
+- Source: DEV-0173 work order, item 2, split out of DEV-0006 on 2026-11-18.
+- Design: N/A, a command-line script with no UI.
+- Related: DEV-0173 (epic), DEV-0190, release builds (the archive names and `checksums.txt` come from it), DEV-0084 (README install section), DEV-0006 (self-update).
+- Decisions: `install.ps1` ships with `install.sh`, since the release builds cover Windows; the default folder is `$HOME/.local/bin`, which needs no `sudo`.
+- Open questions: none.

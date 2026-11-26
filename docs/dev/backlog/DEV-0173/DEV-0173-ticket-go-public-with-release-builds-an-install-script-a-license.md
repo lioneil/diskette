@@ -5,7 +5,7 @@ priority: Medium
 reporter: lioneil
 labels: [v1]
 created: 2026-11-18T17:27:01+08:00
-updated: 2026-11-18T17:27:17+08:00
+updated: 2026-11-26T19:21:13+08:00
 ---
 
 ### Goal
@@ -22,16 +22,16 @@ People outside this repository can install and use Diskette, and v1.0.0's self-u
 
 ### Work order
 
-Items 1 to 3 are not yet tickets. They come from DEV-0006, split out on 2026-11-18, and become tickets when this epic is planned into a sprint.
+Items 1 to 3 came from DEV-0006, split out on 2026-11-18, and were filed as tickets on 2026-11-26. DEV-0189 makes the repository public as its last step, after DEV-0084's README is in, and DEV-0190's arm runners need the public repository.
 
-1. CI release builds of the static binary for Linux, macOS and Windows, with the version stamped into the binary. Done when VP-7 of the DEV-0001 spec passes.
-2. An install script.
-3. License the code (GPL is the current choice), make the repo public, and run CI on every push and pull request on Linux, macOS and Windows, with those three checks required in `.github/rulesets/main.json`.
-4. DEV-0084: Better README content (2)
+1. DEV-0189: Run CI on three OSes and go public (5)
+2. DEV-0190: Publish release builds with the version (5), blocked by DEV-0189. Done when VP-7 of the DEV-0001 spec passes.
+3. DEV-0191: Install Diskette with one script (5), blocked by DEV-0190
+4. DEV-0084: Better README content (3)
 5. DEV-0068: Keep local ticket folders out of git with a .gitignore in the tickets folder (3)
-6. DEV-0024: Default the acting identity to the git user, then the machine user (not pointed)
+6. DEV-0024: Default the acting identity to the git user, then the machine user (3)
 
-5 points so far, across the 2 pointed tickets.
+24 points across the 6 tickets.
 
 ### Related
 
