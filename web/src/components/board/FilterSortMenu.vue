@@ -9,7 +9,8 @@ import { makeDisabledProps } from '@/props/makeDisabledProps.js';
 
 /**
  * The phone's one button for a page's filters and sort. Its menu lists each filter with its values in a submenu, then
- * the sort, and Clear filters while any filter has a choice. The parent owns the rows; a pick is passed up.
+ * the sort, and Clear filters while any filter has a choice. The parent owns the rows; a pick is passed up. `disabled`
+ * disables the button, and the menu cannot open.
  */
 
 defineProps({

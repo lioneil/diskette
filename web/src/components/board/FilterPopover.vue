@@ -10,7 +10,7 @@ import { useFilterMenu } from '@/composables/useFilterMenu.js';
 import { makeDisabledProps } from '@/props/makeDisabledProps.js';
 
 /**
- * One filter menu. The model is the list of chosen values.
+ * One filter menu. The model is the list of chosen values. `disabled` disables the button, and the menu cannot open.
  */
 const props = defineProps({
   ...makeDisabledProps(),

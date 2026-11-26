@@ -8,6 +8,7 @@ import { makeDisabledProps } from '@/props/makeDisabledProps.js';
 /**
  * One row of the sidebar: an icon, a label and an optional count. It is a router link with `to`, an anchor with
  * `href` and an inert span with neither. Attributes such as `title` and listeners such as `click` go to the row.
+ * `disabled` makes the row inert and dimmed.
  */
 const props = defineProps({
   ...makeDisabledProps(),

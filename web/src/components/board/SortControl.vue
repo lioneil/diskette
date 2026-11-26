@@ -12,6 +12,7 @@ import { makeDisabledProps } from '@/props/makeDisabledProps.js';
 
 /**
  * The sort button and its menu. The parent owns the choices; a pick or a step from the closed button is passed up.
+ * `disabled` disables the button, and the menu cannot open.
  */
 defineProps({
   ...makeItemsProps({

@@ -9,7 +9,9 @@ import { makeDisabledProps } from '@/props/makeDisabledProps.js';
 
 /**
  * A button that looks like a select and opens a menu. The slot draws what leads the value, such as a dot. The class
- * and style go to the root, and other attributes, such as a menu's trigger listeners, go to the button. A caller names it with `aria-label`; without one the visible text names it.
+ * and style go to the root, and other attributes, such as a menu's trigger listeners, go to the button. A caller names
+ * it with `aria-label`; without one the visible text names it. `disabled` gives the field its disabled look, and Tab
+ * skips it.
  */
 const props = defineProps({
   ...makeDisabledProps(),

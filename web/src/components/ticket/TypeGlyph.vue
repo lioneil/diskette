@@ -6,7 +6,10 @@ import IconSquareCheck from '@/components/icons/IconSquareCheck.vue';
 import IconZap from '@/components/icons/IconZap.vue';
 import { makeDisabledProps } from '@/props/makeDisabledProps.js';
 
-/** The icon of a ticket type, in the type's own color. */
+/**
+ * The icon of a ticket type, in the type's own color. `disabled` draws the glyph in the dim color in place of the type's
+ * color.
+ */
 const props = defineProps({
   ...makeDisabledProps(),
   /** The ticket type: `feature`, `task`, `bug` or `epic`. Any other type draws the task icon in the dim color. */

@@ -14,6 +14,7 @@ import { makeDisabledProps } from '@/props/makeDisabledProps.js';
 /**
  * The Planning header's filter menus, Clear and sort, between the search field and Plan a sprint. On a phone they
  * become the one Filter and sort button. One element holds either, so the page's layout rules reach it on every width.
+ * `disabled` disables the menus and the sort, as while the page has nothing to filter.
  */
 
 defineProps({
