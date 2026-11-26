@@ -1,6 +1,7 @@
 <script setup>
 import FadeTransition from '@/components/animations/FadeTransition.vue';
 import Block from '@/components/containers/Block.vue';
+import Card from '@/components/containers/Card.vue';
 import List from '@/components/containers/List.vue';
 import ListItem from '@/components/containers/ListItem.vue';
 import Scrim from '@/components/containers/Scrim.vue';
@@ -69,9 +70,9 @@ const { sheetOpen, openSheet, onSheetClose, onSheetNew } = useEpicsLayout();
       <Block class="planning-main-window-column">
         <List v-if="state === 'loading'" gap="default" aria-busy="true" aria-label="Loading the planning page">
           <ListItem v-for="n in 3" :key="n" aria-hidden="true">
-            <Sheet border rounded="default" class="planning-main-window-skeleton">
+            <Card class="planning-main-window-skeleton">
               <SkeletonLines title :widths="['', '100%', '100%', '100%']" />
-            </Sheet>
+            </Card>
           </ListItem>
         </List>
 

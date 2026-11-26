@@ -8,7 +8,7 @@ labels: [web]
 points: 5
 parent: DEV-0094
 created: 2026-11-17T13:26:29+08:00
-updated: 2026-11-21T09:45:22+08:00
+updated: 2026-11-26T09:18:45+08:00
 sprint: SPRINT-0006
 ---
 
@@ -26,7 +26,7 @@ Decide with the user at the start, and record the answers here:
 
 - Q1. `disabled` outside the form controls (the menu triggers, `NavRow`, `TypeGlyph`), which would otherwise receive `label`, `hint`, `errorMessages` and `hideDetails` they never draw. Recommended: a factory of its own for `disabled`, which `makeControlProps` spreads and the triggers spread alone. Vuetify 3.7.2 keeps `disabled` in `makeValidationProps` (inputs) and in `makeGroupItemProps` (`VBtn`, `VChip`).
 - Q2. A `label` that means an accessible name, a chip's text or a stat's caption (11 components). Recommended: CLAUDE.md lists the meaning each factory key has, and a prop with a different meaning takes a different name.
-- Q3. `tag` and `gap` outside `Flex` and `Grid`. Recommended: `tag` gets a factory of its own, as Vuetify's `makeTagProps`, which 49 Vuetify components spread; this departs from `structure.md`'s one factory per component family, so `structure.md` changes in `codrasil/coding` to match.
+- Q3. `tag` and `gap` outside `Flex` and `Grid`. Recommended: `tag` gets a factory of its own, as Vuetify's `makeTagProps`, which 49 Vuetify components spread; this departs from `structure.md`'s one factory per component family, so `structure.md` changes in `codrasil/coding` to match. **Decided 2026-11-26, in DEV-0179:** the user chose `makeTagProps`. DEV-0179 adds `web/src/props/makeTagProps.js` (`tag`, default `div`, no argument), `makeLayoutProps` spreads it, and `Card` and `CardBody` spread it; this task moves the other `tag` props onto it and changes `structure.md`.
 
 The factories' argument takes the form DEV-0167 settles for `makeItemsProps`; doing DEV-0167 first leaves one form to follow.
 
@@ -37,6 +37,11 @@ Then:
 - A local ESLint rule, `local/props-from-factory`, in `web/eslint/rules/` with its spec file: a component whose `defineProps` writes a key that a factory in `src/props/` declares fails unless it spreads that factory.
 - CLAUDE.md check 1 gains: "No exception. When the factory cannot express the prop, the plan gives the factory its argument; when that is impossible, the plan asks the user before the build. An existing file that breaks the rule is debt: cite the rule, never the file." The same line joins Lessons for agent briefs.
 - The factory's JSDoc, CLAUDE.md and `structure.md` (changed in `codrasil/coding`, brought back with `install.sh`) state the scope Q1 to Q3 settle.
+
+Two props joined on 2026-11-26 from DEV-0179's whole-ticket review, both waiting on the factories' argument form:
+
+- `containers/CardHeader.vue` and `containers/CardFooter.vue` declare no layout props and pass `align`, `direction`, `gap` and `justify` to their root `Flex` as fallthrough attributes, which `vue-tsc` does not check (`<CardHeader align="strat">` passes, `<Flex align="strat">` fails). Each declares the options it passes on, with `gap` from `makeLayoutProps` and `CardHeader`'s `small` default through the factory's argument.
+- `containers/Card.vue` restates `Sheet`'s `bgColor`, `border` and `rounded` declarations, the 11-value radius union included. A surface factory that `Sheet` and `Card` spread (Vuetify splits it into `makeBorderProps` and `makeRoundedProps`) takes `Card`'s `true` and `'default'` defaults in its argument.
 
 The report's workflow proposals for agent-kit (the whole-ticket review testing each plan exception against the rule text, and exceptions put to the user as a question) belong to agent-kit and are outside this task.
 

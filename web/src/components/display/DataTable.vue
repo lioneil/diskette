@@ -1,6 +1,6 @@
 <script setup>
 import { useTemplateRef } from 'vue';
-import Sheet from '@/components/containers/Sheet.vue';
+import Card from '@/components/containers/Card.vue';
 import DataTableFooter from '@/components/display/DataTableFooter.vue';
 import PlainTable from '@/components/display/PlainTable.vue';
 import TableBody from '@/components/display/TableBody.vue';
@@ -78,8 +78,8 @@ const emit = defineEmits(['update:sortBy', 'update:page', 'update:itemsPerPage',
 
 defineOptions({ inheritAttrs: false });
 const { rootAttrs, elementAttrs } = useSplitAttrs();
-const sheet = useTemplateRef('sheet');
-const root = useComponentElement(sheet);
+const card = useTemplateRef('card');
+const root = useComponentElement(card);
 const {
   isStacked,
   sorted,
@@ -112,13 +112,7 @@ defineExpose({ focusRow });
 </script>
 
 <template>
-  <Sheet
-    ref="sheet"
-    border
-    rounded="default"
-    :class="['data-table', { 'data-table-stacked': isStacked }]"
-    v-bind="rootAttrs"
-  >
+  <Card ref="card" :class="['data-table', { 'data-table-stacked': isStacked }]" v-bind="rootAttrs">
     <PlainTable
       :class="['data-table-table', { 'data-table-table-fixed': isFixed }]"
       :caption="props.caption"
@@ -231,7 +225,7 @@ defineExpose({ focusRow });
       @update:page="setPage"
       @update:items-per-page="setItemsPerPage"
     />
-  </Sheet>
+  </Card>
 </template>
 
 <style scoped>

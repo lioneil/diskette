@@ -1,7 +1,7 @@
 <script setup>
 import { computed, useId } from 'vue';
 import Block from '@/components/containers/Block.vue';
-import Sheet from '@/components/containers/Sheet.vue';
+import Card from '@/components/containers/Card.vue';
 import Button from '@/components/controls/Button.vue';
 import IconPlus from '@/components/icons/IconPlus.vue';
 import PlanningGroupHeader from '@/components/planning/PlanningGroupHeader.vue';
@@ -33,14 +33,7 @@ const tally = computed(() => shownTally(backlog, rows.value));
 </script>
 
 <template>
-  <Sheet
-    tag="article"
-    border
-    rounded="default"
-    class="backlog-group"
-    :data-group="backlog.code"
-    :aria-labelledby="`${id}-name`"
-  >
+  <Card tag="article" class="backlog-group" :data-group="backlog.code" :aria-labelledby="`${id}-name`">
     <PlanningGroupHeader
       :id="`${id}-name`"
       title="Backlog"
@@ -70,7 +63,7 @@ const tally = computed(() => shownTally(backlog, rows.value));
       :done-from="doneFrom(shownRows)"
       :empty="isFiltering && rows.length ? 'No tickets match' : 'No tickets.'"
     />
-  </Sheet>
+  </Card>
 </template>
 
 <style scoped>

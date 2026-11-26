@@ -2,8 +2,10 @@
 import { computed, useTemplateRef } from 'vue';
 import Block from '@/components/containers/Block.vue';
 import Button from '@/components/controls/Button.vue';
+import Card from '@/components/containers/Card.vue';
+import CardFooter from '@/components/containers/CardFooter.vue';
+import CardHeader from '@/components/containers/CardHeader.vue';
 import EmptyMessage from '@/components/feedback/EmptyMessage.vue';
-import Flex from '@/components/containers/Flex.vue';
 import IconChevronsLeftRight from '@/components/icons/IconChevronsLeftRight.vue';
 import IconEye from '@/components/icons/IconEye.vue';
 import IconEyeOff from '@/components/icons/IconEyeOff.vue';
@@ -11,7 +13,6 @@ import IconPlus from '@/components/icons/IconPlus.vue';
 import KanbanCard from './KanbanCard.vue';
 import List from '@/components/containers/List.vue';
 import ListItem from '@/components/containers/ListItem.vue';
-import Sheet from '@/components/containers/Sheet.vue';
 import StatusDot from '@/components/feedback/StatusDot.vue';
 import { useBoard } from '@/composables/useBoard.js';
 import { useComponentElement } from '@/composables/useComponentElement.js';
@@ -59,19 +60,16 @@ useLaneSortable(useComponentElement(list));
 </script>
 
 <template>
-  <Sheet
+  <Card
     :id="`col-${column.name}`"
     tag="section"
     bg-color="surface-2"
-    border
-    rounded="default"
     :aria-label="title"
     data-kanban-column
     :data-collapsed="collapsed || undefined"
     :class="['kanban-column', { 'kanban-column-collapsed': collapsed }]"
   >
-    <Flex
-      align="center"
+    <CardHeader
       :direction="collapsed ? 'column' : 'row'"
       :gap="collapsed ? 'default' : 'small'"
       :class="['kanban-column-head', { 'kanban-column-head-collapsed': collapsed }]"
@@ -95,14 +93,14 @@ useLaneSortable(useComponentElement(list));
       >
         <IconChevronsLeftRight />
       </Button>
-    </Flex>
+    </CardHeader>
     <List v-show="!collapsed" ref="list" gap="small" class="kanban-column-body" :data-column="column.name">
       <KanbanCard v-for="t in column.tickets" :key="t.code" :ticket="t" />
       <ListItem v-if="!column.tickets.length" data-empty>
         <EmptyMessage centered bordered>{{ emptyText }}</EmptyMessage>
       </ListItem>
     </List>
-    <Flex
+    <CardFooter
       v-if="canWrite || column.hidden > 0"
       v-show="!collapsed"
       direction="column"
@@ -123,8 +121,8 @@ useLaneSortable(useComponentElement(list));
         <IconPlus size="default" />
         New ticket
       </Button>
-    </Flex>
-  </Sheet>
+    </CardFooter>
+  </Card>
 </template>
 
 <style scoped>

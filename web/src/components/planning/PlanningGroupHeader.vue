@@ -1,5 +1,6 @@
 <script setup>
 import Button from '@/components/controls/Button.vue';
+import CardHeader from '@/components/containers/CardHeader.vue';
 import Flex from '@/components/containers/Flex.vue';
 import IconChevronDown from '@/components/icons/IconChevronDown.vue';
 
@@ -33,7 +34,7 @@ const emit = defineEmits(['toggle']);
 </script>
 
 <template>
-  <Flex align="start" gap="small" class="planning-group-header">
+  <CardHeader align="start" class="planning-group-header">
     <Button
       icon
       data-chevron
@@ -55,7 +56,7 @@ const emit = defineEmits(['toggle']);
     <Flex v-if="$slots.actions" align="center" gap="small" class="planning-group-header-actions">
       <slot name="actions" />
     </Flex>
-  </Flex>
+  </CardHeader>
 </template>
 
 <style scoped>

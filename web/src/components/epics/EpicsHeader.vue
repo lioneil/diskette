@@ -1,6 +1,6 @@
 <script setup>
 import { useTemplateRef } from 'vue';
-import Flex from '@/components/containers/Flex.vue';
+import CardHeader from '@/components/containers/CardHeader.vue';
 import Button from '@/components/controls/Button.vue';
 import Badge from '@/components/feedback/Badge.vue';
 import IconPlus from '@/components/icons/IconPlus.vue';
@@ -42,7 +42,7 @@ const { canWrite } = useMeta();
 </script>
 
 <template>
-  <Flex align="center" gap="small" class="epics-header">
+  <CardHeader class="epics-header">
     <SearchHeader ref="search" v-model="query" label="Search epics" shortcut="Shift+F" :hide-button="!props.canSearch">
       <h2 class="epics-header-title">Epics</h2>
       <Badge v-if="props.state !== 'loading' && props.state !== 'error'" data-epics-count>{{
@@ -63,7 +63,7 @@ const { canWrite } = useMeta();
       </template>
     </SearchHeader>
     <slot name="actions" />
-  </Flex>
+  </CardHeader>
 </template>
 
 <style scoped>

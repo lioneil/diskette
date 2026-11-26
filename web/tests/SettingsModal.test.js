@@ -59,7 +59,7 @@ describe('SettingsModal Epics card and copy', () => {
     const cards = section().querySelectorAll('[data-component="SettingsCard"]');
     expect(cards).toHaveLength(1);
     expect(section().querySelector('fieldset')).toBeNull();
-    expect(cards[0].querySelector('.settings-card-title').textContent).toBe('Epics');
+    expect(cards[0].querySelector('.card-header-title').textContent).toBe('Epics');
     expect(text(cards[0].querySelector('label.control-selection'))).toContain('Show epics on the board');
     expect(cards[0].querySelector('input[role="switch"]')).not.toBeNull();
   });
@@ -129,7 +129,7 @@ describe('SettingsModal Epics card and copy', () => {
     await mount();
     const group = document.querySelector('.button-group');
     const title = document.getElementById(group.getAttribute('aria-labelledby'));
-    expect(title.classList.contains('settings-card-title')).toBe(true);
+    expect(title.classList.contains('card-header')).toBe(true);
     expect(title.textContent).toBe('Theme');
   });
 
@@ -185,6 +185,18 @@ describe('SettingsModal Project section', () => {
   const project = () => sections().find((s) => s.querySelector('h3')?.textContent === 'Project');
   const sprintsSwitch = () => project().querySelector('input[role="switch"]');
 
+  it('pads the top of a card with no title from its body', async () => {
+    await mount({ dir: '/work/a', name: 'A', key: 'A' });
+    const bodyOf = (name) =>
+      sections()
+        .find((s) => s.querySelector('h3')?.textContent === name)
+        .querySelector('.card-body');
+    const untitled = bodyOf('This board');
+    expect(untitled).toBe(untitled.parentElement.firstElementChild);
+    const titled = bodyOf('Appearance');
+    expect(titled).not.toBe(titled.parentElement.firstElementChild);
+  });
+
   it('orders the sections Appearance, Board, Project, This board', async () => {
     await mount({ dir: '/work/a', name: 'A', key: 'A' });
     expect(sections().map((s) => s.querySelector('h3').textContent)).toEqual([
@@ -200,7 +212,7 @@ describe('SettingsModal Project section', () => {
     expect(text(project().querySelector('.settings-section-text'))).toBe(
       'Kept in .diskette/config.yml with the project.',
     );
-    expect(project().querySelector('.settings-card-title').textContent).toBe('Sprints');
+    expect(project().querySelector('.card-header-title').textContent).toBe('Sprints');
     expect(text(project().querySelector('label.control-selection'))).toContain('Use sprints');
     const hint = document.getElementById(sprintsSwitch().getAttribute('aria-describedby'));
     expect(text(hint)).toBe('View and manage the sprints for the tickets.');

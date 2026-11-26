@@ -1,9 +1,10 @@
 <script setup>
 import { computed, useId, useTemplateRef } from 'vue';
 import Block from '@/components/containers/Block.vue';
+import Card from '@/components/containers/Card.vue';
+import CardBody from '@/components/containers/CardBody.vue';
 import DropMenu from '@/components/containers/DropMenu.vue';
 import Flex from '@/components/containers/Flex.vue';
-import Sheet from '@/components/containers/Sheet.vue';
 import Button from '@/components/controls/Button.vue';
 import OverflowButton from '@/components/controls/OverflowButton.vue';
 import IconPlus from '@/components/icons/IconPlus.vue';
@@ -60,10 +61,8 @@ const empty = computed(() => (isFiltering.value && rows.value.length ? 'No ticke
 </script>
 
 <template>
-  <Sheet
+  <Card
     tag="article"
-    border
-    rounded="default"
     :class="['sprint-group', { 'sprint-group-active': sprint.state === 'active' }]"
     :data-group="sprint.code"
     :aria-labelledby="`${id}-name`"
@@ -112,21 +111,23 @@ const empty = computed(() => (isFiltering.value && rows.value.length ? 'No ticke
         </DropMenu>
       </template>
     </PlanningGroupHeader>
-    <Flex direction="column" gap="default" class="sprint-group-body">
-      <p v-if="sprint.goal" class="sprint-group-goal">{{ sprint.goal }}</p>
-      <SprintProgress :sprint="sprint" :days="days" />
-      <Flex v-if="hasAction && isPhone" gap="none" @contextmenu="onContextmenu" @keydown="onKeydown">
-        <SprintGroupAction
-          block
-          :state="sprint.state"
-          :reason="startReason"
-          :busy="busy"
-          :described-by="`${id}-why`"
-          @start="start"
-          @complete="complete"
-        />
+    <CardBody class="sprint-group-body">
+      <Flex direction="column" gap="default">
+        <p v-if="sprint.goal" class="sprint-group-goal">{{ sprint.goal }}</p>
+        <SprintProgress :sprint="sprint" :days="days" />
+        <Flex v-if="hasAction && isPhone" gap="none" @contextmenu="onContextmenu" @keydown="onKeydown">
+          <SprintGroupAction
+            block
+            :state="sprint.state"
+            :reason="startReason"
+            :busy="busy"
+            :described-by="`${id}-why`"
+            @start="start"
+            @complete="complete"
+          />
+        </Flex>
       </Flex>
-    </Flex>
+    </CardBody>
     <PlanningRows
       v-if="!collapsed"
       :id="`${id}-rows`"
@@ -138,7 +139,7 @@ const empty = computed(() => (isFiltering.value && rows.value.length ? 'No ticke
       :done-from="doneFrom(shownRows)"
       :empty="empty"
     />
-  </Sheet>
+  </Card>
 </template>
 
 <style scoped>
