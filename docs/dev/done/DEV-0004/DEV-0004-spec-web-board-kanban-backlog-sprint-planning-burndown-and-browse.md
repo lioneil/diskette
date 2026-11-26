@@ -61,7 +61,7 @@ The fingerprints are what catch the CLI's writes: the index is shared, and every
 
 A ticker calls the refresh once a second while at least one browser is connected; the API reads call it too, and since every caller goes through it, no change is reported twice or lost between two callers. `GET /api/events` is an SSE stream: it starts with `retry: 2000`, sends each event as `data: {"kind","code","hash"}`, and sends a `: ping` comment every 15 seconds so proxies and sleeping laptops notice a dead connection. A slow client whose buffer of 64 events fills is disconnected, and its `EventSource` reconnects and reloads.
 
-The SPA keeps one `EventSource` open. Any event reloads the board, debounced by 150 ms so a burst of writes costs one fetch; an event for the open ticket refetches it in place, keeping its scroll position. After a reconnect, and when the tab regains focus after 30 seconds or more away, the SPA reloads the board and the open ticket.
+The SPA keeps one `EventSource` open. Any event reloads the board, debounced by 150 ms so a burst of writes costs one fetch; an event for the open ticket refetches it in place, keeping its scroll position. After a reconnect, and when the tab regains focus after 30 seconds or more away, the SPA reloads the board and the open ticket. When the browser hides the page (`pagehide`), the SPA closes its `EventSource`, so a page that Chrome keeps in its back-forward cache keeps no connection open: `diskette serve` answers over HTTP/1.1, where Chrome allows six connections to a host, and streams left open by cached pages would leave the next page's API requests waiting. When the page is shown again from that cache (`pageshow` with `persisted` set), the SPA opens a fresh stream and reloads the board, the sprints and the open ticket.
 
 ### The SPA
 
@@ -132,6 +132,7 @@ Every write in the browser, including the drawer's field dropdowns (DEV-0016); t
 9. `gofmt -l .` prints nothing, `go vet ./...` and `go test -count=1 ./...` pass, and `npm run build` passes in `web/`.
 10. A board card's link is named by what the card shows, with the type as a word, "<n> points" ("1 point") for the points and "assigned to <full name>" for the assignee where the card shows them. The app bar's search button is named "Search diskette": its key cap is hidden from screen readers, and `aria-keyshortcuts` names Ctrl+P and ⌘P.
 11. Given the ticket drawer open over the board, when it closes, then focus goes to the card of the ticket it shows; when that ticket has no card, to the card of the ticket it opened on; and when neither has a card, to the board's first card. The search palette opens a ticket over the page it is used on, at `/board/<code>` or `/planning/<code>`.
+12. When the browser hides a board page, the board closes its event stream; when the page is shown again from the back-forward cache, the board opens a fresh stream and reloads the board, the sprints and the open ticket. Every full page load of the board in one tab draws its tickets, however many board pages that tab has left behind.
 
 ## Verification Plan
 
@@ -175,7 +176,23 @@ Every write in the browser, including the drawer's field dropdowns (DEV-0016); t
 - Expectations: every local check passes.
 - Verified when: `gofmt -l .` prints nothing, `go vet ./...` and `go test -count=1 ./...` exit 0, and `npm run build` in `web/` exits 0 with the budget line under 150 KB.
 
+**VP-9: Back-forward cache (AC 12)**
+- Preconditions: `serve` running on a scratch project with one ticket, and Chrome with its back-forward cache on (the default).
+- Expectations: a board page left by a full page load keeps no connection to the server, and a page brought back by Back catches up and stays live.
+- Verified when: nine full page loads of `/board?l=1` to `/board?l=9` in one tab each draw the ticket's card within a second. A ticket made while the ninth page is on screen adds its card:
+
+  ```
+  diskette new "Two"
+  ```
+
+  Back shows the eighth page from the back-forward cache (a `window.mark` value set on that page before the ninth load still reads the same) with the "Two" card. A ticket made after Back adds its card to that page within two seconds:
+
+  ```
+  diskette new "Three"
+  ```
+
 ## Amendments
 
 - 2026-11-13, bug DEV-0071: AC 10 added. The spec listed a card's parts and the app bar's search button and said nothing about the names a screen reader reads: a card read a bare number for its points, the assignee's initials and nothing for the type, and the search button read "Search diskette Ctrl P".
 - 2026-11-13, bug DEV-0072: AC 11 added. The spec said focus returns to the card that opened the drawer and nothing about a drawer showing a ticket with no card, such as one the palette opened that a filter hides: closing it left focus on the page body. The palette opened every ticket at `/board/<code>`, which took the user off the Planning page. The Design's drawer paragraph and VP-5 changed to match.
+- 2026-11-26, bug DEV-0165: AC 12 added. The spec said the SPA keeps one `EventSource` open and nothing about leaving the page: a board page left by a full page load kept its stream open in Chrome's back-forward cache, and after five such loads in one tab the six connections Chrome allows a host over HTTP/1.1 were used up, so the next board page showed its loading skeleton and no tickets. The Design's live-updates paragraph changed and VP-9 was added to match; the whole-ticket review had VP-9 check that Back restored the page from the cache, since a fresh load of the same address also passes the rest of it.

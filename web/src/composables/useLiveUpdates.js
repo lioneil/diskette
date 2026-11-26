@@ -1,4 +1,4 @@
-import { ref } from 'vue';
+import { onScopeDispose, ref } from 'vue';
 import { openEvents } from '@/api/events.js';
 import { useBoard } from './useBoard.js';
 import { useDebounce } from './useDebounce.js';
@@ -110,10 +110,19 @@ const start = (openCodeFn) => {
   openCode = openCodeFn || openCode;
   connect();
   document.addEventListener('visibilitychange', onVisibility);
-  window.addEventListener('blur', () => {
-    awaySince = Date.now();
-  });
+  window.addEventListener('blur', onBlur);
   window.addEventListener('focus', back);
+  window.addEventListener('pagehide', onPageHide);
+  window.addEventListener('pageshow', onPageShow);
+  onScopeDispose(() => {
+    document.removeEventListener('visibilitychange', onVisibility);
+    window.removeEventListener('blur', onBlur);
+    window.removeEventListener('focus', back);
+    window.removeEventListener('pagehide', onPageHide);
+    window.removeEventListener('pageshow', onPageShow);
+    source?.close();
+    started = false;
+  });
 };
 
 // Opens a fresh stream now and loads what it may have missed.
@@ -122,11 +131,31 @@ const retry = () => {
   connect();
 };
 
+/** Notes when the window lost focus, so a return after a long absence reloads what it missed. */
+const onBlur = () => {
+  awaySince = Date.now();
+};
+
+/**
+ * Closes the stream, since a page the browser hides may be kept in its back-forward cache, where an open stream would
+ * keep one of the six connections Chrome allows a host over HTTP/1.1.
+ */
+const onPageHide = () => source?.close();
+
+/**
+ * Opens a fresh stream and reloads when the page is shown again from the back-forward cache, since it missed the events
+ * sent while it was hidden.
+ */
+const onPageShow = (event) => {
+  if (event.persisted) retry();
+};
+
 /**
  * Provides the one event stream of the whole app, shared by every caller, and what its events mean for the views on
- * screen. A drag holds the board's reloads: replacing the lanes while SortableJS has moved the dragged card into
- * another one would leave Vue patching a page it no longer matches. The reloads asked for meanwhile run once, on
- * release.
+ * screen. The stream closes while the browser hides the page, and a page shown again from the back-forward cache opens
+ * a fresh one and reloads what it missed. A drag holds the board's reloads: replacing the lanes while SortableJS has
+ * moved the dragged card into another one would leave Vue patching a page it no longer matches. The reloads asked for
+ * meanwhile run once, on release.
  *
  * @returns {{
  *   start: (openCodeFn?: () => string | null | undefined) => void,
