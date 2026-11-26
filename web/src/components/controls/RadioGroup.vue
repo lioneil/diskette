@@ -26,12 +26,7 @@ const { describedBy, showsHint } = useDescribedBy({ hintId, hasHint, errorId, is
 </script>
 
 <template>
-  <ControlGroup
-    :legend="props.label"
-    :disabled="props.disabled"
-    :aria-describedby="describedBy"
-    class="radio-group"
-  >
+  <ControlGroup :legend="props.label" :disabled="props.disabled" :aria-describedby="describedBy" class="radio-group">
     <slot />
     <ControlDetails
       v-if="hasDetails"
