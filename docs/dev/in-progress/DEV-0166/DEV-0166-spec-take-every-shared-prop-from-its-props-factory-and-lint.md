@@ -1,0 +1,167 @@
+# Take every shared prop from its props factory, and lint components for hand-written ones
+
+Every prop that a factory in `web/src/props/` declares comes from that factory, and a lint rule fails any component that writes one by hand. The factories are cut to one shared concept each, as Vuetify's are, so a component spreads the concepts it draws and receives no prop it never uses; every factory takes plain defaults by prop name; and a prop's name says one meaning, so `label` stops naming an accessible name, a chip's text and a stat's caption at once. CLAUDE.md, the factories' JSDoc and the coding guide's `structure.md` state the same scope. Nothing a board user sees or hears changes.
+
+## Decisions
+
+- **One factory per shared concept.** A factory holds one concept that two or more components share, as Vuetify's `makeTagProps`, `makeBorderProps` and `makeRoundedProps` do, and any component that draws the concept spreads it, whatever its family. A family factory is made of concept factories and its own keys. Rejected: spreading a family factory and ignoring the keys a component does not draw, which hands a menu trigger `hint` and `errorMessages`; and a `pick` argument on the family factory, which no Vuetify factory has and which `local/props-shape` forbids (one parameter, the defaults).
+- **`disabled` and `hint` get factories of their own (Q1).** `makeDisabledProps` and `makeHintProps`, which `makeControlProps` spreads. Vuetify keeps `disabled` in `makeValidationProps` and `makeGroupItemProps`; neither family fits a menu trigger, so `disabled` gets a factory of its own.
+- **`tag` and `gap` get factories of their own (Q3).** `makeTagProps` (decided in DEV-0179) and `makeGapProps`; `makeLayoutProps` is made of the two.
+- **A name says one meaning, after Vuetify (Q2).** `label` is a form control's visible name; `ariaLabel` (Vuetify's `VPagination`) is an accessible name with no visible text of its own, which a caller writes as `aria-label`; `<part>AriaLabel` (Vuetify's `nextAriaLabel`) names one part of a component; `text` (Vuetify's `VBtn` and `VChip`) is visible text the component draws. Vue 3.5.44, the pinned version, binds an `aria-label` attribute to a declared `ariaLabel` prop (checked with `renderToString` on 2026-11-26).
+- **`RadioGroup` is a full form control.** Its `label` is its legend, a form control's name, so it spreads `makeControlProps` and draws its hint and errors under its options, as Vuetify's `VRadioGroup` does. It is not used on the board yet, so nothing visible changes.
+- **The rule reads the factories.** `local/props-from-factory` parses the files in `src/props/` for the keys each declares, so a new factory or key needs no config change. Rejected: a key map in `eslint.config.js`, which goes stale the day a factory gains a key.
+- **The surface props are out of scope.** `Card`, `Toolbar` and `DrawerPanel` restating `Sheet`'s `bgColor`, `border` and `rounded`, and `CardHeader` and `CardFooter` passing `Flex` options as attributes, moved to DEV-0188 when this ticket passed 8 points. That ticket adds their factories, which this rule then checks.
+
+## User Stories
+
+**US-1. As a contributor adding a component**, _I want every prop that a factory declares to come from that factory_, **so that** _its type, default and meaning are written once_. Where: this ticket.
+
+**US-2. As a contributor**, _I want lint to fail a component that writes a factory's prop by hand_, **so that** _no plan or review can waive the rule_. Where: this ticket.
+
+**US-3. As a contributor**, _I want each factory to hold one concept I can spread alone_, **so that** _a menu trigger takes `disabled` without control props it never draws_. Where: this ticket.
+
+**US-4. As a contributor**, _I want a prop's name to say its meaning_, **so that** _`label` stops meaning three things_. Where: this ticket.
+
+**US-5. As a contributor reading the guides**, _I want CLAUDE.md, the factories' JSDoc and `structure.md` to state one scope_, **so that** _a plan cannot read them two ways_. Where: this ticket.
+
+**US-6. As a board user**, _I want the board to look, read and work as it did_, **so that** _the refactor costs me nothing_. Where: this ticket.
+
+**US-7. As a contributor**, _I want the surface props of `Sheet` and its wrappers from shared factories_, **so that** _a wrapper declares the same types and values as `Sheet`_. Where: sibling: Surface props come from shared factories (DEV-0188).
+
+## Acceptance Criteria
+
+- AC-1: The props folder shall hold one factory per shared concept: `makeTagProps` (`tag`), `makeGapProps` (`gap`), `makeDisabledProps` (`disabled`) and `makeHintProps` (`hint`), beside the existing `makeColorProps`, `makeVariantProps` and `makeItemsProps`. (US-3)
+- AC-2: `makeLayoutProps` shall return the props of `makeTagProps` and `makeGapProps`, and `makeControlProps` shall return `label`, `errorMessages` and `hideDetails` with the props of `makeDisabledProps` and `makeHintProps`. (US-3)
+- AC-3: When a component passes a factory plain defaults by prop name, the factory shall return each named prop with that default and every other option unchanged. (US-1)
+- AC-4: When a component passes a family factory defaults, the family factory shall apply each default to the concept factory that declares the prop. (US-1, US-3)
+- AC-5: The components under `web/src` shall declare no key in `defineProps` by hand that a factory in `web/src/props/` declares. (US-1)
+- AC-6: The components under `web/src` shall name each renamed prop as the Prop names table in Design lists. (US-4)
+- AC-7: When a component's `defineProps` writes by hand a key that a factory declares, `local/props-from-factory` shall report the key and the factory that declares it. (US-2)
+- AC-8: When a component spreads a factory and writes one of its keys again after the spread, `local/props-from-factory` shall report the key. (US-2)
+- AC-9: When a factory file in `src/props/` declares a key, directly or through a factory it spreads, `local/props-from-factory` shall check that key with no change to `eslint.config.js`. (US-2)
+- AC-10: Where `RadioGroup` has a hint or error messages, it shall draw them under its options and point the group's `aria-describedby` at the message shown. (US-3)
+- AC-11: While `RadioGroup` is disabled, its options shall be disabled. (US-3)
+- AC-12: CLAUDE.md's Code grounding check 1 and its Lessons for agent briefs shall include the no-exception line. (US-2, US-5)
+- AC-13: The factories' JSDoc, CLAUDE.md's check 1 and `docs/wiki/coding/vue/structure.md` after `install.sh` shall state the concept scope and the meaning of each factory key. (US-5)
+- AC-14: The board shall show the same visible text, accessible names and tooltips as on `main`, at 1440 px and 390 px, in both themes. (US-6)
+- AC-15: The web project shall pass `npm test`, `npm run lint`, `npm run lint:rules` and `npm run build`. (US-1, US-2, US-6)
+
+## Design
+
+### Concept factories
+
+Each file in `web/src/props/` exports one `make<Concept>Props(defaults)` that applies `defaults` with `usePropDefaults`, as `makeColorProps.js` does.
+
+```
+makeTagProps({ tag })              tag: String, default 'div'
+makeGapProps({ gap })              gap: 'none' | 'x-small' | 'small' | 'default' | 'large' | 'x-large', default 'default'
+makeDisabledProps({ disabled })    disabled: Boolean, default false
+makeHintProps({ hint })            hint: String, default ''
+```
+
+`applyDefaults` maps only the keys the factory declares, so a family factory passes its whole argument to each part and each part takes the defaults that name its keys.
+
+### Family factories
+
+```
+makeLayoutProps(defaults)
+  ...makeTagProps(defaults)
+  ...makeGapProps(defaults)
+makeControlProps(defaults)
+  label, errorMessages, hideDetails    (applyDefaults)
+  ...makeDisabledProps(defaults)
+  ...makeHintProps(defaults)
+```
+
+The JSDoc `@returns` of a family factory is the intersection of its parts' return types, so `vue-tsc` reads every key.
+
+### The sweep
+
+Each hand-written prop moves onto its factory, with any default it changed passed by name: `List` takes `makeLayoutProps({ tag: 'ul', gap: undefined })`, `Toolbar` takes `makeTagProps({ tag: 'header' })`, `DescriptionList` takes `makeGapProps({ gap: 'small' })` and `ButtonGroup` takes `makeGapProps({ gap: 'x-small' })`. `List`'s `tag` widens from `'ul' | 'ol'` to `String`, as Vuetify's `VList` takes it. The ticket lists each of the 43 props and what it becomes.
+
+### Prop names
+
+| Component | Before | After |
+|---|---|---|
+| `board/CountStat.vue` | `label` | `ariaLabel`, which its tooltip also shows |
+| `containers/DropMenu.vue` | `label` | `ariaLabel` |
+| `controls/CloseButton.vue` | `label` | `ariaLabel`, default `Close` |
+| `controls/OverflowButton.vue` | `label` | `ariaLabel` |
+| `controls/ResizeHandle.vue` | `label` | `ariaLabel` |
+| `controls/SearchHeaderButton.vue` | `label` | `ariaLabel` |
+| `controls/SearchHeaderField.vue` | `label` | `ariaLabel` |
+| `controls/SearchInput.vue` | `label` | `ariaLabel` |
+| `controls/SelectButton.vue` | `label` | `ariaLabel` |
+| `shells/SearchHeader.vue` | `label` | `ariaLabel` |
+| `ticket/FieldChip.vue` | `label` | `ariaLabel`, which its tooltip also shows |
+| `ticket/TicketTypeMenu.vue` | `label` | `ariaLabel`, which its tooltip also shows |
+| `planning/PlanningGroupHeader.vue` | `label` | `toggleAriaLabel` |
+| `shells/DrawerPanel.vue` | `label` | `handleAriaLabel` |
+| `board/FilterPopover.vue` | `label` | `text` |
+| `board/SortControl.vue` | `label` | `text` |
+| `ticket/LabelChip.vue` | `label` | `text` |
+| `ticket/PriorityMark.vue` | `label` | `text` |
+
+Paths are under `web/src/components/`. Every caller and test changes with its component; a caller passing `aria-label` to a component that now declares `ariaLabel` keeps the same value.
+
+### `RadioGroup`
+
+`RadioGroup` spreads `makeControlProps()` and draws, as `Switch.vue` does with `useControlHint`, `useErrorMessages`, `useControlDetails` and `useDescribedBy`, a `ControlDetails` line under its options. `ControlGroup` takes the group's `aria-describedby` and `disabled`; a disabled `fieldset` disables every input in it.
+
+### `local/props-from-factory`
+
+A rule in `web/eslint/rules/props-from-factory.js`, on for `src/**/*.vue`. On each file it finds the `src/` root with `srcRoot` from `eslint/classes.js`, parses each `make*Props.js` in `src/props/` once per lint run, and records the keys each factory declares: the keys of the object it passes to `applyDefaults` or returns, and the keys of each factory it spreads. In a component it reads the object passed to `defineProps` and reports every non-spread key that a factory declares:
+
+```
+label is declared by makeControlProps. Spread the factory and pass a changed default by name (docs/wiki/coding/vue/structure.md).
+```
+
+A key written after the factory's spread is reported the same way. Its spec file, `props-from-factory.test.js`, runs the rule against fixture factories with `RuleTester`.
+
+### Documentation
+
+- CLAUDE.md check 1 lists every factory and the meaning of its keys, and gains the no-exception line; Lessons for agent briefs gains the same line.
+- Each factory's JSDoc states its concept and the meaning of its keys.
+- `structure.md` in `/storage/development/codrasil/coding` replaces "one `make<Family>Props.js` per component family" with one factory per shared concept and family factories made of them, and states the naming of `label`, `ariaLabel`, `<part>AriaLabel` and `text`; `install.sh` brings it to `docs/wiki/coding/`.
+
+## Verification Plan
+
+### VP-1: Factories (covers AC-1, AC-2, AC-3, AC-4)
+
+- **Preconditions:** the branch is built; `web/tests/` holds the factory tests.
+- **Expectations:** each concept factory returns its key with the default a caller names and the other options unchanged; each family factory returns its parts' keys and routes each default to the part that declares it.
+- **Verified when:** the factory tests pass in `npm test`, and `src/props/` holds exactly the nine factories AC-1 and AC-2 name.
+
+### VP-2: The sweep and the names (covers AC-5, AC-6)
+
+- **Preconditions:** the branch is built with `local/props-from-factory` on.
+- **Expectations:** no component writes a factory's key by hand, and each renamed prop has its new name at the component, every caller and every test.
+- **Verified when:** `npm run lint:js` exits 0, `npm run lint:types` exits 0, and a search of `web/src` and `web/tests` finds no caller passing `label` to a component in the Prop names table.
+
+### VP-3: The rule (covers AC-7, AC-8, AC-9)
+
+- **Preconditions:** `web/eslint/rules/props-from-factory.test.js` exists with fixture factories.
+- **Expectations:** the rule reports a hand-written `disabled`, a key written after its factory's spread, and a key that reaches a family factory through a spread; it passes a component that only spreads the factory, and a key no factory declares.
+- **Verified when:** `npm run lint:rules` passes, and each reporting case fails when the rule is replaced by a rule that reports nothing.
+
+### VP-4: `RadioGroup` (covers AC-10, AC-11)
+
+- **Preconditions:** `web/tests/RadioGroup.test.js`.
+- **Expectations:** a hint shows under the options and the group's `aria-describedby` points at it; error messages replace the hint and the reference follows them; a disabled group disables every option.
+- **Verified when:** the new cases pass in `npm test`.
+
+### VP-5: Documentation (covers AC-12, AC-13)
+
+- **Preconditions:** the `codrasil/coding` change is merged and `install.sh` has run in this repo.
+- **Expectations:** CLAUDE.md, the factories' JSDoc and `docs/wiki/coding/vue/structure.md` name the same factories, keys and meanings, and the no-exception line is in check 1 and in Lessons.
+- **Verified when:** a reader comparing the three finds no factory, key or meaning in one that the others contradict or leave out.
+
+### VP-6: No visible change (covers AC-14, AC-15)
+
+- **Preconditions:** the branch is served with `diskette serve` on a copy of this repo's tickets.
+- **Expectations:** the board, the drawer, the Planning page, the Tickets page and the search header show and announce the same text as on `main`.
+- **Verified when:** `npm test`, `npm run lint`, `npm run lint:rules` and `npm run build` exit 0, the existing tests that assert an accessible name or a tooltip pass unchanged in their expected strings, and the user checks the board at 1440 px and 390 px in both themes and sees no change.
+
+## Amendments
+
+None yet.

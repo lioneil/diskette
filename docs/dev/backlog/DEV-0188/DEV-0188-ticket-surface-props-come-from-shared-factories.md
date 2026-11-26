@@ -8,7 +8,7 @@ labels: [web]
 points: 3
 parent: DEV-0094
 created: 2026-11-26T13:05:39+08:00
-updated: 2026-11-26T13:05:44+08:00
+updated: 2026-11-26T13:08:09+08:00
 ---
 
 ### Summary
@@ -17,7 +17,7 @@ updated: 2026-11-26T13:05:44+08:00
 
 ### Impact
 
-`Card.vue` restates `Sheet`'s 11-value radius union, and `Toolbar.vue` restates its `bgColor` union with one value missing, so the copies already differ. A wrapper that restates its root's props drifts from it, and a fallthrough option escapes the type check. DEV-0166's `local/props-from-factory` rule fails any key a factory declares, so once these factories exist the rule guards these props too.
+`Card.vue` restates `Sheet`'s 11-value radius union, and `Toolbar.vue` restates its `bgColor` union with one value missing, so the copies already differ. A wrapper that restates its root's props can differ from them, and `vue-tsc` does not check an option passed as an attribute. DEV-0166's `local/props-from-factory` rule fails any key a factory declares, so once these factories exist the rule guards these props too.
 
 ### Approach
 
