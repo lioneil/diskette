@@ -299,7 +299,7 @@ The composable, the three factories and their 24 call sites, the lint rule's wor
 - Modify: `CLAUDE.md`
 - Modify: DEV-0166's ticket body
 
-- [ ] **Step 1: Rewrite.**
+- [x] **Step 1: Rewrite.**
   - In `props-shape.js`, the header comment becomes:
 
     ```
@@ -332,7 +332,7 @@ The composable, the three factories and their 24 call sites, the lint rule's wor
 
     The diff shows one ticket file with one line changed.
 
-- [ ] **Step 2: Run the checks:**
+- [x] **Step 2: Run the checks:**
 
   ```
   cd /storage/development/lioneil/diskette/web
@@ -340,7 +340,7 @@ The composable, the three factories and their 24 call sites, the lint rule's wor
   npm run lint
   ```
 
-- [ ] **Step 3: Commit** the source and CLAUDE.md, then the ticket on its own, since a commit that touches source names no ticket:
+- [x] **Step 3: Commit** the source and CLAUDE.md, then the ticket on its own, since a commit that touches source names no ticket:
 
   ```
   git add web/eslint CLAUDE.md
@@ -351,9 +351,9 @@ The composable, the three factories and their 24 call sites, the lint rule's wor
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/usePropDefaults.test.js` (five cases), `web/tests/makeItemsProps.test.js` (four cases), `web/tests/makeColorProps.test.js` (the value-form and next-call cases), `web/tests/FieldChip.test.js` (the two no-items cases), all inside `npm test`.
-- [ ] **Feature** · `npm run lint` (ESLint, Prettier, Stylelint, cspell and `vue-tsc`), `npm run lint:rules` and `npm run build` pass.
-- [ ] **Verification** · the ticket's Done when items for the code: the factory tests, no caller passing `{ default: ... }` (the search below prints nothing), `useMerge.js` gone, each caller's `items` typed as before (the `columnX` probe in Task 3), `FieldChip`'s popover without items.
+- [x] **Unit** · `web/tests/usePropDefaults.test.js` (five cases), `web/tests/makeItemsProps.test.js` (four cases), `web/tests/makeColorProps.test.js` (the value-form and next-call cases), `web/tests/FieldChip.test.js` (the two no-items cases), all inside `npm test`. Ran at `c0d94ae`: 201 files, 2091 passed.
+- [x] **Feature** · `npm run lint` (ESLint, Prettier, Stylelint, cspell and `vue-tsc`), `npm run lint:rules` and `npm run build` pass. Ran at `c0d94ae`: lint exit 0, lint:rules 247 pass 0 fail, build exit 0.
+- [x] **Verification** · the ticket's Done when items for the code: the factory tests, no caller passing `{ default: ... }` (the search below prints nothing), `useMerge.js` gone, each caller's `items` typed as before (the `columnX` probe in Task 3), `FieldChip`'s popover without items. Held at `c0d94ae`: both Manual searches print nothing, `useMerge.js` is gone, the `columnX` probe reported "Property 'columnX' does not exist on type 'Ticket'", and the two no-items `FieldChip` cases pass.
 
 ##### Manual
 
@@ -381,7 +381,7 @@ The `codrasil/coding` guide states the value form, through a pull request in tha
 
 - Modify: `/storage/development/codrasil/coding/vue/structure.md`, `vue/composables.md`, `vue/components.md`, `vue/linting.md`, `typescript/vue.md`, and any other file a search for `useMerge`, `overrides` (as a factory parameter) or `merges its overrides` finds.
 
-- [ ] **Step 1: Branch** in `/storage/development/codrasil/coding` from an up-to-date `origin/main`, leaving the untracked `HANDOFF.md` alone:
+- [x] **Step 1: Branch** in `/storage/development/codrasil/coding` from an up-to-date `origin/main`, leaving the untracked `HANDOFF.md` alone:
 
   ```
   cd /storage/development/codrasil/coding
@@ -389,7 +389,7 @@ The `codrasil/coding` guide states the value form, through a pull request in tha
   git switch -c docs/vue-props-factory-defaults origin/main
   ```
 
-- [ ] **Step 2: Rewrite.**
+- [x] **Step 2: Rewrite.**
   - `vue/structure.md`, the `props/` section: the paragraph says a factory takes one optional parameter, `defaults`, the default values a component sets by prop name, and returns a fresh copy of the shared props with each named prop's `default` replaced by the `usePropDefaults` composable, `type` and `validator` kept. A component that narrows an array or object prop passes a function returning a typed value as its default, which the factory's JSDoc `@template` makes the prop's type. Rewrite the Bad `makeBadgeProps` example (still bad for its one consumer) and the Good `makeControlProps` and `makeLayoutProps` examples in the value form, with JSDoc as `web/src/props/makeVariantProps.js` in diskette now has it. Add a Good caller in a fenced block:
 
     ```js
@@ -413,7 +413,7 @@ The `codrasil/coding` guide states the value form, through a pull request in tha
     ```
 
   - The prose rules apply: one paragraph per line, no em or en dashes, no negative parallelisms, code in fenced blocks.
-- [ ] **Step 3: Check:**
+- [x] **Step 3: Check:**
 
   ```
   cd /storage/development/codrasil/coding
@@ -421,7 +421,7 @@ The `codrasil/coding` guide states the value form, through a pull request in tha
   bash install.test.sh
   ```
 
-- [ ] **Step 4: Commit.** Do not push; the controller pushes and opens the pull request with the `lioneil` GitHub account:
+- [x] **Step 4: Commit.** Do not push; the controller pushes and opens the pull request with the `lioneil` GitHub account:
 
   ```
   git add vue typescript
@@ -480,13 +480,14 @@ N/A: the searches in Task 6 Step 3 are the check.
 
 ## User Testing Guide
 
+*Rehearsed 2026-11-26: driven once without a browser (over HTTP, the JSON API and the Vue sources), 7 steps corrected and re-driven (Walkthrough 3 to 5, 8 and 14 moved from the epic DEV-0094 to DEV-0106 and DEV-0007, 4 names four types, 11 uses the Epics card and its width, 13 opens search with Ctrl+P).*
 *Needs you: Setup steps 3 and 4 (two servers in two terminals), and every Walkthrough step: the board is meant to look and work the same, so you compare by eye.*
 
 Each step compares the branch's board on port 17700 (after) with the board built from `origin/main` on port 17701 (before). Open both in two windows of the same width.
 
 ### Setup
 
-1. Build the before binary from `e77a964`, the commit the branch starts from, into the scratchpad:
+1. Built the before binary already, from `e77a964`, the commit the branch starts from, into the scratchpad. To build it again:
 
    ```
    B=/tmp/claude-1000/-storage-development-lioneil-diskette/c97ea443-9962-4d2b-be05-31fda1a7eef5/scratchpad/before
@@ -498,7 +499,7 @@ Each step compares the branch's board on port 17700 (after) with the board built
    make build
    ```
 
-2. Build the branch's binary:
+2. Built the branch's binary already. To build it again:
 
    ```
    cd /storage/development/lioneil/diskette
@@ -523,18 +524,18 @@ Each step compares the branch's board on port 17700 (after) with the board built
 
 1. Open http://localhost:17700 and http://localhost:17701 side by side.
 2. On the board, open the sort control in the toolbar. Expect the same options, the current one marked, in both.
-3. Open the ticket DEV-0094 from the board, so its drawer opens.
-4. In the drawer's breadcrumbs, press the type glyph. Expect the type menu with the same five types in both.
+3. Open the ticket DEV-0106 from the board (in the Done column), so its drawer opens.
+4. In the drawer's breadcrumbs, press the type glyph. Expect the type menu with the same four types (Feature, Task, Bug, Epic) in both.
 5. Press the Epic chip, then the Sprint chip. Expect the same menus in both.
 6. In the drawer's fields, press the Priority chip. Expect the priority menu, each level with its mark.
 7. Press the Labels chip. Expect a popover to open (this chip has no menu items), the same in both.
-8. Scroll the drawer to its links and comments. Expect the same rows.
+8. Scroll the drawer to its links. Expect the same link rows in both. Then open DEV-0007 (in the Backlog column) and scroll to its comments. Expect the same one comment in both.
 9. Open the Tickets page from the sidebar. Expect the same table rows and the same rows-per-page select in its footer.
 10. Open the Planning page from the sidebar. Expect the same rows and the same sort and filter menus in its toolbar.
-11. Open the Epics view and press the menu on an epic card. Expect the same menu.
+11. On the Planning page, with the main area 1024 px wide or wider (the window 1256 px or wider with the sidebar open, 1024 px or wider with it hidden), the Epics card is beside the lists; narrower, the Epics button in the header opens it as a sheet. Right-click an epic in it (or focus it and press Shift+F10). Expect the same menu in both. Press Escape to close it.
 12. Press New ticket on the board. Expect the same select fields and the same outlined description box. Close it.
-13. Open the command palette with Ctrl+K and type `props`. Expect the same outlined search field and the same results.
-14. Switch both windows to the dark theme (Settings, the gear in the sidebar, Theme: Dark) and, in DEV-0094's drawer, press the type glyph, the Priority chip and the Labels chip again. Expect the menus, the popover and the chips to match.
+13. Press Ctrl+P to open Search tickets, and type `props`. Expect the same outlined search field and the same results (DEV-0166 and DEV-0167 among them). Press Escape.
+14. Switch both windows to the dark theme (Settings, the gear in the sidebar, Theme: Dark) and, in DEV-0106's drawer, press the type glyph, the Priority chip and the Labels chip again. Expect the menus, the popover and the chips to match.
 
 ### Cleanup
 
