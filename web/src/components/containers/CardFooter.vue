@@ -13,7 +13,7 @@ import Flex from '@/components/containers/Flex.vue';
 
 <style scoped>
 :where(.card-footer) {
-  padding: 0 18px 16px;
+  padding: 0 18px var(--space-4);
 }
 
 @media (max-width: 760px) {

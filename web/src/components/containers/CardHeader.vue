@@ -21,7 +21,7 @@ const props = defineProps({
 
 <style scoped>
 :where(.card-header) {
-  padding: 16px 18px 12px;
+  padding: var(--space-4) 18px var(--space-3);
 }
 
 .card-header-title {
@@ -31,7 +31,7 @@ const props = defineProps({
 
 @media (max-width: 760px) {
   :where(.card-header) {
-    padding: 14px 14px 12px;
+    padding: 14px 14px var(--space-3);
   }
 }
 </style>

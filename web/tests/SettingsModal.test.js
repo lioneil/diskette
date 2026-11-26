@@ -185,6 +185,18 @@ describe('SettingsModal Project section', () => {
   const project = () => sections().find((s) => s.querySelector('h3')?.textContent === 'Project');
   const sprintsSwitch = () => project().querySelector('input[role="switch"]');
 
+  it('pads the top of a card with no title from its body', async () => {
+    await mount({ dir: '/work/a', name: 'A', key: 'A' });
+    const bodyOf = (name) =>
+      sections()
+        .find((s) => s.querySelector('h3')?.textContent === name)
+        .querySelector('.card-body');
+    const untitled = bodyOf('This board');
+    expect(untitled).toBe(untitled.parentElement.firstElementChild);
+    const titled = bodyOf('Appearance');
+    expect(titled).not.toBe(titled.parentElement.firstElementChild);
+  });
+
   it('orders the sections Appearance, Board, Project, This board', async () => {
     await mount({ dir: '/work/a', name: 'A', key: 'A' });
     expect(sections().map((s) => s.querySelector('h3').textContent)).toEqual([

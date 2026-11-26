@@ -1,6 +1,9 @@
-import { describe, expect, it } from 'vitest';
-import { makeLayoutProps } from '@/props/makeLayoutProps.js';
-import { makeTagProps } from '@/props/makeTagProps.js';
+import { describe, expect, it, vi } from 'vitest';
+
+const sentinel = vi.hoisted(() => ({ type: String, default: 'div' }));
+vi.mock('@/props/makeTagProps.js', () => ({ makeTagProps: () => ({ tag: sentinel }) }));
+
+const { makeLayoutProps } = await import('@/props/makeLayoutProps.js');
 
 describe('makeLayoutProps', () => {
   it('declares tag and gap', () => {
@@ -13,6 +16,6 @@ describe('makeLayoutProps', () => {
   });
 
   it('takes tag from makeTagProps', () => {
-    expect(makeLayoutProps().tag).toBe(makeTagProps().tag);
+    expect(makeLayoutProps().tag).toBe(sentinel);
   });
 });

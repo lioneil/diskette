@@ -43,6 +43,23 @@ describe('Card', () => {
     expect(el.getAttribute('data-group')).toBe('a');
     expect(el.classList.contains('mine')).toBe(true);
   });
+
+  const namedSpan = { default: ({ titleId }) => h('span', { 'data-titled-by': titleId }) };
+
+  it('draws its title in a header the slot can name', () => {
+    const el = mount(Card, { title: 'Theme' }, namedSpan);
+    const header = el.querySelector('.card-header');
+    expect(header).not.toBeNull();
+    expect(header.querySelector('.card-header-title').textContent).toBe('Theme');
+    expect(header.id).not.toBe('');
+    expect(el.querySelector('span').getAttribute('data-titled-by')).toBe(header.id);
+  });
+
+  it('draws no header without a title', () => {
+    const el = mount(Card, {}, namedSpan);
+    expect(el.querySelector('.card-header')).toBeNull();
+    expect(el.querySelector('span').hasAttribute('data-titled-by')).toBe(false);
+  });
 });
 
 describe('CardHeader', () => {
