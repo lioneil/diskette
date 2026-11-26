@@ -20,7 +20,7 @@ import { makeVariantProps } from '@/props/makeVariantProps.js';
 // opens something. readOnly makes it plain text, and to makes it a link instead.
 const props = defineProps({
   ...makeColorProps(),
-  ...makeVariantProps({ variant: { default: 'outline' } }),
+  ...makeVariantProps({ variant: 'outline' }),
   ...makeItemsProps({
     /** The menu's items; the chip opens a popover instead when there are none. */
     items: {

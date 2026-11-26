@@ -7,12 +7,20 @@
  *   props with the defaults applied.
  */
 export const usePropDefaults = () => {
+  /**
+   * @template {object} P
+   * @param {P} props - The shared props of a factory.
+   * @param {object} [defaults] - The default each prop gets, by prop name.
+   * @returns {P} A fresh copy of the props with the defaults applied.
+   */
   const applyDefaults = (props, defaults = {}) =>
-    Object.fromEntries(
-      Object.entries(props).map(([key, prop]) => [
-        key,
-        Object.hasOwn(defaults, key) ? { ...prop, default: defaults[key] } : { ...prop },
-      ]),
+    /** @type {P} */ (
+      Object.fromEntries(
+        Object.entries(props).map(([key, prop]) => [
+          key,
+          Object.hasOwn(defaults, key) ? { ...prop, default: defaults[key] } : { ...prop },
+        ]),
+      )
     );
   return { applyDefaults };
 };

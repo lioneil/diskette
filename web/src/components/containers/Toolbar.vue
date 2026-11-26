@@ -13,7 +13,7 @@ import { makeVariantProps } from '@/props/makeVariantProps.js';
 
 const props = defineProps({
   ...makeColorProps(),
-  ...makeVariantProps({ variant: { default: 'solid' } }),
+  ...makeVariantProps({ variant: 'solid' }),
   /** The element to render, such as `header` or `div`. */
   tag: { type: String, default: 'header' },
   /** The fill of a solid bar of the `default` color, from Sheet's neutral surfaces. A bar with a contextual color ignores it. */

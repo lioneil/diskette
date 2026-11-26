@@ -8,7 +8,7 @@ import { makeVariantProps } from '@/props/makeVariantProps.js';
  */
 const props = defineProps({
   ...makeColorProps(),
-  ...makeVariantProps({ variant: { default: 'ghost' } }),
+  ...makeVariantProps({ variant: 'ghost' }),
   /** The native type of the button: `button`, `submit` or `reset`. A link renders no type. */
   type: {
     type: /** @type {import('vue').PropType<'button' | 'submit' | 'reset'>} */ (String),

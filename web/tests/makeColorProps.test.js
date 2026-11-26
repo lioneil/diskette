@@ -13,6 +13,13 @@ describe('makeColorProps', () => {
       expect(validator(color)).toBe(true);
     expect(validator('danger')).toBe(false);
   });
+
+  it('takes its own default by name and keeps the validator', () => {
+    const { color } = makeColorProps({ color: 'info' });
+    expect(color.default).toBe('info');
+    expect(color.type).toBe(String);
+    expect(color.validator('danger')).toBe(false);
+  });
 });
 
 describe('makeVariantProps', () => {
@@ -28,9 +35,14 @@ describe('makeVariantProps', () => {
     for (const variant of ['link', 'tonal', 'depressed']) expect(validator(variant)).toBe(false);
   });
 
-  it('takes its own default through the overrides and keeps the validator', () => {
-    const { variant } = makeVariantProps({ variant: { default: 'ghost' } });
+  it('takes its own default by name and keeps the validator', () => {
+    const { variant } = makeVariantProps({ variant: 'ghost' });
     expect(variant.default).toBe('ghost');
     expect(variant.validator('solid')).toBe(true);
+  });
+
+  it('leaves the next call at the shared default', () => {
+    makeVariantProps({ variant: 'ghost' });
+    expect(makeVariantProps().variant.default).toBe('soft');
   });
 });

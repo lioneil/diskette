@@ -36,7 +36,7 @@ const props = defineProps({
   },
   /** The number of label and value pairs in a row of the card. */
   columns: { type: /** @type {import('vue').PropType<1 | 2>} */ (Number), default: 2 },
-  ...makeVariantProps({ variant: { default: 'solid' } }),
+  ...makeVariantProps({ variant: 'solid' }),
 });
 
 const rootBox = useTemplateRef('rootBox');
