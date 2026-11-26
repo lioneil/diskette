@@ -8,6 +8,8 @@
  */
 export const usePropDefaults = () => {
   /**
+   * Returns a copy of the props with each named default written over its prop's `default`.
+   *
    * @template {object} P
    * @param {P} props - The shared props of a factory.
    * @param {object} [defaults] - The default each prop gets, by prop name.

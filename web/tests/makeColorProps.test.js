@@ -37,6 +37,7 @@ describe('makeVariantProps', () => {
 
   it('takes its own default by name and keeps the validator', () => {
     const { variant } = makeVariantProps({ variant: 'ghost' });
+    expect(variant.type).toBe(String);
     expect(variant.default).toBe('ghost');
     expect(variant.validator('solid')).toBe(true);
   });

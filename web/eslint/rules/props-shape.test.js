@@ -42,17 +42,22 @@ tester.run('props-shape', rule, {
     // A factory needs no JSDoc.
     {
       filename: at('makeControlProps.js'),
-      code: 'const shared = { label: String };\nexport const makeControlProps = () => ({ ...shared });',
+      code: "const shared = { label: { type: String, default: '' } };\nexport const makeControlProps = () => ({ ...shared });",
     },
     // A factory takes the defaults a component sets, by prop name.
     {
       filename: at('makeControlProps.js'),
-      code: 'const shared = { label: String };\nexport const makeControlProps = (defaults) => applyDefaults(shared, defaults);',
+      code: "const shared = { label: { type: String, default: '' } };\nexport const makeControlProps = (defaults) => applyDefaults(shared, defaults);",
+    },
+    // An import from composables/ is allowed, because a factory imports usePropDefaults there.
+    {
+      filename: at('makeControlProps.js'),
+      code: "import { usePropDefaults } from '@/composables/usePropDefaults.js';\nconst { applyDefaults } = usePropDefaults();\nconst shared = { label: { type: String, default: '' } };\nexport const makeControlProps = (defaults) => applyDefaults(shared, defaults);",
     },
     // A function declaration is a factory too.
     {
       filename: at('makeControlProps.js'),
-      code: 'const shared = { label: String };\nexport function makeControlProps() {\n  return { ...shared };\n}',
+      code: "const shared = { label: { type: String, default: '' } };\nexport function makeControlProps() {\n  return { ...shared };\n}",
     },
   ],
   invalid: [
