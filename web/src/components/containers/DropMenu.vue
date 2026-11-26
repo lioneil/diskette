@@ -47,8 +47,8 @@ const props = defineProps({
   role: { type: String, default: 'menuitemcheckbox' },
   /** Whether the menu stays open after a pick: a checkbox menu stays open for more picks, a radio menu closes. */
   keepOpen: { type: Boolean, default: true },
-  /** The accessible name of the menu's panel. The panel has none when empty. */
-  label: { type: String, default: '' },
+  /** The accessible name, which a caller writes as `aria-label`, bound on the menu's panel; the panel has none when empty. */
+  ariaLabel: { type: String, default: '' },
   /** What a screen reader hears before the new label when a radio menu steps its choice from the closed trigger. */
   name: { type: String, default: '' },
   /** Whether Down on the closed trigger opens the menu, and the arrows do not step the choice. */
@@ -116,7 +116,7 @@ defineExpose({ show, hide, open: isOpen });
         :class="['drop-menu', { 'drop-menu-actions': role === 'menuitem', 'drop-menu-phone': isPhone }]"
         role="menu"
         data-popover="menu"
-        :aria-label="label || undefined"
+        :aria-label="ariaLabel || undefined"
         :style="
           isPhone
             ? undefined

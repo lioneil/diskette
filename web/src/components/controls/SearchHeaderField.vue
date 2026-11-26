@@ -9,8 +9,8 @@ import { useSearchHeaderField } from '@/composables/useSearchHeaderField.js';
  * the clear button on an empty field, and focus leaving an empty field ask the header to close.
  */
 const props = defineProps({
-  /** The input's accessible name. */
-  label: { type: String, required: true },
+  /** The accessible name, which a caller writes as `aria-label`, given to its search input. */
+  ariaLabel: { type: String, required: true },
   /** Text shown while the input is empty. */
   placeholder: { type: String, default: '' },
   /** Whether the header is closing: the input and the clear button fade out while the magnifier flies back. */
@@ -43,7 +43,7 @@ defineExpose({ focus, hasFocus, magnifier });
     <SearchInput
       ref="input"
       v-model="model"
-      :label="props.label"
+      :aria-label="props.ariaLabel"
       :placeholder="props.placeholder"
       size="large"
       variant="plain"

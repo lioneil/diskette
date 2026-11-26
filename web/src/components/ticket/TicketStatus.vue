@@ -34,7 +34,7 @@ const { pick, step, flushStep } = useFieldSave(() => props.ticket, props.writes)
     field="column"
     variant="ghost"
     shortcut="M"
-    :label="`Status: ${columnTitle(ticket.column)}`"
+    :aria-label="`Status: ${columnTitle(ticket.column)}`"
     :items="canWrite ? laneItems(meta?.columns ?? [], ticket.column, columnOf(ticket.code)) : null"
     :read-only="!canWrite"
     @pick="pick('column', $event)"

@@ -12,8 +12,8 @@ defineProps({
   ...makeTagProps(),
   /** The width the left handle sets. */
   panel: { type: Object, required: true },
-  /** The left handle's accessible name. */
-  label: { type: String, required: true },
+  /** The accessible name of the left resize handle. */
+  handleAriaLabel: { type: String, required: true },
   /** The reading margin the right handle sets; null leaves the right edge without a handle. */
   margin: { type: Object, default: null },
   /** Whether the handles show; false while the panel covers the ticket drawer or is covered by the document drawer. */
@@ -28,7 +28,7 @@ defineProps({
     <template v-if="handles">
       <ResizeHandle
         class="drawer-panel-handle"
-        :label="label"
+        :aria-label="handleAriaLabel"
         :value="panel.width.value"
         :min="panel.min"
         :max="panel.max.value"
@@ -44,7 +44,7 @@ defineProps({
         v-if="margin"
         class="drawer-panel-handle"
         edge="right"
-        label="Resize the reading margin"
+        aria-label="Resize the reading margin"
         :value="margin.width.value"
         :min="margin.min"
         :max="margin.max.value"

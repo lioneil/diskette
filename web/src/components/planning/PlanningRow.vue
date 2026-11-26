@@ -106,7 +106,7 @@ const hiddenLabelsLabel = computed(() => listed(hiddenLabels.value, 'label'));
           <Block tag="span" :title="ticket.title" class="planning-row-title">{{ ticket.title }}</Block>
           <VisuallyHidden v-if="labelsLabel">{{ labelsLabel }}</VisuallyHidden>
           <Flex v-if="labelsLabel" ref="labels" tag="span" gap="x-small" aria-hidden="true" class="planning-row-labels">
-            <LabelChip v-for="l in shownLabels" :key="l" :label="l" size="small" />
+            <LabelChip v-for="l in shownLabels" :key="l" :text="l" size="small" />
             <Chip v-if="hiddenLabels.length" size="small" :title="hiddenLabelsLabel">+{{ hiddenLabels.length }}</Chip>
           </Flex>
         </Flex>
@@ -130,7 +130,7 @@ const hiddenLabelsLabel = computed(() => listed(hiddenLabels.value, 'label'));
     <OverflowButton
       ref="more"
       class="planning-row-actions"
-      :label="`Actions for ${ticket.code}`"
+      :aria-label="`Actions for ${ticket.code}`"
       :expanded="isOpenFor(ticket.code)"
       :tabindex="tabbable ? 0 : -1"
       :data-actions="ticket.code"

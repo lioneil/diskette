@@ -93,11 +93,11 @@ const { cover, onError: onCoverError } = useTicketCover(() => props.ticket);
         </Flex>
         <p class="kanban-card-title">{{ ticket.title }}</p>
         <Flex v-if="ticket.labels?.length" wrap gap="x-small">
-          <LabelChip v-for="l in ticket.labels" :key="l" :label="l" size="small" />
+          <LabelChip v-for="l in ticket.labels" :key="l" :text="l" size="small" />
         </Flex>
         <Flex align="center" justify="space-between" gap="default" class="kanban-card-meta">
           <Flex tag="span" align="center" gap="default" class="kanban-card-stats">
-            <PriorityMark :level="ticket.priority" :label="ticket.priority" />
+            <PriorityMark :level="ticket.priority" :text="ticket.priority" />
             <Flex
               v-if="ticket.sprint && isUsingSprints"
               tag="span"
@@ -112,11 +112,15 @@ const { cover, onError: onCoverError } = useTicketCover(() => props.ticket);
             <CountStat
               v-if="ticket.comment_count"
               :count="ticket.comment_count"
-              :label="count(ticket.comment_count, 'comment')"
+              :aria-label="count(ticket.comment_count, 'comment')"
             >
               <template #icon><IconMessageSquare size="small" /></template>
             </CountStat>
-            <CountStat v-if="ticket.doc_count" :count="ticket.doc_count" :label="count(ticket.doc_count, 'document')">
+            <CountStat
+              v-if="ticket.doc_count"
+              :count="ticket.doc_count"
+              :aria-label="count(ticket.doc_count, 'document')"
+            >
               <template #icon><IconFileText size="small" /></template>
             </CountStat>
           </Flex>

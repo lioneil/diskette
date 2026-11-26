@@ -19,8 +19,8 @@ const props = defineProps({
   collapsed: { type: Boolean, default: false },
   /** The id of the rows the chevron controls. */
   controls: { type: String, required: true },
-  /** The accessible name of the chevron. */
-  label: { type: String, required: true },
+  /** The accessible name of the chevron that shows and hides the rows. */
+  toggleAriaLabel: { type: String, required: true },
 });
 
 /**
@@ -40,7 +40,7 @@ const emit = defineEmits(['toggle']);
       data-chevron
       :aria-expanded="!props.collapsed"
       :aria-controls="props.controls"
-      :aria-label="props.label"
+      :aria-label="props.toggleAriaLabel"
       class="planning-group-header-chevron"
       @click="emit('toggle')"
     >

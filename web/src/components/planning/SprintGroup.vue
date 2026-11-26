@@ -72,7 +72,7 @@ const empty = computed(() => (isFiltering.value && rows.value.length ? 'No ticke
       :title="sprint.name"
       :collapsed="collapsed"
       :controls="`${id}-rows`"
-      :label="`Tickets of ${sprint.name}`"
+      :toggle-aria-label="`Tickets of ${sprint.name}`"
       :tag="closed ? 'h3' : 'h2'"
       @toggle="toggle(sprint)"
       @contextmenu="onContextmenu"
@@ -106,7 +106,7 @@ const empty = computed(() => (isFiltering.value && rows.value.length ? 'No ticke
         </Button>
         <DropMenu ref="menu" :items="items" role="menuitem" :keep-open="false" @pick="pick">
           <template #trigger="{ open, toggle: openMenu }">
-            <OverflowButton ref="more" :label="`Actions for ${sprint.code}`" :expanded="open" @click="openMenu" />
+            <OverflowButton ref="more" :aria-label="`Actions for ${sprint.code}`" :expanded="open" @click="openMenu" />
           </template>
         </DropMenu>
       </template>

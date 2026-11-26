@@ -20,7 +20,7 @@ const { text } = useTicketsView();
     <SearchHeader
       v-model="text"
       data-tickets-search
-      label="Filter by code or title"
+      aria-label="Filter by code or title"
       shortcut="/"
       wrap
       :hide-button="state !== 'ready'"

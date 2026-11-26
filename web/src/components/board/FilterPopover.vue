@@ -15,7 +15,7 @@ import { makeDisabledProps } from '@/props/makeDisabledProps.js';
 const props = defineProps({
   ...makeDisabledProps(),
   /** The menu's name, drawn on its button. */
-  label: { type: String, required: true },
+  text: { type: String, required: true },
   /** The menu's choices, each with a value and a label and, for a priority or a person, the data its glyph needs. */
   options: {
     type: /** @type {import('vue').PropType<{ value: string, label: string, prio?: string, handle?: string, nobody?: boolean, type?: string }[]>} */ (
@@ -43,7 +43,7 @@ const { items, pick } = useFilterMenu(() => props.options, selection);
         @click="onToggle"
       >
         <Flex tag="span" inline align="center" gap="small">
-          {{ label }}
+          {{ text }}
           <Badge v-if="selection.length" color="primary">{{ selection.length }}</Badge>
           <IconChevronDown size="small" />
         </Flex>

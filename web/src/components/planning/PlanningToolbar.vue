@@ -41,7 +41,7 @@ const isPhone = useMediaQuery('(max-width: 760px)');
           v-for="m in menus"
           :key="m.key"
           v-model="filters[m.key]"
-          :label="m.label"
+          :text="m.label"
           :options="m.options"
           :no-data-text="m.noDataText"
           :disabled="disabled"
@@ -53,7 +53,7 @@ const isPhone = useMediaQuery('(max-width: 760px)');
       <Divider vertical strong aria-hidden="true" class="planning-toolbar-divider" />
       <SortControl
         :items="sortItems"
-        :label="sortLabel"
+        :text="sortLabel"
         :direction="sort.direction"
         :disabled="disabled"
         @pick="pickSort"

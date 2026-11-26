@@ -24,7 +24,7 @@ function mount(initial = '', props = {}, slots = { default: () => 'Board', appen
       h(
         SearchHeader,
         {
-          label: 'Filter by code or title',
+          ariaLabel: 'Filter by code or title',
           shortcut: '/',
           modelValue: query.value,
           'onUpdate:modelValue': (v) => (query.value = v),

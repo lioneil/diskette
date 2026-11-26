@@ -7,16 +7,16 @@ import VisuallyHidden from '@/components/display/VisuallyHidden.vue';
 defineProps({
   /** The number to show. */
   count: { type: Number, required: true },
-  /** What the number counts, written out for a screen reader and the tooltip, such as `3 comments`. */
-  label: { type: String, required: true },
+  /** The accessible name, which a caller writes as `aria-label`, written as hidden text and shown as the tooltip, such as `3 comments`. */
+  ariaLabel: { type: String, required: true },
 });
 </script>
 
 <template>
-  <Flex tag="span" inline align="center" gap="x-small" class="count-stat" :title="label">
+  <Flex tag="span" inline align="center" gap="x-small" class="count-stat" :title="ariaLabel">
     <slot name="icon" />
     <Block tag="span" aria-hidden="true">{{ count }}</Block>
-    <VisuallyHidden>{{ label }}</VisuallyHidden>
+    <VisuallyHidden>{{ ariaLabel }}</VisuallyHidden>
   </Flex>
 </template>
 

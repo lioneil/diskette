@@ -16,14 +16,12 @@ import { makeDisabledProps } from '@/props/makeDisabledProps.js';
 /**
  * A search field. It binds "/" to itself unless `shortcut` is off, as the palette and the search header do; the
  * palette passes its own icons through the prepend slot. The class and style go to the root, and other attributes go
- * to the input.
+ * to the input. A caller names it with `aria-label`.
  */
 const props = defineProps({
   ...makeColorProps(),
   ...makeVariantProps({ variant: 'outline' }),
   ...makeDisabledProps(),
-  /** The input's accessible name. */
-  label: { type: String, required: true },
   /** Text shown while the input is empty. */
   placeholder: { type: String, default: '' },
   /** Focus the field when it mounts, with the caret at the end of its text. */
@@ -78,7 +76,6 @@ const { press, onKeydown } = useSearchInput(
       v-autofocus="props.autofocus"
       class="search-input-field"
       :placeholder="props.placeholder"
-      :aria-label="props.label"
       :disabled="props.disabled"
       autocomplete="off"
       v-bind="elementAttrs"

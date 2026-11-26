@@ -9,12 +9,10 @@ import { makeDisabledProps } from '@/props/makeDisabledProps.js';
 
 /**
  * A button that looks like a select and opens a menu. The slot draws what leads the value, such as a dot. The class
- * and style go to the root, and other attributes, such as a menu's trigger listeners, go to the button.
+ * and style go to the root, and other attributes, such as a menu's trigger listeners, go to the button. A caller names it with `aria-label`; without one the visible text names it.
  */
 const props = defineProps({
   ...makeDisabledProps(),
-  /** The accessible name of the button; empty leaves the visible text to name it. */
-  label: { type: String, default: '' },
   /** Whether the menu it opens is open. */
   expanded: { type: Boolean, default: false },
   /** The chosen value, drawn after the slot. */
@@ -42,7 +40,6 @@ const { rootAttrs, elementAttrs } = useSplitAttrs();
       :disabled="props.disabled"
       aria-haspopup="menu"
       :aria-expanded="props.expanded"
-      :aria-label="props.label || undefined"
     >
       <Flex tag="span" align="center" gap="small">
         <slot />

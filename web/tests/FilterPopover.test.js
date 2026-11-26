@@ -15,7 +15,7 @@ async function open(props) {
   app = createApp({
     render: () =>
       h(FilterPopover, {
-        label: 'Menu',
+        text: 'Menu',
         modelValue: selection.value,
         'onUpdate:modelValue': (v) => (selection.value = v),
         ...props,

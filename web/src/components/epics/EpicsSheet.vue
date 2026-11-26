@@ -54,7 +54,7 @@ const { noHandles, onKeydown, onOpen } = useEpicsSheet(props, emit);
         role="dialog"
         aria-modal="true"
         aria-label="Epics"
-        label="Resize the Epics sheet"
+        handle-aria-label="Resize the Epics sheet"
         :panel="noHandles"
         :handles="false"
         :border="phone ? 't' : 's'"
@@ -64,7 +64,7 @@ const { noHandles, onKeydown, onOpen } = useEpicsSheet(props, emit);
         <SheetGrabber v-if="phone" />
         <EpicsCard sheet :state="state" @retry="emit('retry')" @open="onOpen" @new="emit('new')">
           <template #actions>
-            <CloseButton data-epics-close label="Close Epics" @click="emit('close', true)" />
+            <CloseButton data-epics-close aria-label="Close Epics" @click="emit('close', true)" />
           </template>
         </EpicsCard>
       </DrawerPanel>

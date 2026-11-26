@@ -22,7 +22,7 @@ useBoardFilterAnnouncement();
 
 <template>
   <PageHeader wrap>
-    <SearchHeader v-model="text" label="Filter by code or title" shortcut="/" wrap>
+    <SearchHeader v-model="text" aria-label="Filter by code or title" shortcut="/" wrap>
       <PageHeaderTitle>Board</PageHeaderTitle>
       <Block tag="span" class="board-toolbar-count" aria-live="polite">{{ count }}</Block>
       <template #append>
@@ -40,7 +40,7 @@ useBoardFilterAnnouncement();
                 v-for="m in menus"
                 :key="m.key"
                 v-model="filters[m.key]"
-                :label="m.label"
+                :text="m.label"
                 :options="m.options"
                 :no-data-text="m.noDataText"
               />
@@ -49,7 +49,7 @@ useBoardFilterAnnouncement();
               <IconX size="default" /> Clear
             </Button>
             <Divider vertical strong aria-hidden="true" class="board-toolbar-divider" />
-            <SortControl :items="sortItems" :label="sortLabel" @pick="pickSort" @step="pickSort" />
+            <SortControl :items="sortItems" :text="sortLabel" @pick="pickSort" @step="pickSort" />
           </Flex>
         </Flex>
       </template>
