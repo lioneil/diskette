@@ -35,6 +35,12 @@ afterEach(() => {
 });
 
 describe('FilterPopover', () => {
+  it('draws its text on the button', async () => {
+    await open({ text: 'Priority', options: [] });
+
+    expect(root.querySelector('button').textContent).toContain('Priority');
+  });
+
   it('draws a type glyph in a Type option', async () => {
     const body = await open({ options: [{ value: 'bug', label: 'bug', type: 'bug' }] });
     const row = body.querySelector('[role^="menuitem"]');
