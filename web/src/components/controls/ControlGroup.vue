@@ -2,9 +2,9 @@
 import { makeDisabledProps } from '@/props/makeDisabledProps.js';
 
 const props = defineProps({
+  ...makeDisabledProps(),
   /** The name of the group, read by assistive technology. */
   legend: { type: String, required: true },
-  ...makeDisabledProps(),
 });
 </script>
 

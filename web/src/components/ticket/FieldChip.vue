@@ -31,7 +31,10 @@ const props = defineProps({
   }),
   /** The field the chip shows; the chip carries it as `data-field`. */
   field: { type: String, required: true },
-  /** The accessible name, which a caller writes as `aria-label`, written as hidden text and shown, with the shortcut, as the tooltip, such as `Priority: High`. */
+  /**
+   * The accessible name, which a caller writes as `aria-label`, written as hidden text and shown, with the shortcut, as
+   * the tooltip, such as `Priority: High`.
+   */
   ariaLabel: { type: String, required: true },
   /** The role of the menu's items. */
   role: { type: String, default: 'menuitemradio' },
