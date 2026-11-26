@@ -6,9 +6,10 @@ reporter: lioneil
 labels: [web, components]
 points: 8
 created: 2026-11-20T19:16:41+08:00
-updated: 2026-11-26T09:25:03+08:00
+updated: 2026-11-26T09:40:18+08:00
 sprint: SPRINT-0006
 assignee: lioneil
+resolved: 2026-11-26T09:40:18+08:00
 ---
 
 ### Summary
@@ -29,4 +30,4 @@ Mirror the Modal family: `Card` takes `Sheet`'s surface props it needs (`tag`, `
 - [x] The cards named in the summary are built from them, and a search of `web/src/components` finds no `Sheet` with `border` and `rounded="default"` outside `Card.vue`.
 - [x] `web/src/props/makeTagProps.js` declares `tag`, `makeLayoutProps` spreads it, and CLAUDE.md's Code grounding check 1 names it.
 - [x] `make web-lint` and `npm test` in `web/` pass.
-- [ ] The user confirms in the browser that the Board lanes, the Planning page's sprint groups, backlog, Epics card and loading skeleton, the Settings cards, and the Tickets page's table, error and empty states look as before, at 1440 px and 390 px in both themes.
+- [x] The user confirms in the browser that the Board lanes, the Planning page's sprint groups, backlog, Epics card and loading skeleton, the Settings cards, and the Tickets page's table, error and empty states look as before, at 1440 px and 390 px in both themes.
