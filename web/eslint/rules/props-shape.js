@@ -1,6 +1,6 @@
 import { basename } from 'node:path';
 
-// props/makeXProps.js (or .ts) exports one function, makeXProps(overrides), that takes at most one parameter, the prop options a component merges over the shared props, and returns a fresh object. It holds no state.
+// props/makeXProps.js (or .ts) exports one function, makeXProps(defaults), that takes at most one parameter, the defaults a component sets by prop name, and returns a fresh object. It holds no state.
 const NAME = /^make[A-Z][A-Za-z0-9]*Props\.[jt]s$/;
 const isFunction = (n) => n?.type === 'ArrowFunctionExpression' || n?.type === 'FunctionExpression';
 const isRuntimeVue = (s) =>
@@ -18,7 +18,7 @@ export default {
       name: 'A props file is named make<Name>Props.js.',
       exports: '{{ file }} exports one function, {{ expected }}, and nothing else.',
       vue: 'A props factory holds no state, so it imports nothing from vue. Put behavior in a composable.',
-      param: '{{ expected }} takes at most one parameter: the prop options a component merges over the shared props.',
+      param: '{{ expected }} takes at most one parameter: the defaults a component sets, by prop name.',
     },
   },
   create(context) {

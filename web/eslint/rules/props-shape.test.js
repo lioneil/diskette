@@ -44,10 +44,10 @@ tester.run('props-shape', rule, {
       filename: at('makeControlProps.js'),
       code: 'const shared = { label: String };\nexport const makeControlProps = () => ({ ...shared });',
     },
-    // A factory takes the overrides a component merges over the shared props.
+    // A factory takes the defaults a component sets, by prop name.
     {
       filename: at('makeControlProps.js'),
-      code: 'const shared = { label: String };\nexport const makeControlProps = (overrides) => merge(shared, overrides);',
+      code: 'const shared = { label: String };\nexport const makeControlProps = (defaults) => applyDefaults(shared, defaults);',
     },
     // A function declaration is a factory too.
     {
@@ -85,7 +85,7 @@ tester.run('props-shape', rule, {
     },
     {
       filename: at('makeControlProps.js'),
-      code: 'export const makeControlProps = (overrides, extra) => ({ label: String, ...overrides, ...extra });',
+      code: 'export const makeControlProps = (defaults, extra) => ({ label: String, ...defaults, ...extra });',
       errors: [{ messageId: 'param' }],
     },
   ],
@@ -122,7 +122,7 @@ if (tsParser) {
       },
       {
         filename: at('makeControlProps.ts'),
-        code: 'export const makeControlProps = (overrides?: object, extra?: object) => ({ ...overrides, ...extra });',
+        code: 'export const makeControlProps = (defaults?: object, extra?: object) => ({ ...defaults, ...extra });',
         errors: [{ messageId: 'param' }],
       },
       {
