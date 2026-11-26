@@ -8,7 +8,7 @@ labels: [web]
 points: 3
 parent: DEV-0094
 created: 2026-11-17T13:26:29+08:00
-updated: 2026-11-26T11:03:09+08:00
+updated: 2026-11-26T11:35:31+08:00
 sprint: SPRINT-0006
 links: {blocks: [DEV-0166]}
 rank: 159744
@@ -66,10 +66,10 @@ A parent that leaves out `items` no longer gets Vue's missing-prop warning in de
 
 ### Done when
 
-- [ ] `makeItemsProps` given `label` and `key` for `itemTitle` and `itemValue` returns them as those props' defaults with their shared `type`, covered in `web/tests/makeItemsProps.test.js`.
-- [ ] `makeColorProps` given `info` for `color`, and `makeVariantProps` given `ghost` for `variant`, return that default with the shared `type` and `validator`, covered in `web/tests/makeColorProps.test.js`.
-- [ ] No caller passes a prop options object to a props factory, and `useMerge.js` is gone.
-- [ ] `npm run lint`'s type check passes with each caller's `items` typed as before.
-- [ ] `FieldChip` still opens its popover when it has no items, covered in `web/tests/FieldChip.test.js`.
-- [ ] The factories' JSDoc, CLAUDE.md check 1 and the guide (changed in `codrasil/coding`, brought back with `install.sh`) describe the value form.
-- [ ] `npm test`, `npm run lint`, `npm run lint:rules` and `npm run build` pass.
+- [x] `makeItemsProps` given `label` and `key` for `itemTitle` and `itemValue` returns them as those props' defaults with their shared `type`, covered in `web/tests/makeItemsProps.test.js`.
+- [x] `makeColorProps` given `info` for `color`, and `makeVariantProps` given `ghost` for `variant`, return that default with the shared `type` and `validator`, covered in `web/tests/makeColorProps.test.js`.
+- [x] No caller passes a prop options object to a props factory, and `useMerge.js` is gone.
+- [x] `npm run lint`'s type check passes with each caller's `items` typed as before.
+- [x] `FieldChip` still opens its popover when it has no items, covered in `web/tests/FieldChip.test.js`.
+- [x] The factories' JSDoc, CLAUDE.md check 1 and the guide (changed in `codrasil/coding`, brought back with `install.sh`) describe the value form.
+- [x] `npm test`, `npm run lint`, `npm run lint:rules` and `npm run build` pass.

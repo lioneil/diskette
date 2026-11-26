@@ -437,7 +437,7 @@ The `codrasil/coding` guide states the value form, through a pull request in tha
 
 - Modify: `docs/wiki/coding/` (replaced whole by `install.sh`)
 
-- [ ] **Step 1: After the pull request merges**, update the guide's clone:
+- [x] **Step 1: After the pull request merges**, update the guide's clone:
 
   ```
   cd /storage/development/codrasil/coding
@@ -445,14 +445,14 @@ The `codrasil/coding` guide states the value form, through a pull request in tha
   git pull
   ```
 
-- [ ] **Step 2: Reinstall** the stacks recorded in `docs/wiki/coding/.coding` (`vue javascript`); the script refuses to run while either tree has uncommitted changes:
+- [x] **Step 2: Reinstall** the stacks recorded in `docs/wiki/coding/.coding` (`vue javascript`); the script refuses to run while either tree has uncommitted changes:
 
   ```
   cd /storage/development/codrasil/coding
   ./install.sh /storage/development/lioneil/diskette
   ```
 
-- [ ] **Step 3: Check:**
+- [x] **Step 3: Check:**
 
   ```
   cd /storage/development/lioneil/diskette
@@ -461,7 +461,7 @@ The `codrasil/coding` guide states the value form, through a pull request in tha
   ```
 
   The first prints `0` for each file, and the second a number above 0.
-- [ ] **Step 4: Commit:**
+- [x] **Step 4: Commit:**
 
   ```
   git add docs/wiki/coding
@@ -470,9 +470,9 @@ The `codrasil/coding` guide states the value form, through a pull request in tha
 
 ### Testing
 
-- [ ] **Unit** · N/A: documentation.
-- [ ] **Feature** · `bash install.test.sh` and `cspell` in the guide repository pass.
-- [ ] **Verification** · the ticket's Done when item for the guide: the pull request merged, reinstalled, and the search in Task 6 Step 3 holds.
+- [x] **Unit** · N/A: documentation.
+- [x] **Feature** · `bash install.test.sh` and `cspell` in the guide repository pass. Ran at `1b67ae4`: install.test.sh exit 0, cspell 0 issues in `vue/` and `typescript/`.
+- [x] **Verification** · the ticket's Done when item for the guide: the pull request merged, reinstalled, and the search in Task 6 Step 3 holds. codrasil/coding#13 merged as `c77234a`, reinstalled in `a7f74bb`; `structure.md` and `composables.md` have 0 `useMerge`, and `composables.md` has 9 `usePropDefaults`. Full checks at `a7f74bb`: 2092 tests passed, lint exit 0, lint:rules 248 pass 0 fail, build exit 0.
 
 ##### Manual
 
