@@ -4,17 +4,17 @@ type: task
 priority: Medium
 assignee: lioneil
 reporter: lioneil
-points: 3
+points: 2
 parent: DEV-0069
 created: 2026-11-26T19:44:39+08:00
-updated: 2026-11-26T19:45:04+08:00
+updated: 2026-11-26T20:15:23+08:00
 sprint: SPRINT-0007
 rank: 21402
 ---
 
 ### Summary
 
-Draw Diskette's system tray icon from the mark the user approves in DEV-0203, in the sizes and formats Linux, macOS and Windows expect, so a tray app for the boards a machine serves (DEV-0157) and the release archives have them ready. The user wants the branding in place before the repository goes public. Nothing runs in a tray yet, so no behaviour changes.
+Add Diskette's system tray icons, drawn outside the repository from the approved mark, in the sizes and formats Linux, macOS and Windows expect, so a tray app for the boards a machine serves (DEV-0157) and the release archives have them ready. The user wants the branding in place before the repository goes public. Nothing runs in a tray yet, so no behaviour changes.
 
 ### Impact
 
@@ -23,7 +23,7 @@ Draw Diskette's system tray icon from the mark the user approves in DEV-0203, in
 
 ### Approach
 
-- Simplify the approved mark to one color and one silhouette that stays readable at 16 px, and align it to the pixel grid at 16, 22, 24 and 32 px.
+- The icons are drawn outside the repository, in parallel with the sprint, as one color and one silhouette that stays readable at 16 px, aligned to the pixel grid at 16, 22, 24 and 32 px. This ticket's 2 points are checking and adding the files.
 - macOS: template images, black with alpha, named for the system's tinting:
 
   ```
@@ -47,11 +47,11 @@ Draw Diskette's system tray icon from the mark the user approves in DEV-0203, in
   ```
 
 - Keep the files in `assets/tray/` at the repository root, beside the logo's `assets/brand/`.
-- A static mockup page shows each icon at 1x and 2x on light and dark menu bars, taskbars and panels, for the user's approval before the files are final.
+- A static check page shows each icon at 1x and 2x on light and dark menu bars, taskbars and panels, so the user can confirm them before the commit.
 
 ### Done when
 
-- [ ] The user approves the tray icon from the mockup page.
+- [ ] The user confirms the tray icons on the check page.
 - [ ] `assets/tray/` holds the macOS, Windows and Linux files listed above, each at the sizes listed.
 - [ ] Each icon is readable at 16 px on a light and a dark menu bar or taskbar, checked on the mockup page at 1x and 2x.
 - [ ] The macOS template images hold only black and alpha, so the menu bar tints them in both themes.

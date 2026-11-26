@@ -4,7 +4,7 @@ type: epic
 priority: Low
 reporter: lioneil
 created: 2026-11-02T08:58:56+08:00
-updated: 2026-11-26T19:44:49+08:00
+updated: 2026-11-26T20:15:29+08:00
 rank: 58368
 ---
 
@@ -25,5 +25,5 @@ Give Diskette a recognizable identity and the pages that explain it: a logo and 
 
 The user wants the logo, the favicons and the tray icons in place before the repository goes public (DEV-0189); the rest of the scope is not yet tickets.
 
-1. DEV-0203: Draw the Diskette logo and favicons (5)
-2. DEV-0204: Draw the system tray icons (3), blocked by DEV-0203
+1. DEV-0203: Draw the Diskette logo and favicons (2, integration; the mark is designed outside the repository)
+2. DEV-0204: Draw the system tray icons (2, integration; the icons are drawn outside the repository)

@@ -1,8 +1,21 @@
 ---
 name: Pre-release
-state: planned
+state: active
 start: 2026-11-30
 end: 2026-12-06
+committed:
+  - {code: DEV-0088, points: 5}
+  - {code: DEV-0089, points: 3}
+  - {code: DEV-0090, points: 3}
+  - {code: DEV-0092, points: 3}
+  - {code: DEV-0093, points: 5}
+  - {code: DEV-0122, points: 1}
+  - {code: DEV-0132, points: 3}
+  - {code: DEV-0171, points: 5}
+  - {code: DEV-0172, points: 3}
+  - {code: DEV-0182, points: 5}
+  - {code: DEV-0203, points: 2}
+  - {code: DEV-0204, points: 2}
 ---
 
 ## Goal

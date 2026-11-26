@@ -5,13 +5,13 @@ priority: Medium
 assignee: lioneil
 reporter: lioneil
 labels: [web]
-points: 5
+points: 2
 parent: DEV-0069
 created: 2026-11-26T19:44:39+08:00
-updated: 2026-11-26T19:45:03+08:00
-links: {blocks: [DEV-0204]}
+updated: 2026-11-26T20:15:29+08:00
 sprint: SPRINT-0007
 rank: 19750
+links: {relates: [DEV-0204]}
 ---
 
 ### Goal
@@ -28,8 +28,8 @@ The project gets a recognisable identity for the public launch: the tab, the app
 
 ### Acceptance Criteria
 
-1. [ ] A static mockup page shows three directions for the mark, each in light and dark, at 16, 32 and 128 px, and in the app bar beside a project name. The user picks one, and rounds of changes follow until the user approves the mark.
-2. [ ] The approved mark ships as SVG in two forms, the mark alone and the mark with the word Diskette, each in a light and a dark version, in a new `assets/brand/` folder at the repository root, where the README and DEV-0069's About page read them.
+1. [ ] The mark is designed outside the repository, in parallel with the sprint, and arrives approved as SVG: the mark alone and the mark with the word Diskette, each in a light and a dark version. This ticket's 2 points are the integration.
+2. [ ] The four SVG files are in a new `assets/brand/` folder at the repository root, where the README and DEV-0069's About page read them.
 3. [ ] The tab icon is `/favicon.svg`, whose colors follow `prefers-color-scheme` inside the file so it reads on light and dark tab strips, with `/favicon.ico` (16, 32 and 48 px) for browsers without SVG icons and `/apple-touch-icon.png` (180 px). The three files are in `web/public/`, and `web/index.html` links all three.
 4. [ ] The app bar's brand shows the mark before the project name, at the height of the name's text, in the theme's colors. The brand link's accessible name is unchanged, and the mark is decorative (`aria-hidden="true"`).
 5. [ ] Every mark keeps a contrast of at least 3:1 against the app bar and the README's background in both themes.
@@ -58,7 +58,7 @@ The mark in the app bar is decorative, so the brand link keeps its name, the pro
 
 #### Components and styling
 
-New: `BrandMark.vue` in `components/brand/`, the mark as an inline SVG whose colors come from the theme's tokens, used by `Brand.vue`. Reused: `Brand.vue`, `Flex`, `TicketKeyBadge`. The user approves the mark from the static mockup page before any file ships.
+New: `BrandMark.vue` in `components/brand/`, the approved mark as an inline SVG whose colors come from the theme's tokens, used by `Brand.vue`. Reused: `Brand.vue`, `Flex`, `TicketKeyBadge`. The user sees the app bar with the mark in both themes before it is committed.
 
 #### Responsive layout
 
@@ -98,6 +98,6 @@ DEV-0084's README rewrite shows the wordmark at its top, light or dark with GitH
 ### Additional information
 
 - Source: the user's list on 2026-11-26 of what must ship before going public: bulk operations, Diskette branding (logos, favicons, system tray icons) and the Settings revamp.
-- Design: the static mockup page of AC 1, approved by the user before the build.
+- Design: the mark is designed and approved outside the repository; the user checks the app bar with it in both themes before the commit.
 - Related: DEV-0069 (epic), DEV-0084 (README), DEV-0189 (going public).
 - Open questions: none.

@@ -7,8 +7,9 @@ labels: [web]
 points: 3
 parent: DEV-0017
 created: 2026-11-02T22:09:01+08:00
-updated: 2026-11-15T16:47:28+08:00
-rank: 20380
+updated: 2026-11-26T20:12:21+08:00
+rank: 21350
+sprint: SPRINT-0007
 ---
 
 A writer drags a selection of rows on the Planning page and drops them together into a sprint, the Backlog, or a place in a group. Follows DEV-0088, which adds the selection.
