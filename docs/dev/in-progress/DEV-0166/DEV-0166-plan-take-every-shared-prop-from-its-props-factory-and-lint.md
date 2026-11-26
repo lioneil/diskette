@@ -635,8 +635,8 @@ CLAUDE.md and the `codrasil/coding` guide state the concept scope, the key meani
 
 ### Testing
 
-- [ ] **Unit** · N/A: documentation.
-- [ ] **Feature** · `bash install.test.sh` and `cspell` in the guide repository pass.
+- [x] **Unit** · N/A: documentation.
+- [x] **Feature** · `bash install.test.sh` and `cspell` in the guide repository pass. Ran at `86c7cb8`: install.test.sh exit 0, cspell 0 issues in `vue/` and `typescript/`; codrasil/coding#14 opened.
 - [ ] **Verification** · Spec VP-5: the pull request merged, the guide reinstalled, and the comparison in Task 10 Step 3 finds no factory, key or meaning that one of CLAUDE.md, the JSDoc and `structure.md` contradicts or leaves out. Then Spec VP-6's suite: `npm test`, `npm run lint`, `npm run lint:rules` and `npm run build` exit 0.
 
 ##### Manual
