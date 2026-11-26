@@ -8,9 +8,10 @@ labels: [web]
 points: 8
 parent: DEV-0094
 created: 2026-11-17T13:26:29+08:00
-updated: 2026-11-26T18:48:26+08:00
+updated: 2026-11-26T19:07:20+08:00
 sprint: SPRINT-0006
 links: {blocks: [DEV-0188]}
+resolved: 2026-11-26T19:07:20+08:00
 ---
 
 ### Summary
@@ -59,5 +60,5 @@ Paths are under `web/src/components/`. `color`, `variant`, `items`, `itemTitle` 
 - [x] No component under `web/src` writes by hand a prop that a factory declares.
 - [x] CLAUDE.md check 1 and Lessons for agent briefs include the no-exception line.
 - [x] The factories' JSDoc, CLAUDE.md and `structure.md` after `install.sh` state the same scope.
-- [ ] The user checks the board at 1440 px and 390 px in both themes and sees no change.
+- [x] The user checks the board at 1440 px and 390 px in both themes and sees no change.
 - [x] `npm test`, `npm run lint:rules` and `npm run build` pass.
