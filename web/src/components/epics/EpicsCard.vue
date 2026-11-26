@@ -1,9 +1,10 @@
 <script setup>
 import { computed, toRef, useId, useTemplateRef } from 'vue';
 import Block from '@/components/containers/Block.vue';
+import Card from '@/components/containers/Card.vue';
+import CardBody from '@/components/containers/CardBody.vue';
 import Flex from '@/components/containers/Flex.vue';
 import List from '@/components/containers/List.vue';
-import Sheet from '@/components/containers/Sheet.vue';
 import Button from '@/components/controls/Button.vue';
 import Badge from '@/components/feedback/Badge.vue';
 import EmptyMessage from '@/components/feedback/EmptyMessage.vue';
@@ -71,7 +72,7 @@ const { isWorking, retry } = useRetryButton(() => emit('retry'));
 </script>
 
 <template>
-  <Sheet
+  <Card
     ref="card"
     :tag="props.sheet ? 'div' : 'aside'"
     :border="!props.sheet"
@@ -91,7 +92,7 @@ const { isWorking, retry } = useRetryButton(() => emit('retry'));
     >
       <template #actions><slot name="actions" /></template>
     </EpicsHeader>
-    <Block class="epics-card-scroll">
+    <CardBody class="epics-card-scroll">
       <Flex v-if="props.state === 'loading'" direction="column" gap="default" aria-hidden="true">
         <SkeletonLines v-for="n in 3" :key="n" :widths="['100%', '70%']" />
       </Flex>
@@ -141,9 +142,9 @@ const { isWorking, retry } = useRetryButton(() => emit('retry'));
           />
         </List>
       </Block>
-    </Block>
+    </CardBody>
     <EpicsMenu ref="menu" :items="items(current)" @pick="pick" />
-  </Sheet>
+  </Card>
 </template>
 
 <style scoped>
