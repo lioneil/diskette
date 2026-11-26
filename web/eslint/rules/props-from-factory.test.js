@@ -41,6 +41,24 @@ before(() => {
     join(dir, 'src', 'props', 'makeDensityProps.js'),
     factory('makeDensityProps', { name: 'densityProps', body: "density: { type: String, default: 'default' }" }),
   );
+  writeFileSync(
+    join(dir, 'src', 'props', 'makeInlineProps.js'),
+    `const { applyDefaults } = usePropDefaults();
+
+export const makeInlineProps = (defaults) => applyDefaults({ inline: { type: String, default: '' } }, defaults);
+`,
+  );
+  writeFileSync(
+    join(dir, 'src', 'props', 'makeLookupProps.js'),
+    `const { applyDefaults } = usePropDefaults();
+
+const sizes = { small: 1 };
+
+const lookupProps = { lookup: { type: String, default: 'small' } };
+
+export const makeLookupProps = (defaults) => applyDefaults(lookupProps, defaults);
+`,
+  );
 });
 after(() => rmSync(dir, { recursive: true, force: true }));
 
@@ -61,6 +79,7 @@ tester.run('props-from-factory', rule, {
     file('defineProps({ ...makeDisabledProps(), open: { type: Boolean, default: false } });'),
     file('defineProps({ ticketType: { type: String, required: true } });'),
     file("defineProps({ ...makeControlProps({ label: 'Status' }) });"),
+    file('defineProps({ small: { type: Number, default: 1 } });'),
     {
       filename: join(dir, 'elsewhere/X.vue'),
       code: sfc('defineProps({ disabled: { type: Boolean, default: false } });'),
@@ -74,6 +93,8 @@ tester.run('props-from-factory', rule, {
       'label',
       'makeControlProps',
     ),
+    bad("defineProps({ inline: { type: String, default: '' } });", 'inline', 'makeInlineProps'),
+    bad('defineProps({ ...makeControlProps(), disabled: { type: Boolean } });', 'disabled', 'makeDisabledProps'),
     bad("defineProps({ density: { type: String, default: 'default' } });", 'density', 'makeDensityProps'),
     bad("const props = defineProps({ 'disabled': { type: Boolean } });", 'disabled', 'makeDisabledProps'),
   ],
