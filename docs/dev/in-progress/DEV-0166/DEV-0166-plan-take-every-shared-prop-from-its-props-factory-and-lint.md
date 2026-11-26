@@ -347,9 +347,9 @@ Every hand-written prop moves onto its factory or takes its new name, with every
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/RadioGroup.test.js`: hint shown and described, errors in place of the hint, disabled group.
-- [ ] **Feature** · every existing component test passes with its expected strings unchanged: `FilterPopover.test.js`, `FieldChip.test.js`, `TicketTypeMenu.test.js`, `SearchHeader.test.js`, `BoardToolbar.test.js`, `SearchInput.test.js`, `DropMenu.test.js`, `TicketContextMenu.test.js`.
-- [ ] **Verification** · Spec VP-2 and VP-6: `npm run lint:js` and `npm run lint:types` exit 0, the Task 6 Step 4 search prints nothing, and the Manual below finds every accessible name, tooltip and text equal in both builds.
+- [x] **Unit** · `web/tests/RadioGroup.test.js`: hint shown and described, errors in place of the hint, disabled group. Passed at `239b5ae`.
+- [x] **Feature** · every existing component test passes with its expected strings unchanged: `FilterPopover.test.js`, `FieldChip.test.js`, `TicketTypeMenu.test.js`, `SearchHeader.test.js`, `BoardToolbar.test.js`, `SearchInput.test.js`, `DropMenu.test.js`, `TicketContextMenu.test.js`. Passed at `239b5ae`: 2109 tests, no expected string changed.
+- [ ] **Verification** · Spec VP-2 and VP-6: `npm run lint:js` and `npm run lint:types` exit 0, the Task 6 Step 4 search prints nothing, and the Manual below finds every accessible name, tooltip and text equal in both builds. VP-2 held at `239b5ae`: `npm run lint` exit 0 (lint:js and lint:types included), the search checked 66 tags and printed no missed caller; VP-6's browser comparison runs with the guide rehearsal.
 
 ##### Manual *(covers VP-2, VP-6)*
 
@@ -409,7 +409,7 @@ Every hand-written prop moves onto its factory or takes its new name, with every
 - Consumes: from `web/eslint/classes.js`: `srcRoot(filename: string): string | null` (the `…/src` folder a file belongs to), `cached(file: string, make: (code: string) => T): T` (reads a file through a cache keyed by its modification time).
 - Produces: the rule object `{ meta, create }` with `meta.messages.handWritten` and one option, `{ guide?: string }`.
 
-- [ ] **Step 1: Write the spec** in `props-from-factory.test.js`, mirroring `no-shared-class.test.js`: `RuleTester.describe = describe; RuleTester.it = it;`, a `mkdtempSync(join(tmpdir(), 'props-from-factory-'))` folder with `src/props/` and `src/components/`, and `languageOptions: { parser: vueParser, ecmaVersion: 'latest', sourceType: 'module' }`. Write these factories into `src/props/`, each in the value form:
+- [x] **Step 1: Write the spec** in `props-from-factory.test.js`, mirroring `no-shared-class.test.js`: `RuleTester.describe = describe; RuleTester.it = it;`, a `mkdtempSync(join(tmpdir(), 'props-from-factory-'))` folder with `src/props/` and `src/components/`, and `languageOptions: { parser: vueParser, ecmaVersion: 'latest', sourceType: 'module' }`. Write these factories into `src/props/`, each in the value form:
 
   ```js
   // makeDisabledProps.js
@@ -433,14 +433,14 @@ Every hand-written prop moves onto its factory or takes its new name, with every
   - invalid: `defineProps({ ...makeControlProps(), label: { type: String, required: true } })`, one error for `label` naming `makeControlProps`.
   - invalid: with `src/props/makeDensityProps.js` (`densityProps = { density: … }`) written in the setup beside the other factories, `defineProps({ density: { type: String, default: 'default' } })` reports `density` naming `makeDensityProps`.
   - invalid: `const props = defineProps({ 'disabled': { type: Boolean } })`, a string key, reported.
-- [ ] **Step 2: Run it, watch it fail:** create the rule as `export default { meta: { messages: { handWritten: '' }, schema: [] }, create: () => ({}) }`, then:
+- [x] **Step 2: Run it, watch it fail:** create the rule as `export default { meta: { messages: { handWritten: '' }, schema: [] }, create: () => ({}) }`, then:
 
   ```
   node --test eslint/rules/props-from-factory.test.js
   ```
 
   Every invalid case fails with "Should have 1 error but had 0".
-- [ ] **Step 3: Implement** `props-from-factory.js`. The parts a careful engineer could still get wrong, verbatim:
+- [x] **Step 3: Implement** `props-from-factory.js`. The parts a careful engineer could still get wrong, verbatim:
 
   ```js
   import { readdirSync } from 'node:fs';
@@ -469,22 +469,22 @@ Every hand-written prop moves onto its factory or takes its new name, with every
   ```
 
   `meta`: `type: 'suggestion'`, `docs.description: 'Take every prop a props factory declares from that factory'`, `schema: [{ type: 'object', properties: { guide: { type: 'string' } }, additionalProperties: false }]`. A header comment states the rule in one line, as `props-shape.js` has one.
-- [ ] **Step 4: Run it, watch it pass:**
+- [x] **Step 4: Run it, watch it pass:**
 
   ```
   node --test eslint/rules/props-from-factory.test.js
   npm run lint:rules
   ```
 
-- [ ] **Step 5: Turn it on.** `plugin.js` imports it as `propsFromFactory` and registers `'props-from-factory': propsFromFactory` in alphabetical order; `eslint.config.js` adds `'local/props-from-factory': 'error'` to the `files: ['src/**/*.vue']` block, after `'local/import-direction'`. Then:
+- [x] **Step 5: Turn it on.** `plugin.js` imports it as `propsFromFactory` and registers `'props-from-factory': propsFromFactory` in alphabetical order; `eslint.config.js` adds `'local/props-from-factory': 'error'` to the `files: ['src/**/*.vue']` block, after `'local/import-direction'`. Then:
 
   ```
   npm run lint
   ```
 
   Exit 0. A report here is a prop Phase 2 missed: move it onto its factory, never suppress it.
-- [ ] **Step 6: Show the rule bites on the real tree.** Add `disabled: { type: Boolean, default: false },` by hand to `defineProps` in `src/components/sidebar/NavRow.vue`, run `npx eslint src/components/sidebar/NavRow.vue`, expect `disabled is declared by makeDisabledProps`, then restore the file with `git checkout -- src/components/sidebar/NavRow.vue`.
-- [ ] **Step 7: Commit:**
+- [x] **Step 6: Show the rule bites on the real tree.** Add `disabled: { type: Boolean, default: false },` by hand to `defineProps` in `src/components/sidebar/NavRow.vue`, run `npx eslint src/components/sidebar/NavRow.vue`, expect `disabled is declared by makeDisabledProps`, then restore the file with `git checkout -- src/components/sidebar/NavRow.vue`.
+- [x] **Step 7: Commit:**
 
   ```
   git add web/eslint web/eslint.config.js
@@ -493,9 +493,9 @@ Every hand-written prop moves onto its factory or takes its new name, with every
 
 ### Testing
 
-- [ ] **Unit** · `web/eslint/rules/props-from-factory.test.js`: the valid and invalid cases in Task 7 Step 1.
-- [ ] **Feature** · `npm run lint` exits 0 with the rule on, and Task 7 Step 6 reports the hand-written `disabled`.
-- [ ] **Verification** · Spec VP-3: `npm run lint:rules` passes, and each invalid case failed against the empty rule in Task 7 Step 2.
+- [x] **Unit** · `web/eslint/rules/props-from-factory.test.js`: the valid and invalid cases in Task 7 Step 1.
+- [x] **Feature** · `npm run lint` exits 0 with the rule on, and Task 7 Step 6 reports the hand-written `disabled`.
+- [x] **Verification** · Spec VP-3: `npm run lint:rules` passes, and each invalid case failed against the empty rule in Task 7 Step 2. AC-7: pass (VP-3); AC-8: pass (VP-3); AC-9: pass (VP-3). Held at `cc933fb`: `npm run lint:rules` 257 pass 0 fail (the rule's 9 cases pass), `npm run lint` exit 0, the 5 invalid cases failed against the empty rule, and a hand-written `disabled` in `NavRow.vue` reported `disabled is declared by makeDisabledProps`.
 
 ##### Manual *(covers VP-3)*
 
@@ -521,19 +521,19 @@ CLAUDE.md and the `codrasil/coding` guide state the concept scope, the key meani
 
 - Modify: `/storage/development/lioneil/diskette/CLAUDE.md`
 
-- [ ] **Step 1: Rewrite Code grounding check 1** as this one paragraph:
+- [x] **Step 1: Rewrite Code grounding check 1** as this one paragraph:
 
   ```
   1. **Props.** A prop that a factory in `web/src/props/` declares comes from that factory, and `local/props-from-factory` fails a component that writes one by hand. A factory holds one concept that two or more components share, as Vuetify's `makeTagProps` does, and a component spreads each concept it draws, whatever its family: `makeTagProps` (`tag`, the element to render), `makeGapProps` (`gap`, the space between children), `makeDisabledProps` (`disabled`), `makeHintProps` (`hint`, help text under a control), `makeColorProps` (`color`), `makeVariantProps` (`variant`) and `makeItemsProps` (`items`, `itemTitle`, `itemValue`). A family factory is made of concept factories and its own keys: `makeLayoutProps` (`makeTagProps` and `makeGapProps`) for `Flex`, `Grid` and `List`, and `makeControlProps` (`label`, a form control's visible name, `errorMessages`, `hideDetails`, `makeDisabledProps` and `makeHintProps`) for the form controls. A component never spreads a factory whose props it does not draw. A component passes the defaults it changes in the factory's argument, as plain values by prop name, as Vuetify's factories take them; a function returning a typed list, as the `items` default, narrows the prop's type. A key written again after the spread is never the way. A prop with another meaning takes another name: an accessible name is the `aria-label` attribute, which a component that only binds it takes as a plain attribute and a component that also shows it or hands it to an inner element declares as `ariaLabel`; `<part>AriaLabel` names one part; `text` is visible text the component draws. Names match Vuetify's. A component that wraps another passes the shared props through, as `FieldChip.vue` passes `itemTitle` and `itemValue` to `DropMenu`. No exception. When the factory cannot express the prop, the plan gives the factory its argument; when that is impossible, the plan asks the user before the build. An existing file that breaks the rule is debt: cite the rule, never the file.
   ```
 
-- [ ] **Step 2: Add to Lessons for agent briefs**, after the line about a claim that the code already does X:
+- [x] **Step 2: Add to Lessons for agent briefs**, after the line about a claim that the code already does X:
 
   ```
   - A prop that a factory declares comes from that factory, with no exception. When the factory cannot express the prop, the plan gives the factory its argument; when that is impossible, the plan asks the user before the build. An existing file that breaks the rule is debt: cite the rule, never the file.
   ```
 
-- [ ] **Step 3: Commit:**
+- [x] **Step 3: Commit:**
 
   ```
   git add CLAUDE.md
