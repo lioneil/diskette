@@ -57,28 +57,34 @@ describe('RadioGroup', () => {
 
 describe('RadioGroup as a form control', () => {
   it('shows its hint under the options and describes the group with it', () => {
-    render(undefined, ref('a'), ref({ hint: 'Applies to this browser' }));
+    const { inputs } = render(undefined, ref('a'), ref({ hint: 'Applies to this browser' }));
     const fieldset = root.querySelector('fieldset');
-    const hint = document.getElementById(fieldset.getAttribute('aria-describedby'));
+    const hint = root.querySelector('.control-details .control-hint');
+    expect(fieldset.getAttribute('aria-describedby')).toBe(hint.id);
     expect(hint.textContent.trim()).toBe('Applies to this browser');
+    const details = root.querySelector('.control-details');
+    expect(inputs[1].compareDocumentPosition(details) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('shows its errors in place of the hint', () => {
     render(undefined, ref('a'), ref({ hint: 'Applies to this browser', errorMessages: ['Pick a theme'] }));
     const fieldset = root.querySelector('fieldset');
-    const described = document.getElementById(fieldset.getAttribute('aria-describedby'));
-    expect(described.textContent).toContain('Pick a theme');
+    const errors = root.querySelector('.control-error-messages');
+    expect(fieldset.getAttribute('aria-describedby')).toBe(errors.id);
+    expect(errors.textContent).toContain('Pick a theme');
     expect(root.textContent).not.toContain('Applies to this browser');
   });
 
   it('disables every option while disabled', async () => {
     const groupProps = ref({});
-    render(undefined, ref('a'), groupProps);
+    const { inputs } = render(undefined, ref('a'), groupProps);
     const fieldset = root.querySelector('fieldset');
     expect(fieldset.disabled).toBe(false);
     groupProps.value = { disabled: true };
     await nextTick();
     expect(fieldset.disabled).toBe(true);
+    // happy-dom does not disable inputs under a disabled fieldset, so check the fieldset and that the options are in it.
+    expect(inputs.every((input) => input.closest('fieldset') === fieldset)).toBe(true);
   });
 });
 

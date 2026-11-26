@@ -23,7 +23,7 @@ describe('makeLayoutProps', () => {
   });
 
   it('returns a fresh object each call', () => {
-    makeLayoutProps().tag = null;
+    makeLayoutProps().tag.default = 'section';
     expect(makeLayoutProps().tag.default).toBe('div');
   });
 });

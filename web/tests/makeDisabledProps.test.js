@@ -14,7 +14,7 @@ describe('makeDisabledProps', () => {
   });
 
   it('returns a fresh object each call', () => {
-    makeDisabledProps().disabled = null;
+    makeDisabledProps().disabled.default = true;
     expect(makeDisabledProps().disabled.default).toBe(false);
   });
 });

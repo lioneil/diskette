@@ -14,7 +14,7 @@ describe('makeGapProps', () => {
   });
 
   it('returns a fresh object each call', () => {
-    makeGapProps().gap = null;
+    makeGapProps().gap.default = 'large';
     expect(makeGapProps().gap.default).toBe('default');
   });
 });

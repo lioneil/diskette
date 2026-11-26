@@ -11,8 +11,8 @@ import { makeControlProps } from '@/props/makeControlProps.js';
 
 /**
  * A labelled group of `RadioOption` children that share one choice. The label is the group's legend, and every
- * option's input takes the group's name, so the arrow keys move between them. A group always takes a label, its
- * legend. The hint or the errors show under the options, and a disabled group disables every option.
+ * option's input takes the group's name, so the arrow keys move between them. Pass a label: the legend is the group's
+ * accessible name. The hint or the errors show under the options, and a disabled group disables every option.
  */
 const props = defineProps({
   ...makeControlProps(),

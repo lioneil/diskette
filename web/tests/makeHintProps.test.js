@@ -14,7 +14,7 @@ describe('makeHintProps', () => {
   });
 
   it('returns a fresh object each call', () => {
-    makeHintProps().hint = null;
+    makeHintProps().hint.default = 'changed';
     expect(makeHintProps().hint.default).toBe('');
   });
 });
