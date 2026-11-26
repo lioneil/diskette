@@ -437,9 +437,10 @@ Moved to DEV-0166, which settles the factories' argument form: M2 (`CardHeader` 
 
 ## User Testing Guide
 
+*Rehearsed 2026-11-26: driven once without a browser, since no Chrome was connected: Setup run, both servers started, every URL and API route loaded over HTTP, and every control, label and shortcut the steps quote found in the source; 4 steps corrected and re-driven (Setup 3 and 4 and Walkthrough 21 moved off ports 7700 and 7701, which your own servers hold; Walkthrough 7 names the closed sprints, since the repository has no planned one).*
 *Needs you: Setup steps 3 and 4 (two servers in two terminals), and every Walkthrough step: the cards are meant to look the same, so you compare them by eye.*
 
-Each step compares the branch's board on port 7700 (after) with the board built from `origin/main` on port 7701 (before). Open both in two windows of the same width. To switch the width, open DevTools, turn on the device toolbar (Ctrl+Shift+M) and set the width to 1440 or 390. To switch the theme, open Settings (the gear in the sidebar) and pick Light or Dark under Theme, in both windows.
+Each step compares the branch's board on port 17700 (after) with the board built from `origin/main` on port 17701 (before). Open both in two windows of the same width. To switch the width, open DevTools, turn on the device toolbar (Ctrl+Shift+M) and set the width to 1440 or 390. To switch the theme, open Settings (the gear in the sidebar) and pick Light or Dark under Theme, in both windows.
 
 ### Setup
 
@@ -466,14 +467,14 @@ Each step compares the branch's board on port 7700 (after) with the board built 
 
    ```
    cd /storage/development/lioneil/diskette
-   ./diskette serve --port 7700
+   ./diskette serve --port 17700
    ```
 
 4. In a second terminal, serve the before board for the same repository:
 
    ```
    cd /storage/development/lioneil/diskette
-   /tmp/claude-1000/-storage-development-lioneil-diskette/b1bb70c6-8bff-4a34-946b-650c42f0f8db/scratchpad/before/diskette serve --port 7701
+   /tmp/claude-1000/-storage-development-lioneil-diskette/b1bb70c6-8bff-4a34-946b-650c42f0f8db/scratchpad/before/diskette serve --port 17701
    ```
 
 5. Made an empty project already, for the Tickets page's empty state. To make it again:
@@ -489,13 +490,13 @@ Each step compares the branch's board on port 7700 (after) with the board built 
 
 ### Walkthrough
 
-1. At 1440 px in the Light theme, open http://127.0.0.1:7700/board and http://127.0.0.1:7701/board.
+1. At 1440 px in the Light theme, open http://127.0.0.1:17700/board and http://127.0.0.1:17701/board.
 2. Expect each lane's border, radius, gray fill, header row (dot, name, count, fold button) and card list to match.
 3. Press the fold button of the To do lane in both windows. Expect the same 46px rail, with the dot, the vertical name, the count and the button stacked at the same heights. Press it again to unfold.
 4. Scroll to the Done lane. Expect the Show all button (when the lane hides tickets) and the New ticket button at the same width, padding and 4px apart.
 5. Hover a lane's New ticket button and Tab to it. Expect the same hover fill and focus ring.
-6. Open http://127.0.0.1:7700/planning and http://127.0.0.1:7701/planning. Expect the active sprint's card, with its accent border, name, badges, dates, tally, goal, progress bar and actions, to match.
-7. Expect the planned and closed sprints and the Backlog to match, including the Backlog's tally and its New ticket button.
+6. Open http://127.0.0.1:17700/planning and http://127.0.0.1:17701/planning. Expect the active sprint's card, with its accent border, name, badges, dates, tally, goal, progress bar and actions, to match.
+7. Expect the closed sprints and the Backlog to match, including the Backlog's tally and its New ticket icon button (the plus).
 8. Collapse a sprint with its chevron in both windows. Expect the same header and body with the rows hidden.
 9. In DevTools, open the Network panel, set throttling to its slowest preset (3G), and reload both Planning pages. Expect the three loading cards to have the same border, radius and 16px padding. Set throttling back to No throttling.
 10. Switch both windows to 390 px. Expect the sprint cards' body to start 16px from the left edge, and the active sprint's Start or Complete button under the progress bar, at the full width.
@@ -507,23 +508,23 @@ Each step compares the branch's board on port 7700 (after) with the board built 
 16. Open Settings in both windows. Expect the Theme, Epics and Sprints cards (title, then the control 12px under it, inside 16px by 18px of padding) and the This board card (no title, 16px above the list) to match.
 17. At 390 px, open Settings in both windows. Expect the same cards with 14px of padding, and the Theme card's three buttons sharing the card's whole width.
 18. Tab through the Theme buttons. Expect the same focus ring. Close Settings with Escape.
-19. At 1440 px, open http://127.0.0.1:7700/tickets and http://127.0.0.1:7701/tickets. Expect the table's border, radius, header row, rows and footer to match. Sort by a column, open a ticket with Enter, close the drawer with Escape, and expect focus back on that row in both windows.
+19. At 1440 px, open http://127.0.0.1:17700/tickets and http://127.0.0.1:17701/tickets. Expect the table's border, radius, header row, rows and footer to match. Sort by a column, open a ticket with Enter, close the drawer with Escape, and expect focus back on that row in both windows.
 20. In DevTools, open the Network panel's request blocking (More tools, Network request blocking), add the pattern `*/api/v1/tickets*`, and reload both Tickets pages. Expect the same error card with Cannot load the tickets. and a Retry button. Remove the pattern.
 21. Stop both servers with Ctrl+C, then serve the empty project with each binary:
 
     ```
     cd /tmp/claude-1000/-storage-development-lioneil-diskette/b1bb70c6-8bff-4a34-946b-650c42f0f8db/scratchpad/empty
-    /storage/development/lioneil/diskette/diskette serve --port 7700
+    /storage/development/lioneil/diskette/diskette serve --port 17700
     ```
 
     and in the second terminal:
 
     ```
     cd /tmp/claude-1000/-storage-development-lioneil-diskette/b1bb70c6-8bff-4a34-946b-650c42f0f8db/scratchpad/empty
-    /tmp/claude-1000/-storage-development-lioneil-diskette/b1bb70c6-8bff-4a34-946b-650c42f0f8db/scratchpad/before/diskette serve --port 7701
+    /tmp/claude-1000/-storage-development-lioneil-diskette/b1bb70c6-8bff-4a34-946b-650c42f0f8db/scratchpad/before/diskette serve --port 17701
     ```
 
-22. Open http://127.0.0.1:7700/tickets and http://127.0.0.1:7701/tickets. Expect the same empty card with No tickets yet., the art and the New ticket button, at 1440 px and at 390 px, in both themes.
+22. Open http://127.0.0.1:17700/tickets and http://127.0.0.1:17701/tickets. Expect the same empty card with No tickets yet., the art and the New ticket button, at 1440 px and at 390 px, in both themes.
 
 ### Cleanup
 
