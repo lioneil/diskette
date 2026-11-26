@@ -7,11 +7,13 @@ import PriorityMark from '@/components/ticket/PriorityMark.vue';
 import Badge from '@/components/feedback/Badge.vue';
 import Flex from '@/components/containers/Flex.vue';
 import { useFilterMenu } from '@/composables/useFilterMenu.js';
+import { makeDisabledProps } from '@/props/makeDisabledProps.js';
 
 /**
  * One filter menu. The model is the list of chosen values.
  */
 const props = defineProps({
+  ...makeDisabledProps(),
   /** The menu's name, drawn on its button. */
   label: { type: String, required: true },
   /** The menu's choices, each with a value and a label and, for a priority or a person, the data its glyph needs. */
@@ -23,8 +25,6 @@ const props = defineProps({
   },
   /** The text the menu shows when it has no choices. */
   noDataText: { type: String, default: undefined },
-  /** Whether the button is disabled and the menu cannot open. */
-  disabled: { type: Boolean, default: false },
 });
 const selection = defineModel({ type: /** @type {import('vue').PropType<string[]>} */ (Array), required: true });
 

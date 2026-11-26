@@ -3,20 +3,20 @@ import { computed } from 'vue';
 import { RouterLink } from 'vue-router';
 import Block from '@/components/containers/Block.vue';
 import Flex from '@/components/containers/Flex.vue';
+import { makeDisabledProps } from '@/props/makeDisabledProps.js';
 
 /**
  * One row of the sidebar: an icon, a label and an optional count. It is a router link with `to`, an anchor with
  * `href` and an inert span with neither. Attributes such as `title` and listeners such as `click` go to the row.
  */
 const props = defineProps({
+  ...makeDisabledProps(),
   /** The route a router link row goes to. */
   to: { type: /** @type {import('vue').PropType<string | object>} */ ([String, Object]), default: undefined },
   /** The address an anchor row goes to. */
   href: { type: String, default: undefined },
   /** Whether the row marks the current page or the current choice. */
   active: { type: Boolean, default: false },
-  /** Whether the row is inert and dimmed. */
-  disabled: { type: Boolean, default: false },
   /** The count drawn at the end of the row. */
   count: { type: /** @type {import('vue').PropType<number | string>} */ ([Number, String]), default: undefined },
 });

@@ -9,6 +9,7 @@ import IconX from '@/components/icons/IconX.vue';
 import { useFilterSortMenu } from '@/composables/useFilterSortMenu.js';
 import { useMediaQuery } from '@/composables/useMediaQuery.js';
 import { usePlanningView } from '@/composables/usePlanningView.js';
+import { makeDisabledProps } from '@/props/makeDisabledProps.js';
 
 /**
  * The Planning header's filter menus, Clear and sort, between the search field and Plan a sprint. On a phone they
@@ -16,8 +17,7 @@ import { usePlanningView } from '@/composables/usePlanningView.js';
  */
 
 defineProps({
-  /** Whether the menus and the sort are disabled, as while the page has nothing to filter. */
-  disabled: { type: Boolean, default: false },
+  ...makeDisabledProps(),
 });
 
 const { filters, sort, menus, anyMenuFilter, clear, sortItems, sortLabel, pickSort } = usePlanningView();

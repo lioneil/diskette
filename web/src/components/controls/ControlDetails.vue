@@ -3,15 +3,15 @@ import SlideYTransition from '@/components/animations/SlideYTransition.vue';
 import Block from '@/components/containers/Block.vue';
 import ControlErrorMessages from '@/components/controls/ControlErrorMessages.vue';
 import ControlHint from '@/components/controls/ControlHint.vue';
+import { makeHintProps } from '@/props/makeHintProps.js';
 
 // The line under a field's box: its error messages while it is invalid, otherwise its hint, sliding in and out.
 const props = defineProps({
+  ...makeHintProps(),
   /** The error messages to list while the field is invalid. */
   messages: { type: /** @type {import('vue').PropType<string[]>} */ (Array), default: () => [] },
   /** The id the field's `aria-describedby` points to when the messages show. */
   errorId: { type: String, default: '' },
-  /** The hint's text. */
-  hint: { type: String, default: '' },
   /** The id the field's `aria-describedby` points to when the hint shows. */
   hintId: { type: String, default: '' },
   /** Whether the messages show in place of the hint. */

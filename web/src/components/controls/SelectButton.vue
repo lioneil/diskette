@@ -5,12 +5,14 @@ import Button from '@/components/controls/Button.vue';
 import ControlField from '@/components/controls/ControlField.vue';
 import IconChevronDown from '@/components/icons/IconChevronDown.vue';
 import { useSplitAttrs } from '@/composables/useSplitAttrs.js';
+import { makeDisabledProps } from '@/props/makeDisabledProps.js';
 
 /**
  * A button that looks like a select and opens a menu. The slot draws what leads the value, such as a dot. The class
  * and style go to the root, and other attributes, such as a menu's trigger listeners, go to the button.
  */
 const props = defineProps({
+  ...makeDisabledProps(),
   /** The accessible name of the button; empty leaves the visible text to name it. */
   label: { type: String, default: '' },
   /** Whether the menu it opens is open. */
@@ -19,8 +21,6 @@ const props = defineProps({
   value: { type: String, default: '' },
   /** `small` or `default`. */
   size: { type: /** @type {import('vue').PropType<'small' | 'default'>} */ (String), default: 'default' },
-  /** Whether the button is disabled: the field shows its disabled look and Tab skips it. */
-  disabled: { type: Boolean, default: false },
   /** Whether the value is invalid: the field shows its error look. */
   invalid: { type: Boolean, default: false },
 });

@@ -5,6 +5,7 @@ import Badge from '@/components/feedback/Badge.vue';
 import IconSlidersHorizontal from '@/components/icons/IconSlidersHorizontal.vue';
 import PriorityMark from '@/components/ticket/PriorityMark.vue';
 import { makeItemsProps } from '@/props/makeItemsProps.js';
+import { makeDisabledProps } from '@/props/makeDisabledProps.js';
 
 /**
  * The phone's one button for a page's filters and sort. Its menu lists each filter with its values in a submenu, then
@@ -18,10 +19,9 @@ defineProps({
     /** The key of an item that identifies it. */
     itemValue: 'key',
   }),
+  ...makeDisabledProps(),
   /** The number of filters with a choice, drawn as a badge on the button. */
   count: { type: Number, default: 0 },
-  /** Whether the button is disabled and the menu cannot open. */
-  disabled: { type: Boolean, default: false },
 });
 
 /**

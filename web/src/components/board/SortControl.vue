@@ -8,6 +8,7 @@ import DropMenu from '@/components/containers/DropMenu.vue';
 import VisuallyHidden from '@/components/display/VisuallyHidden.vue';
 import { useMediaQuery } from '@/composables/useMediaQuery.js';
 import { makeItemsProps } from '@/props/makeItemsProps.js';
+import { makeDisabledProps } from '@/props/makeDisabledProps.js';
 
 /**
  * The sort button and its menu. The parent owns the choices; a pick or a step from the closed button is passed up.
@@ -19,14 +20,13 @@ defineProps({
     /** The key of an item that identifies it. */
     itemValue: 'key',
   }),
+  ...makeDisabledProps(),
   /** The current choice, drawn on the button. */
   label: { type: String, required: true },
   /** The sort direction. When set, an arrow follows the label and the button's name says the direction. */
   direction: { type: String, default: undefined, validator: (v) => v === 'asc' || v === 'desc' },
   /** What a screen reader hears before a choice stepped from the closed button. */
   name: { type: String, default: 'Sort by' },
-  /** Whether the button is disabled and the menu cannot open. */
-  disabled: { type: Boolean, default: false },
 });
 
 /**

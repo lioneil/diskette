@@ -4,9 +4,11 @@ import IconBug from '@/components/icons/IconBug.vue';
 import IconLightbulb from '@/components/icons/IconLightbulb.vue';
 import IconSquareCheck from '@/components/icons/IconSquareCheck.vue';
 import IconZap from '@/components/icons/IconZap.vue';
+import { makeDisabledProps } from '@/props/makeDisabledProps.js';
 
 /** The icon of a ticket type, in the type's own color. */
 const props = defineProps({
+  ...makeDisabledProps(),
   /** The ticket type: `feature`, `task`, `bug` or `epic`. Any other type draws the task icon in the dim color. */
   ticketType: { type: String, default: 'task' },
   /** The icon's size on the icon scale: `x-small`, `small`, `default`, `large` or `x-large`. */
@@ -14,8 +16,6 @@ const props = defineProps({
     type: /** @type {import('vue').PropType<'x-small' | 'small' | 'default' | 'large' | 'x-large'>} */ (String),
     default: 'small',
   },
-  /** Draws the glyph in the dim color in place of the type's color. */
-  disabled: { type: Boolean, default: false },
 });
 
 const TYPE_ICON = { feature: IconLightbulb, task: IconSquareCheck, bug: IconBug, epic: IconZap };

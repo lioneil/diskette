@@ -11,6 +11,7 @@ import { useSplitAttrs } from '@/composables/useSplitAttrs.js';
 import { useVariant } from '@/composables/useVariant.js';
 import { makeColorProps } from '@/props/makeColorProps.js';
 import { makeVariantProps } from '@/props/makeVariantProps.js';
+import { makeDisabledProps } from '@/props/makeDisabledProps.js';
 
 /**
  * A search field. It binds "/" to itself unless `shortcut` is off, as the palette and the search header do; the
@@ -20,12 +21,11 @@ import { makeVariantProps } from '@/props/makeVariantProps.js';
 const props = defineProps({
   ...makeColorProps(),
   ...makeVariantProps({ variant: 'outline' }),
+  ...makeDisabledProps(),
   /** The input's accessible name. */
   label: { type: String, required: true },
   /** Text shown while the input is empty. */
   placeholder: { type: String, default: '' },
-  /** Whether the field is disabled. */
-  disabled: { type: Boolean, default: false },
   /** Focus the field when it mounts, with the caret at the end of its text. */
   autofocus: { type: Boolean, default: false },
   /** Binds "/" to the field and shows it as a hint while the field is empty. */
