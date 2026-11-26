@@ -114,6 +114,8 @@ const start = (openCodeFn) => {
     awaySince = Date.now();
   });
   window.addEventListener('focus', back);
+  window.addEventListener('pagehide', onPageHide);
+  window.addEventListener('pageshow', onPageShow);
 };
 
 // Opens a fresh stream now and loads what it may have missed.
@@ -122,9 +124,19 @@ const retry = () => {
   connect();
 };
 
+// A page the browser hides may be kept in its back-forward cache, where an open stream would keep one of the six
+// connections Chrome allows a host over HTTP/1.1.
+const onPageHide = () => source?.close();
+
+// A page shown again from that cache missed the events sent while it was hidden.
+const onPageShow = (event) => {
+  if (event.persisted) retry();
+};
+
 /**
  * Provides the one event stream of the whole app, shared by every caller, and what its events mean for the views on
- * screen. A drag holds the board's reloads: replacing the lanes while SortableJS has moved the dragged card into
+ * screen. The stream closes while the browser hides the page, and a page shown again from the back-forward cache opens
+ * a fresh one and reloads what it missed. A drag holds the board's reloads: replacing the lanes while SortableJS has moved the dragged card into
  * another one would leave Vue patching a page it no longer matches. The reloads asked for meanwhile run once, on
  * release.
  *
