@@ -17,9 +17,12 @@ import { useSearchShortcut } from '@/composables/useSearchShortcut.js';
  * focus.
  */
 const props = defineProps({
-  /** The accessible name of the button and the field. */
-  label: { type: String, required: true },
-  /** Text shown while the field is empty; the label when empty. */
+  /**
+   * The accessible name, which a caller writes as `aria-label`, given to its button and its field, and the field's
+   * placeholder when none is set.
+   */
+  ariaLabel: { type: String, required: true },
+  /** Text shown while the field is empty; the accessible name when empty. */
   placeholder: { type: String, default: '' },
   /** The key that opens the field, shown in the button's tooltip. Only "/" is bound here. */
   shortcut: { type: String, default: null },
@@ -57,7 +60,7 @@ defineExpose({ open });
       <SearchHeaderButton
         v-if="!props.hideButton"
         ref="button"
-        :label="props.label"
+        :aria-label="props.ariaLabel"
         :shortcut="props.shortcut"
         @click="open"
       />
@@ -67,8 +70,8 @@ defineExpose({ open });
       v-if="isOpen"
       ref="field"
       v-model="model"
-      :label="props.label"
-      :placeholder="props.placeholder || props.label"
+      :aria-label="props.ariaLabel"
+      :placeholder="props.placeholder || props.ariaLabel"
       :closing="isClosing"
       @close="close"
     />

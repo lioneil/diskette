@@ -9,15 +9,16 @@ import IconX from '@/components/icons/IconX.vue';
 import { useFilterSortMenu } from '@/composables/useFilterSortMenu.js';
 import { useMediaQuery } from '@/composables/useMediaQuery.js';
 import { usePlanningView } from '@/composables/usePlanningView.js';
+import { makeDisabledProps } from '@/props/makeDisabledProps.js';
 
 /**
  * The Planning header's filter menus, Clear and sort, between the search field and Plan a sprint. On a phone they
  * become the one Filter and sort button. One element holds either, so the page's layout rules reach it on every width.
+ * `disabled` disables the menus and the sort, as while the page has nothing to filter.
  */
 
 defineProps({
-  /** Whether the menus and the sort are disabled, as while the page has nothing to filter. */
-  disabled: { type: Boolean, default: false },
+  ...makeDisabledProps(),
 });
 
 const { filters, sort, menus, anyMenuFilter, clear, sortItems, sortLabel, pickSort } = usePlanningView();
@@ -41,7 +42,7 @@ const isPhone = useMediaQuery('(max-width: 760px)');
           v-for="m in menus"
           :key="m.key"
           v-model="filters[m.key]"
-          :label="m.label"
+          :text="m.label"
           :options="m.options"
           :no-data-text="m.noDataText"
           :disabled="disabled"
@@ -53,7 +54,7 @@ const isPhone = useMediaQuery('(max-width: 760px)');
       <Divider vertical strong aria-hidden="true" class="planning-toolbar-divider" />
       <SortControl
         :items="sortItems"
-        :label="sortLabel"
+        :text="sortLabel"
         :direction="sort.direction"
         :disabled="disabled"
         @pick="pickSort"

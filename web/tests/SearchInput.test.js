@@ -9,7 +9,7 @@ const host = document.createElement('div');
 
 // Renders the control with the props and slots into the host, and returns its root element.
 function mount(props, slots) {
-  app = createApp({ render: () => h(SearchInput, { label: 'Filter', ...props }, slots) });
+  app = createApp({ render: () => h(SearchInput, { 'aria-label': 'Filter', ...props }, slots) });
   app.directive('autofocus', autofocus);
   app.mount(host);
   return host.firstElementChild;
@@ -25,7 +25,9 @@ describe('SearchInput', () => {
   });
 
   it('names the input with the label', () => {
-    expect(mount({ label: 'Filter tickets' }).querySelector('input').getAttribute('aria-label')).toBe('Filter tickets');
+    expect(mount({ 'aria-label': 'Filter tickets' }).querySelector('input').getAttribute('aria-label')).toBe(
+      'Filter tickets',
+    );
   });
 
   it('puts class on the root and other attributes on the input', () => {

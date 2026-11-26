@@ -25,7 +25,7 @@ src/
     renderless/      generic renderless components: a composable wrapped around a slot
     <feature>/       components of one feature (board/, ticket/, sidebar/ …), with its own renderless components
   composables/       useX.js, one composable per file
-  props/             one make<Family>Props.js per component family
+  props/             one make<Name>Props.js per shared concept or family
   directives/        DOM behaviors as custom directives
   styles/            global CSS: a vendored design system and the few rules that cannot be scoped
 ```
@@ -436,7 +436,7 @@ import SettingsTrigger from '@/components/settings/SettingsTrigger.vue';
 ### `composables/` holds every composable
 **Priority:** Essential · **Enforced by:** `local/folder-structure`, `local/composable-shape`
 
-`composables/` has one composable per file, named `useX.js` (`useX.ts` in a [TypeScript project](https://github.com/codrasil/coding/blob/c77234a10e87fd13da3e543dbce07ee29a7d8c87/typescript/README.md)) and exporting `useX`. Logic that is not a component, a directive or an API call is a composable. See [Composables](composables.md).
+`composables/` has one composable per file, named `useX.js` (`useX.ts` in a [TypeScript project](https://github.com/codrasil/coding/blob/f40dcddbc0cc417b7721170b1529ad8a0fcc2abe/typescript/README.md)) and exporting `useX`. Logic that is not a component, a directive or an API call is a composable. See [Composables](composables.md).
 
 <details><summary>Bad</summary>
 
@@ -455,11 +455,11 @@ src/composables/useMediaQuery.js
 </details>
 
 ### `props/` holds shared prop declarations
-**Priority:** Recommended · **Enforced by:** [local/props-shape](linting.md#localprops-shape), [local/folder-structure](linting.md#localfolder-structure), review (the two-consumer test)
+**Priority:** Recommended · **Enforced by:** [local/props-shape](linting.md#localprops-shape), [local/props-from-factory](linting.md#localprops-from-factory), [local/folder-structure](linting.md#localfolder-structure), review (the two-consumer test, a component spreads only the factories whose props it draws)
 
-`props/` has one `make<Family>Props.js` per component family. `makeControlProps.js` is the factory of the form controls, which declares `label`, `hint`, `errorMessages` and `disabled`, and `makeLayoutProps.js` is the factory of `Flex` and `Grid`, which declares `tag` and `gap`. A factory takes one optional parameter, `defaults`, the default values a component sets by prop name, and returns a fresh copy of the shared props with the `default` of each named prop replaced, by the [`usePropDefaults` composable](composables.md#a-props-factory-sets-its-defaults-with-usepropdefaults), while `type` and `validator` stay as the family wrote them. A component spreads the factory into `defineProps` and writes its own props beside the spread. A component that changes the default of a shared prop passes only that default by name and restates nothing else. A component that narrows an array or object prop passes a function that returns a typed value as its default, and the factory's JSDoc `@template` makes the return type the prop's type, which lets `vue-tsc` read it. Props that one component declares stay in that component. A factory is worth a file when it meets these conditions:
+`props/` has one `make<Name>Props.js` per shared concept or family. A factory holds one concept that two or more components share, as Vuetify's `makeTagProps`, `makeBorderProps` and `makeRoundedProps` do, and any component that draws the concept spreads it, whatever its family: `makeTagProps` declares `tag`, `makeGapProps` declares `gap`, `makeDisabledProps` declares `disabled` and `makeHintProps` declares `hint`. A family factory is made of concept factories and its own keys, and passes its `defaults` to each part: `makeControlProps` for the form controls declares `label`, `errorMessages` and `hideDetails` beside `makeDisabledProps` and `makeHintProps`, and `makeLayoutProps` for `Flex` and `Grid` is `makeTagProps` and `makeGapProps`. A component never spreads a factory whose props it does not draw, so a menu trigger that is only disabled spreads `makeDisabledProps` and never `makeControlProps`. A factory takes one optional parameter, `defaults`, the default values a component sets by prop name, and returns a fresh copy of the shared props with the `default` of each named prop replaced, by the [`usePropDefaults` composable](composables.md#a-props-factory-sets-its-defaults-with-usepropdefaults), while `type` and `validator` stay as the factory wrote them. A component spreads the factory into `defineProps` and writes its own props beside the spread. A component that changes the default of a shared prop passes only that default by name and restates nothing else. A component that narrows an array or object prop passes a function that returns a typed value as its default, and the factory's JSDoc `@template` makes the return type the prop's type, which lets `vue-tsc` read it. Props that one component declares stay in that component, and a key a factory declares is never written by hand in `defineProps`. A factory is worth a file when it meets these conditions:
 
-- It serves one family of components.
+- It holds one concept, or one family's set of concepts.
 - Two or more components use it and give the props one meaning.
 - It holds declarations and no reactive state.
 - A composable that reads the props takes `props` as an argument and stays in `composables/`.
@@ -495,58 +495,160 @@ const badgeProps = {
  */
 export const makeBadgeProps = (defaults) => applyDefaults(badgeProps, defaults);
 ```
+
+```vue
+<!-- components/controls/MenuTrigger.vue -->
+<script setup>
+import Button from '@/components/controls/Button.vue';
+import { makeControlProps } from '@/props/makeControlProps.js';
+
+// Draws only disabled, and receives label, hint and errorMessages it never draws
+const props = defineProps({
+  ...makeControlProps(),
+});
+</script>
+
+<template>
+  <Button :disabled="props.disabled"><slot /></Button>
+</template>
+```
 </details>
 
 <details><summary>Good</summary>
 
 ```js
+// props/makeDisabledProps.js
+import { usePropDefaults } from '@/composables/usePropDefaults.js';
+
+const { applyDefaults } = usePropDefaults();
+
+const disabledProps = {
+  /** Whether the component is disabled. */
+  disabled: { type: Boolean, default: false },
+};
+
+/**
+ * The `disabled` prop, shared by every component that can be disabled: the form controls through `makeControlProps`,
+ * and on its own a menu trigger, a nav row or a glyph button.
+ *
+ * @param {{ disabled?: boolean }} [defaults] - The default a component sets for `disabled`, by name.
+ * @returns {typeof disabledProps} The options object to spread into defineProps.
+ */
+export const makeDisabledProps = (defaults) => applyDefaults(disabledProps, defaults);
+```
+
+```js
+// props/makeHintProps.js
+import { usePropDefaults } from '@/composables/usePropDefaults.js';
+
+const { applyDefaults } = usePropDefaults();
+
+const hintProps = {
+  /** Help text under the control, shown while the control has no errors. */
+  hint: { type: String, default: '' },
+};
+
+/**
+ * The `hint` prop, help text under a control that describes it, shared by the form controls through
+ * `makeControlProps` and on its own by a radio option and the details line.
+ *
+ * @param {{ hint?: string }} [defaults] - The default a component sets for `hint`, by name.
+ * @returns {typeof hintProps} The options object to spread into defineProps.
+ */
+export const makeHintProps = (defaults) => applyDefaults(hintProps, defaults);
+```
+
+```js
 // props/makeControlProps.js
 import { usePropDefaults } from '@/composables/usePropDefaults.js';
+import { makeDisabledProps } from '@/props/makeDisabledProps.js';
+import { makeHintProps } from '@/props/makeHintProps.js';
 
 const { applyDefaults } = usePropDefaults();
 
 const controlProps = {
   /** Visible text above the control. */
   label: { type: String, default: '' },
-  /** Help text under the control, shown while the control has no errors. */
-  hint: { type: String, default: '' },
   /** One message or a list of messages; any message marks the control invalid. */
   errorMessages: { type: /** @type {import('vue').PropType<string | string[]>} */ ([String, Array]), default: '' },
-  /** Whether the control is disabled. */
-  disabled: { type: Boolean, default: false },
+  /** The line under the box that holds the hint or the errors: `false` always keeps it, `'auto'` shows it only while there is a message, `true` never renders it. */
+  hideDetails: { type: /** @type {import('vue').PropType<boolean | 'auto'>} */ ([Boolean, String]), default: false },
 };
 
 /**
- * The props every form control declares. A component passes the defaults it changes by name.
+ * The family factory of the form controls, made of `label`, `errorMessages` and `hideDetails` with `makeHintProps` and
+ * `makeDisabledProps`. `label` is a form control's visible name. A component that draws only `disabled` or `hint`
+ * spreads that factory alone. A component spreads the result into `defineProps` and writes its own props after it.
  *
- * @param {{ label?: string, hint?: string, errorMessages?: string | string[], disabled?: boolean }} [defaults] - The defaults a component sets, by prop name.
- * @returns {typeof controlProps} The options object to spread into defineProps.
+ * @param {{ label?: string, hint?: string, errorMessages?: string | string[], hideDetails?: boolean | 'auto', disabled?: boolean }} [defaults] - The defaults a component sets, by prop name.
+ * @returns {typeof controlProps & ReturnType<typeof makeDisabledProps> & ReturnType<typeof makeHintProps>} The options object to spread into defineProps.
  */
-export const makeControlProps = (defaults) => applyDefaults(controlProps, defaults);
+export const makeControlProps = (defaults) => ({
+  ...applyDefaults(controlProps, defaults),
+  ...makeDisabledProps(defaults),
+  ...makeHintProps(defaults),
+});
 ```
 
 ```js
-// props/makeLayoutProps.js
+// props/makeTagProps.js
+import { usePropDefaults } from '@/composables/usePropDefaults.js';
+
+const { applyDefaults } = usePropDefaults();
+
+const tagProps = {
+  /** The element to render, such as `section`, `article` or `ul`. */
+  tag: { type: String, default: 'div' },
+};
+
+/**
+ * The `tag` prop, the element a component renders, shared by every component that renders a chosen element.
+ *
+ * @param {{ tag?: string }} [defaults] - The default a component sets for `tag`, by name.
+ * @returns {typeof tagProps} The options object to spread into defineProps.
+ */
+export const makeTagProps = (defaults) => applyDefaults(tagProps, defaults);
+```
+
+```js
+// props/makeGapProps.js
 import { usePropDefaults } from '@/composables/usePropDefaults.js';
 
 const { applyDefaults } = usePropDefaults();
 
 /** @typedef {'none' | 'x-small' | 'small' | 'default' | 'large' | 'x-large'} Gap */
 
-const layoutProps = {
-  /** The element to render, such as `section`, `nav` or `ul`. */
-  tag: { type: String, default: 'div' },
+const gapProps = {
   /** The space between children, on the size scale. */
-  gap: { type: /** @type {import('vue').PropType<Gap>} */ (String), default: 'default' },
+  gap: {
+    type: /** @type {import('vue').PropType<Gap>} */ (String),
+    default: 'default',
+  },
 };
 
 /**
- * The props every layout primitive declares. A component passes the defaults it changes by name.
+ * The `gap` prop, the space between a component's children on the size scale, shared by every component that spaces
+ * its children.
  *
- * @param {{ tag?: string, gap?: Gap }} [defaults] - The defaults a component sets, by prop name.
- * @returns {typeof layoutProps} The options object to spread into defineProps.
+ * @param {{ gap?: Gap }} [defaults] - The default a component sets for `gap`, by name.
+ * @returns {typeof gapProps} The options object to spread into defineProps.
  */
-export const makeLayoutProps = (defaults) => applyDefaults(layoutProps, defaults);
+export const makeGapProps = (defaults) => applyDefaults(gapProps, defaults);
+```
+
+```js
+// props/makeLayoutProps.js
+import { makeGapProps } from '@/props/makeGapProps.js';
+import { makeTagProps } from '@/props/makeTagProps.js';
+
+/**
+ * The family factory of `Flex`, `Grid` and `List`, made of `makeTagProps` and `makeGapProps`. It passes `defaults` to
+ * both, and a component spreads the result into `defineProps` and writes its own props after it.
+ *
+ * @param {{ tag?: string, gap?: import('@/props/makeGapProps.js').Gap }} [defaults] - The defaults a component sets, by prop name.
+ * @returns {ReturnType<typeof makeTagProps> & ReturnType<typeof makeGapProps>} The options object to spread into defineProps.
+ */
+export const makeLayoutProps = (defaults) => ({ ...makeTagProps(defaults), ...makeGapProps(defaults) });
 ```
 
 ```js
@@ -617,6 +719,22 @@ const inputId = useId();
       <input :id="inputId" class="text-field-input" :type="props.type" :disabled="props.disabled" />
     </ControlField>
   </div>
+</template>
+```
+
+```vue
+<!-- components/controls/MenuTrigger.vue -->
+<script setup>
+import Button from '@/components/controls/Button.vue';
+import { makeDisabledProps } from '@/props/makeDisabledProps.js';
+
+const props = defineProps({
+  ...makeDisabledProps(),
+});
+</script>
+
+<template>
+  <Button :disabled="props.disabled"><slot /></Button>
 </template>
 ```
 </details>

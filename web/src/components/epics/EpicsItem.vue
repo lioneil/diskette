@@ -69,7 +69,7 @@ const { onContextmenu, onKeydown } = useEpicsGestures(() => props.epic.code, emi
       ref="more"
       size="small"
       class="epics-item-actions"
-      :label="`Actions for ${epic.code}`"
+      :aria-label="`Actions for ${epic.code}`"
       :expanded="menuOpen"
       :tabindex="tabbable ? 0 : -1"
       @click="emit('toggle-menu', epic.code, $event.currentTarget)"

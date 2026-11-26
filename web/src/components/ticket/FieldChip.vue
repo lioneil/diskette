@@ -14,7 +14,7 @@ import { makeItemsProps } from '@/props/makeItemsProps.js';
 import { makeColorProps } from '@/props/makeColorProps.js';
 import { makeVariantProps } from '@/props/makeVariantProps.js';
 
-// One of a ticket's fields as a compact chip: the slot holds its glyph and value, and label, such as
+// One of a ticket's fields as a compact chip: the slot holds its glyph and value, and ariaLabel, such as
 // "Priority: High", is its accessible name and tooltip. With items it opens that menu; without, it emits open for
 // the popover it opens, and expanded says the popover is shown. A shortcut is added to the tooltip of a chip that
 // opens something. readOnly makes it plain text, and to makes it a link instead.
@@ -31,8 +31,11 @@ const props = defineProps({
   }),
   /** The field the chip shows; the chip carries it as `data-field`. */
   field: { type: String, required: true },
-  /** The chip's accessible name and tooltip, such as "Priority: High". */
-  label: { type: String, required: true },
+  /**
+   * The accessible name, which a caller writes as `aria-label`, written as hidden text and shown, with the shortcut, as
+   * the tooltip, such as `Priority: High`.
+   */
+  ariaLabel: { type: String, required: true },
   /** The role of the menu's items. */
   role: { type: String, default: 'menuitemradio' },
   /** Whether the popover the chip opens is shown. */
@@ -59,8 +62,8 @@ const props = defineProps({
 const emit = defineEmits(['pick', 'step', 'open']);
 defineOptions({ inheritAttrs: false });
 
-const name = computed(() => props.label.split(': ')[0]);
-const tip = computed(() => (props.shortcut ? `${props.label} (${props.shortcut})` : props.label));
+const name = computed(() => props.ariaLabel.split(': ')[0]);
+const tip = computed(() => (props.shortcut ? `${props.ariaLabel} (${props.shortcut})` : props.ariaLabel));
 const opens = computed(() => `Open ${name.value.toLowerCase()} `);
 
 const trigger = useTemplateRef('trigger');
@@ -83,10 +86,10 @@ const chipClass = computed(() => ['field-chip', variantClass.value]);
       'field-chip-static',
       { 'field-chip-prepended': $slots.prepend, 'field-chip-flush': props.flush, 'field-chip-block': props.block },
     ]"
-    :title="label"
+    :title="ariaLabel"
     :data-field="field"
   >
-    <VisuallyHidden>{{ label }}</VisuallyHidden>
+    <VisuallyHidden>{{ ariaLabel }}</VisuallyHidden>
     <Block tag="span" class="field-chip-shown" aria-hidden="true">
       <FieldChipContent>
         <template v-if="$slots.prepend" #prepend><slot name="prepend" /></template>
@@ -120,7 +123,7 @@ const chipClass = computed(() => ['field-chip', variantClass.value]);
         aria-haspopup="menu"
         :aria-expanded="shown"
         :aria-keyshortcuts="shortcut || undefined"
-        :aria-label="label"
+        :aria-label="ariaLabel"
         :title="tip"
         @click="toggle"
         @keydown="keys"
@@ -145,7 +148,7 @@ const chipClass = computed(() => ['field-chip', variantClass.value]);
       { 'field-chip-prepended': $slots.prepend, 'field-chip-flush': props.flush, 'field-chip-block': props.block },
     ]"
     :data-field="field"
-    :title="label"
+    :title="ariaLabel"
   >
     <VisuallyHidden>{{ opens }}</VisuallyHidden>
     <FieldChipContent>
@@ -167,7 +170,7 @@ const chipClass = computed(() => ['field-chip', variantClass.value]);
     aria-haspopup="dialog"
     :aria-expanded="expanded"
     :aria-keyshortcuts="shortcut || undefined"
-    :aria-label="label"
+    :aria-label="ariaLabel"
     :title="tip"
     @click="emit('open')"
   >

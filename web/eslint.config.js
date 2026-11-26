@@ -87,6 +87,7 @@ export default [
         },
       ],
       'local/import-direction': 'error',
+      'local/props-from-factory': 'error',
     },
   },
   { files: ['src/composables/**/*.js'], rules: { 'local/composable-shape': 'error' } },

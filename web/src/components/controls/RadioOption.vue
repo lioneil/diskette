@@ -8,13 +8,13 @@ import StatusDot from '@/components/feedback/StatusDot.vue';
 import { useControlHint } from '@/composables/useControlHint.js';
 import { useDescribedBy } from '@/composables/useDescribedBy.js';
 import { useRadioGroup } from '@/composables/useRadioGroup.js';
+import { makeHintProps } from '@/props/makeHintProps.js';
 
 /** A labelled radio button for a `RadioGroup`, with an optional hint under its label that describes the radio. */
 const props = defineProps({
+  ...makeHintProps(),
   /** The value the group's model takes when this option is chosen. */
   value: { type: String, required: true },
-  /** Help shown under the label and read as the radio's description. */
-  hint: { type: String, default: '' },
 });
 const { model, name } = useRadioGroup();
 const { hintId, hasHint } = useControlHint(props);

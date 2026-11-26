@@ -71,7 +71,7 @@ defineExpose({ open });
               shortcut="Shift+E"
               open-on-arrow
               :class="['ticket-breadcrumbs-crumb', { 'ticket-breadcrumbs-unset': !ticket.parent }]"
-              :label="epic.label"
+              :aria-label="epic.label"
               :items="epicItems"
               :to="epicLink"
               :read-only="!epicItems && !epicLink"
@@ -93,7 +93,7 @@ defineExpose({ open });
                 shortcut="S"
                 open-on-arrow
                 :class="['ticket-breadcrumbs-crumb', { 'ticket-breadcrumbs-unset': !ticket.sprint }]"
-                :label="sprint.label"
+                :aria-label="sprint.label"
                 :items="sprintItems"
                 :to="sprintLink"
                 :read-only="!sprintItems && !sprintLink"
@@ -114,7 +114,7 @@ defineExpose({ open });
               ref="typeMenu"
               :ticket-type="ticket.type"
               :items="typeItems"
-              :label="type.label"
+              :aria-label="type.label"
               shortcut="T"
               @pick="pick('type', $event)"
               @step="step"

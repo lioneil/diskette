@@ -14,7 +14,7 @@ const items = useFieldMenus().typeItems('bug');
 // Renders the menu with the props into the host, and returns its trigger button.
 function mount(props) {
   app = createApp({
-    render: () => h(TicketTypeMenu, { ticketType: 'bug', label: 'Type: Bug', ...props, ref: (el) => (menu = el) }),
+    render: () => h(TicketTypeMenu, { ticketType: 'bug', ariaLabel: 'Type: Bug', ...props, ref: (el) => (menu = el) }),
   });
   app.mount(host);
   return host.querySelector('button');

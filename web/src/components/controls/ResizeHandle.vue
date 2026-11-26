@@ -1,7 +1,6 @@
 <script setup>
+// A caller names the handle with `aria-label`, which falls through to the root.
 defineProps({
-  /** The handle's accessible name. */
-  label: { type: String, required: true },
   /** The panel edge the handle sits on. */
   edge: { type: String, default: 'left', validator: (v) => v === 'left' || v === 'right' },
   /** The size the handle sets, in pixels. */
@@ -22,7 +21,6 @@ defineProps({
     role="separator"
     aria-orientation="vertical"
     tabindex="0"
-    :aria-label="label"
     :aria-valuenow="value"
     :aria-valuemin="min"
     :aria-valuemax="max"

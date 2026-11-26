@@ -66,7 +66,7 @@ const { close } = useDocumentDrawer();
     :aria-labelledby="id"
     :style="{ '--document-drawer-final-width': `${finalWidth}px` }"
     :panel="panel"
-    label="Resize the document panel"
+    handle-aria-label="Resize the document panel"
     :margin="margin"
     :handles="!cover"
   >
@@ -101,7 +101,7 @@ const { close } = useDocumentDrawer();
         </Button>
         <CloseButton
           v-if="!cover"
-          :label="`Close the ${doc.kind}`"
+          :aria-label="`Close the ${doc.kind}`"
           title="Close (Esc)"
           @click="close({ returnFocus: true })"
         />

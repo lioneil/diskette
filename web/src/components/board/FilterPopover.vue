@@ -7,13 +7,15 @@ import PriorityMark from '@/components/ticket/PriorityMark.vue';
 import Badge from '@/components/feedback/Badge.vue';
 import Flex from '@/components/containers/Flex.vue';
 import { useFilterMenu } from '@/composables/useFilterMenu.js';
+import { makeDisabledProps } from '@/props/makeDisabledProps.js';
 
 /**
- * One filter menu. The model is the list of chosen values.
+ * One filter menu. The model is the list of chosen values. `disabled` disables the button, and the menu cannot open.
  */
 const props = defineProps({
+  ...makeDisabledProps(),
   /** The menu's name, drawn on its button. */
-  label: { type: String, required: true },
+  text: { type: String, required: true },
   /** The menu's choices, each with a value and a label and, for a priority or a person, the data its glyph needs. */
   options: {
     type: /** @type {import('vue').PropType<{ value: string, label: string, prio?: string, handle?: string, nobody?: boolean, type?: string }[]>} */ (
@@ -23,8 +25,6 @@ const props = defineProps({
   },
   /** The text the menu shows when it has no choices. */
   noDataText: { type: String, default: undefined },
-  /** Whether the button is disabled and the menu cannot open. */
-  disabled: { type: Boolean, default: false },
 });
 const selection = defineModel({ type: /** @type {import('vue').PropType<string[]>} */ (Array), required: true });
 
@@ -43,7 +43,7 @@ const { items, pick } = useFilterMenu(() => props.options, selection);
         @click="onToggle"
       >
         <Flex tag="span" inline align="center" gap="small">
-          {{ label }}
+          {{ text }}
           <Badge v-if="selection.length" color="primary">{{ selection.length }}</Badge>
           <IconChevronDown size="small" />
         </Flex>

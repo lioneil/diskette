@@ -3,14 +3,14 @@ import { useTemplateRef } from 'vue';
 import Flex from '@/components/containers/Flex.vue';
 import SearchInput from './SearchInput.vue';
 import { useSearchHeaderField } from '@/composables/useSearchHeaderField.js';
+import { useSplitAttrs } from '@/composables/useSplitAttrs.js';
 
 /**
  * The full-width field of a search header: a plain large search input that always shows its clear button. Escape,
- * the clear button on an empty field, and focus leaving an empty field ask the header to close.
+ * the clear button on an empty field, and focus leaving an empty field ask the header to close. The class and style
+ * go to the root, and other attributes go to the search input: a caller names the input with `aria-label`.
  */
 const props = defineProps({
-  /** The input's accessible name. */
-  label: { type: String, required: true },
   /** Text shown while the input is empty. */
   placeholder: { type: String, default: '' },
   /** Whether the header is closing: the input and the clear button fade out while the magnifier flies back. */
@@ -21,7 +21,9 @@ const props = defineProps({
  */
 const emit = defineEmits(['close']);
 const model = defineModel({ type: String, default: '' });
+defineOptions({ inheritAttrs: false });
 
+const { rootAttrs, elementAttrs } = useSplitAttrs();
 const input = useTemplateRef('input');
 const { onKeydown, onClear, onFocusout, focus, hasFocus, magnifier } = useSearchHeaderField(
   model,
@@ -34,6 +36,7 @@ defineExpose({ focus, hasFocus, magnifier });
 
 <template>
   <Flex
+    v-bind="rootAttrs"
     align="center"
     gap="none"
     :class="['search-header-field', { 'search-header-field-closing': props.closing }]"
@@ -43,7 +46,7 @@ defineExpose({ focus, hasFocus, magnifier });
     <SearchInput
       ref="input"
       v-model="model"
-      :label="props.label"
+      v-bind="elementAttrs"
       :placeholder="props.placeholder"
       size="large"
       variant="plain"

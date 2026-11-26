@@ -4,14 +4,14 @@ import Sheet from '@/components/containers/Sheet.vue';
 import { useVariant } from '@/composables/useVariant.js';
 import { makeColorProps } from '@/props/makeColorProps.js';
 import { makeVariantProps } from '@/props/makeVariantProps.js';
+import { makeDisabledProps } from '@/props/makeDisabledProps.js';
 
 const props = defineProps({
   ...makeColorProps(),
   ...makeVariantProps({ variant: 'outline' }),
+  ...makeDisabledProps(),
   /** Whether the control is invalid. */
   invalid: { type: Boolean, default: false },
-  /** Whether the control is disabled. */
-  disabled: { type: Boolean, default: false },
 });
 // The root Sheet takes the color to set `data-color` and draws the border and radius. It is passed `variant="plain"` so it
 // paints nothing, because a field's fill, focus and disabled looks are its own.

@@ -39,7 +39,7 @@ defineExpose({ open });
     <template #trigger="{ open: expanded, toggle }">
       <OverflowButton
         ref="trigger"
-        label="More actions"
+        aria-label="More actions"
         :expanded="expanded"
         title="More actions (.)"
         aria-keyshortcuts="."

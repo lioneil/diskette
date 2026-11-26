@@ -1,14 +1,11 @@
 <script setup>
+import { makeGapProps } from '@/props/makeGapProps.js';
+
+/** A row of buttons. */
 const props = defineProps({
+  ...makeGapProps({ gap: 'x-small' }),
   /** Whether each button takes an equal share of the width. */
   grow: { type: Boolean, default: false },
-  /** The space between buttons, on the size scale. */
-  gap: {
-    type: /** @type {import('vue').PropType<'none' | 'x-small' | 'small' | 'default' | 'large' | 'x-large'>} */ (
-      String
-    ),
-    default: 'x-small',
-  },
 });
 </script>
 

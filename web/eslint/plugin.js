@@ -9,6 +9,7 @@ import noLittering from './rules/no-littering.js';
 import noOwnSurface from './rules/no-own-surface.js';
 import noSharedClass from './rules/no-shared-class.js';
 import noUnstyledClass from './rules/no-unstyled-class.js';
+import propsFromFactory from './rules/props-from-factory.js';
 import propsShape from './rules/props-shape.js';
 
 export default {
@@ -25,6 +26,7 @@ export default {
     'no-own-surface': noOwnSurface,
     'no-shared-class': noSharedClass,
     'no-unstyled-class': noUnstyledClass,
+    'props-from-factory': propsFromFactory,
     'props-shape': propsShape,
   },
 };

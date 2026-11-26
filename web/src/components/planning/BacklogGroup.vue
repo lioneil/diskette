@@ -39,7 +39,7 @@ const tally = computed(() => shownTally(backlog, rows.value));
       title="Backlog"
       :collapsed="collapsed"
       :controls="`${id}-rows`"
-      label="Tickets of the Backlog"
+      toggle-aria-label="Tickets of the Backlog"
       @toggle="toggle(backlog)"
     >
       <template #sub>

@@ -46,7 +46,7 @@ const isWide = useMediaQuery('(min-width: 761px)');
         autofocus
         :shortcut="false"
         :placeholder="commandMode ? 'Type a command' : 'Search tickets by code or title'"
-        label="Search tickets, or type > for commands"
+        aria-label="Search tickets, or type > for commands"
         role="combobox"
         aria-expanded="true"
         aria-controls="pal-list"

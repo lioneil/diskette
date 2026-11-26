@@ -266,6 +266,10 @@ When Vuetify has a prop for a concept, a component uses Vuetify's name and its v
 | `hide<Thing>` removes a part | `hideDetails`, `hideSpinButtons` |
 | `<part>Class` targets an inner element | `contentClass` |
 | `item<Key>` names the key to read in each item | `itemTitle`, `itemValue`, `itemProps` |
+| `label` for a form control's visible name | `VTextField`'s `label` |
+| `aria-label` attribute for an accessible name with no visible text, an `ariaLabel` prop only when the component also shows the name, hands it to two elements or binds it where its other attributes never reach | `VPagination`'s `ariaLabel` |
+| `<part>AriaLabel` for one part's accessible name | `VPagination`'s `nextAriaLabel` |
+| `text` for visible text the component draws | `VBtn`, `VChip` |
 | `color` for the color, `variant` for the treatment (values in the next rule) | `color="error"`, `variant="soft"` |
 | `location` for a side or position | `location="left"` |
 | `modelValue` for v-model | every input |
@@ -274,6 +278,8 @@ The value scales are fixed:
 
 - `size`: `x-small`, `small`, `default`, `large`, `x-large`
 - `density`: `default`, `comfortable`, `compact`
+
+A prop with another meaning takes another name: `label` is never an accessible name or a heading, so a component that names one part for assistive technology takes `<part>AriaLabel`, and one that draws text takes `text`.
 
 A project maps each step to its own design tokens in the control's scoped style. These names are common to forms and overlays:
 
@@ -620,12 +626,16 @@ describe('color and variant props', () => {
 </details>
 
 ### A family shares its props through a factory
-**Priority:** Recommended · **Enforced by:** [local/props-shape](linting.md#localprops-shape), review (a component calls a factory and never writes a shared key again)
+**Priority:** Recommended · **Enforced by:** [local/props-shape](linting.md#localprops-shape), [local/props-from-factory](linting.md#localprops-from-factory), review (a component calls a factory and never writes a shared key again)
 
-A component that belongs to a family spreads the family's factory into `defineProps` and writes its own props beside the spread, so the form is the first block below.
+A factory holds one shared concept, as Vuetify's `makeTagProps` does, and a component spreads the factory of each concept it draws into `defineProps`, whatever its family, and writes its own props beside the spreads. A family factory, such as `makeControlProps` for the form controls or `makeLayoutProps` for `Flex` and `Grid`, is made of concept factories and its own keys, and a component spreads it when it draws the family's whole set. A component never spreads a factory whose props it does not draw, so a menu trigger that is only disabled spreads `makeDisabledProps`, as in the second block below. The form is the first block below.
 
 ```js
 defineProps({ ...makeControlProps(), rows: { type: Number, default: 3 } });
+```
+
+```js
+defineProps({ ...makeDisabledProps() });
 ```
 
 A component that changes the default of a shared prop, such as `label` or `variant`, passes only that default by name as the factory's argument.
@@ -640,7 +650,7 @@ The factory replaces the `default` of that prop with [`usePropDefaults`](composa
 ...makeItemsProps({ items: () => /** @type {Ticket[]} */ ([]) })
 ```
 
-A component never writes a shared key again after the spread: the second key replaces the shared declaration whole, so the component restates every option, and an option the family adds later never reaches it. With several factories, the spreads come in order, each with the defaults it changes, and the component's own keys come beside them. The factory file, the two-consumer test and its JSDoc are in [`props/` holds shared prop declarations](structure.md#props-holds-shared-prop-declarations).
+A component never writes by hand a key a factory declares, and [local/props-from-factory](linting.md#localprops-from-factory) reports one that does. A component never writes a shared key again after the spread: the second key replaces the shared declaration whole, so the component restates every option, and an option the family adds later never reaches it. With several factories, the spreads come in order, each with the defaults it changes, and the component's own keys come beside them. The factory file, the two-consumer test and its JSDoc are in [`props/` holds shared prop declarations](structure.md#props-holds-shared-prop-declarations).
 
 <details><summary>Bad</summary>
 
@@ -2023,6 +2033,18 @@ const props = defineProps({
 **Priority:** Strongly Recommended · **Enforced by:** review
 
 A component takes `aria-*` attributes from its consumer as plain attributes and binds them to the element that needs them. Vue puts fallthrough attributes on the root element, which for a modal is the scrim or the `Teleport` wrapper, so the component sets `inheritAttrs: false` and splits the attributes with `useSplitAttrs` from [the selection base](#checkbox-radio-and-switch-share-one-selection-base): `class` and `style` go to the root (the scrim), and the other attributes go to the element that needs them (the one with `role="dialog"`). The consumer then writes `aria-label` and `aria-describedby` as it would on a native element, and the component adds no prop for each one. The `Modal` examples show only this rule: the `title` prop is the text part of the family, which `Modal` draws as its heading.
+
+A component declares `ariaLabel` only when it also shows the name (a tooltip or hidden text), hands it to two elements, or binds it on an element its other attributes never reach. Handing it to one inner element is no reason for the prop: `useSplitAttrs` already sends the attribute there. Vue fills the prop from the same `aria-label` attribute, so the consumer writes `aria-label` either way. A name for one part of a component is `<part>AriaLabel`, as Vuetify's `VPagination` takes `nextAriaLabel`.
+
+A name the component cannot work without is `required`. For `vue-tsc` to accept that, the project sets this option in its `jsconfig.json` (or `tsconfig.json`):
+
+```json
+{
+  "vueCompilerOptions": { "htmlAttributes": [] }
+}
+```
+
+`@vue/language-core` defaults `htmlAttributes` to `['aria-*']` and then type-checks `aria-label` as the native attribute only, so a required `ariaLabel` reports every caller. With the option, `vue-tsc` maps `aria-label` to the `ariaLabel` prop as Vue does at runtime.
 
 <details><summary>Bad</summary>
 

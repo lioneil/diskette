@@ -17,7 +17,7 @@ How Codrasil writes Vue 3 and Vite apps: components that only wire, behavior in 
 
 ---
 
-The [JavaScript guide](../javascript/README.md) is the base standard: this guide adds what Vue needs and leaves the language rules to it. A project written in TypeScript also follows the [TypeScript guide](https://github.com/codrasil/coding/blob/c77234a10e87fd13da3e543dbce07ee29a7d8c87/typescript/README.md).
+The [JavaScript guide](../javascript/README.md) is the base standard: this guide adds what Vue needs and leaves the language rules to it. A project written in TypeScript also follows the [TypeScript guide](https://github.com/codrasil/coding/blob/f40dcddbc0cc417b7721170b1529ad8a0fcc2abe/typescript/README.md).
 
 ## The Idea
 
@@ -112,7 +112,7 @@ src/
     renderless/      a composable wrapped around a slot
     <feature>/       the components of one feature: board/, sidebar/, settings/ …
   composables/       useX.js, one composable per file
-  props/             one make<Family>Props.js per component family
+  props/             one make<Name>Props.js per shared concept or family
   directives/        DOM behaviors as custom directives
   styles/            a vendored design system and the few rules that cannot be scoped
 ```
@@ -138,7 +138,7 @@ src/
 
 ## Enforced by the linter
 
-`npm run lint` runs ESLint, Prettier, Stylelint, cspell and the type check (`lint:types`, which runs `vue-tsc`) in that order. Twelve local ESLint rules check what the stock plugins cannot:
+`npm run lint` runs ESLint, Prettier, Stylelint, cspell and the type check (`lint:types`, which runs `vue-tsc`) in that order. Thirteen local ESLint rules check what the stock plugins cannot:
 
 | Rule | Checks |
 |---|---|
@@ -146,6 +146,7 @@ src/
 | `local/folder-structure` | Every file is in an allowed folder, under an allowed name |
 | `local/composable-shape` | A file in `composables/` exports one `useX` |
 | `local/props-shape` | A file in `props/` exports one `make<Name>Props` |
+| `local/props-from-factory` | A component takes every prop a factory in `props/` declares from that factory |
 | `local/icon-shape` | An icon is one decorative `<svg>` painted with `currentColor` |
 | `local/no-global-component-class` | A class a component renders is styled in the component's own `<style>` |
 | `local/class-name-prefix` | Every class a component writes starts with its name |

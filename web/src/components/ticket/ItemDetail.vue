@@ -128,7 +128,7 @@ useDrawerShortcuts({
     :aria-label="`Ticket ${code}`"
     :style="stack.style.value"
     :panel="stack.ticket"
-    label="Resize the ticket panel"
+    handle-aria-label="Resize the ticket panel"
     :margin="stack.beside.value ? null : stack.margin"
     :border="isPhone ? 't' : 's'"
     :handles="!stack.cover.value && !isPhone"
@@ -150,7 +150,7 @@ useDrawerShortcuts({
           <IconNotebookPen />
         </Button>
         <TicketMenu v-if="shown" ref="menu" :ticket="shown" :writes="writes" />
-        <CloseButton ref="closeBtn" label="Close ticket" @click="emit('close')" />
+        <CloseButton ref="closeBtn" aria-label="Close ticket" @click="emit('close')" />
       </DrawerHeader>
 
       <OutlineRail v-if="shown && !offline" :scroller="bodyEl" />

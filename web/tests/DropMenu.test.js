@@ -39,7 +39,7 @@ afterEach(() => {
 
 describe('DropMenu label', () => {
   it('names the main panel with the label', async () => {
-    const body = await open([{ key: 'a', label: 'A' }], { props: { label: 'Actions for ABC-0001' } });
+    const body = await open([{ key: 'a', label: 'A' }], { props: { ariaLabel: 'Actions for ABC-0001' } });
     expect(body.querySelector('[role="menu"]').getAttribute('aria-label')).toBe('Actions for ABC-0001');
   });
 

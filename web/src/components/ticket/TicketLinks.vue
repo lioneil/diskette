@@ -111,7 +111,7 @@ const { addLink } = useDrawerAdd();
               v-if="canWrite && writes"
               size="x-small"
               class="ticket-links-unlink"
-              :label="`Remove the link to ${row.value}`"
+              :aria-label="`Remove the link to ${row.value}`"
               @click="unlink($event, g.kind, row.value)"
             />
           </Flex>
@@ -129,7 +129,13 @@ const { addLink } = useDrawerAdd();
         >
           <DropMenu :items="kinds" role="menuitemradio" :keep-open="false" @pick="setKind">
             <template #trigger="{ open: shown, toggle }">
-              <SelectButton size="small" :value="kindLabel" :expanded="shown" label="Kind of link" @click="toggle" />
+              <SelectButton
+                size="small"
+                :value="kindLabel"
+                :expanded="shown"
+                aria-label="Kind of link"
+                @click="toggle"
+              />
             </template>
           </DropMenu>
           <TextField

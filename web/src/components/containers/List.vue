@@ -1,16 +1,13 @@
 <script setup>
+import { makeLayoutProps } from '@/props/makeLayoutProps.js';
+
+/**
+ * A list of items in a column or a row. With no `gap`, the items flow as a plain list.
+ */
 const props = defineProps({
-  /** The element to render. */
-  tag: { type: /** @type {import('vue').PropType<'ul' | 'ol'>} */ (String), default: 'ul' },
+  ...makeLayoutProps({ tag: 'ul', gap: undefined }),
   /** The direction the items run: `column` stacks them and `row` lays them side by side. */
   direction: { type: /** @type {import('vue').PropType<'column' | 'row'>} */ (String), default: 'column' },
-  /** The space between items, on the size scale. When unset the items flow as a plain list. */
-  gap: {
-    type: /** @type {import('vue').PropType<'none' | 'x-small' | 'small' | 'default' | 'large' | 'x-large'>} */ (
-      String
-    ),
-    default: undefined,
-  },
 });
 </script>
 

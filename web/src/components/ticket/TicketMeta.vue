@@ -99,7 +99,7 @@ defineExpose({ openField });
             flush
             block
             shortcut="P"
-            :label="names.priority"
+            :aria-label="names.priority"
             :items="canWrite ? menus.priority : null"
             :read-only="!canWrite"
             @pick="pick('priority', $event)"
@@ -117,7 +117,7 @@ defineExpose({ openField });
             flush
             block
             shortcut="A"
-            :label="names.assignee"
+            :aria-label="names.assignee"
             :items="canWrite ? menus.assignee : null"
             :read-only="!canWrite"
             @pick="pick('assignee', $event)"
@@ -139,7 +139,7 @@ defineExpose({ openField });
             flush
             block
             :field="c.field"
-            :label="c.label"
+            :aria-label="c.label"
             :shortcut="c.field === 'labels' ? 'L' : null"
             :expanded="shown?.field === c.field"
             :read-only="!canWrite"
@@ -147,7 +147,7 @@ defineExpose({ openField });
           >
             <template v-if="c.field === 'due'" #prepend><IconCalendar size="small" /></template>
             <Flex v-if="c.field === 'labels' && !c.empty" tag="span" inline wrap gap="x-small">
-              <LabelChip v-for="l in ticket.labels" :key="l" :label="l" />
+              <LabelChip v-for="l in ticket.labels" :key="l" :text="l" />
             </Flex>
             <Block v-else-if="c.empty" tag="span" class="ticket-meta-placeholder">{{ c.text }}</Block>
             <template v-else>{{ c.text }}</template>
@@ -219,7 +219,7 @@ defineExpose({ openField });
           <template v-else>
             <strong class="ticket-meta-popover-title">Labels</strong>
             <Flex v-if="ticket.labels?.length" wrap align="center" gap="small">
-              <LabelChip v-for="l in ticket.labels" :key="l" :label="l" closable @close="removeLabel(l)" />
+              <LabelChip v-for="l in ticket.labels" :key="l" :text="l" closable @close="removeLabel(l)" />
             </Flex>
             <TextField
               v-model="draft.label"

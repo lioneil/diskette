@@ -43,7 +43,13 @@ const { canWrite } = useMeta();
 
 <template>
   <CardHeader class="epics-header">
-    <SearchHeader ref="search" v-model="query" label="Search epics" shortcut="Shift+F" :hide-button="!props.canSearch">
+    <SearchHeader
+      ref="search"
+      v-model="query"
+      aria-label="Search epics"
+      shortcut="Shift+F"
+      :hide-button="!props.canSearch"
+    >
       <h2 class="epics-header-title">Epics</h2>
       <Badge v-if="props.state !== 'loading' && props.state !== 'error'" data-epics-count>{{
         String(props.count)

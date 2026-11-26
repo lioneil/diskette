@@ -8,9 +8,11 @@ import DropMenu from '@/components/containers/DropMenu.vue';
 import VisuallyHidden from '@/components/display/VisuallyHidden.vue';
 import { useMediaQuery } from '@/composables/useMediaQuery.js';
 import { makeItemsProps } from '@/props/makeItemsProps.js';
+import { makeDisabledProps } from '@/props/makeDisabledProps.js';
 
 /**
  * The sort button and its menu. The parent owns the choices; a pick or a step from the closed button is passed up.
+ * `disabled` disables the button, and the menu cannot open.
  */
 defineProps({
   ...makeItemsProps({
@@ -19,14 +21,13 @@ defineProps({
     /** The key of an item that identifies it. */
     itemValue: 'key',
   }),
+  ...makeDisabledProps(),
   /** The current choice, drawn on the button. */
-  label: { type: String, required: true },
-  /** The sort direction. When set, an arrow follows the label and the button's name says the direction. */
+  text: { type: String, required: true },
+  /** The sort direction. When set, an arrow follows the text and the button's name says the direction. */
   direction: { type: String, default: undefined, validator: (v) => v === 'asc' || v === 'desc' },
   /** What a screen reader hears before a choice stepped from the closed button. */
   name: { type: String, default: 'Sort by' },
-  /** Whether the button is disabled and the menu cannot open. */
-  disabled: { type: Boolean, default: false },
 });
 
 /**
@@ -59,14 +60,14 @@ const isPhone = useMediaQuery('(max-width: 760px)');
         class="sort-control-button"
         aria-haspopup="menu"
         :aria-expanded="open"
-        :aria-label="direction ? `Sort by ${label}, ${direction === 'asc' ? 'ascending' : 'descending'}` : undefined"
+        :aria-label="direction ? `Sort by ${text}, ${direction === 'asc' ? 'ascending' : 'descending'}` : undefined"
         :disabled="disabled"
         @click="toggle"
         @keydown="keys"
       >
         <IconArrowUpDown size="default" class="sort-control-icon" />
-        <template v-if="!isPhone">{{ label }}</template>
-        <VisuallyHidden v-else>{{ label }}</VisuallyHidden>
+        <template v-if="!isPhone">{{ text }}</template>
+        <VisuallyHidden v-else>{{ text }}</VisuallyHidden>
         <component
           :is="direction === 'asc' ? IconArrowUp : IconArrowDown"
           v-if="direction"

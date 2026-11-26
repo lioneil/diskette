@@ -1,6 +1,6 @@
 # Formatting and Linting
 
-Five tools check a project against this guide: Prettier formats it, ESLint checks the code with the guide's custom rules, the TypeScript compiler checks the types that JSDoc declares, Stylelint checks the CSS, and cspell checks spelling. The config builds on the [JavaScript guide's config](../javascript/linting.md), which has no Vue in it. This page gives each config in full, as the working copy from a scratch Vue project that passes `npm run lint`, and explains what Vue adds. The `eslint/` rules are written for both languages, so a TypeScript project copies the same folder, as the [TypeScript guide](https://github.com/codrasil/coding/blob/c77234a10e87fd13da3e543dbce07ee29a7d8c87/typescript/linting.md) describes.
+Five tools check a project against this guide: Prettier formats it, ESLint checks the code with the guide's custom rules, the TypeScript compiler checks the types that JSDoc declares, Stylelint checks the CSS, and cspell checks spelling. The config builds on the [JavaScript guide's config](../javascript/linting.md), which has no Vue in it. This page gives each config in full, as the working copy from a scratch Vue project that passes `npm run lint`, and explains what Vue adds. The `eslint/` rules are written for both languages, so a TypeScript project copies the same folder, as the [TypeScript guide](https://github.com/codrasil/coding/blob/f40dcddbc0cc417b7721170b1529ad8a0fcc2abe/typescript/linting.md) describes.
 
 ## Semicolons
 
@@ -82,7 +82,7 @@ types
 
 ## ESLint
 
-`eslint.config.js` is a flat config. It starts from the ESLint and `eslint-plugin-vue` recommended sets, applies the guide's rules to `src/`, and adds the JavaScript guide's rule blocks for `.js` and `.vue` files alike, which its [ESLint section](../javascript/linting.md#eslint) explains. The `local` plugin in `eslint/plugin.js` registers the twelve custom rules, which are in [The local rules](#the-local-rules). The same rule files are TypeScript-aware and identical to the ones in the [TypeScript guide](https://github.com/codrasil/coding/blob/c77234a10e87fd13da3e543dbce07ee29a7d8c87/typescript/linting.md#the-local-rules), so a project that moves to TypeScript keeps the folder.
+`eslint.config.js` is a flat config. It starts from the ESLint and `eslint-plugin-vue` recommended sets, applies the guide's rules to `src/`, and adds the JavaScript guide's rule blocks for `.js` and `.vue` files alike, which its [ESLint section](../javascript/linting.md#eslint) explains. The `local` plugin in `eslint/plugin.js` registers the thirteen custom rules, which are in [The local rules](#the-local-rules). The same rule files are TypeScript-aware and identical to the ones in the [TypeScript guide](https://github.com/codrasil/coding/blob/f40dcddbc0cc417b7721170b1529ad8a0fcc2abe/typescript/linting.md#the-local-rules), so a project that moves to TypeScript keeps the folder.
 
 Vue adds these to the JavaScript config:
 
@@ -156,6 +156,7 @@ export default [
       'local/no-own-surface': 'error',
       'local/no-shared-class': 'error',
       'local/import-direction': 'error',
+      'local/props-from-factory': 'error',
     },
   },
   { files: ['src/composables/**/*.js'], rules: { 'local/composable-shape': 'error' } },
@@ -284,6 +285,7 @@ import noLittering from './rules/no-littering.js';
 import noOwnSurface from './rules/no-own-surface.js';
 import noSharedClass from './rules/no-shared-class.js';
 import noUnstyledClass from './rules/no-unstyled-class.js';
+import propsFromFactory from './rules/props-from-factory.js';
 import propsShape from './rules/props-shape.js';
 
 export default {
@@ -300,6 +302,7 @@ export default {
     'no-own-surface': noOwnSurface,
     'no-shared-class': noSharedClass,
     'no-unstyled-class': noUnstyledClass,
+    'props-from-factory': propsFromFactory,
     'props-shape': propsShape,
   },
 };
@@ -331,6 +334,7 @@ The JavaScript rules apply to `.js` and `.vue` files under `src/`, and the [Java
 | `local/import-direction` | `src/**/*.vue` | A shared component imports only from the folders its tier allows | [Project Structure](structure.md) |
 | `local/composable-shape` | `src/composables/**/*.js` | One `useX` export per file | [Composables](composables.md) |
 | `local/props-shape` | `src/props/**/*.js` | One `make<Name>Props` per file, at most one parameter, no reactive state | [Project Structure](structure.md) |
+| `local/props-from-factory` | `src/**/*.vue` | Reports a `defineProps` key that a factory in `props/` declares | [Project Structure](structure.md#props-holds-shared-prop-declarations) |
 | `local/icon-shape` | `src/components/icons/**/*.vue` | One decorative `<svg>` painted with `currentColor` | [Icons](icons.md) |
 | `vue/no-restricted-html-elements` | `src/**/*.vue` except the generic folders | Reports layout, grouping, table, list and form elements; use the primitives in `containers/` and the controls | [Components](components.md) |
 | `local/molecule-elements` | the generic folders (`containers/`, `controls/`, `feedback/`, `display/`, `images/`, `selection/`, `animations/`, `icons/` and `illustrations/`) | Reports layout, grouping, table, list and control elements in a file that imports a `.vue` component | [Components](components.md) |
@@ -339,11 +343,11 @@ The JavaScript rules apply to `.js` and `.vue` files under `src/`, and the [Java
 
 ## The local rules
 
-Each rule is a plain ESLint rule file with a spec next to it. The spec uses ESLint's `RuleTester` on top of Node's built-in test runner, so `npm run lint:rules` needs no extra dependency. The files are TypeScript-aware and identical to the ones in a TypeScript project, which the [TypeScript guide's page](https://github.com/codrasil/coding/blob/c77234a10e87fd13da3e543dbce07ee29a7d8c87/typescript/linting.md#the-local-rules) describes: they accept `.ts` names, and the three class rules read a `<script lang="ts">` block when `@typescript-eslint/parser` is installed. `class-name-prefix`, `no-global-component-class`, `no-shared-class` and `no-unstyled-class` share the helpers in `eslint/classes.js`, which is below with them, and `no-own-surface` reads the scoped styles with the `parseCss` and `resolved` helpers it exports. The rule messages point at `docs/wiki/coding/vue/…`, where the repository's `install.sh` copies the guide, and a project that keeps the guide elsewhere sets the `guide` option of the five rules that take it: `local/class-name-prefix`, `local/no-shared-class`, `local/no-unstyled-class`, `local/no-own-surface` and `local/import-direction`.
+Each rule is a plain ESLint rule file with a spec next to it. The spec uses ESLint's `RuleTester` on top of Node's built-in test runner, so `npm run lint:rules` needs no extra dependency. The files are TypeScript-aware and identical to the ones in a TypeScript project, which the [TypeScript guide's page](https://github.com/codrasil/coding/blob/f40dcddbc0cc417b7721170b1529ad8a0fcc2abe/typescript/linting.md#the-local-rules) describes: they accept `.ts` names, and the three class rules read a `<script lang="ts">` block when `@typescript-eslint/parser` is installed. `class-name-prefix`, `no-global-component-class`, `no-shared-class` and `no-unstyled-class` share the helpers in `eslint/classes.js`, which is below with them, and `no-own-surface` reads the scoped styles with the `parseCss` and `resolved` helpers it exports. The rule messages point at `docs/wiki/coding/vue/…`, where the repository's `install.sh` copies the guide, and a project that keeps the guide elsewhere sets the `guide` option of the six rules that take it: `local/class-name-prefix`, `local/no-shared-class`, `local/no-unstyled-class`, `local/no-own-surface`, `local/import-direction` and `local/props-from-factory`.
 
 ### `local/folder-structure`
 
-Reports a `.js` or `.vue` file under `src/` (and a `.ts` file in a TypeScript project, as the [TypeScript guide](https://github.com/codrasil/coding/blob/c77234a10e87fd13da3e543dbce07ee29a7d8c87/typescript/README.md) describes) whose path matches none of the allowed patterns: the root files, `api/` modules, `composables/useX.js`, `props/makeXProps.js`, `directives/`, `pages/`, `layouts/` and `components/<folder>/<Name>.vue`. It reads the path only. It does not read the file, check what a folder contains, or look at other file types such as CSS.
+Reports a `.js` or `.vue` file under `src/` (and a `.ts` file in a TypeScript project, as the [TypeScript guide](https://github.com/codrasil/coding/blob/f40dcddbc0cc417b7721170b1529ad8a0fcc2abe/typescript/README.md) describes) whose path matches none of the allowed patterns: the root files, `api/` modules, `composables/useX.js`, `props/makeXProps.js`, `directives/`, `pages/`, `layouts/` and `components/<folder>/<Name>.vue`. It reads the path only. It does not read the file, check what a folder contains, or look at other file types such as CSS.
 
 <details><summary>folder-structure.js</summary>
 
@@ -791,6 +795,243 @@ if (tsParser) {
     ],
   });
 }
+```
+</details>
+
+### `local/props-from-factory`
+
+Reports a key in a component's `defineProps` object that a props factory in `src/props/` declares. A factory declares the keys of each object it passes to `applyDefaults` as its first argument or spreads into the object it returns, written inline or as a top-level `const`, and the rule skips a spread of another `make*Props` call. So `makeDisabledProps.js` declares `disabled`, `makeTagProps.js` declares `tag` and `makeControlProps.js` declares `label`, `errorMessages` and `hideDetails`. The rule reads them from the files in `props/` instead of a list of its own, so a new factory is covered when it is added, and a lookup map elsewhere in the file is not read. It keeps its own cache keyed by path and modification time. A component takes such a key by spreading the factory, and passes a default it changes by name as the factory's argument. A key written beside the spread replaces the shared declaration whole, so the component restates every option and an option the factory adds later never reaches it, and a key written with no spread at all repeats a declaration that already exists. The message names the key, the factory and the guide page, and ends by telling the author to take the prop from the factory, or to give a prop with another meaning another name. The rule checks the object literal passed to `defineProps` and skips a spread, a key of another name, and a file outside a `src/` folder that has a `props/` folder. It takes one option, `guide`, the path the message names, which defaults to `docs/wiki/coding/vue/structure.md`.
+
+<details><summary>props-from-factory.js</summary>
+
+```js
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import { srcRoot } from '../classes.js';
+
+// A component takes every prop a props factory declares from that factory, so defineProps never writes such a key by hand.
+const GUIDE = 'docs/wiki/coding/vue/structure.md';
+const FACTORY = /^(make[A-Z][A-Za-z0-9]*Props)\.[jt]s$/;
+const SKIPPED = new Set(['parent', 'loc', 'range', 'tokens', 'comments']);
+
+// The keys each factory file declares, by file path, kept while the file's modification time is unchanged.
+const cache = new Map();
+
+// The name of an object property's key, or null when it is computed or not a name or a literal.
+const keyName = (p) =>
+  p.key.type === 'Identifier' && !p.computed ? p.key.name : p.key.type === 'Literal' ? String(p.key.value) : null;
+
+// Calls `visit` with every node under `node`.
+const walk = (node, visit) => {
+  if (!node || typeof node.type !== 'string') return;
+  visit(node);
+  for (const [key, value] of Object.entries(node)) {
+    if (SKIPPED.has(key)) continue;
+    for (const child of Array.isArray(value) ? value : [value]) walk(child, visit);
+  }
+};
+
+const isCall = (node, test) =>
+  node?.type === 'CallExpression' && node.callee.type === 'Identifier' && test(node.callee.name);
+
+// The keys a factory file declares itself: the properties of each object that reaches `applyDefaults` as its first
+// argument or is spread into an object the factory returns, written inline or as a top-level `const x = { ... }`.
+// A spread of another `make*Props` call is skipped, since that file declares its own keys.
+const declaredKeys = (ast) => {
+  const constants = new Map();
+  for (const statement of ast.body) {
+    const declaration = statement.type === 'ExportNamedDeclaration' ? statement.declaration : statement;
+    if (declaration?.type !== 'VariableDeclaration') continue;
+    for (const { id, init } of declaration.declarations) {
+      if (id.type === 'Identifier' && init?.type === 'ObjectExpression') constants.set(id.name, init);
+    }
+  }
+  const resolve = (node) => (node?.type === 'Identifier' ? constants.get(node.name) : node);
+  const objects = [];
+  walk(ast, (node) => {
+    if (isCall(node, (name) => name === 'applyDefaults')) objects.push(resolve(node.arguments[0]));
+    if (node.type !== 'ObjectExpression') return;
+    for (const property of node.properties) {
+      if (property.type !== 'SpreadElement') continue;
+      if (isCall(property.argument, () => true)) continue;
+      objects.push(resolve(property.argument));
+    }
+  });
+  return objects
+    .filter((object) => object?.type === 'ObjectExpression')
+    .flatMap((object) => object.properties.filter((p) => p.type === 'Property').map(keyName))
+    .filter(Boolean);
+};
+
+export default {
+  meta: {
+    type: 'suggestion',
+    docs: { description: 'Take every prop a props factory declares from that factory' },
+    schema: [{ type: 'object', properties: { guide: { type: 'string' } }, additionalProperties: false }],
+    messages: {
+      handWritten:
+        '{{ key }} is declared by {{ factory }}. Spread {{ factory }}() and pass a default it changes by name, or give a prop with another meaning another name ({{ guide }}).',
+    },
+  },
+  create: (context) => {
+    const { guide = GUIDE } = context.options[0] ?? {};
+    let owners;
+    const load = () => {
+      const map = new Map();
+      const root = srcRoot(context.filename);
+      if (!root) return map;
+      const dir = join(root, 'props');
+      let names;
+      try {
+        names = readdirSync(dir).sort();
+      } catch {
+        return map;
+      }
+      const { parser, parserOptions } = context.languageOptions;
+      for (const name of names) {
+        const match = FACTORY.exec(name);
+        if (!match) continue;
+        const file = join(dir, name);
+        const { mtimeMs } = statSync(file);
+        let hit = cache.get(file);
+        if (hit?.mtimeMs !== mtimeMs) {
+          const { ast } = parser.parseForESLint(readFileSync(file, 'utf8'), {
+            ...parserOptions,
+            ecmaVersion: 'latest',
+            sourceType: 'module',
+            filePath: file,
+          });
+          hit = { mtimeMs, keys: declaredKeys(ast) };
+          cache.set(file, hit);
+        }
+        const { keys } = hit;
+        for (const key of keys) if (!map.has(key)) map.set(key, match[1]);
+      }
+      return map;
+    };
+    return {
+      CallExpression: (node) => {
+        if (node.callee.type !== 'Identifier' || node.callee.name !== 'defineProps') return;
+        const [argument] = node.arguments;
+        if (argument?.type !== 'ObjectExpression') return;
+        owners ??= load();
+        for (const property of argument.properties) {
+          if (property.type !== 'Property') continue;
+          const key = keyName(property);
+          const factory = key && owners.get(key);
+          if (factory) context.report({ node: property, messageId: 'handWritten', data: { key, factory, guide } });
+        }
+      },
+    };
+  },
+};
+```
+</details>
+
+<details><summary>props-from-factory.test.js</summary>
+
+```js
+import { after, before, describe, it } from 'node:test';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { RuleTester } from 'eslint';
+import vueParser from 'vue-eslint-parser';
+import rule from './props-from-factory.js';
+
+RuleTester.describe = describe;
+RuleTester.it = it;
+
+const guide = 'docs/wiki/coding/vue/structure.md';
+const dir = mkdtempSync(join(tmpdir(), 'props-from-factory-'));
+const factory = (name, object, result) => `import { usePropDefaults } from '@/composables/usePropDefaults.js';
+${result ? "import { makeDisabledProps } from '@/props/makeDisabledProps.js';\n" : ''}
+const { applyDefaults } = usePropDefaults();
+
+const ${object.name} = { ${object.body} };
+
+export const ${name} = (defaults) => ${result ?? `applyDefaults(${object.name}, defaults)`};
+`;
+
+const factories = {
+  makeDisabledProps: factory('makeDisabledProps', {
+    name: 'disabledProps',
+    body: 'disabled: { type: Boolean, default: false }',
+  }),
+  makeTagProps: factory('makeTagProps', { name: 'tagProps', body: "tag: { type: String, default: 'div' }" }),
+  makeControlProps: factory(
+    'makeControlProps',
+    { name: 'controlProps', body: 'label: { type: String }, errorMessages: { type: Array }' },
+    '({ ...applyDefaults(controlProps, defaults), ...makeDisabledProps(defaults) })',
+  ),
+};
+
+before(() => {
+  mkdirSync(join(dir, 'src', 'props'), { recursive: true });
+  mkdirSync(join(dir, 'src', 'components', 'controls'), { recursive: true });
+  for (const [name, code] of Object.entries(factories)) writeFileSync(join(dir, 'src', 'props', `${name}.js`), code);
+  writeFileSync(
+    join(dir, 'src', 'props', 'makeDensityProps.js'),
+    factory('makeDensityProps', { name: 'densityProps', body: "density: { type: String, default: 'default' }" }),
+  );
+  writeFileSync(
+    join(dir, 'src', 'props', 'makeInlineProps.js'),
+    `const { applyDefaults } = usePropDefaults();
+
+export const makeInlineProps = (defaults) => applyDefaults({ inline: { type: String, default: '' } }, defaults);
+`,
+  );
+  writeFileSync(
+    join(dir, 'src', 'props', 'makeLookupProps.js'),
+    `const { applyDefaults } = usePropDefaults();
+
+const sizes = { small: 1 };
+
+const lookupProps = { lookup: { type: String, default: 'small' } };
+
+export const makeLookupProps = (defaults) => applyDefaults(lookupProps, defaults);
+`,
+  );
+});
+after(() => rmSync(dir, { recursive: true, force: true }));
+
+const tester = new RuleTester({
+  languageOptions: { parser: vueParser, ecmaVersion: 'latest', sourceType: 'module' },
+});
+const sfc = (props) => `<script setup>\n${props}\n</script>\n<template><div /></template>\n`;
+const file = (props, extra = {}) => ({
+  filename: join(dir, 'src/components/controls/X.vue'),
+  code: sfc(props),
+  ...extra,
+});
+const bad = (props, key, name) =>
+  file(props, { errors: [{ messageId: 'handWritten', data: { key, factory: name, guide } }] });
+
+tester.run('props-from-factory', rule, {
+  valid: [
+    file('defineProps({ ...makeDisabledProps(), open: { type: Boolean, default: false } });'),
+    file('defineProps({ ticketType: { type: String, required: true } });'),
+    file("defineProps({ ...makeControlProps({ label: 'Status' }) });"),
+    file('defineProps({ small: { type: Number, default: 1 } });'),
+    {
+      filename: join(dir, 'elsewhere/X.vue'),
+      code: sfc('defineProps({ disabled: { type: Boolean, default: false } });'),
+    },
+  ],
+  invalid: [
+    bad('defineProps({ disabled: { type: Boolean, default: false } });', 'disabled', 'makeDisabledProps'),
+    bad("defineProps({ ...makeTagProps(), tag: { type: String, default: 'section' } });", 'tag', 'makeTagProps'),
+    bad(
+      'defineProps({ ...makeControlProps(), label: { type: String, required: true } });',
+      'label',
+      'makeControlProps',
+    ),
+    bad("defineProps({ inline: { type: String, default: '' } });", 'inline', 'makeInlineProps'),
+    bad('defineProps({ ...makeControlProps(), disabled: { type: Boolean } });', 'disabled', 'makeDisabledProps'),
+    bad("defineProps({ density: { type: String, default: 'default' } });", 'density', 'makeDensityProps'),
+    bad("const props = defineProps({ 'disabled': { type: Boolean } });", 'disabled', 'makeDisabledProps'),
+  ],
+});
 ```
 </details>
 
@@ -2683,11 +2924,12 @@ cspell checks spelling in the files the `files` list names, against the `en-US` 
     "skipLibCheck": true,
     "paths": { "@/*": ["./src/*"] }
   },
+  "vueCompilerOptions": { "htmlAttributes": [] },
   "include": ["src/**/*.js", "src/**/*.vue"]
 }
 ```
 
-This is the JavaScript guide's [type-check config](../javascript/linting.md#type-check) with two changes: `paths` declares the `@/` alias, so the checker resolves the same imports the build does, and `include` adds `.vue` files, which `vue-tsc` reads. The `lint:types` script is `vue-tsc --noEmit -p jsconfig.json`. The `-p jsconfig.json` is required: without it `vue-tsc` looks for a `tsconfig.json`, finds none and prints its help. `strict` is `false` for the reason the JavaScript guide gives, and there is no `baseUrl`, which TypeScript 6 rejects with error TS5101. TypeScript is pinned to `6.0.3`, because `typescript-eslint` in a TypeScript project declares `typescript >=4.8.4 <6.1.0`.
+This is the JavaScript guide's [type-check config](../javascript/linting.md#type-check) with three changes: `paths` declares the `@/` alias, so the checker resolves the same imports the build does, `include` adds `.vue` files, which `vue-tsc` reads, and `vueCompilerOptions.htmlAttributes` is empty. `@vue/language-core` defaults `htmlAttributes` to `['aria-*']` and then type-checks `aria-label` as the native attribute only. With the empty list, `vue-tsc` maps `aria-label` to the `ariaLabel` prop as Vue does at runtime, so a component can declare `ariaLabel` as `required`. The `lint:types` script is `vue-tsc --noEmit -p jsconfig.json`. The `-p jsconfig.json` is required: without it `vue-tsc` looks for a `tsconfig.json`, finds none and prints its help. `strict` is `false` for the reason the JavaScript guide gives, and there is no `baseUrl`, which TypeScript 6 rejects with error TS5101. TypeScript is pinned to `6.0.3`, because `typescript-eslint` in a TypeScript project declares `typescript >=4.8.4 <6.1.0`.
 
 ## Scripts and dependencies
 
@@ -2764,7 +3006,7 @@ The steps below take an empty folder through the Vite Vue template to a passing 
    npm pkg set scripts.format="prettier --write . && eslint --fix ."
    ```
 
-4. Copy `.prettierrc.json`, `.prettierignore`, `eslint.config.js`, `stylelint.config.js`, `cspell.json` and `jsconfig.json` into the project root. Create the `eslint/` and `eslint/rules/` folders, and copy `eslint/plugin.js`, `eslint/classes.js`, the twelve rule files and their twelve specs from [The local rules](#the-local-rules). Replace `vite.config.js` with the one in [The `@/` alias](#the--alias).
+4. Copy `.prettierrc.json`, `.prettierignore`, `eslint.config.js`, `stylelint.config.js`, `cspell.json` and `jsconfig.json` into the project root. Create the `eslint/` and `eslint/rules/` folders, and copy `eslint/plugin.js`, `eslint/classes.js`, the thirteen rule files and their thirteen specs from [The local rules](#the-local-rules). Replace `vite.config.js` with the one in [The `@/` alias](#the--alias).
 5. Run `npm run lint:rules` and expect every spec to pass.
 6. Replace the template's sample code, as [What a fresh Vite template needs](#what-a-fresh-vite-template-needs) shows.
 7. Run `npm run format` once, so the formatting reports are gone before the others are read. The script ends with `eslint --fix`, which exits 1 while reports it cannot fix remain.

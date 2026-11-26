@@ -9,8 +9,8 @@ import { usePriorityMark } from '@/composables/usePriorityMark.js';
 const props = defineProps({
   /** A priority in any letter case. A missing or unknown one draws nothing. */
   level: { type: String, default: '' },
-  /** Text to write beside the icon in the same color. */
-  label: { type: String, default: '' },
+  /** Text written beside the icon in the same color. */
+  text: { type: String, default: '' },
 });
 
 /** The class of each tone's color. */
@@ -36,7 +36,7 @@ const { icon, tone } = usePriorityMark(() => props.level);
     :class="TONE_CLASS[tone]"
   >
     <component :is="icon" class="priority-mark-icon" />
-    <small v-if="label" class="priority-mark-label">{{ label }}</small>
+    <small v-if="text" class="priority-mark-label">{{ text }}</small>
   </Flex>
 </template>
 

@@ -46,7 +46,7 @@ const isPhone = useMediaQuery('(max-width: 760px)');
     <SearchHeader
       v-model="text"
       data-planning-search
-      label="Filter by code or title"
+      aria-label="Filter by code or title"
       shortcut="/"
       wrap
       :hide-button="props.state !== 'ready'"

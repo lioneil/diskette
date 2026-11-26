@@ -17,7 +17,7 @@ const { items, pick, current } = useTicketContextMenu(menu);
   <DropMenu
     ref="menu"
     :items="items(current)"
-    :label="current ? `Actions for ${current}` : undefined"
+    :aria-label="current ? `Actions for ${current}` : undefined"
     role="menuitem"
     :keep-open="false"
     @pick="pick"
