@@ -8,7 +8,7 @@ labels: [web]
 points: 8
 parent: DEV-0094
 created: 2026-11-17T13:26:29+08:00
-updated: 2026-11-26T13:12:36+08:00
+updated: 2026-11-26T18:48:26+08:00
 sprint: SPRINT-0006
 links: {blocks: [DEV-0188]}
 ---
@@ -55,9 +55,9 @@ Paths are under `web/src/components/`. `color`, `variant`, `items`, `itemTitle` 
 ### Done when
 
 - [x] Q1 to Q3 are decided and recorded in this ticket.
-- [ ] `npm run lint` passes with `local/props-from-factory` on, and the rule's spec fails a component that writes `disabled` by hand and passes one that spreads the factory.
-- [ ] No component under `web/src` writes by hand a prop that a factory declares.
-- [ ] CLAUDE.md check 1 and Lessons for agent briefs include the no-exception line.
-- [ ] The factories' JSDoc, CLAUDE.md and `structure.md` after `install.sh` state the same scope.
+- [x] `npm run lint` passes with `local/props-from-factory` on, and the rule's spec fails a component that writes `disabled` by hand and passes one that spreads the factory.
+- [x] No component under `web/src` writes by hand a prop that a factory declares.
+- [x] CLAUDE.md check 1 and Lessons for agent briefs include the no-exception line.
+- [x] The factories' JSDoc, CLAUDE.md and `structure.md` after `install.sh` state the same scope.
 - [ ] The user checks the board at 1440 px and 390 px in both themes and sees no change.
-- [ ] `npm test`, `npm run lint:rules` and `npm run build` pass.
+- [x] `npm test`, `npm run lint:rules` and `npm run build` pass.

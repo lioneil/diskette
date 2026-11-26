@@ -602,7 +602,7 @@ CLAUDE.md and the `codrasil/coding` guide state the concept scope, the key meani
 
 - Modify: `docs/wiki/coding/` (replaced whole by `install.sh`)
 
-- [ ] **Step 1: After the pull request merges**, update the guide's clone:
+- [x] **Step 1: After the pull request merges**, update the guide's clone:
 
   ```
   cd /storage/development/codrasil/coding
@@ -610,14 +610,14 @@ CLAUDE.md and the `codrasil/coding` guide state the concept scope, the key meani
   git pull
   ```
 
-- [ ] **Step 2: Reinstall** the stacks recorded in `docs/wiki/coding/.coding` (`vue javascript`); the script refuses to run while either tree has uncommitted changes:
+- [x] **Step 2: Reinstall** the stacks recorded in `docs/wiki/coding/.coding` (`vue javascript`); the script refuses to run while either tree has uncommitted changes:
 
   ```
   cd /storage/development/codrasil/coding
   ./install.sh /storage/development/lioneil/diskette
   ```
 
-- [ ] **Step 3: Check:**
+- [x] **Step 3: Check:**
 
   ```
   cd /storage/development/lioneil/diskette
@@ -626,7 +626,7 @@ CLAUDE.md and the `codrasil/coding` guide state the concept scope, the key meani
   ```
 
   The first prints `0`, the second a number above 0. Then read CLAUDE.md's check 1, the JSDoc of the nine factories and the `props/` section of `docs/wiki/coding/vue/structure.md` side by side, and expect the same factories, keys and meanings in all three.
-- [ ] **Step 4: Commit:**
+- [x] **Step 4: Commit:**
 
   ```
   git add docs/wiki/coding
@@ -637,7 +637,7 @@ CLAUDE.md and the `codrasil/coding` guide state the concept scope, the key meani
 
 - [x] **Unit** · N/A: documentation.
 - [x] **Feature** · `bash install.test.sh` and `cspell` in the guide repository pass. Ran at `86c7cb8`: install.test.sh exit 0, cspell 0 issues in `vue/` and `typescript/`; codrasil/coding#14 opened.
-- [ ] **Verification** · Spec VP-5: the pull request merged, the guide reinstalled, and the comparison in Task 10 Step 3 finds no factory, key or meaning that one of CLAUDE.md, the JSDoc and `structure.md` contradicts or leaves out. Then Spec VP-6's suite: `npm test`, `npm run lint`, `npm run lint:rules` and `npm run build` exit 0.
+- [x] **Verification** · Spec VP-5: the pull request merged, the guide reinstalled, and the comparison in Task 10 Step 3 finds no factory, key or meaning that one of CLAUDE.md, the JSDoc and `structure.md` contradicts or leaves out. Then Spec VP-6's suite: `npm test`, `npm run lint`, `npm run lint:rules` and `npm run build` exit 0. Held at `2c64df3`: codrasil/coding#14 merged as `f40dcdd` and reinstalled, the first search prints 0 and the second 11, and CLAUDE.md check 1, the nine factories' JSDoc, `structure.md` and `components.md` name the same factories, keys and meanings; `npm test` 2120 passed, lint:js, prettier, lint:css, lint:spelling, lint:types and `npm run build` exit 0, `npm run lint:rules` 260 pass 0 fail. AC-12: pass (VP-5); AC-13: pass (VP-5); AC-15: pass (VP-6).
 
 ##### Manual
 
