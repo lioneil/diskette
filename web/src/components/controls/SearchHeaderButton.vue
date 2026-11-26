@@ -8,7 +8,7 @@ import Button from './Button.vue';
  */
 const props = defineProps({
   /** The accessible name, which a caller writes as `aria-label`, also shown, with the shortcut, as the tooltip. */
-  ariaLabel: { type: String, default: '' },
+  ariaLabel: { type: String, required: true },
   /** The key that opens the search header, shown in the tooltip and announced to assistive technology. */
   shortcut: { type: String, default: null },
 });

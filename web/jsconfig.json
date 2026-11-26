@@ -10,5 +10,6 @@
     "maxNodeModuleJsDepth": 0,
     "paths": { "@/*": ["./src/*"] }
   },
+  "vueCompilerOptions": { "htmlAttributes": [] },
   "include": ["src/**/*.js", "src/**/*.vue"]
 }
