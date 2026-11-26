@@ -1,21 +1,29 @@
-import { describe, expect, it, vi } from 'vitest';
-
-const sentinel = vi.hoisted(() => ({ type: String, default: 'div' }));
-vi.mock('@/props/makeTagProps.js', () => ({ makeTagProps: () => ({ tag: sentinel }) }));
-
-const { makeLayoutProps } = await import('@/props/makeLayoutProps.js');
+import { describe, expect, it } from 'vitest';
+import { makeLayoutProps } from '@/props/makeLayoutProps.js';
 
 describe('makeLayoutProps', () => {
   it('declares tag and gap', () => {
     const props = makeLayoutProps();
-    expect(Object.keys(props)).toEqual(expect.arrayContaining(['tag', 'gap']));
+    expect(Object.keys(props)).toEqual(['tag', 'gap']);
     expect(props.tag.default).toBe('div');
-    expect(props.tag.type).toBe(String);
     expect(props.gap.default).toBe('default');
-    expect(props.gap.type).toBe(String);
   });
 
-  it('takes tag from makeTagProps', () => {
-    expect(makeLayoutProps().tag).toBe(sentinel);
+  it('passes each default to the factory that declares it', () => {
+    const props = makeLayoutProps({ tag: 'ul', gap: 'small' });
+    expect(props.tag.default).toBe('ul');
+    expect(props.gap.default).toBe('small');
+  });
+
+  it('keeps a default of undefined', () => {
+    const props = makeLayoutProps({ tag: 'ul', gap: undefined });
+    expect(props.tag.default).toBe('ul');
+    expect(Object.keys(props)).toContain('gap');
+    expect(props.gap.default).toBeUndefined();
+  });
+
+  it('returns a fresh object each call', () => {
+    makeLayoutProps().tag = null;
+    expect(makeLayoutProps().tag.default).toBe('div');
   });
 });

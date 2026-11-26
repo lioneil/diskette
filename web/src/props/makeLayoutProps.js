@@ -1,18 +1,11 @@
+import { makeGapProps } from '@/props/makeGapProps.js';
 import { makeTagProps } from '@/props/makeTagProps.js';
 
-const layoutProps = {
-  /** The space between children, on the size scale. */
-  gap: {
-    type: /** @type {import('vue').PropType<'none' | 'x-small' | 'small' | 'default' | 'large' | 'x-large'>} */ (
-      String
-    ),
-    default: 'default',
-  },
-};
-
 /**
- * The props every layout primitive declares. A component spreads this into `defineProps` and writes its own props after it.
+ * The family factory of `Flex`, `Grid` and `List`, made of `makeTagProps` and `makeGapProps`. It passes `defaults` to
+ * both, and a component spreads the result into `defineProps` and writes its own props after it.
  *
- * @returns {ReturnType<typeof makeTagProps> & typeof layoutProps} The options object to spread into defineProps.
+ * @param {{ tag?: string, gap?: import('@/props/makeGapProps.js').Gap }} [defaults] - The defaults a component sets, by prop name.
+ * @returns {ReturnType<typeof makeTagProps> & ReturnType<typeof makeGapProps>} The options object to spread into defineProps.
  */
-export const makeLayoutProps = () => ({ ...makeTagProps(), ...layoutProps });
+export const makeLayoutProps = (defaults) => ({ ...makeTagProps(defaults), ...makeGapProps(defaults) });
