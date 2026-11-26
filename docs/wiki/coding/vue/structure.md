@@ -436,7 +436,7 @@ import SettingsTrigger from '@/components/settings/SettingsTrigger.vue';
 ### `composables/` holds every composable
 **Priority:** Essential · **Enforced by:** `local/folder-structure`, `local/composable-shape`
 
-`composables/` has one composable per file, named `useX.js` (`useX.ts` in a [TypeScript project](https://github.com/codrasil/coding/blob/958cad52ef2b3531535d226b0728836f5738e541/typescript/README.md)) and exporting `useX`. Logic that is not a component, a directive or an API call is a composable. See [Composables](composables.md).
+`composables/` has one composable per file, named `useX.js` (`useX.ts` in a [TypeScript project](https://github.com/codrasil/coding/blob/c77234a10e87fd13da3e543dbce07ee29a7d8c87/typescript/README.md)) and exporting `useX`. Logic that is not a component, a directive or an API call is a composable. See [Composables](composables.md).
 
 <details><summary>Bad</summary>
 
@@ -457,7 +457,7 @@ src/composables/useMediaQuery.js
 ### `props/` holds shared prop declarations
 **Priority:** Recommended · **Enforced by:** [local/props-shape](linting.md#localprops-shape), [local/folder-structure](linting.md#localfolder-structure), review (the two-consumer test)
 
-`props/` has one `make<Family>Props.js` per component family. `makeControlProps.js` is the factory of the form controls, which declares `label`, `hint`, `errorMessages` and `disabled`, and `makeLayoutProps.js` is the factory of `Flex` and `Grid`, which declares `tag` and `gap`. A factory takes one optional parameter, `overrides`, and returns the shared props with the overrides deep-merged over them by the [`useMerge` composable](composables.md#a-props-factory-merges-its-overrides-with-usemerge). A component spreads the factory into `defineProps` and writes its own props beside the spread. A component that changes one option of a shared prop, such as its `default`, or narrows its `type` and `validator`, passes only that option in the argument and restates nothing else. In JavaScript the factory has the JSDoc `@template` shown below, which lets `vue-tsc` read the merged type of each prop. Props that one component declares stay in that component. A factory is worth a file when it meets these conditions:
+`props/` has one `make<Family>Props.js` per component family. `makeControlProps.js` is the factory of the form controls, which declares `label`, `hint`, `errorMessages` and `disabled`, and `makeLayoutProps.js` is the factory of `Flex` and `Grid`, which declares `tag` and `gap`. A factory takes one optional parameter, `defaults`, the default values a component sets by prop name, and returns a fresh copy of the shared props with the `default` of each named prop replaced, by the [`usePropDefaults` composable](composables.md#a-props-factory-sets-its-defaults-with-usepropdefaults), while `type` and `validator` stay as the family wrote them. A component spreads the factory into `defineProps` and writes its own props beside the spread. A component that changes the default of a shared prop passes only that default by name and restates nothing else. A component that narrows an array or object prop passes a function that returns a typed value as its default, and the factory's JSDoc `@template` makes the return type the prop's type, which lets `vue-tsc` read it. Props that one component declares stay in that component. A factory is worth a file when it meets these conditions:
 
 - It serves one family of components.
 - Two or more components use it and give the props one meaning.
@@ -479,24 +479,21 @@ export const useControlProps = (props) => ({
 ```js
 // props/makeBadgeProps.js
 // Used only by Badge.vue.
-import { useMerge } from '@/composables/useMerge.js';
+import { usePropDefaults } from '@/composables/usePropDefaults.js';
 
-const { merge } = useMerge();
+const { applyDefaults } = usePropDefaults();
 
 const badgeProps = {
   color: { type: String, default: '' },
 };
 
 /**
- * The props a badge declares. A component passes the options it changes, such as another `default`, and they are
- * merged over the shared props.
+ * The props a badge declares. A component passes the defaults it changes, by prop name.
  *
- * @template {object} [O={}]
- * @param {O} [overrides] - The prop options the component changes, merged over the shared ones.
- * @returns {import('@/composables/useMerge.js').Merged<typeof badgeProps, O>} The options object to spread into defineProps.
+ * @param {{ color?: string }} [defaults] - The default a component sets for `color`, by name.
+ * @returns {typeof badgeProps} The options object to spread into defineProps.
  */
-export const makeBadgeProps = (overrides) =>
-  /** @type {import('@/composables/useMerge.js').Merged<typeof badgeProps, O>} */ (merge(badgeProps, overrides));
+export const makeBadgeProps = (defaults) => applyDefaults(badgeProps, defaults);
 ```
 </details>
 
@@ -504,9 +501,9 @@ export const makeBadgeProps = (overrides) =>
 
 ```js
 // props/makeControlProps.js
-import { useMerge } from '@/composables/useMerge.js';
+import { usePropDefaults } from '@/composables/usePropDefaults.js';
 
-const { merge } = useMerge();
+const { applyDefaults } = usePropDefaults();
 
 const controlProps = {
   /** Visible text above the control. */
@@ -520,45 +517,81 @@ const controlProps = {
 };
 
 /**
- * The props every form control declares. A component passes the options it changes, such as another `default`, and
- * they are merged over the shared props.
+ * The props every form control declares. A component passes the defaults it changes by name.
  *
- * @template {object} [O={}]
- * @param {O} [overrides] - The prop options the component changes, merged over the shared ones.
- * @returns {import('@/composables/useMerge.js').Merged<typeof controlProps, O>} The options object to spread into defineProps.
+ * @param {{ label?: string, hint?: string, errorMessages?: string | string[], disabled?: boolean }} [defaults] - The defaults a component sets, by prop name.
+ * @returns {typeof controlProps} The options object to spread into defineProps.
  */
-export const makeControlProps = (overrides) =>
-  /** @type {import('@/composables/useMerge.js').Merged<typeof controlProps, O>} */ (merge(controlProps, overrides));
+export const makeControlProps = (defaults) => applyDefaults(controlProps, defaults);
 ```
 
 ```js
 // props/makeLayoutProps.js
-import { useMerge } from '@/composables/useMerge.js';
+import { usePropDefaults } from '@/composables/usePropDefaults.js';
 
-const { merge } = useMerge();
+const { applyDefaults } = usePropDefaults();
+
+/** @typedef {'none' | 'x-small' | 'small' | 'default' | 'large' | 'x-large'} Gap */
 
 const layoutProps = {
   /** The element to render, such as `section`, `nav` or `ul`. */
   tag: { type: String, default: 'div' },
   /** The space between children, on the size scale. */
-  gap: {
-    type: /** @type {import('vue').PropType<'none' | 'x-small' | 'small' | 'default' | 'large' | 'x-large'>} */ (
-      String
-    ),
-    default: 'default',
-  },
+  gap: { type: /** @type {import('vue').PropType<Gap>} */ (String), default: 'default' },
 };
 
 /**
- * The props every layout primitive declares. A component passes the options it changes, such as another `default`,
- * and they are merged over the shared props.
+ * The props every layout primitive declares. A component passes the defaults it changes by name.
  *
- * @template {object} [O={}]
- * @param {O} [overrides] - The prop options the component changes, merged over the shared ones.
- * @returns {import('@/composables/useMerge.js').Merged<typeof layoutProps, O>} The options object to spread into defineProps.
+ * @param {{ tag?: string, gap?: Gap }} [defaults] - The defaults a component sets, by prop name.
+ * @returns {typeof layoutProps} The options object to spread into defineProps.
  */
-export const makeLayoutProps = (overrides) =>
-  /** @type {import('@/composables/useMerge.js').Merged<typeof layoutProps, O>} */ (merge(layoutProps, overrides));
+export const makeLayoutProps = (defaults) => applyDefaults(layoutProps, defaults);
+```
+
+```js
+// props/makeItemsProps.js
+import { usePropDefaults } from '@/composables/usePropDefaults.js';
+
+const { applyDefaults } = usePropDefaults();
+
+const itemsProps = {
+  /** The items to list, one row each. */
+  items: { type: /** @type {import('vue').PropType<Record<string, unknown>[]>} */ (Array), default: () => [] },
+  /** The key of an item that holds its text. */
+  itemTitle: { type: String, default: 'title' },
+  /** The key of an item that identifies it, also each row's key. */
+  itemValue: { type: String, default: 'value' },
+};
+
+/**
+ * The props every component that lists items declares. A component spreads this into `defineProps` and writes its own props
+ * beside it; it passes the defaults it changes by name: a plain string for `itemTitle` or `itemValue`, and for `items` a
+ * function that returns a typed list, whose return type becomes the prop's type so the component narrows `items` to its
+ * own item type.
+ *
+ * @template {Record<string, unknown>[] | null} [T=Record<string, unknown>[]]
+ * @param {{ items?: () => T, itemTitle?: string, itemValue?: string }} [defaults] - The defaults a component sets, by prop name.
+ * @returns {Omit<typeof itemsProps, 'items'> & { items: { type: import('vue').PropType<T>, default: () => T } }} The options object to spread into defineProps.
+ */
+export const makeItemsProps = (defaults) =>
+  /** @type {Omit<typeof itemsProps, 'items'> & { items: { type: import('vue').PropType<T>, default: () => T } }} */ (
+    applyDefaults(itemsProps, defaults)
+  );
+```
+
+```vue
+<!-- components/planning/PlanningRows.vue -->
+<script setup>
+import { makeItemsProps } from '@/props/makeItemsProps.js';
+
+const props = defineProps({
+  ...makeItemsProps({
+    items: () => /** @type {Ticket[]} */ ([]),
+    itemValue: 'code',
+  }),
+});
+</script>
 ```
 
 ```vue

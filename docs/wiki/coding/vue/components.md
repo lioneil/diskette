@@ -363,7 +363,12 @@ A container that holds content, such as a sheet, a card or a banner, keeps the c
 
 A component that paints a color spreads `...makeColorProps()` and `...makeVariantProps()` into `defineProps`, calls `useVariant`, binds its two results on the root element, and writes one CSS rule set per variant. It gets the whole shared set and nothing else, so every component answers `color="error" variant="soft"` the same way and a new component needs no design decision about either prop. The pieces:
 
-1. **Props.** `color` is `default`, `primary`, `info`, `success`, `warning` or `error`, with the default `'default'` (the neutral look). `variant` is `solid`, `soft`, `outline`, `ghost` or `plain`. A component never narrows either list and never adds a value, because the editor, the validator and every consumer assume the full set. The one option a component passes through the factory argument is its own `default`, as in `...makeVariantProps({ variant: { default: 'ghost' } })`, the same way Vuetify writes `makeVariantProps({ variant: 'tonal' })`. The factories deep-merge that option with [`useMerge`](composables.md#a-props-factory-merges-its-overrides-with-usemerge) and live in `props/` (see [`props/` holds shared prop declarations](structure.md#props-holds-shared-prop-declarations) and [A family shares its props through a factory](#a-family-shares-its-props-through-a-factory)). `type` is the HTML attribute of an input or a button, as in Vuetify's `VTextField` and `VBtn`, so a field or a button takes `type="email"` or `type="submit"` and passes it to the native element. A prop that means something else takes another name, such as `ticketType` for a ticket's type, because `color` and `variant` belong to this vocabulary.
+1. **Props.** `color` is `default`, `primary`, `info`, `success`, `warning` or `error`, with the default `'default'` (the neutral look). `variant` is `solid`, `soft`, `outline`, `ghost` or `plain`. A component never narrows either list and never adds a value, because the editor, the validator and every consumer assume the full set. The one thing a component passes through the factory argument is its own default, as in the block below, the same way Vuetify passes its own variant default. The factories apply that default with [`usePropDefaults`](composables.md#a-props-factory-sets-its-defaults-with-usepropdefaults) and are in `props/` (see [`props/` holds shared prop declarations](structure.md#props-holds-shared-prop-declarations) and [A family shares its props through a factory](#a-family-shares-its-props-through-a-factory)). `type` is the HTML attribute of an input or a button, as in Vuetify's `VTextField` and `VBtn`, so a field or a button takes `type="email"` or `type="submit"` and passes it to the native element. A prop that means something else takes another name, such as `ticketType` for a ticket's type, because `color` and `variant` belong to this vocabulary.
+
+   ```js
+   ...makeVariantProps({ variant: 'ghost' })
+   ```
+
 2. **Color is global.** One block in the global stylesheet maps each `color` to five custom properties on `[data-color]`: `--color` (the color), `--color-label` (the label color of the quiet variants: the dim text color for `default`, the color for the others), `--color-tint` (the color at about 14%), `--color-tint-hover` (the color at about 22%) and `--on-color` (the text on the color). Every color sets all five, because custom properties inherit: a color that left one out would show the value of the nearest colored ancestor. A project maps the values to its own tokens. A component never writes a rule for a colored value, so a new color is one more block and no component changes. The neutral `default` color is the one exception: it has no color of its own, so a component may give `default` its own rule where the text color alone would look wrong or where the app's established neutral look differs, such as a `solid` button drawn as a white surface with a gray border and an accent hover, or the regular surface field of a `solid` text field. An active `default` component may take the accent, as a selected toggle does. A sheet's or toolbar's neutral background fill is `bgColor` (`bg-color="surface"`), Vuetify's name for a background fill, so it never clashes with `color`.
 3. **`useVariant`.** `useVariant(props, name)` pairs with `makeVariantProps` and returns `variantClass`, the computed class `<name>-variant-<variant>`, and `colorAttrs`, the computed `{ 'data-color': props.color }`. The class starts with the component's name, which is what [local/class-name-prefix](linting.md#localclass-name-prefix) requires. The component binds both on its root, as `:class="[variantClass, 'button']" v-bind="colorAttrs"`.
 4. **Variant is per component.** The scoped style has exactly one rule set per variant (`.<name>-variant-solid`, `-soft`, `-outline`, `-ghost` and `-plain`), with that variant's hover, focus, pressed, active (`[aria-pressed='true']`) and disabled states where the component has them. Each rule reads only the five custom properties and the base text token, never a status token such as `--error`. The meanings follow Vuetify: `solid` is flat (the color fill with `--on-color` text), `soft` is tonal (the 14% tint as the fill, the color pulled 70% toward the text color as the text), `outline` is outlined (a 1px colored border and no fill), `ghost` is text (no fill and no border, the label color as text, and the tint on hover and when active for an interactive component) and `plain` is plain (no box at all; an interactive component dims the label at rest and brings it to full on hover and focus). An element that needs none of the looks, such as a menu row built on a button, takes a boolean prop of its own (`unstyled`) and no variant. A container that holds content keeps the content's text color for every variant but `solid`, as [the rule above](#color-and-variant-mean-the-same-on-every-component) says and [Content in a colored container takes the soft variant](styling.md#content-in-a-colored-container-takes-the-soft-variant) shows.
@@ -488,7 +493,7 @@ import { makeVariantProps } from '@/props/makeVariantProps.js';
 
 const props = defineProps({
   ...makeColorProps(),
-  ...makeVariantProps({ variant: { default: 'solid' } }),
+  ...makeVariantProps({ variant: 'solid' }),
 });
 const { variantClass, colorAttrs } = useVariant(props, 'button');
 </script>
@@ -575,7 +580,7 @@ import { makeVariantProps } from '@/props/makeVariantProps.js';
 
 const props = defineProps({
   ...makeColorProps(),
-  ...makeVariantProps({ variant: { default: 'soft' } }),
+  ...makeVariantProps({ variant: 'soft' }),
 });
 const { variantClass, colorAttrs } = useVariant(props, 'badge');
 </script>
@@ -617,7 +622,25 @@ describe('color and variant props', () => {
 ### A family shares its props through a factory
 **Priority:** Recommended · **Enforced by:** [local/props-shape](linting.md#localprops-shape), review (a component calls a factory and never writes a shared key again)
 
-A component that belongs to a family spreads the family's factory into `defineProps` and writes its own props beside the spread, so the merge form is `defineProps({ ...makeControlProps(), rows: { type: Number, default: 3 } })`. A component that changes one option of a shared prop, such as the default of `label` or the `default` of `variant`, passes only that option as the factory's argument, `...makeControlProps({ label: { default: 'Search' } })`, and the factory deep-merges it over the shared prop with [`useMerge`](composables.md#a-props-factory-merges-its-overrides-with-usemerge), so the editor shows that component's list and the rest of the declaration stays as the family wrote it. A component never writes a shared key again after the spread: the second key replaces the shared declaration whole, so the component restates every option, and an option the family adds later never reaches it. With several factories, the spreads come in order, each with its own overrides, and the component's own keys come beside them. The factory file, the two-consumer test and its JSDoc are in [`props/` holds shared prop declarations](structure.md#props-holds-shared-prop-declarations).
+A component that belongs to a family spreads the family's factory into `defineProps` and writes its own props beside the spread, so the form is the first block below.
+
+```js
+defineProps({ ...makeControlProps(), rows: { type: Number, default: 3 } });
+```
+
+A component that changes the default of a shared prop, such as `label` or `variant`, passes only that default by name as the factory's argument.
+
+```js
+...makeControlProps({ label: 'Search' })
+```
+
+The factory replaces the `default` of that prop with [`usePropDefaults`](composables.md#a-props-factory-sets-its-defaults-with-usepropdefaults) and keeps its `type` and `validator`, so the rest of the declaration stays as the family wrote it. A component that narrows an array or object prop passes a function that returns a typed value.
+
+```js
+...makeItemsProps({ items: () => /** @type {Ticket[]} */ ([]) })
+```
+
+A component never writes a shared key again after the spread: the second key replaces the shared declaration whole, so the component restates every option, and an option the family adds later never reaches it. With several factories, the spreads come in order, each with the defaults it changes, and the component's own keys come beside them. The factory file, the two-consumer test and its JSDoc are in [`props/` holds shared prop declarations](structure.md#props-holds-shared-prop-declarations).
 
 <details><summary>Bad</summary>
 
@@ -701,10 +724,7 @@ const inputId = useId();
 import { makeControlProps } from '@/props/makeControlProps.js';
 
 const props = defineProps({
-  ...makeControlProps({
-    /** Visible text above the search box. */
-    label: { default: 'Search' },
-  }),
+  ...makeControlProps({ label: 'Search' }),
   /** Whether the search runs as the user types. */
   live: { type: Boolean, default: false },
 });
