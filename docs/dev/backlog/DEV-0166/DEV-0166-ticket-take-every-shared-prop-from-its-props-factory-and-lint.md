@@ -8,7 +8,7 @@ labels: [web]
 points: 5
 parent: DEV-0094
 created: 2026-11-17T13:26:29+08:00
-updated: 2026-11-26T09:18:45+08:00
+updated: 2026-11-26T11:10:43+08:00
 sprint: SPRINT-0006
 ---
 
@@ -32,7 +32,7 @@ The factories' argument takes the form DEV-0167 settles for `makeItemsProps`; do
 
 Then:
 
-- Each factory takes its argument, merged with `useMerge`.
+- Each factory takes its argument in the value form DEV-0167 settled: plain defaults by prop name, set with `usePropDefaults`.
 - Each prop below moves onto its factory.
 - A local ESLint rule, `local/props-from-factory`, in `web/eslint/rules/` with its spec file: a component whose `defineProps` writes a key that a factory in `src/props/` declares fails unless it spreads that factory.
 - CLAUDE.md check 1 gains: "No exception. When the factory cannot express the prop, the plan gives the factory its argument; when that is impossible, the plan asks the user before the build. An existing file that breaks the rule is debt: cite the rule, never the file." The same line joins Lessons for agent briefs.

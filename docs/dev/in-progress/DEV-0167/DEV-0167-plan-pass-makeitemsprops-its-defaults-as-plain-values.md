@@ -69,22 +69,22 @@ The composable, the three factories and their 24 call sites, the lint rule's wor
   usePropDefaults(): { applyDefaults: <P extends object>(props: P, defaults?: object) => P }
   ```
 
-- [ ] **Step 1: Write the tests** in `web/tests/usePropDefaults.test.js`, with a shared object of two props, `color: { type: String, default: 'default', validator }` and `size: { type: String, default: 'small' }`:
+- [x] **Step 1: Write the tests** in `web/tests/usePropDefaults.test.js`, with a shared object of two props, `color: { type: String, default: 'default', validator }` and `size: { type: String, default: 'small' }`:
   - "sets the default a key names and keeps its type and validator": `applyDefaults(shared, { color: 'info' }).color` has `default` `'info'`, `type` `String` and the same `validator`.
   - "keeps the default of a key the defaults leave out": `.size.default` is `'small'`.
   - "sets a null default": `applyDefaults(shared, { color: null }).color.default` is `null`.
   - "returns fresh props each call": set `applyDefaults(shared).color.default = 'x'`, then expect `applyDefaults(shared).color.default` and `shared.color.default` to be `'default'`.
   - "ignores a key no prop declares": `Object.keys(applyDefaults(shared, { other: 1 }))` equals `['color', 'size']`.
-- [ ] **Step 2: Run them, watch them fail** (the module does not exist yet, so every case fails on the import):
+- [x] **Step 2: Run them, watch them fail** (the module does not exist yet, so every case fails on the import):
 
   ```
   cd /storage/development/lioneil/diskette/web
   npx vitest run tests/usePropDefaults.test.js
   ```
 
-- [ ] **Step 3: Implement.** `usePropDefaults` returns `{ applyDefaults }`. `applyDefaults(props, defaults = {})` maps each entry of `props` to `{ ...prop, default: defaults[key] }` when `Object.hasOwn(defaults, key)`, and to `{ ...prop }` otherwise, and returns the object `Object.fromEntries` builds. The JSDoc says what it does in words: a factory's shared props with each default the component names written over that prop's `default`, every other option kept, and a fresh copy of each prop returned so no caller shares one.
-- [ ] **Step 4: Run them, watch them pass**, with the same command. Then check that each case can fail: change `{ ...prop }` to `prop` and see "returns fresh props each call" fail, and restore it.
-- [ ] **Step 5: Commit:**
+- [x] **Step 3: Implement.** `usePropDefaults` returns `{ applyDefaults }`. `applyDefaults(props, defaults = {})` maps each entry of `props` to `{ ...prop, default: defaults[key] }` when `Object.hasOwn(defaults, key)`, and to `{ ...prop }` otherwise, and returns the object `Object.fromEntries` builds. The JSDoc says what it does in words: a factory's shared props with each default the component names written over that prop's `default`, every other option kept, and a fresh copy of each prop returned so no caller shares one.
+- [x] **Step 4: Run them, watch them pass**, with the same command. Then check that each case can fail: change `{ ...prop }` to `prop` and see "returns fresh props each call" fail, and restore it.
+- [x] **Step 5: Commit:**
 
   ```
   git add web/src/composables/usePropDefaults.js web/tests/usePropDefaults.test.js
@@ -117,18 +117,18 @@ The composable, the three factories and their 24 call sites, the lint rule's wor
   makeVariantProps(defaults?: { variant?: 'solid' | 'soft' | 'outline' | 'ghost' | 'plain' }): typeof variantProps
   ```
 
-- [ ] **Step 1: Write the tests** in `web/tests/makeColorProps.test.js`:
+- [x] **Step 1: Write the tests** in `web/tests/makeColorProps.test.js`:
   - In `makeColorProps`, add "takes its own default by name and keeps the validator": `makeColorProps({ color: 'info' }).color` has `default` `'info'`, `type` `String`, and its `validator('danger')` is `false`.
   - In `makeVariantProps`, the case "takes its own default through the overrides and keeps the validator" becomes "takes its own default by name and keeps the validator", calling `makeVariantProps({ variant: 'ghost' })`.
   - Add "leaves the next call at the shared default": call `makeVariantProps({ variant: 'ghost' })`, then expect `makeVariantProps().variant.default` to be `'soft'`.
-- [ ] **Step 2: Run them, watch them fail** (`useMerge` merges `'ghost'` over the prop object, so `variant.default` is still `'soft'`):
+- [x] **Step 2: Run them, watch them fail** (`useMerge` merges `'ghost'` over the prop object, so `variant.default` is still `'soft'`):
 
   ```
   cd /storage/development/lioneil/diskette/web
   npx vitest run tests/makeColorProps.test.js
   ```
 
-- [ ] **Step 3: Implement.**
+- [x] **Step 3: Implement.**
   - In each factory file, replace the `useMerge` import and `const { merge } = useMerge();` with `usePropDefaults` and `const { applyDefaults } = usePropDefaults();`. The factory becomes `(defaults) => applyDefaults(colorProps, defaults)`, with no cast.
   - Name the value union once in each file with a JSDoc `@typedef` (`Color` for `'primary' | 'info' | 'success' | 'warning' | 'error' | 'default'`, `Variant` for `'solid' | 'soft' | 'outline' | 'ghost' | 'plain'`), and use it in the prop's `PropType` and in the argument's type.
   - Rewrite each factory's JSDoc: the `@param {{ color?: Color }} [defaults]` line reads "The default a component sets for `color`, by name", the `@returns {typeof colorProps}` line keeps "The options object to spread into defineProps.", and the description says a component passes its own default by name (and the same for `variant`). Remove the `@template`.
@@ -150,7 +150,7 @@ The composable, the three factories and their 24 call sites, the lint rule's wor
     ```
 
     The paths are under `web/src/components/`.
-- [ ] **Step 4: Run the checks:**
+- [x] **Step 4: Run the checks:**
 
   ```
   cd /storage/development/lioneil/diskette/web
@@ -159,7 +159,7 @@ The composable, the three factories and their 24 call sites, the lint rule's wor
   ```
 
   Then prove the argument type: write `makeVariantProps({ variant: 'sold' })` in `Sheet.vue`, see `npm run lint:types` report it, and restore `'solid'`.
-- [ ] **Step 5: Commit:**
+- [x] **Step 5: Commit:**
 
   ```
   git add -A web/src web/tests
@@ -198,14 +198,14 @@ The composable, the three factories and their 24 call sites, the lint rule's wor
   makeItemsProps(defaults)
   ```
 
-- [ ] **Step 1: Write the tests.**
+- [x] **Step 1: Write the tests.**
   - Rewrite `web/tests/makeItemsProps.test.js`:
     - "declares the shared props with a title and a value key": keys are `['items', 'itemTitle', 'itemValue']`, `items.required` is `undefined`, `items.default()` equals `[]`, `itemTitle.default` is `'title'` and `itemValue.default` is `'value'`.
     - "sets the defaults it is given by name": `makeItemsProps({ itemTitle: 'label', itemValue: 'key' })` gives `itemTitle.default` `'label'`, `itemValue.default` `'key'`, and `type` `String` on both.
     - "takes a typed items default": `makeItemsProps({ items: () => null }).items.default()` is `null`, and its `type` is `Array`.
     - "leaves the next call at the shared defaults": after `makeItemsProps({ itemValue: 'code' })`, `makeItemsProps().itemValue.default` is `'value'`.
   - In `web/tests/FieldChip.test.js`, add "emits open when pressed without items" (mount with `field: 'labels'`, `label: 'Labels: none'` and no `items`, click the chip's button, expect one `open` event) and "emits open when items is null" (the same with `items: null`). Use the file's existing mount helper.
-- [ ] **Step 2: Run them, watch them fail** (`items` is required with no default, and `{ itemTitle: 'label' }` replaces the whole prop with a string):
+- [x] **Step 2: Run them, watch them fail** (`items` is required with no default, and `{ itemTitle: 'label' }` replaces the whole prop with a string):
 
   ```
   cd /storage/development/lioneil/diskette/web
@@ -213,7 +213,7 @@ The composable, the three factories and their 24 call sites, the lint rule's wor
   ```
 
   The two `FieldChip` cases pass already, since today's `items` defaults to `null` there; they guard the change.
-- [ ] **Step 3: Implement.**
+- [x] **Step 3: Implement.**
   - In `makeItemsProps.js`, `items` becomes `{ type: /** @type {import('vue').PropType<Record<string, unknown>[]>} */ (Array), default: () => [] }`, with its JSDoc line kept. The factory calls `applyDefaults(itemsProps, defaults)` and casts the result to the `@returns` type above. If TypeScript rejects that cast as a conversion between unrelated types, cast through `unknown`; never `any`. The JSDoc describes the value form: a component passes the defaults it changes by name, plain strings for `itemTitle` and `itemValue`, and a function returning a typed list for `items`, whose return type becomes the prop's type, so a component narrows `items` to its own item type.
   - Change each caller to the form below. Keep every existing comment on its key, word for word, and keep the `@type` expressions exactly as each file writes them today (each `import('...')` path unchanged):
 
@@ -272,7 +272,7 @@ The composable, the three factories and their 24 call sites, the lint rule's wor
     ```
 
     It prints nothing.
-- [ ] **Step 4: Run the checks:**
+- [x] **Step 4: Run the checks:**
 
   ```
   cd /storage/development/lioneil/diskette/web
@@ -281,7 +281,7 @@ The composable, the three factories and their 24 call sites, the lint rule's wor
   ```
 
   Then prove the narrowing holds: change `entry.row?.raw.column` in `PlanningRows.vue` to `entry.row?.raw.columnX`, see `npm run lint:types` report "Property 'columnX' does not exist on type 'Ticket'", and restore it.
-- [ ] **Step 5: Commit:**
+- [x] **Step 5: Commit:**
 
   ```
   git add -A web/src web/tests
