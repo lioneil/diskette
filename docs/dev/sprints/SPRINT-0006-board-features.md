@@ -1,6 +1,6 @@
 ---
 name: Board features
-state: active
+state: closed
 start: 2026-11-23
 end: 2026-11-29
 committed:
@@ -15,6 +15,18 @@ committed:
 added:
   - {code: DEV-0186, points: 1, at: "2026-11-23T18:49:29+08:00"}
   - {code: DEV-0129, points: 3, at: "2026-11-23T20:33:28+08:00"}
+closed: 2026-11-26T19:08:31+08:00
+completed:
+  - {code: DEV-0086, points: 8}
+  - {code: DEV-0129, points: 5}
+  - {code: DEV-0162, points: 8}
+  - {code: DEV-0165, points: 3}
+  - {code: DEV-0166, points: 8}
+  - {code: DEV-0167, points: 3}
+  - {code: DEV-0179, points: 8}
+  - {code: DEV-0184, points: 2}
+  - {code: DEV-0185, points: 8}
+  - {code: DEV-0186, points: 1}
 ---
 
 ## Goal
