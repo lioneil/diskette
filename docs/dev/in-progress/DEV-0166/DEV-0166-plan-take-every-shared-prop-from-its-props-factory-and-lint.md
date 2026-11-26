@@ -349,7 +349,7 @@ Every hand-written prop moves onto its factory or takes its new name, with every
 
 - [x] **Unit** · `web/tests/RadioGroup.test.js`: hint shown and described, errors in place of the hint, disabled group. Passed at `239b5ae`.
 - [x] **Feature** · every existing component test passes with its expected strings unchanged: `FilterPopover.test.js`, `FieldChip.test.js`, `TicketTypeMenu.test.js`, `SearchHeader.test.js`, `BoardToolbar.test.js`, `SearchInput.test.js`, `DropMenu.test.js`, `TicketContextMenu.test.js`. Passed at `239b5ae`: 2109 tests, no expected string changed.
-- [ ] **Verification** · Spec VP-2 and VP-6: `npm run lint:js` and `npm run lint:types` exit 0, the Task 6 Step 4 search prints nothing, and the Manual below finds every accessible name, tooltip and text equal in both builds. VP-2 held at `239b5ae`: `npm run lint` exit 0 (lint:js and lint:types included), the search checked 66 tags and printed no missed caller; VP-6's browser comparison runs with the guide rehearsal.
+- [x] **Verification** · Spec VP-2 and VP-6: `npm run lint:js` and `npm run lint:types` exit 0, the Task 6 Step 4 search prints nothing, and the Manual below finds every accessible name, tooltip and text equal in both builds. VP-2 held at `239b5ae`: `npm run lint` exit 0 (lint:js and lint:types included), the search checked 66 tags and printed no missed caller; VP-6 held at `dec768c` in the guide rehearsal: the accessible-name, `title` and text lists of both builds had zero differences in every state compared, light and dark, at 1440 px and 390 px. AC-5: pass (VP-2); AC-6: pass (VP-2); AC-10: pass (VP-4, Task 5's tests); AC-11: pass (VP-4); AC-14: pass (VP-6, the user's check by eye outstanding); AC-15: pass (VP-6: `npm test` 2120 passed, every lint step and `npm run build` exit 0, `npm run lint:rules` 260 pass 0 fail, at `879ac25`).
 
 ##### Manual *(covers VP-2, VP-6)*
 
@@ -549,7 +549,7 @@ CLAUDE.md and the `codrasil/coding` guide state the concept scope, the key meani
 
 - Modify: `/storage/development/codrasil/coding/vue/structure.md`, `vue/components.md`, `vue/linting.md`, and any page Step 2's search finds
 
-- [ ] **Step 1: Branch** from an up-to-date `origin/main`, leaving the untracked `HANDOFF.md` alone:
+- [x] **Step 1: Branch** from an up-to-date `origin/main`, leaving the untracked `HANDOFF.md` alone:
 
   ```
   cd /storage/development/codrasil/coding
@@ -557,7 +557,7 @@ CLAUDE.md and the `codrasil/coding` guide state the concept scope, the key meani
   git switch -c docs/vue-props-factory-concepts origin/main
   ```
 
-- [ ] **Step 2: Rewrite.**
+- [x] **Step 2: Rewrite.**
   - `vue/structure.md`: the tree comment at line 28 becomes `one make<Name>Props.js per shared concept or family`. The `props/` section's first paragraph says a factory holds one concept two or more components share, as Vuetify's `makeTagProps`, `makeBorderProps` and `makeRoundedProps` do, and any component that draws the concept spreads it whatever its family; a family factory, such as `makeControlProps` for the form controls and `makeLayoutProps` for `Flex` and `Grid`, is made of concept factories and its own keys, and passes its `defaults` to each part; a component never spreads a factory whose props it does not draw. The condition "It serves one family of components." becomes "It holds one concept, or one family's set of concepts." Add a Good example, `makeControlProps` built from `makeDisabledProps` and `makeHintProps`, copied from diskette's `web/src/props/makeControlProps.js`, and a Bad example of a menu trigger spreading `makeControlProps()` for its `disabled` and receiving `label`, `hint` and `errorMessages` it never draws.
   - `vue/components.md`, "Prop names follow Vuetify": add rows for `label` (a form control's visible name, `VTextField`), `aria-label` and `ariaLabel` (an accessible name with no visible text, `VPagination`'s `ariaLabel`), `<part>AriaLabel` (one part's name, `VPagination`'s `nextAriaLabel`) and `text` (visible text the component draws, `VBtn` and `VChip`), and a sentence that a prop with another meaning takes another name. "ARIA attributes pass through" gains a paragraph: a component that also shows the name, as a tooltip or hidden text, or hands it to an inner element or a second one, declares it as `ariaLabel`, which Vue fills from the same `aria-label` attribute, so the consumer writes `aria-label` either way. "A family shares its props through a factory" follows the concept scope.
   - `vue/linting.md`: a new `### \`local/props-from-factory\`` section after `local/props-shape`, in that section's shape: the priority and enforcement line, what the rule reports and why, the config line, and the rule's source and spec copied byte for byte from diskette's `web/eslint/rules/props-from-factory.js` and `props-from-factory.test.js`. Add the rule to "What the config turns on" at line 308.
@@ -569,7 +569,7 @@ CLAUDE.md and the `codrasil/coding` guide state the concept scope, the key meani
     ```
 
   - The prose rules apply: one paragraph per line, no em or en dashes, no negative parallelisms, code in fenced blocks.
-- [ ] **Step 3: Compare the rule's copy:**
+- [x] **Step 3: Compare the rule's copy:**
 
   ```
   cd /storage/development/codrasil/coding
@@ -578,7 +578,7 @@ CLAUDE.md and the `codrasil/coding` guide state the concept scope, the key meani
   ```
 
   Prints `1` or more; then diff each fenced block against the diskette file it copies and expect no difference.
-- [ ] **Step 4: Check:**
+- [x] **Step 4: Check:**
 
   ```
   cd /storage/development/codrasil/coding
@@ -586,7 +586,7 @@ CLAUDE.md and the `codrasil/coding` guide state the concept scope, the key meani
   bash install.test.sh
   ```
 
-- [ ] **Step 5: Commit.** Do not push; the controller pushes and opens the pull request with the `lioneil` GitHub account, and the user merges it:
+- [x] **Step 5: Commit.** Do not push; the controller pushes and opens the pull request with the `lioneil` GitHub account, and the user merges it:
 
   ```
   git add vue
@@ -645,7 +645,8 @@ N/A: the searches and the side-by-side read in Task 10 Step 3 are the check.
 
 ## User Testing Guide
 
-*Needs you: Setup steps 3 and 4 (two servers in two terminals), and every Walkthrough step: the board is meant to look and work the same, so you compare by eye.*
+*Rehearsed 2026-11-26: driven once in headless Chromium, 3 steps corrected (Walkthrough 3, 6 and 9, wording only; each was driven as corrected in the same run). Every accessible name, `title` and text matched the `062ecec` build on the board, the filter header, DEV-0166's drawer, the Planning and Tickets pages, the New ticket modal, the command palette and the Epics sheet, in both themes and at 390 px.*
+*Needs you: Setup steps 3 and 4 (two servers in two terminals), step 6's drag, and every Walkthrough step: the board is meant to look and work the same, so you compare by eye; headless Chromium draws no native tooltip bubble, so a tooltip is yours to see.*
 
 Each step compares the branch's board on port 17700 (after) with the board built from `062ecec`, the commit the branch starts from, on port 17701 (before). Open both in two windows of the same width.
 
@@ -688,13 +689,13 @@ Each step compares the branch's board on port 17700 (after) with the board built
 
 1. Open http://localhost:17700 and http://localhost:17701 side by side, each window 1440 px wide.
 2. On the board, compare the toolbar: the filter buttons show the same names, and the sort control shows the same current choice.
-3. Hover the search button in the toolbar. Expect the same tooltip, with its shortcut, in both. Press `/` to open the search header, type `props`, and expect the same placeholder before typing and the same results after. Press Escape.
+3. Hover the filter button in the toolbar (named Filter by code or title). Expect the same tooltip, ending in `(/)`, in both. Press `/` to open the filter header; expect the same placeholder, `Filter by code or title`. Type `props` and expect DEV-0166 and DEV-0167 in both. Press Escape.
 4. Compare the cards in the In Progress lane: DEV-0166's label chip reads `web`, its priority mark matches, and any count beside it shows the same tooltip on hover.
 5. Open DEV-0166 so its drawer opens. Hover the type glyph and then the Priority chip in the drawer; expect the same tooltips (`Type: Task` and `Priority: Medium`, each with its shortcut). Press the Priority chip and expect the same menu, each level with its mark and text. Press Escape.
-6. Drag the drawer's left edge to resize it; expect it to resize in both. Close the drawer with its close button.
+6. Drag the drawer's left edge to resize it; expect it to resize in both. Close the drawer with its Close ticket button.
 7. Open the Planning page from the sidebar. Expect the same group headers, the same chevrons that hide and show each group's rows, and the same filter and sort buttons. At a window narrower than 1256 px, the Epics button in the header opens the Epics sheet; expect the same sheet and close button in both.
 8. Open the Tickets page. Expect the same filter buttons and the same priority marks with their text in the table.
-9. Press New ticket on the board. Expect the same select fields, the priority select showing its mark and text. Close it.
+9. Press New ticket in the Todo lane. Expect the same select fields, the priority select showing its mark and text. Close it.
 10. Press Ctrl+P to open the command palette. Expect the same search field and placeholder. Press Escape.
 11. Narrow both windows to 390 px. Open DEV-0166 again; expect the drawer as a sheet from the bottom with the same top edge, and the same toolbar. Close it.
 12. Switch both windows to the dark theme (Settings, the gear in the sidebar, Theme: Dark) and repeat steps 2, 5 and 7. Expect the same.
