@@ -179,10 +179,20 @@ Every write in the browser, including the drawer's field dropdowns (DEV-0016); t
 **VP-9: Back-forward cache (AC 12)**
 - Preconditions: `serve` running on a scratch project with one ticket, and Chrome with its back-forward cache on (the default).
 - Expectations: a board page left by a full page load keeps no connection to the server, and a page brought back by Back catches up and stays live.
-- Verified when: nine full page loads of `/board?l=1` to `/board?l=9` in one tab each draw the ticket's card within a second; `diskette new "Two"` run while the ninth page is on screen adds its card; Back shows the eighth page with the "Two" card; and `diskette new "Three"` run after Back adds its card to that page within two seconds.
+- Verified when: nine full page loads of `/board?l=1` to `/board?l=9` in one tab each draw the ticket's card within a second. A ticket made while the ninth page is on screen adds its card:
+
+  ```
+  diskette new "Two"
+  ```
+
+  Back shows the eighth page from the back-forward cache (a `window.mark` value set on that page before the ninth load still reads the same) with the "Two" card. A ticket made after Back adds its card to that page within two seconds:
+
+  ```
+  diskette new "Three"
+  ```
 
 ## Amendments
 
 - 2026-11-13, bug DEV-0071: AC 10 added. The spec listed a card's parts and the app bar's search button and said nothing about the names a screen reader reads: a card read a bare number for its points, the assignee's initials and nothing for the type, and the search button read "Search diskette Ctrl P".
 - 2026-11-13, bug DEV-0072: AC 11 added. The spec said focus returns to the card that opened the drawer and nothing about a drawer showing a ticket with no card, such as one the palette opened that a filter hides: closing it left focus on the page body. The palette opened every ticket at `/board/<code>`, which took the user off the Planning page. The Design's drawer paragraph and VP-5 changed to match.
-- 2026-11-26, bug DEV-0165: AC 12 added. The spec said the SPA keeps one `EventSource` open and nothing about leaving the page: a board page left by a full page load kept its stream open in Chrome's back-forward cache, and after five such loads in one tab the six connections Chrome allows a host over HTTP/1.1 were used up, so the next board page showed its loading skeleton and no tickets. The Design's live-updates paragraph changed and VP-9 was added to match.
+- 2026-11-26, bug DEV-0165: AC 12 added. The spec said the SPA keeps one `EventSource` open and nothing about leaving the page: a board page left by a full page load kept its stream open in Chrome's back-forward cache, and after five such loads in one tab the six connections Chrome allows a host over HTTP/1.1 were used up, so the next board page showed its loading skeleton and no tickets. The Design's live-updates paragraph changed and VP-9 was added to match; the whole-ticket review had VP-9 check that Back restored the page from the cache, since a fresh load of the same address also passes the rest of it.

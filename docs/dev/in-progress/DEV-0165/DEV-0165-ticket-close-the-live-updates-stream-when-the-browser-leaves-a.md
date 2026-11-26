@@ -5,9 +5,9 @@ priority: Medium
 assignee: lioneil
 reporter: lioneil
 labels: [web]
-points: 2
+points: 3
 created: 2026-11-17T10:53:33+08:00
-updated: 2026-11-26T09:53:08+08:00
+updated: 2026-11-26T10:11:23+08:00
 sprint: SPRINT-0006
 rank: 158720
 ---
