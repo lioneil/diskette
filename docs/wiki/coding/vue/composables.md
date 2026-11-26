@@ -345,7 +345,7 @@ export const useMediaQuery = (query) => {
 ### A composable that reads shared props takes props
 **Priority:** Recommended · **Enforced by:** review
 
-A composable that reads the props a family shares takes `props` as an argument and stays in `composables/`. The declarations come from the family's factory in `props/` (see [`props/` holds shared prop declarations](structure.md#props-holds-shared-prop-declarations)) and [A props factory merges its overrides with `useMerge`](#a-props-factory-merges-its-overrides-with-usemerge), and the behavior that reads them is a composable, because `props/` holds no reactive state. Each part of a control has its own composable that reads only its own prop:
+A composable that reads the props a family shares takes `props` as an argument and stays in `composables/`. The declarations come from the family's factory in `props/` (see [`props/` holds shared prop declarations](structure.md#props-holds-shared-prop-declarations)) and [A props factory sets its defaults with `usePropDefaults`](#a-props-factory-sets-its-defaults-with-usepropdefaults), and the behavior that reads them is a composable, because `props/` holds no reactive state. Each part of a control has its own composable that reads only its own prop:
 
 - `useControlHint(props)` reads `hint` and returns `hintId` (from `useId()`) and `hasHint`.
 - `useErrorMessages(props)` reads `errorMessages` and returns `errorId` (from `useId()`), `messages` (the non-empty messages as an array) and `isInvalid`.
@@ -358,9 +358,9 @@ A composable that reads the props a family shares takes `props` as an argument a
 ```js
 // composables/props/makeControlProps.js, the factory and the behavior in one file
 import { computed, useId } from 'vue';
-import { useMerge } from '@/composables/useMerge.js';
+import { usePropDefaults } from '@/composables/usePropDefaults.js';
 
-const { merge } = useMerge();
+const { applyDefaults } = usePropDefaults();
 
 const controlProps = {
   /** Help text under the control. */
@@ -368,15 +368,12 @@ const controlProps = {
 };
 
 /**
- * The props every form control declares. A component passes the options it changes, and they are merged over the
- * shared props.
+ * The props every form control declares. A component passes the defaults it changes by name.
  *
- * @template {object} [O={}]
- * @param {O} [overrides] - The prop options the component changes, merged over the shared ones.
- * @returns {import('@/composables/useMerge.js').Merged<typeof controlProps, O>} The options object to spread into defineProps.
+ * @param {{ hint?: string }} [defaults] - The defaults a component sets, by prop name.
+ * @returns {typeof controlProps} The options object to spread into defineProps.
  */
-export const makeControlProps = (overrides) =>
-  /** @type {import('@/composables/useMerge.js').Merged<typeof controlProps, O>} */ (merge(controlProps, overrides));
+export const makeControlProps = (defaults) => applyDefaults(controlProps, defaults);
 
 /**
  * Names the hint line of a control.
@@ -509,17 +506,29 @@ const { describedBy, showsHint } = useDescribedBy({ hintId, hasHint, errorId, is
 ```
 </details>
 
-### A props factory merges its overrides with `useMerge`
-**Priority:** Recommended · **Enforced by:** [local/props-shape](linting.md#localprops-shape), `vue-tsc`, review (a factory merges and never replaces)
+### A props factory sets its defaults with `usePropDefaults`
+**Priority:** Recommended · **Enforced by:** [local/props-shape](linting.md#localprops-shape), `vue-tsc`, review (a factory replaces a `default` and nothing else of the prop)
 
-A props factory takes its overrides as its one argument and returns the shared props with the overrides deep-merged over them, so a component that changes one option of a shared prop writes only that option. `useMerge` is the composable that does the merge: `merge(...objects)` returns a new object in which a later object wins on each key it sets, two object literals under the same key are merged in turn, and an array, a function or a constructor replaces the earlier value whole. The inputs are left as they are, and an `undefined` argument is skipped, so a factory called with no argument returns a copy of the shared props.
+A props factory takes its defaults as its one argument, plain values by prop name, so a component that changes the default of a shared prop writes only that value, as in the first block below. `usePropDefaults` is the composable that applies them, as Vuetify's `propsFactory` does: `applyDefaults` takes the shared props and the defaults, as in the second block, goes one level deep and returns a fresh copy of the shared props in which each prop named in `defaults` has its `default` replaced, while `type`, `validator` and every other option stay as the family wrote them. Each prop is a new object, so no component shares a declaration with another, and a factory called with no argument returns a copy of the shared props.
 
-A shallow spread, `{ ...shared, ...overrides }`, replaces a whole prop, so an override of `default` drops the `type` and the `validator`, and the component has to restate them. The `Merged` typedef in the composable gives the merged result its type one level deep, which is the depth of a prop declaration. It is written as two typedefs because `jsdoc/no-undefined-types` rejects a conditional on the mapped key inside the mapped type. The factory and a component that calls it are in [`props/` holds shared prop declarations](structure.md#props-holds-shared-prop-declarations) and [A family shares its props through a factory](components.md#a-family-shares-its-props-through-a-factory). The TypeScript form is in [A props factory merges its overrides into a typed result](https://github.com/codrasil/coding/blob/958cad52ef2b3531535d226b0728836f5738e541/typescript/vue.md#a-props-factory-merges-its-overrides-into-a-typed-result).
+```js
+makeColorProps({ color: 'info' });
+
+applyDefaults(props, defaults);
+```
+
+A factory that writes the prop by hand, as in the block below, replaces the whole prop, so the `type` and the `validator` are dropped and the component has to restate them.
+
+```js
+{ color: { default: defaults.color } }
+```
+
+The factory and a component that calls it are in [`props/` holds shared prop declarations](structure.md#props-holds-shared-prop-declarations) and [A family shares its props through a factory](components.md#a-family-shares-its-props-through-a-factory). The TypeScript form is in [A props factory sets its defaults into a typed result](https://github.com/codrasil/coding/blob/c77234a10e87fd13da3e543dbce07ee29a7d8c87/typescript/vue.md#a-props-factory-sets-its-defaults-into-a-typed-result).
 
 <details><summary>Bad</summary>
 
 ```js
-// props/makeColorProps.js, a shallow spread
+// props/makeColorProps.js, a factory that replaces the whole prop
 const colorProps = {
   color: {
     type: String,
@@ -528,84 +537,72 @@ const colorProps = {
   },
 };
 
-// makeColorProps({ color: { default: 'info' } }) loses the type and the validator of the shared prop.
-export const makeColorProps = (overrides) => ({ ...colorProps, ...overrides });
+// makeColorProps({ color: 'info' }) loses the type and the validator of the shared prop.
+export const makeColorProps = (defaults = {}) => ({ color: { default: defaults.color ?? 'default' } });
 ```
 </details>
 
 <details><summary>Good</summary>
 
 ```js
-// composables/useMerge.js
-// Whether a value is an object literal, which excludes arrays, functions, class instances and null.
-const isPlainObject = (value) => {
-  if (value === null || typeof value !== 'object') return false;
-  const proto = Object.getPrototypeOf(value);
-  return proto === Object.prototype || proto === null;
-};
-
-// Copies source onto target, key by key, merging the object literals the two hold under the same key.
-const mergeInto = (target, source) => {
-  for (const [key, value] of Object.entries(source)) {
-    target[key] = isPlainObject(value) && isPlainObject(target[key]) ? mergeInto({ ...target[key] }, value) : value;
-  }
-  return target;
-};
-
+// composables/usePropDefaults.js
 /**
- * The value `V` a merge writes under the key `K` of `A`: when `A` has an object there and `V` is an object, the keys of
- * `V` over that object, and otherwise `V`.
+ * Provides the function a props factory uses to take plain default values by prop name. It writes each default a
+ * component names over the `default` of the matching shared prop, keeps every other option of that prop, and returns a
+ * fresh copy of each prop so no caller shares one.
  *
- * @template A, K, V
- * @typedef {K extends keyof A ? (A[K] extends object ? (V extends object ? Omit<A[K], keyof V> & V : V) : V) : V} MergedValue
+ * @returns {{ applyDefaults: <P extends object>(props: P, defaults?: object) => P }} The function that returns the
+ *   props with the defaults applied.
  */
-
-/**
- * The type of `B` merged onto `A`, one level deep: a key in both whose values are objects takes the keys of `B`'s value
- * over `A`'s, and any other key takes `B`'s value when `B` has it.
- *
- * @template A, B
- * @typedef {Omit<A, keyof B> & { [K in keyof B]: MergedValue<A, K, B[K]> }} Merged
- */
-
-/**
- * Provides the deep merge of object literals. A later object wins on each key it sets, two object literals under the
- * same key are merged in turn, and any other value replaces the one before it. The objects passed in are left as they
- * are.
- *
- * @returns {{ merge: <T extends object>(...objects: Partial<T>[]) => T }} The function that merges the objects into a
- *   new object, later objects winning.
- */
-export const useMerge = () => {
-  const merge = (...objects) => objects.reduce((merged, object) => mergeInto(merged, object ?? {}), {});
-  return { merge };
+export const usePropDefaults = () => {
+  /**
+   * Returns a copy of the props with each named default written over its prop's `default`.
+   *
+   * @template {object} P
+   * @param {P} props - The shared props of a factory.
+   * @param {object} [defaults] - The default each prop gets, by prop name.
+   * @returns {P} A fresh copy of the props with the defaults applied.
+   */
+  const applyDefaults = (props, defaults = {}) =>
+    /** @type {P} */ (
+      Object.fromEntries(
+        Object.entries(props).map(([key, prop]) => [
+          key,
+          Object.hasOwn(defaults, key) ? { ...prop, default: defaults[key] } : { ...prop },
+        ]),
+      )
+    );
+  return { applyDefaults };
 };
 ```
 
 ```js
 // props/makeColorProps.js
-import { useMerge } from '@/composables/useMerge.js';
+import { usePropDefaults } from '@/composables/usePropDefaults.js';
 
-const { merge } = useMerge();
+const { applyDefaults } = usePropDefaults();
+
+/** @typedef {'primary' | 'info' | 'success' | 'warning' | 'error' | 'default'} Color */
 
 const colorProps = {
-  /** The contextual color a component takes. */
+  /**
+   * The contextual color a component takes: `default` (neutral), `primary`, `info`, `success`, `warning` or `error`.
+   */
   color: {
-    type: /** @type {import('vue').PropType<'primary' | 'info' | 'success' | 'warning' | 'error' | 'default'>} */ (String),
+    type: /** @type {import('vue').PropType<Color>} */ (String),
     default: 'default',
     validator: (/** @type {string} */ v) => ['primary', 'info', 'success', 'warning', 'error', 'default'].includes(v),
   },
 };
 
 /**
- * The `color` prop every component that paints a color declares.
+ * The `color` prop every component that paints a color declares. A component takes the full set and passes its own
+ * default by name.
  *
- * @template {object} [O={}]
- * @param {O} [overrides] - The prop options a component changes, such as another default, merged over the shared `color` prop.
- * @returns {import('@/composables/useMerge.js').Merged<typeof colorProps, O>} The options object to spread into defineProps.
+ * @param {{ color?: Color }} [defaults] - The default a component sets for `color`, by name.
+ * @returns {typeof colorProps} The options object to spread into defineProps.
  */
-export const makeColorProps = (overrides) =>
-  /** @type {import('@/composables/useMerge.js').Merged<typeof colorProps, O>} */ (merge(colorProps, overrides));
+export const makeColorProps = (defaults) => applyDefaults(colorProps, defaults);
 ```
 
 ```vue
@@ -614,7 +611,7 @@ export const makeColorProps = (overrides) =>
 import { makeColorProps } from '@/props/makeColorProps.js';
 
 const props = defineProps({
-  ...makeColorProps({ color: { default: 'info' } }),
+  ...makeColorProps({ color: 'info' }),
   /** The heading of the banner. */
   title: { type: String, default: '' },
 });

@@ -5,7 +5,7 @@ import { makeVariantProps } from '@/props/makeVariantProps.js';
 
 const props = defineProps({
   ...makeColorProps(),
-  ...makeVariantProps({ variant: { default: 'solid' } }),
+  ...makeVariantProps({ variant: 'solid' }),
   /** The element to render, such as `section`, `nav` or `aside`. */
   tag: { type: String, default: 'div' },
   /** The fill of a solid sheet of the `default` color. A sheet with a contextual color ignores it. */

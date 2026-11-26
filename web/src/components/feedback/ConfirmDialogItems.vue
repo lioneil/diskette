@@ -11,11 +11,9 @@ import { makeItemsProps } from '@/props/makeItemsProps.js';
 const props = defineProps({
   ...makeItemsProps({
     /** The rows, each with the ticket's `code`, its `title` and its `points`. */
-    items: {
-      type: /** @type {import('vue').PropType<{ code: string, title: string, points?: number | null }[]>} */ (Array),
-    },
+    items: () => /** @type {{ code: string, title: string, points?: number | null }[]} */ ([]),
     /** The key of an item that holds its code, also each row's key. */
-    itemValue: { default: 'code' },
+    itemValue: 'code',
   }),
   /** A CSS length; the panel scrolls when its rows are taller. */
   maxHeight: { type: String, default: '320px' },

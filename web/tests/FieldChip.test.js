@@ -98,4 +98,18 @@ describe('FieldChip', () => {
     const root = mount({ field: 'column', label: 'Status: In progress', readOnly: true, block: true });
     expect(root.classList).toContain('field-chip-block');
   });
+
+  it('emits open when pressed without items', () => {
+    const opened = [];
+    mount({ field: 'labels', label: 'Labels: none', onOpen: () => opened.push('open') });
+    host.querySelector('button').click();
+    expect(opened).toEqual(['open']);
+  });
+
+  it('emits open when items is null', () => {
+    const opened = [];
+    mount({ field: 'labels', label: 'Labels: none', items: null, onOpen: () => opened.push('open') });
+    host.querySelector('button').click();
+    expect(opened).toEqual(['open']);
+  });
 });

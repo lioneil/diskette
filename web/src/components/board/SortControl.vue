@@ -15,9 +15,9 @@ import { makeItemsProps } from '@/props/makeItemsProps.js';
 defineProps({
   ...makeItemsProps({
     /** The key of an item that holds its label. */
-    itemTitle: { default: 'label' },
+    itemTitle: 'label',
     /** The key of an item that identifies it. */
-    itemValue: { default: 'key' },
+    itemValue: 'key',
   }),
   /** The current choice, drawn on the button. */
   label: { type: String, required: true },

@@ -19,7 +19,7 @@ import { makeVariantProps } from '@/props/makeVariantProps.js';
 const props = defineProps({
   ...makeControlProps(),
   ...makeColorProps(),
-  ...makeVariantProps({ variant: { default: 'outline' } }),
+  ...makeVariantProps({ variant: 'outline' }),
   /** Focus the textarea when it mounts. 'select' also selects its text. */
   autofocus: { type: [Boolean, String], default: false },
   /** Whether the height follows the text, at least `rows` lines, with no scrollbar and no resize handle. */

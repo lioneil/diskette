@@ -20,7 +20,7 @@ import { makeItemsProps } from '@/props/makeItemsProps.js';
  * from the screen and from the Tab order, not from assistive technology.
  */
 const props = defineProps({
-  ...makeItemsProps({ itemValue: { default: 'id' } }),
+  ...makeItemsProps({ itemValue: 'id' }),
   /** The columns: the key each cell reads, its heading, its width in pixels, whether it sorts, its alignment, whether it leads a stacked row, whether a stacked row leaves it out, and whether a stacked row puts it and the cells after it at the right end. */
   headers: {
     type: /** @type {import('vue').PropType<{ key: string, title: string, width?: number, sortable?: boolean, align?: 'start' | 'end', primary?: boolean, stackHidden?: boolean, stackEnd?: boolean }[]>} */ (

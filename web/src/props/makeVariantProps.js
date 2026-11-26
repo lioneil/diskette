@@ -1,6 +1,8 @@
-import { useMerge } from '@/composables/useMerge.js';
+import { usePropDefaults } from '@/composables/usePropDefaults.js';
 
-const { merge } = useMerge();
+const { applyDefaults } = usePropDefaults();
+
+/** @typedef {'solid' | 'soft' | 'outline' | 'ghost' | 'plain'} Variant */
 
 const variantProps = {
   /**
@@ -12,20 +14,17 @@ const variantProps = {
    * - `plain` draws no box at all.
    */
   variant: {
-    type: /** @type {import('vue').PropType<'solid' | 'soft' | 'outline' | 'ghost' | 'plain'>} */ (String),
+    type: /** @type {import('vue').PropType<Variant>} */ (String),
     default: 'soft',
     validator: (/** @type {string} */ v) => ['solid', 'soft', 'outline', 'ghost', 'plain'].includes(v),
   },
 };
 
 /**
- * The `variant` prop every component that paints a treatment declares. A component takes the full set and passes only
- * its own `default` through the overrides argument.
+ * The `variant` prop every component that paints a treatment declares. A component takes the full set and passes its
+ * own default by name.
  *
- * @template {object} [O={}]
- * @param {O} [overrides] - The prop options a component replaces, which is only its own `default`, merged over
- *   the shared `variant` prop.
- * @returns {import('@/composables/useMerge.js').Merged<typeof variantProps, O>} The options object to spread into defineProps.
+ * @param {{ variant?: Variant }} [defaults] - The default a component sets for `variant`, by name.
+ * @returns {typeof variantProps} The options object to spread into defineProps.
  */
-export const makeVariantProps = (overrides) =>
-  /** @type {import('@/composables/useMerge.js').Merged<typeof variantProps, O>} */ (merge(variantProps, overrides));
+export const makeVariantProps = (defaults) => applyDefaults(variantProps, defaults);

@@ -7,7 +7,7 @@ import { makeVariantProps } from '@/props/makeVariantProps.js';
 
 const props = defineProps({
   ...makeColorProps(),
-  ...makeVariantProps({ variant: { default: 'outline' } }),
+  ...makeVariantProps({ variant: 'outline' }),
   /** Whether the control is invalid. */
   invalid: { type: Boolean, default: false },
   /** Whether the control is disabled. */

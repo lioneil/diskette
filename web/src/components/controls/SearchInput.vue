@@ -19,7 +19,7 @@ import { makeVariantProps } from '@/props/makeVariantProps.js';
  */
 const props = defineProps({
   ...makeColorProps(),
-  ...makeVariantProps({ variant: { default: 'outline' } }),
+  ...makeVariantProps({ variant: 'outline' }),
   /** The input's accessible name. */
   label: { type: String, required: true },
   /** Text shown while the input is empty. */

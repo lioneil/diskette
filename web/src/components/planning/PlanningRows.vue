@@ -18,9 +18,9 @@ import { makeItemsProps } from '@/props/makeItemsProps.js';
 const props = defineProps({
   ...makeItemsProps({
     /** The tickets, in the order to show them. */
-    items: { type: /** @type {import('vue').PropType<import('@/api/tickets.js').Ticket[]>} */ (Array) },
+    items: () => /** @type {import('@/api/tickets.js').Ticket[]} */ ([]),
     /** The key of a ticket that holds its code, also each row's key. */
-    itemValue: { default: 'code' },
+    itemValue: 'code',
   }),
   /** The list's id, which the group's chevron controls. */
   id: { type: String, required: true },

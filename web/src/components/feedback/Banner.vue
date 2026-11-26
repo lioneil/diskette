@@ -10,8 +10,8 @@ import { makeVariantProps } from '@/props/makeVariantProps.js';
 
 // A full-width banner. With pointAt it grows a caret that points up at the element with that id.
 const props = defineProps({
-  ...makeColorProps({ color: { default: 'info' } }),
-  ...makeVariantProps({ variant: { default: 'soft' } }),
+  ...makeColorProps({ color: 'info' }),
+  ...makeVariantProps({ variant: 'soft' }),
   /** The heading line. */
   title: { type: String, required: true },
   /** A line of detail under the title. */

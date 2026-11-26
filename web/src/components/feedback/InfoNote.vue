@@ -10,7 +10,7 @@ import { makeVariantProps } from '@/props/makeVariantProps.js';
 /** A small note with an info glyph. Attributes such as `role` pass to the paragraph. */
 const props = defineProps({
   ...makeColorProps(),
-  ...makeVariantProps({ variant: { default: 'ghost' } }),
+  ...makeVariantProps({ variant: 'ghost' }),
 });
 
 const { variantClass } = useVariant(props, 'info-note');

@@ -3,7 +3,7 @@ import { computed } from 'vue';
 import { makeColorProps } from '@/props/makeColorProps.js';
 
 const props = defineProps({
-  ...makeColorProps({ color: { default: 'primary' } }),
+  ...makeColorProps({ color: 'primary' }),
   /** The progress, from 0 to 100. */
   modelValue: { type: Number, default: 0 },
   /** The height of the bar in pixels. */

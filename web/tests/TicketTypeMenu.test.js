@@ -73,4 +73,10 @@ describe('TicketTypeMenu', () => {
     expect(host.querySelector('button')).toBeNull();
     expect(host.querySelector('[role="img"][aria-label="Type: Bug"]').getAttribute('title')).toBe('Type: Bug');
   });
+
+  it('draws a plain named glyph when items is left out', () => {
+    mount();
+    expect(host.querySelector('button')).toBeNull();
+    expect(host.querySelector('[role="img"][aria-label="Type: Bug"]').getAttribute('title')).toBe('Type: Bug');
+  });
 });

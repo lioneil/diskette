@@ -11,15 +11,11 @@ import { makeItemsProps } from '@/props/makeItemsProps.js';
 const props = defineProps({
   ...makeItemsProps({
     /** The menu's items; the glyph is drawn plain when there are none. */
-    items: {
-      type: /** @type {import('vue').PropType<import('@/composables/useDropMenu.js').MenuItem[] | null>} */ (Array),
-      required: false,
-      default: null,
-    },
+    items: () => /** @type {import('@/composables/useDropMenu.js').MenuItem[] | null} */ (null),
     /** The key of an item that holds its label. */
-    itemTitle: { default: 'label' },
+    itemTitle: 'label',
     /** The key of an item that identifies it. */
-    itemValue: { default: 'key' },
+    itemValue: 'key',
   }),
   /** The ticket's type, which the glyph shows. */
   ticketType: { type: String, required: true },

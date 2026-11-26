@@ -28,9 +28,9 @@ import { makeItemsProps } from '@/props/makeItemsProps.js';
 const props = defineProps({
   ...makeItemsProps({
     /** The links of the ticket. */
-    items: { type: /** @type {import('vue').PropType<import('@/api/tickets.js').Link[]>} */ (Array) },
+    items: () => /** @type {import('@/api/tickets.js').Link[]} */ ([]),
     /** The key of a link that holds the linked ticket's code. */
-    itemValue: { default: 'code' },
+    itemValue: 'code',
   }),
   /** The code of the ticket whose links these are. */
   code: { type: String, required: true },
