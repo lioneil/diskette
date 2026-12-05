@@ -333,10 +333,10 @@ After this phase a fallback is reported by the CLI on stderr, by MCP and the API
 
 - Consumes: `api.Ticket.Warning string`; `func (a *app) warn(message string)` in `internal/cli/badge.go`.
 
-- [ ] **Step 1: Implement.** After `s.Create(in)` in `new.go` and after `s.Renumber(ref)` in `renumber.go`, call `a.warn(t.Warning)` when it is not empty, before printing stdout.
-- [ ] **Step 2: Test.** `TestNewPrintsTheWarning`: in a clone whose config sets `sequence.remote: nowhere`, `run(t, "new", "X")` exits 0, stdout starts with `ST-0001\t`, stderr holds `is not reserved on nowhere`; with `--json`, stdout parses as JSON with a `warning` key.
-- [ ] **Step 3: Run it.** `go test ./internal/cli/ -run Warning`
-- [ ] **Step 4: Commit.** `feat(cli): print the unreserved-code warning`
+- [x] **Step 1: Implement.** After `s.Create(in)` in `new.go` and after `s.Renumber(ref)` in `renumber.go`, call `a.warn(t.Warning)` when it is not empty, before printing stdout.
+- [x] **Step 2: Test.** `TestNewPrintsTheWarning`: in a clone whose config sets `sequence.remote: nowhere`, `run(t, "new", "X")` exits 0, stdout starts with `ST-0001\t`, stderr holds `is not reserved on nowhere`; with `--json`, stdout parses as JSON with a `warning` key.
+- [x] **Step 3: Run it.** `go test ./internal/cli/ -run Warning`
+- [x] **Step 4: Commit.** `feat(cli): print the unreserved-code warning`
 
 ### Task 7: The warning over the API and MCP
 
@@ -347,9 +347,9 @@ After this phase a fallback is reported by the CLI on stderr, by MCP and the API
 
 - Test: `internal/httpserver/writes_test.go`, `internal/mcpserver/server_test.go`
 
-- [ ] **Step 1: Test.** `TestCreateReturnsTheWarning` in each: a server over a project in a clone with `sequence.remote: nowhere`; the API's POST to the create route returns 201 with `warning` holding `is not reserved on nowhere`; the MCP `ticket_create` result's JSON holds the same.
-- [ ] **Step 2: Run it.** `go test ./internal/httpserver/ ./internal/mcpserver/ -run Warning`
-- [ ] **Step 3: Commit.** `test: cover the unreserved-code warning over the API and MCP`
+- [x] **Step 1: Test.** `TestCreateReturnsTheWarning` in each: a server over a project in a clone with `sequence.remote: nowhere`; the API's POST to the create route returns 201 with `warning` holding `is not reserved on nowhere`; the MCP `ticket_create` result's JSON holds the same.
+- [x] **Step 2: Run it.** `go test ./internal/httpserver/ ./internal/mcpserver/ -run Warning`
+- [x] **Step 3: Commit.** `test: cover the unreserved-code warning over the API and MCP`
 
 ### Task 8: The warning toast on the web board
 
@@ -365,16 +365,16 @@ After this phase a fallback is reported by the CLI on stderr, by MCP and the API
 
 - Consumes: `toast(message, kind = 'success', options = {})` from `useToast`.
 
-- [ ] **Step 1: Implement.** In `create`, when `saved.warning` is set, call `toast(\`Created ${saved.code}, but its code isn't reserved on the remote, so a teammate's ticket may share it.\`, 'warning')` in place of the success toast; the `Ticket` typedef gains `@property {string} [warning] - Set when the code could not be reserved on the git remote.`.
-- [ ] **Step 2: Test.** In `useTicketWrites.test.js`, a create whose response holds `warning` shows one toast of kind `warning` with that copy for `DEV-0215`, with and without a `message` callback; a create without it shows the success toast as before.
-- [ ] **Step 3: Run it.** `npm --prefix web test -- useTicketWrites` and `npm --prefix web run lint`
-- [ ] **Step 4: Commit.** `feat(web): warn when a new ticket's code is not reserved`
+- [x] **Step 1: Implement.** In `create`, when `saved.warning` is set, call `toast(\`Created ${saved.code}, but its code isn't reserved on the remote, so a teammate's ticket may share it.\`, 'warning')` in place of the success toast; the `Ticket` typedef gains `@property {string} [warning] - Set when the code could not be reserved on the git remote.`.
+- [x] **Step 2: Test.** In `useTicketWrites.test.js`, a create whose response holds `warning` shows one toast of kind `warning` with that copy for `DEV-0215`, with and without a `message` callback; a create without it shows the success toast as before.
+- [x] **Step 3: Run it.** `npm --prefix web test -- useTicketWrites` and `npm --prefix web run lint`
+- [x] **Step 4: Commit.** `feat(web): warn when a new ticket's code is not reserved`
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/useTicketWrites.test.js`: warning toast with and without `message`, success toast without a warning.
-- [ ] **Feature** · `internal/cli/errors_test.go`, `internal/httpserver/writes_test.go`, `internal/mcpserver/server_test.go`: the warning on stderr, in the API body and in the MCP result.
-- [ ] **Verification** · Spec VP-4 (use the `verification` skill).
+- [x] **Unit** · `web/tests/useTicketWrites.test.js`: warning toast with and without `message`, success toast without a warning.
+- [x] **Feature** · `internal/cli/errors_test.go`, `internal/httpserver/writes_test.go`, `internal/mcpserver/server_test.go`: the warning on stderr, in the API body and in the MCP result.
+- [x] **Verification** · Spec VP-4 (use the `verification` skill). 2026-12-06: `go test ./...` green apart from `TestScripts/mcp` (fails at the branch base too); web suite green apart from `SearchHeader` closing-flight tests (fail at the base too) and an intermittent `KanbanCard` right-click test (passes 2 runs in 3; untouched); lint green. Manual driven with the built binary: `diskette new` printed the warning naming ST-0001, origin and could not reach origin; the board's New ticket showed the warning toast with the approved copy 93 ms after Enter, at 1440 px light and 390 px dark.
 
 ##### Manual *(covers VP-4)*
 
