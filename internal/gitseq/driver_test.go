@@ -134,3 +134,41 @@ func TestDriverProblems(t *testing.T) {
 	check(dir, true, false)
 	check(t.TempDir(), false, false)
 }
+
+func TestAttributeInAnotherFileCounts(t *testing.T) {
+	dir := newRepo(t)
+	info := filepath.Join(dir, ".git", "info", "attributes")
+	if err := os.MkdirAll(filepath.Dir(info), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(info, []byte(Attribute+"\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if attributes, _, err := DriverProblems(dir); err != nil || attributes {
+		t.Errorf("DriverProblems attributes = %v, %v, want false for an attribute in .git/info/attributes", attributes, err)
+	}
+	if err := InstallDriver(dir); err != nil {
+		t.Fatalf("InstallDriver: %v", err)
+	}
+	if _, err := os.Stat(filepath.Join(dir, ".gitattributes")); err == nil {
+		t.Error("InstallDriver wrote .gitattributes although git already sends the file to the driver")
+	}
+}
+
+func TestConfigPath(t *testing.T) {
+	dir := newRepo(t)
+	if got, err := ConfigPath(dir); err != nil || got != filepath.Join(".git", "config") {
+		t.Errorf("at the top level: %q, %v, want .git/config", got, err)
+	}
+	sub := filepath.Join(dir, "sub")
+	if err := os.Mkdir(sub, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	got, err := ConfigPath(sub)
+	if err != nil || !filepath.IsAbs(got) || filepath.Base(got) != "config" {
+		t.Errorf("in a subfolder: %q, %v, want the absolute path of the config", got, err)
+	}
+	if _, err := os.Stat(got); err != nil {
+		t.Errorf("in a subfolder: %v", err)
+	}
+}

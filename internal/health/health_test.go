@@ -628,3 +628,38 @@ func TestFixInstallsTheMergeDriver(t *testing.T) {
 		t.Errorf("after the fix: %v, want none", left)
 	}
 }
+
+func TestMergeDriverProblemNamesTheRealConfig(t *testing.T) {
+	top, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if out, err := exec.Command("git", "-C", top, "init", "-q").CombinedOutput(); err != nil {
+		t.Fatalf("git init: %v: %s", err, out)
+	}
+	sub := filepath.Join(top, "sub")
+	if err := os.Mkdir(sub, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	cfg, err := config.Init(sub, "ABC", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	problems, err := Scan(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, p := range problems {
+		if p.Kind != "merge-driver" {
+			continue
+		}
+		if len(p.Paths) != 1 {
+			t.Fatalf("paths = %v, want one", p.Paths)
+		}
+		if _, err := os.Stat(filepath.Join(cfg.Dir, filepath.FromSlash(p.Paths[0]))); err != nil {
+			t.Errorf("the problem names %q, which is no file: %v", p.Paths[0], err)
+		}
+		return
+	}
+	t.Fatalf("no merge-driver problem in %v", problems)
+}

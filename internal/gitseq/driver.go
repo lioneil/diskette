@@ -51,17 +51,20 @@ const Attribute = ".diskette/sequence merge=diskette-sequence"
 // the file's path from the top level.
 const driverCommand = "diskette sequence %O %A %B %P"
 
-// InstallDriver adds the attribute line to dir's .gitattributes and the driver entry to the clone's .git/config. dir
-// is the project folder. It does nothing outside a git repository, and running it again changes nothing.
+// InstallDriver adds the attribute line to dir's .gitattributes, unless git already sends the sequence file to the
+// driver by some other attributes file, and the driver entry to the clone's .git/config. dir is the project folder. It
+// does nothing outside a git repository, and running it again changes nothing.
 func InstallDriver(dir string) error {
 	if _, err := TopLevel(dir); err != nil {
 		return nil
 	}
-	if err := ensureAttribute(filepath.Join(dir, ".gitattributes")); err != nil {
-		return err
-	}
 	ctx, cancel := context.WithTimeout(context.Background(), DefaultDeadline)
 	defer cancel()
+	if !attributeSet(ctx, dir) {
+		if err := ensureAttribute(filepath.Join(dir, ".gitattributes")); err != nil {
+			return err
+		}
+	}
 	for _, kv := range [][2]string{
 		{"merge.diskette-sequence.name", "diskette sequence counters"},
 		{"merge.diskette-sequence.driver", driverCommand},
@@ -73,22 +76,48 @@ func InstallDriver(dir string) error {
 	return nil
 }
 
-// DriverProblems reports what is missing: attributes is true when the .gitattributes line is missing, entry when the
-// .git/config entry is. Both are false outside a git repository.
+// DriverProblems reports what is missing, as git itself sees it: attributes is true when git does not send the sequence
+// file to the driver, whichever attributes file says so, and entry when no scope of git's configuration has the driver
+// entry. Both are false outside a git repository.
 func DriverProblems(dir string) (attributes, entry bool, err error) {
 	if _, err := TopLevel(dir); err != nil {
 		return false, false, nil
 	}
-	data, err := os.ReadFile(filepath.Join(dir, ".gitattributes"))
-	if err != nil && !os.IsNotExist(err) {
-		return false, false, err
-	}
-	attributes = !hasLine(string(data), Attribute)
 	ctx, cancel := context.WithTimeout(context.Background(), DefaultDeadline)
 	defer cancel()
-	out, err := run(ctx, dir, nil, "config", "--local", "--get", "merge.diskette-sequence.driver")
+	attributes = !attributeSet(ctx, dir)
+	out, err := run(ctx, dir, nil, "config", "--get", "merge.diskette-sequence.driver")
 	entry = err != nil || strings.TrimSpace(string(out)) == ""
 	return attributes, entry, nil
+}
+
+// attributeSet reports whether git sends the sequence file of the project in dir to the diskette-sequence driver.
+func attributeSet(ctx context.Context, dir string) bool {
+	out, err := run(ctx, dir, nil, "check-attr", "merge", "--", ".diskette/sequence")
+	return err == nil && strings.HasSuffix(strings.TrimSpace(string(out)), ": merge: diskette-sequence")
+}
+
+// ConfigPath returns the path of the clone's git config that holds the driver entry, as git reports it for the project
+// in dir. It is relative to dir when it is inside it and absolute otherwise.
+func ConfigPath(dir string) (string, error) {
+	ctx, cancel := context.WithTimeout(context.Background(), DefaultDeadline)
+	defer cancel()
+	out, err := run(ctx, dir, nil, "rev-parse", "--git-path", "config")
+	if err != nil {
+		return "", err
+	}
+	path := strings.TrimSpace(string(out))
+	if !filepath.IsAbs(path) {
+		path = filepath.Join(dir, path)
+	}
+	path, err = filepath.Abs(path)
+	if err != nil {
+		return "", err
+	}
+	if rel, err := filepath.Rel(dir, path); err == nil && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+		return rel, nil
+	}
+	return path, nil
 }
 
 // hasLine reports whether text has a line equal to line.

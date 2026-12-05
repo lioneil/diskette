@@ -241,7 +241,14 @@ func (s *scanner) mergeDriver() error {
 		s.add("gitattributes", "", ".gitattributes has no merge driver line for .diskette/sequence", filepath.Join(s.cfg.Dir, ".gitattributes"))
 	}
 	if entry {
-		s.add("merge-driver", "", "this clone has no diskette-sequence merge driver; diskette doctor --fix adds it", filepath.Join(s.cfg.Dir, ".git", "config"))
+		config, err := gitseq.ConfigPath(s.cfg.Dir)
+		if err != nil {
+			return err
+		}
+		if !filepath.IsAbs(config) {
+			config = filepath.Join(s.cfg.Dir, config)
+		}
+		s.add("merge-driver", "", "this clone has no diskette-sequence merge driver; diskette doctor --fix adds it", config)
 	}
 	return nil
 }
