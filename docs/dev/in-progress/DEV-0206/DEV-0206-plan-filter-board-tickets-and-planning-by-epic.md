@@ -187,9 +187,9 @@ The rule that selects tickets with no epic, the options builder, and the `epic` 
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/useTicketView.test.js`, `web/tests/useEpicFilter.test.js`, `web/tests/useBoardViewRestore.test.js`, `web/tests/useBoardFilters.test.js`, `web/tests/useFilterUrl.test.js`, `web/tests/useTicketsView.test.js`.
+- [x] **Unit** · `web/tests/useTicketView.test.js`, `web/tests/useEpicFilter.test.js`, `web/tests/useBoardViewRestore.test.js`, `web/tests/useBoardFilters.test.js`, `web/tests/useFilterUrl.test.js`, `web/tests/useTicketsView.test.js`.
 - [ ] **Feature** · N/A: the web suite has no feature layer; the Manual drives the real board.
-- [ ] **Verification** · Spec VP-1 and the read half of VP-9 hold.
+- [x] **Verification** · Spec VP-1 and the read half of VP-9 hold.
 
 ##### Manual *(covers VP-1, VP-9)*
 
@@ -287,7 +287,7 @@ The rule that selects tickets with no epic, the options builder, and the `epic` 
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/EpicFilter.test.js`, `web/tests/usePlanningView.test.js`, `web/tests/useFilterSortMenu.test.js`, `web/tests/PlanningMainWindow.test.js`, `web/tests/BoardToolbar.test.js`, `web/tests/TicketsMainWindow.test.js`.
+- [x] **Unit** · `web/tests/EpicFilter.test.js`, `web/tests/usePlanningView.test.js`, `web/tests/useFilterSortMenu.test.js`, `web/tests/PlanningMainWindow.test.js`, `web/tests/BoardToolbar.test.js`, `web/tests/TicketsMainWindow.test.js`.
 - [ ] **Feature** · N/A: the web suite has no feature layer; the Manual drives the real board.
 - [ ] **Verification** · Spec VP-2 to VP-6b, VP-7, VP-8, VP-10 and VP-11, and the write half of VP-9, hold.
 
@@ -308,12 +308,17 @@ The rule that selects tickets with no epic, the options builder, and the `epic` 
 
 ## User Testing Guide
 
-*Rehearsal pending: a subagent drives this guide once against the built branch and corrects the expected texts before the item moves to review.*
+*Rehearsed 2026-12-05: driven once, 9 steps corrected and re-driven.*
 *Needs you: Walkthrough step 14 (a second device on your network, for the read-only viewer).*
 
 ### Setup
 
-1. Build the branch with the web: `cd /Users/lioneil/Code/lioneil/diskette && make build`.
+1. Build the branch with the web:
+
+   ```
+   cd /Users/lioneil/Code/lioneil/diskette
+   make build
+   ```
 2. Make a scratch project (never the source repo):
 
    ```
@@ -330,10 +335,22 @@ The rule that selects tickets with no epic, the options builder, and the `epic` 
    $D new "Welcome email" --parent ABC-0002
    $D new "Bump the Go toolchain" --type task
    $D new "Print receipts" --parent ABC-0002
+   $D sprint new "Sprint 1"
    ```
 
-3. Resolve one epic so the menu shows an open and a resolved epic: `$D move ABC-0002 done`.
-4. Run `$D serve --port 7799` in the foreground (Ctrl+C stops it) and open `http://127.0.0.1:7799/board` in Chrome at a window 1440 px wide.
+3. Resolve one epic so the menu shows an open and a resolved epic. An epic follows its tickets, so move its two tickets first:
+
+   ```
+   $D move ABC-0005 done
+   $D move ABC-0007 done
+   $D move ABC-0002 done
+   ```
+
+4. Run the server in the foreground (Ctrl+C stops it) and open `http://127.0.0.1:7799/board` in Chrome at a window 1440 px wide:
+
+   ```
+   $D serve --port 7799
+   ```
 5. Needs you (only for Walkthrough step 14): a second device on the same network, such as a phone.
 
 ### Walkthrough *(covers VP-1 to VP-11)*
@@ -341,19 +358,53 @@ The rule that selects tickets with no epic, the options builder, and the `epic` 
 1. US-1: on the Board, find the Epic button after Label. Open it. Expect Select all, "No epic", a separator, then "ABC-0001 Checkout" and "ABC-0002 Onboarding" (resolved), each row starting with a checkbox and each epic row continuing with the epic glyph, with no check mark at the end. The Board hides epic cards, and the menu still lists them.
 2. US-1: pick "ABC-0001 Checkout". Expect the badge 1 on the button, only "Cart totals" and "Coupon rounding off by one cent" in the lanes, the count "2 of 5 tickets", and `epic[0]=ABC-0001` in the address.
 3. US-4: also pick "No epic". Expect "Bump the Go toolchain" to join the lanes. Uncheck "ABC-0001 Checkout": expect "Bump the Go toolchain" alone.
-4. US-5: activate Select all, the first row. Expect both epics ticked, No epic unticked, the four tickets with an epic in the lanes and "Bump the Go toolchain" gone, and the row reading Deselect all; activate it again to clear. Then type `onb` in the search field. Expect "ABC-0002 Onboarding" and "No epic". Type `zzz`: expect "No epic", a separator and the dim "No matches" row, with no Select all. Clear the field and press Enter: nothing is picked. Press Escape: the menu closes and the focus is on the Epic button.
+4. US-5: uncheck "No epic", then activate Select all, the first row. Expect both epics ticked, No epic unticked, the four tickets with an epic in the lanes and "Bump the Go toolchain" gone, and the row reading Deselect all; activate it again to clear. Then type `onb` in the search field. Expect "ABC-0002 Onboarding" and "No epic". Type `zzz`: expect "No epic", a separator and the dim "No matches" row, with no Select all. Clear the field and press Enter: nothing is picked. Press Escape: the menu closes and the focus is on the Epic button.
 5. US-7: click Clear. Expect all five tickets and the badge gone. Pick "ABC-0001 Checkout" and reload: expect it still chosen.
 6. US-8: open `http://127.0.0.1:7799/board?epic[0]=ABC-0002`. Expect "Welcome email" and "Print receipts" and the Epic badge 1. Open `http://127.0.0.1:7799/board?epic[0]=none`: expect "Bump the Go toolchain" alone.
 7. US-2: open `http://127.0.0.1:7799/tickets`. Expect the Epic button after Column. Pick "ABC-0001 Checkout": the table narrows to two rows; click Clear; reload with an epic picked and expect it kept.
 8. US-3: open `http://127.0.0.1:7799/planning`. Expect the Epic button after Column with the same rows and glyphs as the Board's, and the epic you picked narrowing the list. Check the saved choice: pick an epic, reload, expect it kept.
 9. US-6: narrow the window to 390 px on `/planning`. Open Filter and sort and choose Epic. Expect its submenu with both epics by code and title, with no glyph, then No epic, and no search field or Select all; pick one and expect the badge to count it. Repeat on `/tickets`. Choose Clear filters and expect Epic emptied.
 10. US-1 at 390 px: on `/board` open Epic. Expect a bottom sheet with the search field at its top.
-11. US-10: leave the Epic menu closed. In a second terminal in `/tmp/epic-filter-guide` run `$D new "Payments" --type epic`. Open the Epic menu: expect "ABC-0008 Payments" with no reload.
+11. US-10: leave the Epic menu closed. In a second terminal run:
+
+   ```
+   cd /tmp/epic-filter-guide
+   D=/Users/lioneil/Code/lioneil/diskette/diskette
+   $D new "Payments" --type epic
+   ```
+
+   Open the Epic menu: expect "ABC-0008 Payments" with no reload.
 12. States: on each page, Tab to the Epic button (the last menu before Clear) and press Enter, Down, Space and Escape; move the mouse over a row; repeat in the dark theme and at 390 px. Expect a visible focus ring and hover tint, readable text and no sideways page scroll.
-13. US-4 with no epics: stop the server, make an empty project (`rm -rf /tmp/epic-filter-empty`, `mkdir /tmp/epic-filter-empty`, `cd /tmp/epic-filter-empty`, `git init -q`, `$D init --key ABC --name Empty`, `$D new "A task" --type task`), run `$D serve --port 7799` there and open the Epic menu on the Board. Expect one dimmed row "No epics" with no "No epic" row and no Select all. Press Down: the focus skips the dimmed row. Click it: nothing is picked.
-14. Needs you, read-only viewer (US-9): stop the server and run `$D serve --host 0.0.0.0 --port 7799` in `/tmp/epic-filter-guide` in the foreground. On the second device open the board's address on your network, from the warning the server prints when it starts, with `/board` at the end. Expect the read-only badge, the Epic button, and the menu narrowing the board to an epic's tickets.
+13. US-4 with no epics: stop the server and make an empty project:
+
+   ```
+   rm -rf /tmp/epic-filter-empty
+   mkdir /tmp/epic-filter-empty
+   cd /tmp/epic-filter-empty
+   git init -q
+   D=/Users/lioneil/Code/lioneil/diskette/diskette
+   $D init --key ABC --name Empty
+   $D new "A task" --type task
+   $D sprint new "Sprint 1"
+   $D serve --port 7799
+   ```
+
+   Open the Epic menu on the Board. Expect one dimmed row "No epics" with no "No epic" row and no Select all. Press Down: the focus skips the dimmed row. Click it: nothing is picked. At 390 px on `/planning` and `/tickets`, open Filter and sort and choose Epic: expect one dimmed "No epics" row, and a click picks nothing.
+14. Needs you, read-only viewer (US-9): stop the server and run this in the foreground:
+
+   ```
+   cd /tmp/epic-filter-guide
+   D=/Users/lioneil/Code/lioneil/diskette/diskette
+   $D serve --host 0.0.0.0 --port 7799
+   ```
+
+   On the second device open the board's address on your network, from the warning the server prints when it starts, with `/board` at the end. Expect the read-only badge, the Epic button, and the menu narrowing the board to an epic's tickets.
 
 ### Cleanup
 
 1. Stop the server with Ctrl+C.
-2. `rm -rf /tmp/epic-filter-guide /tmp/epic-filter-empty`
+2. Remove the scratch projects:
+
+   ```
+   rm -rf /tmp/epic-filter-guide /tmp/epic-filter-empty
+   ```
