@@ -29,7 +29,7 @@ When a project is in a git repository with a remote, every new ticket code is re
 
 **US-5. As a teammate merging or rebasing a branch**, _I want `.diskette/sequence` to resolve to the larger counter of each key_, **so that** _I never hand-merge it_. Where: this ticket.
 
-**US-6. As a teammate in a fresh clone**, _I want `diskette doctor` to report a missing merge driver and its fix to add it, and `diskette init` to set it up_, **so that** _the driver is one command away_. Where: this ticket.
+**US-6. As a teammate in a fresh clone**, _I want `diskette doctor` to report a missing merge driver and its fix to add it, and `diskette init` and `diskette import` to set it up_, **so that** _the driver is one command away_. Where: this ticket.
 
 **US-7. As someone whose offline code did clash**, _I want the doctor's fix to renumber one of the pair_, **so that** _the clash is repaired in one command_. Where: exists: `internal/health/fix.go`, the `duplicate` kind, which calls `renumberLater`.
 
@@ -51,7 +51,7 @@ When a project is in a git repository with a remote, every new ticket code is re
 - AC-10: While the remote is reachable, a reservation shall finish within 3 s against GitHub; while it is not, filing shall fall back within 10 s of the first git call. (US-4)
 - AC-11: When git merges, rebases or cherry-picks two versions of `.diskette/sequence` in a clone with the merge driver, the result shall hold the larger counter of each key, with no conflict. (US-5)
 - AC-12: If the merge driver cannot read either version, then it shall exit 1 and git shall leave the usual conflict. (US-5)
-- AC-13: When `diskette init` runs in a git repository, it shall add the `.gitattributes` line and the clone's driver entry. (US-6)
+- AC-13: When `diskette init` or `diskette import` runs in a git repository, it shall add the `.gitattributes` line and the clone's driver entry. (US-6)
 - AC-14: While a project in a git repository lacks the `.gitattributes` line or the clone lacks the driver entry, `diskette doctor` shall report each, and `diskette doctor --fix` shall add each. (US-6)
 - AC-15: While the clone lacks only the driver entry, `diskette check` shall report no problem for it. (US-6)
 - AC-16: Where the project is outside a git repository, has no remote, or sets `sequence.remote: off`, diskette shall mint from the local counter with no fetch, no push and no warning. (US-8, US-9)
@@ -200,3 +200,7 @@ The README gains a short section on teams: the hidden ref, the offline warning, 
 
 - 2026-12-05: The CLI prints the warning through its existing warning badge (`warn` in `internal/cli/badge.go`, which `Service.Warn` already uses), so its first word is the badge's in place of the literal `warning:` the Design shows. The doctor's duplicate fix reports a renumber's warning through `Service.Warn`.
 - 2026-12-06: A lost race is retried up to 10 attempts, with a random wait before each retry that grows with the attempt and respects the deadline. Five clones reserving twice each at once failed about one run in eight with 5 attempts. Besides `[rejected]`, a race lost while the server updates the ref reads `[remote rejected]` with `(reference already exists)`, `(failed to update ref)` or `(incorrect old value provided)`, and these are retried too; any other `[remote rejected]`, such as a hook's, is final (`lostRace` in `internal/gitseq/gitseq.go`). AC-3 and AC-8 changed.
+- 2026-12-06, from the whole-branch review: `Create` and `Renumber` reserve the code before taking the project lock, so a slow or unreachable remote never holds up another write; inside the lock `mint` takes the reserved number when its code is free, and reserves again under the lock only in the rare case it is not. The doctor's duplicate fix still reserves under its lock, being an explicit maintenance command. The reservation floor is the larger of `.diskette/sequence` and the highest code of the key among the ticket folders.
+- 2026-12-06, from the whole-branch review: the reservation push passes `--no-verify`, so the clone's `pre-push` hook never runs for it. A `[remote rejected]` push is judged by fetching the ref again: when the ref moved since the attempt read it, the race was lost and the loop retries; when it did not, the refusal is final. This replaces the wording list of the earlier amendment. An accepted push keeps its number even when updating the local copy of the ref fails.
+- 2026-12-06, chosen by the user after the review: `diskette import` installs the merge driver as `diskette init` does (US-6 and AC-13 changed). The offline fallback mints above the larger of `.diskette/sequence` and the key's counter in the clone's own `refs/diskette/sequence` as its last fetch left it, so a branch switch that set the file back cannot reissue a reserved code (AC-8's local counter). The unreserved-code warning toast stays 8 s, the toaster's long duration.
+- 2026-12-06, from the whole-branch review: the merge-driver check asks git what it will do: `git check-attr merge` for the attribute, wherever it is set, and `git config --get` in any scope for the driver; the `merge-driver` problem names the path from `git rev-parse --git-path config`.
