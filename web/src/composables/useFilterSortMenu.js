@@ -7,7 +7,7 @@ import { useEpicFilter } from '@/composables/useEpicFilter.js';
  * menu has a choice.
  *
  * @param {{
- *   filters: Record<string, string[]>,
+ *   filters: Record<string, string[]> & { epic: string[] },
  *   menus: import('vue').ComputedRef<object[]>,
  *   anyMenuFilter: import('vue').ComputedRef<boolean>,
  *   clear: () => void,

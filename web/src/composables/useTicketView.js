@@ -1,4 +1,4 @@
-// A filter value that selects tickets with no assignee or no sprint.
+// A filter value that selects tickets with no assignee, no sprint or no epic.
 const NONE = '\u0000none';
 
 const PRIORITY_RANK = { Critical: 0, High: 1, Medium: 2, Low: 3, Trivial: 4 };
@@ -9,7 +9,7 @@ const matchesOrNone = (chosen, value) => {
 };
 
 // With NONE chosen, a ticket that is not an epic and has no parent matches as well as one under a chosen epic. An epic
-// has no parent too, but it belongs to no epic, so it never passes for NONE.
+// has no parent either, but it is an epic itself, so No epic never lists it.
 const matchesEpic = (chosen, t) => {
   return chosen.includes(t.parent) || (chosen.includes(NONE) && t.type !== 'epic' && !t.parent);
 };
@@ -50,10 +50,10 @@ const menuValues = (tickets, chosen, pick) => {
  *   matchesFilters: (ticket: object, filters: Partial<Record<'type' | 'priority' | 'assignee' | 'label' | 'sprint' | 'column' | 'epic', string[]>>) => boolean,
  *   compareCodes: (a: string, b: string) => number,
  *   menuValues: (tickets: object[], chosen: string[], pick: (ticket: object) => (string | undefined)[]) => string[],
- * }} The filter value for no assignee or no sprint, the rank of each priority, the test that returns whether a ticket
- *   passes every filter that has a value chosen (NONE in epic selects a ticket that is not an epic and has no parent),
- *   the comparison that orders codes by prefix and then by number, and the
- *   function that returns the values a menu offers: those on the tickets plus any chosen value other than NONE.
+ * }} The filter value for no assignee, no sprint or no epic, the rank of each priority, the test that returns whether a
+ *   ticket passes every filter that has a value chosen (NONE in epic selects a ticket that is not an epic and has no
+ *   parent), the comparison that orders codes by prefix and then by number, and the function that returns the values a
+ *   menu offers: those on the tickets plus any chosen value other than NONE.
  */
 export const useTicketView = () => {
   return { NONE, PRIORITY_RANK, matchesFilters, compareCodes, menuValues };
