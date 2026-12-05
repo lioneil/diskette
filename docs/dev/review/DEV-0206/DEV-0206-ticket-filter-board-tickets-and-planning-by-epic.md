@@ -6,7 +6,7 @@ reporter: lioneil
 labels: [web, components]
 points: 5
 created: 2026-12-05T21:14:58+09:00
-updated: 2026-12-05T22:54:08+09:00
+updated: 2026-12-05T23:28:39+09:00
 links: {relates: [DEV-0054]}
 assignee: lioneil
 ---
