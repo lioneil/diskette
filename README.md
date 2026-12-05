@@ -12,6 +12,14 @@ A project's shared settings are in `.diskette/config.yml`, which git shares with
 
 While sprints are off, the web board hides its sprint UI: the Planning page with its sidebar row, G then P and the command palette's Go to Planning, the app bar's sprint chip, the Tickets page's Sprint filter, column and sort, the sprint code on cards, and the ticket's Sprint field. The Done column then shows the last 14 days. A `/planning` address opens the board. Sprints, their files and the sprint commands are unchanged, and turning sprints back on shows every part again.
 
+## Teams
+
+In a git repository with a remote, diskette reserves each new ticket code on the remote before it writes the ticket, so two clones never give out the same code, whichever branch each is on. The counter is a hidden ref, `refs/diskette/sequence`, which a plain `git fetch` leaves alone. Diskette picks the current branch's upstream remote, then `origin`, then the only remote. `sequence.remote` in `.diskette/config.yml` names another remote, or `off` turns reservation off.
+
+When the remote cannot be reached, diskette files the ticket from the local counter in `.diskette/sequence` and warns that the code is not reserved. If a teammate took the same code in the meantime, `diskette doctor` reports the duplicate after the merge, and `diskette doctor --fix` gives one of the two tickets a new code.
+
+Run `diskette doctor --fix` once in each clone. It sets up the merge driver that resolves `.diskette/sequence` to the larger counter of each key, so the file never conflicts. `diskette init` sets it up in a new project.
+
 ## Building
 
 ```bash
