@@ -120,16 +120,16 @@ The rule that selects tickets with no epic, the options builder, and the `epic` 
 - Consumes: `matchesFilters(ticket, filters)` and `NONE` from `useTicketView()`; `NONE`; a private `matchesEpic(chosen, ticket)`.
 - Produces: `matchesFilters` with `filters.epic` accepting `NONE`.
 
-- [ ] **Step 1: Write the failing test** in `web/tests/useTicketView.test.js`, a new file with `const { matchesFilters, NONE } = useTicketView()`:
+- [x] **Step 1: Write the failing test** in `web/tests/useTicketView.test.js`, a new file with `const { matchesFilters, NONE } = useTicketView()`:
   - `it('passes a ticket whose parent is chosen')`: `{ parent: 'E-1' }` with `{ epic: ['E-1'] }` is true, with `{ epic: ['E-2'] }` false.
   - `it('passes a non-epic ticket with no parent when No epic is chosen')`: `{ type: 'task' }` with `{ epic: [NONE] }` is true; `{ type: 'task', parent: 'E-1' }` with `{ epic: [NONE] }` is false.
   - `it('does not pass an epic ticket for No epic')`: `{ type: 'epic' }` with `{ epic: [NONE] }` is false.
   - `it('passes both groups when No epic and an epic are chosen')`: `{ type: 'task' }` and `{ type: 'task', parent: 'E-1' }` pass `{ epic: [NONE, 'E-1'] }`; `{ type: 'task', parent: 'E-2' }` fails it.
   - `it('filters nothing with no epic chosen')`: `{ epic: [] }` passes `{}` and `{ parent: 'E-1' }`.
-- [ ] **Step 2: Run it, watch it fail:** `cd /Users/lioneil/Code/lioneil/diskette/web && npx vitest run tests/useTicketView.test.js`; the No epic case fails with `expected false to be true`.
-- [ ] **Step 3: Implement.** In `matchesFilters`, change the `epic` line to `if (f.epic?.length && !matchesEpic(f.epic, t)) return false;` and add the private `matchesEpic` above it; add the sentence to the JSDoc. Mirrors the `assignee` line.
-- [ ] **Step 4: Run it, watch it pass:** the same command, then `npx vitest run tests/usePlanningFilter.test.js tests/useTicketsView.test.js tests/useBoardViewEpics.test.js`. Break the line again to see the No epic case fail, then restore it.
-- [ ] **Step 5: Commit:** `feat(web): let the epic filter select tickets with no epic`.
+- [x] **Step 2: Run it, watch it fail:** `cd /Users/lioneil/Code/lioneil/diskette/web && npx vitest run tests/useTicketView.test.js`; the No epic case fails with `expected false to be true`.
+- [x] **Step 3: Implement.** In `matchesFilters`, change the `epic` line to `if (f.epic?.length && !matchesEpic(f.epic, t)) return false;` and add the private `matchesEpic` above it; add the sentence to the JSDoc. Mirrors the `assignee` line.
+- [x] **Step 4: Run it, watch it pass:** the same command, then `npx vitest run tests/usePlanningFilter.test.js tests/useTicketsView.test.js tests/useBoardViewEpics.test.js`. Break the line again to see the No epic case fail, then restore it.
+- [x] **Step 5: Commit:** `feat(web): let the epic filter select tickets with no epic`.
 
 ### Task 2: The Epic menu's options
 
@@ -146,7 +146,7 @@ The rule that selects tickets with no epic, the options builder, and the `epic` 
 - Consumes: `useEpics()` returning `{ epics: ComputedRef<{ code: string, title: string }[]> }`; `useTicketView()` returning `{ NONE }`.
 - Produces: `useEpicFilter(chosen)`, where `chosen` is a ref or getter of a list of codes, returning `{ menu }`, a computed holding `key` (`'epic'`), `label` (`'Epic'`) and `options` (a list of `MenuOption`).
 
-- [ ] **Step 1: Write the failing tests.** In `web/tests/useEpicFilter.test.js`, loading fresh modules as `usePlanningView.test.js` does (`vi.resetModules()`, `useMeta().meta.value = { dir, columns }`, `useBoard().tickets.value = [...]`), with epics `E-1` (title "Title one", column `done`, a resolved column) and `E-2` ("Title two"):
+- [x] **Step 1: Write the failing tests.** In `web/tests/useEpicFilter.test.js`, loading fresh modules as `usePlanningView.test.js` does (`vi.resetModules()`, `useMeta().meta.value = { dir, columns }`, `useBoard().tickets.value = [...]`), with epics `E-1` (title "Title one", column `done`, a resolved column) and `E-2` ("Title two"):
   - `it('lists the open epics, then the resolved ones, each as code and title, then the pinned No epic')`: options equal `[{ value: 'E-2', label: 'E-2 Title two', type: 'epic' }, { value: 'E-1', label: 'E-1 Title one', type: 'epic' }, { value: NONE, label: 'No epic', pinned: true }]`.
   - `it('lists a chosen code no epic has by its code')`: chosen `['E-9']` gives `{ value: 'E-9', label: 'E-9' }` after the epics and before No epic, with no "No epics" option; with no epic at all, chosen `['E-9']` lists the gone code and No epic.
   - `it('lists nothing when there is no epic and no chosen code')`: options equal `[]`, with no "No epics" option; and `it('keeps No epic listed while it is chosen')`: with no epic and chosen `[NONE]`, options equal `[{ value: NONE, label: 'No epic', pinned: true }]`.
@@ -154,11 +154,11 @@ The rule that selects tickets with no epic, the options builder, and the `epic` 
   - `it('follows the tickets')`: set the tickets with no epic, read the options, then push an epic; the options now list it.
   - `it('reads a getter and a ref for the chosen codes')`.
   
-- [ ] **Step 2: Run them, watch them fail:** `cd /Users/lioneil/Code/lioneil/diskette/web && npx vitest run tests/useEpicFilter.test.js`; it fails to import `useEpicFilter.js`.
-- [ ] **Step 3: Implement.**
+- [x] **Step 2: Run them, watch them fail:** `cd /Users/lioneil/Code/lioneil/diskette/web && npx vitest run tests/useEpicFilter.test.js`; it fails to import `useEpicFilter.js`.
+- [x] **Step 3: Implement.**
   - `useEpicFilter.js`: `const { epics } = useEpics()`; `const { NONE } = useTicketView()`; `menu` is a computed of `{ key: 'epic', label: 'Epic', options }` where the options are `epics.value` mapped to `{ value: t.code, label: \`${t.code} ${t.title}\`, type: 'epic' }`, then the chosen codes (read with `toValue(chosen)`) that no epic has, mapped to `{ value: v, label: v }`, then, when any of those is listed or `NONE` is chosen, `{ value: NONE, label: 'No epic', pinned: true }`. Skip a chosen `NONE` among the gone codes. Mirror `useFilterMenus.js` for the `MenuOption` typedef. JSDoc with `@param` and `@returns`.
-- [ ] **Step 4: Run them, watch them pass:** the same command. Remove the gone-code branch, watch its case fail, restore it.
-- [ ] **Step 5: Commit:** `feat(web): build the Epic filter menu's options`.
+- [x] **Step 4: Run them, watch them pass:** the same command. Remove the gone-code branch, watch its case fail, restore it.
+- [x] **Step 5: Commit:** `feat(web): build the Epic filter menu's options`.
 
 ### Task 3: The epic filter on the Board and the Tickets page
 
@@ -175,15 +175,15 @@ The rule that selects tickets with no epic, the options builder, and the `epic` 
 - Consumes: `useBoardView()` returning `{ filters, DEFAULT_FILTERS, ... }`; `useTicketsView()` returning `{ filters, anyMenuFilter, clear, rows, ... }`; `useFilterQuery(keys, none)`.
 - Produces: `filters.epic: string[]` on both views, in `DEFAULT_FILTERS` of the Board and `FILTER_KEYS` of the Tickets page.
 
-- [ ] **Step 1: Write the failing tests**, each in the file's own `load` style:
+- [x] **Step 1: Write the failing tests**, each in the file's own `load` style:
   - `useBoardViewRestore.test.js`: `it('restores a saved epic filter')` (storage `{"filters":{"epic":["E-1"]}}` gives `['E-1']`); `it('keeps [] for an epic filter it cannot read and still reads the others')` (`{"filters":{"epic":"E-1","type":["bug"]}}` gives `epic` `[]` and `type` `['bug']`).
   - `useBoardFilters.test.js`: `it('counts an epic as a filter')`: `filters.epic = ['E-1']` makes `anyMenuFilter` true and `filtering` true, `count` reads "1 of N tickets", and `clear()` empties it.
   - `useFilterUrl.test.js`: `it('writes the chosen epics to the address')` (`filters.epic = ['E-1', NONE]` gives `epic[0]=E-1&epic[1]=none`); `it('reads epic keys from the address')`.
   - `useTicketsView.test.js`: `it('restores a saved epic filter and keeps [] for what it cannot read')`; `it('narrows the rows to the tickets of a chosen epic')`; `it('narrows the rows to the tickets with no epic')`; `it('clear empties the epic filter with the others')`; `it('counts the epic filter as a menu filter')` (`anyMenuFilter` true).
-- [ ] **Step 2: Run them, watch them fail:** `cd /Users/lioneil/Code/lioneil/diskette/web && npx vitest run tests/useBoardViewRestore.test.js tests/useBoardFilters.test.js tests/useFilterUrl.test.js tests/useTicketsView.test.js`; each new case fails on `filters.epic` being `undefined`.
-- [ ] **Step 3: Implement.** `useBoardView.js`: `DEFAULT_FILTERS = { type: [], priority: [], assignee: [], label: [], epic: [] }` and the JSDoc types. `useTicketsView.js`: add `epic: []` to `filters`, a `FILTER_KEYS` constant after `MENU_KEYS`, read by `restore`, `anyMenuFilter` and `clear`; update the `filters` type in the `@returns`. Leave `menuKeys`, `buildMenus` and `MENU_KEYS` as they are.
-- [ ] **Step 4: Run them, watch them pass:** the same command, then the whole suite: `npx vitest run`. Replace `FILTER_KEYS` with `MENU_KEYS` in `clear`, watch its case fail, restore.
-- [ ] **Step 5: Commit:** `feat(web): keep an epic filter on the board and the tickets page`.
+- [x] **Step 2: Run them, watch them fail:** `cd /Users/lioneil/Code/lioneil/diskette/web && npx vitest run tests/useBoardViewRestore.test.js tests/useBoardFilters.test.js tests/useFilterUrl.test.js tests/useTicketsView.test.js`; each new case fails on `filters.epic` being `undefined`.
+- [x] **Step 3: Implement.** `useBoardView.js`: `DEFAULT_FILTERS = { type: [], priority: [], assignee: [], label: [], epic: [] }` and the JSDoc types. `useTicketsView.js`: add `epic: []` to `filters`, a `FILTER_KEYS` constant after `MENU_KEYS`, read by `restore`, `anyMenuFilter` and `clear`; update the `filters` type in the `@returns`. Leave `menuKeys`, `buildMenus` and `MENU_KEYS` as they are.
+- [x] **Step 4: Run them, watch them pass:** the same command, then the whole suite: `npx vitest run`. Replace `FILTER_KEYS` with `MENU_KEYS` in `clear`, watch its case fail, restore.
+- [x] **Step 5: Commit:** `feat(web): keep an epic filter on the board and the tickets page`.
 
 ### Testing
 
