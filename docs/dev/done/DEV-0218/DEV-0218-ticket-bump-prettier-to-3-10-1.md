@@ -6,7 +6,8 @@ reporter: lioneil
 labels: [dependencies]
 points: 1
 created: 2026-12-06T04:27:48+09:00
-updated: 2026-12-06T04:29:17+09:00
+updated: 2026-12-06T05:37:52+09:00
+resolved: 2026-12-06T05:37:52+09:00
 ---
 
 ### Summary
