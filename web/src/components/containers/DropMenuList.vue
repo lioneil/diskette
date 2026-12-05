@@ -1,21 +1,22 @@
 <script setup>
 import Flex from '@/components/containers/Flex.vue';
-import { makeSearchableProps } from '@/props/makeSearchableProps.js';
 
 /**
- * The rows of a drop menu. A searchable menu draws them in a scrolling list with role `menu`, under its search field;
- * any other menu draws them with no element of its own, so they sit in the panel as they always have.
+ * The rows of a drop menu. A menu that scrolls its rows apart from its search field draws them in a scrolling list
+ * with role `menu`; any other menu draws them with no element of its own, so they are drawn in the panel as they
+ * always have been.
  */
 defineProps({
-  ...makeSearchableProps(),
-  /** The accessible name of the list, bound when the menu is searchable. */
+  /** Whether the rows are drawn in their own scrolling list element with role `menu`. */
+  scrolls: { type: Boolean, default: false },
+  /** The accessible name of the list, bound when it scrolls. */
   ariaLabel: { type: String, default: '' },
 });
 </script>
 
 <template>
   <Flex
-    v-if="searchable"
+    v-if="scrolls"
     direction="column"
     gap="none"
     role="menu"

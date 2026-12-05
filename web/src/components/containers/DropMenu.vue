@@ -152,7 +152,7 @@ defineExpose({ show, hide, open: isOpen });
             :aria-label="searchAriaLabel"
             class="drop-menu-search"
           />
-          <DropMenuList :searchable="searchable" :aria-label="ariaLabel">
+          <DropMenuList :scrolls="searchable" :aria-label="ariaLabel">
             <template v-if="noMatches && role === 'menuitemradio'">
               <DropMenuRow
                 :row="{ label: 'No matches' }"
