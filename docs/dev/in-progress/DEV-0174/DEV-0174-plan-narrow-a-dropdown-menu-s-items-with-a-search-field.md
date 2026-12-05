@@ -317,7 +317,7 @@ N/A: the user reviewed the mockup in the browser.
 - Consumes: `useDropMenu` returning `query` and `noMatches`; `makeSearchableProps()`.
 - Produces: `DropMenu` props `searchable` and `searchAriaLabel`; markup per the spec's Design.
 
-- [ ] **Step 1: Write the failing tests** in `web/tests/DropMenu.test.js`, using its `open(items, { phone, props })` helper:
+- [x] **Step 1: Write the failing tests** in `web/tests/DropMenu.test.js`, using its `open(items, { phone, props })` helper:
   - `it('draws no field without searchable')`: no `input` in the body; one `[role="menu"]`.
   - `it('draws a field above the list when searchable')`: an `input` named by `searchAriaLabel`, outside every `[role="menu"]`, before the list in document order; the list has the `aria-label` from `ariaLabel`.
   - `it('focuses the field on open')`.
@@ -328,10 +328,10 @@ N/A: the user reviewed the mockup in the browser.
   - `it('draws Select all first in a searchable checkbox menu, with the pinned row and a separator after it')`: the first `menuitemcheckbox` reads `Select all` with `aria-checked` `false`, and the second row is the pinned one; with one item ticked `mixed`; with all `true` and the text `Deselect all`; a radio menu draws none.
   - `it('shows the match count after the label under a query')`: query `a` shows `2 matches` in the row.
   - `it('emits pickAll once when Select all is clicked')`: the event carries the unpinned keys and `true`.
-- [ ] **Step 2: Run them, watch them fail:** `cd /Users/lioneil/Code/lioneil/diskette/web && npx vitest run tests/DropMenu.test.js`; the first searchable case fails finding no `input`.
-- [ ] **Step 3: Implement.** Spread `makeSearchableProps()` into `defineProps`. In the template, branch the panel on `searchable`: the `Sheet` gets `:role="searchable ? undefined : 'menu'"` and `:aria-label="searchable ? undefined : ariaLabel || undefined"`, the class `drop-menu-searchable`, and an inner `Flex` (`direction="column"`, `gap="none"`, class `drop-menu-body`) holding the grabber (phone), the `SearchInput` (`v-model="query"`, `size="small"`, `clearable`, `:shortcut="false"`, `:aria-label="searchAriaLabel"`, class `drop-menu-search`) and the list `Flex` (class `drop-menu-list`, `role="menu"`, the `ariaLabel`). Move the existing row loop and the `noDataText` row into the list through one shared template fragment, so a menu without `searchable` renders the loop where it is now. Draw "No matches" as a `DropMenuRow` with `:row="{ label: 'No matches' }"`, `title="No matches"`, `role="presentation"`, class `drop-menu-empty` and `v-if="noMatches"`, before the loop. Add the scoped rules from Code grounding. Update the comment above `defineProps`.
-- [ ] **Step 4: Run them, watch them pass:** the same command, then `npm run lint`, which includes `lint:css` and the local rules (`npm run lint:rules`).
-- [ ] **Step 5: Commit.** `feat(web): show a search field in a drop menu`
+- [x] **Step 2: Run them, watch them fail:** `cd /Users/lioneil/Code/lioneil/diskette/web && npx vitest run tests/DropMenu.test.js`; the first searchable case fails finding no `input`.
+- [x] **Step 3: Implement.** Spread `makeSearchableProps()` into `defineProps`. In the template, branch the panel on `searchable`: the `Sheet` gets `:role="searchable ? undefined : 'menu'"` and `:aria-label="searchable ? undefined : ariaLabel || undefined"`, the class `drop-menu-searchable`, and an inner `Flex` (`direction="column"`, `gap="none"`, class `drop-menu-body`) holding the grabber (phone), the `SearchInput` (`v-model="query"`, `size="small"`, `clearable`, `:shortcut="false"`, `:aria-label="searchAriaLabel"`, class `drop-menu-search`) and the list `Flex` (class `drop-menu-list`, `role="menu"`, the `ariaLabel`). Move the existing row loop and the `noDataText` row into the list through one shared template fragment, so a menu without `searchable` renders the loop where it is now. Draw "No matches" as a `DropMenuRow` with `:row="{ label: 'No matches' }"`, `title="No matches"`, `role="presentation"`, class `drop-menu-empty` and `v-if="noMatches"`, before the loop. Add the scoped rules from Code grounding. Update the comment above `defineProps`.
+- [x] **Step 4: Run them, watch them pass:** the same command, then `npm run lint`, which includes `lint:css` and the local rules (`npm run lint:rules`).
+- [x] **Step 5: Commit.** `feat(web): show a search field in a drop menu`
 
 ### Task 8: Pass the props through filter menus, chips and selects
 

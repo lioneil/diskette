@@ -373,3 +373,117 @@ describe('DropMenu checkbox rows', () => {
     expect(box.compareDocumentPosition(avatar)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 });
+
+describe('DropMenu search field', () => {
+  const people = [
+    { key: '', label: 'Unassigned', pinned: true },
+    { key: 'ana', label: 'Ana' },
+    { key: 'bea', label: 'Bea' },
+    { key: 'cal', label: 'Cal' },
+  ];
+  const searchable = { searchable: true, searchAriaLabel: 'Search people', ariaLabel: 'People' };
+
+  // Types into the field and waits for the narrowed list.
+  async function type(body, text) {
+    const input = body.querySelector('input');
+    input.value = text;
+    input.dispatchEvent(new Event('input'));
+    await nextTick();
+  }
+
+  it('draws no field without searchable', async () => {
+    const body = await open(people);
+    expect(body.querySelector('input')).toBeNull();
+    expect(body.querySelectorAll('[role="menu"]')).toHaveLength(1);
+    expect(body.querySelector('.drop-menu-list')).toBeNull();
+  });
+
+  it('draws a field above the list when searchable', async () => {
+    const body = await open(people, { props: searchable });
+    const input = body.querySelector('input');
+    expect(input.getAttribute('aria-label')).toBe('Search people');
+    expect(input.closest('[role="menu"]')).toBeNull();
+    const list = body.querySelector('[role="menu"]');
+    expect(list.getAttribute('aria-label')).toBe('People');
+    expect(input.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('focuses the field on open', async () => {
+    const body = await open(people, { props: searchable });
+    await nextTick();
+    expect(document.activeElement).toBe(body.querySelector('input'));
+  });
+
+  it('shows No matches before the pinned row', async () => {
+    const body = await open(people, { props: searchable });
+    await type(body, 'zzz');
+    const rows = [...body.querySelector('[role="menu"]').children];
+    expect(rows[0].textContent).toContain('No matches');
+    expect(rows[0].getAttribute('role')).toBe('presentation');
+    expect(rows[1].textContent).toContain('Unassigned');
+    expect(body.querySelectorAll('[role="menuitemradio"]')).toHaveLength(1);
+  });
+
+  it('lists only matches after typing', async () => {
+    const body = await open(people, { props: searchable });
+    await type(body, 'be');
+    const labels = [...body.querySelectorAll('[role="menuitemradio"]')].map((r) => r.textContent.trim());
+    expect(labels).toEqual(['Unassigned', 'Bea']);
+    expect(body.textContent).not.toContain('No matches');
+  });
+
+  it('puts the grabber before the field on a phone', async () => {
+    const body = await open(people, { phone: true, props: searchable });
+    const grabber = body.querySelector('.sheet-grabber');
+    expect(
+      grabber.compareDocumentPosition(body.querySelector('input')) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it('keeps the noDataText row for a menu with no items', async () => {
+    const body = await open([], { props: { ...searchable, noDataText: 'Nobody here' } });
+    expect(body.querySelector('.drop-menu-empty').textContent).toContain('Nobody here');
+  });
+
+  it('draws Select all first in a searchable checkbox menu, with the pinned row and a separator after it', async () => {
+    const body = await open(people, { props: { ...searchable, role: 'menuitemcheckbox' } });
+    let rows = [...body.querySelectorAll('[role="menuitemcheckbox"]')];
+    expect(rows[0].textContent).toContain('Select all');
+    expect(rows[0].getAttribute('aria-checked')).toBe('false');
+    expect(rows[1].textContent).toContain('Unassigned');
+    expect(rows[0].parentElement.querySelector('[role="separator"]')).not.toBeNull();
+  });
+
+  it('marks Select all mixed with one item ticked and Deselect all when every item is', async () => {
+    const some = people.map((p) => (p.key === 'ana' ? { ...p, checked: true } : p));
+    let body = await open(some, { props: { ...searchable, role: 'menuitemcheckbox' } });
+    expect(body.querySelector('[role="menuitemcheckbox"]').getAttribute('aria-checked')).toBe('mixed');
+    app.unmount();
+    root.remove();
+    const all = people.map((p) => (p.pinned ? p : { ...p, checked: true }));
+    body = await open(all, { props: { ...searchable, role: 'menuitemcheckbox' } });
+    const first = body.querySelector('[role="menuitemcheckbox"]');
+    expect(first.getAttribute('aria-checked')).toBe('true');
+    expect(first.textContent).toContain('Deselect all');
+  });
+
+  it('draws no Select all in a radio menu', async () => {
+    const body = await open(people, { props: searchable });
+    expect(body.textContent).not.toContain('Select all');
+  });
+
+  it('shows the match count after the label under a query', async () => {
+    const body = await open(people, { props: { ...searchable, role: 'menuitemcheckbox' } });
+    await type(body, 'a');
+    expect(body.querySelector('[role="menuitemcheckbox"]').textContent).toContain('3 matches');
+  });
+
+  it('emits pickAll once when Select all is clicked', async () => {
+    const onPickAll = vi.fn();
+    const body = await open(people, { props: { ...searchable, role: 'menuitemcheckbox', onPickAll } });
+    body.querySelector('[role="menuitemcheckbox"]').click();
+    await nextTick();
+    expect(onPickAll).toHaveBeenCalledTimes(1);
+    expect(onPickAll).toHaveBeenCalledWith(['ana', 'bea', 'cal'], true);
+  });
+});

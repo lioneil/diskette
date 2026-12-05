@@ -3,12 +3,15 @@ import { computed, useTemplateRef } from 'vue';
 import Divider from '@/components/display/Divider.vue';
 import FadeTransition from '@/components/animations/FadeTransition.vue';
 import Scrim from '@/components/containers/Scrim.vue';
+import DropMenuList from '@/components/containers/DropMenuList.vue';
 import DropMenuRow from '@/components/containers/DropMenuRow.vue';
 import Flex from '@/components/containers/Flex.vue';
+import SearchInput from '@/components/controls/SearchInput.vue';
 import Sheet from '@/components/containers/Sheet.vue';
 import SheetGrabber from '@/components/containers/SheetGrabber.vue';
 import { useDropMenu } from '@/composables/useDropMenu.js';
 import { makeItemsProps } from '@/props/makeItemsProps.js';
+import { makeSearchableProps } from '@/props/makeSearchableProps.js';
 
 // A menu that opens under its trigger. Items are { key, label, checked, handle?, type?, prio?, dot?, icon?, danger?,
 // role?, disabled?, hint?, indent? }. { heading: true, label, detail? } draws a label row, with dimmer text after it,
@@ -30,7 +33,12 @@ import { makeItemsProps } from '@/props/makeItemsProps.js';
 // its label, and { separator: true } draws a line the arrows skip. At desktop width a submenu also opens when the
 // pointer rests on its item. At phone width the menu rises as a bottom sheet over a scrim, and a submenu replaces its
 // rows. A menu with no items draws one dimmed row of noDataText that a pick skips.
+// A searchable menu draws a search field above its rows, named by searchAriaLabel, and moves the role menu and the
+// ariaLabel from the panel to the list under the field, so only the list scrolls. A query narrows the rows, and a query
+// that matches none shows a dimmed No matches row that the arrows skip. A searchable checkbox menu opens with a Select
+// all row that sends pickAll with the keys it ticks. A menu that is not searchable draws no field and no extra wrapper.
 const props = defineProps({
+  ...makeSearchableProps(),
   ...makeItemsProps({
     /** The rows of the menu, and the separators between them. */
     items: () => /** @type {import('@/composables/useDropMenu.js').MenuItem[]} */ ([]),
@@ -90,6 +98,8 @@ const {
   subPos,
   hoverItem,
   hoverSub,
+  query,
+  noMatches,
 } = useDropMenu(
   props,
   (key) => emit('pick', key),
@@ -116,10 +126,13 @@ defineExpose({ show, hide, open: isOpen });
         :border-color="isPhone ? 'default' : 'strong'"
         :rounded="isPhone ? 'dialog' : 'button'"
         elevation="float"
-        :class="['drop-menu', { 'drop-menu-actions': role === 'menuitem', 'drop-menu-phone': isPhone }]"
-        role="menu"
+        :class="[
+          'drop-menu',
+          { 'drop-menu-actions': role === 'menuitem', 'drop-menu-phone': isPhone, 'drop-menu-searchable': searchable },
+        ]"
+        :role="searchable ? undefined : 'menu'"
         data-popover="menu"
-        :aria-label="ariaLabel || undefined"
+        :aria-label="searchable ? undefined : ariaLabel || undefined"
         :style="
           isPhone
             ? undefined
@@ -127,50 +140,69 @@ defineExpose({ show, hide, open: isOpen });
         "
         @keydown="keydown"
       >
-        <Flex direction="column" gap="none">
+        <Flex direction="column" gap="none" :class="{ 'drop-menu-body': searchable }">
           <SheetGrabber v-if="isPhone" />
-          <template
-            v-for="(row, i) in itemRows"
-            :key="row.raw.separator ? `separator-${i}` : row.raw.heading ? `heading-${i}` : row.value"
-          >
-            <Divider v-if="row.raw.separator" class="drop-menu-separator" role="separator" />
-            <Flex
-              v-else-if="row.raw.heading"
-              align="baseline"
-              gap="small"
-              class="drop-menu-heading"
-              role="presentation"
-              :title="row.raw.detail || undefined"
-            >
-              <Flex tag="span" class="drop-menu-heading-label">{{ row.title }}</Flex>
-              <Flex v-if="row.raw.detail" tag="span" class="drop-menu-heading-detail">{{ row.raw.detail }}</Flex>
-            </Flex>
-            <DropMenuRow
-              v-else
-              :row="row.raw"
-              :title="row.title"
-              :role="row.raw.role || role"
-              :lead="role === 'menuitem' || hasGlyph"
-              :actions="role === 'menuitem'"
-              :phone="isPhone"
-              :expanded="row.raw.submenu ? sub === i : undefined"
-              @click="pick(i)"
-              @mouseenter="hoverItem(i)"
-            >
-              <template #type="{ item }"><slot name="type" :item="item" /></template>
-              <template #priority="{ item }"><slot name="priority" :item="item" /></template>
-              <template #lead="{ item }"><slot name="lead" :item="item" /></template>
-            </DropMenuRow>
-          </template>
-          <DropMenuRow
-            v-if="!items.length"
-            :row="{ label: noDataText }"
-            :title="noDataText"
-            role="menuitem"
-            :phone="isPhone"
-            class="drop-menu-empty"
-            aria-disabled="true"
+          <SearchInput
+            v-if="searchable"
+            v-model="query"
+            size="small"
+            clearable
+            :shortcut="false"
+            :aria-label="searchAriaLabel"
+            class="drop-menu-search"
           />
+          <DropMenuList :searchable="searchable" :aria-label="ariaLabel">
+            <DropMenuRow
+              v-if="noMatches"
+              :row="{ label: 'No matches' }"
+              title="No matches"
+              role="presentation"
+              :phone="isPhone"
+              class="drop-menu-empty"
+            />
+            <template
+              v-for="(row, i) in itemRows"
+              :key="row.raw.separator ? `separator-${i}` : row.raw.heading ? `heading-${i}` : row.value"
+            >
+              <Divider v-if="row.raw.separator" class="drop-menu-separator" role="separator" />
+              <Flex
+                v-else-if="row.raw.heading"
+                align="baseline"
+                gap="small"
+                class="drop-menu-heading"
+                role="presentation"
+                :title="row.raw.detail || undefined"
+              >
+                <Flex tag="span" class="drop-menu-heading-label">{{ row.title }}</Flex>
+                <Flex v-if="row.raw.detail" tag="span" class="drop-menu-heading-detail">{{ row.raw.detail }}</Flex>
+              </Flex>
+              <DropMenuRow
+                v-else
+                :row="row.raw"
+                :title="row.title"
+                :role="row.raw.role || role"
+                :lead="role === 'menuitem' || hasGlyph"
+                :actions="role === 'menuitem'"
+                :phone="isPhone"
+                :expanded="row.raw.submenu ? sub === i : undefined"
+                @click="pick(i)"
+                @mouseenter="hoverItem(i)"
+              >
+                <template #type="{ item }"><slot name="type" :item="item" /></template>
+                <template #priority="{ item }"><slot name="priority" :item="item" /></template>
+                <template #lead="{ item }"><slot name="lead" :item="item" /></template>
+              </DropMenuRow>
+            </template>
+            <DropMenuRow
+              v-if="!items.length"
+              :row="{ label: noDataText }"
+              :title="noDataText"
+              role="menuitem"
+              :phone="isPhone"
+              class="drop-menu-empty"
+              aria-disabled="true"
+            />
+          </DropMenuList>
         </Flex>
       </Sheet>
     </FadeTransition>
@@ -228,6 +260,20 @@ defineExpose({ show, hide, open: isOpen });
 .drop-menu .drop-menu-separator {
   margin: 4px 6px;
 }
+/* A searchable menu keeps its field in view: the panel does not scroll, only the list under the field does */
+.drop-menu.drop-menu-searchable {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.drop-menu-body {
+  flex: 1;
+  min-height: 0;
+}
+.drop-menu-search {
+  flex-shrink: 0;
+  margin: 3px 3px 5px;
+}
 /* A heading row labels the items after it and is not one of them */
 .drop-menu-heading {
   min-width: 0;
@@ -278,6 +324,9 @@ defineExpose({ show, hide, open: isOpen });
   border-bottom-right-radius: 0;
   border-bottom-left-radius: 0;
   box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.18);
+}
+.drop-menu.drop-menu-phone .drop-menu-search {
+  margin: 8px 0;
 }
 .drop-menu.drop-menu-phone.fade-transition-entering {
   animation: sheet-in var(--dur-slow) var(--ease-out);
