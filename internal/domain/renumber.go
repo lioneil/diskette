@@ -84,9 +84,9 @@ func (s *Service) keyOf(code string) string {
 	return key
 }
 
-// renumber gives the ticket file at path the next code, taking pre as mint does. With the folder to itself, the folder and every file in it
-// named after the old code take the new code. Sharing it, the ticket file and the documents with its subject move to
-// a new folder and everything else stays. The old code is replaced in the moved Markdown files and links to the moved
+// renumber gives the ticket file at path the next code, taking pre as mint does. With the folder to itself, the folder
+// and every file in it named after the old code take the new code. Sharing it, the ticket file and the documents with
+// its subject move to a new folder and everything else stays. The old code is replaced in the moved Markdown files and links to the moved
 // files are rewritten. The caller holds the lock and has refreshed the index.
 func (s *Service) renumber(path string, pre *reservation) (Renumbered, error) {
 	folder := filepath.Dir(path)

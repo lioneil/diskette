@@ -42,7 +42,7 @@ func (a *app) checkCmd() *cobra.Command {
 				if err != nil {
 					return err
 				}
-				// The driver entry lives in one clone's .git/config, so a fresh clone such as CI never has it.
+				// The driver entry is kept in one clone's .git/config, so a fresh clone such as CI never has it.
 				problems = slices.DeleteFunc(problems, func(p api.Problem) bool { return p.Kind == "merge-driver" })
 				if len(problems) > 0 {
 					a.exit = 1

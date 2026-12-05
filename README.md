@@ -18,7 +18,11 @@ In a git repository with a remote, diskette reserves each new ticket code on the
 
 When the remote cannot be reached, diskette files the ticket from the local counter in `.diskette/sequence` and warns that the code is not reserved. If a teammate took the same code in the meantime, `diskette doctor` reports the duplicate after the merge, and `diskette doctor --fix` gives one of the two tickets a new code.
 
-Run `diskette doctor --fix` once in each clone. It sets up the merge driver that resolves `.diskette/sequence` to the larger counter of each key, so the file never conflicts. `diskette init` sets it up in a new project.
+Run `diskette doctor --fix` once in each clone. It sets up the merge driver that resolves `.diskette/sequence` to the larger counter of each key, so a merge or a rebase in a clone resolves the file. `diskette init` and `diskette import` set it up in a new project.
+
+A merge done on the server, such as GitHub's merge button, runs no merge driver, so a pull request can still show a conflict on `.diskette/sequence`. Merging the base branch into the branch locally resolves it.
+
+Every teammate needs a diskette with this feature, since an older one mints codes without reserving them. The merge driver runs `diskette` from the PATH of the program that runs git, so a GUI client or an IDE without `diskette` on its PATH still shows the conflict. The commits of the hidden ref show in `git log --all` and in clients that list every ref.
 
 ## Building
 

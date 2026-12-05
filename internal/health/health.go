@@ -230,8 +230,8 @@ func (s *scanner) sequence() error {
 	return nil
 }
 
-// mergeDriver finds a project in a git repository whose .gitattributes has no line for the sequence file, or whose clone
-// has no merge driver entry. It finds nothing outside a git repository.
+// mergeDriver finds a project in a git repository whose .gitattributes has no line for the sequence file, or whose
+// clone has no merge driver entry. It finds nothing outside a git repository.
 func (s *scanner) mergeDriver() error {
 	attributes, entry, err := gitseq.DriverProblems(s.cfg.Dir)
 	if err != nil {
