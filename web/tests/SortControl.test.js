@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { createApp, h } from 'vue';
+import { createApp, h, nextTick } from 'vue';
 import { afterEach, describe, expect, it } from 'vitest';
 import SortControl from '@/components/board/SortControl.vue';
 
@@ -31,5 +31,22 @@ describe('SortControl', () => {
     expect(mount({ text: 'Updated', direction: 'desc' }).getAttribute('aria-label')).toBe(
       'Sort by Updated, descending',
     );
+  });
+
+  it('draws the box on Done last and the tick on the radio rows', async () => {
+    const button = mount({
+      items: [
+        { key: 'rank', label: 'Rank', role: 'menuitemradio', checked: true },
+        { key: 'done-last', label: 'Done last', role: 'menuitemcheckbox', checked: true },
+      ],
+    });
+    button.click();
+    await nextTick();
+    const radio = document.body.querySelector('[role="menuitemradio"]');
+    const check = document.body.querySelector('[role="menuitemcheckbox"]');
+    expect(radio.querySelector('input')).toBeNull();
+    expect(radio.querySelector('.drop-menu-row-tick')).not.toBeNull();
+    expect(check.querySelector('input[type="checkbox"]').checked).toBe(true);
+    expect(check.querySelector('.drop-menu-row-tick')).toBeNull();
   });
 });

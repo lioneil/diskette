@@ -262,14 +262,14 @@ N/A: the user reviewed the mockup in the browser.
 - Consumes: `Checkbox` from Task 2; rows with `role`, `checked` (`true`, `false` or `'mixed'`) and `note` from Task 4.
 - Produces: the markup of Code grounding for `DropMenuRow`.
 
-- [ ] **Step 1: Write the failing tests:**
+- [x] **Step 1: Write the failing tests:**
   - `DropMenu.test.js`: `it('leads a checkbox row with a display only native box')` (one `input[type="checkbox"]` in the row, first in its content, `aria-hidden="true"`, `inert`, `tabindex="-1"`, `checked` true for a ticked row, no `.drop-menu-row-tick`); `it('keeps the end tick on a radio row and draws no box')`; `it('draws the mixed state as an indeterminate box and aria-checked mixed')`; `it('picks the row once when the box is clicked')`; `it('shows the note after the label')`; `it('draws the box before the avatar')` for a row with `handle`.
   - `SortControl.test.js`: `it('draws the box on Done last and the tick on the radio rows')` for the Planning sort menu.
   - `FilterSortMenu.test.js`: `it('draws a box on each submenu row and on Show archived')`, opening the menu with a filter submenu and an `extraItems` row.
-- [ ] **Step 2: Run them, watch them fail:** `cd /Users/lioneil/Code/lioneil/diskette/web && npx vitest run tests/DropMenu.test.js tests/SortControl.test.js tests/FilterSortMenu.test.js`; the first fails finding no `input`.
-- [ ] **Step 3: Implement** in `DropMenuRow.vue` as Code grounding says: `Checkbox` first in `.drop-menu-row-content` when `role === 'menuitemcheckbox'`, the end tick only when `role === 'menuitemradio'`, `row.note` after the label text, the scoped rules for `drop-menu-row-box` and `drop-menu-row-note`. Update the comment above `defineProps`.
-- [ ] **Step 4: Run them, watch them pass:** the same command, then `npx vitest run` and `npm run lint`, which includes `lint:css` and the local rules.
-- [ ] **Step 5: Commit.** `feat(web): lead checkbox menu rows with a native checkbox`
+- [x] **Step 2: Run them, watch them fail:** `cd /Users/lioneil/Code/lioneil/diskette/web && npx vitest run tests/DropMenu.test.js tests/SortControl.test.js tests/FilterSortMenu.test.js`; the first fails finding no `input`.
+- [x] **Step 3: Implement** in `DropMenuRow.vue` as Code grounding says: `Checkbox` first in `.drop-menu-row-content` when `role === 'menuitemcheckbox'`, the end tick only when `role === 'menuitemradio'`, `row.note` after the label text, the scoped rules for `drop-menu-row-box` and `drop-menu-row-note`. Update the comment above `defineProps`.
+- [x] **Step 4: Run them, watch them pass:** the same command, then `npx vitest run` and `npm run lint`, which includes `lint:css` and the local rules.
+- [x] **Step 5: Commit.** `feat(web): lead checkbox menu rows with a native checkbox`
 
 ### Task 6: The field's keys and focus in useDropMenu
 

@@ -4,16 +4,18 @@ import IconChevronRight from '@/components/icons/IconChevronRight.vue';
 import Avatar from '@/components/images/Avatar.vue';
 import Block from '@/components/containers/Block.vue';
 import Button from '@/components/controls/Button.vue';
+import Checkbox from '@/components/controls/Checkbox.vue';
 import Badge from '@/components/feedback/Badge.vue';
 import Flex from '@/components/containers/Flex.vue';
 import StatusDot from '@/components/feedback/StatusDot.vue';
 
 // One row of a DropMenu panel, in the main panel and in the submenu panel. A row leads with one glyph: a handle gives
 // that person's avatar, a type the type slot, a prio the priority slot, a dot a status dot, an icon the icon
-// component, and the lead slot draws any other. The row ends in a chevron when it opens a submenu, and in a tick column
-// when its role is a checkbox or a radio. The panel listens for the row's click and pointer events on the row itself.
+// component, and the lead slot draws any other. A checkbox row starts with a display only native box that follows the
+// row's checked state, mixed included; the row is the menuitemcheckbox, so the box takes no pointer or focus. The row
+// ends in a chevron when it opens a submenu, and in a tick column when its role is a radio. The panel listens for the row's click and pointer events on the row itself.
 defineProps({
-  /** The item the row draws: `{ key, label, checked, handle, nobody, type, prio, dot, icon, danger, disabled, back, indent, hint, badge, submenu }`. */
+  /** The item the row draws: `{ key, label, checked, handle, nobody, type, prio, dot, icon, danger, disabled, back, indent, hint, badge, note, bulk, submenu }`. */
   row: { type: Object, required: true },
   /** The label of the row. */
   title: { type: String, default: '' },
@@ -55,6 +57,16 @@ defineProps({
     tabindex="-1"
   >
     <Flex tag="span" align="center" :gap="row.handle || row.nobody ? 'default' : 'small'" class="drop-menu-row-content">
+      <Checkbox
+        v-if="role === 'menuitemcheckbox'"
+        class="drop-menu-row-box"
+        :model-value="row.checked === true"
+        :indeterminate="row.checked === 'mixed'"
+        hide-details
+        aria-hidden="true"
+        inert
+        tabindex="-1"
+      />
       <Flex v-if="lead" tag="span" align="center" justify="center" class="drop-menu-row-lead">
         <Avatar v-if="row.handle" :handle="row.handle" :ring="false" />
         <Avatar v-else-if="row.nobody" nobody :ring="false" title="Unassigned" />
@@ -68,9 +80,10 @@ defineProps({
         <Block tag="span" class="drop-menu-row-label-text">{{ title }}</Block
         ><Badge v-if="row.badge" color="primary">{{ row.badge }}</Badge></Flex
       >
+      <Block v-if="row.note" tag="span" class="drop-menu-row-note">{{ row.note }}</Block>
       <IconChevronRight v-if="row.submenu" size="default" class="drop-menu-row-chevron" />
       <Flex
-        v-else-if="role !== 'menuitem'"
+        v-else-if="role === 'menuitemradio'"
         tag="span"
         align="center"
         justify="center"
@@ -158,7 +171,20 @@ defineProps({
 .drop-menu-row-lead > :slotted(svg) {
   font-size: 18px;
 }
-/* The tick column ends every row of a menu of choices and is empty on a row that is not chosen */
+/* The box only shows the row's state, and a click on it reaches the row */
+.drop-menu-row-box {
+  flex-shrink: 0;
+  pointer-events: none;
+}
+/* The note is dim text after the label, as a match count */
+.drop-menu-row-note {
+  flex-shrink: 0;
+  margin-left: auto;
+  color: var(--text-dim);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+}
+/* The tick column ends every row of a radio menu and is empty on a row that is not chosen */
 .drop-menu-row-tick {
   flex-shrink: 0;
   width: 15px;

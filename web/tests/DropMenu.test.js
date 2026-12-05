@@ -300,3 +300,76 @@ describe('DropMenu typed letters', () => {
     expect(document.activeElement).toBe(body.querySelectorAll('[role^="menuitem"]')[1]);
   });
 });
+
+describe('DropMenu checkbox rows', () => {
+  const rowOf = (body, role) => body.querySelector(`[role="${role}"]`);
+
+  it('leads a checkbox row with a display only native box', async () => {
+    const body = await open([{ key: 'a', label: 'A', checked: true }], { props: { role: 'menuitemcheckbox' } });
+    const row = rowOf(body, 'menuitemcheckbox');
+    const boxes = row.querySelectorAll('input[type="checkbox"]');
+    expect(boxes).toHaveLength(1);
+    const box = boxes[0];
+    expect(row.querySelector('.drop-menu-row-content').firstElementChild.contains(box)).toBe(true);
+    expect(box.getAttribute('aria-hidden')).toBe('true');
+    expect(box.hasAttribute('inert')).toBe(true);
+    expect(box.getAttribute('tabindex')).toBe('-1');
+    expect(box.checked).toBe(true);
+    expect(row.querySelector('.drop-menu-row-tick')).toBeNull();
+  });
+
+  it('keeps the end tick on a radio row and draws no box', async () => {
+    const body = await open([{ key: 'a', label: 'A', checked: true }]);
+    const row = rowOf(body, 'menuitemradio');
+    expect(row.querySelector('input')).toBeNull();
+    expect(row.querySelector('.drop-menu-row-tick')).not.toBeNull();
+  });
+
+  it('draws the mixed state as an indeterminate box and aria-checked mixed', async () => {
+    const body = await open(
+      [
+        { key: 'a', label: 'A', checked: 'mixed' },
+        { key: 'b', label: 'B', checked: false },
+      ],
+      { props: { role: 'menuitemcheckbox' } },
+    );
+    const [mixed, off] = body.querySelectorAll('[role="menuitemcheckbox"]');
+    expect(mixed.getAttribute('aria-checked')).toBe('mixed');
+    expect(mixed.querySelector('input').indeterminate).toBe(true);
+    expect(mixed.querySelector('input').checked).toBe(false);
+    expect(off.getAttribute('aria-checked')).toBe('false');
+    expect(off.querySelector('input').indeterminate).toBe(false);
+  });
+
+  it('picks the row once when the box is clicked', async () => {
+    const onPick = vi.fn();
+    const body = await open([{ key: 'a', label: 'A', checked: false }], {
+      props: { role: 'menuitemcheckbox', onPick },
+    });
+    rowOf(body, 'menuitemcheckbox').querySelector('input').click();
+    await nextTick();
+    expect(onPick).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows the note after the label', async () => {
+    const body = await open([{ key: 'a', label: 'Select all', note: '3 matches' }], {
+      props: { role: 'menuitemcheckbox' },
+    });
+    const content = rowOf(body, 'menuitemcheckbox').querySelector('.drop-menu-row-content');
+    const note = content.querySelector('.drop-menu-row-note');
+    expect(note.textContent).toBe('3 matches');
+    expect(content.querySelector('.drop-menu-row-label').compareDocumentPosition(note)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+  });
+
+  it('draws the box before the avatar', async () => {
+    const body = await open([{ key: 'a', label: 'A', handle: 'ann', checked: true }], {
+      props: { role: 'menuitemcheckbox' },
+    });
+    const row = rowOf(body, 'menuitemcheckbox');
+    const box = row.querySelector('input');
+    const avatar = row.querySelector('.drop-menu-row-lead');
+    expect(box.compareDocumentPosition(avatar)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+});
