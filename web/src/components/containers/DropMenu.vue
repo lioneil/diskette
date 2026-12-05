@@ -150,6 +150,7 @@ defineExpose({ show, hide, open: isOpen });
             clearable
             :shortcut="false"
             :aria-label="searchAriaLabel"
+            :placeholder="searchAriaLabel"
             class="drop-menu-search"
           />
           <DropMenuList :scrolls="searchable" :aria-label="ariaLabel">

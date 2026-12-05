@@ -408,6 +408,11 @@ describe('DropMenu search field', () => {
     expect(input.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
+  it('shows the search name as the field placeholder', async () => {
+    const body = await open(people, { props: { ...searchable, searchAriaLabel: 'Search epics' } });
+    expect(body.querySelector('input').getAttribute('placeholder')).toBe('Search epics');
+  });
+
   it('focuses the field on open', async () => {
     const body = await open(people, { props: searchable });
     await nextTick();
