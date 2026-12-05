@@ -153,11 +153,11 @@ N/A: the user reviewed the mockup in the browser.
 - Consumes: `usePropDefaults().applyDefaults(props, defaults)`.
 - Produces: `makeSearchableProps(defaults?: { searchable?: boolean, searchAriaLabel?: string })` returning `{ searchable, searchAriaLabel }` options to spread into `defineProps`.
 
-- [ ] **Step 1: Write the failing test** in `web/tests/makeSearchableProps.test.js`, as `makeHintProps.test.js` is written: `it('declares searchable and searchAriaLabel')` (keys, `Boolean` with `false`, `String` with `''`), `it('takes a default by name')` (`makeSearchableProps({ searchAriaLabel: 'Search epics' }).searchAriaLabel.default` is `'Search epics'` and `searchable.default` is `false`), `it('returns a fresh object each call')`.
-- [ ] **Step 2: Run it, watch it fail:** `cd /Users/lioneil/Code/lioneil/diskette/web && npx vitest run tests/makeSearchableProps.test.js`; it fails to import `@/props/makeSearchableProps.js`.
-- [ ] **Step 3: Implement** `web/src/props/makeSearchableProps.js` as `makeHintProps.js` is written, with the JSDoc of both keys ("Whether the menu shows a search field above its list." and "The search field's accessible name, such as `Search assignees`.") and of the function.
-- [ ] **Step 4: Run it, watch it pass:** the same command, then `npm run lint:js` and `npm run lint:types`.
-- [ ] **Step 5: Commit.** `feat(web): add a props factory for a searchable menu`
+- [x] **Step 1: Write the failing test** in `web/tests/makeSearchableProps.test.js`, as `makeHintProps.test.js` is written: `it('declares searchable and searchAriaLabel')` (keys, `Boolean` with `false`, `String` with `''`), `it('takes a default by name')` (`makeSearchableProps({ searchAriaLabel: 'Search epics' }).searchAriaLabel.default` is `'Search epics'` and `searchable.default` is `false`), `it('returns a fresh object each call')`.
+- [x] **Step 2: Run it, watch it fail:** `cd /Users/lioneil/Code/lioneil/diskette/web && npx vitest run tests/makeSearchableProps.test.js`; it fails to import `@/props/makeSearchableProps.js`.
+- [x] **Step 3: Implement** `web/src/props/makeSearchableProps.js` as `makeHintProps.js` is written, with the JSDoc of both keys ("Whether the menu shows a search field above its list." and "The search field's accessible name, such as `Search assignees`.") and of the function.
+- [x] **Step 4: Run it, watch it pass:** the same command, then `npm run lint:js` and `npm run lint:types`.
+- [x] **Step 5: Commit.** `feat(web): add a props factory for a searchable menu`
 
 ### Task 2: The Checkbox control
 
