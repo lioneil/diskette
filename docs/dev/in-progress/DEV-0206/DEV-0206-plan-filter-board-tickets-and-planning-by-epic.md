@@ -277,13 +277,13 @@ The rule that selects tickets with no epic, the options builder, and the `epic` 
 - Consumes: `EpicFilter`; `filters.epic` of `useBoardView()` and `useTicketsView()`.
 - Produces: the Board's and Tickets page's Epic button.
 
-- [ ] **Step 1: Write the failing tests.**
+- [x] **Step 1: Write the failing tests.**
   - `BoardToolbar.test.js`: `it('narrows the board to the tickets of every listed epic after Select all, leaving out a ticket with no epic')`; `it('draws the Epic menu after Label and before Clear')` (the buttons in the filter row read Type, Priority, Assignee, Label, Epic, and Clear follows when a filter is chosen); `it('lists the epics while the board hides epic cards, and a pick narrows the board')`.
   - `TicketsMainWindow.test.js`: `it('draws the Epic menu after Column')`; `it('disables the Epic button while no ticket is listed')`; `it('narrows the table to a chosen epic's tickets')`.
-- [ ] **Step 2: Run them, watch them fail:** `cd /Users/lioneil/Code/lioneil/diskette/web && npx vitest run tests/BoardToolbar.test.js tests/TicketsMainWindow.test.js`; each fails on the missing Epic button.
-- [ ] **Step 3: Implement.** In each toolbar import `EpicFilter` and draw it after the `FilterPopover` loop, inside the scrolling filter `Flex`: with `v-model` on `filters.epic` on both, and `disabled` bound to `!canFilter` on the Tickets page. The Board's `filters` comes from its existing `useBoardView()` call; the Tickets page's from `useTicketsView()`.
-- [ ] **Step 4: Run them, watch them pass:** the same command, then the whole suite `npx vitest run`, then `npm run lint` in `web/`.
-- [ ] **Step 5: Commit:** `feat(web): add the Epic menu to the Board and Tickets pages`.
+- [x] **Step 2: Run them, watch them fail:** `cd /Users/lioneil/Code/lioneil/diskette/web && npx vitest run tests/BoardToolbar.test.js tests/TicketsMainWindow.test.js`; each fails on the missing Epic button.
+- [x] **Step 3: Implement.** In each toolbar import `EpicFilter` and draw it after the `FilterPopover` loop, inside the scrolling filter `Flex`: with `v-model` on `filters.epic` on both, and `disabled` bound to `!canFilter` on the Tickets page. The Board's `filters` comes from its existing `useBoardView()` call; the Tickets page's from `useTicketsView()`.
+- [x] **Step 4: Run them, watch them pass:** the same command, then the whole suite `npx vitest run`, then `npm run lint` in `web/`.
+- [x] **Step 5: Commit:** `feat(web): add the Epic menu to the Board and Tickets pages`.
 
 ### Testing
 

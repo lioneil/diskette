@@ -8,6 +8,7 @@ import PageHeader from '@/components/shells/PageHeader.vue';
 import PageHeaderTitle from '@/components/shells/PageHeaderTitle.vue';
 import SearchHeader from '@/components/shells/SearchHeader.vue';
 import FilterPopover from './FilterPopover.vue';
+import EpicFilter from '@/components/epics/EpicFilter.vue';
 import SortControl from './SortControl.vue';
 import { useBoardSort } from '@/composables/useBoardSort.js';
 import { useBoardFilters } from '@/composables/useBoardFilters.js';
@@ -46,6 +47,7 @@ useBoardFilterAnnouncement();
                 :searchable="m.searchable"
                 :search-aria-label="m.searchAriaLabel"
               />
+              <EpicFilter v-model="filters.epic" />
             </Flex>
             <Button v-if="anyMenuFilter" size="small" class="board-toolbar-clear" @click="clear">
               <IconX size="default" /> Clear

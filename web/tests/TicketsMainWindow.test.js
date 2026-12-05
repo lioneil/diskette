@@ -311,6 +311,46 @@ describe('TicketsMainWindow', () => {
       expect(buttonNamed('Clear')).toBeUndefined();
     });
 
+    describe('the Epic menu', () => {
+      const epic = ticket('E-1', { type: 'epic', title: 'Checkout' });
+      const child = ticket('T-3', { parent: 'E-1' });
+      const loose = ticket('T-4');
+      const buttonTexts = () =>
+        [...root.querySelectorAll('.tickets-toolbar-filters .filter-popover-button')].map((b) =>
+          b.textContent.trim().replace(/\s+/g, ' '),
+        );
+
+      it('draws the Epic menu after Column', async () => {
+        tickets.state = 'ready';
+        await mount({ list: [epic, child, loose], sprints: false });
+        expect(buttonTexts()).toEqual(['Type', 'Priority', 'Assignee', 'Label', 'Column', 'Epic']);
+      });
+
+      it('disables the Epic button while no ticket is listed', async () => {
+        for (const state of ['empty', 'error']) {
+          tickets.state = state;
+          await mount();
+          const button = [...root.querySelectorAll('.filter-popover-button')].find((b) =>
+            b.textContent.includes('Epic'),
+          );
+          expect(button.disabled, state).toBe(true);
+          app.unmount();
+          root.remove();
+          main.remove();
+          overlays.remove();
+        }
+      });
+
+      it("narrows the table to a chosen epic's tickets", async () => {
+        tickets.state = 'ready';
+        await mount({ list: [epic, child, loose] });
+        expect(codes().sort()).toEqual(['E-1', 'T-3', 'T-4']);
+        (await menuRow('Epic', 'E-1 Checkout')).click();
+        await settle();
+        expect(codes()).toEqual(['T-3']);
+      });
+    });
+
     it('lists the archived tickets when the switch turns on', async () => {
       tickets.state = 'ready';
       await mount({ list: [bug] });

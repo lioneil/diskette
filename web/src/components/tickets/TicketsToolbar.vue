@@ -4,6 +4,7 @@ import Button from '@/components/controls/Button.vue';
 import Switch from '@/components/controls/Switch.vue';
 import Divider from '@/components/display/Divider.vue';
 import FilterPopover from '@/components/board/FilterPopover.vue';
+import EpicFilter from '@/components/epics/EpicFilter.vue';
 import FilterSortMenu from '@/components/board/FilterSortMenu.vue';
 import IconX from '@/components/icons/IconX.vue';
 import { useFilterSortMenu } from '@/composables/useFilterSortMenu.js';
@@ -46,6 +47,7 @@ const isPhone = useMediaQuery('(max-width: 760px)');
           :search-aria-label="m.searchAriaLabel"
           :disabled="!canFilter"
         />
+        <EpicFilter v-model="filters.epic" :disabled="!canFilter" />
       </Flex>
       <Button v-if="anyMenuFilter" size="small" class="tickets-toolbar-clear" :disabled="!canFilter" @click="clear">
         <IconX size="default" /> Clear
