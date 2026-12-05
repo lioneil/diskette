@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"reflect"
 	"slices"
@@ -32,7 +33,12 @@ func connect(t *testing.T) (*domain.Service, *mcp.ClientSession) {
 // connectKeys is connect with the project's keys set to keys, or its one key when none are given.
 func connectKeys(t *testing.T, keys ...string) (*domain.Service, *mcp.ClientSession) {
 	t.Helper()
-	dir := t.TempDir()
+	return connectIn(t, t.TempDir(), "", keys...)
+}
+
+// connectIn is connectKeys for a project made in dir, with sequence.remote set to remote when that is not empty.
+func connectIn(t *testing.T, dir, remote string, keys ...string) (*domain.Service, *mcp.ClientSession) {
+	t.Helper()
 	if _, err := config.Init(dir, "ABC", "Shop"); err != nil {
 		t.Fatal(err)
 	}
@@ -45,6 +51,7 @@ func connectKeys(t *testing.T, keys ...string) (*domain.Service, *mcp.ClientSess
 		t.Fatal(err)
 	}
 	cfg.Project.Keys = keys
+	cfg.Sequence.Remote = remote
 	svc, err := domain.Open(cfg)
 	if err != nil {
 		t.Fatal(err)
@@ -191,6 +198,23 @@ func TestTicketCreateTakesAKeyOfTheProject(t *testing.T) {
 	got, isError := call(t, cs, "ticket_create", map[string]any{"title": "Stray", "key": "XYZ"})
 	if !isError || errorCode(got) != "validation" || !strings.Contains(fmt.Sprint(got), "XYZ is not a key of this project") {
 		t.Errorf("unknown key: %v", got)
+	}
+}
+
+// TestCreateReturnsTheWarning checks that a ticket whose code is not reserved on the remote reaches the agent with its
+// warning. The project is in a git repository whose sequence.remote is nowhere, which the repository does not have.
+func TestCreateReturnsTheWarning(t *testing.T) {
+	dir := t.TempDir()
+	cmd := exec.Command("git", "init", "-q")
+	cmd.Dir = dir
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("git init: %v\n%s", err, out)
+	}
+	_, cs := connectIn(t, dir, "nowhere")
+	created, isError := call(t, cs, "ticket_create", map[string]any{"title": "First"})
+	m, _ := created.(map[string]any)
+	if warning, _ := m["warning"].(string); isError || m["code"] != "ABC-0001" || !strings.Contains(warning, "is not reserved on nowhere") {
+		t.Errorf("ticket_create: %v", created)
 	}
 }
 

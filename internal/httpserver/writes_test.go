@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"reflect"
 	"regexp"
@@ -97,6 +98,37 @@ func TestAStaleEditGetsTheCurrentFile(t *testing.T) {
 		if w.Code != http.StatusPreconditionRequired || w.Body.String() != `{"error":{"code":"validation","message":"an edit needs expected_hash","hint":"send the hash the edit started from"}}`+"\n" {
 			t.Errorf("%s: %d %s", body, w.Code, w.Body)
 		}
+	}
+}
+
+// TestCreateReturnsTheWarning checks that a ticket whose code is not reserved on the remote reaches the API with its
+// warning. The project is in a git repository whose sequence.remote is nowhere, which the repository does not have.
+func TestCreateReturnsTheWarning(t *testing.T) {
+	dir := t.TempDir()
+	cmd := exec.Command("git", "init", "-q")
+	cmd.Dir = dir
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("git init: %v\n%s", err, out)
+	}
+	cfg, err := config.Init(dir, "ABC", "Shop")
+	if err != nil {
+		t.Fatal(err)
+	}
+	cfg.Team = []config.Member{{Handle: "ada", Name: "Ada Lovelace"}}
+	cfg.Sequence.Remote = "nowhere"
+	svc, err := domain.Open(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	svc.GitEmail = func() string { return "" }
+	svc.GitName = func() string { return "" }
+	t.Cleanup(func() { svc.Close() })
+	h := httpserver.New(svc, fstest.MapFS{})
+
+	w := request(h, local, "POST", "/api/v1/tickets", `{"title":"First"}`)
+	made, _ := decode(t, w.Body.Bytes()).(map[string]any)
+	if warning, _ := made["warning"].(string); w.Code != http.StatusCreated || made["code"] != "ABC-0001" || !strings.Contains(warning, "is not reserved on nowhere") {
+		t.Errorf("create: %d %s", w.Code, w.Body)
 	}
 }
 
