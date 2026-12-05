@@ -811,18 +811,18 @@ describe('narrowing by a query', () => {
   it('keeps pinned rows under any query', () => {
     const { menu } = find([...people.slice(0, 2), { key: '', label: 'Unassigned', pinned: true }], 'zzz');
     expect(titles(menu)).toEqual(['Unassigned']);
-    expect(menu.noMatches.value).toBe(true);
+    expect(menu.hasNoMatches.value).toBe(true);
   });
 
   it('does not call it no matches when only a pinned label matches', () => {
     const { menu } = find([...people, { key: '', label: 'Unassigned', pinned: true }], 'una');
-    expect(menu.noMatches.value).toBe(false);
+    expect(menu.hasNoMatches.value).toBe(false);
   });
 
   it('is not no matches for an empty query or a menu with no items', () => {
-    expect(find(people, '').menu.noMatches.value).toBe(false);
-    expect(find([], 'zzz').menu.noMatches.value).toBe(false);
-    expect(find(people, 'bo').menu.noMatches.value).toBe(false);
+    expect(find(people, '').menu.hasNoMatches.value).toBe(false);
+    expect(find([], 'zzz').menu.hasNoMatches.value).toBe(false);
+    expect(find(people, 'bo').menu.hasNoMatches.value).toBe(false);
   });
 
   it('picks the item at the narrowed index', () => {
@@ -852,9 +852,9 @@ describe('narrowing by a query', () => {
 
   describe('announcement', () => {
     const { message } = useAnnounce();
-    const open = async (items) => {
+    const open = async (items, role = 'menuitemradio') => {
       const trigger = { getBoundingClientRect: () => ({ top: 0, bottom: 10, left: 0, right: 10 }), focus() {} };
-      const made = setup(items, ref(null), { searchable: true });
+      const made = setup(items, ref(null), { searchable: true, role });
       await made.menu.show(trigger);
       return made.menu;
     };
@@ -875,6 +875,15 @@ describe('narrowing by a query', () => {
       expect(message.value).toBe('');
       await vi.advanceTimersByTimeAsync(1);
       expect(message.value).toBe('1 match');
+    });
+
+    it('announces the same count as the Select all note, leaving out the pinned rows', async () => {
+      vi.useFakeTimers();
+      const items = [...people, { key: '', label: 'Unassigned', pinned: true }];
+      const menu = await open(items, 'menuitemcheckbox');
+      await type(menu, 'a', 500);
+      expect(menu.view.value[0].note).toBe('2 matches');
+      expect(message.value).toBe('2 matches');
     });
 
     it('announces no matches, a plural count and nothing for an empty query', async () => {
@@ -979,13 +988,13 @@ describe('Select all', () => {
     const { menu } = build([alice, bob, sep, nobody]);
     menu.query.value = 'zzz';
     expect(labels(menu)).toEqual(['Unassigned']);
-    expect(menu.noMatches.value).toBe(true);
+    expect(menu.hasNoMatches.value).toBe(true);
   });
 
   it('does not let the Select all label match a query', () => {
     const { menu } = build([alice, bob]);
     menu.query.value = 'sel';
-    expect(menu.noMatches.value).toBe(true);
+    expect(menu.hasNoMatches.value).toBe(true);
   });
 });
 

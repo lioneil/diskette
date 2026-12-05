@@ -100,7 +100,7 @@ const {
   hoverItem,
   hoverSub,
   query,
-  noMatches,
+  hasNoMatches,
 } = useDropMenu(
   props,
   (key) => emit('pick', key),
@@ -153,7 +153,7 @@ defineExpose({ show, hide, open: isOpen });
             class="drop-menu-search"
           />
           <DropMenuList :scrolls="searchable" :aria-label="ariaLabel">
-            <template v-if="noMatches && role === 'menuitemradio'">
+            <template v-if="hasNoMatches && role === 'menuitemradio'">
               <DropMenuRow
                 :row="{ label: 'No matches' }"
                 title="No matches"
@@ -165,7 +165,15 @@ defineExpose({ show, hide, open: isOpen });
             </template>
             <template
               v-for="(row, i) in itemRows"
-              :key="row.raw.separator ? `separator-${i}` : row.raw.heading ? `heading-${i}` : row.value"
+              :key="
+                row.raw.separator
+                  ? `separator-${i}`
+                  : row.raw.heading
+                    ? `heading-${i}`
+                    : row.raw.bulk
+                      ? `bulk-${i}`
+                      : row.value
+              "
             >
               <Divider v-if="row.raw.separator" class="drop-menu-separator" role="separator" />
               <Flex
@@ -196,7 +204,7 @@ defineExpose({ show, hide, open: isOpen });
                 <template #lead="{ item }"><slot name="lead" :item="item" /></template>
               </DropMenuRow>
             </template>
-            <template v-if="noMatches && role !== 'menuitemradio'">
+            <template v-if="hasNoMatches && role !== 'menuitemradio'">
               <Divider v-if="itemRows.length" class="drop-menu-separator" role="separator" />
               <DropMenuRow
                 :row="{ label: 'No matches' }"
