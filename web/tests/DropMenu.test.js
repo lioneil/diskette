@@ -414,14 +414,36 @@ describe('DropMenu search field', () => {
     expect(document.activeElement).toBe(body.querySelector('input'));
   });
 
-  it('shows No matches before the pinned row', async () => {
+  it('shows No matches, a separator, then the pinned row in a radio menu', async () => {
     const body = await open(people, { props: searchable });
     await type(body, 'zzz');
     const rows = [...body.querySelector('[role="menu"]').children];
+    expect(rows).toHaveLength(3);
     expect(rows[0].textContent).toContain('No matches');
     expect(rows[0].getAttribute('role')).toBe('presentation');
-    expect(rows[1].textContent).toContain('Unassigned');
+    expect(rows[1].getAttribute('role')).toBe('separator');
+    expect(rows[2].textContent).toContain('Unassigned');
     expect(body.querySelectorAll('[role="menuitemradio"]')).toHaveLength(1);
+  });
+
+  it('shows the pinned row, a separator, then No matches in a checkbox menu, with no Select all', async () => {
+    const body = await open(people, { props: { ...searchable, role: 'menuitemcheckbox' } });
+    await type(body, 'zzz');
+    const rows = [...body.querySelector('[role="menu"]').children];
+    expect(rows).toHaveLength(3);
+    expect(rows[0].textContent).toContain('Unassigned');
+    expect(rows[1].getAttribute('role')).toBe('separator');
+    expect(rows[2].textContent).toContain('No matches');
+    expect(rows[2].getAttribute('role')).toBe('presentation');
+    expect(body.textContent).not.toContain('Select all');
+  });
+
+  it('shows only No matches when no pinned row is left to separate it from', async () => {
+    const body = await open(people.slice(1), { props: { ...searchable, role: 'menuitemcheckbox' } });
+    await type(body, 'zzz');
+    const rows = [...body.querySelector('[role="menu"]').children];
+    expect(rows).toHaveLength(1);
+    expect(rows[0].textContent).toContain('No matches');
   });
 
   it('lists only matches after typing', async () => {

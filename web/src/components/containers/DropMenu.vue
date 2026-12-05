@@ -35,8 +35,9 @@ import { makeSearchableProps } from '@/props/makeSearchableProps.js';
 // rows. A menu with no items draws one dimmed row of noDataText that a pick skips.
 // A searchable menu draws a search field above its rows, named by searchAriaLabel, and moves the role menu and the
 // ariaLabel from the panel to the list under the field, so only the list scrolls. A query narrows the rows, and a query
-// that matches none shows a dimmed No matches row that the arrows skip. A searchable checkbox menu opens with a Select
-// all row that sends pickAll with the keys it ticks. A menu that is not searchable draws no field and no extra wrapper.
+// that matches none shows a dimmed No matches row that the arrows skip: after the pinned rows and a separator in a
+// checkbox menu, before them in a radio menu. A searchable checkbox menu opens with a Select all row that sends
+// pickAll with the keys it ticks. A menu that is not searchable draws no field and no extra wrapper.
 const props = defineProps({
   ...makeSearchableProps(),
   ...makeItemsProps({
@@ -152,14 +153,16 @@ defineExpose({ show, hide, open: isOpen });
             class="drop-menu-search"
           />
           <DropMenuList :searchable="searchable" :aria-label="ariaLabel">
-            <DropMenuRow
-              v-if="noMatches"
-              :row="{ label: 'No matches' }"
-              title="No matches"
-              role="presentation"
-              :phone="isPhone"
-              class="drop-menu-empty"
-            />
+            <template v-if="noMatches && role === 'menuitemradio'">
+              <DropMenuRow
+                :row="{ label: 'No matches' }"
+                title="No matches"
+                role="presentation"
+                :phone="isPhone"
+                class="drop-menu-empty"
+              />
+              <Divider v-if="itemRows.length" class="drop-menu-separator" role="separator" />
+            </template>
             <template
               v-for="(row, i) in itemRows"
               :key="row.raw.separator ? `separator-${i}` : row.raw.heading ? `heading-${i}` : row.value"
@@ -192,6 +195,16 @@ defineExpose({ show, hide, open: isOpen });
                 <template #priority="{ item }"><slot name="priority" :item="item" /></template>
                 <template #lead="{ item }"><slot name="lead" :item="item" /></template>
               </DropMenuRow>
+            </template>
+            <template v-if="noMatches && role !== 'menuitemradio'">
+              <Divider v-if="itemRows.length" class="drop-menu-separator" role="separator" />
+              <DropMenuRow
+                :row="{ label: 'No matches' }"
+                title="No matches"
+                role="presentation"
+                :phone="isPhone"
+                class="drop-menu-empty"
+              />
             </template>
             <DropMenuRow
               v-if="!items.length"
