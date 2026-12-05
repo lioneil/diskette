@@ -14,17 +14,18 @@ import (
 
 	"github.com/lioneil/diskette/internal/api"
 	"github.com/lioneil/diskette/internal/config"
+	"github.com/lioneil/diskette/internal/gitseq"
 	"github.com/lioneil/diskette/internal/mdlink"
 	"github.com/lioneil/diskette/internal/store"
 )
 
-// Fix repairs the split, sequence, duplicate, link, priority and order problems that have one right answer, kind by kind in
+// Fix repairs the split, sequence, merge driver, duplicate, link, priority and order problems that have one right answer, kind by kind in
 // that order, scanning afresh before each kind, and returns each repair as a fixed problem. The sequence is raised
 // before a duplicate is renumbered so the new code is above every code in use. renumber gives the ticket file at path
 // the next code and returns that code.
 func Fix(cfg *config.Config, renumber func(path string) (string, error)) ([]api.Problem, error) {
 	var fixed []api.Problem
-	for _, kind := range []string{"split", "sequence", "duplicate", "link", "priority", "order"} {
+	for _, kind := range []string{"split", "sequence", "gitattributes", "merge-driver", "duplicate", "link", "priority", "order"} {
 		found, err := scan(cfg)
 		if err != nil {
 			return fixed, err
@@ -41,6 +42,8 @@ func Fix(cfg *config.Config, renumber func(path string) (string, error)) ([]api.
 				message, err = renumberLater(cfg, f.abs, renumber)
 			case "sequence":
 				message, err = raise(cfg, f.Code)
+			case "gitattributes", "merge-driver":
+				message, err = installDriver(cfg)
 			case "link":
 				message, err = relink(cfg, f.abs[0], f.target)
 			case "priority":
@@ -204,6 +207,14 @@ func raise(cfg *config.Config, code string) (string, error) {
 		return fmt.Sprintf("raised %s to %d", code[:cut], n), nil
 	}
 	return "raised to " + strconv.Itoa(n), nil
+}
+
+// installDriver adds the sequence merge driver line and the clone's driver entry.
+func installDriver(cfg *config.Config) (string, error) {
+	if err := gitseq.InstallDriver(cfg.Dir); err != nil {
+		return "", err
+	}
+	return "set up the sequence merge driver", nil
 }
 
 // relink points a broken link at the one scanned file with the target's file name or, failing that, the one with the

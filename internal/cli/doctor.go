@@ -2,6 +2,7 @@ package cli
 
 import (
 	"fmt"
+	"slices"
 
 	"github.com/spf13/cobra"
 
@@ -14,7 +15,7 @@ func (a *app) doctorCmd() *cobra.Command {
 	c := &cobra.Command{
 		Use:   "doctor",
 		Short: "Find problems in the ticket files, and repair the ones with one right answer with --fix",
-		Long:  "Find problems in the ticket files, and repair the ones with one right answer with --fix. --fix also migrates a repository to the one rank order, and separates tickets that share a rank.",
+		Long:  "Find problems in the ticket files, and repair the ones with one right answer with --fix. --fix also migrates a repository to the one rank order, and separates tickets that share a rank. --fix also sets up the merge driver for .diskette/sequence in this clone.",
 		Args:  args(0, "doctor [--fix]"),
 		RunE: func(*cobra.Command, []string) error {
 			return a.with(func(s *domain.Service) error {
@@ -41,6 +42,8 @@ func (a *app) checkCmd() *cobra.Command {
 				if err != nil {
 					return err
 				}
+				// The driver entry lives in one clone's .git/config, so a fresh clone such as CI never has it.
+				problems = slices.DeleteFunc(problems, func(p api.Problem) bool { return p.Kind == "merge-driver" })
 				if len(problems) > 0 {
 					a.exit = 1
 				}

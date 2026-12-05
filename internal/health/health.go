@@ -16,12 +16,13 @@ import (
 
 	"github.com/lioneil/diskette/internal/api"
 	"github.com/lioneil/diskette/internal/config"
+	"github.com/lioneil/diskette/internal/gitseq"
 	"github.com/lioneil/diskette/internal/mdlink"
 	"github.com/lioneil/diskette/internal/store"
 )
 
 // Kinds are the kinds of problem, in the order they are reported and fixed.
-var Kinds = []string{"parse", "split", "duplicate", "orphan", "sprint", "sequence", "link", "reference", "priority", "order"}
+var Kinds = []string{"parse", "split", "duplicate", "orphan", "sprint", "sequence", "gitattributes", "merge-driver", "link", "reference", "priority", "order"}
 
 // finding is a problem with what a fix needs: the absolute paths behind Paths and, for a link, its target.
 type finding struct {
@@ -50,7 +51,7 @@ type scanner struct {
 
 func scan(cfg *config.Config) ([]finding, error) {
 	s := &scanner{cfg: cfg, folders: map[string][]string{}, files: map[string][]string{}, tickets: map[string]*store.Doc{}}
-	for _, step := range []func() error{s.read, s.sprints, s.sequence, s.links} {
+	for _, step := range []func() error{s.read, s.sprints, s.sequence, s.mergeDriver, s.links} {
 		if err := step(); err != nil {
 			return nil, err
 		}
@@ -225,6 +226,22 @@ func (s *scanner) sequence() error {
 		} else {
 			s.add("sequence", code, fmt.Sprintf(".diskette/sequence has %s at %d, below %s", key, n, code), path)
 		}
+	}
+	return nil
+}
+
+// mergeDriver finds a project in a git repository whose .gitattributes has no line for the sequence file, or whose clone
+// has no merge driver entry. It finds nothing outside a git repository.
+func (s *scanner) mergeDriver() error {
+	attributes, entry, err := gitseq.DriverProblems(s.cfg.Dir)
+	if err != nil {
+		return err
+	}
+	if attributes {
+		s.add("gitattributes", "", ".gitattributes has no merge driver line for .diskette/sequence", filepath.Join(s.cfg.Dir, ".gitattributes"))
+	}
+	if entry {
+		s.add("merge-driver", "", "this clone has no diskette-sequence merge driver; diskette doctor --fix adds it", filepath.Join(s.cfg.Dir, ".git", "config"))
 	}
 	return nil
 }

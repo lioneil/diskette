@@ -4,6 +4,8 @@ exec git config user.email ada@example.com
 exec git config user.name 'Ada Lovelace'
 env GIT_AUTHOR_DATE=2026-07-03T02:46:22+08:00
 env GIT_COMMITTER_DATE=2026-07-03T02:46:22+08:00
+exec git config merge.diskette-sequence.driver 'diskette sequence %O %A %B %P'
+cp attributes .gitattributes
 exec git add -A
 exec git commit -qm tracker
 diskette import
@@ -57,6 +59,9 @@ stdout '^no problems$'
 # import runs once
 ! diskette import
 stderr 'this project already has diskette tickets'
+
+-- attributes --
+.diskette/sequence merge=diskette-sequence
 
 -- docs/DEVELOPMENT.md --
 # Board

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"maps"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"slices"
 	"strconv"
@@ -61,7 +62,9 @@ func TestScanFindsEachKind(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := kinds(problems); !slices.Equal(got, Kinds) {
+	// The project is outside git, so the merge driver kinds are not reported.
+	inProject := slices.DeleteFunc(slices.Clone(Kinds), func(k string) bool { return k == "gitattributes" || k == "merge-driver" })
+	if got := kinds(problems); !slices.Equal(got, inProject) {
 		t.Fatalf("kinds %v", got)
 	}
 	want := []api.Problem{
@@ -572,5 +575,56 @@ func TestSequenceWithAConflictIsReportedForEveryKey(t *testing.T) {
 	}
 	if got := sequenceMessages(t, cfg); len(got) != 0 {
 		t.Errorf("still reported: %q", got)
+	}
+}
+
+// driverProblems returns the messages of the gitattributes and merge-driver problems a scan finds, by kind.
+func driverProblems(t *testing.T, cfg *config.Config) map[string]string {
+	t.Helper()
+	problems, err := Scan(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	out := map[string]string{}
+	for _, p := range problems {
+		if p.Kind == "gitattributes" || p.Kind == "merge-driver" {
+			out[p.Kind] = p.Message
+		}
+	}
+	return out
+}
+
+func TestScanReportsTheMergeDriver(t *testing.T) {
+	cfg := setup(t)
+	if got := driverProblems(t, cfg); len(got) != 0 {
+		t.Errorf("outside git: %v, want none", got)
+	}
+	if out, err := exec.Command("git", "-C", cfg.Dir, "init", "-q").CombinedOutput(); err != nil {
+		t.Fatalf("git init: %v: %s", err, out)
+	}
+	got := driverProblems(t, cfg)
+	if want := ".gitattributes has no merge driver line for .diskette/sequence"; got["gitattributes"] != want {
+		t.Errorf("gitattributes = %q, want %q", got["gitattributes"], want)
+	}
+	if want := "this clone has no diskette-sequence merge driver; diskette doctor --fix adds it"; got["merge-driver"] != want {
+		t.Errorf("merge-driver = %q, want %q", got["merge-driver"], want)
+	}
+}
+
+func TestFixInstallsTheMergeDriver(t *testing.T) {
+	cfg := setup(t)
+	if out, err := exec.Command("git", "-C", cfg.Dir, "init", "-q").CombinedOutput(); err != nil {
+		t.Fatalf("git init: %v: %s", err, out)
+	}
+	fixed, err := Fix(cfg, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// One install sets up both, so the rescan before the second kind finds nothing left to fix.
+	if len(fixed) != 1 || fixed[0].Kind != "gitattributes" || fixed[0].Message != "set up the sequence merge driver" {
+		t.Errorf("fixed = %+v, want one gitattributes repair", fixed)
+	}
+	if left := driverProblems(t, cfg); len(left) != 0 {
+		t.Errorf("after the fix: %v, want none", left)
 	}
 }

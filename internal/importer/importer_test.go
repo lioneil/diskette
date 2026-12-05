@@ -11,6 +11,7 @@ import (
 
 	"github.com/lioneil/diskette/internal/config"
 	"github.com/lioneil/diskette/internal/fail"
+	"github.com/lioneil/diskette/internal/gitseq"
 	"github.com/lioneil/diskette/internal/store"
 )
 
@@ -73,6 +74,9 @@ func TestImportMovesTicketsDocsAndLinks(t *testing.T) {
 	git(t, dir, "init", "-q")
 	git(t, dir, "config", "user.email", "ada@example.com")
 	git(t, dir, "config", "user.name", "Ada Lovelace")
+	if err := gitseq.InstallDriver(dir); err != nil {
+		t.Fatal(err)
+	}
 	git(t, dir, "add", "-A")
 	git(t, dir, "commit", "-qm", "tracker")
 

@@ -221,3 +221,19 @@ func TestSequenceNeedsFourArguments(t *testing.T) {
 		t.Error("sequence with two arguments exited 0")
 	}
 }
+
+func TestCheckIgnoresTheDriverEntry(t *testing.T) {
+	dir := t.TempDir()
+	mustGit(t, dir, "init", "-q", "-b", "main")
+	t.Chdir(dir)
+	if code, _, stderr := run(t, "init", "--key", "ABC"); code != 0 {
+		t.Fatalf("init: %d %q", code, stderr)
+	}
+	mustGit(t, dir, "config", "--local", "--unset", "merge.diskette-sequence.driver")
+	if _, entry, _ := gitseq.DriverProblems(dir); !entry {
+		t.Fatal("the driver entry is still set")
+	}
+	if code, stdout, stderr := run(t, "check"); code != 0 {
+		t.Errorf("check = %d, stdout %q, stderr %q, want 0", code, stdout, stderr)
+	}
+}
