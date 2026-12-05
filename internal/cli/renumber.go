@@ -30,6 +30,9 @@ func (a *app) renumberCmd() *cobra.Command {
 				if err != nil {
 					return err
 				}
+				if r.Ticket.Warning != "" {
+					a.warn(r.Ticket.Warning)
+				}
 				if a.json {
 					return a.printJSON(r.Ticket)
 				}

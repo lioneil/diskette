@@ -29,6 +29,9 @@ func (a *app) newCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
+			if t.Warning != "" {
+				a.warn(t.Warning)
+			}
 			if a.json {
 				return a.printJSON(t)
 			}

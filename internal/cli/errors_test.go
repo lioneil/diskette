@@ -2,6 +2,9 @@ package cli
 
 import (
 	"bytes"
+	"encoding/json"
+	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -64,5 +67,52 @@ func TestExitCodesAndTheErrorShape(t *testing.T) {
 	defer held.Release()
 	if code, _, stderr := run(t, "new", "Blocked"); code != 4 || !strings.Contains(stderr, "another diskette process is writing") {
 		t.Errorf("lock busy: %d %q", code, stderr)
+	}
+}
+
+// unreservedProject makes a git repository in a new folder, initialises a project in it with the key ST, and sets
+// sequence.remote to nowhere, which the repository does not have, so the code cannot be reserved. It changes the
+// working directory into the folder.
+func unreservedProject(t *testing.T) {
+	t.Helper()
+	dir := t.TempDir()
+	cmd := exec.Command("git", "init", "-q")
+	cmd.Dir = dir
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("git init: %v\n%s", err, out)
+	}
+	t.Chdir(dir)
+	if code, _, _ := run(t, "init", "--key", "ST"); code != 0 {
+		t.Fatal("init failed")
+	}
+	f, err := os.OpenFile(filepath.Join(dir, ".diskette", "config.yml"), os.O_APPEND|os.O_WRONLY, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := f.WriteString("sequence:\n  remote: nowhere\n"); err != nil {
+		t.Fatal(err)
+	}
+	if err := f.Close(); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestNewPrintsTheWarning(t *testing.T) {
+	unreservedProject(t)
+	code, stdout, stderr := run(t, "new", "X")
+	if code != 0 || !strings.HasPrefix(stdout, "ST-0001\t") || !strings.Contains(stderr, "is not reserved on nowhere") {
+		t.Errorf("new: %d stdout %q stderr %q", code, stdout, stderr)
+	}
+
+	code, stdout, stderr = run(t, "new", "Y", "--json")
+	var got struct {
+		Code    string `json:"code"`
+		Warning string `json:"warning"`
+	}
+	if err := json.Unmarshal([]byte(stdout), &got); err != nil {
+		t.Fatalf("stdout is not JSON: %v\n%s", err, stdout)
+	}
+	if code != 0 || got.Code != "ST-0002" || !strings.Contains(got.Warning, "is not reserved on nowhere") || !strings.Contains(stderr, "is not reserved on nowhere") {
+		t.Errorf("new --json: %d stdout %q stderr %q", code, stdout, stderr)
 	}
 }
