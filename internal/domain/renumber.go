@@ -27,13 +27,22 @@ type Renumbered struct {
 // Renumber gives a ticket the next code from the sequence. ref is a code held by one ticket file, or the absolute path
 // of a ticket file, which tells apart two tickets that share a code.
 func (s *Service) Renumber(ref string) (Renumbered, error) {
+	// The new code is reserved on the remote before the lock is taken, as Create does.
+	path, err := s.ticketFile(ref)
+	if err != nil {
+		return Renumbered{}, err
+	}
+	pre, err := s.reserveAhead(s.keyOf(filepath.Base(filepath.Dir(path))))
+	if err != nil {
+		return Renumbered{}, err
+	}
 	var out Renumbered
-	err := s.mutate(func() error {
+	err = s.mutate(func() error {
 		path, err := s.ticketFile(ref)
 		if err != nil {
 			return err
 		}
-		out, err = s.renumber(path)
+		out, err = s.renumber(path, pre)
 		return err
 	})
 	if err != nil {
@@ -66,11 +75,20 @@ func (s *Service) ticketFile(ref string) (string, error) {
 	return "", fail.New(fail.Validation, ref+" is the code of "+strings.Join(found, " and "), "run diskette renumber "+found[len(found)-1])
 }
 
-// renumber gives the ticket file at path the next code. With the folder to itself, the folder and every file in it
+// keyOf returns the key of code, or the project's key when the project does not list it.
+func (s *Service) keyOf(code string) string {
+	key, _, _ := strings.Cut(code, "-")
+	if !s.cfg.HasKey(key) {
+		return s.cfg.Project.Key
+	}
+	return key
+}
+
+// renumber gives the ticket file at path the next code, taking pre as mint does. With the folder to itself, the folder and every file in it
 // named after the old code take the new code. Sharing it, the ticket file and the documents with its subject move to
 // a new folder and everything else stays. The old code is replaced in the moved Markdown files and links to the moved
 // files are rewritten. The caller holds the lock and has refreshed the index.
-func (s *Service) renumber(path string) (Renumbered, error) {
+func (s *Service) renumber(path string, pre *reservation) (Renumbered, error) {
 	folder := filepath.Dir(path)
 	old := filepath.Base(folder)
 	out := Renumbered{Old: old}
@@ -84,11 +102,7 @@ func (s *Service) renumber(path string) (Renumbered, error) {
 			shared++
 		}
 	}
-	key, _, _ := strings.Cut(old, "-")
-	if !s.cfg.HasKey(key) {
-		key = s.cfg.Project.Key
-	}
-	code, warning, err := s.freeCode(key)
+	code, warning, err := s.freeCode(s.keyOf(old), pre)
 	if err != nil {
 		return out, err
 	}
@@ -126,13 +140,13 @@ func (s *Service) renumber(path string) (Renumbered, error) {
 
 // freeCode mints codes of key until one has no folder in any column, since a folder the index does not know, such as
 // one holding no ticket file, would otherwise be reused. It returns the warning of the last mint.
-func (s *Service) freeCode(key string) (string, string, error) {
+func (s *Service) freeCode(key string, pre *reservation) (string, string, error) {
 	folders, err := store.TicketFolders(s.cfg.TicketsDir(), s.cfg.Workflow.Columns)
 	if err != nil {
 		return "", "", err
 	}
 	for {
-		code, warning, err := s.mint(key)
+		code, warning, err := s.mint(key, pre)
 		if err != nil {
 			return "", "", err
 		}

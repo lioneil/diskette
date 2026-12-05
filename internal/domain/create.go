@@ -8,6 +8,8 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"regexp"
+	"strconv"
 	"strings"
 
 	"github.com/lioneil/diskette/internal/api"
@@ -42,8 +44,17 @@ func (s *Service) Create(in NewTicket) (api.Ticket, error) {
 	if in.Key == "" {
 		in.Key = s.cfg.Project.Key
 	}
+	// The code is reserved on the remote before the lock is taken, so a slow remote never holds up another write.
+	// Only the checks that need no index run first, so a refused request reserves nothing.
+	if err := first(checkTitle(in.Title), s.checkType(in.Type), checkPriority(in.Priority), s.checkAssignee(in.Assignee), checkDue(in.Due), checkPoints(in.Points), s.checkColumn(in.Column), s.checkKey(in.Key)); err != nil {
+		return api.Ticket{}, err
+	}
+	pre, err := s.reserveAhead(in.Key)
+	if err != nil {
+		return api.Ticket{}, err
+	}
 	var code, warning string
-	err := s.mutate(func() error {
+	err = s.mutate(func() error {
 		if err := first(checkTitle(in.Title), s.checkType(in.Type), checkPriority(in.Priority), s.checkAssignee(in.Assignee), checkDue(in.Due), checkPoints(in.Points), s.checkParent(in.Parent, in.Type), s.checkColumn(in.Column), s.checkKey(in.Key)); err != nil {
 			return err
 		}
@@ -62,7 +73,7 @@ func (s *Service) Create(in NewTicket) (api.Ticket, error) {
 				return err
 			}
 		}
-		if code, warning, err = s.mint(in.Key); err != nil {
+		if code, warning, err = s.mint(in.Key, pre); err != nil {
 			return err
 		}
 		body, err := s.template(in.Type)
@@ -124,11 +135,63 @@ func (s *Service) checkKey(key string) error {
 	return fail.New(fail.Validation, key+" is not a key of this project", hint)
 }
 
-// mint takes the next number of key and returns its code. With a git remote it reserves the number there, so no other
-// clone takes it, and asks again when the index already uses it. When the reservation fails, it takes the next unused
-// number of .diskette/sequence and the warning says the code is not reserved. Either way the counter of key is written
-// to .diskette/sequence. The caller holds the lock.
-func (s *Service) mint(key string) (code, warning string, err error) {
+// reservation is a number reserved on the remote before the lock was taken. err is the reason it could not be.
+type reservation struct {
+	n     int
+	err   error
+	taken bool
+}
+
+// reserveAhead reserves the next number of key on the remote when there is one, and returns nil otherwise. It runs no
+// network call under the lock: the floor is the larger of the counter of key in .diskette/sequence and the highest
+// number of key among the ticket folders, so a counter that lags the tickets costs no second push. A reservation that
+// failed is returned with its error, and mint falls back to a local number without asking the remote again.
+func (s *Service) reserveAhead(key string) (*reservation, error) {
+	remote, ok := s.gitRemote()
+	if !ok {
+		return nil, nil
+	}
+	floor, err := s.floor(key)
+	if err != nil {
+		return nil, err
+	}
+	c := gitseq.Counters{DefaultKey: s.cfg.Project.Key, Order: s.cfg.Keys()}
+	seed := func(ctx context.Context) (int, error) { return s.seedRemote(ctx, remote, key) }
+	n, err := remote.Reserve(key, floor, c, seed)
+	return &reservation{n: n, err: err}, nil
+}
+
+// floor returns the larger of the counter of key in .diskette/sequence and the highest number of key among the ticket
+// folders in every column.
+func (s *Service) floor(key string) (int, error) {
+	counters, err := store.ReadSequence(filepath.Join(s.cfg.StateDir(), "sequence"), s.cfg.Project.Key)
+	if err != nil {
+		return 0, err
+	}
+	top := counters[key]
+	folders, err := store.TicketFolders(s.cfg.TicketsDir(), s.cfg.Workflow.Columns)
+	if err != nil {
+		return 0, err
+	}
+	pattern := regexp.MustCompile(`^` + regexp.QuoteMeta(key) + `-([0-9]+)$`)
+	for _, f := range folders {
+		if m := pattern.FindStringSubmatch(filepath.Base(f)); m != nil {
+			if n, err := strconv.Atoi(m[1]); err == nil {
+				top = max(top, n)
+			}
+		}
+	}
+	return top, nil
+}
+
+// mint takes the next number of key and returns its code. pre is the number reserved before the lock was taken, or nil
+// when there is none. A pre-reserved number is used when its code is free in the index and above the local counter;
+// otherwise, and for every number after the first one a command mints, it reserves again here with the floor raised
+// past the number that was used, which is rare once reserveAhead sets the floor. When the reservation failed, it takes
+// the next unused number above both .diskette/sequence and the counter this clone last fetched, makes no second attempt
+// on the network, and the warning says the code is not reserved. Either way the counter of key is written to
+// .diskette/sequence. The caller holds the lock.
+func (s *Service) mint(key string, pre *reservation) (code, warning string, err error) {
 	path := filepath.Join(s.cfg.StateDir(), "sequence")
 	counters, err := store.ReadSequence(path, s.cfg.Project.Key)
 	if err != nil {
@@ -137,10 +200,27 @@ func (s *Service) mint(key string) (code, warning string, err error) {
 	n := counters[key]
 	var reserveErr error
 	reserved := false
-	if remote, ok := s.gitRemote(); ok {
-		c := gitseq.Counters{DefaultKey: s.cfg.Project.Key, Order: s.cfg.Keys()}
+	remote, ok := s.gitRemote()
+	c := gitseq.Counters{DefaultKey: s.cfg.Project.Key, Order: s.cfg.Keys()}
+	if ok && pre != nil && pre.err != nil {
+		reserveErr = pre.err
+	} else if ok {
+		if pre != nil && !pre.taken {
+			pre.taken = true
+			if pre.n > n {
+				if _, used, err := s.ix.Get(fmt.Sprintf("%s-%04d", key, pre.n)); err != nil {
+					return "", "", err
+				} else if !used {
+					n, reserved = pre.n, true
+				} else {
+					n = pre.n
+				}
+			}
+		}
+		// The doctor's duplicate fix has no reservation ahead of the lock and reserves here: it is an explicit
+		// maintenance command, so a slow remote holding the lock is acceptable.
 		seed := func(ctx context.Context) (int, error) { return s.seedRemote(ctx, remote, key) }
-		for reserveErr == nil {
+		for !reserved && reserveErr == nil {
 			var got int
 			if got, reserveErr = remote.Reserve(key, n, c, seed); reserveErr != nil {
 				break
@@ -150,11 +230,13 @@ func (s *Service) mint(key string) (code, warning string, err error) {
 				return "", "", err
 			} else if !used {
 				reserved = true
-				break
 			}
 		}
 	}
 	if !reserved {
+		if reserveErr != nil {
+			n = max(n, remote.LocalCounter(key, c))
+		}
 		for {
 			n++
 			if _, used, err := s.ix.Get(fmt.Sprintf("%s-%04d", key, n)); err != nil {
@@ -175,7 +257,6 @@ func (s *Service) mint(key string) (code, warning string, err error) {
 		if errors.As(reserveErr, &e) {
 			reason = e.Reason
 		}
-		remote, _ := s.gitRemote()
 		warning = fmt.Sprintf("%s is not reserved on %s (%s); diskette doctor finds a clash after a merge", code, remote.Name, reason)
 	}
 	return code, warning, nil

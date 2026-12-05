@@ -23,7 +23,8 @@ func (s *Service) Doctor(fix bool) ([]api.Problem, error) {
 			return nil, err
 		}
 		fixed, err = health.Fix(s.cfg, func(path string) (string, error) {
-			r, err := s.renumber(path)
+			// Doctor is an explicit maintenance command, so reserving on the remote under its lock is accepted.
+			r, err := s.renumber(path, nil)
 			if r.Ticket.Warning != "" {
 				s.Warn(r.Ticket.Warning)
 			}
