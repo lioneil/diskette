@@ -14,6 +14,8 @@ import (
 	rand2 "math/rand/v2"
 	"os"
 	"os/exec"
+	"regexp"
+	"strconv"
 	"strings"
 	"time"
 
@@ -168,6 +170,45 @@ func (r Remote) reserve(ctx context.Context, key string, floor int, c Counters, 
 		}
 	}
 	return 0, fmt.Errorf("%s refused the push %d times", r.Name, Attempts)
+}
+
+// Seed returns the highest ticket number of key found in the ticket folders on every branch of the remote, so the
+// first reservation never reissues a code that only an unmerged branch uses. root is the ticket root relative to the
+// repository's top level, with forward slashes. A branch that cannot be read is skipped.
+func (r Remote) Seed(ctx context.Context, key, root string) (int, error) {
+	pattern, err := regexp.Compile("^" + regexp.QuoteMeta(key) + "-([0-9]{4,})$")
+	if err != nil {
+		return 0, err
+	}
+	if _, err := run(ctx, r.Dir, nil, "fetch", "--no-tags", r.Name); err != nil {
+		return 0, fmt.Errorf("could not reach %s: %w", r.Name, err)
+	}
+	refs, err := run(ctx, r.Dir, nil, "for-each-ref", "--format=%(refname)", "refs/remotes/"+r.Name+"/")
+	if err != nil {
+		return 0, err
+	}
+	root = strings.Trim(root, "/")
+	highest := 0
+	for _, ref := range strings.Fields(string(refs)) {
+		paths, err := run(ctx, r.Dir, nil, "ls-tree", "-r", "--name-only", ref, "--", root)
+		if err != nil {
+			if ctx.Err() != nil {
+				return 0, ctx.Err()
+			}
+			continue
+		}
+		for _, path := range strings.Split(string(paths), "\n") {
+			rest := strings.TrimPrefix(path, root+"/")
+			for _, segment := range strings.Split(rest, "/") {
+				if m := pattern.FindStringSubmatch(segment); m != nil {
+					if n, err := strconv.Atoi(m[1]); err == nil {
+						highest = max(highest, n)
+					}
+				}
+			}
+		}
+	}
+	return highest, nil
 }
 
 // parent returns the commit the local ref points at, or "" when there is none.

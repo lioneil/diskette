@@ -343,3 +343,72 @@ func TestReserveNotFooledByAnIdenticalCommit(t *testing.T) {
 		t.Fatalf("b: %d, %v; want 2", second, err)
 	}
 }
+
+// pushTicket commits a ticket file for code on branch in dir and pushes the branch.
+func pushTicket(t *testing.T, dir, branch, code string) {
+	t.Helper()
+	git(t, dir, "checkout", "-q", "-b", branch)
+	folder := filepath.Join(dir, "docs", "dev", "todo", code)
+	if err := os.MkdirAll(folder, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(folder, code+"-ticket-x.md"), []byte("x\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	git(t, dir, "add", ".")
+	git(t, dir, "commit", "-q", "-m", "add "+code)
+	git(t, dir, "push", "-q", "origin", branch)
+}
+
+func seedFrom(r Remote) func(ctx context.Context) (int, error) {
+	return func(ctx context.Context) (int, error) { return r.Seed(ctx, "ABC", "docs/dev") }
+}
+
+func TestSeedReadsRemoteBranches(t *testing.T) {
+	remote := bare(t)
+	pushTicket(t, clone(t, remote), "feature/x", "ABC-0300")
+	b := remoteOf(clone(t, remote))
+	n, err := b.Reserve("ABC", 214, abc, seedFrom(b))
+	if err != nil || n != 301 {
+		t.Fatalf("got %d, %v; want 301", n, err)
+	}
+}
+
+func TestSeedIgnoresOtherKeys(t *testing.T) {
+	remote := bare(t)
+	pushTicket(t, clone(t, remote), "feature/x", "XYZ-0900")
+	b := remoteOf(clone(t, remote))
+	n, err := b.Reserve("ABC", 214, abc, seedFrom(b))
+	if err != nil || n != 215 {
+		t.Fatalf("got %d, %v; want 215", n, err)
+	}
+}
+
+func TestSeedTakesTheHighestAcrossBranches(t *testing.T) {
+	remote := bare(t)
+	a := clone(t, remote)
+	pushTicket(t, a, "feature/x", "ABC-0300")
+	git(t, a, "checkout", "-q", "--orphan", "feature/y")
+	git(t, a, "rm", "-rqf", ".")
+	pushTicket(t, a, "feature/z", "ABC-0450")
+	b := remoteOf(clone(t, remote))
+	n, err := b.Seed(context.Background(), "ABC", "docs/dev")
+	if err != nil || n != 450 {
+		t.Fatalf("got %d, %v; want 450", n, err)
+	}
+}
+
+func TestSeedOnlyWhenTheRefIsAbsent(t *testing.T) {
+	remote := bare(t)
+	a := clone(t, remote)
+	if _, err := remoteOf(a).Reserve("ABC", 4, abc, nil); err != nil {
+		t.Fatal(err)
+	}
+	n, err := remoteOf(a).Reserve("ABC", 0, abc, func(context.Context) (int, error) {
+		t.Error("the seed ran although the ref exists")
+		return 900, nil
+	})
+	if err != nil || n != 6 {
+		t.Fatalf("got %d, %v; want 6", n, err)
+	}
+}
