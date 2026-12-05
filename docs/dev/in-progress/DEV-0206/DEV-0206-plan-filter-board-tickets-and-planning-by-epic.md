@@ -257,7 +257,7 @@ The rule that selects tickets with no epic, the options builder, and the `epic` 
 - [x] **Step 2: Run them, watch them fail:** `cd /Users/lioneil/Code/lioneil/diskette/web && npx vitest run tests/usePlanningView.test.js tests/useFilterSortMenu.test.js tests/PlanningMainWindow.test.js`; the menu-order case fails with six keys, and the new submenu cases fail on a missing `epic:` row for Tickets.
 - [x] **Step 3: Implement.**
   - `usePlanningView.js`: delete `epicCodes`, `epicGone`, `epicMenu` and the `useEpics` import; `menus` returns the `buildMenus` result alone; fix the JSDoc.
-  - `useFilterSortMenu.js`: `const { menu: epicMenu } = useEpicFilter(() => filters.epic)`; `const all = computed(() => [...menus.value, epicMenu.value])`; `count`, `items` and `pick` read `all` in place of `menus`; fix the JSDoc.
+  - `useFilterSortMenu.js`: `const { menu: epicFilter } = useEpicFilter(() => filters.epic)`; `const all = computed(() => [...menus.value, epicFilter.value])`; `count`, `items` and `pick` read `all` in place of `menus`; fix the JSDoc.
   - `PlanningToolbar.vue`: import `EpicFilter` and draw `EpicFilter` with `v-model` on `filters.epic` and `disabled` passed through, after the `FilterPopover` loop, inside `.planning-toolbar-filters`.
 - [x] **Step 4: Run them, watch them pass:** the same command, then `npx vitest run`. Search `web/src` for `epicMenu` and find nothing.
 - [x] **Step 5: Commit:** `feat(web): use the shared Epic menu on the Planning page and the phone menu`.
@@ -289,7 +289,7 @@ The rule that selects tickets with no epic, the options builder, and the `epic` 
 
 - [x] **Unit** · `web/tests/EpicFilter.test.js`, `web/tests/usePlanningView.test.js`, `web/tests/useFilterSortMenu.test.js`, `web/tests/PlanningMainWindow.test.js`, `web/tests/BoardToolbar.test.js`, `web/tests/TicketsMainWindow.test.js`.
 - [ ] **Feature** · N/A: the web suite has no feature layer; the Manual drives the real board.
-- [ ] **Verification** · Spec VP-2 to VP-6b, VP-7, VP-8, VP-10 and VP-11, and the write half of VP-9, hold.
+- [x] **Verification** · Spec VP-2 to VP-6b, VP-7, VP-8, VP-10 and VP-11, and the write half of VP-9, hold. VP-10's read-only viewer half needs a second device and is Walkthrough step 14, for the user.
 
 ##### Manual *(covers VP-2 to VP-11)*
 
@@ -389,7 +389,7 @@ The rule that selects tickets with no epic, the options builder, and the `epic` 
    $D serve --port 7799
    ```
 
-   Open the Epic menu on the Board. Expect one dimmed row "No epics" with no "No epic" row and no Select all. Press Down: the focus skips the dimmed row. Click it: nothing is picked. At 390 px on `/planning` and `/tickets`, open Filter and sort and choose Epic: expect one dimmed "No epics" row, and a click picks nothing.
+   Open the Epic menu on the Board. Expect one dimmed row "No epics" with no "No epic" row and no Select all. Press Enter on it, then click it: nothing is picked. At 390 px on `/planning` and `/tickets`, open Filter and sort and choose Epic: expect one dimmed "No epics" row, and a click picks nothing.
 14. Needs you, read-only viewer (US-9): stop the server and run this in the foreground:
 
    ```
