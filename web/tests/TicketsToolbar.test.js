@@ -1,21 +1,20 @@
 // @vitest-environment happy-dom
-import { createApp, defineComponent, h } from 'vue';
+import { createApp, h } from 'vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import TicketsToolbar from '@/components/tickets/TicketsToolbar.vue';
 
 // Draws what a filter menu is given as data attributes, so the toolbar's bindings can be read.
-vi.mock('@/components/board/FilterPopover.vue', () => ({
-  default: defineComponent({
-    props: ['text', 'searchable', 'searchAriaLabel'],
-    setup: (props) => () =>
-      h('span', {
-        class: 'menu',
-        'data-text': props.text,
-        'data-searchable': String(!!props.searchable),
-        'data-search-label': props.searchAriaLabel ?? '',
-      }),
-  }),
-}));
+vi.mock('@/components/board/FilterPopover.vue', () => {
+  const FilterPopover = (props) =>
+    h('span', {
+      class: 'menu',
+      'data-text': props.text,
+      'data-searchable': String(!!props.searchable),
+      'data-search-label': props.searchAriaLabel ?? '',
+    });
+  FilterPopover.props = { text: String, searchable: Boolean, searchAriaLabel: String };
+  return { default: FilterPopover };
+});
 
 let app;
 const host = document.createElement('div');
