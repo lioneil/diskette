@@ -1,6 +1,7 @@
 package store
 
 import (
+	"errors"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -523,6 +524,54 @@ func TestWriteSequence(t *testing.T) {
 		if err != nil || string(got) != c.want {
 			t.Errorf("%s: got %q (%v), want %q", c.name, got, err, c.want)
 		}
+	}
+}
+
+func TestParseSequenceMixedForms(t *testing.T) {
+	got, err := ParseSequence([]byte("ABC 12\nXYZ 3\n"), "ref", "ABC")
+	if err != nil {
+		t.Fatalf("unexpected error %v", err)
+	}
+	if want := map[string]int{"ABC": 12, "XYZ": 3}; !reflect.DeepEqual(got, want) {
+		t.Errorf("got %v, want %v", got, want)
+	}
+	got, err = ParseSequence([]byte("214\nXYZ 7\n"), "ref", "ABC")
+	if err != nil {
+		t.Fatalf("unexpected error %v", err)
+	}
+	if want := map[string]int{"ABC": 214, "XYZ": 7}; !reflect.DeepEqual(got, want) {
+		t.Errorf("bare number and keyed line: got %v, want %v", got, want)
+	}
+}
+
+func TestFormatSequenceRoundTrip(t *testing.T) {
+	counters := map[string]int{"ABC": 214, "XYZ": 7}
+	text := FormatSequence("ABC", []string{"ABC", "XYZ"}, counters)
+	if string(text) != "ABC 214\nXYZ 7\n" {
+		t.Errorf("FormatSequence: got %q, want %q", text, "ABC 214\nXYZ 7\n")
+	}
+	back, err := ParseSequence(text, "ref", "ABC")
+	if err != nil {
+		t.Fatalf("unexpected error %v", err)
+	}
+	if !reflect.DeepEqual(back, counters) {
+		t.Errorf("parsed back %v, want %v", back, counters)
+	}
+	if got := string(FormatSequence("ABC", []string{"ABC"}, map[string]int{"ABC": 214})); got != "214\n" {
+		t.Errorf("bare number: got %q, want %q", got, "214\n")
+	}
+}
+
+func TestParseSequenceBadLine(t *testing.T) {
+	got, err := ParseSequence([]byte("ABC 4\nnope\n"), "ref", "ABC")
+	if !errors.Is(err, ErrBadSequence) {
+		t.Errorf("error %v does not satisfy ErrBadSequence", err)
+	}
+	if err != nil && !strings.Contains(err.Error(), "ref") {
+		t.Errorf("error %q does not name ref", err)
+	}
+	if want := map[string]int{"ABC": 4}; !reflect.DeepEqual(got, want) {
+		t.Errorf("got %v, want the good lines %v", got, want)
 	}
 }
 
