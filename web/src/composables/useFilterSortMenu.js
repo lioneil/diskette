@@ -39,15 +39,17 @@ export const useFilterSortMenu = (view) => {
         keepOpen: true,
         submenuLabel: m.label,
         badge: n ? String(n) : undefined,
-        submenu: m.options.map((o) => ({
-          key: `${m.key}:${o.value}`,
-          label: o.label,
-          prio: o.prio,
-          handle: o.handle,
-          nobody: o.nobody,
-          role: 'menuitemcheckbox',
-          checked: filters[m.key].includes(o.value),
-        })),
+        submenu: m.options.length
+          ? m.options.map((o) => ({
+              key: `${m.key}:${o.value}`,
+              label: o.label,
+              prio: o.prio,
+              handle: o.handle,
+              nobody: o.nobody,
+              role: 'menuitemcheckbox',
+              checked: filters[m.key].includes(o.value),
+            }))
+          : [{ key: `empty:${m.key}`, label: m.noDataText ?? 'No items', disabled: true }],
       };
     }),
     { separator: true },
@@ -59,6 +61,7 @@ export const useFilterSortMenu = (view) => {
   // A menu value may hold colons or a NUL, so only the first colon splits the key.
   const pick = (key) => {
     if (key === 'clear') return clear();
+    if (key.startsWith('empty:')) return;
     const at = key.indexOf(':');
     const menu = at > 0 ? all.value.find((m) => m.key === key.slice(0, at)) : undefined;
     if (!menu) return extraItems?.value?.some((e) => e.key === key) ? pickExtra(key) : pickSort(key);

@@ -45,6 +45,28 @@ describe('useFilterSortMenu', () => {
     expect(menu.count.value).toBe(0);
   });
 
+  it('gives an Epic menu with no options one dimmed No epics row that a pick ignores', async () => {
+    const { view } = await load([ticket('A-1', { type: 'bug' })]);
+    const { useFilterSortMenu } = await import('@/composables/useFilterSortMenu.js');
+    const pickSort = vi.fn();
+    const menu = useFilterSortMenu({ ...view, pickSort });
+    const row = menu.items.value.find((i) => i.key === 'menu:epic');
+    expect(row.submenu).toHaveLength(1);
+    expect(row.submenu[0]).toMatchObject({ label: 'No epics', disabled: true });
+    expect(row.submenu[0].role).toBeUndefined();
+    menu.pick(row.submenu[0].key);
+    expect(pickSort).not.toHaveBeenCalled();
+    expect(view.filters.epic).toEqual([]);
+    expect(menu.count.value).toBe(0);
+    expect(menu.items.value.some((i) => i.key === 'clear')).toBe(false);
+  });
+
+  it('keeps the epics, not the No epics row, once the Epic menu has options', async () => {
+    const { menu } = await load();
+    const row = menu.items.value.find((i) => i.key === 'menu:epic');
+    expect(row.submenu.map((o) => o.label)).toEqual(['E-2 Title two', 'E-1 Title one', 'No epic']);
+  });
+
   it('toggles a value in its menu', async () => {
     const { menu, view } = await load();
     menu.pick('type:bug');
@@ -155,11 +177,6 @@ describe('useFilterSortMenu', () => {
       const { menu, view, NONE } = await load();
       menu.pick(`epic:${NONE}`);
       expect(view.filters.epic).toEqual([NONE]);
-    });
-
-    it('lists no Epic rows for a project with no epic', async () => {
-      const { menu } = await load([ticket('A-1', { type: 'bug' })]);
-      expect(epicRow(menu).submenu).toEqual([]);
     });
 
     it('clears the epic with Clear filters', async () => {

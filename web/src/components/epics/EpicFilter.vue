@@ -23,7 +23,7 @@ const { menu } = useEpicFilter(model);
     :options="menu.options"
     searchable
     search-aria-label="Search epics"
-    no-data-text="No epics"
+    :no-data-text="menu.noDataText"
     :disabled="disabled"
   />
 </template>

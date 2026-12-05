@@ -27,8 +27,8 @@ describe('useEpicFilter', () => {
   it('lists the open epics, then the resolved ones, each as code and title, then the pinned No epic', async () => {
     const { menu, NONE } = await load([TASK, E1, E2], ['E-1']);
     expect(menu.value.options).toEqual([
-      { value: 'E-2', label: 'E-2 Title two', type: 'epic' },
-      { value: 'E-1', label: 'E-1 Title one', type: 'epic' },
+      { value: 'E-2', label: 'E-2 Title two', type: 'epic', resolved: false },
+      { value: 'E-1', label: 'E-1 Title one', type: 'epic', resolved: true },
       { value: NONE, label: 'No epic', pinned: true },
     ]);
   });
@@ -36,8 +36,8 @@ describe('useEpicFilter', () => {
   it('lists a chosen code no epic has by its code', async () => {
     const { menu, NONE } = await load([TASK, E1, E2], ['E-9']);
     expect(menu.value.options).toEqual([
-      { value: 'E-2', label: 'E-2 Title two', type: 'epic' },
-      { value: 'E-1', label: 'E-1 Title one', type: 'epic' },
+      { value: 'E-2', label: 'E-2 Title two', type: 'epic', resolved: false },
+      { value: 'E-1', label: 'E-1 Title one', type: 'epic', resolved: true },
       { value: 'E-9', label: 'E-9' },
       { value: NONE, label: 'No epic', pinned: true },
     ]);
