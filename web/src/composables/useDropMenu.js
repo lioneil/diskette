@@ -29,7 +29,9 @@ const hasLead = (it) => !!(it.handle || it.nobody || it.glyph || it.type || it.p
  * @property {boolean} [back] - Whether the item is the row that closes a submenu on a phone.
  * @property {boolean} [disabled] - Whether the item cannot be chosen.
  * @property {boolean} [pinned] - Whether the item stays listed under any search text, as the row that clears a value does.
- * @property {boolean} [checked] - Whether the item is the chosen one.
+ * @property {boolean | 'mixed'} [checked] - Whether the item is the chosen one, or `'mixed'` when only some of what it stands for are.
+ * @property {boolean} [bulk] - Whether the item is the Select all row the menu adds, which sets or clears every listed target.
+ * @property {string} [note] - Dimmer text after the item's label.
  * @property {MenuItem[]} [submenu] - The items of the submenu the item opens.
  * @property {string} [handle] - A team member's handle, shown as an avatar.
  * @property {boolean} [nobody] - Whether the item is the avatar for no one.
@@ -62,6 +64,11 @@ const hasLead = (it) => !!(it.handle || it.nobody || it.glyph || it.type || it.p
  * text matches no item. Once typing pauses for 500 ms the number of matches is announced, and the text is cleared
  * when the menu opens and when it closes.
  *
+ * A searchable menu of checkbox items also lists a Select all row first, then the pinned rows, then a separator. The
+ * row ticks every plain item the query leaves listed (never a pinned, disabled or submenu item), reads Deselect all
+ * once every one is ticked, is mixed while only some are, and names the number of matches under a query. A pick on it
+ * calls `onPickAll` once and never `onPick`. A radio menu, a menu with nothing to tick and an open submenu list none.
+ *
  * @param {{ items?: MenuItem[], itemTitle: string, itemValue: string, role?: string, name?: string, keepOpen?: boolean, openOnArrow?: boolean, searchable?: boolean }} props - The menu's props: its items,
  *   the keys of an item that hold its text and its identity, the role of its items, the name a screen reader hears
  *   with a new choice, whether it stays open after a pick, and whether Down alone opens it from the closed trigger
@@ -70,6 +77,8 @@ const hasLead = (it) => !!(it.handle || it.nobody || it.glyph || it.type || it.p
  * @param {import('vue').Ref} panel - The menu's element once it is open.
  * @param {(key: string) => void} [onStep] - Called with the new key when the arrows step a closed radio menu.
  * @param {import('vue').Ref} [subPanel] - The second panel's element; a new ref when omitted.
+ * @param {(keys: string[], checked: boolean) => void} [onPickAll] - Called with the keys of every target of the Select
+ *   all row and whether to tick them, when that row is picked.
  * @returns {{
  *   isOpen: import('vue').Ref<boolean>,
  *   pos: import('vue').Ref<{ top: number, left: number, maxHeight: number }>,
@@ -106,7 +115,7 @@ const hasLead = (it) => !!(it.handle || it.nobody || it.glyph || it.type || it.p
  *   the function that closes it, the pointer handler for an item, and the pointer handler for the submenu panel,
  *   which keeps it open, the text typed in the search field, and whether it matches no item.
  */
-export const useDropMenu = (props, onPick, panel, onStep, subPanel = ref(null)) => {
+export const useDropMenu = (props, onPick, panel, onStep, subPanel = ref(null), onPickAll = () => {}) => {
   const { stepTarget } = useStepSelect();
   const { announce } = useAnnounce();
   const isOpen = ref(false);
@@ -143,8 +152,18 @@ export const useDropMenu = (props, onPick, panel, onStep, subPanel = ref(null)) 
       ...parent.submenu,
     ];
   });
-  // What the main panel lists: the listed items narrowed by the query when the menu is searchable.
-  const view = computed(() => {
+  // Drops the separators that come first, last or directly after another.
+  const tidy = (list) => {
+    const out = [];
+    for (const it of list) {
+      if (it.separator && (!out.length || out[out.length - 1].separator)) continue;
+      out.push(it);
+    }
+    if (out[out.length - 1]?.separator) out.pop();
+    return out;
+  };
+  // The listed items narrowed by the query when the menu is searchable.
+  const narrowed = computed(() => {
     if (!props.searchable || !needle.value) return listed.value;
     // A plain item stays when its label holds the query or it is pinned; a heading stays when a row kept before the
     // next heading follows it.
@@ -161,14 +180,34 @@ export const useDropMenu = (props, onPick, panel, onStep, subPanel = ref(null)) 
         kept.push(it);
       }
     }
-    // Separators are dropped where they come first, last or directly after another.
-    const tidy = [];
-    for (const it of kept) {
-      if (it.separator && (!tidy.length || tidy[tidy.length - 1].separator)) continue;
-      tidy.push(it);
+    return tidy(kept);
+  });
+  // The items the Select all row ticks: the plain ones the narrowed list holds, with no pinned, disabled or submenu item.
+  const targets = computed(() =>
+    narrowed.value.filter(
+      (it) => !it.separator && !it.heading && !it.back && !it.pinned && !it.disabled && !it.submenu,
+    ),
+  );
+  const allTicked = computed(() => targets.value.length > 0 && targets.value.every((it) => it.checked === true));
+  // What the main panel lists: the narrowed list, with a Select all row and a separator first when the menu is a
+  // searchable checkbox menu with something to tick. The pinned rows come right under the Select all row.
+  const view = computed(() => {
+    if (!props.searchable || props.role !== 'menuitemcheckbox' || sub.value >= 0 || !targets.value.length) {
+      return narrowed.value;
     }
-    if (tidy[tidy.length - 1]?.separator) tidy.pop();
-    return tidy;
+    const ticked = targets.value.filter((it) => it.checked === true).length;
+    const count = targets.value.length;
+    const bulk = {
+      [props.itemValue]: 'select-all',
+      [props.itemTitle]: allTicked.value ? 'Deselect all' : 'Select all',
+      bulk: true,
+      role: 'menuitemcheckbox',
+      checked: allTicked.value || (ticked > 0 ? 'mixed' : false),
+    };
+    if (needle.value) bulk.note = count === 1 ? '1 match' : `${count} matches`;
+    const pinned = narrowed.value.filter((it) => it.pinned);
+    const rest = tidy(narrowed.value.filter((it) => !it.pinned));
+    return [bulk, ...pinned, { separator: true }, ...rest];
   });
   // Whether the query matches no item. A pinned row kept only for being pinned does not count.
   const noMatches = computed(
@@ -176,7 +215,7 @@ export const useDropMenu = (props, onPick, panel, onStep, subPanel = ref(null)) 
       !!props.searchable &&
       !!needle.value &&
       props.items.length > 0 &&
-      !view.value.some((it) => !it.separator && !it.heading && holds(it)),
+      !narrowed.value.some((it) => !it.separator && !it.heading && holds(it)),
   );
   // The rows of the main panel, and of the open submenu, read through the item keys.
   const itemRows = useItems(
@@ -197,7 +236,7 @@ export const useDropMenu = (props, onPick, panel, onStep, subPanel = ref(null)) 
   let announceTimer = null;
 
   const announceMatches = () => {
-    const n = view.value.filter((it) => !it.separator && !it.heading && holds(it)).length;
+    const n = narrowed.value.filter((it) => !it.separator && !it.heading && holds(it)).length;
     if (n === 0) announce('No matches');
     else if (n === 1) announce('1 match');
     else announce(`${n} matches`);
@@ -406,6 +445,15 @@ export const useDropMenu = (props, onPick, panel, onStep, subPanel = ref(null)) 
     }
     if (it.submenu) {
       openSub(i);
+      return;
+    }
+    if (it.bulk) {
+      onPickAll(
+        targets.value.map((t) => t[props.itemValue]),
+        !allTicked.value,
+      );
+      if (props.keepOpen) nextTick(() => focusRow(rowIndex(i)));
+      else close(true);
       return;
     }
     const sheet = isPhone.value && sub.value >= 0;

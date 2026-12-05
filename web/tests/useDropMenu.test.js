@@ -8,7 +8,7 @@ import { useDropMenu } from '@/composables/useDropMenu.js';
 function setup(
   items,
   panel = ref(null),
-  { role = 'menuitemradio', emit = () => {}, step, openOnArrow = false, searchable = false } = {},
+  { role = 'menuitemradio', emit = () => {}, step, openOnArrow = false, searchable = false, pickAll = () => {} } = {},
 ) {
   const props = reactive({
     items,
@@ -24,7 +24,7 @@ function setup(
   let result;
   const app = createApp({
     setup() {
-      result = useDropMenu(props, emit, panel, step, subPanel);
+      result = useDropMenu(props, emit, panel, step, subPanel, pickAll);
       return () => h('div');
     },
   });
@@ -881,5 +881,103 @@ describe('narrowing by a query', () => {
       await type(menu, '', 1000);
       expect(message.value).toBe('');
     });
+  });
+});
+
+describe('Select all', () => {
+  const alice = { key: 'alice', label: 'Alice', checked: false };
+  const bob = { key: 'bob', label: 'Bob', checked: false };
+  const carol = { key: 'carol', label: 'Carol', checked: false };
+  const nobody = { key: '', label: 'Unassigned', pinned: true, checked: false };
+  const sep = { separator: true };
+  const build = (items, opts = {}) => setup(items, ref(null), { role: 'menuitemcheckbox', searchable: true, ...opts });
+  const labels = (menu) => menu.view.value.map((it) => (it.separator ? '---' : it.label));
+
+  it('lists Select all, the pinned rows and a separator first', () => {
+    const { menu } = build([alice, bob, sep, nobody]);
+    expect(labels(menu)).toEqual(['Select all', 'Unassigned', '---', 'Alice', 'Bob']);
+    expect(menu.view.value[0].bulk).toBe(true);
+    expect(menu.itemRows.value[0].raw.bulk).toBe(true);
+  });
+
+  it('keeps a pinned row first in the source in place after the separator', () => {
+    const { menu } = build([nobody, sep, alice, bob]);
+    expect(labels(menu)).toEqual(['Select all', 'Unassigned', '---', 'Alice', 'Bob']);
+  });
+
+  it('keeps the pinned rows in place for a radio menu', () => {
+    const { menu } = build([alice, bob, sep, nobody], { role: 'menuitemradio' });
+    expect(labels(menu)).toEqual(['Alice', 'Bob', '---', 'Unassigned']);
+  });
+
+  it.each([
+    ['a radio menu', [alice, bob], { role: 'menuitemradio' }],
+    ['a menu that is not searchable', [alice, bob], { searchable: false }],
+    [
+      'a menu with no ticking target',
+      [nobody, { ...alice, disabled: true }, { key: 's', label: 'S', submenu: [bob] }],
+      {},
+    ],
+  ])('lists no Select all for %s', (_name, items, opts) => {
+    const { menu } = build(items, opts);
+    expect(menu.view.value.some((it) => it.bulk)).toBe(false);
+  });
+
+  it('ticks the targets and not a pinned or disabled row', () => {
+    const onPick = vi.fn();
+    const pickAll = vi.fn();
+    const { menu } = build([alice, { ...bob, disabled: true }, carol, nobody], { emit: onPick, pickAll });
+    menu.pick(0);
+    expect(pickAll).toHaveBeenCalledTimes(1);
+    expect(pickAll).toHaveBeenCalledWith(['alice', 'carol'], true);
+    expect(onPick).not.toHaveBeenCalled();
+  });
+
+  it('reads Deselect all once every target is ticked, and unticks', () => {
+    const pickAll = vi.fn();
+    const { menu } = build([{ ...alice, checked: true }, { ...bob, checked: true }, nobody], { pickAll });
+    expect(menu.view.value[0].label).toBe('Deselect all');
+    expect(menu.view.value[0].checked).toBe(true);
+    menu.pick(0);
+    expect(pickAll).toHaveBeenCalledWith(['alice', 'bob'], false);
+  });
+
+  it('is mixed while some targets are ticked', async () => {
+    const { menu, props } = build([{ ...alice, checked: true }, bob]);
+    expect(menu.view.value[0].checked).toBe('mixed');
+    expect(menu.view.value[0].label).toBe('Select all');
+    props.items = [alice, bob];
+    await nextTick();
+    expect(menu.view.value[0].checked).toBe(false);
+  });
+
+  it('never counts a ticked pinned row as a ticked target', () => {
+    const { menu } = build([alice, bob, { ...nobody, checked: true }]);
+    expect(menu.view.value[0].checked).toBe(false);
+  });
+
+  it('acts on the matches and counts them under a query', () => {
+    const pickAll = vi.fn();
+    const { menu } = build([alice, carol, bob], { pickAll });
+    expect(menu.view.value[0].note).toBeUndefined();
+    menu.query.value = 'a';
+    expect(menu.view.value[0].note).toBe('2 matches');
+    menu.pick(0);
+    expect(pickAll).toHaveBeenCalledWith(['alice', 'carol'], true);
+    menu.query.value = 'bo';
+    expect(menu.view.value[0].note).toBe('1 match');
+  });
+
+  it('lists no Select all and keeps the pinned rows after No matches when nothing matches', () => {
+    const { menu } = build([alice, bob, sep, nobody]);
+    menu.query.value = 'zzz';
+    expect(labels(menu)).toEqual(['Unassigned']);
+    expect(menu.noMatches.value).toBe(true);
+  });
+
+  it('does not let the Select all label match a query', () => {
+    const { menu } = build([alice, bob]);
+    menu.query.value = 'sel';
+    expect(menu.noMatches.value).toBe(true);
   });
 });

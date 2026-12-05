@@ -60,10 +60,12 @@ const props = defineProps({
  *
  * - `pick` is sent with the key of the chosen item.
  * - `step` is sent with the new key when the closed trigger steps a radio menu with the arrow keys.
+ * - `pickAll` is sent with the keys of every item the Select all row ticks and whether to tick them, when that row of a
+ *   searchable checkbox menu is picked.
  *
- * @type {{(e: 'pick', key: string): void, (e: 'step', key: string): void}}
+ * @type {{(e: 'pick', key: string): void, (e: 'step', key: string): void, (e: 'pickAll', keys: string[], checked: boolean): void}}
  */
-const emit = defineEmits(['pick', 'step']);
+const emit = defineEmits(['pick', 'step', 'pickAll']);
 
 const panelSheet = useTemplateRef('panelSheet');
 const subPanelSheet = useTemplateRef('subPanelSheet');
@@ -94,6 +96,7 @@ const {
   panel,
   (key) => emit('step', key),
   subPanel,
+  (keys, checked) => emit('pickAll', keys, checked),
 );
 const cap = computed(() => (typeof props.maxWidth === 'number' ? `${props.maxWidth}px` : props.maxWidth));
 defineExpose({ show, hide, open: isOpen });
