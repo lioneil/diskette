@@ -3,11 +3,11 @@ import { computed } from 'vue';
 /**
  * Provides one filter menu.
  *
- * @param {() => { value: string, label: string, prio?: string, handle?: string, nobody?: boolean, type?: string, pinned?: boolean }[]} options - Returns
+ * @param {() => { value: string, label: string, prio?: string, handle?: string, nobody?: boolean, type?: string, pinned?: boolean, resolved?: boolean }[]} options - Returns
  *   the menu's entries.
  * @param {import('vue').Ref<string[]>} selection - Holds the chosen values.
  * @returns {{
- *   items: import('vue').ComputedRef<{ key: string, label: string, handle?: string, nobody?: boolean, prio?: string, type?: string, pinned?: boolean, checked: boolean }[]>,
+ *   items: import('vue').ComputedRef<{ key: string, label: string, handle?: string, nobody?: boolean, prio?: string, type?: string, pinned?: boolean, resolved?: boolean, checked: boolean }[]>,
  *   pick: (value: string) => void,
  *   pickAll: (values: string[], on: boolean) => void,
  * }} The menu's entries, each marked when chosen, and the function that toggles a value: the selection without it
@@ -24,6 +24,7 @@ export const useFilterMenu = (options, selection) => {
       prio: o.prio,
       type: o.type,
       pinned: o.pinned,
+      resolved: o.resolved,
       checked: selection.value.includes(o.value),
     })),
   );

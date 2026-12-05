@@ -20,7 +20,7 @@ const props = defineProps({
   text: { type: String, required: true },
   /** The menu's choices, each with a value and a label and, for a priority or a person, the data its glyph needs. */
   options: {
-    type: /** @type {import('vue').PropType<{ value: string, label: string, prio?: string, handle?: string, nobody?: boolean, type?: string, pinned?: boolean }[]>} */ (
+    type: /** @type {import('vue').PropType<{ value: string, label: string, prio?: string, handle?: string, nobody?: boolean, type?: string, pinned?: boolean, resolved?: boolean }[]>} */ (
       Array
     ),
     required: true,
@@ -58,7 +58,7 @@ const { items, pick, pickAll } = useFilterMenu(() => props.options, selection);
         </Flex>
       </Button>
     </template>
-    <template #type="{ item }"><TypeGlyph :ticket-type="item.type" /></template>
+    <template #type="{ item }"><TypeGlyph :ticket-type="item.type" :disabled="item.resolved" /></template>
     <template #priority="{ item }"><PriorityMark :level="item.prio" /></template>
   </DropMenu>
 </template>

@@ -90,15 +90,23 @@ describe('EpicFilter', () => {
     await openMenu();
     expect(texts()).toEqual(['Select all', 'No epic', 'E-2 Title two', 'E-1 Title one']);
     const panel = document.body.querySelector('[role="menu"]');
-    const separators = [...panel.children].filter((el) => el.getAttribute('role') === 'separator');
-    expect(separators.length).toBeGreaterThan(0);
+    const order = [...panel.querySelectorAll('[role="menuitemcheckbox"], [role="separator"]')];
+    expect(order.map((el) => el.getAttribute('role'))).toEqual([
+      'menuitemcheckbox',
+      'menuitemcheckbox',
+      'separator',
+      'menuitemcheckbox',
+      'menuitemcheckbox',
+    ]);
     for (const row of rows()) {
       const first = row.querySelector('.drop-menu-row-content').firstElementChild;
       expect(first.querySelector('input[type="checkbox"]')).not.toBeNull();
       expect(row.querySelector('svg.icon-check, .drop-menu-row-tick')).toBeNull();
     }
     expect(rowNamed('E-2').querySelector('.type-glyph-epic')).not.toBeNull();
-    expect(rowNamed('E-1').querySelector('.type-glyph-epic')).not.toBeNull();
+    expect(rowNamed('E-2').querySelector('.type-glyph-disabled')).toBeNull();
+    expect(rowNamed('E-1').querySelector('.type-glyph-disabled')).not.toBeNull();
+    expect(rowNamed('E-1').querySelector('.type-glyph-epic')).toBeNull();
     expect(rowNamed('No epic').querySelector('[class*="type-glyph"]')).toBeNull();
     expect(rowNamed('Select all').querySelector('[class*="type-glyph"]')).toBeNull();
   });

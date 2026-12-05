@@ -3,7 +3,7 @@ import { useFormat } from '@/composables/useFormat.js';
 import { useTicketView } from '@/composables/useTicketView.js';
 
 /**
- * @typedef {{ value: string, label: string, prio?: string, handle?: string, nobody?: boolean, type?: string, pinned?: boolean }} MenuOption
+ * @typedef {{ value: string, label: string, prio?: string, handle?: string, nobody?: boolean, type?: string, pinned?: boolean, resolved?: boolean }} MenuOption
  * @typedef {{ key: string, label: string, options: MenuOption[], noDataText?: string, searchable?: boolean, searchAriaLabel?: string }} FilterMenu
  */
 

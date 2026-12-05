@@ -111,7 +111,7 @@ describe('BoardToolbar Epic menu', () => {
     await nextTick();
     await nextTick();
   };
-  // Opens the Epic menu and returns the row whose text holds the label.
+  // Opens the Epic menu.
   async function openEpic() {
     buttons()
       .find((b) => b.textContent.trim() === 'Epic')
