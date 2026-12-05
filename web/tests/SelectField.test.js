@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { createApp, h } from 'vue';
+import { createApp, h, nextTick } from 'vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import SelectField from '@/components/controls/SelectField.vue';
 
@@ -101,5 +101,21 @@ describe('SelectField', () => {
 
   it('disables the button', () => {
     expect(mount({ disabled: true }).querySelector('button').disabled).toBe(true);
+  });
+
+  it('forwards a named search field to its menu', async () => {
+    const el = mount({ searchable: true, searchAriaLabel: 'Search types' });
+    el.querySelector('button').click();
+    await nextTick();
+    await nextTick();
+    expect(document.body.querySelector('input[aria-label="Search types"]')).not.toBeNull();
+  });
+
+  it('draws no field by default', async () => {
+    const el = mount({});
+    el.querySelector('button').click();
+    await nextTick();
+    await nextTick();
+    expect(document.body.querySelector('input[aria-label]')).toBeNull();
   });
 });

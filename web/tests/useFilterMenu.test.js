@@ -22,4 +22,23 @@ describe('useFilterMenu', () => {
     expect(items.value[0].type).toBe('bug');
     expect(items.value[1].type).toBeUndefined();
   });
+
+  it('adds values on pickAll and keeps the rest', () => {
+    const selection = ref(['a']);
+    const { pickAll } = useFilterMenu(() => [], selection);
+    pickAll(['a', 'b', 'c'], true);
+    expect(selection.value).toEqual(['a', 'b', 'c']);
+  });
+
+  it('removes only the given values', () => {
+    const selection = ref(['a', 'b', 'z']);
+    const { pickAll } = useFilterMenu(() => [], selection);
+    pickAll(['a', 'b', 'c'], false);
+    expect(selection.value).toEqual(['z']);
+  });
+
+  it('carries pinned into the item', () => {
+    const { items } = useFilterMenu(() => [{ value: '', label: 'None', pinned: true }], ref([]));
+    expect(items.value[0].pinned).toBe(true);
+  });
 });

@@ -54,4 +54,46 @@ describe('FilterPopover', () => {
     expect(rows).toHaveLength(1);
     expect(rows[0].textContent).toContain('No labels');
   });
+
+  const three = [
+    { value: 'a', label: 'Alpha' },
+    { value: 'b', label: 'Beta' },
+    { value: 'c', label: 'Gamma' },
+  ];
+
+  it('shows a named search field when searchable', async () => {
+    const body = await open({ options: three, searchable: true, searchAriaLabel: 'Search labels' });
+    expect(body.querySelector('input').getAttribute('aria-label')).toBe('Search labels');
+  });
+
+  it('shows no field by default', async () => {
+    const body = await open({ options: three });
+    expect(body.querySelector('input[type="search"], input[aria-label]')).toBeNull();
+  });
+
+  it('ticks every listed label from Select all, unticks them from Deselect all, and stays open', async () => {
+    const body = await open({ options: three, searchable: true, searchAriaLabel: 'Search labels' });
+    const selectAll = () => body.querySelector('[role="menuitemcheckbox"]');
+    expect(selectAll().textContent).toContain('Select all');
+    selectAll().click();
+    await nextTick();
+    expect(root.textContent).toContain('3');
+    expect(body.querySelector('[role="menu"]')).not.toBeNull();
+    expect(selectAll().textContent).toContain('Deselect all');
+    selectAll().click();
+    await nextTick();
+    expect(selectAll().textContent).toContain('Select all');
+  });
+
+  it('adds only the matches of a query from Select all', async () => {
+    const body = await open({ options: three, searchable: true, searchAriaLabel: 'Search labels' });
+    const input = body.querySelector('input');
+    input.value = 'ta';
+    input.dispatchEvent(new Event('input'));
+    await nextTick();
+    body.querySelector('[role="menuitemcheckbox"]').click();
+    await nextTick();
+    const badge = root.querySelector('button').textContent;
+    expect(badge).toContain('1');
+  });
 });

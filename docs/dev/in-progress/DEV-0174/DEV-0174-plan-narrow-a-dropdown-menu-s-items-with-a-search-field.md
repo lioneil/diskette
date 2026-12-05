@@ -348,11 +348,11 @@ N/A: the user reviewed the mockup in the browser.
 - Consumes: `makeSearchableProps()`, `DropMenu`'s two props and its `pickAll` event from Tasks 4 and 7.
 - Produces: the same two props on `FilterPopover`, `FieldChip` and `SelectField`; `useFilterMenu(options, selection)` returning also `pickAll(values: string[], on: boolean): void`; `FilterPopover` applying `pickAll` from its `DropMenu`.
 
-- [ ] **Step 1: Write the failing tests:** in `FilterPopover.test.js`, `it('shows a named search field when searchable')` (`open({ options, searchable: true, searchAriaLabel: 'Search labels' })`; an input named `Search labels` exists) and `it('shows no field by default')`, and `it('ticks every listed label from Select all and unticks them from Deselect all')` (open a searchable `FilterPopover` over three options, click the Select all row, expect the model to hold all three and the row to read `Deselect all`; type a query, click it, expect only the matches added); in `useFilterMenu.test.js`, `it('adds values on pickAll and keeps the rest')` and `it('removes only the given values')`; in `FieldChip.test.js` and `SelectField.test.js`, the same pair for the menu each opens.
-- [ ] **Step 2: Run them, watch them fail:** `cd /Users/lioneil/Code/lioneil/diskette/web && npx vitest run tests/FilterPopover.test.js tests/FieldChip.test.js tests/SelectField.test.js`; each searchable case fails finding no input.
-- [ ] **Step 3: Implement** the spread of `makeSearchableProps()` and the two bindings on the `DropMenu` in each file, with the placement in Code grounding. `FilterPopover`'s `options` type gains `pinned?: boolean`.
-- [ ] **Step 4: Run them, watch them pass:** the same command, then `npx vitest run`.
-- [ ] **Step 5: Commit.** `feat(web): pass the search field props through filter menus, chips and selects`
+- [x] **Step 1: Write the failing tests:** in `FilterPopover.test.js`, `it('shows a named search field when searchable')` (`open({ options, searchable: true, searchAriaLabel: 'Search labels' })`; an input named `Search labels` exists) and `it('shows no field by default')`, and `it('ticks every listed label from Select all and unticks them from Deselect all')` (open a searchable `FilterPopover` over three options, click the Select all row, expect the model to hold all three and the row to read `Deselect all`; type a query, click it, expect only the matches added); in `useFilterMenu.test.js`, `it('adds values on pickAll and keeps the rest')` and `it('removes only the given values')`; in `FieldChip.test.js` and `SelectField.test.js`, the same pair for the menu each opens.
+- [x] **Step 2: Run them, watch them fail:** `cd /Users/lioneil/Code/lioneil/diskette/web && npx vitest run tests/FilterPopover.test.js tests/FieldChip.test.js tests/SelectField.test.js`; each searchable case fails finding no input.
+- [x] **Step 3: Implement** the spread of `makeSearchableProps()` and the two bindings on the `DropMenu` in each file, with the placement in Code grounding. `FilterPopover`'s `options` type gains `pinned?: boolean`.
+- [x] **Step 4: Run them, watch them pass:** the same command, then `npx vitest run`.
+- [x] **Step 5: Commit.** `feat(web): pass the search field props through filter menus, chips and selects`
 
 ### Testing
 

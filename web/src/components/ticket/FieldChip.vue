@@ -11,6 +11,7 @@ import TypeGlyph from '@/components/ticket/TypeGlyph.vue';
 import { useFieldChip } from '@/composables/useFieldChip.js';
 import { useVariant } from '@/composables/useVariant.js';
 import { makeItemsProps } from '@/props/makeItemsProps.js';
+import { makeSearchableProps } from '@/props/makeSearchableProps.js';
 import { makeColorProps } from '@/props/makeColorProps.js';
 import { makeVariantProps } from '@/props/makeVariantProps.js';
 
@@ -21,6 +22,7 @@ import { makeVariantProps } from '@/props/makeVariantProps.js';
 const props = defineProps({
   ...makeColorProps(),
   ...makeVariantProps({ variant: 'outline' }),
+  ...makeSearchableProps(),
   ...makeItemsProps({
     /** The menu's items; the chip opens a popover instead when there are none. */
     items: () => /** @type {import('@/composables/useDropMenu.js').MenuItem[] | null} */ (null),
@@ -102,6 +104,8 @@ const chipClass = computed(() => ['field-chip', variantClass.value]);
     :items="items"
     :item-title="itemTitle"
     :item-value="itemValue"
+    :searchable="searchable"
+    :search-aria-label="searchAriaLabel"
     :role="role"
     :keep-open="false"
     :name="name"

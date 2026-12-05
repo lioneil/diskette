@@ -12,6 +12,7 @@ import { useErrorMessages } from '@/composables/useErrorMessages.js';
 import { useSplitAttrs } from '@/composables/useSplitAttrs.js';
 import { makeControlProps } from '@/props/makeControlProps.js';
 import { makeItemsProps } from '@/props/makeItemsProps.js';
+import { makeSearchableProps } from '@/props/makeSearchableProps.js';
 
 /**
  * A labelled select: a button that opens a menu of radio items, with a line under it for a hint or an error. The
@@ -21,6 +22,7 @@ import { makeItemsProps } from '@/props/makeItemsProps.js';
  */
 const props = defineProps({
   ...makeControlProps(),
+  ...makeSearchableProps(),
   ...makeItemsProps({
     /** The menu's items. */
     items: () => /** @type {import('@/composables/useDropMenu.js').MenuItem[]} */ ([]),
@@ -70,6 +72,8 @@ const { describedBy, showsHint } = useDescribedBy({ hintId, hasHint, errorId, is
       :items="props.items"
       :item-title="props.itemTitle"
       :item-value="props.itemValue"
+      :searchable="props.searchable"
+      :search-aria-label="props.searchAriaLabel"
       role="menuitemradio"
       :keep-open="false"
       :name="props.name"

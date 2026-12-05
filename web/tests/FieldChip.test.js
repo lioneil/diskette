@@ -112,4 +112,36 @@ describe('FieldChip', () => {
     host.querySelector('button').click();
     expect(opened).toEqual(['open']);
   });
+
+  it('forwards a named search field to its menu', async () => {
+    const trigger = mount({
+      field: 'column',
+      ariaLabel: 'Status',
+      items,
+      searchable: true,
+      searchAriaLabel: 'Search statuses',
+    });
+    trigger.click();
+    await nextTick();
+    await nextTick();
+    expect(document.body.querySelector('input[aria-label="Search statuses"]')).not.toBeNull();
+  });
+
+  it('draws no field by default, or on a chip that links', async () => {
+    const trigger = mount({ field: 'column', ariaLabel: 'Status', items });
+    trigger.click();
+    await nextTick();
+    await nextTick();
+    expect(document.body.querySelector('input[aria-label]')).toBeNull();
+    app.unmount();
+    mount({
+      field: 'column',
+      ariaLabel: 'Status',
+      items,
+      to: '/x',
+      searchable: true,
+      searchAriaLabel: 'Search statuses',
+    });
+    expect(document.body.querySelector('input[aria-label="Search statuses"]')).toBeNull();
+  });
 });
