@@ -85,7 +85,7 @@ const hasLead = (it) => !!(it.handle || it.nobody || it.glyph || it.type || it.p
  *   show: (el: globalThis.HTMLElement, from?: globalThis.HTMLElement, at?: { x: number, y: number } | null) => Promise<void>,
  *   hide: () => void,
  *   toggle: (e: globalThis.Event) => void,
- *   pick: (i: number) => void,
+ *   pick: (i: number, keepFocus?: boolean) => void,
  *   pickSub: (i: number) => void,
  *   keydown: (e: globalThis.KeyboardEvent) => void,
  *   triggerKeydown: (e: globalThis.KeyboardEvent) => void,
@@ -261,6 +261,9 @@ export const useDropMenu = (props, onPick, panel, onStep, subPanel = ref(null), 
     return [...(panel.value?.querySelectorAll('[role^="menuitem"]') ?? [])];
   };
 
+  // The search field's input in the open panel, or null when the panel has none.
+  const field = () => panel.value?.querySelector('.drop-menu-search input') ?? null;
+
   const subRows = () => {
     return [...(subPanel.value?.querySelectorAll('[role^="menuitem"]') ?? [])];
   };
@@ -382,6 +385,11 @@ export const useDropMenu = (props, onPick, panel, onStep, subPanel = ref(null), 
     window.addEventListener('scroll', dismiss, true);
     await nextTick();
     if (!isPhone.value) place(r);
+    const input = field();
+    if (props.searchable && input) {
+      input.focus();
+      return;
+    }
     const checked = rows().findIndex((row) => row.getAttribute('aria-checked') === 'true');
     focusRow(props.role === 'menuitemradio' && checked >= 0 ? checked : 0);
   };
@@ -436,7 +444,8 @@ export const useDropMenu = (props, onPick, panel, onStep, subPanel = ref(null), 
     else show(e.currentTarget);
   };
 
-  const pick = (i) => {
+  // keepFocus leaves focus where it is after a pick that keeps the menu open, as when the pick is made from the field.
+  const pick = (i, keepFocus = false) => {
     const it = view.value[i];
     if (!it || it.separator || it.heading || it.disabled) return;
     if (it.back) {
@@ -452,14 +461,43 @@ export const useDropMenu = (props, onPick, panel, onStep, subPanel = ref(null), 
         targets.value.map((t) => t[props.itemValue]),
         !allTicked.value,
       );
-      if (props.keepOpen) nextTick(() => focusRow(rowIndex(i)));
-      else close(true);
+      if (props.keepOpen) {
+        if (!keepFocus) nextTick(() => focusRow(rowIndex(i)));
+      } else close(true);
       return;
     }
     const sheet = isPhone.value && sub.value >= 0;
     onPick(it[props.itemValue]);
-    if (sheet ? props.items[sub.value]?.keepOpen : props.keepOpen) nextTick(() => focusRow(rowIndex(i)));
-    else close(true);
+    if (sheet ? props.items[sub.value]?.keepOpen : props.keepOpen) {
+      if (!keepFocus) nextTick(() => focusRow(rowIndex(i)));
+    } else close(true);
+  };
+
+  // The keys of the search field: Down enters the rows, Enter picks the first match, Tab closes, and the rest edit the
+  // text, so a printable key stops here and no board shortcut or typeahead sees it.
+  const fieldKeydown = (e) => {
+    if (e.key === 'ArrowDown') {
+      focusRow(0);
+      e.preventDefault();
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      const at = view.value.findIndex(
+        (it) =>
+          !it.separator &&
+          !it.heading &&
+          !it.back &&
+          !it.bulk &&
+          !it.pinned &&
+          !it.disabled &&
+          !it.submenu &&
+          holds(it),
+      );
+      if (at >= 0) pick(at, true);
+    } else if (e.key === 'Tab') {
+      close(true);
+    } else if (e.key.length === 1 && !e.ctrlKey && !e.altKey && !e.metaKey) {
+      e.stopPropagation();
+    }
   };
 
   // Picks the child at index i of the open submenu, which closes both panels unless its item keeps the submenu open.
@@ -472,11 +510,16 @@ export const useDropMenu = (props, onPick, panel, onStep, subPanel = ref(null), 
   };
 
   const keydown = (e) => {
+    if (e.target && e.target === field()) {
+      fieldKeydown(e);
+      return;
+    }
     const inSub = !!subPanel.value?.contains(document.activeElement);
     const list = inSub ? subRows() : rows();
     const i = list.indexOf(document.activeElement);
     const item = inSub ? null : itemOf(i);
     if (e.key === 'ArrowDown') focusRow(i + 1, list);
+    else if (e.key === 'ArrowUp' && i === 0 && !inSub && props.searchable && field()) field().focus();
     else if (e.key === 'ArrowUp') focusRow(i < 0 ? list.length - 1 : i - 1, list);
     else if (e.key === 'Home') focusRow(0, list);
     else if (e.key === 'End') focusRow(list.length - 1, list);

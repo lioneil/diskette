@@ -120,6 +120,7 @@ describe('show', () => {
         return Math.min(natural, menu.pos.value.maxHeight);
       },
       querySelectorAll: () => [],
+      querySelector: () => null,
       contains: () => false,
     };
     const trigger = { getBoundingClientRect: () => ({ top, bottom, left: 23, right: 243 }), focus() {} };
@@ -148,7 +149,13 @@ describe('at phone width', () => {
 
   it('opens as a sheet that stays open when the window resizes or scrolls', async () => {
     vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: true, addEventListener() {}, removeEventListener() {} });
-    const panel = ref({ offsetWidth: 220, offsetHeight: 72, querySelectorAll: () => [], contains: () => false });
+    const panel = ref({
+      offsetWidth: 220,
+      offsetHeight: 72,
+      querySelectorAll: () => [],
+      querySelector: () => null,
+      contains: () => false,
+    });
     const { menu, app } = setup(plain, panel);
     const trigger = { getBoundingClientRect: () => ({ top: 740, bottom: 772, left: 23, right: 243 }), focus() {} };
     await menu.show(trigger);
@@ -979,5 +986,192 @@ describe('Select all', () => {
     const { menu } = build([alice, bob]);
     menu.query.value = 'sel';
     expect(menu.noMatches.value).toBe(true);
+  });
+});
+
+describe('the search field keys', () => {
+  const alice = { key: 'alice', label: 'Alice', checked: false };
+  const bob = { key: 'bob', label: 'Bob', checked: false };
+  const carol = { key: 'carol', label: 'Carol', checked: false };
+  const nobody = { key: '', label: 'Unassigned', pinned: true, checked: false };
+  const sep = { separator: true };
+
+  // Opens a searchable menu over a panel that holds a field and one button per listed row, drawn from `view`.
+  async function open(items, { role = 'menuitemradio', keepOpen = false, pickAll, emit = vi.fn() } = {}) {
+    const el = document.createElement('div');
+    document.body.append(el);
+    const panel = ref(el);
+    const { menu, props, app } = setup(items, panel, { role, searchable: true, emit, pickAll });
+    props.keepOpen = keepOpen;
+    const trigger = document.createElement('button');
+    document.body.append(trigger);
+    const draw = () => {
+      el.innerHTML = '<div class="drop-menu-search"><input /></div>';
+      for (const it of menu.view.value) {
+        if (it.separator) continue;
+        const row = document.createElement('button');
+        row.setAttribute('role', it.role ?? role);
+        row.setAttribute('aria-checked', String(it.checked === true));
+        row.textContent = it.label;
+        el.append(row);
+      }
+    };
+    draw();
+    await menu.show(trigger);
+    const input = el.querySelector('input');
+    const rows = () => [...el.querySelectorAll('[role^="menuitem"]')];
+    const press = (key, extra = {}) => {
+      const e = { key, target: document.activeElement, preventDefault: vi.fn(), stopPropagation: vi.fn(), ...extra };
+      menu.keydown(e);
+      return e;
+    };
+    return { menu, props, app, input, rows, press, trigger, draw, emit };
+  }
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    document.body.innerHTML = '';
+  });
+
+  it('focuses the field when a searchable menu opens, even with a checked item', async () => {
+    const { input, app } = await open([alice, { ...bob, checked: true }]);
+    expect(document.activeElement).toBe(input);
+    app.unmount();
+  });
+
+  it('moves focus to the first row on Down in the field', async () => {
+    const radio = await open([alice, bob]);
+    const e = radio.press('ArrowDown');
+    expect(document.activeElement).toBe(radio.rows()[0]);
+    expect(e.preventDefault).toHaveBeenCalled();
+    radio.app.unmount();
+    const box = await open([alice, bob], { role: 'menuitemcheckbox' });
+    box.press('ArrowDown');
+    expect(document.activeElement.textContent).toBe('Select all');
+    box.app.unmount();
+  });
+
+  it('moves focus to the field on Up from the first row', async () => {
+    const { input, rows, press, app } = await open([alice, bob, carol]);
+    rows()[0].focus();
+    press('ArrowUp');
+    expect(document.activeElement).toBe(input);
+    rows()[1].focus();
+    press('ArrowUp');
+    expect(document.activeElement).toBe(rows()[0]);
+    app.unmount();
+  });
+
+  it('picks the first matching item on Enter in the field', async () => {
+    const radio = await open([alice, bob]);
+    radio.press('Enter');
+    expect(radio.emit).toHaveBeenCalledWith('alice');
+    expect(radio.menu.isOpen.value).toBe(false);
+    expect(document.activeElement).toBe(radio.trigger);
+    radio.app.unmount();
+    const box = await open([alice, bob], { role: 'menuitemcheckbox', keepOpen: true });
+    box.press('Enter');
+    await nextTick();
+    expect(box.emit).toHaveBeenCalledWith('alice');
+    expect(box.menu.isOpen.value).toBe(true);
+    expect(document.activeElement).toBe(box.input);
+    box.app.unmount();
+  });
+
+  it('picks nothing on Enter when only a pinned row is listed', async () => {
+    const { menu, press, emit, app } = await open([alice, bob, sep, nobody]);
+    menu.query.value = 'zzz';
+    press('Enter');
+    expect(emit).not.toHaveBeenCalled();
+    expect(menu.isOpen.value).toBe(true);
+    app.unmount();
+  });
+
+  it('skips a disabled first match', async () => {
+    const { menu, press, emit, app } = await open([
+      { ...alice, disabled: true },
+      { ...bob, label: 'Albert' },
+    ]);
+    menu.query.value = 'al';
+    press('Enter');
+    expect(emit).toHaveBeenCalledWith('bob');
+    app.unmount();
+  });
+
+  it('lets Home, End, Left and Right reach the input', async () => {
+    const { press, app } = await open([alice, bob]);
+    for (const key of ['Home', 'End', 'ArrowLeft', 'ArrowRight']) {
+      const e = press(key);
+      expect(e.preventDefault).not.toHaveBeenCalled();
+    }
+    app.unmount();
+  });
+
+  it('does not jump to a row when a letter is typed in the field', async () => {
+    const { input, press, app } = await open([alice, bob, carol]);
+    press('c');
+    expect(document.activeElement).toBe(input);
+    app.unmount();
+  });
+
+  it('stops a typed letter from reaching the window', async () => {
+    const { press, app } = await open([alice, bob]);
+    expect(press('b').stopPropagation).toHaveBeenCalled();
+    app.unmount();
+  });
+
+  it('skips Select all on Enter in the field', async () => {
+    const pickAll = vi.fn();
+    const { menu, press, emit, app } = await open([alice, bob], { role: 'menuitemcheckbox', keepOpen: true, pickAll });
+    expect(menu.view.value[0].bulk).toBe(true);
+    press('Enter');
+    expect(emit).toHaveBeenCalledWith('alice');
+    expect(pickAll).not.toHaveBeenCalled();
+    app.unmount();
+  });
+
+  it('skips the clearing row on Enter in the field', async () => {
+    const { press, emit, app } = await open([nobody, sep, alice, bob]);
+    press('Enter');
+    expect(emit).toHaveBeenCalledWith('alice');
+    app.unmount();
+  });
+
+  it('keeps focus on a checkbox row after a pick from it', async () => {
+    const { menu, rows, app } = await open([alice, bob], { role: 'menuitemcheckbox', keepOpen: true });
+    // Select all is row 0, then the separator, so Bob is at index 3 of view.
+    menu.pick(menu.view.value.findIndex((it) => it.key === 'bob'));
+    await nextTick();
+    expect(document.activeElement).toBe(rows()[2]);
+    app.unmount();
+  });
+
+  it('focuses the first and last row on Home and End from a row', async () => {
+    const { rows, press, app } = await open([alice, bob], { role: 'menuitemcheckbox' });
+    rows()[1].focus();
+    press('Home');
+    expect(document.activeElement).toBe(rows()[0]);
+    press('End');
+    expect(document.activeElement).toBe(rows()[2]);
+    app.unmount();
+  });
+
+  it('closes on Tab from the field', async () => {
+    const { menu, press, app } = await open([alice, bob]);
+    press('Tab');
+    expect(menu.isOpen.value).toBe(false);
+    app.unmount();
+  });
+
+  it('steps a closed radio trigger through every item after a query', async () => {
+    const step = vi.fn();
+    const items = [alice, { key: 'albert', label: 'Albert', checked: true }, bob];
+    const el = document.createElement('div');
+    const { menu, app } = setup(items, ref(el), { searchable: true, step });
+    menu.query.value = 'al';
+    menu.hide();
+    menu.triggerKeydown({ key: 'ArrowDown', preventDefault() {}, currentTarget: document.body });
+    expect(step).toHaveBeenCalledWith('bob');
+    app.unmount();
   });
 });
