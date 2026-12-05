@@ -475,7 +475,7 @@ export const useDropMenu = (props, onPick, panel, onStep, subPanel = ref(null), 
     } else close(true);
   };
 
-  // The keys of the search field: Down enters the rows, Enter picks the first match, Tab closes, and the rest edit the
+  // The keys of the search field: Down enters the rows, Enter picks the first match once text is typed, Tab closes, and the rest edit the
   // text, so a printable key stops here and no board shortcut or typeahead sees it.
   const fieldKeydown = (e) => {
     if (e.key === 'ArrowDown') {
@@ -483,16 +483,10 @@ export const useDropMenu = (props, onPick, panel, onStep, subPanel = ref(null), 
       e.preventDefault();
     } else if (e.key === 'Enter') {
       e.preventDefault();
+      // Enter confirms an input method's text, and with nothing typed it picks nothing.
+      if (e.isComposing || !needle.value) return;
       const at = view.value.findIndex(
-        (it) =>
-          !it.separator &&
-          !it.heading &&
-          !it.back &&
-          !it.bulk &&
-          !it.pinned &&
-          !it.disabled &&
-          !it.submenu &&
-          holds(it),
+        (it) => !it.separator && !it.heading && !it.back && !it.bulk && !it.pinned && !it.disabled && !it.submenu,
       );
       if (at >= 0) pick(at, true);
     } else if (e.key === 'Tab') {

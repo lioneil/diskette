@@ -1064,18 +1064,40 @@ describe('the search field keys', () => {
 
   it('picks the first matching item on Enter in the field', async () => {
     const radio = await open([alice, bob]);
+    radio.menu.query.value = 'a';
     radio.press('Enter');
     expect(radio.emit).toHaveBeenCalledWith('alice');
     expect(radio.menu.isOpen.value).toBe(false);
     expect(document.activeElement).toBe(radio.trigger);
     radio.app.unmount();
     const box = await open([alice, bob], { role: 'menuitemcheckbox', keepOpen: true });
+    box.menu.query.value = 'a';
     box.press('Enter');
     await nextTick();
     expect(box.emit).toHaveBeenCalledWith('alice');
     expect(box.menu.isOpen.value).toBe(true);
     expect(document.activeElement).toBe(box.input);
     box.app.unmount();
+  });
+
+  it('picks nothing on Enter while the field is empty or holds only spaces', async () => {
+    const { menu, press, emit, app } = await open([alice, bob]);
+    press('Enter');
+    menu.query.value = '  ';
+    press('Enter');
+    expect(emit).not.toHaveBeenCalled();
+    expect(menu.isOpen.value).toBe(true);
+    app.unmount();
+  });
+
+  it('picks nothing on Enter while an input method composes text', async () => {
+    const { menu, press, emit, app } = await open([alice, bob]);
+    menu.query.value = 'a';
+    press('Enter', { isComposing: true });
+    expect(emit).not.toHaveBeenCalled();
+    press('Enter');
+    expect(emit).toHaveBeenCalledWith('alice');
+    app.unmount();
   });
 
   it('picks nothing on Enter when only a pinned row is listed', async () => {
@@ -1124,6 +1146,7 @@ describe('the search field keys', () => {
     const pickAll = vi.fn();
     const { menu, press, emit, app } = await open([alice, bob], { role: 'menuitemcheckbox', keepOpen: true, pickAll });
     expect(menu.view.value[0].bulk).toBe(true);
+    menu.query.value = 'a';
     press('Enter');
     expect(emit).toHaveBeenCalledWith('alice');
     expect(pickAll).not.toHaveBeenCalled();
@@ -1131,7 +1154,8 @@ describe('the search field keys', () => {
   });
 
   it('skips the clearing row on Enter in the field', async () => {
-    const { press, emit, app } = await open([nobody, sep, alice, bob]);
+    const { menu, press, emit, app } = await open([nobody, sep, alice, bob]);
+    menu.query.value = 'a';
     press('Enter');
     expect(emit).toHaveBeenCalledWith('alice');
     app.unmount();
