@@ -1,11 +1,25 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createApp, h, nextTick, reactive, ref } from 'vue';
+import { useAnnounce } from '@/composables/useAnnounce.js';
 import { useDropMenu } from '@/composables/useDropMenu.js';
 
 // Runs useDropMenu inside a mounted component, so its cleanup runs when the app unmounts.
-function setup(items, panel = ref(null), { role = 'menuitemradio', emit = () => {}, step, openOnArrow = false } = {}) {
-  const props = reactive({ items, itemTitle: 'label', itemValue: 'key', role, keepOpen: false, name: '', openOnArrow });
+function setup(
+  items,
+  panel = ref(null),
+  { role = 'menuitemradio', emit = () => {}, step, openOnArrow = false, searchable = false } = {},
+) {
+  const props = reactive({
+    items,
+    itemTitle: 'label',
+    itemValue: 'key',
+    role,
+    keepOpen: false,
+    name: '',
+    openOnArrow,
+    searchable,
+  });
   const subPanel = ref(null);
   let result;
   const app = createApp({
@@ -748,5 +762,124 @@ describe('heading rows', () => {
     expect(picked).toHaveBeenCalledWith('c');
     menu.hide();
     app.unmount();
+  });
+});
+
+describe('narrowing by a query', () => {
+  const people = [
+    { key: 'alice', label: 'Alice' },
+    { key: 'bob', label: 'Bob' },
+    { key: 'carol', label: 'Carol' },
+  ];
+  const titles = (menu) => menu.itemRows.value.map((r) => r.title);
+  const find = (items, query, opts = {}) => {
+    const made = setup(items, ref(null), { searchable: true, ...opts });
+    made.menu.query.value = query;
+    return made;
+  };
+
+  it('narrows by label, ignoring case and the spaces around the query', () => {
+    const { menu } = find(people, ' AL ');
+    expect(titles(menu)).toEqual(['Alice']);
+  });
+
+  it('does not narrow a menu that is not searchable', () => {
+    const { menu } = find(people, ' AL ', { searchable: false });
+    expect(titles(menu)).toEqual(['Alice', 'Bob', 'Carol']);
+  });
+
+  it('keeps a heading only while an item under it matches', () => {
+    const items = [{ heading: true, label: 'H1' }, people[0], { heading: true, label: 'H2' }, people[1]];
+    const { menu } = find(items, 'bo');
+    expect(menu.view.value.map((it) => it.label)).toEqual(['H2', 'Bob']);
+  });
+
+  it('leaves no separator first, last or doubled', () => {
+    const sep = { separator: true };
+    const items = [people[0], sep, people[1], sep, sep, people[2], sep];
+    const { menu } = find(items, 'a');
+    expect(menu.view.value.map((it) => (it.separator ? '-' : it.label))).toEqual(['Alice', '-', 'Carol']);
+  });
+
+  it('keeps pinned rows under any query', () => {
+    const { menu } = find([...people.slice(0, 2), { key: '', label: 'Unassigned', pinned: true }], 'zzz');
+    expect(titles(menu)).toEqual(['Unassigned']);
+    expect(menu.noMatches.value).toBe(true);
+  });
+
+  it('does not call it no matches when only a pinned label matches', () => {
+    const { menu } = find([...people, { key: '', label: 'Unassigned', pinned: true }], 'una');
+    expect(menu.noMatches.value).toBe(false);
+  });
+
+  it('is not no matches for an empty query or a menu with no items', () => {
+    expect(find(people, '').menu.noMatches.value).toBe(false);
+    expect(find([], 'zzz').menu.noMatches.value).toBe(false);
+    expect(find(people, 'bo').menu.noMatches.value).toBe(false);
+  });
+
+  it('picks the item at the narrowed index', () => {
+    const onPick = vi.fn();
+    const { menu } = find(people, 'bo', { emit: onPick });
+    menu.pick(0);
+    expect(onPick).toHaveBeenCalledWith('bob');
+  });
+
+  it('clears the query when the menu closes and when it opens', async () => {
+    const trigger = { getBoundingClientRect: () => ({ top: 0, bottom: 10, left: 0, right: 10 }), focus() {} };
+    const { menu } = find(people, 'bo');
+    await menu.show(trigger);
+    expect(menu.query.value).toBe('');
+    menu.query.value = 'al';
+    menu.hide();
+    expect(menu.query.value).toBe('');
+  });
+
+  it('narrows again when the items change while open', async () => {
+    const { props, menu } = find(people, 'a');
+    expect(titles(menu)).toEqual(['Alice', 'Carol']);
+    props.items = [...people, { key: 'dana', label: 'Dana' }, { key: 'zed', label: 'Zed' }];
+    await nextTick();
+    expect(titles(menu)).toEqual(['Alice', 'Carol', 'Dana']);
+  });
+
+  describe('announcement', () => {
+    const { message } = useAnnounce();
+    const open = async (items) => {
+      const trigger = { getBoundingClientRect: () => ({ top: 0, bottom: 10, left: 0, right: 10 }), focus() {} };
+      const made = setup(items, ref(null), { searchable: true });
+      await made.menu.show(trigger);
+      return made.menu;
+    };
+    const type = async (menu, text, wait) => {
+      menu.query.value = text;
+      await vi.advanceTimersByTimeAsync(wait);
+    };
+
+    afterEach(() => vi.useRealTimers());
+
+    it('announces the number of matches 500 ms after typing pauses', async () => {
+      vi.useFakeTimers();
+      message.value = '';
+      const menu = await open(people);
+      await type(menu, 'a', 300);
+      expect(message.value).toBe('');
+      await type(menu, 'al', 499);
+      expect(message.value).toBe('');
+      await vi.advanceTimersByTimeAsync(1);
+      expect(message.value).toBe('1 match');
+    });
+
+    it('announces no matches, a plural count and nothing for an empty query', async () => {
+      vi.useFakeTimers();
+      const menu = await open(people);
+      await type(menu, 'zzz', 500);
+      expect(message.value).toBe('No matches');
+      await type(menu, 'a', 500);
+      expect(message.value).toBe('2 matches');
+      message.value = '';
+      await type(menu, '', 1000);
+      expect(message.value).toBe('');
+    });
   });
 });

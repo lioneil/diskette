@@ -195,7 +195,7 @@ N/A: the user reviewed the mockup in the browser.
 - Consumes: `view` (the items, or on a phone with a submenu open, a back row and the submenu's items), `useItems`, `useAnnounce().announce`.
 - Produces: `useDropMenu(props, onPick, panel, onStep, subPanel)` with optional `props.searchable`, returning also `query: Ref<string>` and `noMatches: ComputedRef<boolean>`; `MenuItem.pinned?: boolean`; `view` and `itemRows` read the narrowed list.
 
-- [ ] **Step 1: Write the failing tests** in `web/tests/useDropMenu.test.js`, extending `setup` to take `searchable` into `props`:
+- [x] **Step 1: Write the failing tests** in `web/tests/useDropMenu.test.js`, extending `setup` to take `searchable` into `props`:
   - `it('narrows by label, ignoring case and the spaces around the query')`: items Alice, Bob, Carol, query `' AL '`; `itemRows` titles are `['Alice']`.
   - `it('does not narrow a menu that is not searchable')`: the same query with `searchable: false` lists all three.
   - `it('keeps a heading only while an item under it matches')`: `[heading H1, Alice, heading H2, Bob]`, query `bo`; rows are `[H2, Bob]`.
@@ -207,8 +207,8 @@ N/A: the user reviewed the mockup in the browser.
   - `it('clears the query when the menu closes and when it opens')`.
   - `it('narrows again when the items change while open')`: set `props.items` to a longer list with a query held; the rows follow.
   - `it('announces the number of matches 500 ms after typing pauses')`, with fake timers: query `a` then `al` 300 ms apart announces once, after 500 ms from the last, `1 match`; `zzz` announces `No matches`; `a` over three matches announces `3 matches`; emptying the query announces nothing.
-- [ ] **Step 2: Run them, watch them fail:** `cd /Users/lioneil/Code/lioneil/diskette/web && npx vitest run tests/useDropMenu.test.js`; the first fails with `menu.query` undefined.
-- [ ] **Step 3: Implement** in `web/src/composables/useDropMenu.js`:
+- [x] **Step 2: Run them, watch them fail:** `cd /Users/lioneil/Code/lioneil/diskette/web && npx vitest run tests/useDropMenu.test.js`; the first fails with `menu.query` undefined.
+- [x] **Step 3: Implement** in `web/src/composables/useDropMenu.js`:
   - `query = ref('')` and `needle = computed(() => query.value.trim().toLowerCase())`.
   - Rename the existing `view` computed to `listed` and add `view = computed(...)` that returns `listed.value` unless `props.searchable && needle.value`, and otherwise applies the three passes of the spec's Design (keep matching or pinned plain items; keep a heading with a kept row before the next heading; drop leading, trailing and repeated separators). A helper `holds(item)` reads `String(item[props.itemTitle] ?? '').toLowerCase().includes(needle.value)`.
   - `noMatches = computed(() => !!props.searchable && !!needle.value && props.items.length > 0 && !view.value.some((it) => !it.separator && !it.heading && holds(it)))`.
@@ -216,8 +216,8 @@ N/A: the user reviewed the mockup in the browser.
   - The announcement: a `watch(query, ...)` that clears the timer, and when `needle.value` is set and the menu is open starts a 500 ms timeout (`const ANNOUNCE_DELAY = 500;` beside `OPEN_DELAY`) that calls `announce` with the count of plain items in `view` for which `holds` is true: `No matches`, `1 match` or `${n} matches`; clear the timer in `close` and `onScopeDispose`.
   - Mirror `useBoardFilterAnnouncement.js` for the delay and phrasing shape; update the `@param`, `@returns` and `MenuItem` JSDoc and the top comment.
   - Return `query` and `noMatches`.
-- [ ] **Step 4: Run them, watch them pass:** the same command. Then break each guard once (the `searchable` check, the pinned clause of `noMatches`, the separator pass, the timer clear) and watch its test fail, and restore it.
-- [ ] **Step 5: Commit.** `feat(web): narrow a drop menu's items by a typed query`
+- [x] **Step 4: Run them, watch them pass:** the same command. Then break each guard once (the `searchable` check, the pinned clause of `noMatches`, the separator pass, the timer clear) and watch its test fail, and restore it.
+- [x] **Step 5: Commit.** `feat(web): narrow a drop menu's items by a typed query`
 
 ### Task 4: Select all in useDropMenu
 

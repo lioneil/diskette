@@ -1,4 +1,4 @@
-import { computed, nextTick, onScopeDispose, reactive, ref, toRef } from 'vue';
+import { computed, nextTick, onScopeDispose, reactive, ref, toRef, watch } from 'vue';
 import IconChevronLeft from '@/components/icons/IconChevronLeft.vue';
 import { useAnnounce } from '@/composables/useAnnounce.js';
 import { useItems } from '@/composables/useItems.js';
@@ -7,6 +7,8 @@ import { useStepSelect } from '@/composables/useStepSelect.js';
 
 const OPEN_DELAY = 100;
 const CLOSE_DELAY = 200;
+// How long typing in the search field pauses before the number of matches is announced.
+const ANNOUNCE_DELAY = 500;
 
 /** Whether an item has a glyph for the leading slot. */
 const hasLead = (it) => !!(it.handle || it.nobody || it.glyph || it.type || it.prio || it.dot || it.icon);
@@ -26,6 +28,7 @@ const hasLead = (it) => !!(it.handle || it.nobody || it.glyph || it.type || it.p
  * @property {number} [indent] - How many steps, 1 or 2, the item's label is indented.
  * @property {boolean} [back] - Whether the item is the row that closes a submenu on a phone.
  * @property {boolean} [disabled] - Whether the item cannot be chosen.
+ * @property {boolean} [pinned] - Whether the item stays listed under any search text, as the row that clears a value does.
  * @property {boolean} [checked] - Whether the item is the chosen one.
  * @property {MenuItem[]} [submenu] - The items of the submenu the item opens.
  * @property {string} [handle] - A team member's handle, shown as an avatar.
@@ -53,10 +56,16 @@ const hasLead = (it) => !!(it.handle || it.nobody || it.glyph || it.type || it.p
  * with a submenu opens it after 100 ms with focus staying on that item, and pointing at another item closes it after
  * 200 ms unless the pointer reaches the submenu panel first.
  *
- * @param {{ items?: MenuItem[], itemTitle: string, itemValue: string, role?: string, name?: string, keepOpen?: boolean, openOnArrow?: boolean }} props - The menu's props: its items,
+ * A menu with `props.searchable` narrows its list by `query`, the text typed in its search field: a plain item stays
+ * while its label holds the text, ignoring case and the spaces around it, and a pinned item always stays. A heading
+ * stays while an item under it does, and no separator is left first, last or doubled. `noMatches` is true when the
+ * text matches no item. Once typing pauses for 500 ms the number of matches is announced, and the text is cleared
+ * when the menu opens and when it closes.
+ *
+ * @param {{ items?: MenuItem[], itemTitle: string, itemValue: string, role?: string, name?: string, keepOpen?: boolean, openOnArrow?: boolean, searchable?: boolean }} props - The menu's props: its items,
  *   the keys of an item that hold its text and its identity, the role of its items, the name a screen reader hears
  *   with a new choice, whether it stays open after a pick, and whether Down alone opens it from the closed trigger
- *   and the arrows do not step the choice.
+ *   and the arrows do not step the choice, and whether its list narrows by a typed query.
  * @param {(key: string) => void} onPick - Called with the key of the item chosen.
  * @param {import('vue').Ref} panel - The menu's element once it is open.
  * @param {(key: string) => void} [onStep] - Called with the new key when the arrows step a closed radio menu.
@@ -83,6 +92,8 @@ const hasLead = (it) => !!(it.handle || it.nobody || it.glyph || it.type || it.p
  *   closeSub: (focusParent: boolean) => Promise<void>,
  *   hoverItem: (i: number) => void,
  *   hoverSub: () => void,
+ *   query: import('vue').Ref<string>,
+ *   noMatches: import('vue').ComputedRef<boolean>,
  * }} Whether the menu is open, the panel's position, the function that opens the menu under an element (returning
  *   focus to `from` when it closes, for a menu opened from somewhere other than its trigger, and at the point `at`
  *   when given), the function that closes it without returning focus, the function that opens or closes it from its
@@ -93,7 +104,7 @@ const hasLead = (it) => !!(it.handle || it.nobody || it.glyph || it.type || it.p
  *   the main panel and of the open submenu, read through the item keys, the index of
  *   the item whose submenu is open (or -1), the second panel's position and side, the function that opens a submenu,
  *   the function that closes it, the pointer handler for an item, and the pointer handler for the submenu panel,
- *   which keeps it open.
+ *   which keeps it open, the text typed in the search field, and whether it matches no item.
  */
 export const useDropMenu = (props, onPick, panel, onStep, subPanel = ref(null)) => {
   const { stepTarget } = useStepSelect();
@@ -108,8 +119,16 @@ export const useDropMenu = (props, onPick, panel, onStep, subPanel = ref(null)) 
   // Whether any row of the open submenu has a glyph for the leading slot, as hasGlyph says for the main panel.
   const subHasGlyph = computed(() => (props.items[sub.value]?.submenu ?? []).some(hasLead));
   const subPos = ref({ top: 0, left: 0, side: 'right' });
-  // What the main panel lists: the items, or on a phone with a submenu open, a back row and the submenu's items.
-  const view = computed(() => {
+  // The text typed in the search field, trimmed and lower-cased.
+  const query = ref('');
+  const needle = computed(() => query.value.trim().toLowerCase());
+  // Whether an item's label holds the query.
+  const holds = (it) =>
+    String(it[props.itemTitle] ?? '')
+      .toLowerCase()
+      .includes(needle.value);
+  // What the main panel lists before narrowing: the items, or on a phone with a submenu open, a back row and the submenu's items.
+  const listed = computed(() => {
     const parent = props.items[sub.value];
     if (!isPhone.value || !parent?.submenu) return props.items;
     return [
@@ -124,6 +143,41 @@ export const useDropMenu = (props, onPick, panel, onStep, subPanel = ref(null)) 
       ...parent.submenu,
     ];
   });
+  // What the main panel lists: the listed items narrowed by the query when the menu is searchable.
+  const view = computed(() => {
+    if (!props.searchable || !needle.value) return listed.value;
+    // A plain item stays when its label holds the query or it is pinned; a heading stays when a row kept before the
+    // next heading follows it.
+    const kept = [];
+    let heading = null;
+    for (const it of listed.value) {
+      if (it.heading) {
+        heading = it;
+      } else if (it.separator) {
+        kept.push(it);
+      } else if (it.pinned || holds(it)) {
+        if (heading) kept.push(heading);
+        heading = null;
+        kept.push(it);
+      }
+    }
+    // Separators are dropped where they come first, last or directly after another.
+    const tidy = [];
+    for (const it of kept) {
+      if (it.separator && (!tidy.length || tidy[tidy.length - 1].separator)) continue;
+      tidy.push(it);
+    }
+    if (tidy[tidy.length - 1]?.separator) tidy.pop();
+    return tidy;
+  });
+  // Whether the query matches no item. A pinned row kept only for being pinned does not count.
+  const noMatches = computed(
+    () =>
+      !!props.searchable &&
+      !!needle.value &&
+      props.items.length > 0 &&
+      !view.value.some((it) => !it.separator && !it.heading && holds(it)),
+  );
   // The rows of the main panel, and of the open submenu, read through the item keys.
   const itemRows = useItems(
     reactive({ items: view, itemTitle: toRef(props, 'itemTitle'), itemValue: toRef(props, 'itemValue') }),
@@ -139,6 +193,25 @@ export const useDropMenu = (props, onPick, panel, onStep, subPanel = ref(null)) 
   let opener = null;
   // The pending hover timer, which opens or closes a submenu.
   let hoverTimer = null;
+  // The pending timer that announces the number of matches.
+  let announceTimer = null;
+
+  const announceMatches = () => {
+    const n = view.value.filter((it) => !it.separator && !it.heading && holds(it)).length;
+    if (n === 0) announce('No matches');
+    else if (n === 1) announce('1 match');
+    else announce(`${n} matches`);
+  };
+
+  const clearAnnounce = () => {
+    clearTimeout(announceTimer);
+    announceTimer = null;
+  };
+
+  watch(query, () => {
+    clearAnnounce();
+    if (needle.value && isOpen.value) announceTimer = setTimeout(announceMatches, ANNOUNCE_DELAY);
+  });
 
   const clearHover = () => {
     clearTimeout(hoverTimer);
@@ -214,7 +287,9 @@ export const useDropMenu = (props, onPick, panel, onStep, subPanel = ref(null)) 
 
   const close = (restore) => {
     clearHover();
+    clearAnnounce();
     if (!isOpen.value) return;
+    query.value = '';
     isOpen.value = false;
     sub.value = -1;
     unlisten();
@@ -260,6 +335,7 @@ export const useDropMenu = (props, onPick, panel, onStep, subPanel = ref(null)) 
     const r = at ? { top: at.y, bottom: at.y, left: at.x, right: at.x } : el.getBoundingClientRect();
     // The panel renders first as tall as the window allows, so its own height can be measured before it is placed.
     pos.value = { top: r.bottom + 4, left: r.left, maxHeight: window.innerHeight - 16 };
+    query.value = '';
     isOpen.value = true;
     document.addEventListener('mousedown', outside);
     window.addEventListener('keydown', escape, true);
@@ -402,6 +478,7 @@ export const useDropMenu = (props, onPick, panel, onStep, subPanel = ref(null)) 
 
   onScopeDispose(() => {
     clearHover();
+    clearAnnounce();
     unlisten();
   });
 
@@ -427,5 +504,7 @@ export const useDropMenu = (props, onPick, panel, onStep, subPanel = ref(null)) 
     closeSub,
     hoverItem,
     hoverSub,
+    query,
+    noMatches,
   };
 };
