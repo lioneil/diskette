@@ -2,7 +2,6 @@ import { computed, effectScope, reactive, watch } from 'vue';
 import { PREFERENCES } from '@/preferences.js';
 import { useBoard } from '@/composables/useBoard.js';
 import { useFilterMenus } from '@/composables/useFilterMenus.js';
-import { useEpics } from '@/composables/useEpics.js';
 import { useTicketView } from '@/composables/useTicketView.js';
 
 const { PRIORITY_RANK, compareCodes } = useTicketView();
@@ -161,8 +160,7 @@ const wire = () => {
  *   orderRows: (rows: object[], isResolved: (ticket: object) => boolean, by?: { field: string, direction: 'asc' | 'desc', doneLast: boolean }) => object[],
  *   DEFAULT_SORT: { field: string, direction: 'asc' | 'desc', doneLast: boolean },
  * }} The values chosen in each filter menu, the sort, the menus with the values each offers (the tickets' own, plus
- *   any chosen earlier that is gone, and the Epic menu's epics as code and title), whether any menu has a value
- *   chosen, the function that adds or removes an epic's code in the Epic filter, the function that empties every menu, the
+ *   any chosen earlier that is gone), whether any menu has a value chosen, the function that empties every menu, the
  *   rows of the sort menu, the sort field's label, the sort's name, the sentence that says the sort, the function that
  *   applies a choice from the sort menu, whether rows may be reordered by hand, the function that orders rows by the
  *   sort (or by another one passed in, with the resolved rows last while Done last is on), and the sort a fresh view
@@ -175,31 +173,16 @@ export const usePlanningView = () => {
   }
   const { tickets, columns } = useBoard();
   const { buildMenus } = useFilterMenus();
-  const { epics } = useEpics();
 
+  // Epics are not on the Planning page, so a value only an epic has is not offered.
   const menus = computed(() => {
     const names = columns.value.filter((c) => !c.hidden).map((c) => c.name);
-    const epicCodes = epics.value.map((t) => t.code);
-    const epicGone = filters.epic.filter((v) => !epicCodes.includes(v));
-    const epicMenu = {
-      key: 'epic',
-      label: 'Epic',
-      noDataText: 'No epics',
-      options: [
-        ...epics.value.map((t) => ({ value: t.code, label: `${t.code} ${t.title}` })),
-        ...epicGone.map((v) => ({ value: v, label: v })),
-      ],
-    };
-    // Epics are not on the Planning page, so a value only an epic has is not offered.
-    return [
-      ...buildMenus(
-        tickets.value.filter((t) => t.type !== 'epic'),
-        filters,
-        ['type', 'priority', 'assignee', 'label', 'column'],
-        { columns: names },
-      ),
-      epicMenu,
-    ];
+    return buildMenus(
+      tickets.value.filter((t) => t.type !== 'epic'),
+      filters,
+      ['type', 'priority', 'assignee', 'label', 'column'],
+      { columns: names },
+    );
   });
 
   const anyMenuFilter = computed(() => Object.keys(DEFAULT_FILTERS).some((k) => filters[k].length));

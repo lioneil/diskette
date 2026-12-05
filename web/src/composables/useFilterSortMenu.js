@@ -1,8 +1,10 @@
 import { computed } from 'vue';
+import { useEpicFilter } from '@/composables/useEpicFilter.js';
 
 /**
  * Provides the rows and picks of the phone's Filter and sort menu: one row per filter menu with its values in a
- * submenu, the sort, any extra rows the view adds, and Clear filters while any menu has a choice.
+ * submenu, the Epic menu after the page's own, the sort, any extra rows the view adds, and Clear filters while any
+ * menu has a choice.
  *
  * @param {{
  *   filters: Record<string, string[]>,
@@ -23,10 +25,13 @@ import { computed } from 'vue';
 export const useFilterSortMenu = (view) => {
   const { filters, menus, anyMenuFilter, clear, sortItems, pickSort, extraItems, pickExtra } = view;
 
-  const count = computed(() => menus.value.filter((m) => filters[m.key].length).length);
+  const { menu: epicMenu } = useEpicFilter(() => filters.epic);
+  const all = computed(() => [...menus.value, epicMenu.value]);
+
+  const count = computed(() => all.value.filter((m) => filters[m.key].length).length);
 
   const items = computed(() => [
-    ...menus.value.map((m) => {
+    ...all.value.map((m) => {
       const n = filters[m.key].length;
       return {
         key: `menu:${m.key}`,
@@ -55,7 +60,7 @@ export const useFilterSortMenu = (view) => {
   const pick = (key) => {
     if (key === 'clear') return clear();
     const at = key.indexOf(':');
-    const menu = at > 0 ? menus.value.find((m) => m.key === key.slice(0, at)) : undefined;
+    const menu = at > 0 ? all.value.find((m) => m.key === key.slice(0, at)) : undefined;
     if (!menu) return extraItems?.value?.some((e) => e.key === key) ? pickExtra(key) : pickSort(key);
     const value = key.slice(at + 1);
     const chosen = filters[menu.key];

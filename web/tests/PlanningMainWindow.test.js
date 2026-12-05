@@ -271,6 +271,30 @@ describe('PlanningMainWindow filter and sort', () => {
     expect(root.querySelector('button[aria-label^="Sort by"]').disabled).toBe(false);
   });
 
+  it('draws one Epic button after Column, and a pick narrows the rows', async () => {
+    planning.state = 'ready';
+    await mount({
+      tickets: [
+        { code: 'E-1', title: 'Checkout', column: 'todo', type: 'epic', rank: 1 },
+        ticket('PLN-0001', { parent: 'E-1', rank: 2 }),
+        ticket('PLN-0002', { rank: 3 }),
+      ],
+    });
+    const names = [...root.querySelectorAll('.planning-toolbar-filters button')].map((b) => accessibleName(b));
+    expect(names).toEqual(['Type', 'Priority', 'Assignee', 'Label', 'Column', 'Epic']);
+    buttonNamed('Epic').click();
+    await nextTick();
+    await nextTick();
+    const rows = [...document.body.querySelectorAll('[role="menuitemcheckbox"]')].map((r) => r.textContent.trim());
+    expect(rows).toEqual(['Select all', 'No epic', 'E-1 Checkout']);
+    expect(document.body.querySelector('input[aria-label="Search epics"]')).not.toBeNull();
+    [...document.body.querySelectorAll('[role="menuitemcheckbox"]')].find((r) => r.textContent.includes('E-1')).click();
+    await nextTick();
+    expect(root.querySelector('[data-code="PLN-0001"]')).not.toBeNull();
+    expect(root.querySelector('[data-code="PLN-0002"]')).toBeNull();
+    document.body.innerHTML = '';
+  });
+
   it('shows why reordering is off while sorted', async () => {
     planning.state = 'ready';
     await mount({ tickets: [ticket('PLN-0001')] });

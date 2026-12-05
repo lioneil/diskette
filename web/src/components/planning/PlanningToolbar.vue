@@ -3,6 +3,7 @@ import Flex from '@/components/containers/Flex.vue';
 import Button from '@/components/controls/Button.vue';
 import Divider from '@/components/display/Divider.vue';
 import FilterPopover from '@/components/board/FilterPopover.vue';
+import EpicFilter from '@/components/epics/EpicFilter.vue';
 import FilterSortMenu from '@/components/board/FilterSortMenu.vue';
 import SortControl from '@/components/board/SortControl.vue';
 import IconX from '@/components/icons/IconX.vue';
@@ -49,6 +50,7 @@ const isPhone = useMediaQuery('(max-width: 760px)');
           :search-aria-label="m.searchAriaLabel"
           :disabled="disabled"
         />
+        <EpicFilter v-model="filters.epic" :disabled="disabled" />
       </Flex>
       <Button v-if="anyMenuFilter" size="small" class="planning-toolbar-clear" :disabled="disabled" @click="clear">
         <IconX size="default" /> Clear

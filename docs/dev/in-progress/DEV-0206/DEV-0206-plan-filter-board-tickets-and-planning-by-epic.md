@@ -250,17 +250,17 @@ The rule that selects tickets with no epic, the options builder, and the `epic` 
 - Consumes: `useEpicFilter(chosen)`; `useFilterSortMenu(view)` with `view.filters`, `view.menus`; `EpicFilter`.
 - Produces: `usePlanningView().menus` with five entries; `useFilterSortMenu(view).items` with `menu:epic` after the page's menus and its picks keyed `epic` and the value.
 
-- [ ] **Step 1: Write the failing tests.**
+- [x] **Step 1: Write the failing tests.**
   - `usePlanningView.test.js`: change the menu-order case to expect `['type', 'priority', 'assignee', 'label', 'column']`, and delete the Epic menu cases that moved to `useEpicFilter.test.js` (the options, `noDataText`, the gone code); keep the `clear` and restore cases.
   - `useFilterSortMenu.test.js`: update the first case to expect `menu:epic` after the page's menus and before the separator; add `it('lists the epics with No epic last in its submenu')` (rows `epic:E-2`, `epic:E-1`, then the No epic row keyed `epic:${NONE}`, each `menuitemcheckbox`, with no `type` and no `pinned` on a row), `it('toggles an epic and counts it')` (`pick('epic:E-1')` sets `filters.epic` to `['E-1']` and `count` is 1), `it('picks No epic')`, `it('lists no Epic rows for a project with no epic')`, and `it('clears the epic with Clear filters')`; add the same list and pick cases for `useTicketsView()` with Epic after Column.
   - `PlanningPage.test.js`: `it('draws one Epic button after Column, and a pick narrows the rows')`.
-- [ ] **Step 2: Run them, watch them fail:** `cd /Users/lioneil/Code/lioneil/diskette/web && npx vitest run tests/usePlanningView.test.js tests/useFilterSortMenu.test.js tests/PlanningPage.test.js`; the menu-order case fails with six keys, and the new submenu cases fail on a missing `epic:` row for Tickets.
-- [ ] **Step 3: Implement.**
+- [x] **Step 2: Run them, watch them fail:** `cd /Users/lioneil/Code/lioneil/diskette/web && npx vitest run tests/usePlanningView.test.js tests/useFilterSortMenu.test.js tests/PlanningPage.test.js`; the menu-order case fails with six keys, and the new submenu cases fail on a missing `epic:` row for Tickets.
+- [x] **Step 3: Implement.**
   - `usePlanningView.js`: delete `epicCodes`, `epicGone`, `epicMenu` and the `useEpics` import; `menus` returns the `buildMenus` result alone; fix the JSDoc.
   - `useFilterSortMenu.js`: `const { menu: epicMenu } = useEpicFilter(() => filters.epic)`; `const all = computed(() => [...menus.value, epicMenu.value])`; `count`, `items` and `pick` read `all` in place of `menus`; fix the JSDoc.
   - `PlanningToolbar.vue`: import `EpicFilter` and draw `EpicFilter` with `v-model` on `filters.epic` and `disabled` passed through, after the `FilterPopover` loop, inside `.planning-toolbar-filters`.
-- [ ] **Step 4: Run them, watch them pass:** the same command, then `npx vitest run`. Search `web/src` for `epicMenu` and find nothing.
-- [ ] **Step 5: Commit:** `feat(web): use the shared Epic menu on the Planning page and the phone menu`.
+- [x] **Step 4: Run them, watch them pass:** the same command, then `npx vitest run`. Search `web/src` for `epicMenu` and find nothing.
+- [x] **Step 5: Commit:** `feat(web): use the shared Epic menu on the Planning page and the phone menu`.
 
 ### Task 6: The Epic menu on the Board and the Tickets page
 

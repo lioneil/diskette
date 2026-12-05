@@ -222,26 +222,9 @@ describe('usePlanningView', () => {
       return view;
     };
 
-    it('offers the epics of the card as the Epic menu after Column', async () => {
+    it('lists the five menus buildMenus makes, with no Epic menu of its own', async () => {
       const { menus } = await withEpics();
-      expect(menus.value.map((m) => m.key)).toEqual(['type', 'priority', 'assignee', 'label', 'column', 'epic']);
-      const epic = menus.value.find((m) => m.key === 'epic');
-      expect(epic.label).toBe('Epic');
-      expect(epic.options).toEqual([
-        { value: 'E-2', label: 'E-2 Title two' },
-        { value: 'E-1', label: 'E-1 Title one' },
-      ]);
-    });
-
-    it('names its empty menu No epics', async () => {
-      const { menus } = await withEpics();
-      expect(menus.value.find((m) => m.key === 'epic').noDataText).toBe('No epics');
-    });
-
-    it('keeps a chosen epic that is gone in the menu', async () => {
-      const { menus, filters } = await withEpics();
-      filters.epic = ['E-9'];
-      expect(menus.value.find((m) => m.key === 'epic').options.at(-1)).toEqual({ value: 'E-9', label: 'E-9' });
+      expect(menus.value.map((m) => m.key)).toEqual(['type', 'priority', 'assignee', 'label', 'column']);
     });
 
     it('clear empties the Epic filter with the others', async () => {

@@ -3,20 +3,30 @@ import { computed, nextTick } from 'vue';
 import { describe, expect, it, vi } from 'vitest';
 
 const ticket = (code, extra = {}) => ({ code, title: code, column: 'todo', ...extra });
+const epics = [
+  ticket('E-1', { type: 'epic', title: 'Title one', column: 'done', rank: 1024 }),
+  ticket('E-2', { type: 'epic', title: 'Title two', rank: 2048 }),
+];
 
 // A fresh copy of the modules each time, since the view is restored when they load.
-async function load() {
+async function load(tickets) {
   vi.resetModules();
   localStorage.clear();
   const { useMeta } = await import('@/composables/useMeta.js');
   const { useBoard } = await import('@/composables/useBoard.js');
   useMeta().meta.value = { dir: '/w', columns: [{ name: 'todo' }, { name: 'done', resolved: true }] };
-  useBoard().tickets.value = [ticket('A-1', { type: 'bug' }), ticket('A-2', { type: 'task' })];
+  useBoard().tickets.value = tickets ?? [ticket('A-1', { type: 'bug' }), ticket('A-2', { type: 'task' }), ...epics];
   await nextTick();
   const { useFilterSortMenu } = await import('@/composables/useFilterSortMenu.js');
   const { usePlanningView } = await import('@/composables/usePlanningView.js');
   const { useTicketView } = await import('@/composables/useTicketView.js');
-  return { menu: useFilterSortMenu(usePlanningView()), view: usePlanningView(), NONE: useTicketView().NONE };
+  const { useTicketsView } = await import('@/composables/useTicketsView.js');
+  return {
+    menu: useFilterSortMenu(usePlanningView()),
+    view: usePlanningView(),
+    ticketsView: useTicketsView(),
+    NONE: useTicketView().NONE,
+  };
 }
 
 describe('useFilterSortMenu', () => {
@@ -109,5 +119,70 @@ describe('useFilterSortMenu', () => {
     menu.pick('label:area:web');
     expect(view.filters.label).toEqual(['area:web']);
     expect(pickSort).not.toHaveBeenCalled();
+  });
+
+  describe('the Epic submenu', () => {
+    const epicRow = (menu) => menu.items.value.find((i) => i.key === 'menu:epic');
+
+    it('lists the epics with No epic last in its submenu', async () => {
+      const { menu, NONE } = await load();
+      const row = epicRow(menu);
+      expect(row.label).toBe('Epic');
+      expect(row.submenu.map((o) => [o.key, o.label, o.role])).toEqual([
+        ['epic:E-2', 'E-2 Title two', 'menuitemcheckbox'],
+        ['epic:E-1', 'E-1 Title one', 'menuitemcheckbox'],
+        [`epic:${NONE}`, 'No epic', 'menuitemcheckbox'],
+      ]);
+      for (const o of row.submenu) {
+        expect(o.type).toBeUndefined();
+        expect(o.pinned).toBeUndefined();
+      }
+    });
+
+    it('toggles an epic and counts it', async () => {
+      const { menu, view } = await load();
+      menu.pick('epic:E-1');
+      expect(view.filters.epic).toEqual(['E-1']);
+      expect(menu.count.value).toBe(1);
+      expect(epicRow(menu).badge).toBe('1');
+      expect(epicRow(menu).submenu.find((o) => o.key === 'epic:E-1').checked).toBe(true);
+      menu.pick('epic:E-1');
+      expect(view.filters.epic).toEqual([]);
+      expect(menu.count.value).toBe(0);
+    });
+
+    it('picks No epic', async () => {
+      const { menu, view, NONE } = await load();
+      menu.pick(`epic:${NONE}`);
+      expect(view.filters.epic).toEqual([NONE]);
+    });
+
+    it('lists no Epic rows for a project with no epic', async () => {
+      const { menu } = await load([ticket('A-1', { type: 'bug' })]);
+      expect(epicRow(menu).submenu).toEqual([]);
+    });
+
+    it('clears the epic with Clear filters', async () => {
+      const { menu, view } = await load();
+      menu.pick('epic:E-1');
+      expect(menu.items.value.at(-1).key).toBe('clear');
+      menu.pick('clear');
+      expect(view.filters.epic).toEqual([]);
+    });
+
+    it('lists the epics after Column on the Tickets page and toggles them', async () => {
+      const { ticketsView, NONE } = await load();
+      const { useFilterSortMenu } = await import('@/composables/useFilterSortMenu.js');
+      const menu = useFilterSortMenu(ticketsView);
+      const keys = menu.items.value.map((i) => (i.separator ? '-' : i.key));
+      expect(keys.indexOf('menu:epic')).toBe(keys.indexOf('menu:column') + 1);
+      expect(epicRow(menu).submenu.map((o) => o.key)).toEqual(['epic:E-2', 'epic:E-1', `epic:${NONE}`]);
+      menu.pick('epic:E-2');
+      menu.pick(`epic:${NONE}`);
+      expect(ticketsView.filters.epic).toEqual(['E-2', NONE]);
+      expect(menu.count.value).toBe(1);
+      menu.pick('clear');
+      expect(ticketsView.filters.epic).toEqual([]);
+    });
   });
 });
