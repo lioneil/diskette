@@ -467,6 +467,12 @@ describe('useTicketsView epic filter', () => {
     expect(text.filters.type).toEqual(['bug']);
   });
 
+  it('keeps [] for an epic list that holds a non-string and still reads the others', async () => {
+    const view = await load(JSON.stringify({ filters: { epic: ['E-1', 2], type: ['bug'] } }), board);
+    expect(view.filters.epic).toEqual([]);
+    expect(view.filters.type).toEqual(['bug']);
+  });
+
   it('narrows the rows to the tickets of a chosen epic', async () => {
     const view = await load(undefined, board);
     view.filters.epic = ['E-1'];

@@ -23,6 +23,12 @@ describe('restoring saved board filters', () => {
     expect(filters.sprint).toBeUndefined();
     expect(filters.type).toEqual(['bug']);
   });
+
+  it('keeps [] for an epic list that holds a non-string and still reads the others', async () => {
+    const { filters } = await loadWith({ filters: { epic: ['E-1', 2], type: ['bug'] } });
+    expect(filters.epic).toEqual([]);
+    expect(filters.type).toEqual(['bug']);
+  });
 });
 
 describe('restoring a saved epic filter', () => {
@@ -35,6 +41,12 @@ describe('restoring a saved epic filter', () => {
 
   it('keeps [] for an epic filter it cannot read and still reads the others', async () => {
     const { filters } = await loadWith({ filters: { epic: 'E-1', type: ['bug'] } });
+    expect(filters.epic).toEqual([]);
+    expect(filters.type).toEqual(['bug']);
+  });
+
+  it('keeps [] for an epic list that holds a non-string and still reads the others', async () => {
+    const { filters } = await loadWith({ filters: { epic: ['E-1', 2], type: ['bug'] } });
     expect(filters.epic).toEqual([]);
     expect(filters.type).toEqual(['bug']);
   });
