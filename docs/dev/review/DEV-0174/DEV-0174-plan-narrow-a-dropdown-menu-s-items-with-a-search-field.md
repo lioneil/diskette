@@ -436,9 +436,9 @@ The pinned rows, the searchable filter menu definitions and the callers that set
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/useFieldMenus.test.js`, `web/tests/useFilterMenus.test.js`, `web/tests/useFilterMenu.test.js` (pinned and searchable data), `web/tests/BoardToolbar.test.js`, `web/tests/TicketMeta.test.js`, `web/tests/TicketBreadcrumbs.test.js`, `web/tests/NewTicketModal.test.js` (wiring).
-- [ ] **Feature** · N/A: the web suite has no feature layer; the Manual drives the real board.
-- [ ] **Verification** · Spec VP-1 to VP-9 hold, driven in a real browser with the states hover, focus, an open menu, the dark theme and 390 px checked.
+- [x] **Unit** · `web/tests/useFieldMenus.test.js`, `web/tests/useFilterMenus.test.js`, `web/tests/useFilterMenu.test.js` (pinned and searchable data), `web/tests/BoardToolbar.test.js`, `web/tests/TicketMeta.test.js`, `web/tests/TicketBreadcrumbs.test.js`, `web/tests/NewTicketModal.test.js` (wiring).
+- [x] **Feature** · N/A: the web suite has no feature layer; the Manual drives the real board.
+- [x] **Verification** · Verified 2026-12-05: the User Testing Guide driven in headless Chromium against a scratch project, Walkthrough steps 1 to 15 at 1440 px and 390 px in light and dark, 11 passed as written and 4 corrected in the guide and re-driven, no product defect; the read-only view checked by forcing `can_write` false; `npx vitest run` 2236 passed with 2 failures in tests that also fail on `origin/main` (SearchHeader motion); `npm run lint` and `npm run lint:rules` exit 0. Steps 16 (a real phone) and 17 (a second device) need the user. Spec VP-1 to VP-9 hold, driven in a real browser with the states hover, focus, an open menu, the dark theme and 390 px checked.
 
 ##### Manual *(covers VP-1 to VP-9)*
 
@@ -448,6 +448,8 @@ The pinned rows, the searchable filter menu definitions and the callers that set
 4. Stop the server with Ctrl+C and remove the scratch project.
 
 ## User Testing Guide
+
+*Rehearsed 2026-12-05: driven once, 4 steps corrected and re-driven.*
 
 *Needs you: Walkthrough step 16 (a real phone for the on-screen keyboard) and step 17 (a second device for the read-only viewer), or nothing else.*
 
@@ -483,6 +485,8 @@ The pinned rows, the searchable filter menu definitions and the callers that set
    $D new "Coupon rounding" --type bug --label api --assignee bob --sprint SPRINT-0002
    $D new "Invoice export" --label docs --assignee carol
    $D new "Unowned task" --type task
+   $D new "Old idea" --type task
+   $D delete ABC-0008 --yes
    ```
 
 3. Serve it in the foreground (Ctrl+C stops it) and open the board in Chrome at a window 1440 px wide:
@@ -497,7 +501,7 @@ The pinned rows, the searchable filter menu definitions and the callers that set
 
 ### Walkthrough *(covers VP-1 to VP-9)*
 
-1. US-9 and US-1: on the Board, open the Assignee filter menu. Expect a search field above the list, with the caret in it, named "Search assignees" in the accessibility pane, and, in order, the rows Select all, Unassigned, a separator, Alice, Bob, Carol (the list includes only people who have tickets), each with a native box at its start and no check mark at its end. Open Type and Priority: no field.
+1. US-9 and US-1: on the Board, open the Assignee filter menu. Expect a search field above the list, with the caret in it, named "Search assignees" in the accessibility pane, and, in order, the rows Select all, Unassigned, a separator, alice, bob, carol (the list includes only people who have tickets, shown by handle), each with a native box at its start and no check mark at its end. Open Type and Priority: no field.
 2. US-2: type `AL`. Expect Select all with `1 match`, Unassigned, a separator, then alice. Move the pointer over the list and type one more letter: focus stays in the field and the query refines.
 3. US-4: type `zzz`. Expect Unassigned, a separator, then a dim "No matches" row, and no Select all. Press Down: focus goes to Unassigned, not to the dim row. In the drawer's Assignee menu the order is "No matches", a separator, then Unassigned.
 4. US-5 and US-6: clear the field with the clear button, type `a`, press Down, then Up. Expect focus on Select all, then back in the field. Press Down twice, then Up twice: the same. With the caret in the field press Enter: the first match (not Select all) is ticked, the menu stays open and the query stays. Press Escape: the menu closes and focus is on the Assignee button. Open it again: the field is empty and every person is listed.
@@ -508,9 +512,9 @@ The pinned rows, the searchable filter menu definitions and the callers that set
 9. US-9: open http://127.0.0.1:7799/tickets and open the Sprint menu. Expect a field named "Search sprints", the rows SPRINT-0001 and SPRINT-0002, and No sprint pinned under the query `zzz`. Escape. Open http://127.0.0.1:7799/planning: its Assignee and Label menus have the field, and it has no Sprint menu.
 10. US-9 and US-2: open a ticket's drawer from the board. Click the Assignee chip: the field is focused and named "Search assignees"; type `er` and press Enter. Expect the assignee to become erin and the menu to close with focus on the chip.
 11. US-9: in the drawer, open the epic crumb (Shift+E). Expect a field named "Search epics" and the rows "Open <epic>" (when the ticket has an epic), ABC-0001 Checkout, ABC-0002 Search, ABC-0003 Billing and No epic. Type `bill`: ABC-0003 Billing and No epic remain. Open the sprint crumb and the Type and Priority chips: no field.
-12. US-9: press N to open the New ticket modal. Open Assignee: field with focus; open Epic: field named "Search epics"; Type, Priority, Lane and Sprint have none.
+12. US-9: press C to open the New ticket modal. Open Assignee: field with focus; open Epic: field named "Search epics"; Type, Priority, Lane and Sprint have none.
 13. US-7: with the Assignee filter menu open, run `$D team add frank --name "Frank Moss"` in another terminal, give frank a ticket with `$D new "Fresh" --assignee frank`, and type `fra` in the field. Expect frank to appear and narrow with the query.
-14. US-11: narrow the window to 390 px and open the Assignee filter menu. Expect a bottom sheet with the grabber, then the field, then the list; scroll the list and expect the field to stay in place; expect no sideways page scroll.
+14. US-11: narrow the window to 390 px wide and about 400 px tall (a taller sheet fits the whole list, so nothing scrolls) and open the Assignee filter menu. Expect a bottom sheet with the grabber, then the field, then the list; scroll the list and expect the field to stay in place; expect no sideways page scroll.
 15. Check the states at 1440 px and 390 px, in light and dark: hover a row (including a checkbox row), tab to the field (visible focus ring), open each searchable menu and each checkbox menu from step 8, and read the contrast of the field's text and the "No matches" row.
 16. Needs you, US-11: open the board on a phone, open the Assignee menu and tap the field. Expect the on-screen keyboard to leave the field and the first matches visible above it.
 17. Needs you, US-12 and VP-6: stop the server and run `$D serve --host 0.0.0.0 --port 7799`. On the second device open `http://<this machine's address>:7799/board`. Expect the read-only badge, the Assignee and Label menus with the field, and the drawer's assignee and epic chips as plain text.
