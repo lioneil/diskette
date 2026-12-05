@@ -96,6 +96,11 @@ describe('the breadcrumbs', () => {
     expect(items.filter((i) => i.checked).map((i) => i.key)).toEqual(['DEV-0017']);
   });
 
+  it('pins the Open row', () => {
+    const items = setup({ parent: 'DEV-0017' }).menus.value.epic;
+    expect(items.find((i) => i.key === '#open').pinned).toBe(true);
+  });
+
   it('lists no Open row without a parent', () => {
     const items = setup().menus.value.epic;
     expect(items.map((i) => i.key)).toEqual(['DEV-0017', 'DEV-0094', '']);

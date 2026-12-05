@@ -82,7 +82,7 @@ export const useTicketBreadcrumbs = (ticket, writes, chips = {}) => {
   const menus = computed(() => {
     const t = ticket();
     const openEpic = t.parent
-      ? [{ key: OPEN, label: `Open ${t.parent}`, icon: IconExternalLink, role: 'menuitem' }]
+      ? [{ key: OPEN, label: `Open ${t.parent}`, icon: IconExternalLink, role: 'menuitem', pinned: true }]
       : [];
     const showSprint = isActive(t.sprint)
       ? [{ key: BOARD, label: `Show ${t.sprint} on the board`, icon: IconColumns3, role: 'menuitem' }]

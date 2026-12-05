@@ -38,6 +38,19 @@ describe('useFieldMenus', () => {
     expect(checked(assigneeItems(team, ''))).toEqual(['']);
   });
 
+  it('pins Unassigned', () => {
+    const items = assigneeItems([{ handle: 'ada' }, { handle: 'grace' }], 'ada');
+    expect(items.filter((it) => it.pinned).map((it) => it.key)).toEqual(['']);
+    expect(items.at(-1).pinned).toBe(true);
+  });
+
+  it('keeps the pin when the checked item changes', () => {
+    const team = [{ handle: 'ada' }];
+    expect(assigneeItems(team, '').at(-1).pinned).toBe(true);
+    expect(assigneeItems(team, 'ada').at(-1).pinned).toBe(true);
+    expect(epicItems([], 'E-1').at(-1).pinned).toBe(true);
+  });
+
   it('offers the planned and active sprints, then No sprint', () => {
     const sprints = [
       { code: 'S-1', name: 'Done one', state: 'closed' },
@@ -61,6 +74,11 @@ describe('useFieldMenus', () => {
       expect(keys(items)).toEqual(['E-1', 'E-2', '']);
       expect(items.map((it) => it.label)).toEqual(['E-1 Checkout', 'E-2 Search', 'No epic']);
       expect(checked(items)).toEqual(['E-2']);
+    });
+
+    it('pins No epic', () => {
+      const items = epicItems(tickets, 'E-2');
+      expect(items.filter((it) => it.pinned).map((it) => it.key)).toEqual(['']);
     });
 
     it('leaves out the ticket named by except', () => {

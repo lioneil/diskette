@@ -3,8 +3,8 @@ import { useFormat } from '@/composables/useFormat.js';
 import { useTicketView } from '@/composables/useTicketView.js';
 
 /**
- * @typedef {{ value: string, label: string, prio?: string, handle?: string, nobody?: boolean, type?: string }} MenuOption
- * @typedef {{ key: string, label: string, options: MenuOption[], noDataText?: string }} FilterMenu
+ * @typedef {{ value: string, label: string, prio?: string, handle?: string, nobody?: boolean, type?: string, pinned?: boolean }} MenuOption
+ * @typedef {{ key: string, label: string, options: MenuOption[], noDataText?: string, searchable?: boolean, searchAriaLabel?: string }} FilterMenu
  */
 
 // Orders two names alphabetically.
@@ -51,16 +51,20 @@ export const useFilterMenus = () => {
       assignee: () => ({
         key: 'assignee',
         label: 'Assignee',
+        searchable: true,
+        searchAriaLabel: 'Search assignees',
         options: [
           ...values('assignee', (t) => [t.assignee])
             .sort(byName)
             .map((v) => ({ value: v, label: v, handle: v })),
-          { value: NONE, label: 'Unassigned', nobody: true },
+          { value: NONE, label: 'Unassigned', nobody: true, pinned: true },
         ],
       }),
       label: () => ({
         key: 'label',
         label: 'Label',
+        searchable: true,
+        searchAriaLabel: 'Search labels',
         noDataText: 'No labels',
         options: values('label', (t) => t.labels ?? [])
           .sort(byName)
@@ -69,11 +73,13 @@ export const useFilterMenus = () => {
       sprint: () => ({
         key: 'sprint',
         label: 'Sprint',
+        searchable: true,
+        searchAriaLabel: 'Search sprints',
         options: [
           ...values('sprint', (t) => [t.sprint])
             .sort(byName)
             .map((v) => ({ value: v, label: v })),
-          { value: NONE, label: 'No sprint' },
+          { value: NONE, label: 'No sprint', pinned: true },
         ],
       }),
       column: () => {

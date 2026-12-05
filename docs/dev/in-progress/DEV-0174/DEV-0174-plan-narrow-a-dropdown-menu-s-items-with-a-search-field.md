@@ -386,14 +386,14 @@ The pinned rows, the searchable filter menu definitions and the callers that set
 - Consumes: `mark(items, current)`, `buildMenus(tickets, filters, keys, options)`, `useFilterMenu(options, selection)`.
 - Produces: items and options with `pinned?: boolean`; filter menu definitions with `searchable?: boolean` and `searchAriaLabel?: string`; `MenuItem`'s `pinned` is read by `useDropMenu`.
 
-- [ ] **Step 1: Write the failing tests:**
+- [x] **Step 1: Write the failing tests:**
   - `useFieldMenus.test.js`: `it('pins Unassigned')` (`assigneeItems(team, '')` last item has `pinned: true`, no other has), `it('pins No epic')` (`epicItems`), and in the `useTicketBreadcrumbs` tests `it('pins the Open row')`, and `it('keeps the pin when the checked item changes')`.
   - `useFilterMenus.test.js`: `it('makes the Assignee, Label and Sprint menus searchable with their names')` (`searchable` true and `searchAriaLabel` of "Search assignees", "Search labels", "Search sprints"; Type, Priority and Column menus have neither) and `it('pins Unassigned and No sprint')`.
   - `useFilterMenu.test.js`: `it('passes pinned from an option to its item')`.
-- [ ] **Step 2: Run them, watch them fail:** `cd /Users/lioneil/Code/lioneil/diskette/web && npx vitest run tests/useFieldMenus.test.js tests/useFilterMenus.test.js tests/useFilterMenu.test.js`; the first fails on `pinned` being undefined.
-- [ ] **Step 3: Implement** the changes named in Code grounding, and update the typedefs and `@returns` text.
-- [ ] **Step 4: Run them, watch them pass:** the same command, then `npx vitest run tests/useFilterSortMenu.test.js tests/useTicketContextMenu.test.js` to confirm the phone submenu rows and the context menu are unchanged.
-- [ ] **Step 5: Commit.** `feat(web): mark the rows that clear a value and name the searchable filter menus`
+- [x] **Step 2: Run them, watch them fail:** `cd /Users/lioneil/Code/lioneil/diskette/web && npx vitest run tests/useFieldMenus.test.js tests/useFilterMenus.test.js tests/useFilterMenu.test.js`; the first fails on `pinned` being undefined.
+- [x] **Step 3: Implement** the changes named in Code grounding, and update the typedefs and `@returns` text.
+- [x] **Step 4: Run them, watch them pass:** the same command, then `npx vitest run tests/useFilterSortMenu.test.js tests/useTicketContextMenu.test.js` to confirm the phone submenu rows and the context menu are unchanged.
+- [x] **Step 5: Commit.** `feat(web): mark the rows that clear a value and name the searchable filter menus`
 
 ### Task 10: Set the field on in the menus
 

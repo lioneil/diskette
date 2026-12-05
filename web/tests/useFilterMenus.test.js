@@ -32,9 +32,31 @@ describe('useFilterMenus', () => {
   it('adds Unassigned and No sprint after the names', () => {
     const [assignee, sprint] = buildMenus(tickets, empty, ['assignee', 'sprint']);
     expect(assignee.options.map((o) => o.value)).toEqual(['al', 'bo', NONE]);
-    expect(assignee.options.at(-1)).toEqual({ value: NONE, label: 'Unassigned', nobody: true });
+    expect(assignee.options.at(-1)).toEqual({ value: NONE, label: 'Unassigned', nobody: true, pinned: true });
     expect(sprint.options.map((o) => o.value)).toEqual(['S1', 'S2', NONE]);
     expect(sprint.options.at(-1).label).toBe('No sprint');
+  });
+
+  it('makes the Assignee, Label and Sprint menus searchable with their names', () => {
+    const menus = buildMenus(tickets, empty, ['assignee', 'label', 'sprint', 'type', 'priority', 'column']);
+    const [assignee, label, sprint, ...others] = menus;
+    expect([assignee, label, sprint].map((m) => m.searchable)).toEqual([true, true, true]);
+    expect([assignee, label, sprint].map((m) => m.searchAriaLabel)).toEqual([
+      'Search assignees',
+      'Search labels',
+      'Search sprints',
+    ]);
+    for (const m of others) {
+      expect(m.searchable).toBeUndefined();
+      expect(m.searchAriaLabel).toBeUndefined();
+    }
+  });
+
+  it('pins Unassigned and No sprint', () => {
+    const [assignee, label, sprint] = buildMenus(tickets, empty, ['assignee', 'label', 'sprint']);
+    expect(assignee.options.filter((o) => o.pinned).map((o) => o.value)).toEqual([NONE]);
+    expect(sprint.options.filter((o) => o.pinned).map((o) => o.value)).toEqual([NONE]);
+    expect(label.options.some((o) => o.pinned)).toBe(false);
   });
 
   it('offers a chosen value that no ticket has any more', () => {

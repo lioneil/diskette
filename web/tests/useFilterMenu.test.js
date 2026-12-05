@@ -37,6 +37,17 @@ describe('useFilterMenu', () => {
     expect(selection.value).toEqual(['z']);
   });
 
+  it('passes pinned from an option to its item', () => {
+    const { items } = useFilterMenu(
+      () => [
+        { value: '-', label: 'Unassigned', pinned: true },
+        { value: 'a', label: 'a' },
+      ],
+      ref([]),
+    );
+    expect(items.value.map((i) => i.pinned)).toEqual([true, undefined]);
+  });
+
   it('carries pinned into the item', () => {
     const { items } = useFilterMenu(() => [{ value: '', label: 'None', pinned: true }], ref([]));
     expect(items.value[0].pinned).toBe(true);

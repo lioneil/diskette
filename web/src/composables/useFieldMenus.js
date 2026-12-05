@@ -48,7 +48,7 @@ export const useFieldMenus = () => {
     mark(
       [
         ...team.filter((m) => m.handle).map((m) => ({ key: m.handle, label: m.handle, handle: m.handle })),
-        { key: '', label: 'Unassigned', nobody: true },
+        { key: '', label: 'Unassigned', nobody: true, pinned: true },
       ],
       current,
     );
@@ -87,7 +87,7 @@ export const useFieldMenus = () => {
         ...tickets
           .filter((x) => x.type === 'epic' && x.code !== except)
           .map((x) => ({ key: x.code, label: `${x.code} ${x.title}` })),
-        { key: '', label: 'No epic' },
+        { key: '', label: 'No epic', pinned: true },
       ],
       current,
     );
