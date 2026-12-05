@@ -14,8 +14,7 @@ const { canReorder, sortName } = usePlanningView();
 
 <template>
   <Block v-if="!canReorder && canWrite" tag="p" class="planning-sorted-note">
-    Sorted by <strong>{{ sortName }}</strong
-    >. Drag a row onto another group to move it.
+    Sorted by <strong>{{ sortName }}</strong>. Drag a row onto another group to move it.
   </Block>
 </template>
 

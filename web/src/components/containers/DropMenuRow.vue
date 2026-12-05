@@ -78,8 +78,9 @@ defineProps({
         <slot v-else name="lead" :item="row" />
       </Flex>
       <Flex tag="span" inline align="center" gap="small" class="drop-menu-row-label">
-        <Block tag="span" class="drop-menu-row-label-text">{{ title }}</Block
-        ><Badge v-if="row.badge" color="primary">{{ row.badge }}</Badge></Flex
+        <Block tag="span" class="drop-menu-row-label-text">{{ title }}</Block><Badge v-if="row.badge" color="primary">{{
+          row.badge
+        }}</Badge></Flex
       >
       <Block v-if="row.note" tag="span" class="drop-menu-row-note">{{ row.note }}</Block>
       <IconChevronRight v-if="row.submenu" size="default" class="drop-menu-row-chevron" />
