@@ -198,4 +198,4 @@ The README gains a short section on teams: the hidden ref, the offline warning, 
 
 ## Amendments
 
-None yet.
+- 2026-12-05: The CLI prints the warning through its existing warning badge (`warn` in `internal/cli/badge.go`, which `Service.Warn` already uses), so its first word is the badge's in place of the literal `warning:` the Design shows. The doctor's duplicate fix reports a renumber's warning through `Service.Warn`.
