@@ -39,7 +39,9 @@ func (s *Service) Renumber(ref string) (Renumbered, error) {
 	if err != nil {
 		return Renumbered{}, err
 	}
+	warning := out.Ticket.Warning
 	out.Ticket, err = s.Get(out.Ticket.Code)
+	out.Ticket.Warning = warning
 	return out, err
 }
 
@@ -86,11 +88,12 @@ func (s *Service) renumber(path string) (Renumbered, error) {
 	if !s.cfg.HasKey(key) {
 		key = s.cfg.Project.Key
 	}
-	code, err := s.freeCode(key)
+	code, warning, err := s.freeCode(key)
 	if err != nil {
 		return out, err
 	}
 	out.Ticket.Code = code
+	out.Ticket.Warning = warning
 	target := filepath.Join(filepath.Dir(folder), code)
 	moves := mdlink.Moves{}
 	if shared == 1 {
@@ -122,19 +125,19 @@ func (s *Service) renumber(path string) (Renumbered, error) {
 }
 
 // freeCode mints codes of key until one has no folder in any column, since a folder the index does not know, such as
-// one holding no ticket file, would otherwise be reused.
-func (s *Service) freeCode(key string) (string, error) {
+// one holding no ticket file, would otherwise be reused. It returns the warning of the last mint.
+func (s *Service) freeCode(key string) (string, string, error) {
 	folders, err := store.TicketFolders(s.cfg.TicketsDir(), s.cfg.Workflow.Columns)
 	if err != nil {
-		return "", err
+		return "", "", err
 	}
 	for {
-		code, err := s.mint(key)
+		code, warning, err := s.mint(key)
 		if err != nil {
-			return "", err
+			return "", "", err
 		}
 		if !slices.ContainsFunc(folders, func(f string) bool { return filepath.Base(f) == code }) {
-			return code, nil
+			return code, warning, nil
 		}
 	}
 }

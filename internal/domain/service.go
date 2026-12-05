@@ -5,11 +5,13 @@ package domain
 import (
 	"fmt"
 	"path/filepath"
+	"sync"
 	"time"
 
 	"github.com/lioneil/diskette/internal/api"
 	"github.com/lioneil/diskette/internal/config"
 	"github.com/lioneil/diskette/internal/fail"
+	"github.com/lioneil/diskette/internal/gitseq"
 	"github.com/lioneil/diskette/internal/index"
 	"github.com/lioneil/diskette/internal/lock"
 	"github.com/lioneil/diskette/internal/mdlink"
@@ -29,6 +31,16 @@ type Service struct {
 	GitName func() string
 	// Warn reports something that went wrong after a change was made, such as a link left unrewritten.
 	Warn func(message string)
+
+	// remote is the git remote that reserves new codes, found once by the first mint. Copies made by As share it.
+	remote *remoteState
+}
+
+// remoteState is the result of looking for the git remote once.
+type remoteState struct {
+	once sync.Once
+	gitseq.Remote
+	found bool
 }
 
 func Open(cfg *config.Config) (*Service, error) {
@@ -36,7 +48,7 @@ func Open(cfg *config.Config) (*Service, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &Service{cfg: cfg, ix: ix, Now: time.Now, GitEmail: func() string { return config.GitEmail(cfg.Dir) }, GitName: func() string { return config.GitName(cfg.Dir) }, Warn: func(string) {}}, nil
+	return &Service{cfg: cfg, ix: ix, Now: time.Now, GitEmail: func() string { return config.GitEmail(cfg.Dir) }, GitName: func() string { return config.GitName(cfg.Dir) }, Warn: func(string) {}, remote: &remoteState{}}, nil
 }
 
 func (s *Service) Close() error                             { return s.ix.Close() }

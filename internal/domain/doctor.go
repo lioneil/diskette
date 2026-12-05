@@ -24,6 +24,9 @@ func (s *Service) Doctor(fix bool) ([]api.Problem, error) {
 		}
 		fixed, err = health.Fix(s.cfg, func(path string) (string, error) {
 			r, err := s.renumber(path)
+			if r.Ticket.Warning != "" {
+				s.Warn(r.Ticket.Warning)
+			}
 			return r.Ticket.Code, err
 		})
 		if err != nil {

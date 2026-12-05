@@ -31,6 +31,10 @@ type Ticket struct {
 	// Cover is the source of the first image in the body, as written there, relative to the ticket file unless it is
 	// a URL. Listings and show fill it; the index does not.
 	Cover string `json:"cover,omitempty"`
+
+	// Warning says that a new code was not reserved on the git remote. Only the call that filed or renumbered the
+	// ticket sets it; the index never does.
+	Warning string `json:"warning,omitempty"`
 }
 
 // Error is an error a user can act on. Hash and Content are set on a conflict over a ticket's or a sprint's file in the
