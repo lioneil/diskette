@@ -219,7 +219,7 @@ The rule that selects tickets with no epic, the options builder, and the `epic` 
 - Consumes: `FilterPopover` props `text`, `options`, `disabled`, `searchable`, `searchAriaLabel`, `noDataText` and its `v-model`; the Select all row, the pinned order and "No matches" that `useDropMenuSearch.js` builds for a searchable checkbox menu (No epic, the pinned row, goes under Select all while `useEpicFilter` keeps it last in its options); the checkbox rows of `DropMenuRow.vue`; the empty row `DropMenu.vue` draws from `noDataText` while `items` is empty; `useEpicFilter(chosen)` returning `{ menu }`.
 - Produces: `EpicFilter` with `v-model: string[]` and `disabled: boolean`.
 
-- [ ] **Step 1: Write the failing tests** in `web/tests/EpicFilter.test.js`, mounting as `FilterPopover.test.js` does (a `matchMedia` stub, a mounted app, the button clicked, the panel in `document.body`), after seeding the epics `E-1` (resolved) and `E-2` through `useBoard`:
+- [x] **Step 1: Write the failing tests** in `web/tests/EpicFilter.test.js`, mounting as `FilterPopover.test.js` does (a `matchMedia` stub, a mounted app, the button clicked, the panel in `document.body`), after seeding the epics `E-1` (resolved) and `E-2` through `useBoard`:
   - `it('draws Epic on its button, with the count of the chosen epics')`.
   - `it('lists Select all, No epic, then the epics, each row starting with a checkbox')`: the panel's `[role="menuitemcheckbox"]` texts are `Select all`, `No epic`, `E-2 Title two`, `E-1 Title one` (a separator sits after No epic); every row's first element is a `Checkbox`, the two epic rows then hold a `.type-glyph-epic` and the others none, and no row ends in a check mark.
   - `it('updates the model when a row is picked')`.
@@ -230,10 +230,10 @@ The rule that selects tickets with no epic, the options builder, and the `epic` 
   - `it('disables the button and opens no menu when disabled')`.
   - `it('shows the dimmed No epics row alone when there is no epic')`: the one row reads `No epics` with `aria-disabled="true"`, and there is no `No epic` row and no Select all.
   - `it('lists Select all first and ticks every listed epic, leaving No epic')`: after the pick the model holds `E-2` and `E-1` and not `NONE`; with the query `two` it holds `E-2` only.
-- [ ] **Step 2: Run it, watch it fail:** `cd /Users/lioneil/Code/lioneil/diskette/web && npx vitest run tests/EpicFilter.test.js`; it fails to import `EpicFilter.vue`.
-- [ ] **Step 3: Implement.** `EpicFilter.vue` with the block order script, template, style (no style block): spread `makeDisabledProps()`; `const model = defineModel({ type: Array, required: true })`; `const { menu } = useEpicFilter(model)`; the template is one `FilterPopover` with `v-model="model"`, `:text="menu.label"`, `:options="menu.options"`, `searchable`, `search-aria-label="Search epics"`, `no-data-text="No epics"` and `:disabled="disabled"`. Mirrors `FilterPopover.vue`'s macros and JSDoc.
-- [ ] **Step 4: Run it, watch it pass:** the same command; remove `searchable` and see the field cases fail, restore it; remove `pinned` from No epic in `useEpicFilter.js` and see the Select all case fail, restore it.
-- [ ] **Step 5: Commit:** `feat(web): add the shared Epic filter menu`.
+- [x] **Step 2: Run it, watch it fail:** `cd /Users/lioneil/Code/lioneil/diskette/web && npx vitest run tests/EpicFilter.test.js`; it fails to import `EpicFilter.vue`.
+- [x] **Step 3: Implement.** `EpicFilter.vue` with the block order script, template, style (no style block): spread `makeDisabledProps()`; `const model = defineModel({ type: Array, required: true })`; `const { menu } = useEpicFilter(model)`; the template is one `FilterPopover` with `v-model="model"`, `:text="menu.label"`, `:options="menu.options"`, `searchable`, `search-aria-label="Search epics"`, `no-data-text="No epics"` and `:disabled="disabled"`. Mirrors `FilterPopover.vue`'s macros and JSDoc.
+- [x] **Step 4: Run it, watch it pass:** the same command; remove `searchable` and see the field cases fail, restore it; remove `pinned` from No epic in `useEpicFilter.js` and see the Select all case fail, restore it.
+- [x] **Step 5: Commit:** `feat(web): add the shared Epic filter menu`.
 
 ### Task 5: Planning's Epic menu and the phone's Epic submenu
 
