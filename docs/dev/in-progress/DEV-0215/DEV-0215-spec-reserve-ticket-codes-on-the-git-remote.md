@@ -41,12 +41,12 @@ When a project is in a git repository with a remote, every new ticket code is re
 
 - AC-1: When a ticket is created through the CLI, MCP, the API or the web board in a project with a detected remote, diskette shall reserve the code on `refs/diskette/sequence` of that remote before writing the ticket file. (US-1)
 - AC-2: When two clones reserve a code of the same key at the same time, diskette shall give them different numbers. (US-1)
-- AC-3: When the remote's push is refused as not a fast-forward, diskette shall fetch again and retry, up to 5 attempts in all. (US-1)
+- AC-3: When the remote's push is refused because another clone updated the ref first, diskette shall fetch again and retry, up to 10 attempts in all, within the deadline. (US-1)
 - AC-4: When a code is reserved, diskette shall write the same counter to `.diskette/sequence`. (US-1)
 - AC-5: When the reserved number is already used by a ticket in the local index, diskette shall reserve the next number on the remote. (US-1)
 - AC-6: When `diskette renumber` or the doctor's duplicate fix gives a ticket a new code, diskette shall reserve that code as in AC-1. (US-1, US-7)
 - AC-7: When the remote has no `refs/diskette/sequence`, the first reservation shall take a number above the local counter, every code in the local index, and every code of the key in the ticket files on every branch of the remote. (US-2)
-- AC-8: If the remote cannot be reached, refuses for another reason, refuses 5 times, holds a counter that cannot be read, or does not exist, then diskette shall mint from the local counter as today and return a warning that names the code, the remote and the reason. (US-3)
+- AC-8: If the remote cannot be reached, refuses for another reason, refuses 10 times, holds a counter that cannot be read, or does not exist, then diskette shall mint from the local counter as today and return a warning that names the code, the remote and the reason. (US-3)
 - AC-9: When a create or renumber returns a warning, the CLI shall print it on stderr, the MCP tool result and the API response shall hold it in a `warning` field, and the web board shall show a warning toast in place of the success toast. (US-3)
 - AC-10: While the remote is reachable, a reservation shall finish within 3 s against GitHub; while it is not, filing shall fall back within 10 s of the first git call. (US-4)
 - AC-11: When git merges, rebases or cherry-picks two versions of `.diskette/sequence` in a clone with the merge driver, the result shall hold the larger counter of each key, with no conflict. (US-5)
@@ -73,7 +73,7 @@ Detect(dir, configured string) (Remote, bool)
 Remote.Reserve(key string, floor int, seed func() (int, error)) (int, error)
 ```
 
-`Remote` holds the repository directory, the remote name and a `Deadline` (10 s; tests shorten it). Every git call takes a context that ends at the deadline, runs with `GIT_TERMINAL_PROMPT=0` and no stdin, and sets `GIT_AUTHOR_*` and `GIT_COMMITTER_*` to `diskette <diskette@invalid>`. `Reserve` makes up to 5 attempts:
+`Remote` holds the repository directory, the remote name and a `Deadline` (10 s; tests shorten it). Every git call takes a context that ends at the deadline, runs with `GIT_TERMINAL_PROMPT=0` and no stdin, and sets `GIT_AUTHOR_*` and `GIT_COMMITTER_*` to `diskette <diskette@invalid>`. `Reserve` makes up to 10 attempts:
 
 ```
 git fetch --no-tags <remote> +refs/diskette/*:refs/diskette/*
@@ -89,7 +89,7 @@ git push --porcelain <remote> <commit>:refs/diskette/sequence
     anything else, or a git error: return the error
 ```
 
-It parses and writes the file with `store.ParseSequence` and a new `store.FormatSequence`, split out of `ReadSequence` and `WriteSequence` in `internal/store/sequence.go`, which keep their behaviour. The errors name the reason in a few words ("could not reach origin", "origin refused the push 5 times", "the counter on origin is unreadable").
+It parses and writes the file with `store.ParseSequence` and a new `store.FormatSequence`, split out of `ReadSequence` and `WriteSequence` in `internal/store/sequence.go`, which keep their behaviour. The errors name the reason in a few words ("could not reach origin", "origin refused the push 10 times", "the counter on origin is unreadable").
 
 The `seed` function is the domain's: it fetches the remote's heads once (`git fetch --no-tags <remote>`), then lists the ticket files under the project's root on each `refs/remotes/<remote>/*` with `git ls-tree -r --name-only`, and returns the highest number of the key found in their codes.
 
@@ -199,3 +199,4 @@ The README gains a short section on teams: the hidden ref, the offline warning, 
 ## Amendments
 
 - 2026-12-05: The CLI prints the warning through its existing warning badge (`warn` in `internal/cli/badge.go`, which `Service.Warn` already uses), so its first word is the badge's in place of the literal `warning:` the Design shows. The doctor's duplicate fix reports a renumber's warning through `Service.Warn`.
+- 2026-12-06: A lost race is retried up to 10 attempts, with a random wait before each retry that grows with the attempt and respects the deadline. Five clones reserving twice each at once failed about one run in eight with 5 attempts. Besides `[rejected]`, a race lost while the server updates the ref reads `[remote rejected]` with `(reference already exists)`, `(failed to update ref)` or `(incorrect old value provided)`, and these are retried too; any other `[remote rejected]`, such as a hook's, is final (`lostRace` in `internal/gitseq/gitseq.go`). AC-3 and AC-8 changed.

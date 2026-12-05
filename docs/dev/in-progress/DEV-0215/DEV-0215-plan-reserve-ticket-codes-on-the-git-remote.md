@@ -120,7 +120,7 @@ After this phase every create, renumber and duplicate fix reserves its code on t
   ```go
   const Ref = "refs/diskette/sequence"
   const DefaultDeadline = 10 * time.Second
-  const Attempts = 5
+  const Attempts = 10
 
   type Remote struct {
       Dir      string        // the repository's working directory
