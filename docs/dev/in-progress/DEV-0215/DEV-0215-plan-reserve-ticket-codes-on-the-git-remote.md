@@ -427,11 +427,11 @@ After this phase `.diskette/sequence` merges itself in any clone set up by `disk
 - Consumes: `store.ParseSequence(data []byte, name, defaultKey string) (map[string]int, error)`; `store.WriteSequence(path, defaultKey string, order []string, counters map[string]int) error`.
 - Produces: `func MergeSequence(ours, theirs, defaultKey string, order []string) error`, which reads both files and writes the larger counter of each key to `ours`.
 
-- [ ] **Step 1: Write the tests.** `TestMergeSequenceTakesTheLarger` with the mixed case above; `TestMergeSequenceBothBare`: `215` and `216` give `216`; `TestMergeSequenceUnreadable`: theirs `nope` returns an error and ours keeps its bytes.
-- [ ] **Step 2: Run them, watch them fail.** `go test ./internal/gitseq/ -run MergeSequence` with a stub returning nil.
-- [ ] **Step 3: Implement.** Read and parse both with `ParseSequence` (any error returns before writing), take the max per key over the union of keys, write with `store.WriteSequence(ours, defaultKey, order, merged)`.
-- [ ] **Step 4: Run them, watch them pass.** `go test ./internal/gitseq/`
-- [ ] **Step 5: Commit.** `feat(gitseq): merge two sequence files to the larger counters`
+- [x] **Step 1: Write the tests.** `TestMergeSequenceTakesTheLarger` with the mixed case above; `TestMergeSequenceBothBare`: `215` and `216` give `216`; `TestMergeSequenceUnreadable`: theirs `nope` returns an error and ours keeps its bytes.
+- [x] **Step 2: Run them, watch them fail.** `go test ./internal/gitseq/ -run MergeSequence` with a stub returning nil.
+- [x] **Step 3: Implement.** Read and parse both with `ParseSequence` (any error returns before writing), take the max per key over the union of keys, write with `store.WriteSequence(ours, defaultKey, order, merged)`.
+- [x] **Step 4: Run them, watch them pass.** `go test ./internal/gitseq/`
+- [x] **Step 5: Commit.** `feat(gitseq): merge two sequence files to the larger counters`
 
 ### Task 10: Install the driver, the hidden command and init
 
@@ -464,11 +464,11 @@ After this phase `.diskette/sequence` merges itself in any clone set up by `disk
 
   and the hidden command `diskette sequence BASE OURS THEIRS PATH`.
 
-- [ ] **Step 1: Write the tests.** In `driver_test.go`: `TestInstallDriverIsIdempotent` (twice, one line, and `git config --local --get merge.diskette-sequence.driver` reads `diskette sequence %O %A %B %P`); `TestDriverProblems` (fresh repo: both true; after install: both false; outside git: both false). In `sequence_test.go` (the package has no `TestMain` today), a new `TestMain` builds the binary once with `go build -o <tmp>/diskette ./cmd/diskette` and prepends `<tmp>` to `PATH`; `TestGitMergeUsesTheDriver`: a repo with a project at key ABC, `InstallDriver`, a commit with `214`, a branch setting `216`, main setting `215`; `git merge` exits 0 and the file reads `216`. `TestGitRebaseUsesTheDriver` and `TestGitCherryPickUsesTheDriver` do the same through `git rebase main` and `git cherry-pick`. `TestUnreadableSideLeavesAConflict`: theirs `nope`, `git merge` exits 1 and `git diff --name-only --diff-filter=U` lists `.diskette/sequence`. `TestInitInstallsTheDriver`: `run(t, "init", ...)` inside a fresh `git init` folder leaves both parts; outside git it writes no `.gitattributes`.
-- [ ] **Step 2: Run them, watch them fail.** `go test ./internal/gitseq/ ./internal/cli/ -run 'Driver|Git|Init'` against stubs.
-- [ ] **Step 3: Implement.** `InstallDriver`: return nil outside a git repository (`git rev-parse --show-toplevel` fails); add `Attribute` to `<dir>/.gitattributes` once (a line-equal check, creating the file when missing, a newline added before it when the file does not end in one); run `git config --local merge.diskette-sequence.name "diskette sequence counters"` and `git config --local merge.diskette-sequence.driver "diskette sequence %O %A %B %P"` with `cmd.Dir = dir`. `DriverProblems` checks the line and `git config --local --get merge.diskette-sequence.driver`. `sequence.go`: a cobra command with `Hidden: true`, `Use: "sequence BASE OURS THEIRS PATH"`, exactly 4 args; it loads the project with `config.Load(filepath.Dir(filepath.Dir(PATH)))` (git runs the driver at the top level and `PATH` is relative to it) and calls `gitseq.MergeSequence(OURS, THEIRS, cfg.Project.Key, cfg.Keys())`; an error goes to stderr and exits 1. Register it in `root.AddCommand`. In `init.go`, after `config.Init`, call `gitseq.InstallDriver(wd)` and return its error; the command's `Long` gains: "In a git repository it also sets up the merge driver that resolves .diskette/sequence to the larger counter of each key."
-- [ ] **Step 4: Run them, watch them pass.** `go test ./internal/gitseq/ ./internal/cli/`
-- [ ] **Step 5: Commit.** `feat(cli): merge the sequence file with a git merge driver`
+- [x] **Step 1: Write the tests.** In `driver_test.go`: `TestInstallDriverIsIdempotent` (twice, one line, and `git config --local --get merge.diskette-sequence.driver` reads `diskette sequence %O %A %B %P`); `TestDriverProblems` (fresh repo: both true; after install: both false; outside git: both false). In `sequence_test.go` (the package has no `TestMain` today), a new `TestMain` builds the binary once with `go build -o <tmp>/diskette ./cmd/diskette` and prepends `<tmp>` to `PATH`; `TestGitMergeUsesTheDriver`: a repo with a project at key ABC, `InstallDriver`, a commit with `214`, a branch setting `216`, main setting `215`; `git merge` exits 0 and the file reads `216`. `TestGitRebaseUsesTheDriver` and `TestGitCherryPickUsesTheDriver` do the same through `git rebase main` and `git cherry-pick`. `TestUnreadableSideLeavesAConflict`: theirs `nope`, `git merge` exits 1 and `git diff --name-only --diff-filter=U` lists `.diskette/sequence`. `TestInitInstallsTheDriver`: `run(t, "init", ...)` inside a fresh `git init` folder leaves both parts; outside git it writes no `.gitattributes`.
+- [x] **Step 2: Run them, watch them fail.** `go test ./internal/gitseq/ ./internal/cli/ -run 'Driver|Git|Init'` against stubs.
+- [x] **Step 3: Implement.** `InstallDriver`: return nil outside a git repository (`git rev-parse --show-toplevel` fails); add `Attribute` to `<dir>/.gitattributes` once (a line-equal check, creating the file when missing, a newline added before it when the file does not end in one); run `git config --local merge.diskette-sequence.name "diskette sequence counters"` and `git config --local merge.diskette-sequence.driver "diskette sequence %O %A %B %P"` with `cmd.Dir = dir`. `DriverProblems` checks the line and `git config --local --get merge.diskette-sequence.driver`. `sequence.go`: a cobra command with `Hidden: true`, `Use: "sequence BASE OURS THEIRS PATH"`, exactly 4 args; it loads the project with `config.Load(filepath.Dir(filepath.Dir(PATH)))` (git runs the driver at the top level and `PATH` is relative to it) and calls `gitseq.MergeSequence(OURS, THEIRS, cfg.Project.Key, cfg.Keys())`; an error goes to stderr and exits 1. Register it in `root.AddCommand`. In `init.go`, after `config.Init`, call `gitseq.InstallDriver(wd)` and return its error; the command's `Long` gains: "In a git repository it also sets up the merge driver that resolves .diskette/sequence to the larger counter of each key."
+- [x] **Step 4: Run them, watch them pass.** `go test ./internal/gitseq/ ./internal/cli/`
+- [x] **Step 5: Commit.** `feat(cli): merge the sequence file with a git merge driver`
 
 ### Task 11: Doctor and check
 
@@ -485,11 +485,11 @@ After this phase `.diskette/sequence` merges itself in any clone set up by `disk
 - Consumes: `func DriverProblems(dir string) (attributes, entry bool, err error)`; `func InstallDriver(dir string) error`.
 - Produces: kinds `gitattributes` and `merge-driver` in `health.Kinds`, after `sequence`.
 
-- [ ] **Step 1: Write the tests.** `TestScanReportsTheMergeDriver`: a project in a fresh `git init` repository reports both kinds, messages "`.gitattributes` has no merge driver line for .diskette/sequence" and "this clone has no diskette-sequence merge driver; diskette doctor --fix adds it"; outside git neither. `TestFixInstallsTheMergeDriver`: `Fix` returns both fixed and a rescan finds neither. `TestCheckIgnoresTheDriverEntry` in `sequence_test.go`: `run(t, "check")` in a repo with the line and no entry exits 0.
-- [ ] **Step 2: Run them, watch them fail.** `go test ./internal/health/ ./internal/cli/ -run 'MergeDriver|DriverEntry'`
-- [ ] **Step 3: Implement.** Add the kinds to `Kinds` after `sequence`, a scan step after `s.sequence` calling `gitseq.DriverProblems(s.cfg.Dir)` that adds `gitattributes` with path `.gitattributes` and `merge-driver` with path `.git/config`; in `Fix`, both kinds call `gitseq.InstallDriver(cfg.Dir)` and return the message "set up the sequence merge driver" (the second finds nothing left and is skipped by the rescan before each kind). In `checkCmd`, drop problems of kind `merge-driver` before counting. The doctor's `Long` gains: "--fix also sets up the merge driver for .diskette/sequence in this clone."
-- [ ] **Step 4: Run them, watch them pass.** `go test ./internal/health/ ./internal/cli/ ./internal/domain/`
-- [ ] **Step 5: Commit.** `feat(health): report and fix a missing sequence merge driver`
+- [x] **Step 1: Write the tests.** `TestScanReportsTheMergeDriver`: a project in a fresh `git init` repository reports both kinds, messages "`.gitattributes` has no merge driver line for .diskette/sequence" and "this clone has no diskette-sequence merge driver; diskette doctor --fix adds it"; outside git neither. `TestFixInstallsTheMergeDriver`: `Fix` returns both fixed and a rescan finds neither. `TestCheckIgnoresTheDriverEntry` in `sequence_test.go`: `run(t, "check")` in a repo with the line and no entry exits 0.
+- [x] **Step 2: Run them, watch them fail.** `go test ./internal/health/ ./internal/cli/ -run 'MergeDriver|DriverEntry'`
+- [x] **Step 3: Implement.** Add the kinds to `Kinds` after `sequence`, a scan step after `s.sequence` calling `gitseq.DriverProblems(s.cfg.Dir)` that adds `gitattributes` with path `.gitattributes` and `merge-driver` with path `.git/config`; in `Fix`, both kinds call `gitseq.InstallDriver(cfg.Dir)` and return the message "set up the sequence merge driver" (the second finds nothing left and is skipped by the rescan before each kind). In `checkCmd`, drop problems of kind `merge-driver` before counting. The doctor's `Long` gains: "--fix also sets up the merge driver for .diskette/sequence in this clone."
+- [x] **Step 4: Run them, watch them pass.** `go test ./internal/health/ ./internal/cli/ ./internal/domain/`
+- [x] **Step 5: Commit.** `feat(health): report and fix a missing sequence merge driver`
 
 ### Task 12: Document it
 
@@ -500,15 +500,15 @@ After this phase `.diskette/sequence` merges itself in any clone set up by `disk
 
 - Modify: `README.md`
 
-- [ ] **Step 1: Write.** A `## Teams` section after `## Configuration`: in a git repository with a remote, each new code is reserved on the remote's hidden ref `refs/diskette/sequence`, so two clones never mint the same code; `sequence.remote` in `.diskette/config.yml` names the remote or turns it `off`; offline, filing uses the local counter and warns, and `diskette doctor` finds a clash after a merge and `--fix` renumbers it; run `diskette doctor --fix` once per clone to set up the merge driver for `.diskette/sequence`. One paragraph per point, no hard wrap.
-- [ ] **Step 2: Run the spelling lint.** `npm --prefix web run lint:spelling` (cspell covers the repository's Markdown).
-- [ ] **Step 3: Commit.** `docs: explain reserved codes and the sequence merge driver`
+- [x] **Step 1: Write.** A `## Teams` section after `## Configuration`: in a git repository with a remote, each new code is reserved on the remote's hidden ref `refs/diskette/sequence`, so two clones never mint the same code; `sequence.remote` in `.diskette/config.yml` names the remote or turns it `off`; offline, filing uses the local counter and warns, and `diskette doctor` finds a clash after a merge and `--fix` renumbers it; run `diskette doctor --fix` once per clone to set up the merge driver for `.diskette/sequence`. One paragraph per point, no hard wrap.
+- [x] **Step 2: Run the spelling lint.** `npm --prefix web run lint:spelling` (cspell covers the repository's Markdown).
+- [x] **Step 3: Commit.** `docs: explain reserved codes and the sequence merge driver`
 
 ### Testing
 
-- [ ] **Unit** · `internal/gitseq/driver_test.go`: merge rule, idempotent install, problems.
-- [ ] **Feature** · `internal/cli/sequence_test.go`: real `git merge`, `git rebase`, `git cherry-pick` through the built binary, the conflict on an unreadable side, `init`, `check`; `internal/health/health_test.go`: report and fix.
-- [ ] **Verification** · Spec VP-7, VP-8 (use the `verification` skill).
+- [x] **Unit** · `internal/gitseq/driver_test.go`: merge rule, idempotent install, problems.
+- [x] **Feature** · `internal/cli/sequence_test.go`: real `git merge`, `git rebase`, `git cherry-pick` through the built binary, the conflict on an unreadable side, `init`, `check`; `internal/health/health_test.go`: report and fix.
+- [x] **Verification** · Spec VP-7, VP-8 (use the `verification` skill). 2026-12-06: `go test -count=1 ./...` green apart from `TestScripts/mcp` (fails at the branch base too); gofmt and vet clean. Manual driven with the built binary on PATH: `diskette init` wrote `.diskette/sequence merge=diskette-sequence`; merging 7 into 5 gave 7 with no conflict; with the driver entry removed, `diskette check` printed no problems and exited 0, `diskette doctor` reported `merge-driver`, and `--fix` printed `fixed merge-driver  .git/config  set up the sequence merge driver`.
 
 ##### Manual *(covers VP-7, VP-8)*
 
