@@ -416,8 +416,9 @@ export const useDropMenu = (props, onPick, panel, onStep, subPanel = ref(null), 
   };
 
   /**
-   * The pointer is on the item at index i of the main panel: focus follows it, and its submenu opens after a short wait
-   * while an open submenu of another item closes after a longer one. A phone has no hover.
+   * The pointer is on the item at index i of the main panel: focus follows it unless the search field holds focus, so
+   * typing carries on, and its submenu opens after a short wait while an open submenu of another item closes after a
+   * longer one. A phone has no hover.
    *
    * @param {number} i - The item's index in the panel's list.
    */
@@ -426,7 +427,8 @@ export const useDropMenu = (props, onPick, panel, onStep, subPanel = ref(null), 
     const it = view.value[i];
     if (!it || it.separator || it.heading) return;
     clearHover();
-    rows()[rowIndex(i)]?.focus();
+    const input = field();
+    if (!input || document.activeElement !== input) rows()[rowIndex(i)]?.focus();
     if (it.submenu && !it.disabled) {
       if (sub.value !== i) hoverTimer = setTimeout(() => openSub(i, false), OPEN_DELAY);
     } else if (sub.value >= 0) {

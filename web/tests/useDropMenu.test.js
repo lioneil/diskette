@@ -1156,6 +1156,18 @@ describe('the search field keys', () => {
     app.unmount();
   });
 
+  it('keeps focus in the field when the pointer moves over a row, and still moves it from a row', async () => {
+    const { input, rows, menu, press, app } = await open([alice, bob, carol]);
+    menu.hoverItem(1);
+    expect(document.activeElement).toBe(input);
+    press('c', { target: input });
+    expect(document.activeElement).toBe(input);
+    rows()[0].focus();
+    menu.hoverItem(2);
+    expect(document.activeElement).toBe(rows()[2]);
+    app.unmount();
+  });
+
   it('closes on Tab from the field', async () => {
     const { menu, press, app } = await open([alice, bob]);
     press('Tab');
