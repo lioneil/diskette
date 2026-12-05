@@ -73,6 +73,8 @@ defineExpose({ open });
               :class="['ticket-breadcrumbs-crumb', { 'ticket-breadcrumbs-unset': !ticket.parent }]"
               :aria-label="epic.label"
               :items="epicItems"
+              searchable
+              search-aria-label="Search epics"
               :to="epicLink"
               :read-only="!epicItems && !epicLink"
               @pick="pick('epic', $event)"

@@ -172,4 +172,21 @@ describe('the ticket breadcrumbs', () => {
     const nav = await mount({ code: 'DEV-0017', type: 'epic' });
     expect(nav.querySelector('button[aria-label="Type: Epic"]')).not.toBeNull();
   });
+
+  it('opens the epic menu with a field named Search epics', async () => {
+    const nav = await mount({ type: 'feature' });
+    nav.querySelector('[data-field="epic"]').click();
+    await nextTick();
+    await nextTick();
+    expect(document.body.querySelector('input[aria-label="Search epics"]')).not.toBeNull();
+  });
+
+  it('opens the sprint menu with no field', async () => {
+    const nav = await mount({ type: 'feature' });
+    nav.querySelector('[data-field="sprint"]').click();
+    await nextTick();
+    await nextTick();
+    expect(document.body.querySelector('[role="menu"]')).not.toBeNull();
+    expect(document.body.querySelector('input[aria-label^="Search"]')).toBeNull();
+  });
 });

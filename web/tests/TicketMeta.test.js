@@ -115,3 +115,36 @@ describe('TicketMeta variant', () => {
     expect(card.classList).toContain('sheet-variant-plain');
   });
 });
+
+describe('TicketMeta search fields', () => {
+  // Opens the menu of the chip for the field and waits for the teleported panel.
+  async function openChip(field, ticket = {}) {
+    useMeta().meta.value = { can_write: true, columns: [], team: [{ username: 'ada', name: 'Ada' }] };
+    window.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
+    mount(ticket).querySelector(`[data-field="${field}"]`).click();
+    await nextTick();
+    await nextTick();
+  }
+
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('opens the assignee menu with a field named Search assignees', async () => {
+    await openChip('assignee');
+    expect(document.body.querySelector('input[aria-label="Search assignees"]')).not.toBeNull();
+  });
+
+  it('opens the Priority menu with no field', async () => {
+    await openChip('priority');
+    expect(document.body.querySelector('[role="menu"]')).not.toBeNull();
+    expect(document.body.querySelector('input[aria-label^="Search"]')).toBeNull();
+  });
+
+  it('draws the chips of a viewer as plain text', async () => {
+    useMeta().meta.value = { can_write: false, columns: [], team: [] };
+    const chip = mount({}).querySelector('[data-field="assignee"]');
+    expect(chip.tagName).not.toBe('BUTTON');
+    expect(document.body.querySelector('input[aria-label^="Search"]')).toBeNull();
+  });
+});

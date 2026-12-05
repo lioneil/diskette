@@ -274,7 +274,7 @@ const wire = () => {
  *   itemsPerPage: import('vue').Ref<number>,
  *   itemsPerPageOptions: number[],
  *   archived: import('vue').Ref<boolean>,
- *   menus: import('vue').ComputedRef<{ key: string, label: string, options: object[], noDataText?: string }[]>,
+ *   menus: import('vue').ComputedRef<{ key: string, label: string, options: object[], noDataText?: string, searchable?: boolean, searchAriaLabel?: string }[]>,
  *   anyMenuFilter: import('vue').ComputedRef<boolean>,
  *   clear: () => void,
  *   clearAll: () => void,

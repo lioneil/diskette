@@ -10,7 +10,7 @@ import { useFormat } from '@/composables/useFormat.js';
  * Provides the filter menus and the count they produce, for the board's toolbar.
  *
  * @returns {{
- *   menus: import('vue').ComputedRef<{ key: string, label: string, options: { value: string, label: string, prio?: string, handle?: string, nobody?: boolean, type?: string }[], noDataText?: string }[]>,
+ *   menus: import('vue').ComputedRef<{ key: string, label: string, options: { value: string, label: string, prio?: string, handle?: string, nobody?: boolean, type?: string }[], noDataText?: string, searchable?: boolean, searchAriaLabel?: string }[]>,
  *   anyMenuFilter: import('vue').ComputedRef<boolean>,
  *   filtering: import('vue').ComputedRef<boolean>,
  *   count: import('vue').ComputedRef<string>,

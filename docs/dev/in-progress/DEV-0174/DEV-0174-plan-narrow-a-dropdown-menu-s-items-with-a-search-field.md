@@ -410,15 +410,15 @@ The pinned rows, the searchable filter menu definitions and the callers that set
 - Consumes: the menu definitions' `searchable` and `searchAriaLabel` (Task 9) and the props of Task 8.
 - Produces: the listed menus draw the field.
 
-- [ ] **Step 1: Write the failing tests:**
+- [x] **Step 1: Write the failing tests:**
   - `BoardToolbar.test.js`: `it('opens the Assignee and Label menus with a named search field')` and `it('opens the Type menu with no field')`.
   - `TicketMeta.test.js`: `it('opens the assignee menu with a field named Search assignees')`, and the Priority menu with none; a viewer's chips are plain text.
   - `TicketBreadcrumbs.test.js`: `it('opens the epic menu with a field named Search epics')` and the sprint menu with none.
   - `NewTicketModal.test.js`: `it('gives the Assignee and Epic selects a search field and no other select')`.
-- [ ] **Step 2: Run them, watch them fail:** `cd /Users/lioneil/Code/lioneil/diskette/web && npx vitest run tests/BoardToolbar.test.js tests/TicketMeta.test.js tests/TicketBreadcrumbs.test.js tests/NewTicketModal.test.js`; each searchable case fails finding no input.
-- [ ] **Step 3: Implement** the bindings named in Code grounding.
-- [ ] **Step 4: Run them, watch them pass:** the same command, then `npx vitest run`, `npm run lint` and `npm run lint:rules`.
-- [ ] **Step 5: Commit.** `feat(web): search the assignee, epic, label and sprint menus`
+- [x] **Step 2: Run them, watch them fail:** `cd /Users/lioneil/Code/lioneil/diskette/web && npx vitest run tests/BoardToolbar.test.js tests/TicketMeta.test.js tests/TicketBreadcrumbs.test.js tests/NewTicketModal.test.js`; each searchable case fails finding no input.
+- [x] **Step 3: Implement** the bindings named in Code grounding.
+- [x] **Step 4: Run them, watch them pass:** the same command, then `npx vitest run`, `npm run lint` and `npm run lint:rules`.
+- [x] **Step 5: Commit.** `feat(web): search the assignee, epic, label and sprint menus`
 
 ### Testing
 

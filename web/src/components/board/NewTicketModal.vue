@@ -50,10 +50,13 @@ const rows = computed(() => [
   ],
   [
     { field: 'lane', label: 'Lane' },
-    { field: 'assignee', label: 'Assignee' },
+    { field: 'assignee', label: 'Assignee', search: 'Search assignees' },
   ],
   [{ field: 'points' }, ...(isUsingSprints.value ? [{ field: 'sprint', label: 'Sprint' }] : [])],
-  [{ field: 'parent', label: 'Epic' }, ...(hasSeveralKeys.value ? [{ field: 'key', label: 'Key' }] : [])],
+  [
+    { field: 'parent', label: 'Epic', search: 'Search epics' },
+    ...(hasSeveralKeys.value ? [{ field: 'key', label: 'Key' }] : []),
+  ],
 ]);
 </script>
 
@@ -99,6 +102,8 @@ const rows = computed(() => [
                   :label="s.label"
                   :name="s.label"
                   :items="menus[s.field]"
+                  :searchable="!!s.search"
+                  :search-aria-label="s.search"
                   :value="chosen(s.field)"
                   :disabled="isDisabled(s.field)"
                   @pick="pick(s.field, $event)"

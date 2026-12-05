@@ -45,6 +45,8 @@ const isPhone = useMediaQuery('(max-width: 760px)');
           :text="m.label"
           :options="m.options"
           :no-data-text="m.noDataText"
+          :searchable="m.searchable"
+          :search-aria-label="m.searchAriaLabel"
           :disabled="disabled"
         />
       </Flex>

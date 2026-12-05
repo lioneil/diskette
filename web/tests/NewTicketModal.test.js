@@ -115,3 +115,35 @@ describe('NewTicketModal Points row', () => {
     expect(pointsRow().classList).toContain('grid-columns-2');
   });
 });
+
+describe('NewTicketModal search fields', () => {
+  afterEach(() => {
+    app?.unmount();
+    root?.remove();
+    document.body.innerHTML = '';
+  });
+
+  // The names of the search fields drawn by opening the select with the id in a freshly mounted modal.
+  async function fieldsOf(id) {
+    window.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
+    await mount({ key: 'DEV', keys: ['DEV', 'ABC'], sprints: true, team: [{ username: 'ada', name: 'Ada' }] });
+    document.getElementById(id).click();
+    await nextTick();
+    await nextTick();
+    const names = [...document.body.querySelectorAll('input[aria-label^="Search"]')].map((i) =>
+      i.getAttribute('aria-label'),
+    );
+    app.unmount();
+    root.remove();
+    document.body.innerHTML = '';
+    return names;
+  }
+
+  it('gives the Assignee and Epic selects a search field and no other select', async () => {
+    expect(await fieldsOf('nt-assignee-value')).toEqual(['Search assignees']);
+    expect(await fieldsOf('nt-parent-value')).toEqual(['Search epics']);
+    for (const field of ['type', 'priority', 'lane', 'sprint', 'key']) {
+      expect(await fieldsOf(`nt-${field}-value`)).toEqual([]);
+    }
+  });
+});

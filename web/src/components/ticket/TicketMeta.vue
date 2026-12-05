@@ -119,6 +119,8 @@ defineExpose({ openField });
             shortcut="A"
             :aria-label="names.assignee"
             :items="canWrite ? menus.assignee : null"
+            searchable
+            search-aria-label="Search assignees"
             :read-only="!canWrite"
             @pick="pick('assignee', $event)"
             @step="step('assignee', $event)"

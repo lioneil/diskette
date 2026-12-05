@@ -149,7 +149,7 @@ const wire = () => {
  * @returns {{
  *   filters: { type: string[], priority: string[], assignee: string[], label: string[], column: string[], epic: string[] },
  *   sort: { field: string, direction: 'asc' | 'desc', doneLast: boolean },
- *   menus: import('vue').ComputedRef<{ key: string, label: string, options: { value: string, label: string, prio?: string, handle?: string, nobody?: boolean, type?: string }[], noDataText?: string }[]>,
+ *   menus: import('vue').ComputedRef<{ key: string, label: string, options: { value: string, label: string, prio?: string, handle?: string, nobody?: boolean, type?: string }[], noDataText?: string, searchable?: boolean, searchAriaLabel?: string }[]>,
  *   anyMenuFilter: import('vue').ComputedRef<boolean>,
  *   clear: () => void,
  *   sortItems: import('vue').ComputedRef<object[]>,
