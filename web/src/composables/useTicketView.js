@@ -8,6 +8,12 @@ const matchesOrNone = (chosen, value) => {
   return chosen.includes(value) || (!value && chosen.includes(NONE));
 };
 
+// With NONE chosen, a ticket that is not an epic and has no parent matches as well as one under a chosen epic. An epic
+// has no parent too, but it belongs to no epic, so it never passes for NONE.
+const matchesEpic = (chosen, t) => {
+  return chosen.includes(t.parent) || (chosen.includes(NONE) && t.type !== 'epic' && !t.parent);
+};
+
 const matchesFilters = (t, f) => {
   if (f.type?.length && !f.type.includes(t.type)) return false;
   if (f.priority?.length && !f.priority.includes(t.priority)) return false;
@@ -15,7 +21,7 @@ const matchesFilters = (t, f) => {
   if (f.sprint?.length && !matchesOrNone(f.sprint, t.sprint)) return false;
   if (f.label?.length && !(t.labels || []).some((l) => f.label.includes(l))) return false;
   if (f.column?.length && !f.column.includes(t.column)) return false;
-  if (f.epic?.length && !f.epic.includes(t.parent)) return false;
+  if (f.epic?.length && !matchesEpic(f.epic, t)) return false;
   return true;
 };
 
@@ -45,7 +51,8 @@ const menuValues = (tickets, chosen, pick) => {
  *   compareCodes: (a: string, b: string) => number,
  *   menuValues: (tickets: object[], chosen: string[], pick: (ticket: object) => (string | undefined)[]) => string[],
  * }} The filter value for no assignee or no sprint, the rank of each priority, the test that returns whether a ticket
- *   passes every filter that has a value chosen, the comparison that orders codes by prefix and then by number, and the
+ *   passes every filter that has a value chosen (NONE in epic selects a ticket that is not an epic and has no parent),
+ *   the comparison that orders codes by prefix and then by number, and the
  *   function that returns the values a menu offers: those on the tickets plus any chosen value other than NONE.
  */
 export const useTicketView = () => {
