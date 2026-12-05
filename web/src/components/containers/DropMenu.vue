@@ -292,8 +292,10 @@ defineExpose({ show, hide, open: isOpen });
   flex: 1;
   min-height: 0;
 }
+/* The field draws at full width; auto lets the column stretch it inside its side margins */
 .drop-menu-search {
   flex-shrink: 0;
+  width: auto;
   margin: 3px 3px 5px;
 }
 /* A heading row labels the items after it and is not one of them */
