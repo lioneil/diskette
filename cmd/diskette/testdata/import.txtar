@@ -4,8 +4,6 @@ exec git config user.email ada@example.com
 exec git config user.name 'Ada Lovelace'
 env GIT_AUTHOR_DATE=2026-07-03T02:46:22+08:00
 env GIT_COMMITTER_DATE=2026-07-03T02:46:22+08:00
-exec git config merge.diskette-sequence.driver 'diskette sequence %O %A %B %P'
-cp attributes .gitattributes
 exec git add -A
 exec git commit -qm tracker
 diskette import
@@ -56,12 +54,14 @@ grep '\[cache\]\(\.\./dev/backlog/ABC-0001/ABC-0001-ticket-cache-the-config\.md\
 diskette check
 stdout '^no problems$'
 
+# the import sets up the merge driver as init does
+grep '^\.diskette/sequence merge=diskette-sequence$' .gitattributes
+exec git config --get merge.diskette-sequence.driver
+stdout 'diskette sequence'
+
 # import runs once
 ! diskette import
 stderr 'this project already has diskette tickets'
-
--- attributes --
-.diskette/sequence merge=diskette-sequence
 
 -- docs/DEVELOPMENT.md --
 # Board

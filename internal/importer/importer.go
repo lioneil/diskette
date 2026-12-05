@@ -19,6 +19,7 @@ import (
 	"github.com/lioneil/diskette/internal/api"
 	"github.com/lioneil/diskette/internal/config"
 	"github.com/lioneil/diskette/internal/fail"
+	"github.com/lioneil/diskette/internal/gitseq"
 	"github.com/lioneil/diskette/internal/health"
 	"github.com/lioneil/diskette/internal/index"
 	"github.com/lioneil/diskette/internal/lock"
@@ -120,6 +121,10 @@ func Run(dir string) (Result, error) {
 		return Result{}, err
 	}
 	if _, err := ix.Refresh(); err != nil {
+		return Result{}, err
+	}
+	// An import in a git repository sets up the merge driver as init does, so the scan below finds it in place.
+	if err := gitseq.InstallDriver(dir); err != nil {
 		return Result{}, err
 	}
 	problems, err := health.Scan(cfg)

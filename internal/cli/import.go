@@ -13,7 +13,7 @@ func (a *app) importCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:   "import",
 		Short: "Turn the tracker layout in this folder into a diskette project",
-		Long:  "The tracker folder is .agent-kit.md's tracker_dir, else docs. Import moves the files and rewrites their links but stages nothing.",
+		Long:  "The tracker folder is .agent-kit.md's tracker_dir, else docs. Import moves the files and rewrites their links but stages nothing. In a git repository it also sets up the merge driver that resolves .diskette/sequence to the larger counter of each key.",
 		Args:  args(0, "import"),
 		RunE: func(*cobra.Command, []string) error {
 			wd, err := os.Getwd()
