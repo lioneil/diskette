@@ -564,13 +564,18 @@ After this phase `.diskette/sequence` merges itself in any clone set up by `disk
 
 ## User Testing Guide
 
-*Needs you: Setup step 2 (a private GitHub repository you own, reachable over ssh with your agent loaded).*
+*Rehearsed 2026-12-06: driven once with a local bare repository standing in for GitHub, 7 steps corrected and re-driven.*
+*Needs you: Setup step 2 (a private GitHub repository you own, reachable over ssh with your agent loaded), and the GitHub-only checks in Walkthrough steps 1, 3, 4 and 5.*
 
 ### Setup
 
-1. Build the binary onto `PATH` for this shell:
+1. Build the web board and the binary onto `PATH` for this shell. The binary embeds the board's built files, so build the board first:
 
    ```
+   cd web
+   npm ci
+   npm run build
+   cd ..
    go build -o /tmp/seqbin/diskette ./cmd/diskette
    export PATH=/tmp/seqbin:$PATH
    ```
@@ -579,67 +584,133 @@ After this phase `.diskette/sequence` merges itself in any clone set up by `disk
 3. Make two clones of it:
 
    ```
-   mkdir -p /tmp/sequt && cd /tmp/sequt
+   mkdir -p /tmp/sequt
+   cd /tmp/sequt
    git clone -q git@github.com:<you>/diskette-seq-scratch.git a
    git clone -q git@github.com:<you>/diskette-seq-scratch.git b
    ```
 
+   Git warns that you appear to have cloned an empty repository, once per clone. That is expected.
+
 ### Walkthrough *(covers VP-1, VP-3, VP-4, VP-5, VP-6, VP-7, VP-8, VP-9)*
 
-1. In clone `a`, initialise a project and push it (US-6: init sets up the driver):
+1. In clone `a`, initialise a project and push it (US-6: init sets up the driver). GitHub accepting the push is a check only you can make:
 
    ```
    cd /tmp/sequt/a
    diskette init --key ST --name Scratch
-   git add -A && git commit -qm init && git push -q origin HEAD
+   git add -A
+   git commit -qm init
+   git push -q origin HEAD
    ```
+
+   Expect `initialised ST in docs/dev`.
 
 2. In clone `b`, pull, and expect `diskette doctor` to report `merge-driver` only; run the fix:
 
    ```
-   cd /tmp/sequt/b && git pull -q
+   cd /tmp/sequt/b
+   git pull -q
    diskette doctor
    diskette doctor --fix
    ```
 
-3. On a branch in `b`, file a ticket and time it (US-1, US-4): expect `ST-0001` and a real time under 3 s:
+   Expect:
+
+   ```
+   merge-driver  .git/config  this clone has no diskette-sequence merge driver; diskette doctor --fix adds it
+   fixed merge-driver  .git/config  set up the sequence merge driver
+   no problems
+   ```
+
+3. On a branch in `b`, file a ticket and time it (US-1, US-4). Expect `ST-0001` and a real time under 3 s against GitHub:
 
    ```
    git switch -qc feature/one
    time diskette new "From b"
    ```
 
-4. In `a`, on another branch, file a ticket and time it: expect `ST-0002`, under 3 s:
+   Expect `ST-0001	docs/dev/backlog/ST-0001/ST-0001-ticket-from-b.md` followed by the `time` line.
+
+4. In `a`, on another branch, file a ticket and time it. Expect `ST-0002` and under 3 s against GitHub:
 
    ```
-   cd /tmp/sequt/a && git switch -qc feature/two
+   cd /tmp/sequt/a
+   git switch -qc feature/two
    time diskette new "From a"
    ```
 
-5. Expect the ref on GitHub, and a plain fetch in `b` to leave it alone (VP-6):
+   Expect `ST-0002	docs/dev/backlog/ST-0002/ST-0002-ticket-from-a.md`.
+
+5. Expect the ref on GitHub, and a plain fetch in `b` to leave the local copy of it alone (VP-6):
 
    ```
    git ls-remote origin refs/diskette/sequence
+   cd /tmp/sequt/b
+   git fetch -q
+   git ls-remote origin refs/diskette/sequence
+   git for-each-ref refs/diskette
    ```
+
+   Expect one line from each `ls-remote`, the same hash both times (`refs/diskette/sequence`). `for-each-ref` shows `commit	refs/diskette/sequence` with a different, older hash: the fetch did not move it.
 
 6. Go offline by naming a remote that does not exist, file a ticket and expect `ST-0003` with a warning naming `nowhere` (US-3, US-9):
 
    ```
+   cd /tmp/sequt/a
    printf 'sequence:\n  remote: nowhere\n' >> .diskette/config.yml
    diskette new "Offline"
    ```
 
-7. Put the config back with `git checkout .diskette/config.yml`, commit both branches' tickets, merge `feature/one` and `feature/two` into `main` in clone `a`, and expect no conflict in `.diskette/sequence` (US-5):
+   Expect on stderr:
 
    ```
-   git add -A && git commit -qm two
-   cd /tmp/sequt/b && git add -A && git commit -qm one && git push -q origin feature/one
-   cd /tmp/sequt/a && git fetch -q && git switch -q main
-   git merge -q feature/two -m two && git merge -q origin/feature/one -m one
+   warning: ST-0003 is not reserved on nowhere (could not reach nowhere); diskette doctor finds a clash after a merge
+   ```
+
+   and on stdout `ST-0003	docs/dev/backlog/ST-0003/ST-0003-ticket-offline.md`.
+
+7. Still offline in `a`, serve the board in the foreground (US-3: the web board shows the warning too):
+
+   ```
+   diskette serve --port 7791
+   ```
+
+   Open http://127.0.0.1:7791, press the Backlog lane's New ticket button, type `From the board` and press Enter. Expect a warning toast with this copy, which stays about 8 seconds and then fades:
+
+   ```
+   Created ST-0004, but its code isn't reserved on the remote, so a teammate's ticket may share it.
+   ```
+
+   Stop the server with Ctrl+C.
+
+8. Put the config back with `git checkout .diskette/config.yml`, commit both branches' tickets, merge `feature/one` and `feature/two` into `main` in clone `a`, and expect no conflict in `.diskette/sequence` (US-5):
+
+   ```
+   git checkout .diskette/config.yml
+   git add -A
+   git commit -qm two
+   cd /tmp/sequt/b
+   git add -A
+   git commit -qm one
+   git push -q origin feature/one
+   cd /tmp/sequt/a
+   git fetch -q
+   git switch -q main
+   git merge -q feature/two -m two
+   git merge -q origin/feature/one -m one
    cat .diskette/sequence
    ```
 
-8. Expect `diskette doctor` to report no duplicate (US-1, US-7).
+   Expect `Auto-merging .diskette/sequence` from the second merge, no conflict, and `4` from `cat`.
+
+9. Expect `diskette doctor` to report no duplicate (US-1, US-7):
+
+   ```
+   diskette doctor
+   ```
+
+   Expect `no problems`.
 
 ### Cleanup
 
