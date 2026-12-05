@@ -155,7 +155,8 @@ const fail = (e) => toast(e.message, 'warning');
  *   toast on success, the empty string makes none, and the default says where the card went; the card's epic moves to the
  *   column its tickets give and is announced once the server accepts, and goes back when it refuses), the function that
  *   creates a ticket from fields and puts its card at the bottom of its lane (the toast reads message(saved) when the
- *   caller gives one, else Created and the code), the functions that link two tickets,
+ *   caller gives one, else Created and the code, and a warning toast replaces it when the server could not reserve the
+ *   code on the git remote), the functions that link two tickets,
  *   remove a link the drawer shows (a link the other ticket holds, shown as blocked-by or duplicated-by, is removed from
  *   that ticket's file) and add a document of a
  *   kind (each resolves whether it succeeded, or the document), the functions that archive and delete a ticket and
@@ -322,13 +323,20 @@ export const useTicketWrites = (open = null) => {
     }
   };
 
-  // Creates a ticket from fields and puts its card at the bottom of its lane; the toast is message(saved) when given.
+  // Creates a ticket from fields and puts its card at the bottom of its lane; the toast is message(saved) when given, and a warning toast replaces it when the server could not reserve the code.
   const create = async (fields, message) => {
     try {
       const saved = await run('', () => createTicket(fields));
       // CARD_KEYS lists every required field of a ticket.
       tickets.value = [...tickets.value, /** @type {import('@/api/tickets.js').Ticket} */ (pick(saved, CARD_KEYS))];
-      toast(message ? message(saved) : `Created ${saved.code}`);
+      if (saved.warning) {
+        toast(
+          `Created ${saved.code}, but its code isn't reserved on the remote, so a teammate's ticket may share it.`,
+          'warning',
+        );
+      } else {
+        toast(message ? message(saved) : `Created ${saved.code}`);
+      }
       return saved;
     } catch (e) {
       fail(e);

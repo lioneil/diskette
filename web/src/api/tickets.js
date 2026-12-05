@@ -27,6 +27,7 @@ import { json, send } from '@/api/client.js';
  * @property {number} [comment_count] - The number of comments.
  * @property {number} [doc_count] - The number of documents.
  * @property {string} [cover] - The source of the first image in the body, as written there.
+ * @property {string} [warning] - Set when the code could not be reserved on the git remote.
  */
 
 /**

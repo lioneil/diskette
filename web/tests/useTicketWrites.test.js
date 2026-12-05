@@ -62,6 +62,27 @@ describe('useTicketWrites', () => {
       expect(useToast().toasts.value.at(-1).message).toBe('ABC-0101 added to ABC-0094');
       expect(useBoard().tickets.value.map((t) => t.code)).toEqual(['ABC-0101']);
     });
+
+    describe('when the server could not reserve the code', () => {
+      const copy = "Created ABC-0101, but its code isn't reserved on the remote, so a teammate's ticket may share it.";
+
+      beforeEach(() => createTicket.mockResolvedValue({ ...saved, warning: 'could not reach the remote' }));
+
+      it('shows one warning toast in place of the success toast', async () => {
+        await useTicketWrites().create({ title: 'New' });
+        expect(useToast().toasts.value.map((t) => [t.kind, t.message])).toEqual([['warning', copy]]);
+      });
+
+      it('shows it even when the caller builds a message', async () => {
+        await useTicketWrites().create({ title: 'New' }, (s) => `${s.code} added to ABC-0094`);
+        expect(useToast().toasts.value.map((t) => [t.kind, t.message])).toEqual([['warning', copy]]);
+      });
+
+      it('keeps the warning off the card', async () => {
+        await useTicketWrites().create({ title: 'New' });
+        expect(useBoard().tickets.value[0]).not.toHaveProperty('warning');
+      });
+    });
   });
 
   describe('the toast of a move', () => {
