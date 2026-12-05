@@ -2,7 +2,7 @@
 
 **Goal:** The Board, Tickets and Planning pages each draw one shared `EpicFilter` menu among their header filters, with a No epic row and a search field, and the phone's Filter and sort menu lists Epic on Planning and Tickets.
 
-**Architecture:** `useEpicFilter` builds the menu's options from `useEpics` (open epics, resolved epics, chosen codes no epic has any more, then No epic as `NONE` marked `pinned`, listed only when an epic or a choice exists). `EpicFilter` is a molecule in `epics/` made of `FilterPopover`, with search on (Select all is automatic) and the "No epics" empty row. `matchesFilters` tests `epic` so that `NONE` selects non-epic tickets with no parent, the Board and Tickets filters gain an `epic` key, the three toolbars draw `EpicFilter` after their menus loop, Planning's inline Epic menu goes, and `useFilterSortMenu` adds the Epic submenu from the same composable.
+**Architecture:** `useEpicFilter` builds the menu's options from `useEpics` (open epics, resolved epics, chosen codes no epic has any more, then No epic as `NONE` marked `pinned`, listed only when an epic or a choice exists). `EpicFilter` is an organism in `epics/` made of `FilterPopover`, with search on (Select all is automatic) and the "No epics" empty row. `matchesFilters` tests `epic` so that `NONE` selects non-epic tickets with no parent, the Board and Tickets filters gain an `epic` key, the three toolbars draw `EpicFilter` after their menus loop, Planning's inline Epic menu goes, and `useFilterSortMenu` adds the Epic submenu from the same composable.
 
 **Tech stack:** Vue 3 `<script setup>`, Vitest with happy-dom (`npm test` in `web/`), ESLint with the local rules, Stylelint, Prettier, cspell and vue-tsc (`npm run lint` in `web/`), the Gesso tokens in `web/src/styles/`.
 
@@ -22,14 +22,14 @@
 - When a shared default or signature changes, every caller that spelled out the old value or relied on it is updated and checked.
 - No em dash or en dash in code, comments, strings or commit messages.
 - UI copy, exactly: "Epic", "Search epics", "No epic", "No epics".
-- Visible changes approved: the Epic button on the Board and the Tickets page; a checkbox starting every row, followed on an epic row by the epic glyph, code and title, with no check mark at the end (the Planning page's menu gains these too); the order Select all, No epic, a separator, then the epics; the "No epics" row, shown alone in a project with no epic; the search field; Epic as a submenu of the phone's Filter and sort menu on Planning and Tickets, with a checkbox, code and title per epic, no glyph, and No epic last. Any other visible difference is a regression.
+- Visible changes approved: the Epic button on the Board and the Tickets page; a checkbox starting every row, followed on an epic row by the epic glyph (dim for a resolved epic), code and title, with no check mark at the end (the Planning page's menu gains these too); the order Select all, No epic, a separator, then the epics; the "No epics" row, shown alone in a project with no epic; the search field; Epic as a submenu of the phone's Filter and sort menu on Planning and Tickets, with a checkbox, code and title per epic, no glyph, and No epic last. Any other visible difference is a regression.
 - Before hand-off, check in a real browser, on all three pages: hover, focus, an open menu, the dark theme and 390 px. happy-dom lays nothing out.
 - Any server runs in the foreground and is stopped before the agent finishes.
 - Spec decisions that bind the build: the Epic menu is not one of a page's `menus`; the Board's announcement (`useBoardFilterAnnouncement`) is unchanged; filtering toasts nothing.
 
 ## Code grounding
 
-- Modify: `web/src/composables/useTicketView.js` (`matchesFilters`): the `epic` line becomes `if (f.epic?.length && !matchesOrNone(f.epic, t.parent)) return false;`.
+- Modify: `web/src/composables/useTicketView.js` (`matchesFilters`): the `epic` line becomes `if (f.epic?.length && !matchesEpic(f.epic, t)) return false;`.
   - Reuse: `NONE` and the `assignee` and `sprint` lines' pattern in the same file; a private `matchesEpic(chosen, t)` returns `chosen.includes(t.parent) || (chosen.includes(NONE) && t.type !== 'epic' && !t.parent)`, since `matchesOrNone` would pass an epic ticket as having no epic.
   - Events and docs: the `matchesFilters` JSDoc in the file's comment block gains a sentence that `NONE` in `epic` selects a ticket that is not an epic and has no parent.
   - Shared defaults: callers `filterTickets` in `useBoardView.js`, `rows` in `useTicketsView.js` and `usePlanningFilter.js` pass an `epic` list that never held `NONE`, so their results are unchanged for every list that exists today.
@@ -57,7 +57,7 @@
 - Create: `web/src/components/epics/EpicFilter.vue`: the Epic menu of a page header.
   - Props: spreads `makeDisabledProps()` (`web/src/props/makeDisabledProps.js`) for `disabled`; `v-model` for the chosen codes; passes `disabled` through to `FilterPopover`. It declares no other prop; `searchable`, `searchAriaLabel` (`makeSearchableProps`, which `FilterPopover` spreads) and `noDataText` are fixed attributes on `FilterPopover`. Select all has no prop: `useDropMenuSearch.js` adds it to every searchable checkbox menu.
   - Reuse: `FilterPopover.vue`, which draws the button, the count badge, the disabled state, its `noDataText` prop and, through its `#type` slot filling `TypeGlyph`, the epic glyph for an option with `type: 'epic'`; `useEpicFilter` for the options. A new component is needed so the three pages share one menu. Consumes from the merged dropdown menu: the native `Checkbox` (`web/src/components/controls/Checkbox.vue`) that `DropMenuRow.vue` draws at the start of every `menuitemcheckbox` row, `view` in `useDropMenuSearch.js` (Select all, then the `pinned` rows, then a separator, then the rest, so `useEpicFilter` keeps No epic last in its options and the menu shows Select all, No epic, a separator, then the epics, and with a query that matches no epic No epic, a separator, then "No matches"), `searchable` and `searchAriaLabel` (also the field's placeholder), `pickAll` through `FilterPopover.vue` and `useFilterMenu.js`, and the dim, unfocusable row `DropMenu.vue` draws from `noDataText` only while `items` is empty. A project with no epic therefore gets that row alone: `useEpicFilter` lists no No epic then.
-  - Tier and composition: molecule in `epics/`, made of `FilterPopover`; no native element.
+  - Tier and composition: organism in `epics/`, made of `FilterPopover`; no native element.
   - Classes: none.
   - Events and docs: no event of its own; the JSDoc comment above `defineProps` says what the component is, and the `defineModel` line follows `FilterPopover.vue`'s.
   - Composable state: none of its own; calls `useEpicFilter` once.
@@ -72,7 +72,7 @@
   - Tier and composition: container, unchanged.
   - Classes: none added.
   - Shared defaults: `FilterSortMenu` stays the phone's menu on Tickets and Planning, and the Board keeps its row at every width.
-  - Tests: extends `web/tests/BoardToolbar.test.js`, `web/tests/TicketsMainWindow.test.js` and `web/tests/PlanningPage.test.js`; peripheral.
+  - Tests: extends `web/tests/BoardToolbar.test.js`, `web/tests/TicketsMainWindow.test.js` and `web/tests/PlanningMainWindow.test.js`; peripheral.
 - Modify: `web/src/composables/usePlanningView.js` (`menus`): the inline `epicMenu`, `epicCodes`, `epicGone` and the `useEpics` import go.
   - Events and docs: the `@returns` text about the Epic menu's epics goes; `menus` lists the five menus `buildMenus` makes. The `filters.epic` key and `DEFAULT_FILTERS` stay.
   - Storage: `PREFERENCES.planningView` unchanged; a saved `epic` list still restores.
@@ -92,7 +92,7 @@
 |---|---|---|---|
 | US-1 | AC-1, AC-2, AC-3, AC-4, AC-5, AC-25 | VP-1, VP-2 | Task 2, Task 3, Task 4, Task 6, `web/tests/useEpicFilter.test.js`, `web/tests/BoardToolbar.test.js` |
 | US-2 | AC-6, AC-7 | VP-3 | Task 3, Task 6, `web/tests/TicketsMainWindow.test.js` |
-| US-3 | AC-2, AC-8, AC-9, AC-10 | VP-4 | Task 5, `web/tests/PlanningPage.test.js`, `web/tests/usePlanningView.test.js` |
+| US-3 | AC-2, AC-8, AC-9, AC-10 | VP-4 | Task 5, `web/tests/PlanningMainWindow.test.js`, `web/tests/usePlanningView.test.js` |
 | US-4 | AC-11, AC-12, AC-13 | VP-1, VP-5 | Task 1, Task 2, `web/tests/useTicketView.test.js`, `web/tests/useEpicFilter.test.js` |
 | US-5 | AC-14, AC-15, AC-16, AC-26 | VP-6, VP-6b | Task 4, `web/tests/EpicFilter.test.js` |
 | US-6 | AC-17, AC-18 | VP-7 | Task 5, `web/tests/useFilterSortMenu.test.js` |
@@ -238,12 +238,12 @@ The rule that selects tickets with no epic, the options builder, and the `epic` 
 ### Task 5: Planning's Epic menu and the phone's Epic submenu
 
 **Kind:** core (Planning's menu is replaced and the phone menu changes on two pages)
-**Breaking cases:** Planning's `menus` lists five keys and no `epic`, while the desktop toolbar still shows an Epic button (targets the old inline menu left in place or the button dropped); the phone menu's Epic row on Tickets and on Planning toggles `filters.epic` and counts in the badge (targets a pick routed to the sort); a project with no epic has an Epic submenu with no rows, with no phantom No epic (targets a pinned row that always lists); a saved Planning view with `epic: ['E-1']` still filters the rows after the swap (targets the restore).
+**Breaking cases:** Planning's `menus` lists five keys and no `epic`, while the desktop toolbar still shows an Epic button (targets the old inline menu left in place or the button dropped); the phone menu's Epic row on Tickets and on Planning toggles `filters.epic` and counts in the badge (targets a pick routed to the sort); a project with no epic has an Epic submenu of one dimmed "No epics" row that a pick ignores, with no phantom No epic (targets a pinned row that always lists, and a pick on the empty row that reaches the sort); a saved Planning view with `epic: ['E-1']` still filters the rows after the swap (targets the restore).
 
 **Files:**
 
 - Modify: `web/src/composables/usePlanningView.js`, `web/src/composables/useFilterSortMenu.js`, `web/src/components/planning/PlanningToolbar.vue`
-- Test: `web/tests/usePlanningView.test.js`, `web/tests/useFilterSortMenu.test.js`, `web/tests/PlanningPage.test.js`
+- Test: `web/tests/usePlanningView.test.js`, `web/tests/useFilterSortMenu.test.js`, `web/tests/PlanningMainWindow.test.js`
 
 **Interfaces:**
 
@@ -252,9 +252,9 @@ The rule that selects tickets with no epic, the options builder, and the `epic` 
 
 - [x] **Step 1: Write the failing tests.**
   - `usePlanningView.test.js`: change the menu-order case to expect `['type', 'priority', 'assignee', 'label', 'column']`, and delete the Epic menu cases that moved to `useEpicFilter.test.js` (the options, `noDataText`, the gone code); keep the `clear` and restore cases.
-  - `useFilterSortMenu.test.js`: update the first case to expect `menu:epic` after the page's menus and before the separator; add `it('lists the epics with No epic last in its submenu')` (rows `epic:E-2`, `epic:E-1`, then the No epic row keyed `epic:${NONE}`, each `menuitemcheckbox`, with no `type` and no `pinned` on a row), `it('toggles an epic and counts it')` (`pick('epic:E-1')` sets `filters.epic` to `['E-1']` and `count` is 1), `it('picks No epic')`, `it('lists no Epic rows for a project with no epic')`, and `it('clears the epic with Clear filters')`; add the same list and pick cases for `useTicketsView()` with Epic after Column.
-  - `PlanningPage.test.js`: `it('draws one Epic button after Column, and a pick narrows the rows')`.
-- [x] **Step 2: Run them, watch them fail:** `cd /Users/lioneil/Code/lioneil/diskette/web && npx vitest run tests/usePlanningView.test.js tests/useFilterSortMenu.test.js tests/PlanningPage.test.js`; the menu-order case fails with six keys, and the new submenu cases fail on a missing `epic:` row for Tickets.
+  - `useFilterSortMenu.test.js`: update the first case to expect `menu:epic` after the page's menus and before the separator; add `it('lists the epics with No epic last in its submenu')` (rows `epic:E-2`, `epic:E-1`, then the No epic row keyed `epic:${NONE}`, each `menuitemcheckbox`, with no `type` and no `pinned` on a row), `it('toggles an epic and counts it')` (`pick('epic:E-1')` sets `filters.epic` to `['E-1']` and `count` is 1), `it('picks No epic')`, `it('gives an Epic menu with no options one dimmed No epics row that a pick ignores')`, and `it('clears the epic with Clear filters')`; add the same list and pick cases for `useTicketsView()` with Epic after Column.
+  - `PlanningMainWindow.test.js`: `it('draws one Epic button after Column, and a pick narrows the rows')`.
+- [x] **Step 2: Run them, watch them fail:** `cd /Users/lioneil/Code/lioneil/diskette/web && npx vitest run tests/usePlanningView.test.js tests/useFilterSortMenu.test.js tests/PlanningMainWindow.test.js`; the menu-order case fails with six keys, and the new submenu cases fail on a missing `epic:` row for Tickets.
 - [x] **Step 3: Implement.**
   - `usePlanningView.js`: delete `epicCodes`, `epicGone`, `epicMenu` and the `useEpics` import; `menus` returns the `buildMenus` result alone; fix the JSDoc.
   - `useFilterSortMenu.js`: `const { menu: epicMenu } = useEpicFilter(() => filters.epic)`; `const all = computed(() => [...menus.value, epicMenu.value])`; `count`, `items` and `pick` read `all` in place of `menus`; fix the JSDoc.
@@ -287,7 +287,7 @@ The rule that selects tickets with no epic, the options builder, and the `epic` 
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/EpicFilter.test.js`, `web/tests/usePlanningView.test.js`, `web/tests/useFilterSortMenu.test.js`, `web/tests/PlanningPage.test.js`, `web/tests/BoardToolbar.test.js`, `web/tests/TicketsMainWindow.test.js`.
+- [ ] **Unit** · `web/tests/EpicFilter.test.js`, `web/tests/usePlanningView.test.js`, `web/tests/useFilterSortMenu.test.js`, `web/tests/PlanningMainWindow.test.js`, `web/tests/BoardToolbar.test.js`, `web/tests/TicketsMainWindow.test.js`.
 - [ ] **Feature** · N/A: the web suite has no feature layer; the Manual drives the real board.
 - [ ] **Verification** · Spec VP-2 to VP-6b, VP-7, VP-8, VP-10 and VP-11, and the write half of VP-9, hold.
 
