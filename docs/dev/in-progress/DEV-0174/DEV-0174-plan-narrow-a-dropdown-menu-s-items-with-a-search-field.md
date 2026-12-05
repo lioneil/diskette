@@ -35,12 +35,26 @@
   - Shared defaults: new, so no caller spelled out an old value.
   - Tests: new `web/tests/makeSearchableProps.test.js`, shaped like `web/tests/makeHintProps.test.js`; peripheral.
   - Layers: web only.
-- Modify: `web/src/composables/useDropMenu.js` (`useDropMenu`, `view`, `show`, `close`, `keydown`, `pick`): the query, the narrowing, the field's keys and the announcement.
-  - Reuse: the narrowed list is a second computed after `view`, read by `useItems` (`itemRows`) and by `pick`, `hoverItem`, `rowIndex` and `itemOf`, which already read `view.value`. The announcement mirrors `useBoardFilterAnnouncement.js` (`ANNOUNCE_DELAY = 500`, `announce` from `useAnnounce`); a new composable is not needed because the timer belongs to one menu instance.
-  - Composable state: per instance. `query` is a `ref` made in `useDropMenu`, with the timer next to `hoverTimer`; the watcher on `query` is created in the component's setup, so it stops with the component; the timer is released in the existing `onScopeDispose`. No module-level state, as for the rest of `useDropMenu`.
-  - Events and docs: `MenuItem` gains `pinned`; the `props` `@param` gains `searchable?: boolean`; the signature gains an optional sixth parameter `onPickAll: (keys: string[], checked: boolean) => void`; `MenuItem` also gains `bulk?: boolean` and `note?: string`, and `checked` may be `'mixed'`; the `@returns` gains `query: Ref<string>` and `noMatches: ComputedRef<boolean>`; each added helper has a comment, and the file's top comment gains one paragraph on the field.
+- Modify: `web/src/composables/useDropMenu.js` (`useDropMenu`, `view`, `show`, `close`, `keydown`, `pick`, `hoverItem`): the field's keys and the hand-off to `useDropMenuSearch`.
+  - Reuse: the narrowed list is a second computed after `view`, read by `useItems` (`itemRows`) and by `pick`, `hoverItem`, `rowIndex` and `itemOf`, which already read `view.value`. The announcement mirrors `useBoardFilterAnnouncement.js` (`ANNOUNCE_DELAY = 500`, `announce` from `useAnnounce`); the query, narrowing, Select all row and announcement live in the new `useDropMenuSearch` so that `useDropMenu` keeps one concern, the open state, placement, keys and submenus; the field's keys stay in `useDropMenu` because they share the roving focus.
+  - Composable state: per instance. `query` is a `ref` made in `useDropMenuSearch`, which `useDropMenu` calls in the component's setup, so its watcher stops with the component; the timer is released in the `onScopeDispose` of `useDropMenuSearch`. No module-level state, as for the rest of `useDropMenu`.
+  - Events and docs: `MenuItem` gains `pinned`; the `props` `@param` gains `searchable?: boolean`; the signature gains an optional sixth parameter `onPickAll: (keys: string[], checked: boolean) => void`; `MenuItem` also gains `bulk?: boolean` and `note?: string`, and `checked` may be `'mixed'`; the `@returns` gains `query: Ref<string>` and `hasNoMatches: ComputedRef<boolean>`; each added helper has a comment, and the file's top comment gains one paragraph on the field.
   - Shared defaults: the signature gains `onPickAll` as a trailing optional parameter after `subPanel`, and `props.searchable` is optional, so a caller that passes no `searchable` (`web/tests/useDropMenu.test.js` `setup`; `DropMenu.vue` passes `(keys, checked) => emit('pickAll', keys, checked)`) behaves as today. `triggerKeydown` reads `props.items`, never the narrowed list.
   - Tests: extends `web/tests/useDropMenu.test.js`; core (every searchable menu reads it).
+  - Layers: web only.
+- Create: `web/src/composables/useDropMenuSearch.js` (`useDropMenuSearch`): the query, the narrowing, the Select all row with `pickAll`, `hasNoMatches` and the match announcement.
+  - Reuse: it takes the pieces of `useDropMenu` that the search used (`listed`, `sub`, `isOpen`) as arguments and returns `view`, so `useItems` and every index read in `useDropMenu` are unchanged; the announcement mirrors `useBoardFilterAnnouncement.js` (`ANNOUNCE_DELAY = 500`, `announce` from `useAnnounce`).
+  - Composable state: per instance; the watcher on `query` is made in the caller's setup and the timer is released with `onScopeDispose`; no module-level state.
+  - Events and docs: `@param` and `@returns` on `useDropMenuSearch` and on the module's `tidy` helper, a comment on each private helper, booleans named `hasQuery`, `hasNoMatches` and `isAllTicked`.
+  - Tests: new `web/tests/useDropMenuSearch.test.js` for the guards that belong to it, with the existing cases kept in `web/tests/useDropMenu.test.js`; core.
+  - Layers: web only.
+- Create: `web/src/components/containers/DropMenuList.vue`: the element that holds a menu's rows, written as its own file because the `no-littering` rule rejects an inline component.
+  - Props: `scrolls` (Boolean) says whether the rows are drawn in their own scrolling list with role `menu`, and `ariaLabel` names that list. It spreads no factory, since no factory holds a prop with this meaning and it draws neither `searchable` nor `searchAriaLabel`.
+  - Reuse: `Flex` for the list element; `DropMenu.vue` is its only caller and passes `:scrolls="searchable"`.
+  - Tier and composition: a container; a slot for the rows; with `scrolls` off it draws the slot and no element, so a menu that is not searchable has the markup it always had.
+  - Classes: `drop-menu-list`, searched in `web/src` with no other hit.
+  - Events and docs: JSDoc on both props and a component comment.
+  - Tests: new `web/tests/DropMenuList.test.js`; peripheral.
   - Layers: web only.
 - Modify: `web/src/components/containers/DropMenu.vue` (`defineProps`, the template of the main panel, the scoped style): the field, the inner list and "No matches".
   - Props: spreads `...makeSearchableProps()` beside `makeItemsProps`; passes `props` to `useDropMenu`, which reads `searchable`. Both new props are documented by the factory.
@@ -55,8 +69,8 @@
   - Props: spreads `...makeControlProps()` (`label`, `errorMessages`, `hideDetails`, `hint`, `disabled`), as `Switch.vue` does, and declares one own prop, `indeterminate` (Boolean, default `false`; Vuetify's name), which no factory declares. `v-model` is `defineModel({ type: Boolean, default: false })`.
   - Reuse: `Switch.vue` is the closest: `useSplitAttrs` (class and style to the root, other attributes to the input), `useControlHint`, `useErrorMessages`, `useControlDetails`, `useDescribedBy`, `ControlHint`, `ControlErrorMessages`. `ControlSelection.vue` is not reused: its input is hidden at `opacity: 0` behind a drawn visual, and this control shows the browser's own box. A new control is needed because no checkbox exists in `web/src/components/controls/`.
   - Tier and composition: molecule: a root `label` around the native `input`, the label text and the details line from the atoms above; the root is the `label` element a form control uses (`ControlSelection.vue` also uses one).
-  - Classes: `checkbox`, `checkbox-input`, `checkbox-details`, each searched in `web/src` with no hit as a whole word; they belong to `Checkbox` by its name. The input has `accent-color: var(--accent)`, 16 px, and `cursor: pointer`.
-  - Events and docs: no own event; `update:modelValue` through `defineModel`; JSDoc on `indeterminate` and a component comment as `Switch.vue` has. The input's `indeterminate` DOM property is set from the prop in a `watchEffect` on a `useTemplateRef`, since the property has no attribute.
+  - Classes: `checkbox`, `checkbox-input`, `checkbox-details`, each searched in `web/src` with no hit as a whole word; they belong to `Checkbox` by its name. The input has `accent-color: var(--accent)`, 14 px, and `cursor: pointer`.
+  - Events and docs: no own event; `update:modelValue` through `defineModel`; JSDoc on `indeterminate` and a component comment as `Switch.vue` has. The input's `indeterminate` DOM property is set by binding `:indeterminate`, which Vue sets as a property, so no template ref or `watchEffect` is needed.
   - Tests: new `web/tests/Checkbox.test.js`; peripheral (a control built on a native element).
   - Layers: web only.
 - Modify: `web/src/components/containers/DropMenuRow.vue`: draws `Checkbox` first for a `menuitemcheckbox` row, the end tick for a radio row only, and `row.note` after the label.
@@ -176,7 +190,7 @@ N/A: the user reviewed the mockup in the browser.
 
 - [x] **Step 1: Write the failing tests** in `web/tests/Checkbox.test.js`, mounted as `web/tests/ControlAtoms.test.js` mounts controls: `it('draws a native checkbox input')` (`input[type="checkbox"]`, visible: no `opacity: 0` class on it), `it('follows v-model')` (clicking toggles `modelValue` through `onUpdate:modelValue`), `it('sets the indeterminate property from the prop')` (property `true`, then `false` after the prop clears, updated after mount), `it('draws its label and hint')`, `it('disables the input')`, `it('sends other attributes to the input and class to the root')`.
 - [x] **Step 2: Run them, watch them fail:** `cd /Users/lioneil/Code/lioneil/diskette/web && npx vitest run tests/Checkbox.test.js`; fails to import `@/components/controls/Checkbox.vue`.
-- [x] **Step 3: Implement** `Checkbox.vue` as `Switch.vue` is written (see Code grounding), with the `watchEffect` that writes `indeterminate`.
+- [x] **Step 3: Implement** `Checkbox.vue` as `Switch.vue` is written (see Code grounding), with `:indeterminate` bound on the input.
 - [x] **Step 4: Run them, watch them pass:** the same command, then `npm run lint`.
 - [x] **Step 5: Commit.** `feat(web): add a native checkbox control`
 
@@ -321,7 +335,7 @@ N/A: the user reviewed the mockup in the browser.
   - `it('draws no field without searchable')`: no `input` in the body; one `[role="menu"]`.
   - `it('draws a field above the list when searchable')`: an `input` named by `searchAriaLabel`, outside every `[role="menu"]`, before the list in document order; the list has the `aria-label` from `ariaLabel`.
   - `it('focuses the field on open')`.
-  - `it('shows No matches before the pinned row')`: type `zzz` into the input; the first child of the list reads `No matches`, has no `menuitem` role, and the next row is the pinned one.
+  - `it('shows No matches, a separator, then the pinned row in a radio menu')` and `it('shows the pinned row, a separator, then No matches in a checkbox menu, with no Select all')`: type `zzz` into the input; the radio list reads `No matches` (no `menuitem` role), a separator, then the pinned row, and the checkbox list reads the pinned row, a separator, then `No matches`.
   - `it('lists only matches after typing')`.
   - `it('puts the grabber before the field on a phone')`.
   - `it('keeps the noDataText row for a menu with no items')`.
@@ -484,8 +498,8 @@ The pinned rows, the searchable filter menu definitions and the callers that set
 ### Walkthrough *(covers VP-1 to VP-9)*
 
 1. US-9 and US-1: on the Board, open the Assignee filter menu. Expect a search field above the list, with the caret in it, named "Search assignees" in the accessibility pane, and, in order, the rows Select all, Unassigned, a separator, Alice, Bob, Carol (the list includes only people who have tickets), each with a native box at its start and no check mark at its end. Open Type and Priority: no field.
-2. US-2: type `AL`. Expect Select all with `1 match`, Unassigned, a separator, then alice.
-3. US-4: type `zzz`. Expect a dim "No matches" row, then Unassigned. Press Down: focus goes to Unassigned, not to the dim row.
+2. US-2: type `AL`. Expect Select all with `1 match`, Unassigned, a separator, then alice. Move the pointer over the list and type one more letter: focus stays in the field and the query refines.
+3. US-4: type `zzz`. Expect Unassigned, a separator, then a dim "No matches" row, and no Select all. Press Down: focus goes to Unassigned, not to the dim row. In the drawer's Assignee menu the order is "No matches", a separator, then Unassigned.
 4. US-5 and US-6: clear the field with the clear button, type `a`, press Down, then Up. Expect focus on Select all, then back in the field. Press Down twice, then Up twice: the same. With the caret in the field press Enter: the first match (not Select all) is ticked, the menu stays open and the query stays. Press Escape: the menu closes and focus is on the Assignee button. Open it again: the field is empty and every person is listed.
 5. US-8: type `bo`, pause one second. Expect the announcement "1 match" (DevTools accessibility pane or a screen reader).
 6. US-9: open the Label menu (field named "Search labels") and type `d`; expect docs only. Escape.
