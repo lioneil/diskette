@@ -25,8 +25,8 @@ import { useEpicFilter } from '@/composables/useEpicFilter.js';
 export const useFilterSortMenu = (view) => {
   const { filters, menus, anyMenuFilter, clear, sortItems, pickSort, extraItems, pickExtra } = view;
 
-  const { menu: epicMenu } = useEpicFilter(() => filters.epic);
-  const all = computed(() => [...menus.value, epicMenu.value]);
+  const { menu: epicFilter } = useEpicFilter(() => filters.epic);
+  const all = computed(() => [...menus.value, epicFilter.value]);
 
   const count = computed(() => all.value.filter((m) => filters[m.key].length).length);
 
