@@ -1201,6 +1201,39 @@ describe('the search field keys', () => {
     app.unmount();
   });
 
+  it.each([
+    ['an empty field', ''],
+    ['a field with text', 'al'],
+  ])('closes on Escape from %s and puts focus back on the trigger', async (_name, text) => {
+    const { menu, input, trigger, app } = await open([alice, bob]);
+    menu.query.value = text;
+    expect(document.activeElement).toBe(input);
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    expect(menu.isOpen.value).toBe(false);
+    expect(menu.query.value).toBe('');
+    expect(document.activeElement).toBe(trigger);
+    app.unmount();
+  });
+
+  it('goes to the last row on Up when focus is on no row, and not to the field', async () => {
+    const { input, rows, press, app } = await open([alice, bob, carol]);
+    document.activeElement.blur();
+    press('ArrowUp', { target: document.body });
+    expect(document.activeElement).toBe(rows()[2]);
+    expect(document.activeElement).not.toBe(input);
+    app.unmount();
+  });
+
+  it('closes after Select all in a menu that does not keep its panel open, with focus on the trigger', async () => {
+    const pickAll = vi.fn();
+    const { menu, trigger, app } = await open([alice, bob], { role: 'menuitemcheckbox', keepOpen: false, pickAll });
+    menu.pick(0);
+    expect(pickAll).toHaveBeenCalledWith(['alice', 'bob'], true);
+    expect(menu.isOpen.value).toBe(false);
+    expect(document.activeElement).toBe(trigger);
+    app.unmount();
+  });
+
   it('closes on Tab from the field', async () => {
     const { menu, press, app } = await open([alice, bob]);
     press('Tab');
