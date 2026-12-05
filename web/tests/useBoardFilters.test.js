@@ -48,3 +48,24 @@ describe('useBoardFilters menus', () => {
     expect(type.options.map((o) => o.value)).toEqual(['bug']);
   });
 });
+
+describe('useBoardFilters epic', () => {
+  beforeEach(() => localStorage.clear());
+
+  it('counts an epic as a filter', async () => {
+    const view = await load({ columns: [{ name: 'todo' }] }, [
+      ticket('E-1', { type: 'epic' }),
+      ticket('A-1', { parent: 'E-1' }),
+      ticket('A-2'),
+    ]);
+    const { useBoardView } = await import('@/composables/useBoardView.js');
+    const { filters } = useBoardView();
+    expect(view.anyMenuFilter.value).toBe(false);
+    filters.epic = ['E-1'];
+    expect(view.anyMenuFilter.value).toBe(true);
+    expect(view.filtering.value).toBe(true);
+    expect(view.count.value).toBe('1 of 2 tickets');
+    view.clear();
+    expect(filters.epic).toEqual([]);
+  });
+});

@@ -12,7 +12,7 @@ const { matchesText } = useTicketMatch();
 const { NONE, PRIORITY_RANK, matchesFilters, compareCodes } = useTicketView();
 
 const SORT_FIELDS = ['manual', 'priority', 'code', 'updated'];
-const DEFAULT_FILTERS = { type: [], priority: [], assignee: [], label: [] };
+const DEFAULT_FILTERS = { type: [], priority: [], assignee: [], label: [], epic: [] };
 const DEFAULT_SORT = { field: 'manual' };
 
 const NONE_RANK = 99;
@@ -197,7 +197,7 @@ const isolateColumn = (name) => {
  *
  * @returns {{
  *   text: import('vue').Ref<string>,
- *   filters: { type: string[], priority: string[], assignee: string[], label: string[] },
+ *   filters: { type: string[], priority: string[], assignee: string[], label: string[], epic: string[] },
  *   sort: { field: string },
  *   filtering: import('vue').ComputedRef<boolean>,
  *   viewColumns: import('vue').ComputedRef<{ name: string, tickets: import('@/api/tickets.js').Ticket[], total: number, hidden: number }[]>,
@@ -205,7 +205,7 @@ const isolateColumn = (name) => {
  *   toggleColumn: (name: string) => void,
  *   isolated: (name: string) => boolean,
  *   isolateColumn: (name: string) => void,
- *   DEFAULT_FILTERS: { type: string[], priority: string[], assignee: string[], label: string[] },
+ *   DEFAULT_FILTERS: { type: string[], priority: string[], assignee: string[], label: string[], epic: string[] },
  *   NONE: string,
  *   PRIORITY_RANK: Record<string, number>,
  *   SORT_FIELDS: string[],

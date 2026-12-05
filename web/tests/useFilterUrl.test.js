@@ -63,4 +63,18 @@ describe('useFilterUrl', () => {
     expect(router.currentRoute.value.path).toBe('/board/DEV-0001');
     expect(router.currentRoute.value.query).toEqual({});
   });
+
+  it('reads epic keys from the address', async () => {
+    await openBoard('/board?epic[0]=E-1&epic[1]=none');
+    const { filters, NONE } = useBoardView();
+    expect(filters.epic).toEqual(['E-1', NONE]);
+  });
+
+  it('writes the chosen epics to the address', async () => {
+    const { router } = await openBoard('/board');
+    const { filters, NONE } = useBoardView();
+    filters.epic = ['E-1', NONE];
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(router.currentRoute.value.query).toEqual({ 'epic[0]': 'E-1', 'epic[1]': 'none' });
+  });
 });

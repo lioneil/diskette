@@ -27,6 +27,8 @@ const SORT_FIELDS = [
 ];
 /** @type {('type' | 'priority' | 'assignee' | 'label' | 'sprint' | 'column')[]} */
 const MENU_KEYS = ['type', 'priority', 'assignee', 'label', 'sprint', 'column'];
+// Every filter the page keeps: the menus' and the Epic menu's, which the toolbar draws apart from its menus.
+const FILTER_KEYS = [...MENU_KEYS, 'epic'];
 /** @type {{ key: string, order: 'asc' | 'desc' }[]} */
 const DEFAULT_SORT = [{ key: 'updated', order: 'desc' }];
 
@@ -34,7 +36,7 @@ const DEFAULT_SORT = [{ key: 'updated', order: 'desc' }];
 const ITEMS_PER_PAGE_OPTIONS = [25, 50, 100];
 
 const text = ref('');
-const filters = reactive({ type: [], priority: [], assignee: [], label: [], sprint: [], column: [] });
+const filters = reactive({ type: [], priority: [], assignee: [], label: [], sprint: [], column: [], epic: [] });
 const sortBy = ref(structuredClone(DEFAULT_SORT));
 const itemsPerPage = ref(50);
 const archived = ref(false);
@@ -53,7 +55,7 @@ const restore = () => {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null');
     if (!saved || typeof saved !== 'object') return;
-    for (const key of MENU_KEYS) {
+    for (const key of FILTER_KEYS) {
       const list = saved.filters?.[key];
       if (Array.isArray(list) && list.every((v) => typeof v === 'string')) filters[key] = list;
     }
@@ -141,12 +143,12 @@ const menus = computed(() => {
   return buildMenus(source.value, filters, menuKeys.value, { columns: names });
 });
 
-const anyMenuFilter = computed(() => MENU_KEYS.some((k) => filters[k].length));
+const anyMenuFilter = computed(() => FILTER_KEYS.some((k) => filters[k].length));
 const isFiltering = computed(() => text.value.trim() !== '' || anyMenuFilter.value);
 
 // Empties every filter menu.
 const clear = () => {
-  for (const k of MENU_KEYS) filters[k] = [];
+  for (const k of FILTER_KEYS) filters[k] = [];
 };
 // Empties every filter menu and the search text.
 const clearAll = () => {
@@ -269,7 +271,7 @@ const wire = () => {
  *
  * @returns {{
  *   text: import('vue').Ref<string>,
- *   filters: { type: string[], priority: string[], assignee: string[], label: string[], sprint: string[], column: string[] },
+ *   filters: { type: string[], priority: string[], assignee: string[], label: string[], sprint: string[], column: string[], epic: string[] },
  *   sortBy: import('vue').Ref<{ key: string, order: 'asc' | 'desc' }[]>,
  *   itemsPerPage: import('vue').Ref<number>,
  *   itemsPerPageOptions: number[],

@@ -185,7 +185,7 @@ describe('useTicketsView', () => {
     view.pickExtra('archived');
     await nextTick();
     expect(JSON.parse(localStorage.getItem('diskette.tickets.view'))).toEqual({
-      filters: { type: ['bug'], priority: [], assignee: [], label: [], sprint: [], column: [] },
+      filters: { type: ['bug'], priority: [], assignee: [], label: [], sprint: [], column: [], epic: [] },
       sortBy: [{ key: 'points', order: 'desc' }],
       archived: true,
       itemsPerPage: 50,
@@ -450,5 +450,54 @@ describe('useTicketsView with sprints off', () => {
     const view = await load(JSON.stringify({ sortBy: [{ key: 'sprint', order: 'asc' }] }));
     await turnOff();
     expect(view.sortSaid.value).toBe('Sorted by Updated, descending');
+  });
+});
+
+describe('useTicketsView epic filter', () => {
+  const E1 = ticket('E-1', { type: 'epic' });
+  const C1 = ticket('C-1', { type: 'task', parent: 'E-1' });
+  const C2 = ticket('C-2', { type: 'task' });
+  const board = [E1, C1, C2];
+
+  it('restores a saved epic filter and keeps [] for what it cannot read', async () => {
+    const list = await load(JSON.stringify({ filters: { epic: ['E-1'] } }), board);
+    expect(list.filters.epic).toEqual(['E-1']);
+    const text = await load(JSON.stringify({ filters: { epic: 'E-1', type: ['bug'] } }), board);
+    expect(text.filters.epic).toEqual([]);
+    expect(text.filters.type).toEqual(['bug']);
+  });
+
+  it('narrows the rows to the tickets of a chosen epic', async () => {
+    const view = await load(undefined, board);
+    view.filters.epic = ['E-1'];
+    expect(codes(view.rows.value)).toEqual(['C-1']);
+  });
+
+  it('narrows the rows to the tickets with no epic', async () => {
+    const view = await load(undefined, board);
+    const { useTicketView } = await import('@/composables/useTicketView.js');
+    view.filters.epic = [useTicketView().NONE];
+    expect(codes(view.rows.value)).toEqual(['C-2']);
+  });
+
+  it('clear empties the epic filter with the others', async () => {
+    const view = await load(undefined, board);
+    view.filters.epic = ['E-1'];
+    view.filters.type = ['task'];
+    view.clear();
+    expect(view.filters.epic).toEqual([]);
+    expect(view.filters.type).toEqual([]);
+  });
+
+  it('counts the epic filter as a menu filter', async () => {
+    const view = await load(undefined, board);
+    expect(view.anyMenuFilter.value).toBe(false);
+    view.filters.epic = ['E-1'];
+    expect(view.anyMenuFilter.value).toBe(true);
+  });
+
+  it('keeps the epic out of the menus the table lists', async () => {
+    const view = await load(undefined, board);
+    expect(view.menus.value.map((m) => m.key)).not.toContain('epic');
   });
 });

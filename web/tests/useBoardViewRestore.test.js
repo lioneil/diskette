@@ -24,3 +24,18 @@ describe('restoring saved board filters', () => {
     expect(filters.type).toEqual(['bug']);
   });
 });
+
+describe('restoring a saved epic filter', () => {
+  beforeEach(() => localStorage.clear());
+
+  it('restores a saved epic filter', async () => {
+    const { filters } = await loadWith({ filters: { epic: ['E-1'] } });
+    expect(filters.epic).toEqual(['E-1']);
+  });
+
+  it('keeps [] for an epic filter it cannot read and still reads the others', async () => {
+    const { filters } = await loadWith({ filters: { epic: 'E-1', type: ['bug'] } });
+    expect(filters.epic).toEqual([]);
+    expect(filters.type).toEqual(['bug']);
+  });
+});

@@ -7,11 +7,7 @@ import { useTicketView } from '@/composables/useTicketView.js';
  *
  * @param {import('vue').MaybeRefOrGetter<string[]>} chosen - The codes chosen in the menu, including the No epic value.
  * @returns {{
- *   menu: import('vue').ComputedRef<{
- *     key: 'epic',
- *     label: string,
- *     options: { value: string, label: string, type?: string, pinned?: boolean }[],
- *   }>,
+ *   menu: import('vue').ComputedRef<import('@/composables/useFilterMenus.js').FilterMenu>,
  * }} The menu: its key and label, and its options in this order: the open epics, then the resolved ones, each as code
  *   and title; each chosen code that no epic has, by its code; then No epic, pinned, listed only when an epic or a
  *   chosen code is listed or No epic is chosen. A project with no epic and no choice has no option.
@@ -24,6 +20,7 @@ export const useEpicFilter = (chosen) => {
     const picked = toValue(chosen);
     const codes = epics.value.map((t) => t.code);
     const gone = picked.filter((v) => v !== NONE && !codes.includes(v));
+    /** @type {import('@/composables/useFilterMenus.js').MenuOption[]} */
     const options = [
       ...epics.value.map((t) => ({ value: t.code, label: `${t.code} ${t.title}`, type: 'epic' })),
       ...gone.map((v) => ({ value: v, label: v })),
