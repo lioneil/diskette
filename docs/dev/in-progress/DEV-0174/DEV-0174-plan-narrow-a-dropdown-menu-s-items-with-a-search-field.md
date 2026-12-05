@@ -174,11 +174,11 @@ N/A: the user reviewed the mockup in the browser.
 - Consumes: `makeControlProps()`, `useSplitAttrs`, `useControlHint`, `useErrorMessages`, `useControlDetails`, `useDescribedBy`, as `Switch.vue` does.
 - Produces: `Checkbox` with `v-model` (Boolean), `indeterminate` (Boolean, default `false`), and the control props `label`, `hint`, `errorMessages`, `hideDetails`, `disabled`.
 
-- [ ] **Step 1: Write the failing tests** in `web/tests/Checkbox.test.js`, mounted as `web/tests/ControlAtoms.test.js` mounts controls: `it('draws a native checkbox input')` (`input[type="checkbox"]`, visible: no `opacity: 0` class on it), `it('follows v-model')` (clicking toggles `modelValue` through `onUpdate:modelValue`), `it('sets the indeterminate property from the prop')` (property `true`, then `false` after the prop clears, updated after mount), `it('draws its label and hint')`, `it('disables the input')`, `it('sends other attributes to the input and class to the root')`.
-- [ ] **Step 2: Run them, watch them fail:** `cd /Users/lioneil/Code/lioneil/diskette/web && npx vitest run tests/Checkbox.test.js`; fails to import `@/components/controls/Checkbox.vue`.
-- [ ] **Step 3: Implement** `Checkbox.vue` as `Switch.vue` is written (see Code grounding), with the `watchEffect` that writes `indeterminate`.
-- [ ] **Step 4: Run them, watch them pass:** the same command, then `npm run lint`.
-- [ ] **Step 5: Commit.** `feat(web): add a native checkbox control`
+- [x] **Step 1: Write the failing tests** in `web/tests/Checkbox.test.js`, mounted as `web/tests/ControlAtoms.test.js` mounts controls: `it('draws a native checkbox input')` (`input[type="checkbox"]`, visible: no `opacity: 0` class on it), `it('follows v-model')` (clicking toggles `modelValue` through `onUpdate:modelValue`), `it('sets the indeterminate property from the prop')` (property `true`, then `false` after the prop clears, updated after mount), `it('draws its label and hint')`, `it('disables the input')`, `it('sends other attributes to the input and class to the root')`.
+- [x] **Step 2: Run them, watch them fail:** `cd /Users/lioneil/Code/lioneil/diskette/web && npx vitest run tests/Checkbox.test.js`; fails to import `@/components/controls/Checkbox.vue`.
+- [x] **Step 3: Implement** `Checkbox.vue` as `Switch.vue` is written (see Code grounding), with the `watchEffect` that writes `indeterminate`.
+- [x] **Step 4: Run them, watch them pass:** the same command, then `npm run lint`.
+- [x] **Step 5: Commit.** `feat(web): add a native checkbox control`
 
 ### Task 3: Narrowing in useDropMenu
 
