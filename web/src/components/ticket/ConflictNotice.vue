@@ -52,8 +52,7 @@ const { isOn: isShowing, toggle } = useToggle();
       <Sheet v-if="isShowing" color="warning" variant="soft" rounded="small" class="conflict-notice-disk">
         <Markdown v-if="markdown" :source="theirs" />
         <template v-else>
-          The title on disk is <strong>{{ theirs }}</strong
-          >.
+          The title on disk is <strong>{{ theirs }}</strong>.
         </template>
       </Sheet>
       <Flex justify="end" wrap gap="small">
