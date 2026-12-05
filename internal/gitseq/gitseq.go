@@ -1,4 +1,4 @@
-// Package gitseq reserves ticket sequence numbers on a git remote. The shared counters live in a hidden ref,
+// Package gitseq reserves ticket sequence numbers on a git remote. The shared counters are kept in a hidden ref,
 // refs/diskette/sequence, that holds one commit whose tree has a single file named sequence. A reservation fetches the
 // ref, builds the next commit with git plumbing and pushes it as a fast-forward, so two clones can never take the same
 // number.
@@ -182,19 +182,32 @@ func (r Remote) reserve(ctx context.Context, key string, floor int, c Counters, 
 		if err != nil {
 			return 0, err
 		}
-		out, _ := run(ctx, r.Dir, nil, "push", "--porcelain", r.Name, commit+":"+Ref)
+		// --no-verify keeps the clone's pre-push hook, which guards pushes of branches, out of a push of the counter.
+		out, _ := run(ctx, r.Dir, nil, "push", "--porcelain", "--no-verify", r.Name, commit+":"+Ref)
 		if ctx.Err() != nil {
 			return 0, ctx.Err()
 		}
 		flag, ok := pushFlag(out)
 		switch {
 		case ok && (flag == '*' || flag == ' '):
-			if _, err := run(ctx, r.Dir, nil, "update-ref", Ref, commit); err != nil {
-				return 0, err
-			}
+			// The remote accepted the push, so n is this clone's whatever happens to the local copy of the ref:
+			// it is a cache that the next fetch repairs.
+			_, _ = run(ctx, r.Dir, nil, "update-ref", Ref, commit)
 			return n, nil
 		case ok && flag == '!' && lostRace(statusLine(out)):
 			continue
+		case ok && flag == '!' && remoteRejected(statusLine(out)):
+			// A server words a lost race in its own way, so ask the remote whether the ref moved since this
+			// attempt read it. A ref that did not move was refused for another reason, such as a hook.
+			if _, err := run(ctx, r.Dir, nil, "fetch", "--no-tags", r.Name, "+refs/diskette/*:refs/diskette/*"); err != nil {
+				return 0, &Error{Reason: "could not reach " + r.Name, Err: err}
+			}
+			if now, err := r.parent(ctx); err != nil {
+				return 0, err
+			} else if now != parent {
+				continue
+			}
+			return 0, &Error{Reason: r.Name + " refused the push"}
 		default:
 			return 0, &Error{Reason: r.Name + " refused the push"}
 		}
@@ -293,16 +306,33 @@ func statusLine(out []byte) []byte {
 	return nil
 }
 
-// lostRace reports whether a refused status line means another clone moved or created the ref first: a stale push is
-// "[rejected]", and two pushes that create the ref or update it at once make the loser "[remote rejected]" with one of
-// the reasons below. Any other "[remote rejected]", a hook's refusal for one, is final.
+// lostRace reports whether a refused status line is a stale push, which git marks "[rejected]" because another clone
+// moved the ref first. A "[remote rejected]" line is not decided by its wording: see remoteRejected.
 func lostRace(line []byte) bool {
-	for _, m := range []string{"[rejected]", "(reference already exists)", "(failed to update ref)", "(incorrect old value provided)"} {
-		if bytes.Contains(line, []byte(m)) {
-			return true
-		}
+	return bytes.Contains(line, []byte("[rejected]"))
+}
+
+// remoteRejected reports whether the remote's own hooks or ref locking refused the push. Two pushes that create or
+// update the ref at once make the loser "[remote rejected]", as does a hook's refusal, so the caller fetches the ref
+// again to tell them apart.
+func remoteRejected(line []byte) bool {
+	return bytes.Contains(line, []byte("[remote rejected]"))
+}
+
+// LocalCounter returns the counter of key in this clone's own copy of the hidden ref, as its last fetch left it, and
+// asks no remote. An absent or unreadable ref counts as 0.
+func (r Remote) LocalCounter(key string, c Counters) int {
+	ctx, cancel := context.WithTimeout(context.Background(), DefaultDeadline)
+	defer cancel()
+	data, err := run(ctx, r.Dir, nil, "cat-file", "-p", Ref+":sequence")
+	if err != nil {
+		return 0
 	}
-	return false
+	counters, err := store.ParseSequence(data, r.Name, c.DefaultKey)
+	if err != nil {
+		return 0
+	}
+	return counters[key]
 }
 
 // pushFlag returns the flag character that opens the status line of a porcelain push, and false when there is none.

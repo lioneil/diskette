@@ -422,3 +422,98 @@ func TestSeedOnlyWhenTheRefIsAbsent(t *testing.T) {
 		t.Fatalf("got %d, %v; want 6", n, err)
 	}
 }
+
+func TestReserveIgnoresThePrePushHook(t *testing.T) {
+	remote := bare(t)
+	a := clone(t, remote)
+	hook := "#!/bin/sh\nexit 1\n"
+	if err := os.WriteFile(filepath.Join(a, ".git", "hooks", "pre-push"), []byte(hook), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	n, err := remoteOf(a).Reserve("ABC", 0, abc, nil)
+	if err != nil || n != 1 {
+		t.Fatalf("got %d, %v; want 1", n, err)
+	}
+	if got := refText(t, remote); got != "1\n" {
+		t.Errorf("ref reads %q; want 1", got)
+	}
+}
+
+// TestReserveRetriesAnUnfamiliarRefusalWhenTheRefMoved has the remote's hook move the ref by itself and then refuse the
+// push with wording no list of known reasons has, as a server that locks refs in its own way would.
+func TestReserveRetriesAnUnfamiliarRefusalWhenTheRefMoved(t *testing.T) {
+	remote := bare(t)
+	a := clone(t, remote)
+	mark := filepath.Join(t.TempDir(), "mark")
+	hook := "#!/bin/sh\nif [ -e '" + mark + "' ]; then exit 0; fi\n: > '" + mark + "'\n" +
+		"unset GIT_QUARANTINE_PATH GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES\n" +
+		"blob=$(echo 5 | git hash-object -w --stdin)\n" +
+		"tree=$(printf '100644 blob %s\\tsequence\\n' \"$blob\" | git mktree)\n" +
+		"c=$(git commit-tree \"$tree\" -m other)\n" +
+		"git update-ref " + Ref + " \"$c\"\n" +
+		"echo busy >&2\nexit 1\n"
+	if err := os.WriteFile(filepath.Join(remote, "hooks", "pre-receive"), []byte(hook), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	n, err := remoteOf(a).Reserve("ABC", 0, abc, nil)
+	if err != nil || n != 6 {
+		t.Fatalf("got %d, %v; want 6", n, err)
+	}
+}
+
+func TestPorcelainStatus(t *testing.T) {
+	ref := Ref
+	cases := []struct {
+		name     string
+		out      string
+		line     string
+		flag     byte
+		hasFlag  bool
+		lost     bool
+		rejected bool
+	}{
+		{"created", "To /r.git\n*\tabc:" + ref + "\t[new reference]\nDone\n", "*\tabc:" + ref + "\t[new reference]", '*', true, false, false},
+		{"fast forward", "To /r.git\n \tabc..def:" + ref + "\tabc..def\nDone\n", " \tabc..def:" + ref + "\tabc..def", ' ', true, false, false},
+		{"stale", "To /r.git\n!\tabc:" + ref + "\t[rejected] (fetch first)\nDone\n", "!\tabc:" + ref + "\t[rejected] (fetch first)", '!', true, true, false},
+		{"non fast forward", "To /r.git\n!\tabc:" + ref + "\t[rejected] (non-fast-forward)\nDone\n", "!\tabc:" + ref + "\t[rejected] (non-fast-forward)", '!', true, true, false},
+		{"hook", "To /r.git\n!\tabc:" + ref + "\t[remote rejected] (pre-receive hook declined)\nDone\n", "!\tabc:" + ref + "\t[remote rejected] (pre-receive hook declined)", '!', true, false, true},
+		{"exists", "To /r.git\n!\tabc:" + ref + "\t[remote rejected] (reference already exists)\nDone\n", "!\tabc:" + ref + "\t[remote rejected] (reference already exists)", '!', true, false, true},
+		{"no status", "fatal: could not read from remote repository\n", "", 0, false, false, false},
+		{"another ref", "To /r.git\n*\tabc:refs/heads/x\t[new branch]\nDone\n", "", 0, false, false, false},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			if got := string(statusLine([]byte(c.out))); got != c.line {
+				t.Errorf("statusLine = %q, want %q", got, c.line)
+			}
+			flag, ok := pushFlag([]byte(c.out))
+			if flag != c.flag || ok != c.hasFlag {
+				t.Errorf("pushFlag = %q, %v; want %q, %v", flag, ok, c.flag, c.hasFlag)
+			}
+			if got := lostRace([]byte(c.line)); got != c.lost {
+				t.Errorf("lostRace = %v, want %v", got, c.lost)
+			}
+			if got := remoteRejected([]byte(c.line)); got != c.rejected {
+				t.Errorf("remoteRejected = %v, want %v", got, c.rejected)
+			}
+		})
+	}
+}
+
+func TestLocalCounter(t *testing.T) {
+	remote := bare(t)
+	a := clone(t, remote)
+	r := remoteOf(a)
+	if got := r.LocalCounter("ABC", abc); got != 0 {
+		t.Errorf("no ref: got %d, want 0", got)
+	}
+	if _, err := r.Reserve("ABC", 4, abc, nil); err != nil {
+		t.Fatal(err)
+	}
+	if got := r.LocalCounter("ABC", abc); got != 5 {
+		t.Errorf("got %d, want 5", got)
+	}
+	if got := r.LocalCounter("XYZ", abc); got != 0 {
+		t.Errorf("other key: got %d, want 0", got)
+	}
+}
