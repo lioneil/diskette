@@ -323,7 +323,8 @@ export const useTicketWrites = (open = null) => {
     }
   };
 
-  // Creates a ticket from fields and puts its card at the bottom of its lane; the toast is message(saved) when given, and a warning toast replaces it when the server could not reserve the code.
+  // Creates a ticket from fields and puts its card at the bottom of its lane; the toast is message(saved) when given,
+  // and a warning toast replaces it when the server could not reserve the code.
   const create = async (fields, message) => {
     try {
       const saved = await run('', () => createTicket(fields));
@@ -333,6 +334,7 @@ export const useTicketWrites = (open = null) => {
         toast(
           `Created ${saved.code}, but its code isn't reserved on the remote, so a teammate's ticket may share it.`,
           'warning',
+          { long: true },
         );
       } else {
         toast(message ? message(saved) : `Created ${saved.code}`);

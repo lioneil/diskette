@@ -33,6 +33,18 @@ describe('a toast', () => {
     expect(toasts.value[0].leaving).toBe(true);
   });
 
+  it('stays 8 seconds when it is long, with no action', () => {
+    toast('Check this', 'warning', { long: true });
+    vi.advanceTimersByTime(2600);
+    expect(toasts.value[0].leaving).toBe(false);
+    vi.advanceTimersByTime(5399);
+    expect(toasts.value[0].leaving).toBe(false);
+    vi.advanceTimersByTime(1);
+    expect(toasts.value[0].leaving).toBe(true);
+    vi.advanceTimersByTime(250);
+    expect(toasts.value).toEqual([]);
+  });
+
   it('waits while the pointer or focus holds it and starts again when both have ended', () => {
     toast('Moved', 'success', { action: { label: 'Undo', run: () => {} } });
     const [id] = ids();

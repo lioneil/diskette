@@ -27,7 +27,7 @@ const arm = (id) => {
   clearTimeout(timers.get(id));
   timers.set(
     id,
-    setTimeout(() => dismiss(id), find(id)?.action ? LONG : SHORT),
+    setTimeout(() => dismiss(id), find(id)?.action || find(id)?.long ? LONG : SHORT),
   );
 };
 
@@ -54,10 +54,18 @@ const perform = (id) => {
 };
 
 // Shows a message for a few seconds. A kind is success, info or warning. An action, { label, run }, is a button on the
-// toast and keeps it for 8 seconds; the toast waits while it is held and goes when the action has run.
+// toast and keeps it for 8 seconds; the toast waits while it is held and goes when the action has run. long keeps a
+// toast with no action for 8 seconds too, for a message the reader has to act on.
 const toast = (message, kind = 'success', options = {}) => {
   const id = ++next;
-  toasts.value.push({ id, message, kind, leaving: false, action: options?.action ?? null });
+  toasts.value.push({
+    id,
+    message,
+    kind,
+    leaving: false,
+    action: options?.action ?? null,
+    long: options?.long ?? false,
+  });
   arm(id);
 };
 
@@ -66,7 +74,7 @@ const toast = (message, kind = 'success', options = {}) => {
  *
  * @returns {{
  *   toasts: import('vue').Ref<object[]>,
- *   toast: (message: string, kind?: string, options?: { action?: { label: string, run: () => void } }) => void,
+ *   toast: (message: string, kind?: string, options?: { action?: { label: string, run: () => void }, long?: boolean }) => void,
  *   pause: (id: number, source: string) => void,
  *   resume: (id: number, source: string) => void,
  *   dismiss: (id: number) => void,

@@ -73,6 +73,21 @@ describe('useTicketWrites', () => {
         expect(useToast().toasts.value.map((t) => [t.kind, t.message])).toEqual([['warning', copy]]);
       });
 
+      it('keeps the warning on screen for 8 seconds', async () => {
+        vi.useFakeTimers();
+        try {
+          useToast().toasts.value = [];
+          await useTicketWrites().create({ title: 'New' });
+          vi.advanceTimersByTime(7999);
+          expect(useToast().toasts.value.map((t) => t.leaving)).toEqual([false]);
+          vi.advanceTimersByTime(1);
+          expect(useToast().toasts.value.map((t) => t.leaving)).toEqual([true]);
+        } finally {
+          vi.runAllTimers();
+          vi.useRealTimers();
+        }
+      });
+
       it('shows it even when the caller builds a message', async () => {
         await useTicketWrites().create({ title: 'New' }, (s) => `${s.code} added to ABC-0094`);
         expect(useToast().toasts.value.map((t) => [t.kind, t.message])).toEqual([['warning', copy]]);
