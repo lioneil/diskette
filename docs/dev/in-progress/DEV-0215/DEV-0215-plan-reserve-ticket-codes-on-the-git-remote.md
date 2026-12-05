@@ -96,11 +96,11 @@ After this phase every create, renumber and duplicate fix reserves its code on t
 - Consumes: `ReadSequence(path, defaultKey string) (map[string]int, error)` and `WriteSequence(path, defaultKey string, order []string, counters map[string]int) error`, both unchanged for callers.
 - Produces: `ParseSequence(data []byte, name, defaultKey string) (map[string]int, error)`, where `name` is used in the error message in place of the path; `FormatSequence(defaultKey string, order []string, counters map[string]int) []byte`.
 
-- [ ] **Step 1: Write the tests.** `TestParseSequenceMixedForms`: `ParseSequence([]byte("ABC 12\nXYZ 3\n"), "ref", "ABC")` gives `{"ABC": 12, "XYZ": 3}`; `TestFormatSequenceRoundTrip`: `FormatSequence("ABC", []string{"ABC", "XYZ"}, {"ABC": 214, "XYZ": 7})` gives `"ABC 214\nXYZ 7\n"` and parses back to the same map; `FormatSequence("ABC", []string{"ABC"}, {"ABC": 214})` gives `"214\n"`; `TestParseSequenceBadLine`: `"ABC 4\nnope\n"` gives `{"ABC": 4}` and an error matching `ErrBadSequence` whose text names `ref`.
-- [ ] **Step 2: Run them, watch them fail.** `go test ./internal/store/ -run 'Sequence'` fails to compile on the missing functions; add stubs returning `nil` and run again to see the assertions fail.
-- [ ] **Step 3: Implement.** Move the loop of `ReadSequence` into `ParseSequence` (the error message uses `name`); `ReadSequence` reads the file and calls it with the path. Move the body of `WriteSequence` that builds the text into `FormatSequence`; `WriteSequence` calls `store.Write` with its result.
-- [ ] **Step 4: Run them, watch them pass.** `go test ./internal/store/ ./internal/health/ ./internal/importer/ ./internal/domain/`
-- [ ] **Step 5: Commit.** `refactor(store): parse and format the sequence from bytes`
+- [x] **Step 1: Write the tests.** `TestParseSequenceMixedForms`: `ParseSequence([]byte("ABC 12\nXYZ 3\n"), "ref", "ABC")` gives `{"ABC": 12, "XYZ": 3}`; `TestFormatSequenceRoundTrip`: `FormatSequence("ABC", []string{"ABC", "XYZ"}, {"ABC": 214, "XYZ": 7})` gives `"ABC 214\nXYZ 7\n"` and parses back to the same map; `FormatSequence("ABC", []string{"ABC"}, {"ABC": 214})` gives `"214\n"`; `TestParseSequenceBadLine`: `"ABC 4\nnope\n"` gives `{"ABC": 4}` and an error matching `ErrBadSequence` whose text names `ref`.
+- [x] **Step 2: Run them, watch them fail.** `go test ./internal/store/ -run 'Sequence'` fails to compile on the missing functions; add stubs returning `nil` and run again to see the assertions fail.
+- [x] **Step 3: Implement.** Move the loop of `ReadSequence` into `ParseSequence` (the error message uses `name`); `ReadSequence` reads the file and calls it with the path. Move the body of `WriteSequence` that builds the text into `FormatSequence`; `WriteSequence` calls `store.Write` with its result.
+- [x] **Step 4: Run them, watch them pass.** `go test ./internal/store/ ./internal/health/ ./internal/importer/ ./internal/domain/`
+- [x] **Step 5: Commit.** `refactor(store): parse and format the sequence from bytes`
 
 ### Task 2: Detect the remote and reserve a number
 
@@ -142,7 +142,7 @@ After this phase every create, renumber and duplicate fix reserves its code on t
   func (r Remote) Reserve(key string, floor int, c Counters, seed func(ctx context.Context) (int, error)) (int, error)
   ```
 
-- [ ] **Step 1: Write the tests.** A helper `bare(t) (remote string)` runs `git init --bare` in `t.TempDir()`, and `clone(t, remote) (dir string)` runs `git clone`; both set the four identity variables in the test's env through `t.Setenv`. Tests:
+- [x] **Step 1: Write the tests.** A helper `bare(t) (remote string)` runs `git init --bare` in `t.TempDir()`, and `clone(t, remote) (dir string)` runs `git clone`; both set the four identity variables in the test's env through `t.Setenv`. Tests:
   - `TestDetect`: not a repo gives false; a repo with no remote gives false; `configured "off"` gives false; a repo with remotes `origin` and `upstream` and a branch tracking `upstream/main` gives `upstream`; with no upstream gives `origin`; a repo whose only remote is `mirror` gives `mirror`; `configured "nowhere"` gives `Remote{Name: "nowhere"}` and true.
   - `TestReserveCreatesTheRef`: on an empty bare remote, `Reserve("ABC", 214, ...)` returns 215, and `git cat-file -p refs/diskette/sequence:sequence` in the bare repo reads `215`.
   - `TestReserveIncrementsFromTheRef`: a second clone's `Reserve("ABC", 0, ...)` returns 216.
@@ -153,8 +153,8 @@ After this phase every create, renumber and duplicate fix reserves its code on t
   - `TestReserveDeadline`: a remote added as `ssh://example.invalid/x.git` with `GIT_SSH_COMMAND` set to `sleep 30` and `Deadline: time.Second` returns an error in under 2 s.
   - `TestReserveUnreadableCounter`: a ref whose `sequence` holds `garbage` returns an error holding `the counter on origin is unreadable`, and the ref is unchanged.
   - `TestReserveHookRefusal`: a bare remote with a `pre-receive` hook that exits 1 returns an error after one attempt (`[remote rejected]` is not retried).
-- [ ] **Step 2: Run them, watch them fail.** `go test ./internal/gitseq/` with `Detect` returning false and `Reserve` returning `0, nil`: every test fails on its assertion.
-- [ ] **Step 3: Implement.** `Detect`: `configured == "off"` is false; `git rev-parse --show-toplevel` failing is false; a configured name is returned as is; else the upstream remote from `git rev-parse --abbrev-ref --symbolic-full-name @{u}` (the part before the first `/`, kept only when `git remote` lists it), then `origin` when listed, then the single listed remote. `Reserve` follows this loop exactly:
+- [x] **Step 2: Run them, watch them fail.** `go test ./internal/gitseq/` with `Detect` returning false and `Reserve` returning `0, nil`: every test fails on its assertion.
+- [x] **Step 3: Implement.** `Detect`: `configured == "off"` is false; `git rev-parse --show-toplevel` failing is false; a configured name is returned as is; else the upstream remote from `git rev-parse --abbrev-ref --symbolic-full-name @{u}` (the part before the first `/`, kept only when `git remote` lists it), then `origin` when listed, then the single listed remote. `Reserve` follows this loop exactly:
 
   ```
   ctx = context with timeout r.Deadline
@@ -179,8 +179,8 @@ After this phase every create, renumber and duplicate fix reserves its code on t
   ```
 
   The runner is `exec.CommandContext(ctx, "git", args...)` with `cmd.Dir = r.Dir`, `cmd.Stdin` nil unless given, and `cmd.Env = append(os.Environ(), "GIT_TERMINAL_PROMPT=0", "GIT_AUTHOR_NAME=diskette", "GIT_AUTHOR_EMAIL=diskette@invalid", "GIT_COMMITTER_NAME=diskette", "GIT_COMMITTER_EMAIL=diskette@invalid")`. `git push` exits 1 on a refusal, so the porcelain output is read whatever the exit code; a context error wins over every other error and reads `could not reach <name> within <deadline>`. The nonce comes from `crypto/rand` (8 bytes, hex).
-- [ ] **Step 4: Run them, watch them pass.** `go test -race ./internal/gitseq/`
-- [ ] **Step 5: Commit.** `feat(gitseq): reserve sequence numbers on the git remote`
+- [x] **Step 4: Run them, watch them pass.** `go test -race ./internal/gitseq/`
+- [x] **Step 5: Commit.** `feat(gitseq): reserve sequence numbers on the git remote`
 
 ### Task 3: Seed the counter from the remote's branches
 
@@ -197,11 +197,11 @@ After this phase every create, renumber and duplicate fix reserves its code on t
 - Consumes: `Remote` and `Reserve` from Task 2: `func (r Remote) Reserve(key string, floor int, c Counters, seed func(ctx context.Context) (int, error)) (int, error)`.
 - Produces: `func (r Remote) Seed(ctx context.Context, key, root string) (int, error)`, where `root` is the ticket root relative to the repository's top level, with forward slashes (for this repository, `docs/dev`).
 
-- [ ] **Step 1: Write the tests.** `TestSeedReadsRemoteBranches`: clone A pushes a branch `feature/x` holding the ABC-0300 file; clone B with local counter 214 calls `Reserve("ABC", 214, c, func(ctx) { return B.Seed(ctx, "ABC", "docs/dev") })` and gets 301. `TestSeedIgnoresOtherKeys`: a branch holding only `XYZ-0900` leaves the result at 215. `TestSeedOnlyWhenTheRefIsAbsent`: with the ref already at 5, a seed returning 900 is never called (the seed function fails the test when called).
-- [ ] **Step 2: Run them, watch them fail.** `go test ./internal/gitseq/ -run Seed` with `Seed` returning `0, nil`: the first test gets 215 and fails.
-- [ ] **Step 3: Implement.** `Seed` runs `git fetch --no-tags <name>` (the remote's default refspec), then `git for-each-ref --format=%(refname) refs/remotes/<name>/`, then for each ref `git ls-tree -r --name-only <ref> -- <root>`, and matches each path's folder name against `^<key>-([0-9]{4,})$` (key quoted with `regexp.QuoteMeta`), returning the largest number. A ref that `ls-tree` cannot read is skipped.
-- [ ] **Step 4: Run them, watch them pass.** `go test -race ./internal/gitseq/`
-- [ ] **Step 5: Commit.** `feat(gitseq): seed the remote counter from the codes on its branches`
+- [x] **Step 1: Write the tests.** `TestSeedReadsRemoteBranches`: clone A pushes a branch `feature/x` holding the ABC-0300 file; clone B with local counter 214 calls `Reserve("ABC", 214, c, func(ctx) { return B.Seed(ctx, "ABC", "docs/dev") })` and gets 301. `TestSeedIgnoresOtherKeys`: a branch holding only `XYZ-0900` leaves the result at 215. `TestSeedOnlyWhenTheRefIsAbsent`: with the ref already at 5, a seed returning 900 is never called (the seed function fails the test when called).
+- [x] **Step 2: Run them, watch them fail.** `go test ./internal/gitseq/ -run Seed` with `Seed` returning `0, nil`: the first test gets 215 and fails.
+- [x] **Step 3: Implement.** `Seed` runs `git fetch --no-tags <name>` (the remote's default refspec), then `git for-each-ref --format=%(refname) refs/remotes/<name>/`, then for each ref `git ls-tree -r --name-only <ref> -- <root>`, and matches each path's folder name against `^<key>-([0-9]{4,})$` (key quoted with `regexp.QuoteMeta`), returning the largest number. A ref that `ls-tree` cannot read is skipped.
+- [x] **Step 4: Run them, watch them pass.** `go test -race ./internal/gitseq/`
+- [x] **Step 5: Commit.** `feat(gitseq): seed the remote counter from the codes on its branches`
 
 ### Task 4: The `sequence.remote` setting
 
@@ -227,11 +227,11 @@ After this phase every create, renumber and duplicate fix reserves its code on t
 
   and `Config.Sequence Sequence` with `yaml:"sequence,omitempty"`.
 
-- [ ] **Step 1: Write the tests.** `TestValidateSequenceRemote`: `""`, `"off"`, `"origin"`, `"my.remote_2-x"` pass; `"origin; rm"`, `"-x"` and `"a/b"` fail with a message holding `config.yml sequence.remote`. `TestLoadWithoutSequence`: a config with no key loads with `Sequence.Remote == ""`.
-- [ ] **Step 2: Run them, watch them fail.** `go test ./internal/config/ -run Sequence` (compile error first; then with the field added and no check, the bad values pass and the test fails).
-- [ ] **Step 3: Implement.** Add the type and field. In `Validate`, a non-empty value other than `off` must match `^[A-Za-z0-9][A-Za-z0-9._-]*$`, else `bad("sequence.remote", "must be a git remote name or off")`.
-- [ ] **Step 4: Run them, watch them pass.** `go test ./internal/config/`
-- [ ] **Step 5: Commit.** `feat(config): add the sequence.remote setting`
+- [x] **Step 1: Write the tests.** `TestValidateSequenceRemote`: `""`, `"off"`, `"origin"`, `"my.remote_2-x"` pass; `"origin; rm"`, `"-x"` and `"a/b"` fail with a message holding `config.yml sequence.remote`. `TestLoadWithoutSequence`: a config with no key loads with `Sequence.Remote == ""`.
+- [x] **Step 2: Run them, watch them fail.** `go test ./internal/config/ -run Sequence` (compile error first; then with the field added and no check, the bad values pass and the test fails).
+- [x] **Step 3: Implement.** Add the type and field. In `Validate`, a non-empty value other than `off` must match `^[A-Za-z0-9][A-Za-z0-9._-]*$`, else `bad("sequence.remote", "must be a git remote name or off")`.
+- [x] **Step 4: Run them, watch them pass.** `go test ./internal/config/`
+- [x] **Step 5: Commit.** `feat(config): add the sequence.remote setting`
 
 ### Task 5: Mint through the remote
 
@@ -248,23 +248,23 @@ After this phase every create, renumber and duplicate fix reserves its code on t
 - Consumes: `gitseq.Detect(dir, configured string) (gitseq.Remote, bool)`; `func (r gitseq.Remote) Reserve(key string, floor int, c gitseq.Counters, seed func(ctx context.Context) (int, error)) (int, error)`; `func (r gitseq.Remote) Seed(ctx context.Context, key, root string) (int, error)`.
 - Produces: `func (s *Service) mint(key string) (code, warning string, err error)`; `api.Ticket.Warning string` with `json:"warning,omitempty"`.
 
-- [ ] **Step 1: Write the tests.** A helper `gitSetup(t) (s *Service, remote string)` makes a bare remote and a clone, runs `config.Init` in the clone, and opens the service. Tests:
+- [x] **Step 1: Write the tests.** A helper `gitSetup(t) (s *Service, remote string)` makes a bare remote and a clone, runs `config.Init` in the clone, and opens the service. Tests:
   - `TestCreateReservesOnTheRemote`: `Create` gives `ABC-0001`, the bare repo's ref reads `1`, `.diskette/sequence` reads `1`, `Warning` is empty.
   - `TestCreateSkipsALocallyUsedCode`: a ticket file `ABC-0002` written by hand, the ref at 1; `Create` gives `ABC-0003` and the ref reads `3`.
   - `TestCreateFallsBackWithAWarning`: `sequence.remote: nowhere` in the clone; `Create` gives `ABC-0001` and `Warning` reads `ABC-0001 is not reserved on nowhere (could not reach nowhere); diskette doctor finds a clash after a merge`.
   - `TestCreateWithoutGitHasNoWarning`: today's `setup(t)` (a temp folder outside git) gives `ABC-0001` with an empty `Warning`.
   - `TestCreateOffMakesNoPush`: `sequence.remote: off` in a clone; after `Create` the bare repo has no `refs/diskette/sequence`.
   - `TestRenumberReserves`: a duplicate `ABC-0001` renumbered through `Renumber` gets `ABC-0002` and the ref reads `2`.
-- [ ] **Step 2: Run them, watch them fail.** `go test ./internal/domain/ -run 'Reserve|FallsBack|Without|OffMakes|Renumber'`: the ref assertions fail against today's local `mint`.
-- [ ] **Step 3: Implement.** `Service` gains `remoteOnce sync.Once`, `remote gitseq.Remote` and `hasRemote bool`, filled on first use from `gitseq.Detect(s.cfg.Dir, s.cfg.Sequence.Remote)`. `mint` reads the local counters as today; with a remote, it loops: `n, err := remote.Reserve(key, floor, gitseq.Counters{DefaultKey: s.cfg.Project.Key, Order: s.cfg.Keys()}, seed)` where `floor` starts at the local counter and `seed` calls `remote.Seed(ctx, key, root)` with `root` the ticket root relative to the repository top level (`filepath.Rel` of `s.cfg.TicketsDir()` against the top level, with `filepath.ToSlash`); when the code is used in the index, `floor = n` and reserve again. On a `Reserve` error, the local path runs as today and the warning is `fmt.Sprintf("%s is not reserved on %s (%s); diskette doctor finds a clash after a merge", code, remote.Name, err)`. The counter of `key` is written to `.diskette/sequence` in both paths. `Create` sets `t.Warning` on the ticket it returns from `s.Get(code)`. `freeCode` returns the warning of its last `mint`, and `Renumber` sets `out.Ticket.Warning`. In `doctor.go` the fix callback calls `s.Warn(r.Ticket.Warning)` when it is set.
-- [ ] **Step 4: Run them, watch them pass.** `go test -race ./internal/domain/ ./internal/health/`
-- [ ] **Step 5: Commit.** `feat(domain): reserve each new code on the git remote`
+- [x] **Step 2: Run them, watch them fail.** `go test ./internal/domain/ -run 'Reserve|FallsBack|Without|OffMakes|Renumber'`: the ref assertions fail against today's local `mint`.
+- [x] **Step 3: Implement.** `Service` gains `remoteOnce sync.Once`, `remote gitseq.Remote` and `hasRemote bool`, filled on first use from `gitseq.Detect(s.cfg.Dir, s.cfg.Sequence.Remote)`. `mint` reads the local counters as today; with a remote, it loops: `n, err := remote.Reserve(key, floor, gitseq.Counters{DefaultKey: s.cfg.Project.Key, Order: s.cfg.Keys()}, seed)` where `floor` starts at the local counter and `seed` calls `remote.Seed(ctx, key, root)` with `root` the ticket root relative to the repository top level (`filepath.Rel` of `s.cfg.TicketsDir()` against the top level, with `filepath.ToSlash`); when the code is used in the index, `floor = n` and reserve again. On a `Reserve` error, the local path runs as today and the warning is `fmt.Sprintf("%s is not reserved on %s (%s); diskette doctor finds a clash after a merge", code, remote.Name, err)`. The counter of `key` is written to `.diskette/sequence` in both paths. `Create` sets `t.Warning` on the ticket it returns from `s.Get(code)`. `freeCode` returns the warning of its last `mint`, and `Renumber` sets `out.Ticket.Warning`. In `doctor.go` the fix callback calls `s.Warn(r.Ticket.Warning)` when it is set.
+- [x] **Step 4: Run them, watch them pass.** `go test -race ./internal/domain/ ./internal/health/`
+- [x] **Step 5: Commit.** `feat(domain): reserve each new code on the git remote`
 
 ### Testing
 
-- [ ] **Unit** · `internal/store/store_test.go` (parse and format), `internal/gitseq/gitseq_test.go` (detect, reserve, concurrency, refusal, deadline, unreadable counter, hook refusal, seed), `internal/config/config_test.go` (the setting).
-- [ ] **Feature** · `internal/domain/domain_test.go`: create, fallback, no git, off, locally used code, renumber, all against a bare remote.
-- [ ] **Verification** · Spec VP-1, VP-2, VP-3, VP-9 (use the `verification` skill).
+- [x] **Unit** · `internal/store/store_test.go` (parse and format), `internal/gitseq/gitseq_test.go` (detect, reserve, concurrency, refusal, deadline, unreadable counter, hook refusal, seed), `internal/config/config_test.go` (the setting).
+- [x] **Feature** · `internal/domain/domain_test.go`: create, fallback, no git, off, locally used code, renumber, all against a bare remote.
+- [x] **Verification** · Spec VP-1, VP-2, VP-3, VP-9 (use the `verification` skill). 2026-12-06: `go test ./...` green apart from `TestScripts/mcp`, which fails at the branch base too; `-race` on gitseq and domain green; Manual driven with the built binary: ST-0001 from b, ST-0002 from a, remote and local counters 2; seeding from an unmerged ST-0300 gave ST-0301; `off` minted ST-0302 with the ref left at 301.
 
 ##### Manual *(covers VP-1, VP-3)*
 
