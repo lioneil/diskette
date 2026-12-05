@@ -3,6 +3,7 @@ package gitseq
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -59,4 +60,77 @@ func TestMergeSequenceUnreadable(t *testing.T) {
 	if got, want := readFile(t, ours), "214\n"; got != want {
 		t.Errorf("ours = %q after a failed merge, want it untouched as %q", got, want)
 	}
+}
+
+// newRepo makes an empty git repository in a temporary directory and returns its path.
+func newRepo(t *testing.T) string {
+	t.Helper()
+	dir := t.TempDir()
+	gitIn(t, dir, "", "init", "-q", "-b", "main")
+	return dir
+}
+
+func TestInstallDriverIsIdempotent(t *testing.T) {
+	identity(t)
+	dir := newRepo(t)
+	for range 2 {
+		if err := InstallDriver(dir); err != nil {
+			t.Fatalf("InstallDriver: %v", err)
+		}
+	}
+	if got, want := readFile(t, filepath.Join(dir, ".gitattributes")), Attribute+"\n"; got != want {
+		t.Errorf(".gitattributes = %q, want %q", got, want)
+	}
+	got := strings.TrimSpace(gitIn(t, dir, "", "config", "--local", "--get", "merge.diskette-sequence.driver"))
+	if want := "diskette sequence %O %A %B %P"; got != want {
+		t.Errorf("driver = %q, want %q", got, want)
+	}
+}
+
+func TestInstallDriverKeepsExistingAttributes(t *testing.T) {
+	dir := newRepo(t)
+	path := filepath.Join(dir, ".gitattributes")
+	if err := os.WriteFile(path, []byte("*.png binary"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := InstallDriver(dir); err != nil {
+		t.Fatalf("InstallDriver: %v", err)
+	}
+	if got, want := readFile(t, path), "*.png binary\n"+Attribute+"\n"; got != want {
+		t.Errorf(".gitattributes = %q, want %q", got, want)
+	}
+}
+
+func TestInstallDriverOutsideGit(t *testing.T) {
+	dir := t.TempDir()
+	if err := InstallDriver(dir); err != nil {
+		t.Fatalf("InstallDriver: %v", err)
+	}
+	if _, err := os.Stat(filepath.Join(dir, ".gitattributes")); err == nil {
+		t.Error("InstallDriver wrote .gitattributes outside a git repository")
+	}
+}
+
+func TestDriverProblems(t *testing.T) {
+	check := func(dir string, wantAttributes, wantEntry bool) {
+		t.Helper()
+		attributes, entry, err := DriverProblems(dir)
+		if err != nil {
+			t.Fatalf("DriverProblems: %v", err)
+		}
+		if attributes != wantAttributes || entry != wantEntry {
+			t.Errorf("DriverProblems = %v, %v, want %v, %v", attributes, entry, wantAttributes, wantEntry)
+		}
+	}
+	dir := newRepo(t)
+	check(dir, true, true)
+	if err := InstallDriver(dir); err != nil {
+		t.Fatal(err)
+	}
+	check(dir, false, false)
+	if err := os.Remove(filepath.Join(dir, ".gitattributes")); err != nil {
+		t.Fatal(err)
+	}
+	check(dir, true, false)
+	check(t.TempDir(), false, false)
 }

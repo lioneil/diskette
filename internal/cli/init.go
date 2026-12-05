@@ -7,6 +7,7 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/lioneil/diskette/internal/config"
+	"github.com/lioneil/diskette/internal/gitseq"
 )
 
 func (a *app) initCmd() *cobra.Command {
@@ -14,6 +15,7 @@ func (a *app) initCmd() *cobra.Command {
 	c := &cobra.Command{
 		Use:   "init --key KEY",
 		Short: "Make the current folder a diskette project",
+		Long:  "Make the current folder a diskette project. In a git repository it also sets up the merge driver that resolves .diskette/sequence to the larger counter of each key.",
 		Args:  args(0, "init --key KEY [--name NAME]"),
 		RunE: func(*cobra.Command, []string) error {
 			wd, err := os.Getwd()
@@ -22,6 +24,9 @@ func (a *app) initCmd() *cobra.Command {
 			}
 			cfg, err := config.Init(wd, key, name)
 			if err != nil {
+				return err
+			}
+			if err := gitseq.InstallDriver(wd); err != nil {
 				return err
 			}
 			if a.json {
