@@ -347,7 +347,7 @@ defineExpose({ show, hide, open: isOpen });
   box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.18);
 }
 .drop-menu.drop-menu-phone .drop-menu-search {
-  margin: 8px 0;
+  margin: var(--space-2) 0;
 }
 .drop-menu.drop-menu-phone.fade-transition-entering {
   animation: sheet-in var(--dur-slow) var(--ease-out);

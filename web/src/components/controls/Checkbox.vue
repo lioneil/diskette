@@ -1,5 +1,4 @@
 <script setup>
-import { useTemplateRef } from 'vue';
 import SlideYTransition from '@/components/animations/SlideYTransition.vue';
 import Block from '@/components/containers/Block.vue';
 import Flex from '@/components/containers/Flex.vue';
@@ -13,7 +12,7 @@ import { useSplitAttrs } from '@/composables/useSplitAttrs.js';
 import { makeControlProps } from '@/props/makeControlProps.js';
 
 /**
- * A labelled checkbox bound to a Boolean model. It draws the browser's own box, so the box looks like every
+ * A labeled checkbox bound to a Boolean model. It draws the browser's own box, so the box looks like every
  * checkbox on the page. The hint or the errors show under the label, starting under the label text.
  */
 const props = defineProps({
@@ -24,7 +23,6 @@ const props = defineProps({
 defineOptions({ inheritAttrs: false });
 const { rootAttrs, elementAttrs } = useSplitAttrs();
 const model = defineModel({ type: Boolean, default: false });
-const input = useTemplateRef('input');
 const { hintId, hasHint } = useControlHint(props);
 const { errorId, messages, isInvalid } = useErrorMessages(props);
 const { hasDetails, reservesDetails } = useControlDetails(props);
@@ -41,7 +39,6 @@ const { describedBy, showsHint } = useDescribedBy({ hintId, hasHint, errorId, is
   >
     <Flex tag="label" direction="row" align="center" gap="small" class="checkbox-label">
       <input
-        ref="input"
         v-model="model"
         class="checkbox-input"
         type="checkbox"

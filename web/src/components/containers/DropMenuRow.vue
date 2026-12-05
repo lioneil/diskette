@@ -13,7 +13,8 @@ import StatusDot from '@/components/feedback/StatusDot.vue';
 // that person's avatar, a type the type slot, a prio the priority slot, a dot a status dot, an icon the icon
 // component, and the lead slot draws any other. A checkbox row starts with a display only native box that follows the
 // row's checked state, mixed included; the row is the menuitemcheckbox, so the box takes no pointer or focus. The row
-// ends in a chevron when it opens a submenu, and in a tick column when its role is a radio. The panel listens for the row's click and pointer events on the row itself.
+// ends in a chevron when it opens a submenu, and in a tick column when its role is a radio. The panel listens for the
+// row's click and pointer events on the row itself.
 defineProps({
   /** The item the row draws: `{ key, label, checked, handle, nobody, type, prio, dot, icon, danger, disabled, back, indent, hint, badge, note, bulk, submenu }`. */
   row: { type: Object, required: true },
