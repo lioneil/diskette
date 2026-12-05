@@ -6,9 +6,10 @@ reporter: lioneil
 labels: [web, components]
 points: 8
 created: 2026-11-18T17:38:02+08:00
-updated: 2026-12-05T22:25:26+09:00
+updated: 2026-12-05T22:35:42+09:00
 links: {blocks: [DEV-0161, DEV-0206]}
 assignee: lioneil
+resolved: 2026-12-05T22:35:42+09:00
 ---
 
 ### Goal
