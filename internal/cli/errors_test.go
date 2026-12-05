@@ -70,7 +70,7 @@ func TestExitCodesAndTheErrorShape(t *testing.T) {
 	}
 }
 
-// unreservedProject makes a git repository in a new folder, initialises a project in it with the key ST, and sets
+// unreservedProject makes a git repository in a new folder, initializes a project in it with the key ST, and sets
 // sequence.remote to nowhere, which the repository does not have, so the code cannot be reserved. It changes the
 // working directory into the folder.
 func unreservedProject(t *testing.T) {
@@ -114,5 +114,16 @@ func TestNewPrintsTheWarning(t *testing.T) {
 	}
 	if code != 0 || got.Code != "ST-0002" || !strings.Contains(got.Warning, "is not reserved on nowhere") || !strings.Contains(stderr, "is not reserved on nowhere") {
 		t.Errorf("new --json: %d stdout %q stderr %q", code, stdout, stderr)
+	}
+}
+
+func TestRenumberPrintsTheWarning(t *testing.T) {
+	unreservedProject(t)
+	if code, _, _ := run(t, "new", "X"); code != 0 {
+		t.Fatal("new failed")
+	}
+	code, stdout, stderr := run(t, "renumber", "ST-0001")
+	if code != 0 || !strings.HasPrefix(stdout, "renumbered ST-0001 to ST-0002") || !strings.Contains(stderr, "ST-0002 is not reserved on nowhere") {
+		t.Errorf("renumber: %d stdout %q stderr %q", code, stdout, stderr)
 	}
 }
