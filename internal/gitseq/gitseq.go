@@ -14,6 +14,7 @@ import (
 	rand2 "math/rand/v2"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"regexp"
 	"strconv"
 	"strings"
@@ -43,6 +44,35 @@ type Remote struct {
 type Counters struct {
 	DefaultKey string
 	Order      []string
+}
+
+// Error is a reservation that failed. Reason says why in a few words, such as "could not reach origin"; Err is the
+// git error behind it, when there is one.
+type Error struct {
+	Reason string
+	Err    error
+}
+
+// Error returns the reason, then ": " and the git error when there is one.
+func (e *Error) Error() string {
+	if e.Err == nil {
+		return e.Reason
+	}
+	return e.Reason + ": " + e.Err.Error()
+}
+
+// Unwrap returns the git error behind the reason.
+func (e *Error) Unwrap() error { return e.Err }
+
+// TopLevel returns the top level of the repository that holds dir, with symlinks resolved.
+func TopLevel(dir string) (string, error) {
+	ctx, cancel := context.WithTimeout(context.Background(), DefaultDeadline)
+	defer cancel()
+	out, err := run(ctx, dir, nil, "rev-parse", "--show-toplevel")
+	if err != nil {
+		return "", err
+	}
+	return filepath.EvalSymlinks(strings.TrimSpace(string(out)))
 }
 
 // Detect returns the remote to reserve on. configured is sequence.remote: "off" turns the feature off, any other
@@ -102,7 +132,7 @@ func (r Remote) Reserve(key string, floor int, c Counters, seed func(ctx context
 	defer cancel()
 	n, err := r.reserve(ctx, key, floor, c, seed)
 	if err != nil && errors.Is(ctx.Err(), context.DeadlineExceeded) {
-		return 0, fmt.Errorf("could not reach %s within %s", r.Name, deadline)
+		return 0, &Error{Reason: fmt.Sprintf("could not reach %s within %s", r.Name, deadline)}
 	}
 	return n, err
 }
@@ -121,7 +151,7 @@ func (r Remote) reserve(ctx context.Context, key string, floor int, c Counters, 
 			}
 		}
 		if _, err := run(ctx, r.Dir, nil, "fetch", "--no-tags", r.Name, "+refs/diskette/*:refs/diskette/*"); err != nil {
-			return 0, fmt.Errorf("could not reach %s: %w", r.Name, err)
+			return 0, &Error{Reason: "could not reach " + r.Name, Err: err}
 		}
 		parent, err := r.parent(ctx)
 		if err != nil {
@@ -131,10 +161,10 @@ func (r Remote) reserve(ctx context.Context, key string, floor int, c Counters, 
 		if parent != "" {
 			data, err := run(ctx, r.Dir, nil, "cat-file", "-p", parent+":sequence")
 			if err != nil {
-				return 0, fmt.Errorf("the counter on %s is unreadable: %w", r.Name, err)
+				return 0, &Error{Reason: "the counter on " + r.Name + " is unreadable", Err: err}
 			}
 			if counters, err = store.ParseSequence(data, r.Name, c.DefaultKey); err != nil {
-				return 0, fmt.Errorf("the counter on %s is unreadable: %w", r.Name, err)
+				return 0, &Error{Reason: "the counter on " + r.Name + " is unreadable", Err: err}
 			}
 		}
 		base := max(counters[key], floor)
@@ -166,10 +196,10 @@ func (r Remote) reserve(ctx context.Context, key string, floor int, c Counters, 
 		case ok && flag == '!' && lostRace(statusLine(out)):
 			continue
 		default:
-			return 0, fmt.Errorf("%s refused the push", r.Name)
+			return 0, &Error{Reason: r.Name + " refused the push"}
 		}
 	}
-	return 0, fmt.Errorf("%s refused the push %d times", r.Name, Attempts)
+	return 0, &Error{Reason: fmt.Sprintf("%s refused the push %d times", r.Name, Attempts)}
 }
 
 // Seed returns the highest ticket number of key found in the ticket folders on every branch of the remote, so the
@@ -181,7 +211,7 @@ func (r Remote) Seed(ctx context.Context, key, root string) (int, error) {
 		return 0, err
 	}
 	if _, err := run(ctx, r.Dir, nil, "fetch", "--no-tags", r.Name); err != nil {
-		return 0, fmt.Errorf("could not reach %s: %w", r.Name, err)
+		return 0, &Error{Reason: "could not reach " + r.Name, Err: err}
 	}
 	refs, err := run(ctx, r.Dir, nil, "for-each-ref", "--format=%(refname)", "refs/remotes/"+r.Name+"/")
 	if err != nil {

@@ -2,6 +2,7 @@ package gitseq
 
 import (
 	"context"
+	"errors"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -262,6 +263,15 @@ func staleOnce(t *testing.T, dir string) Remote {
 	}
 	t.Setenv("PATH", bin+string(os.PathListSeparator)+os.Getenv("PATH"))
 	return remoteOf(dir)
+}
+
+func TestReserveErrorGivesTheReason(t *testing.T) {
+	a := clone(t, bare(t))
+	_, err := Remote{Dir: a, Name: "nowhere", Deadline: 5 * time.Second}.Reserve("ABC", 0, abc, nil)
+	var e *Error
+	if !errors.As(err, &e) || e.Reason != "could not reach nowhere" || e.Err == nil {
+		t.Fatalf("got %#v from %v", e, err)
+	}
 }
 
 func TestReserveUnreachable(t *testing.T) {
