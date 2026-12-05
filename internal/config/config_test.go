@@ -656,3 +656,34 @@ func refusesWith(err error, message string) bool {
 	f := fail.As(err)
 	return f.Kind == fail.Validation && f.Message == message
 }
+
+func TestValidateSequenceRemote(t *testing.T) {
+	for _, remote := range []string{"", "off", "origin", "my.remote_2-x"} {
+		if _, err := Load(writeProject(t, minimalConfig+"sequence:\n  remote: \""+remote+"\"\n", "")); err != nil {
+			t.Errorf("remote %q: unexpected error %v", remote, err)
+		}
+	}
+	for _, remote := range []string{"origin; rm", "-x", "a/b"} {
+		_, err := Load(writeProject(t, minimalConfig+"sequence:\n  remote: \""+remote+"\"\n", ""))
+		if err == nil || !strings.Contains(err.Error(), "config.yml sequence.remote") {
+			t.Errorf("remote %q: error %v does not name config.yml sequence.remote", remote, err)
+		}
+	}
+}
+
+func TestLoadWithoutSequence(t *testing.T) {
+	cfg, err := Load(writeProject(t, minimalConfig, ""))
+	if err != nil {
+		t.Fatalf("Load: %v", err)
+	}
+	if cfg.Sequence.Remote != "" {
+		t.Errorf("Sequence.Remote is %q, want empty", cfg.Sequence.Remote)
+	}
+	data, err := encode(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(data), "sequence") {
+		t.Errorf("written config has a sequence key:\n%s", data)
+	}
+}

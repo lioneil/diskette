@@ -47,10 +47,17 @@ type Member struct {
 	Kind   string `yaml:"kind,omitempty"`
 }
 
+// Sequence holds how new codes are minted.
+type Sequence struct {
+	// Remote is the git remote that reserves codes, "off", or empty to detect one.
+	Remote string `yaml:"remote,omitempty"`
+}
+
 type Config struct {
 	Project    Project  `yaml:"project"`
 	Root       string   `yaml:"root"`
 	Workflow   Workflow `yaml:"workflow"`
+	Sequence   Sequence `yaml:"sequence,omitempty"`
 	Types      []string `yaml:"types"`
 	LocalKinds []string `yaml:"local_kinds"`
 	// Team is read from team.yml, not config.yml.
@@ -65,6 +72,7 @@ var (
 	handlePattern = regexp.MustCompile(`^[a-z0-9][a-z0-9-]*$`)
 	columnPattern = regexp.MustCompile(`^[a-z0-9][a-z0-9-]*$`)
 	nonHandle     = regexp.MustCompile(`[^a-z0-9-]+`)
+	remotePattern = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]*$`)
 	reserved      = []string{"sprints", "releases"}
 )
 
@@ -265,6 +273,9 @@ func (c *Config) Validate() error {
 	}
 	if !c.HasColumn("archived") {
 		return bad("workflow.columns", "must include archived")
+	}
+	if c.Sequence.Remote != "" && c.Sequence.Remote != "off" && !remotePattern.MatchString(c.Sequence.Remote) {
+		return bad("sequence.remote", "must be a git remote name or off")
 	}
 	teamError := func(message string) error { return fail.New(fail.Validation, "team.yml: "+message, "") }
 	seen := map[string]bool{}
