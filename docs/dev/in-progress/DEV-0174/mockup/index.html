@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Dropdown menu search mockup</title>
+<link rel="stylesheet" href="styles/imago-tokens.css" />
+<link rel="stylesheet" href="styles/mockup.css" />
+<link rel="stylesheet" href="styles/menus.css" />
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></symbol>
+    <symbol id="i-zap" viewBox="0 0 24 24"><path d="M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z" /></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>
+    <symbol id="i-arrow-up-down" viewBox="0 0 24 24"><path d="m21 16-4 4-4-4" /><path d="M17 20V4" /><path d="m3 8 4-4 4 4" /><path d="M7 4v16" /></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol>
+    <symbol id="i-square" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" /></symbol>
+    <symbol id="i-square-check" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" /><path d="m9 12 2 2 4-4" /></symbol>
+    <symbol id="i-square-minus" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" /><path d="M8 12h8" /></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></symbol>
+  </defs>
+</svg>
+
+<form class="mock-controls" aria-label="Mockup controls" onsubmit="return false">
+  <fieldset><legend>Width</legend>
+    <label><input type="radio" name="width" value="1440" checked /> 1440</label>
+    <label><input type="radio" name="width" value="390" /> 390</label>
+  </fieldset>
+  <fieldset><legend>Rows</legend>
+    <label><input type="radio" name="rows" value="tick" checked /> Check mark</label>
+    <label><input type="radio" name="rows" value="box" /> Checkbox</label>
+  </fieldset>
+  <fieldset><legend>Theme</legend>
+    <label><input type="radio" name="theme" value="light" checked /> Light</label>
+    <label><input type="radio" name="theme" value="dark" /> Dark</label>
+  </fieldset>
+  <fieldset><legend>State</legend>
+    <label><input type="radio" name="state" value="closed" checked /> Epic menu closed</label>
+    <label><input type="radio" name="state" value="open" /> Open, no query</label>
+    <label><input type="radio" name="state" value="query" /> Query "pr" (two epics)</label>
+    <label><input type="radio" name="state" value="none" /> Query "zzz" (No matches)</label>
+    <label><input type="radio" name="state" value="drawer" /> Drawer: Assignee open</label>
+    <label><input type="radio" name="state" value="drawer-query" /> Drawer: query "ma"</label>
+  </fieldset>
+  <span>Live: click a filter button or the drawer's Assignee field, type, click rows, press Escape.</span>
+</form>
+
+<section class="mock-panel">
+  <h2 id="title">Epic filter on the Board</h2>
+  <p id="caption"></p>
+  <div class="mock-wrap">
+    <div class="frame" id="frame" data-width="1440">
+      <div class="board-behind"><div class="board-page">
+        <header class="toolbar" aria-label="Board header">
+          <h1 class="page-header-title">Board</h1>
+          <span class="board-toolbar-count">40 tickets</span>
+          <span class="spacer"></span>
+          <button type="button" class="btn btn-icon" data-color="default" aria-label="Filter by code or title" title="Filter by code or title (/)"><svg class="i"><use href="#i-search" /></svg></button>
+          <div class="board-toolbar-filterbar" role="toolbar" aria-label="Filter and sort">
+            <div class="board-toolbar-filters" id="filters"></div>
+            <hr class="divider-vertical" aria-hidden="true" />
+            <button type="button" class="btn btn-small" data-color="default" aria-haspopup="menu" aria-expanded="false"><svg class="i s16"><use href="#i-arrow-up-down" /></svg><span class="sort-label">Planning order</span><svg class="i"><use href="#i-chevron-down" /></svg></button>
+          </div>
+        </header>
+        <div class="board-body" aria-hidden="true"><div class="board-lanes">
+          <div class="board-lane"><div class="stub-line"></div><div class="stub-card"></div><div class="stub-card"></div><div class="stub-card"></div></div>
+          <div class="board-lane"><div class="stub-line"></div><div class="stub-card"></div><div class="stub-card"></div></div>
+          <div class="board-lane"><div class="stub-line"></div><div class="stub-card"></div><div class="stub-card"></div></div>
+          <div class="board-lane"><div class="stub-line"></div><div class="stub-card"></div></div>
+        </div></div>
+      </div></div>
+      <aside class="drawer" id="drawer" aria-label="Ticket" hidden>
+        <div class="drawer-head"><div class="drawer-code">DEV-0191</div><h2 class="drawer-title">Export the board as a PDF</h2></div>
+        <div class="drawer-fields">
+          <span class="drawer-label">Status</span><button type="button" class="field-chip">In progress</button>
+          <span class="drawer-label">Assignee</span><button type="button" class="field-chip" id="assignee-chip" aria-haspopup="menu" aria-expanded="false"><span class="avatar" id="assignee-avatar">l</span><span id="assignee-name">lioneil</span><svg class="i dim s14"><use href="#i-chevron-down" /></svg></button>
+          <span class="drawer-label">Epic</span><button type="button" class="field-chip">DEV-0017</button>
+          <span class="drawer-label">Sprint</span><button type="button" class="field-chip">Sprint 12</button>
+        </div>
+        <div class="drawer-body" aria-hidden="true"><div class="stub-line"></div><div class="stub-line" style="width:75%"></div><div class="stub-line" style="width:82%"></div></div>
+      </aside>
+      <div class="scrim" id="scrim" aria-hidden="true"></div>
+      <div class="drop-menu" id="menu" hidden></div>
+    </div>
+  </div>
+  <p class="state-note" id="state-note"></p>
+</section>
+
+<div class="mock-notes">
+  <h2>Notes</h2>
+  <ul>
+    <li>The field is SearchInput at size small, clearable, with shortcut off (no "/" hint), above the <code>role="menu"</code> list. Its accessible name and placeholder are "Search epics" and "Search assignees". The clear button shows only while the field holds text.</li>
+    <li>A query narrows rows by label, ignoring case. The Epic menu matches the code and the title together. A query with no match shows a dim "No matches" row, then the separator and the clearing row (No epic here, Unassigned in the drawer), which stays under any query.</li>
+    <li>Epic rows: open epics, resolved epics (glyph in the dim color, as TypeGlyph draws it disabled), a separator, then No epic. Rows are checkbox items, so a click toggles the tick and the button's count badge.</li>
+    <li>Keys: opening the menu focuses the field. Down moves from the field to the first row, Up on the first row returns to the field, Home and End go to the ends, Enter in the field picks the first match, Enter or Space on a row picks it, Escape closes the menu and returns focus to its button, Tab closes the menu.</li>
+    <li>Select all (checkbox menus only): the first row, with No epic under it, then a separator and the epics. Its box is the new Checkbox control: a native checkbox in the accent color, set indeterminate (a DOM property) when some epics are ticked. It ticks every epic the query leaves listed and reads "Deselect all" once they are all ticked; with some ticked it shows the mixed box. Under a query it shows the match count and acts on the matches only. It never ticks No epic. Single choice menus, such as the drawer's Assignee, have no Select all.</li>
+    <li>The sample query is "pr", not "sp": with the given titles "sp" matches only "sprints". "pr" matches "sprints" and "projects".</li>
+    <li>At 390 px the menu is the bottom sheet: grabber, then the field, then the list. The field stays put and only the list scrolls (the sheet is capped at 70% of the window).</li>
+    <li>Epic button: label, count badge when chosen, chevron, as FilterPopover draws it. At 390 px the filter row scrolls inside its own strip, so the page never scrolls sideways.</li>
+    <li>Not exact: the board lanes and drawer body are stubs, and the menu is placed by script under its trigger. Open and close animations are not drawn.</li>
+  </ul>
+</div>
+<script src="menus.js"></script>
+</body>
+</html>

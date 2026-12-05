@@ -1,0 +1,43 @@
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-sans); font-size: var(--fs-base); line-height: var(--lh-body); -webkit-font-smoothing: antialiased; }
+button, input { font: inherit; }
+h1, h2, h3 { font-family: var(--font-serif); font-weight: 600; letter-spacing: -0.01em; color: var(--heading); line-height: var(--lh-snug); }
+:focus-visible { outline: var(--focus-width) solid var(--accent); outline-offset: var(--focus-offset); }
+* { scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+[data-color='default'] { --color: var(--text); --color-label: var(--text-dim); --color-tint: var(--hover); --on-color: var(--bg); }
+[data-color='primary'] { --color: var(--accent); --color-label: var(--accent); --color-tint: var(--accent-soft); }
+
+/* Mockup chrome, outside the frame */
+.mock-controls { position: sticky; top: 0; z-index: 500; display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; padding: 10px 16px; background: var(--surface); border-bottom: 1px dashed var(--border-strong); font-size: var(--fs-sm); color: var(--text-dim); }
+.mock-controls fieldset { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; border: 0; margin: 0; padding: 0; }
+.mock-controls legend { float: left; margin-right: 6px; font-weight: 600; }
+.mock-controls label { display: inline-flex; gap: 4px; align-items: center; padding: 3px 8px; border-radius: var(--radius-pill); cursor: pointer; }
+.mock-controls label:has(input:checked) { background: var(--accent-soft); color: var(--accent); }
+.mock-controls input { margin: 0; }
+.mock-panel { margin: 0 16px 8px; }
+.mock-panel > h2 { font-size: var(--fs-ui); font-family: var(--font-sans); margin: 18px 0 4px; color: var(--text); }
+.mock-panel > p { margin: 0 0 8px; font-size: var(--fs-sm); color: var(--text-dim); max-width: 110ch; }
+.mock-wrap { padding: 8px 0; overflow-x: auto; }
+.mock-notes { max-width: 100ch; margin: 8px 16px 32px; font-size: var(--fs-md); line-height: 1.5; }
+.mock-notes h2 { font-size: var(--fs-ui); font-family: var(--font-sans); margin: 20px 0 6px; color: var(--text); }
+.mock-notes li { margin-bottom: 4px; }
+.mock-notes code { font-family: var(--font-mono); font-size: 0.92em; }
+
+.frame { position: relative; margin: 0 auto; background: var(--bg); border: 1px solid var(--border-strong); overflow: hidden; width: var(--w); height: var(--h); max-width: 100%; }
+.frame[data-width="1440"] { --w: 1440px; --h: 600px; }
+.frame[data-width="390"] { --w: 390px; --h: 780px; }
+
+svg.i { width: 1em; height: 1em; flex-shrink: 0; vertical-align: middle; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.s12 { font-size: 12px; } .s14 { font-size: 14px; } .s16 { font-size: 16px; } .s18 { font-size: 18px; }
+
+/* Buttons, as Button.vue draws them */
+.btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 7px; border: 1px solid transparent; border-radius: var(--radius-btn); font-size: var(--fs-ui); font-weight: 600; line-height: 1; padding: 9px 16px; cursor: pointer; white-space: nowrap; background: transparent; color: var(--color-label); }
+.btn:hover, .btn:active { background: var(--color-tint); color: var(--color); }
+.btn-icon { padding: 8px; border-radius: var(--radius-sm); }
+.btn-icon svg { font-size: 18px; }
+.btn-small { font-size: 12px; padding: 6px 10px; }
+.btn-x-small { font-size: 12px; padding: 4px 8px; }
+.btn-icon.btn-x-small { padding: 3px; border-radius: var(--radius-icon-xs); }
+.btn .row { display: inline-flex; align-items: center; gap: var(--space-2); }
+.badge { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; min-width: 18px; height: 18px; padding: 0 6px; border-radius: 9px; font-size: var(--fs-2xs); font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; background: var(--color-tint); color: var(--color-label); }
+[hidden] { display: none !important; }

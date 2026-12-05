@@ -1,0 +1,97 @@
+/* Board page header, as BoardToolbar.vue draws it */
+.board-page { display: flex; flex-direction: column; height: 100%; background: var(--bg); }
+.toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-3) var(--space-2); flex-shrink: 0; min-height: 55px; padding: 8px 22px; background: var(--surface); border-bottom: 1px solid var(--border); }
+.page-header-title { margin: 0; font-size: var(--fs-title-sm); }
+.board-toolbar-count { font-size: var(--fs-sm); color: var(--text-dim); font-variant-numeric: tabular-nums; white-space: nowrap; margin-left: 6px; }
+.spacer { flex: 1; }
+.board-toolbar-filterbar { display: flex; align-items: center; gap: var(--space-1); min-width: 0; }
+.board-toolbar-filters { display: flex; align-items: center; gap: var(--space-1); min-width: 0; overflow-x: auto; scrollbar-width: none; padding: 3px; margin: -3px; }
+.divider-vertical { flex-shrink: 0; align-self: stretch; width: 1px; margin: 7px 4px; border: 0; background: var(--border-strong); }
+.sort-label { color: var(--text-dim); }
+.filter-popover-button { flex-shrink: 0; }
+.filter-popover-button[aria-expanded='true'] { background: var(--hover); color: var(--text); }
+.filter-popover-button.is-active { color: var(--text); }
+.btn-ghost-note { display: none; }
+.frame[data-width="390"] .toolbar { padding: 10px 14px; }
+.frame[data-width="390"] .board-toolbar-filterbar { flex: 1 1 100%; }
+.frame[data-width="390"] .board-toolbar-filters { flex: 1; }
+.frame[data-width="390"] .btn-small { min-height: 36px; }
+.frame[data-width="390"] .sort-label { display: none; }
+.frame[data-width="390"] .btn-icon { min-width: 40px; min-height: 40px; }
+
+.board-body { flex: 1; min-height: 0; padding: 14px 22px; }
+.board-lanes { height: 100%; display: flex; gap: 12px; overflow: hidden; }
+.board-lane { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; padding: 10px; background: var(--surface-2); border-radius: var(--radius); }
+.stub-line { height: 12px; width: 30%; border-radius: 6px; background: var(--border-strong); flex-shrink: 0; }
+.stub-card { height: 44px; flex-shrink: 0; border-radius: var(--radius-sm); background: var(--surface); border: 1px solid var(--border); }
+.frame[data-width="390"] .board-lane:nth-child(n+2) { display: none; }
+.frame[data-width="390"] .board-body { padding: 12px 14px; }
+
+/* DropMenu panel and rows */
+.drop-menu { z-index: 90; display: flex; flex-direction: column; min-width: 220px; padding: 5px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-btn); box-shadow: var(--shadow-float); color: var(--text); }
+.drop-menu.is-floating { position: absolute; width: 340px; }
+.drop-menu-list { display: flex; flex-direction: column; min-height: 0; overflow-y: auto; }
+.drop-menu-item { display: block; width: 100%; padding: 7px 10px; border: 0; border-radius: 7px; background: transparent; font: inherit; font-size: 13px; line-height: 1.2; text-align: left; color: var(--text); cursor: pointer; }
+.drop-menu-item:hover, .drop-menu-item:focus-visible { background: var(--hover); outline: none; }
+.drop-menu-row { display: flex; align-items: center; gap: var(--space-2); }
+.drop-menu-lead { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 18px; color: var(--accent); }
+.drop-menu-label { flex: 1; min-width: 0; display: flex; gap: 6px; white-space: nowrap; }
+.drop-menu-label-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.drop-menu-code { color: var(--text-dim); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; align-self: center; flex-shrink: 0; }
+.drop-menu-tick { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 15px; height: 15px; color: var(--accent); }
+.drop-menu-tick svg { font-size: 18px; }
+.drop-menu-separator { height: 1px; margin: 4px 6px; border: 0; background: var(--border); flex-shrink: 0; }
+.drop-menu-empty { color: var(--text-dim); cursor: default; }
+.drop-menu-empty:hover { background: transparent; }
+.type-glyph { display: inline-flex; color: var(--viz-7); }
+.type-glyph-disabled { color: var(--text-dim); }
+.type-glyph svg.i { font-size: 14px; }
+.avatar { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-size: 10px; font-weight: 700; text-transform: uppercase; }
+
+/* The search field: SearchInput at size small, outline variant, clearable, no "/" hint */
+.drop-menu-search { flex-shrink: 0; padding: 3px 3px 5px; }
+.search-input { display: flex; align-items: center; gap: var(--space-2); width: 100%; padding-inline: 8px; font-size: 13px; color: var(--text); background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-control); transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease); }
+.search-input:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent); }
+.search-input > svg { color: var(--text-dim); font-size: 16px; }
+.search-input-field { flex: 1; align-self: stretch; min-width: 0; padding: 5px 0; border: 0; background: transparent; color: inherit; font: inherit; outline: none; }
+.search-input-field::placeholder { color: var(--text-dim); }
+.search-input-clear { visibility: hidden; }
+.search-input[data-filled] .search-input-clear { visibility: visible; }
+
+/* Bottom sheet at phone width: DropMenu's drop-menu-phone */
+.scrim { display: none; position: absolute; inset: 0; z-index: 89; background: var(--scrim); }
+.frame[data-width="390"] .scrim.on { display: block; }
+.sheet-grabber { display: block; flex-shrink: 0; width: 36px; height: 4px; margin: 0 auto 8px; border-radius: 4px; background: var(--border-strong); }
+.drop-menu.is-sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 95; max-height: 70%; min-width: 0; width: auto; padding: 8px 18px 18px; border-bottom: 0; border-color: var(--border); border-radius: var(--radius-dialog) var(--radius-dialog) 0 0; box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.18); }
+.drop-menu.is-sheet .drop-menu-search { padding: 0 0 8px; }
+.drop-menu.is-sheet .search-input { font-size: var(--fs-base); padding-inline: 10px; }
+.drop-menu.is-sheet .search-input-field { padding-block: 9px; }
+.drop-menu.is-sheet .drop-menu-item { font-size: var(--fs-base); }
+.drop-menu.is-sheet .drop-menu-row { min-height: 30px; }
+
+/* Ticket drawer stub */
+.drawer { position: absolute; top: 0; right: 0; bottom: 0; width: 460px; display: flex; flex-direction: column; background: var(--surface); border-left: 1px solid var(--border-strong); }
+.frame[data-width="390"] .drawer { width: 100%; border-left: 0; }
+.drawer-head { padding: 16px 20px 8px; }
+.drawer-code { font-size: var(--fs-xs); color: var(--text-dim); font-variant-numeric: tabular-nums; }
+.drawer-title { margin: 2px 0 0; font-size: var(--fs-title-sm); }
+.drawer-fields { display: grid; grid-template-columns: 96px 1fr; align-items: center; gap: 6px 8px; padding: 12px 20px; }
+.drawer-label { font-size: var(--fs-sm); color: var(--text-dim); }
+.drawer-body { padding: 8px 20px; display: flex; flex-direction: column; gap: 10px; }
+.drawer-body .stub-line { width: 90%; background: var(--track); }
+.field-chip { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 28px; max-width: 100%; padding: 2px 8px; border: 1px solid transparent; border-radius: var(--radius-control); background: none; color: var(--text); font: inherit; font-size: var(--fs-sm); line-height: 1.2; cursor: pointer; justify-self: start; }
+.field-chip:hover, .field-chip[aria-expanded='true'] { border-color: var(--border-strong); background: var(--hover); }
+.field-chip .dim { color: var(--text-dim); }
+.board-behind { position: absolute; inset: 0; }
+.board-behind .board-page { opacity: 0.55; }
+
+.state-note { margin-top: 6px; font-size: var(--fs-sm); color: var(--text-dim); }
+.state-note b { color: var(--text); }
+
+/* Select all: the bulk row at the top of a checkbox menu, its box in the dim text color and its match count after the label */
+.drop-menu-select-all .drop-menu-lead { color: var(--text-dim); }
+.drop-menu-hint { margin-left: auto; color: var(--text-dim); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; flex-shrink: 0; }
+
+/* Checkbox: the native input in the accent color. In a menu row it only shows the row's state: the row is the
+   menuitemcheckbox, so the box takes no pointer or focus. */
+.checkbox-input { width: 14px; height: 14px; margin: 0; accent-color: var(--accent); pointer-events: none; }

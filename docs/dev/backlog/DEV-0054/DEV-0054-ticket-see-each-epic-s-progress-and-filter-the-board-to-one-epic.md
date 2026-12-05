@@ -32,7 +32,7 @@ As someone tracking a larger piece of work, I want to see each epic with its tic
 3. [ ] A child is a ticket whose `parent` is the epic's code. Done means its column is in `workflow.resolved`. Children in the hidden columns (`archived`) are left out of the counts, as the board leaves them out.
 4. [ ] Each epic expands to list its children with their type glyph, code, title, column and points, and picking one opens it in the ticket drawer.
 5. [ ] **When** the user picks "Show only its tickets" on an epic, **then** the board opens filtered to that epic's children, with the epic in the address (`epic[0]=DEV-0017`) and in the toolbar's Epic filter.
-6. [ ] The board's toolbar has an Epic filter listing the epics on the board and "No epic"; it combines with the other filters, and the board remembers it with the rest of its view.
+6. [ ] Moved to DEV-0206 on 2026-12-05, which builds the Epic filter for the Board, Tickets and Planning pages. Criterion 5 sets that filter.
 7. [ ] `diskette list parent=DEV-0017` lists that epic's children and `parent=none` the tickets with no parent, and `ticket_search` and `GET /api/v1/tickets?q=` take the same terms.
 8. [ ] **Given** the page is open, **when** a ticket's parent, column or points change from the CLI, an agent or another browser, **then** the epic's children and progress update without a reload.
 9. [ ] **Given** a ticket whose `parent` is an epic on the board, **then** its board card shows an epic badge in its meta row: the epic glyph (`TypeGlyph` `epic`) and the epic's title on one line, cut with an ellipsis. Its tooltip and accessible text read "Epic DEV-0017: <title>". A ticket with no parent, or whose parent is not an epic, shows no badge. Picking the badge opens the card, as the rest of the card does.
@@ -105,3 +105,4 @@ The help for `diskette list` and the `query` description of `ticket_search` (`in
 - Related: DEV-0052 (Planning page, whose drawer route `/planning/<code>` the Epics page follows), DEV-0037 (card context menu), DEV-0026 (keyboard navigation).
 - Open question: should the epic's own ticket count toward progress when it is moved to done before its children? Proposed: the epic is excluded from its own counts, and its column shows beside its title.
 - Decided 2026-11-06: board cards show their epic as a badge (criterion 9), as Jira's cards do.
+- Decided 2026-12-05: the board's Epic filter (criterion 6) moved to DEV-0206.
