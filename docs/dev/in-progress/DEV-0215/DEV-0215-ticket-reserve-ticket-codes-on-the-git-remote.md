@@ -6,7 +6,8 @@ reporter: lioneil
 labels: [cli, web]
 points: 8
 created: 2026-12-05T23:18:06+09:00
-updated: 2026-12-05T23:18:06+09:00
+updated: 2026-12-05T23:48:54+09:00
+assignee: lioneil
 ---
 
 ### Goal
