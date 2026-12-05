@@ -6,7 +6,7 @@ reporter: lioneil
 labels: [web, components]
 points: 5
 created: 2026-12-05T21:14:58+09:00
-updated: 2026-12-05T21:15:39+09:00
+updated: 2026-12-05T22:54:08+09:00
 links: {relates: [DEV-0054]}
 assignee: lioneil
 ---
@@ -59,7 +59,7 @@ A viewer (`can_write` false) gets the Epic menu as a writer does, since filterin
 
 #### Empty, loading and error states
 
-With no epics the menu shows "No epics" as a dim row above No epic. A chosen epic that was deleted stays listed by its code, as Planning's menu does today. While a page has nothing to filter the Epic menu is disabled with the page's other menus. Filtering toasts nothing.
+With no epics the menu shows "No epics" alone as a dim row, since No epic would match every ticket. A chosen epic that was deleted stays listed by its code, as Planning's menu does today. While a page has nothing to filter the Epic menu is disabled with the page's other menus. Filtering toasts nothing.
 
 #### Live updates
 
