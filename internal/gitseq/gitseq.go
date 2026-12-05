@@ -1,0 +1,271 @@
+// Package gitseq reserves ticket sequence numbers on a git remote. The shared counters live in a hidden ref,
+// refs/diskette/sequence, that holds one commit whose tree has a single file named sequence. A reservation fetches the
+// ref, builds the next commit with git plumbing and pushes it as a fast-forward, so two clones can never take the same
+// number.
+package gitseq
+
+import (
+	"bytes"
+	"context"
+	"crypto/rand"
+	"encoding/hex"
+	"errors"
+	"fmt"
+	rand2 "math/rand/v2"
+	"os"
+	"os/exec"
+	"strings"
+	"time"
+
+	"github.com/lioneil/diskette/internal/store"
+)
+
+// Ref is the hidden ref that holds the shared sequence file.
+const Ref = "refs/diskette/sequence"
+
+// DefaultDeadline is the budget of one Reserve call.
+const DefaultDeadline = 10 * time.Second
+
+// Attempts is how many times Reserve tries again after the remote refuses a push because another clone got there
+// first.
+const Attempts = 10
+
+// Remote is a git remote that holds the shared sequence.
+type Remote struct {
+	Dir      string        // the repository's working directory
+	Name     string        // the remote's name
+	Deadline time.Duration // the budget of one Reserve call
+}
+
+// Counters is what Reserve needs to format the file.
+type Counters struct {
+	DefaultKey string
+	Order      []string
+}
+
+// Detect returns the remote to reserve on. configured is sequence.remote: "off" turns the feature off, any other
+// name is used as is, and an empty one picks the remote the current branch tracks, then origin, then the only remote.
+// It reports false outside a git repository and when the repository has no usable remote.
+func Detect(dir, configured string) (Remote, bool) {
+	if configured == "off" {
+		return Remote{}, false
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), DefaultDeadline)
+	defer cancel()
+	if _, err := run(ctx, dir, nil, "rev-parse", "--show-toplevel"); err != nil {
+		return Remote{}, false
+	}
+	found := func(name string) (Remote, bool) {
+		return Remote{Dir: dir, Name: name, Deadline: DefaultDeadline}, true
+	}
+	if configured != "" {
+		return found(configured)
+	}
+	out, err := run(ctx, dir, nil, "remote")
+	if err != nil {
+		return Remote{}, false
+	}
+	names := strings.Fields(string(out))
+	has := func(name string) bool {
+		for _, n := range names {
+			if n == name {
+				return true
+			}
+		}
+		return false
+	}
+	if up, err := run(ctx, dir, nil, "rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}"); err == nil {
+		if name, _, ok := strings.Cut(strings.TrimSpace(string(up)), "/"); ok && has(name) {
+			return found(name)
+		}
+	}
+	if has("origin") {
+		return found("origin")
+	}
+	if len(names) == 1 {
+		return found(names[0])
+	}
+	return Remote{}, false
+}
+
+// Reserve takes the next number of key above floor and, when the remote has no ref yet, above the result of seed. seed
+// may be nil. The number is final once the push of the commit that holds it is accepted. Every git call shares one
+// deadline of r.Deadline, so an unreachable remote fails instead of hanging.
+func (r Remote) Reserve(key string, floor int, c Counters, seed func(ctx context.Context) (int, error)) (int, error) {
+	deadline := r.Deadline
+	if deadline <= 0 {
+		deadline = DefaultDeadline
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), deadline)
+	defer cancel()
+	n, err := r.reserve(ctx, key, floor, c, seed)
+	if err != nil && errors.Is(ctx.Err(), context.DeadlineExceeded) {
+		return 0, fmt.Errorf("could not reach %s within %s", r.Name, deadline)
+	}
+	return n, err
+}
+
+// reserve is the fetch, build and push loop of Reserve.
+func (r Remote) reserve(ctx context.Context, key string, floor int, c Counters, seed func(ctx context.Context) (int, error)) (int, error) {
+	for attempt := range Attempts {
+		if attempt > 0 {
+			// Clones that lost a race together would collide again at once, so each waits a random while,
+			// longer on every attempt.
+			wait := time.Duration(rand2.Int64N(int64(100*time.Millisecond) << min(attempt, 4)))
+			select {
+			case <-ctx.Done():
+				return 0, ctx.Err()
+			case <-time.After(wait):
+			}
+		}
+		if _, err := run(ctx, r.Dir, nil, "fetch", "--no-tags", r.Name, "+refs/diskette/*:refs/diskette/*"); err != nil {
+			return 0, fmt.Errorf("could not reach %s: %w", r.Name, err)
+		}
+		parent, err := r.parent(ctx)
+		if err != nil {
+			return 0, err
+		}
+		counters := map[string]int{}
+		if parent != "" {
+			data, err := run(ctx, r.Dir, nil, "cat-file", "-p", parent+":sequence")
+			if err != nil {
+				return 0, fmt.Errorf("the counter on %s is unreadable: %w", r.Name, err)
+			}
+			if counters, err = store.ParseSequence(data, r.Name, c.DefaultKey); err != nil {
+				return 0, fmt.Errorf("the counter on %s is unreadable: %w", r.Name, err)
+			}
+		}
+		base := max(counters[key], floor)
+		if parent == "" && seed != nil {
+			s, err := seed(ctx)
+			if err != nil {
+				return 0, err
+			}
+			base = max(base, s)
+		}
+		n := base + 1
+		counters[key] = n
+
+		commit, err := r.build(ctx, key, n, parent, store.FormatSequence(c.DefaultKey, c.Order, counters))
+		if err != nil {
+			return 0, err
+		}
+		out, _ := run(ctx, r.Dir, nil, "push", "--porcelain", r.Name, commit+":"+Ref)
+		if ctx.Err() != nil {
+			return 0, ctx.Err()
+		}
+		flag, ok := pushFlag(out)
+		switch {
+		case ok && (flag == '*' || flag == ' '):
+			if _, err := run(ctx, r.Dir, nil, "update-ref", Ref, commit); err != nil {
+				return 0, err
+			}
+			return n, nil
+		case ok && flag == '!' && lostRace(statusLine(out)):
+			continue
+		default:
+			return 0, fmt.Errorf("%s refused the push", r.Name)
+		}
+	}
+	return 0, fmt.Errorf("%s refused the push %d times", r.Name, Attempts)
+}
+
+// parent returns the commit the local ref points at, or "" when there is none.
+func (r Remote) parent(ctx context.Context) (string, error) {
+	out, err := run(ctx, r.Dir, nil, "rev-parse", "--verify", "--quiet", Ref)
+	if err != nil {
+		var exit *exec.ExitError
+		if errors.As(err, &exit) && exit.ExitCode() == 1 && len(bytes.TrimSpace(out)) == 0 {
+			return "", nil
+		}
+		return "", err
+	}
+	return strings.TrimSpace(string(out)), nil
+}
+
+// build writes the sequence file as a blob, a tree and a commit on parent, and returns the commit. The message holds
+// a random nonce so two clones that build the same tree in the same second still make different commits.
+func (r Remote) build(ctx context.Context, key string, n int, parent string, file []byte) (string, error) {
+	blob, err := run(ctx, r.Dir, file, "hash-object", "-w", "--stdin")
+	if err != nil {
+		return "", err
+	}
+	tree, err := run(ctx, r.Dir, []byte("100644 blob "+strings.TrimSpace(string(blob))+"\tsequence\n"), "mktree")
+	if err != nil {
+		return "", err
+	}
+	nonce := make([]byte, 8)
+	if _, err := rand.Read(nonce); err != nil {
+		return "", err
+	}
+	args := []string{"commit-tree", strings.TrimSpace(string(tree))}
+	if parent != "" {
+		args = append(args, "-p", parent)
+	}
+	args = append(args, "-m", fmt.Sprintf("reserve %s-%04d %s", key, n, hex.EncodeToString(nonce)))
+	commit, err := run(ctx, r.Dir, nil, args...)
+	if err != nil {
+		return "", err
+	}
+	return strings.TrimSpace(string(commit)), nil
+}
+
+// statusLine returns the porcelain line of a push that reports on Ref: the one whose second tab-separated field ends
+// with ":" and Ref.
+func statusLine(out []byte) []byte {
+	for _, line := range bytes.Split(out, []byte("\n")) {
+		fields := bytes.Split(line, []byte("\t"))
+		if len(fields) >= 2 && bytes.HasSuffix(fields[1], []byte(":"+Ref)) {
+			return line
+		}
+	}
+	return nil
+}
+
+// lostRace reports whether a refused status line means another clone moved or created the ref first: a stale push is
+// "[rejected]", and two pushes that create the ref or update it at once make the loser "[remote rejected]" with one of
+// the reasons below. Any other "[remote rejected]", a hook's refusal for one, is final.
+func lostRace(line []byte) bool {
+	for _, m := range []string{"[rejected]", "(reference already exists)", "(failed to update ref)", "(incorrect old value provided)"} {
+		if bytes.Contains(line, []byte(m)) {
+			return true
+		}
+	}
+	return false
+}
+
+// pushFlag returns the flag character that opens the status line of a porcelain push, and false when there is none.
+func pushFlag(out []byte) (byte, bool) {
+	line := statusLine(out)
+	if len(line) == 0 {
+		return 0, false
+	}
+	return line[0], true
+}
+
+// run runs git in dir with stdin as its input and returns its standard output. The environment turns prompts off and
+// names the author and committer, so no call waits on a terminal or needs a git identity. A killed process does not
+// hold the call: WaitDelay closes the pipes soon after the deadline.
+func run(ctx context.Context, dir string, stdin []byte, args ...string) ([]byte, error) {
+	cmd := exec.CommandContext(ctx, "git", args...)
+	cmd.Dir = dir
+	if stdin != nil {
+		cmd.Stdin = bytes.NewReader(stdin)
+	}
+	cmd.Env = append(os.Environ(),
+		"GIT_TERMINAL_PROMPT=0",
+		"GIT_AUTHOR_NAME=diskette", "GIT_AUTHOR_EMAIL=diskette@invalid",
+		"GIT_COMMITTER_NAME=diskette", "GIT_COMMITTER_EMAIL=diskette@invalid",
+	)
+	cmd.WaitDelay = 200 * time.Millisecond
+	var out, errOut bytes.Buffer
+	cmd.Stdout = &out
+	cmd.Stderr = &errOut
+	if err := cmd.Run(); err != nil {
+		if msg := strings.TrimSpace(errOut.String()); msg != "" {
+			return out.Bytes(), fmt.Errorf("git %s: %w: %s", args[0], err, msg)
+		}
+		return out.Bytes(), fmt.Errorf("git %s: %w", args[0], err)
+	}
+	return out.Bytes(), nil
+}
