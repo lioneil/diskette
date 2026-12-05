@@ -9,7 +9,6 @@ import { useControlDetails } from '@/composables/useControlDetails.js';
 import { useControlHint } from '@/composables/useControlHint.js';
 import { useDescribedBy } from '@/composables/useDescribedBy.js';
 import { useErrorMessages } from '@/composables/useErrorMessages.js';
-import { useIndeterminate } from '@/composables/useIndeterminate.js';
 import { useSplitAttrs } from '@/composables/useSplitAttrs.js';
 import { makeControlProps } from '@/props/makeControlProps.js';
 
@@ -30,7 +29,6 @@ const { hintId, hasHint } = useControlHint(props);
 const { errorId, messages, isInvalid } = useErrorMessages(props);
 const { hasDetails, reservesDetails } = useControlDetails(props);
 const { describedBy, showsHint } = useDescribedBy({ hintId, hasHint, errorId, isInvalid, hasDetails });
-useIndeterminate(input, props);
 </script>
 
 <template>
@@ -48,6 +46,7 @@ useIndeterminate(input, props);
         class="checkbox-input"
         type="checkbox"
         :disabled="props.disabled"
+        :indeterminate="props.indeterminate"
         :aria-invalid="isInvalid ? 'true' : undefined"
         :aria-describedby="describedBy"
         v-bind="elementAttrs"
