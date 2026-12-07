@@ -137,9 +137,9 @@ One slice: the key, its check, the serve command's use of it and the docs, testa
 
 - [x] **Unit** · `internal/config/config_test.go`: `TestValidateServePort` (1, 7741 and 65535 load; 0, -1, 65536 and 70000 refused with `config.yml serve.port: must be a port from 1 to 65535`), `TestLoadWithoutServe` (nil port, no `serve` key written).
 - [x] **Feature** · `internal/cli/serve_test.go`: `TestServeListensOnTheConfiguredPort`, `TestServeRollsPastATakenConfiguredPort`, `TestServeFailsWhenEveryPortFromTheConfiguredOneIsTaken`, `TestServePortFlagBeatsTheConfiguredPort`, `TestServeStopsRollingAtTheLastPort`, and the existing `TestServeRollsPastATakenDefaultPort` and `TestServeFailsWhenEveryPortIsTaken` for a project with no key.
-- [ ] **Verification** · Spec VP-1, VP-2, VP-3 and VP-4: tick only after each Verified when holds (use the `verification` skill).
+- [x] **Verification** · Spec VP-1, VP-2, VP-3 and VP-4: tick only after each Verified when holds (use the `verification` skill).
   - Ran 2026-12-07 on 028741df: `go test -count=1 ./...` all ok, `gofmt -l .` empty, `go vet ./...` clean, `npm --prefix web run lint` exit 0; Manual driven in a scratch project.
-  - AC-1: pass (VP-1), AC-2: pass (VP-2), AC-3: pass (VP-2), AC-4: pass (VP-2), AC-5: pass (VP-2, `TestServeStopsRollingAtTheLastPort`), AC-6: pass (VP-1), AC-7: pass (VP-1), AC-8: pass (VP-3), AC-9: pass (VP-4), AC-10: pass (VP-4), AC-11: pass (VP-1)
+  - AC-1: pass (VP-1), AC-2: pass (VP-2), AC-3: pass (VP-2), AC-4: pass (VP-2), AC-5: pass (VP-2, `TestServeStopsRollingAtTheLastPort`), AC-6: pass (VP-1), AC-7: pass (VP-1), AC-8: pass (VP-3), AC-9: pass (VP-4), AC-10: pass (VP-4), AC-11: pass (VP-1, `TestInitWritesTheProject`), AC-12: pass (VP-4, `TestServeHelpNamesNoDefaultPort` and the built help on ec37ad85, after review)
 
 ##### Manual *(covers VP-1, VP-2, VP-3, VP-4)*
 
@@ -217,12 +217,13 @@ One slice: the key, its check, the serve command's use of it and the docs, testa
 
 ## User Testing Guide
 
-*Needs you: step 1 (a terminal of your own) and the server runs in steps 3 and 5, which you stop with Ctrl+C.*
+*Rehearsed 2026-12-07: driven once, 1 step corrected and re-driven.*
+*Needs you: Setup step 1 (your own terminal), the browser check in Walkthrough step 4, a second terminal for steps 5 to 8, and the Ctrl+C stops in steps 6 and 8.*
 
 ### Setup
 
 1. Open a terminal in the repository on the branch `feature/DEV-0220-serve-port-in-config`.
-2. Build the branch's binary and make a scratch project:
+2. Already run for you: the branch's binary is built and the scratch project made. To start again from a clean slate, run:
 
    ```
    go build -o /tmp/diskette-port ./cmd/diskette
@@ -267,7 +268,7 @@ One slice: the key, its check, the serve command's use of it and the docs, testa
    /tmp/diskette-port serve --port 7743
    ```
 
-8. Expect `error: listen tcp 127.0.0.1:7743: bind: address already in use` and the hint `run diskette serve --port N with a free port`. Stop the first board with Ctrl+C.
+8. Expect `error: listen tcp 127.0.0.1:7743: bind: address already in use` and `hint: run diskette serve --port N with a free port`. Stop the first board with Ctrl+C.
 9. Set a port outside the range and list the tickets:
 
    ```

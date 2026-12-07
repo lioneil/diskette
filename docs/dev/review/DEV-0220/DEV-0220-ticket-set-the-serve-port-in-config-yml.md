@@ -7,7 +7,7 @@ labels: [cli]
 points: 2
 parent: DEV-0157
 created: 2026-12-07T09:08:24+08:00
-updated: 2026-12-07T09:08:38+08:00
+updated: 2026-12-07T09:27:37+08:00
 ---
 
 `diskette serve` without `--port` listens on the port `.diskette/config.yml` names, so each project's board keeps one address. Requested by the user on 2026-12-07.
