@@ -216,8 +216,8 @@ func listenFrom(host string, port, tries int) (net.Listener, error) {
 	return nil, first
 }
 
-// announce prints the board's address, the notice when the board took another port than the one it started from, and the
-// warnings, then on a terminal how to stop the server.
+// announce prints the board's address, the notice when the board took another port than the one it started from, and
+// the warnings, then on a terminal how to stop the server.
 func (a *app) announce(name, url, notice string, warnings []string) {
 	a.info("serving " + name + " at " + url)
 	if notice != "" {
