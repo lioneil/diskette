@@ -6,6 +6,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -668,6 +669,46 @@ func TestValidateSequenceRemote(t *testing.T) {
 		if err == nil || !strings.Contains(err.Error(), "config.yml sequence.remote") {
 			t.Errorf("remote %q: error %v does not name config.yml sequence.remote", remote, err)
 		}
+	}
+}
+
+func TestValidateServePort(t *testing.T) {
+	for _, v := range []int{1, 7741, 65535} {
+		cfg, err := Load(writeProject(t, minimalConfig+"serve:\n  port: "+strconv.Itoa(v)+"\n", ""))
+		if err != nil {
+			t.Errorf("port %d: unexpected error %v", v, err)
+			continue
+		}
+		if cfg.Serve.Port == nil || *cfg.Serve.Port != v {
+			t.Errorf("port %d: Serve.Port is %v", v, cfg.Serve.Port)
+		}
+	}
+	for _, v := range []int{0, -1, 65536, 70000} {
+		_, err := Load(writeProject(t, minimalConfig+"serve:\n  port: "+strconv.Itoa(v)+"\n", ""))
+		if err == nil {
+			t.Errorf("port %d: no error", v)
+			continue
+		}
+		if f := fail.As(err); f.Kind != fail.Validation || f.Message != "config.yml serve.port: must be a port from 1 to 65535" {
+			t.Errorf("port %d: error %v is not the serve.port validation error", v, err)
+		}
+	}
+}
+
+func TestLoadWithoutServe(t *testing.T) {
+	cfg, err := Load(writeProject(t, minimalConfig, ""))
+	if err != nil {
+		t.Fatalf("Load: %v", err)
+	}
+	if cfg.Serve.Port != nil {
+		t.Errorf("Serve.Port is %d, want nil", *cfg.Serve.Port)
+	}
+	data, err := encode(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(data), "serve") {
+		t.Errorf("written config has a serve key:\n%s", data)
 	}
 }
 

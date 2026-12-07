@@ -53,11 +53,18 @@ type Sequence struct {
 	Remote string `yaml:"remote,omitempty"`
 }
 
+// Serve holds how diskette serve runs.
+type Serve struct {
+	// Port is where serve starts listening without --port, nil for the default.
+	Port *int `yaml:"port,omitempty"`
+}
+
 type Config struct {
 	Project    Project  `yaml:"project"`
 	Root       string   `yaml:"root"`
 	Workflow   Workflow `yaml:"workflow"`
 	Sequence   Sequence `yaml:"sequence,omitempty"`
+	Serve      Serve    `yaml:"serve,omitempty"`
 	Types      []string `yaml:"types"`
 	LocalKinds []string `yaml:"local_kinds"`
 	// Team is read from team.yml, not config.yml.
@@ -276,6 +283,9 @@ func (c *Config) Validate() error {
 	}
 	if c.Sequence.Remote != "" && c.Sequence.Remote != "off" && !remotePattern.MatchString(c.Sequence.Remote) {
 		return bad("sequence.remote", "must be a git remote name or off")
+	}
+	if p := c.Serve.Port; p != nil && (*p < 1 || *p > 65535) {
+		return bad("serve.port", "must be a port from 1 to 65535")
 	}
 	teamError := func(message string) error { return fail.New(fail.Validation, "team.yml: "+message, "") }
 	seen := map[string]bool{}
