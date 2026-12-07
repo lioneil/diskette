@@ -24,10 +24,11 @@ Diskette becomes comfortable for people and agents working in several repositori
 ### Work order
 
 1. DEV-0126: Roll serve to the next free port when its port is taken (2)
-2. DEV-0158: Run diskette serve in the background and list or stop the boards it serves (5)
-3. DEV-0159: List every board this machine serves in an app bar menu (5)
+2. DEV-0220: Set the serve port in config.yml (2)
+3. DEV-0158: Run diskette serve in the background and list or stop the boards it serves (5)
+4. DEV-0159: List every board this machine serves in an app bar menu (5)
 
-12 points across 3 tickets. Each one needs the one before it: a background board must roll to a free port, and the app bar menu reads the registry of running boards that DEV-0158 adds.
+14 points across 4 tickets. DEV-0126, DEV-0158 and DEV-0159 each need the one before them: a background board must roll to a free port, and the app bar menu reads the registry of running boards that DEV-0158 adds. DEV-0220 builds on DEV-0126's roll and gives each project its own starting port.
 
 ### Related
 
