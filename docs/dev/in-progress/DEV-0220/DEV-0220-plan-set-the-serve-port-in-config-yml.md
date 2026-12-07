@@ -10,7 +10,7 @@
 
 - Conventional Commits subject only, no trailer of any kind; no ticket code, task number, criterion or spec reference in source, tests or commit messages.
 - No em dash or en dash in code comments, strings or docs.
-- `gofmt -l .` prints nothing; `go vet ./...` and `go test ./...` pass; `make lint` (Prettier and CSpell over the docs) passes.
+- `gofmt -l .` prints nothing; `go vet ./...` and `go test ./...` pass; `npm --prefix web run lint` (Prettier and CSpell over the repository, the check the pre-push hook runs) passes.
 - Serve tests never depend on whether 7700 or any fixed port is free: they hold ports with `holdPorts` or replace `listen`.
 - No server is left running when a task or the walkthrough ends.
 
@@ -75,12 +75,12 @@ One slice: the key, its check, the serve command's use of it and the docs, testa
   }
   ```
 
-- [ ] **Step 1: Write the failing tests.** In `config_test.go`, next to `TestValidateSequenceRemote`:
+- [x] **Step 1: Write the failing tests.** In `config_test.go`, next to `TestValidateSequenceRemote`:
   - `TestValidateServePort`: for each of `1`, `7741` and `65535`, `Load(writeProject(t, minimalConfig+"serve:\n  port: "+v+"\n", ""))` returns no error and `*cfg.Serve.Port` equals the number; for each of `0`, `-1`, `65536` and `70000`, `Load` returns an error whose `fail.As(err)` has `Kind == fail.Validation` and `Message == "config.yml serve.port: must be a port from 1 to 65535"`.
   - `TestLoadWithoutServe`, mirroring `TestLoadWithoutSequence`: `Load(writeProject(t, minimalConfig, ""))` gives `cfg.Serve.Port == nil`, and `encode(cfg)` holds no `serve` text.
   Until the field exists the file does not compile, so add the `Serve` struct and field first with no `Validate` check; then the refused values load without error and the test fails on them.
-- [ ] **Step 2: Run them, watch them fail.** `go test ./internal/config/ -run 'TestValidateServePort|TestLoadWithoutServe' -v` → `TestValidateServePort` fails on `0`, `-1`, `65536` and `70000` (no error returned); `TestLoadWithoutServe` passes.
-- [ ] **Step 3: Implement.** In `Validate`, after the `sequence.remote` check:
+- [x] **Step 2: Run them, watch them fail.** `go test ./internal/config/ -run 'TestValidateServePort|TestLoadWithoutServe' -v` → `TestValidateServePort` fails on `0`, `-1`, `65536` and `70000` (no error returned); `TestLoadWithoutServe` passes.
+- [x] **Step 3: Implement.** In `Validate`, after the `sequence.remote` check:
 
   ```
   if p := c.Serve.Port; p != nil && (*p < 1 || *p > 65535) {
@@ -88,8 +88,8 @@ One slice: the key, its check, the serve command's use of it and the docs, testa
   }
   ```
 
-- [ ] **Step 4: Run them, watch them pass.** `go test ./internal/config/ -v -run 'Serve|Sequence|TestInitWritesTheProject'` → PASS; then `go test ./internal/config/` → PASS.
-- [ ] **Step 5: Commit.** `feat(config): add serve.port to config.yml`
+- [x] **Step 4: Run them, watch them pass.** `go test ./internal/config/ -v -run 'Serve|Sequence|TestInitWritesTheProject'` → PASS; then `go test ./internal/config/` → PASS.
+- [x] **Step 5: Commit.** `feat(config): add serve.port to config.yml`
 
 ### Task 2: Serve starts from the configured port
 
@@ -120,24 +120,26 @@ One slice: the key, its check, the serve command's use of it and the docs, testa
 
   The range hint becomes `fmt.Sprintf("run diskette serve --port N with a free port, as %d to %d are in use", start, start+tries-1)`, still only when `tries > 1`, and the notice becomes `fmt.Sprintf("port %d is in use, so the board took port %d", start, bound.Port)`.
 
-- [ ] **Step 1: Write the failing tests.** In `serve_test.go`, add a helper `setServePort(t, port int)` that appends `"serve:\n  port: <port>\n"` to `.diskette/config.yml` in the current folder. Each test makes a project with `run(t, "init", "--key", "ABC", "--name", "Shop")` in `t.Chdir(t.TempDir())`. `holdPorts` sets `defaultPort` to the run it holds, so each test then sets `defaultPort` (and `portTries` where named) so that a serve ignoring the key, or ignoring the flag, gives a different result; restore them in `t.Cleanup`. Every test except the roll test calls `stopServeAtOnce(t)`, so a serve that binds returns at once.
+- [x] **Step 1: Write the failing tests.** In `serve_test.go`, add a helper `setServePort(t, port int)` that appends `"serve:\n  port: <port>\n"` to `.diskette/config.yml` in the current folder. Each test makes a project with `run(t, "init", "--key", "ABC", "--name", "Shop")` in `t.Chdir(t.TempDir())`. `holdPorts` sets `defaultPort` to the run it holds, so each test then sets `defaultPort` (and `portTries` where named) so that a serve ignoring the key, or ignoring the flag, gives a different result; restore them in `t.Cleanup`. Every test except the roll test calls `stopServeAtOnce(t)`, so a serve that binds returns at once.
   - `TestServeListensOnTheConfiguredPort`: `port := holdPorts(t, 1, 1, 2)`, which leaves `defaultPort` at `port` (held) and `portTries` at 1, so a serve that ignored the key would fail; set `serve.port` to `port+1`; `run(t, "serve")` exits 0 and stdout's first line is `serving Shop at http://localhost:<port+1>`.
   - `TestServeRollsPastATakenConfiguredPort`, mirroring `TestServeRollsPastATakenDefaultPort`: `port := holdPorts(t, 2, 5, 1)`, set `serve.port` to `port` and `defaultPort` to `port+1` (held too); the first line is `serving Shop at http://localhost:<p>` with `p` from `port+2` to `port+4`, and the second line is `port <port> is in use, so the board took port <p>`.
   - `TestServeFailsWhenEveryPortFromTheConfiguredOneIsTaken`: `port := holdPorts(t, 3, 3, 0)`, set `serve.port` to `port` and `defaultPort` to `port+2`; `run(t, "serve")` exits 2 and stderr holds `hint: run diskette serve --port N with a free port, as <port> to <port+2> are in use`.
   - `TestServePortFlagBeatsTheConfiguredPort`: `port := holdPorts(t, 1, 5, 2)`, set `serve.port` to `port+1` (free); `run(t, "serve", "--port", "<port+2>")` exits 0 and the first line names `<port+2>`; and `run(t, "serve", "--port", "<port>")` (held) exits 2 with `hint: run diskette serve --port N with a free port` and no `are in use` text.
   - `TestServeStopsRollingAtTheLastPort`: set `serve.port` to `65534`; replace `listen` (restore in `t.Cleanup`) with a function that records each address and returns `&net.OpError{Op: "listen", Net: "tcp", Err: os.NewSyscallError("bind", syscall.EADDRINUSE)}`; `run(t, "serve")` exits 2, the recorded addresses are exactly `127.0.0.1:65534` and `127.0.0.1:65535`, and stderr holds `as 65534 to 65535 are in use`.
-- [ ] **Step 2: Run them, watch them fail.** `go test ./internal/cli/ -run 'Configured|PortFlagBeats|StopsRolling' -v` → each fails on its address, notice or hint assertion, since `RunE` still starts from `defaultPort`; `TestServeStopsRollingAtTheLastPort` fails on the recorded addresses.
-- [ ] **Step 3: Implement.** In `RunE` of `serveCmd` in `internal/cli/serve.go`, replace the `start, tries := defaultPort, portTries` block with the order shown under Interfaces, and change the range hint and the notice to print `start` where they print `defaultPort`. The out-of-range check on `--port` and the `usableHost` check stay before it, unchanged.
-- [ ] **Step 4: Run them, watch them pass.** `go test ./internal/cli/ -run 'Serve|ListenFrom|AddressInUse' -v` → PASS, the existing roll tests included.
-- [ ] **Step 5: Help and README.** In `serve.go`, change the `Long` sentence "Without --port it listens on 7700, or on the next free port up to 7719 when 7700 is taken." to "Without --port it listens on serve.port from .diskette/config.yml, else 7700, or on the next free port up to 19 above it when that port is taken." Change the `--port` flag description to `the port to listen on, 0 for any free one; without it, serve.port from .diskette/config.yml or 7700, or the next free port up to 19 above it`. In `README.md`, append to the paragraph that starts "A project's shared settings are in `.diskette/config.yml`" the sentence: "`serve.port` sets the port `diskette serve` starts from, 7700 without the key, and `--port` overrides it for one run."
-- [ ] **Step 6: Run the whole suite.** `gofmt -l .` prints nothing; `go vet ./...` and `go test ./...` pass; `make lint` passes.
-- [ ] **Step 7: Commit.** `feat(cli): start serve from serve.port in config.yml`
+- [x] **Step 2: Run them, watch them fail.** `go test ./internal/cli/ -run 'Configured|PortFlagBeats|StopsRolling' -v` → each fails on its address, notice or hint assertion, since `RunE` still starts from `defaultPort`; `TestServeStopsRollingAtTheLastPort` fails on the recorded addresses.
+- [x] **Step 3: Implement.** In `RunE` of `serveCmd` in `internal/cli/serve.go`, replace the `start, tries := defaultPort, portTries` block with the order shown under Interfaces, and change the range hint and the notice to print `start` where they print `defaultPort`. The out-of-range check on `--port` and the `usableHost` check stay before it, unchanged.
+- [x] **Step 4: Run them, watch them pass.** `go test ./internal/cli/ -run 'Serve|ListenFrom|AddressInUse' -v` → PASS, the existing roll tests included.
+- [x] **Step 5: Help and README.** In `serve.go`, change the `Long` sentence "Without --port it listens on 7700, or on the next free port up to 7719 when 7700 is taken." to "Without --port it listens on serve.port from .diskette/config.yml, else 7700, or on the next free port up to 19 above it when that port is taken." Change the `--port` flag description to `the port to listen on, 0 for any free one; without it, serve.port from .diskette/config.yml or 7700, or the next free port up to 19 above it`. In `README.md`, append to the paragraph that starts "A project's shared settings are in `.diskette/config.yml`" the sentence: "`serve.port` sets the port `diskette serve` starts from, 7700 without the key, and `--port` overrides it for one run."
+- [x] **Step 6: Run the whole suite.** `gofmt -l .` prints nothing; `go vet ./...` and `go test ./...` pass; `npm --prefix web run lint` passes.
+- [x] **Step 7: Commit.** `feat(cli): start serve from serve.port in config.yml`
 
 ### Testing
 
-- [ ] **Unit** · `internal/config/config_test.go`: `TestValidateServePort` (1, 7741 and 65535 load; 0, -1, 65536 and 70000 refused with `config.yml serve.port: must be a port from 1 to 65535`), `TestLoadWithoutServe` (nil port, no `serve` key written).
-- [ ] **Feature** · `internal/cli/serve_test.go`: `TestServeListensOnTheConfiguredPort`, `TestServeRollsPastATakenConfiguredPort`, `TestServeFailsWhenEveryPortFromTheConfiguredOneIsTaken`, `TestServePortFlagBeatsTheConfiguredPort`, `TestServeStopsRollingAtTheLastPort`, and the existing `TestServeRollsPastATakenDefaultPort` and `TestServeFailsWhenEveryPortIsTaken` for a project with no key.
-- [ ] **Verification** · Spec VP-1, VP-2, VP-3 and VP-4: tick only after each Verified when holds (use the `verification` skill).
+- [x] **Unit** · `internal/config/config_test.go`: `TestValidateServePort` (1, 7741 and 65535 load; 0, -1, 65536 and 70000 refused with `config.yml serve.port: must be a port from 1 to 65535`), `TestLoadWithoutServe` (nil port, no `serve` key written).
+- [x] **Feature** · `internal/cli/serve_test.go`: `TestServeListensOnTheConfiguredPort`, `TestServeRollsPastATakenConfiguredPort`, `TestServeFailsWhenEveryPortFromTheConfiguredOneIsTaken`, `TestServePortFlagBeatsTheConfiguredPort`, `TestServeStopsRollingAtTheLastPort`, and the existing `TestServeRollsPastATakenDefaultPort` and `TestServeFailsWhenEveryPortIsTaken` for a project with no key.
+- [x] **Verification** · Spec VP-1, VP-2, VP-3 and VP-4: tick only after each Verified when holds (use the `verification` skill).
+  - Ran 2026-12-07 on 028741df: `go test -count=1 ./...` all ok, `gofmt -l .` empty, `go vet ./...` clean, `npm --prefix web run lint` exit 0; Manual driven in a scratch project.
+  - AC-1: pass (VP-1), AC-2: pass (VP-2), AC-3: pass (VP-2), AC-4: pass (VP-2), AC-5: pass (VP-2, `TestServeStopsRollingAtTheLastPort`), AC-6: pass (VP-1), AC-7: pass (VP-1), AC-8: pass (VP-3), AC-9: pass (VP-4), AC-10: pass (VP-4), AC-11: pass (VP-1)
 
 ##### Manual *(covers VP-1, VP-2, VP-3, VP-4)*
 
