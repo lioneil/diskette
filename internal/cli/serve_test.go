@@ -393,6 +393,23 @@ func TestServeFailsWhenEveryPortIsTaken(t *testing.T) {
 	}
 }
 
+func TestServeHelpNamesNoDefaultPort(t *testing.T) {
+	code, stdout, stderr := run(t, "serve", "--help")
+	if code != 0 {
+		t.Fatalf("serve --help: %d %q", code, stderr)
+	}
+	for _, line := range strings.Split(stdout, "\n") {
+		if !strings.HasPrefix(strings.TrimSpace(line), "--port") {
+			continue
+		}
+		if !strings.Contains(line, "serve.port from .diskette/config.yml") || strings.Contains(line, "(default") {
+			t.Errorf("port flag line %q, want the config key named and no default", line)
+		}
+		return
+	}
+	t.Errorf("no --port line in %q", stdout)
+}
+
 func TestServeExplicitPortDoesNotRoll(t *testing.T) {
 	t.Chdir(t.TempDir())
 	if code, _, _ := run(t, "init", "--key", "ABC", "--name", "Shop"); code != 0 {
@@ -588,8 +605,9 @@ func TestServeFailsWhenEveryPortFromTheConfiguredOneIsTaken(t *testing.T) {
 	defaultPort = port + 2
 	code, _, stderr := run(t, "serve")
 	hint := fmt.Sprintf("hint: run diskette serve --port N with a free port, as %d to %d are in use", port, port+2)
-	if code != 2 || !strings.Contains(stderr, hint) {
-		t.Errorf("every port taken: %d %q, want hint %q", code, stderr, hint)
+	named := fmt.Sprintf("listen tcp 127.0.0.1:%d: bind: address already in use", port)
+	if code != 2 || !strings.Contains(stderr, named) || !strings.Contains(stderr, hint) {
+		t.Errorf("every port taken: %d %q, want %q and hint %q", code, stderr, named, hint)
 	}
 }
 
@@ -609,6 +627,26 @@ func TestServePortFlagBeatsTheConfiguredPort(t *testing.T) {
 	code, _, stderr = run(t, "serve", "--port", fmt.Sprint(port))
 	if code != 2 || !strings.Contains(stderr, "hint: run diskette serve --port N with a free port") || strings.Contains(stderr, "are in use") {
 		t.Errorf("flag port in use: %d %q", code, stderr)
+	}
+}
+
+func TestServeTriesOnlyAConfiguredLastPort(t *testing.T) {
+	t.Chdir(t.TempDir())
+	if code, _, _ := run(t, "init", "--key", "ABC", "--name", "Shop"); code != 0 {
+		t.Fatal("init failed")
+	}
+	stopServeAtOnce(t)
+	setServePort(t, 65535)
+	var asked []string
+	original := listen
+	listen = func(network, address string) (net.Listener, error) {
+		asked = append(asked, address)
+		return nil, &net.OpError{Op: "listen", Net: "tcp", Err: os.NewSyscallError("bind", syscall.EADDRINUSE)}
+	}
+	t.Cleanup(func() { listen = original })
+	code, _, stderr := run(t, "serve")
+	if code != 2 || !slices.Equal(asked, []string{"127.0.0.1:65535"}) || !strings.Contains(stderr, "hint: run diskette serve --port N with a free port") || strings.Contains(stderr, "are in use") {
+		t.Errorf("configured last port: %d asked %v stderr %q", code, asked, stderr)
 	}
 }
 

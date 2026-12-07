@@ -55,6 +55,9 @@ func TestInitWritesTheProject(t *testing.T) {
 	if strings.Contains(string(data), "team") {
 		t.Errorf("config.yml has a team key:\n%s", data)
 	}
+	if strings.Contains(string(data), "serve") {
+		t.Errorf("config.yml has a serve key:\n%s", data)
+	}
 	team, err := os.ReadFile(filepath.Join(dir, TeamFile))
 	if err != nil || string(team) != "- handle: ada\n  name: Ada Lovelace\n" {
 		t.Errorf("team.yml %q %v", team, err)

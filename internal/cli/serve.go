@@ -46,8 +46,8 @@ var openBrowser = func(url string) error {
 	return nil
 }
 
-// defaultPort is where serve listens without --port, and portTries how many ports from it serve tries while each is in
-// use. Tests replace them.
+// defaultPort is where serve starts without --port or a serve.port in config.yml, and portTries how many ports from it
+// serve tries while each is in use. Tests replace them.
 var defaultPort = 7700
 var portTries = 20
 
@@ -165,7 +165,7 @@ func (a *app) serveCmd() *cobra.Command {
 		},
 	}
 	c.Flags().StringVar(&host, "host", "127.0.0.1", "the address to listen on, 0.0.0.0 for every interface")
-	c.Flags().IntVar(&port, "port", defaultPort, "the port to listen on, 0 for any free one; without it, serve.port from .diskette/config.yml or 7700, or the next free port up to 19 above it")
+	c.Flags().IntVar(&port, "port", 0, "the port to listen on, 0 for any free one; without it, serve.port from .diskette/config.yml or 7700, or the next free port up to 19 above it")
 	c.Flags().BoolVar(&network, "http", false, "listen on every interface, the same as --host 0.0.0.0")
 	c.Flags().BoolVar(&browse, "open", false, "open the board in the default browser")
 	c.Flags().BoolVar(&allowWrites, "allow-writes", false, "let other devices on the network change tickets, with --host")
@@ -216,7 +216,7 @@ func listenFrom(host string, port, tries int) (net.Listener, error) {
 	return nil, first
 }
 
-// announce prints the board's address, the notice when the board took another port than the default, and the
+// announce prints the board's address, the notice when the board took another port than the one it started from, and the
 // warnings, then on a terminal how to stop the server.
 func (a *app) announce(name, url, notice string, warnings []string) {
 	a.info("serving " + name + " at " + url)
