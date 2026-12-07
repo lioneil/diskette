@@ -58,7 +58,7 @@ func (a *app) serveCmd() *cobra.Command {
 	c := &cobra.Command{
 		Use:   "serve",
 		Short: "Serve the web board on this machine",
-		Long:  "Serves the web board and its JSON API on 127.0.0.1 until interrupted. --port 0 takes a free port. Without --port it listens on 7700, or on the next free port up to 7719 when 7700 is taken. The board has no login: --host 0.0.0.0, :: or a LAN address opens it to your network and prints a warning, and --http is short for --host 0.0.0.0. Only this machine can change tickets unless --http is given, or --host with --allow-writes, and then other devices change them as this clone's handle. --open opens the board in the default browser. /mcp serves the MCP tools over HTTP to an agent that sends a token from diskette mcp token.",
+		Long:  "Serves the web board and its JSON API on 127.0.0.1 until interrupted. --port 0 takes a free port. Without --port it listens on serve.port from .diskette/config.yml, else 7700, or on the next free port up to 19 above it when that port is taken. The board has no login: --host 0.0.0.0, :: or a LAN address opens it to your network and prints a warning, and --http is short for --host 0.0.0.0. Only this machine can change tickets unless --http is given, or --host with --allow-writes, and then other devices change them as this clone's handle. --open opens the board in the default browser. /mcp serves the MCP tools over HTTP to an agent that sends a token from diskette mcp token.",
 		Args:  args(0, "serve [--host H [--allow-writes] | --http] [--port N] [--open]"),
 		RunE: func(c *cobra.Command, _ []string) error {
 			if network {
@@ -79,6 +79,10 @@ func (a *app) serveCmd() *cobra.Command {
 					return fail.New(fail.Validation, fmt.Sprintf("host %q is not an address, localhost or this machine's name", host), "run diskette serve --host with an address this machine has")
 				}
 				start, tries := defaultPort, portTries
+				if p := s.Config().Serve.Port; p != nil {
+					start = *p
+				}
+				tries = min(tries, 65536-start)
 				if c.Flags().Changed("port") {
 					start, tries = port, 1
 				}
@@ -86,7 +90,7 @@ func (a *app) serveCmd() *cobra.Command {
 				if addressInUse(err) {
 					hint := "run diskette serve --port N with a free port"
 					if tries > 1 {
-						hint = fmt.Sprintf("run diskette serve --port N with a free port, as %d to %d are in use", defaultPort, defaultPort+portTries-1)
+						hint = fmt.Sprintf("run diskette serve --port N with a free port, as %d to %d are in use", start, start+tries-1)
 					}
 					return fail.New(fail.Validation, err.Error(), hint)
 				}
@@ -127,7 +131,7 @@ func (a *app) serveCmd() *cobra.Command {
 				}
 				notice := ""
 				if tries > 1 && bound.Port != start {
-					notice = fmt.Sprintf("port %d is in use, so the board took port %d", defaultPort, bound.Port)
+					notice = fmt.Sprintf("port %d is in use, so the board took port %d", start, bound.Port)
 				}
 				a.announce(s.Config().Project.Name, "http://"+shown, notice, warnings)
 				ctx, stop := serveContext()
@@ -161,7 +165,7 @@ func (a *app) serveCmd() *cobra.Command {
 		},
 	}
 	c.Flags().StringVar(&host, "host", "127.0.0.1", "the address to listen on, 0.0.0.0 for every interface")
-	c.Flags().IntVar(&port, "port", defaultPort, "the port to listen on, 0 for any free one; without it, 7700 or the next free port up to 7719")
+	c.Flags().IntVar(&port, "port", defaultPort, "the port to listen on, 0 for any free one; without it, serve.port from .diskette/config.yml or 7700, or the next free port up to 19 above it")
 	c.Flags().BoolVar(&network, "http", false, "listen on every interface, the same as --host 0.0.0.0")
 	c.Flags().BoolVar(&browse, "open", false, "open the board in the default browser")
 	c.Flags().BoolVar(&allowWrites, "allow-writes", false, "let other devices on the network change tickets, with --host")
