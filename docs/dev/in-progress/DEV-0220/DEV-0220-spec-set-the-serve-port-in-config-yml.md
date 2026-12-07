@@ -35,6 +35,7 @@ A project's `.diskette/config.yml` can name the port its board listens on, as `s
 - AC-9: The `serve --help` text and the `--port` flag description shall say that without `--port` the board starts from `serve.port` in `.diskette/config.yml`, else 7700, and rolls to the next free port up to 19 above it. (US-5)
 - AC-10: The README's paragraph on `.diskette/config.yml` shall say that `serve.port` sets the port `diskette serve` starts from. (US-5)
 - AC-11: When `diskette init` makes a project, the config.yml it writes shall have no `serve` key. (US-1)
+- AC-12: The `--port` line of `serve --help` shall name no default port. (US-5)
 
 ## Design
 
@@ -67,7 +68,7 @@ if c.Flags().Changed("port") {
 
 The in-use hint and the roll notice name `start` in place of `defaultPort`: the hint reads `run diskette serve --port N with a free port, as <start> to <start+tries-1> are in use` when `tries > 1`, and the notice reads `port <start> is in use, so the board took port <bound>`. A configured 65535 gives one try, so its in-use failure gives the plain `--port N` hint, as `--port` does. `listenFrom`, `addressInUse` and `announce` stay as they are.
 
-The `Long` text's port sentence becomes "Without --port it listens on serve.port from .diskette/config.yml, else 7700, or on the next free port up to 19 above it when that port is taken." The `--port` flag description becomes "the port to listen on, 0 for any free one; without it, serve.port from .diskette/config.yml or 7700, or the next free port up to 19 above it". The flag's default value stays `defaultPort`.
+The `Long` text's port sentence becomes "Without --port it listens on serve.port from .diskette/config.yml, else 7700, or on the next free port up to 19 above it when that port is taken." The `--port` flag description becomes "the port to listen on, 0 for any free one; without it, serve.port from .diskette/config.yml or 7700, or the next free port up to 19 above it". The flag's default value is 0, so `--help` prints no `(default 7700)` that a project with `serve.port` would contradict; pflag prints no default for an int flag whose default is 0. `RunE` reads the flag only in the range check, which 0 passes, and when `--port` was given.
 
 ### README
 
@@ -97,12 +98,12 @@ The paragraph on `.diskette/config.yml` (the one on `sprints: false`) gains a se
 - **Expectations:** `serve.port: 0` and `serve.port: 70000` each make `diskette list` and `diskette serve` fail.
 - **Verified when:** the `config_test.go` table test passes, and each command exits with code 2 and prints `error: config.yml serve.port: must be a port from 1 to 65535`.
 
-### VP-4: The help and README say where the port comes from (covers AC-9, AC-10)
+### VP-4: The help and README say where the port comes from (covers AC-9, AC-10, AC-12)
 
 - **Preconditions:** the binary built from the branch.
 - **Expectations:** the help and the README name `serve.port`.
-- **Verified when:** `diskette serve --help` shows the `serve.port` sentence in its description and in the `--port` line, and README's config.yml paragraph names `serve.port`.
+- **Verified when:** `diskette serve --help` shows the `serve.port` sentence in its description and in the `--port` line, the `--port` line has no `(default`, and README's config.yml paragraph names `serve.port`.
 
 ## Amendments
 
-None yet.
+- 2026-12-07, review: AC-12 added. The `--port` flag defaulted to 7700, so `serve --help` ended its line with `(default 7700)`, which names the wrong port in a project with `serve.port`; the flag now defaults to 0, and the Design's flag default changed with it.

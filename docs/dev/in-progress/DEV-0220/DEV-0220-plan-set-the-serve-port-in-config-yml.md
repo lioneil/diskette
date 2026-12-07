@@ -38,8 +38,8 @@
 | US-1 | AC-1, AC-7, AC-11 | VP-1 | Task 1 (`TestLoadWithoutServe`), Task 2 (`TestServeListensOnTheConfiguredPort`), `internal/cli/serve_test.go` existing roll tests |
 | US-2 | AC-2, AC-3, AC-4, AC-5 | VP-2 | Task 2 (`TestServeRollsPastATakenConfiguredPort`, `TestServeFailsWhenEveryPortFromTheConfiguredOneIsTaken`, `TestServeStopsRollingAtTheLastPort`) |
 | US-3 | AC-6 | VP-1 | Task 2 (`TestServePortFlagBeatsTheConfiguredPort`) |
-| US-4 | AC-8 | VP-3 | Task 1 (`TestValidateServePort`), User Testing Guide step 6 |
-| US-5 | AC-9, AC-10 | VP-4 | Task 2 Step 5, User Testing Guide step 7 |
+| US-4 | AC-8 | VP-3 | Task 1 (`TestValidateServePort`), User Testing Guide step 9 |
+| US-5 | AC-9, AC-10, AC-12 | VP-4 | Task 2 Step 5, `TestServeHelpNamesNoDefaultPort`, User Testing Guide step 11 |
 
 ## Phase 1: Serve from the configured port
 
@@ -137,7 +137,7 @@ One slice: the key, its check, the serve command's use of it and the docs, testa
 
 - [x] **Unit** · `internal/config/config_test.go`: `TestValidateServePort` (1, 7741 and 65535 load; 0, -1, 65536 and 70000 refused with `config.yml serve.port: must be a port from 1 to 65535`), `TestLoadWithoutServe` (nil port, no `serve` key written).
 - [x] **Feature** · `internal/cli/serve_test.go`: `TestServeListensOnTheConfiguredPort`, `TestServeRollsPastATakenConfiguredPort`, `TestServeFailsWhenEveryPortFromTheConfiguredOneIsTaken`, `TestServePortFlagBeatsTheConfiguredPort`, `TestServeStopsRollingAtTheLastPort`, and the existing `TestServeRollsPastATakenDefaultPort` and `TestServeFailsWhenEveryPortIsTaken` for a project with no key.
-- [x] **Verification** · Spec VP-1, VP-2, VP-3 and VP-4: tick only after each Verified when holds (use the `verification` skill).
+- [ ] **Verification** · Spec VP-1, VP-2, VP-3 and VP-4: tick only after each Verified when holds (use the `verification` skill).
   - Ran 2026-12-07 on 028741df: `go test -count=1 ./...` all ok, `gofmt -l .` empty, `go vet ./...` clean, `npm --prefix web run lint` exit 0; Manual driven in a scratch project.
   - AC-1: pass (VP-1), AC-2: pass (VP-2), AC-3: pass (VP-2), AC-4: pass (VP-2), AC-5: pass (VP-2, `TestServeStopsRollingAtTheLastPort`), AC-6: pass (VP-1), AC-7: pass (VP-1), AC-8: pass (VP-3), AC-9: pass (VP-4), AC-10: pass (VP-4), AC-11: pass (VP-1)
 
@@ -168,19 +168,25 @@ One slice: the key, its check, the serve command's use of it and the docs, testa
    ```
 
 5. Expect `serving Ports at http://localhost:7741`.
-6. Hold 7741 in the background and note the PID it prints:
+6. Hold 7741 and run the board inside one foreground command, so the holder ends with it:
 
    ```
-   python3 -c 'import socket,time; s=socket.socket(); s.bind(("127.0.0.1",7741)); s.listen(); time.sleep(600)' &
-   echo $!
-   timeout 3 /tmp/diskette-port serve
+   python3 -c 'import socket, subprocess
+   s = socket.socket()
+   s.bind(("127.0.0.1", 7741))
+   s.listen()
+   subprocess.run(["timeout", "3", "/tmp/diskette-port", "serve"])'
    ```
 
 7. Expect `serving Ports at http://localhost:7742`, then `port 7741 is in use, so the board took port 7742`.
-8. Run with the flag on the held port:
+8. Run with the flag on the held port, in the same kind of foreground command:
 
    ```
-   timeout 3 /tmp/diskette-port serve --port 7741; echo $?
+   python3 -c 'import socket, subprocess
+   s = socket.socket()
+   s.bind(("127.0.0.1", 7741))
+   s.listen()
+   print(subprocess.run(["timeout", "3", "/tmp/diskette-port", "serve", "--port", "7741"]).returncode)'
    ```
 
 9. Expect the hint `run diskette serve --port N with a free port` and `2`.
@@ -200,8 +206,8 @@ One slice: the key, its check, the serve command's use of it and the docs, testa
     /tmp/diskette-port serve --help
     ```
 
-13. Expect the `serve.port` sentence in the description and in the `--port` line.
-14. Cleanup: kill the Python holder by the PID from step 6, then:
+13. Expect the `serve.port` sentence in the description and in the `--port` line, and no `(default` at the end of the `--port` line.
+14. Cleanup:
 
     ```
     cd /
@@ -276,7 +282,7 @@ One slice: the key, its check, the serve command's use of it and the docs, testa
     /tmp/diskette-port serve --help
     ```
 
-12. Expect the description and the `--port` line to name `serve.port from .diskette/config.yml`.
+12. Expect the description and the `--port` line to name `serve.port from .diskette/config.yml`, and no `(default 7700)` at the end of the `--port` line.
 
 ### Cleanup
 
