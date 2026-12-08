@@ -141,6 +141,25 @@ describe('DropMenu maxWidth', () => {
   });
 });
 
+describe('DropMenu row title', () => {
+  // Gives the row's label element the widths a browser reports, then points at the row.
+  const point = (body, scrollWidth, clientWidth) => {
+    const row = body.querySelector('.drop-menu-row');
+    const text = row.querySelector('.drop-menu-row-label-text');
+    Object.defineProperty(text, 'scrollWidth', { value: scrollWidth, configurable: true });
+    Object.defineProperty(text, 'clientWidth', { value: clientWidth, configurable: true });
+    row.dispatchEvent(new Event('mouseenter'));
+    return nextTick().then(() => row);
+  };
+
+  it('gives a cut label its full text as the title', async () => {
+    const body = await open([{ key: 'a', label: 'A label too long for the room' }]);
+    expect(body.querySelector('.drop-menu-row').hasAttribute('title')).toBe(false);
+    const row = await point(body, 300, 180);
+    expect(row.getAttribute('title')).toBe('A label too long for the room');
+  });
+});
+
 describe('DropMenu with no items', () => {
   it('draws noDataText as one disabled row when it has no items', async () => {
     const body = await open([], { props: { noDataText: 'No labels' } });

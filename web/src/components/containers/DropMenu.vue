@@ -16,8 +16,9 @@ import { makeSearchableProps } from '@/props/makeSearchableProps.js';
 // A menu that opens under its trigger. Items are { key, label, checked, handle?, type?, prio?, dot?, icon?, danger?,
 // role?, disabled?, hint?, indent? }. { heading: true, label, detail? } draws a label row, with dimmer text after it,
 // that the arrows and a pick skip. indent (1 or 2) steps an item's label in under it. A hint is the tooltip of a
-// disabled row, and keeps the full text of a label that is cut. maxWidth caps the panel's width, and a label that does
-// not fit is cut with an ellipsis.
+// disabled row, and keeps the full text of a label that is cut. maxWidth caps the panel's width; with none, the panel is
+// capped at the window less 8px on each side. A label that does not fit is cut with an ellipsis, and its full text is
+// the row's title when the pointer enters the row.
 // A row leads with one glyph that stays whether or not the item is chosen: a handle gives that person's avatar, a type
 // the type slot, a prio (a lowercase priority) the priority slot, a dot (a color) a status dot, an icon the icon
 // component, and the lead slot draws any other from the item's glyph key. The type and priority slots receive the item
@@ -272,6 +273,8 @@ defineExpose({ show, hide, open: isOpen });
   position: fixed;
   z-index: var(--z-popover);
   min-width: 220px;
+  /* The room the placement leaves, 8px on each side; a maxWidth prop wins through the inline style */
+  max-width: calc(100vw - 16px);
   padding: 5px;
   overflow-y: auto;
   transform-origin: top left;
@@ -343,6 +346,7 @@ defineExpose({ show, hide, open: isOpen });
   left: 0;
   max-height: 70vh;
   min-width: 0;
+  max-width: none;
   padding: 8px 18px calc(18px + env(safe-area-inset-bottom));
   border-bottom: 0;
   border-bottom-right-radius: 0;

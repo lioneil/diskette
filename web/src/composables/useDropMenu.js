@@ -51,7 +51,8 @@ const hasLead = (it) => !!(it.handle || it.nobody || it.glyph || it.type || it.p
  * choices also works like a native select while it is closed and focused: `triggerKeydown`, on the trigger, steps the
  * choice with the arrows, Home and End by calling `onStep` with the new key, and opens with Alt+Down. A screen reader
  * hears the new choice named after `props.name`. At phone width the menu rises as a bottom sheet over a scrim,
- * anchored to the window, so it is not placed on its trigger. An item with a submenu opens a second panel beside the
+ * anchored to the window, so it is not placed on its trigger. At desktop width the panel is placed again whenever its
+ * size changes while it is open, so a list that grows after the menu opens stays inside the window. An item with a submenu opens a second panel beside the
  * menu, its top level with the item, on the right of the menu or on the left when the window has no room. On a phone
  * the sheet shows the submenu's items under a back row in place of the menu's. At desktop width, pointing at an item
  * with a submenu opens it after 100 ms with focus staying on that item, and pointing at another item closes it after
@@ -163,6 +164,8 @@ export const useDropMenu = (props, onPick, panel, onStep, subPanel = ref(null), 
   );
   let anchor = null;
   let opener = null;
+  // Watches the open panel's size, so it is placed again when it changes.
+  let observer = null;
   // The pending hover timer, which opens or closes a submenu.
   let hoverTimer = null;
   const clearHover = () => {
@@ -276,7 +279,13 @@ export const useDropMenu = (props, onPick, panel, onStep, subPanel = ref(null), 
     close(true);
   };
 
+  const unobserve = () => {
+    observer?.disconnect();
+    observer = null;
+  };
+
   const unlisten = () => {
+    unobserve();
     document.removeEventListener('mousedown', outside);
     window.removeEventListener('keydown', escape, true);
     window.removeEventListener('resize', dismiss);
@@ -297,7 +306,16 @@ export const useDropMenu = (props, onPick, panel, onStep, subPanel = ref(null), 
     window.addEventListener('resize', dismiss);
     window.addEventListener('scroll', dismiss, true);
     await nextTick();
-    if (!isPhone.value) place(r);
+    if (!isPhone.value) {
+      place(r);
+      // The panel may grow after it opens, as a list that loads, so it is placed again whenever its size changes. The
+      // trigger's box is read again each time, and a point stays where it was.
+      unobserve();
+      if (typeof ResizeObserver !== 'undefined' && panel.value) {
+        observer = new ResizeObserver(() => place(at ? r : el.getBoundingClientRect()));
+        observer.observe(panel.value);
+      }
+    }
     const input = field();
     if (props.searchable && input) {
       input.focus();

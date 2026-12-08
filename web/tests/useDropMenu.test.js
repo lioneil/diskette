@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createApp, h, nextTick, reactive, ref } from 'vue';
 import { useAnnounce } from '@/composables/useAnnounce.js';
 import { useDropMenu } from '@/composables/useDropMenu.js';
@@ -163,6 +163,146 @@ describe('at phone width', () => {
     window.dispatchEvent(new Event('resize'));
     window.dispatchEvent(new Event('scroll'));
     expect(menu.isOpen.value).toBe(true);
+    menu.hide();
+    app.unmount();
+  });
+});
+
+describe('a panel that changes size while open', () => {
+  const original = globalThis.ResizeObserver;
+  const originalInnerWidth = window.innerWidth;
+  let observers;
+
+  beforeEach(() => {
+    observers = [];
+    globalThis.ResizeObserver = class {
+      constructor(callback) {
+        this.callback = callback;
+        this.observe = vi.fn();
+        this.disconnect = vi.fn();
+        observers.push(this);
+      }
+    };
+    Object.defineProperty(window, 'innerWidth', { value: 1440, configurable: true });
+    Object.defineProperty(window, 'innerHeight', { value: 900, configurable: true });
+  });
+
+  afterEach(() => {
+    globalThis.ResizeObserver = original;
+    Object.defineProperty(window, 'innerWidth', { value: originalInnerWidth, configurable: true });
+    vi.restoreAllMocks();
+  });
+
+  // Runs the callback of the one observer the menu made.
+  const fire = () => {
+    expect(observers).toHaveLength(1);
+    observers[0].callback();
+  };
+
+  // A panel whose width the test changes, and a trigger whose left edge the test moves.
+  async function openAt({ at, phone = false } = {}) {
+    if (phone) {
+      vi.spyOn(window, 'matchMedia').mockReturnValue({
+        matches: true,
+        addEventListener() {},
+        removeEventListener() {},
+      });
+    }
+    const panel = ref({
+      offsetWidth: 231,
+      offsetHeight: 100,
+      querySelectorAll: () => [],
+      querySelector: () => null,
+      contains: () => false,
+    });
+    const box = { left: 1169 };
+    const trigger = {
+      getBoundingClientRect: () => ({ top: 100, bottom: 130, left: box.left, right: box.left + 100 }),
+      focus() {},
+    };
+    const { menu, app } = setup(plain, panel);
+    await menu.show(trigger, trigger, at);
+    return { menu, app, panel, box };
+  }
+
+  it('places the panel again once it grows past the window edge', async () => {
+    const { menu, app, panel } = await openAt();
+    expect(menu.pos.value.left).toBe(1169);
+    panel.value.offsetWidth = 580;
+    fire();
+    expect(menu.pos.value.left).toBe(852);
+    menu.hide();
+    app.unmount();
+  });
+
+  it('observes the panel element', async () => {
+    const { menu, app, panel } = await openAt();
+    expect(observers).toHaveLength(1);
+    expect(observers[0].observe).toHaveBeenCalledWith(panel.value);
+    menu.hide();
+    app.unmount();
+  });
+
+  it('follows a trigger that moved after the menu opened', async () => {
+    const { menu, app, panel, box } = await openAt();
+    box.left = 960;
+    panel.value.offsetWidth = 400;
+    fire();
+    expect(menu.pos.value.left).toBe(Math.min(960, 1440 - 400 - 8));
+    menu.hide();
+    app.unmount();
+  });
+
+  it('keeps the point a menu opened at', async () => {
+    const { menu, app, panel, box } = await openAt({ at: { x: 700, y: 300 } });
+    box.left = 100;
+    panel.value.offsetWidth = 300;
+    fire();
+    expect(menu.pos.value.left).toBe(700);
+    expect(menu.pos.value.top).toBe(304);
+    menu.hide();
+    app.unmount();
+  });
+
+  it('stops observing when the menu closes', async () => {
+    const { menu, app } = await openAt();
+    expect(observers).toHaveLength(1);
+    expect(observers[0].disconnect).not.toHaveBeenCalled();
+    menu.hide();
+    expect(observers[0].disconnect).toHaveBeenCalled();
+    app.unmount();
+  });
+
+  it('stops observing when the scope is disposed', async () => {
+    const { menu, app } = await openAt();
+    expect(observers).toHaveLength(1);
+    app.unmount();
+    expect(observers[0].disconnect).toHaveBeenCalled();
+    menu.hide();
+  });
+
+  it('disconnects the old observer when an open menu is shown again', async () => {
+    const { menu, app } = await openAt();
+    await menu.show({ getBoundingClientRect: () => ({ top: 1, bottom: 2, left: 3, right: 4 }), focus() {} });
+    expect(observers).toHaveLength(2);
+    expect(observers[0].disconnect).toHaveBeenCalled();
+    expect(observers[1].disconnect).not.toHaveBeenCalled();
+    menu.hide();
+    app.unmount();
+  });
+
+  it('creates no observer on a phone', async () => {
+    const { menu, app } = await openAt({ phone: true });
+    expect(observers).toHaveLength(0);
+    menu.hide();
+    app.unmount();
+  });
+
+  it('opens without an observer where the browser has none', async () => {
+    delete globalThis.ResizeObserver;
+    const { menu, app } = await openAt();
+    expect(menu.isOpen.value).toBe(true);
+    expect(menu.pos.value.left).toBe(1169);
     menu.hide();
     app.unmount();
   });

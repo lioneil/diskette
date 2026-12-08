@@ -1,4 +1,5 @@
 <script setup>
+import { useTemplateRef } from 'vue';
 import IconCheck from '@/components/icons/IconCheck.vue';
 import IconChevronRight from '@/components/icons/IconChevronRight.vue';
 import Avatar from '@/components/images/Avatar.vue';
@@ -8,6 +9,7 @@ import Checkbox from '@/components/controls/Checkbox.vue';
 import Badge from '@/components/feedback/Badge.vue';
 import Flex from '@/components/containers/Flex.vue';
 import StatusDot from '@/components/feedback/StatusDot.vue';
+import { useCutTitle } from '@/composables/useCutTitle.js';
 
 // One row of a DropMenu panel, in the main panel and in the submenu panel. A row leads with one glyph: a handle gives
 // that person's avatar, a type the type slot, a prio the priority slot, a dot a status dot, an icon the icon
@@ -15,7 +17,7 @@ import StatusDot from '@/components/feedback/StatusDot.vue';
 // row's checked state, mixed included; the row is the menuitemcheckbox, so the box takes no pointer or focus. The row
 // ends in a chevron when it opens a submenu, and in a tick column when its role is a radio. The panel listens for the
 // row's click and pointer events on the row itself.
-defineProps({
+const props = defineProps({
   /** The item the row draws: `{ key, label, checked, handle, nobody, type, prio, dot, icon, danger, disabled, back, indent, hint, badge, note, bulk, submenu }`. */
   row: { type: Object, required: true },
   /** The label of the row. */
@@ -31,6 +33,14 @@ defineProps({
   /** Whether the submenu the row opens is open, for a row that opens one. */
   expanded: { type: Boolean, default: undefined },
 });
+
+const labelText = useTemplateRef('labelText');
+// A hint is the row's tooltip; without one, a cut label's full text is, measured when the pointer enters the row.
+const { title: tooltip, measure } = useCutTitle(
+  () => labelText.value?.$el,
+  () => props.title,
+  () => props.row.hint,
+);
 </script>
 
 <template>
@@ -54,8 +64,9 @@ defineProps({
     :aria-disabled="row.disabled ? 'true' : undefined"
     :aria-haspopup="row.submenu ? 'menu' : undefined"
     :aria-expanded="row.submenu ? expanded : undefined"
-    :title="row.hint || undefined"
+    :title="tooltip"
     tabindex="-1"
+    @mouseenter="measure"
   >
     <Flex tag="span" align="center" :gap="row.handle || row.nobody ? 'default' : 'small'" class="drop-menu-row-content">
       <Checkbox
@@ -78,9 +89,11 @@ defineProps({
         <slot v-else name="lead" :item="row" />
       </Flex>
       <Flex tag="span" inline align="center" gap="small" class="drop-menu-row-label">
-        <Block tag="span" class="drop-menu-row-label-text">{{ title }}</Block><Badge v-if="row.badge" color="primary">{{
-          row.badge
-        }}</Badge></Flex
+        <Block ref="labelText" tag="span" class="drop-menu-row-label-text">{{ title }}</Block><Badge
+          v-if="row.badge"
+          color="primary"
+          >{{ row.badge }}</Badge
+        ></Flex
       >
       <Block v-if="row.note" tag="span" class="drop-menu-row-note">{{ row.note }}</Block>
       <IconChevronRight v-if="row.submenu" size="default" class="drop-menu-row-chevron" />
