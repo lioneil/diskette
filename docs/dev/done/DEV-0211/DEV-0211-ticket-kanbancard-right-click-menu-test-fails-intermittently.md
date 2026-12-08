@@ -1,13 +1,14 @@
 ---
-title: PlanningMainWindow Escape test fails intermittently
+title: KanbanCard right-click menu test fails intermittently
 type: bug
 priority: Medium
 reporter: lioneil
 labels: [web]
 points: 1
 created: 2026-12-05T22:35:37+09:00
-updated: 2026-12-08T09:19:45+08:00
+updated: 2026-12-09T01:30:19+08:00
 sprint: SPRINT-0008
+resolved: 2026-12-09T01:30:19+08:00
 ---
 
 ### Steps to Reproduce
@@ -24,11 +25,11 @@ sprint: SPRINT-0008
 
 ### Expected Result
 
-`web/tests/PlanningMainWindow.test.js` passes on every run, alone and in the whole suite.
+`web/tests/KanbanCard.test.js` passes on every run, alone and in the whole suite.
 
 ### Actual Result
 
-"PlanningMainWindow filter and sort > closes the field on Escape and puts focus on the button" fails on some runs and passes on others with no code change. On `origin/main`, one run of this file with SearchHeader and KanbanCard failed 3 tests and the next passed all 81.
+"KanbanCard context menu gestures > opens the card's menu at the pointer on a right click" fails on some runs and passes on others with no code change. It failed in some whole-suite runs and passed in others.
 
 ### Environment
 
