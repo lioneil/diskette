@@ -73,6 +73,25 @@ describe('useDropMenuSearch', () => {
     expect(search.hasNoMatches.value).toBe(false);
   });
 
+  it('counts a pinned row whose label holds the query as a match', () => {
+    const { search } = setup([alice, nobody], { role: 'menuitemradio' });
+    search.query.value = 'una';
+    expect(search.hasNoMatches.value).toBe(false);
+  });
+
+  it('never counts a heading as a match, even when its label holds the query', () => {
+    const { search } = setup([{ heading: true, label: 'Alpha team' }, alice, bob]);
+    search.query.value = 'al';
+    expect(search.view.value[0].note).toBe('1 match');
+  });
+
+  it('never counts a back row as a match, even when its label holds the query', () => {
+    const back = { key: 'back', label: 'Move to', back: true };
+    const { search } = setup([back, alice, bob], { role: 'menuitemradio' });
+    search.query.value = 'mov';
+    expect(search.hasNoMatches.value).toBe(true);
+  });
+
   describe('announcement', () => {
     const { message } = useAnnounce();
 

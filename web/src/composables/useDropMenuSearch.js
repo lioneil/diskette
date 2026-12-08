@@ -29,9 +29,9 @@ const tidy = (list) => {
  * doubled. A searchable menu of checkbox items lists a Select all row first, then the pinned rows, then a separator.
  * The row ticks every plain item the query leaves listed (never a pinned, disabled or submenu item), reads Deselect all
  * once every one is ticked, is mixed while only some are, and names the number of matches under a query. A radio menu,
- * a menu with nothing to tick and an open submenu list none. A match is a row whose label holds the query, a pinned
- * row included. Once typing pauses for 500 ms while the menu is open, the number of matches, the same one the Select
- * all row names, is announced.
+ * a menu with nothing to tick and an open submenu list none. A match is an item whose label holds the query, a pinned
+ * row included; a heading, a separator and a back row never are. Once typing pauses for 500 ms while the menu is open,
+ * the number of matches, the same one the Select all row names, is announced.
  *
  * @param {{ items?: import('@/composables/useDropMenu.js').MenuItem[], itemTitle: string, itemValue: string, role?: string, searchable?: boolean }} props - The menu's props: its items, the keys of an item that hold its text and its identity, the role of its items and
  *   whether its list narrows by a typed query.
