@@ -51,8 +51,9 @@ const hasLead = (it) => !!(it.handle || it.nobody || it.glyph || it.type || it.p
  * choices also works like a native select while it is closed and focused: `triggerKeydown`, on the trigger, steps the
  * choice with the arrows, Home and End by calling `onStep` with the new key, and opens with Alt+Down. A screen reader
  * hears the new choice named after `props.name`. At phone width the menu rises as a bottom sheet over a scrim,
- * anchored to the window, so it is not placed on its trigger. At desktop width the panel is placed again whenever its
- * size changes while it is open, so a list that grows after the menu opens stays inside the window. An item with a submenu opens a second panel beside the
+ * anchored to the window, so it is not placed on its trigger. At desktop width the panel is placed on its trigger when
+ * it opens, and moved left again whenever it grows past the window's right edge while open, so a list that grows
+ * after the menu opens stays inside the window. An item with a submenu opens a second panel beside the
  * menu, its top level with the item, on the right of the menu or on the left when the window has no room. On a phone
  * the sheet shows the submenu's items under a back row in place of the menu's. At desktop width, pointing at an item
  * with a submenu opens it after 100 ms with focus staying on that item, and pointing at another item closes it after
@@ -164,7 +165,7 @@ export const useDropMenu = (props, onPick, panel, onStep, subPanel = ref(null), 
   );
   let anchor = null;
   let opener = null;
-  // Watches the open panel's size, so it is placed again when it changes.
+  // Watches the open panel's size, so it is kept inside the window when it changes.
   let observer = null;
   // The pending hover timer, which opens or closes a submenu.
   let hoverTimer = null;
@@ -212,6 +213,12 @@ export const useDropMenu = (props, onPick, panel, onStep, subPanel = ref(null), 
       left: Math.max(8, Math.min(r.left, window.innerWidth - width - 8)),
       maxHeight: room,
     };
+  };
+
+  /** Pulls the open panel left just enough to keep it inside the window, and leaves its top and height as they are. */
+  const keepInside = () => {
+    const width = panel.value?.offsetWidth ?? 0;
+    pos.value = { ...pos.value, left: Math.max(8, Math.min(pos.value.left, window.innerWidth - width - 8)) };
   };
 
   // Puts the second panel beside the menu, level with its parent item.
@@ -270,7 +277,8 @@ export const useDropMenu = (props, onPick, panel, onStep, subPanel = ref(null), 
     else close(true);
   };
 
-  // The panel is positioned once under its button, so a resize or a scroll anywhere would strand it.
+  // The panel is placed on its button when it opens and kept inside the window while open, so a resize or a scroll of
+  // the page would still strand it.
   // Scrolling inside the panel itself (a long list) keeps it open, and so does anything on a phone, whose sheet is
   // anchored to the window.
   const dismiss = (e) => {
@@ -308,11 +316,11 @@ export const useDropMenu = (props, onPick, panel, onStep, subPanel = ref(null), 
     await nextTick();
     if (!isPhone.value) {
       place(r);
-      // The panel may grow after it opens, as a list that loads, so it is placed again whenever its size changes. The
-      // trigger's box is read again each time, and a point stays where it was.
+      // The panel may grow after it opens, as a list that loads, so it is pulled back inside the window whenever its
+      // size changes. It never moves back toward the trigger, so a menu that shrinks under a typed query stays put.
       unobserve();
       if (typeof ResizeObserver !== 'undefined' && panel.value) {
-        observer = new ResizeObserver(() => place(at ? r : el.getBoundingClientRect()));
+        observer = new ResizeObserver(keepInside);
         observer.observe(panel.value);
       }
     }

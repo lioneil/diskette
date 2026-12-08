@@ -49,7 +49,7 @@ const props = defineProps({
     /** The key of an item that identifies it, which a pick is emitted with. */
     itemValue: 'key',
   }),
-  /** The widest the panel grows: a number is pixels, a string any CSS length. No cap when omitted. */
+  /** The widest the panel grows: a number is pixels, a string any CSS length. When omitted, the panel is capped at the window less 8px on each side. */
   maxWidth: { type: [Number, String], default: undefined },
   /** The text of the one row a menu with no items shows. */
   noDataText: { type: String, default: 'No items' },
@@ -274,7 +274,7 @@ defineExpose({ show, hide, open: isOpen });
   z-index: var(--z-popover);
   min-width: 220px;
   /* The room the placement leaves, 8px on each side; a maxWidth prop wins through the inline style */
-  max-width: calc(100vw - 16px);
+  max-width: calc(100vw - 2 * var(--space-2));
   padding: 5px;
   overflow-y: auto;
   transform-origin: top left;

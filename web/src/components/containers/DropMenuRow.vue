@@ -35,7 +35,7 @@ const props = defineProps({
 });
 
 const labelText = useTemplateRef('labelText');
-// A hint is the row's tooltip; without one, a cut label's full text is, measured when the pointer enters the row.
+// A hint is the row's tooltip. A row without one shows the full text of a cut label, measured when the pointer enters the row.
 const { title: tooltip, measure } = useCutTitle(
   () => labelText.value?.$el,
   () => props.title,

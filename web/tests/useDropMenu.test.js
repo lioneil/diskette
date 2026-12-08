@@ -243,22 +243,74 @@ describe('a panel that changes size while open', () => {
     app.unmount();
   });
 
-  it('follows a trigger that moved after the menu opened', async () => {
-    const { menu, app, panel, box } = await openAt();
-    box.left = 960;
-    panel.value.offsetWidth = 400;
+  it('keeps a panel where it is when it shrinks', async () => {
+    const { menu, app, panel } = await openAt();
+    panel.value.offsetWidth = 580;
     fire();
-    expect(menu.pos.value.left).toBe(Math.min(960, 1440 - 400 - 8));
+    expect(menu.pos.value.left).toBe(852);
+    panel.value.offsetWidth = 260;
+    fire();
+    expect(menu.pos.value.left).toBe(852);
+    panel.value.offsetWidth = 231;
+    fire();
+    expect(menu.pos.value.left).toBe(852);
     menu.hide();
     app.unmount();
   });
 
-  it('keeps the point a menu opened at', async () => {
-    const { menu, app, panel, box } = await openAt({ at: { x: 700, y: 300 } });
+  it('keeps an 8 px margin on the left when the panel is as wide as the window', async () => {
+    const { menu, app, panel } = await openAt();
+    panel.value.offsetWidth = 1440;
+    fire();
+    expect(menu.pos.value.left).toBe(8);
+    menu.hide();
+    app.unmount();
+  });
+
+  it('keeps the top and the height of a menu opened upward across a resize', async () => {
+    Object.defineProperty(window, 'innerHeight', { value: 844, configurable: true });
+    const upPanel = ref({
+      offsetWidth: 231,
+      offsetHeight: 72,
+      querySelectorAll: () => [],
+      querySelector: () => null,
+      contains: () => false,
+    });
+    const trigger = {
+      getBoundingClientRect: () => ({ top: 740, bottom: 772, left: 1169, right: 1269 }),
+      focus() {},
+    };
+    const made = setup(plain, upPanel);
+    await made.menu.show(trigger);
+    const { top, maxHeight } = made.menu.pos.value;
+    expect(top).toBe(664);
+    upPanel.value.offsetWidth = 580;
+    upPanel.value.offsetHeight = 30;
+    fire();
+    expect(made.menu.pos.value).toEqual({ top, left: 852, maxHeight });
+    made.menu.hide();
+    made.app.unmount();
+  });
+
+  it('does not follow a trigger whose box changes after the menu opened', async () => {
+    const { menu, app, panel, box } = await openAt();
     box.left = 100;
+    panel.value.offsetWidth = 400;
+    fire();
+    expect(menu.pos.value.left).toBe(1440 - 400 - 8);
+    menu.hide();
+    app.unmount();
+  });
+
+  it('keeps the point a menu opened at, pulled inside the window when the panel grows past the edge', async () => {
+    const { menu, app, panel } = await openAt({ at: { x: 700, y: 300 } });
     panel.value.offsetWidth = 300;
     fire();
     expect(menu.pos.value.left).toBe(700);
+    expect(menu.pos.value.top).toBe(304);
+    panel.value.offsetWidth = 900;
+    fire();
+    expect(menu.pos.value.left).toBe(1440 - 900 - 8);
     expect(menu.pos.value.top).toBe(304);
     menu.hide();
     app.unmount();
