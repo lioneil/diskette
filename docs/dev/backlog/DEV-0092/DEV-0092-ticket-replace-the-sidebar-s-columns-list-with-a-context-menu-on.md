@@ -5,10 +5,9 @@ priority: Medium
 reporter: lioneil
 points: 3
 created: 2026-11-03T08:38:48+08:00
-updated: 2026-11-26T19:45:04+08:00
+updated: 2026-12-08T09:19:45+08:00
 links: {blocks: [DEV-0182], relates: [DEV-0037, DEV-0057]}
 rank: 21422
-sprint: SPRINT-0007
 ---
 
 Remove the sidebar's Columns section and give each board lane a context menu instead, holding the lane's actions: Collapse other lanes (Show every lane when the lane already stands alone), Collapse or Expand the lane, and New ticket in the lane.

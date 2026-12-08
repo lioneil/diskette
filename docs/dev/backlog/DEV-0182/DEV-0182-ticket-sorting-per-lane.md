@@ -5,9 +5,8 @@ priority: Medium
 reporter: lioneil
 points: 5
 created: 2026-11-20T22:53:36+08:00
-updated: 2026-11-26T19:45:04+08:00
+updated: 2026-12-08T09:19:45+08:00
 links: {relates: [DEV-0037]}
-sprint: SPRINT-0007
 rank: 21425
 ---
 

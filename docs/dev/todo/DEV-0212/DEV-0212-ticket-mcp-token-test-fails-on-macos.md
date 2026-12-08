@@ -6,7 +6,8 @@ reporter: lioneil
 labels: [cli]
 points: 1
 created: 2026-12-05T22:35:37+09:00
-updated: 2026-12-05T22:35:37+09:00
+updated: 2026-12-08T09:19:45+08:00
+sprint: SPRINT-0008
 ---
 
 ### Steps to Reproduce

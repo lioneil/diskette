@@ -1,0 +1,30 @@
+---
+name: Multi-select and background boards
+state: active
+start: 2026-12-07
+end: 2026-12-13
+committed:
+  - {code: DEV-0088, points: 5}
+  - {code: DEV-0089, points: 3}
+  - {code: DEV-0090, points: 3}
+  - {code: DEV-0122, points: 1}
+  - {code: DEV-0158, points: 5}
+  - {code: DEV-0159, points: 5}
+  - {code: DEV-0171, points: 5}
+  - {code: DEV-0172, points: 3}
+  - {code: DEV-0203, points: 2}
+  - {code: DEV-0204, points: 2}
+  - {code: DEV-0209, points: 1}
+  - {code: DEV-0210, points: 1}
+  - {code: DEV-0211, points: 1}
+  - {code: DEV-0212, points: 1}
+  - {code: DEV-0213, points: 1}
+  - {code: DEV-0214, points: 1}
+  - {code: DEV-0216, points: 2}
+---
+
+## Goal
+
+Select several cards on the board and rows on the Planning page and move, archive, delete or retag them together; run diskette serve in the background and list every running board from the app bar; give Diskette its logo, favicons and tray icons; and fix the flaky tests and small bugs filed on December 5.
+
+## Retro
