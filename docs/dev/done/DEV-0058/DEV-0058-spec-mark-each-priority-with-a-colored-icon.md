@@ -1,6 +1,6 @@
 # Mark each priority with a colored icon and rename Highest and Lowest
 
-**Code:** DEV-0058 · **Date:** 2026-11-02 · **Ticket:** [DEV-0058-ticket-mark-each-priority-with-a-colored-icon.md](DEV-0058-ticket-mark-each-priority-with-a-colored-icon.md) · **Mockup:** [progress/mockup/index.html](progress/mockup/index.html)
+**Code:** DEV-0058 · **Date:** 2026-11-02 · **Ticket:** [DEV-0058-ticket-mark-each-priority-with-a-colored-icon.md](DEV-0058-ticket-mark-each-priority-with-a-colored-icon.md) · **Mockup:** `progress/mockup/index.html`
 
 ## Summary
 
