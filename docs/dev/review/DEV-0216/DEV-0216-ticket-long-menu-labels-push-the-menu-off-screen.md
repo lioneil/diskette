@@ -4,7 +4,7 @@ type: bug
 priority: Medium
 reporter: lioneil
 created: 2026-12-05T23:41:28+09:00
-updated: 2026-12-09T02:30:46+08:00
+updated: 2026-12-09T02:52:37+08:00
 points: 2
 labels: [web]
 links: {relates: [DEV-0206]}
