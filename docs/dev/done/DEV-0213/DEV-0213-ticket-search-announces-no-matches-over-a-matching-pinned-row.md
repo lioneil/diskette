@@ -4,11 +4,12 @@ type: bug
 priority: Medium
 reporter: lioneil
 labels: [web]
-points: 1
+points: 2
 created: 2026-12-05T22:35:37+09:00
-updated: 2026-12-08T10:30:13+08:00
+updated: 2026-12-08T14:23:05+08:00
 links: {relates: [DEV-0174]}
 sprint: SPRINT-0008
+resolved: 2026-12-08T14:23:05+08:00
 ---
 
 ### Steps to Reproduce
