@@ -6,8 +6,9 @@ reporter: lioneil
 labels: [docs]
 points: 1
 created: 2026-12-05T22:35:37+09:00
-updated: 2026-12-09T02:30:40+08:00
+updated: 2026-12-09T03:56:09+08:00
 sprint: SPRINT-0008
+resolved: 2026-12-09T03:56:09+08:00
 ---
 
 ### Steps to Reproduce
