@@ -9,7 +9,9 @@ stdout '^dsk_[A-Z2-7]{26}$'
 cp stdout first.txt
 diskette mcp token claude
 cmp stdout first.txt
-exists $WORK/config/diskette/diskette.sqlite
+# the per-user database is in the config folder, which macOS keeps under HOME whatever XDG_CONFIG_HOME says
+[!darwin] exists $WORK/config/diskette/diskette.sqlite
+[darwin] exists $WORK'/home/Library/Application Support/diskette/diskette.sqlite'
 diskette mcp token claude --rotate
 stdout '^dsk_[A-Z2-7]{26}$'
 ! cmp stdout first.txt
