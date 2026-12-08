@@ -877,13 +877,31 @@ describe('narrowing by a query', () => {
       expect(message.value).toBe('1 match');
     });
 
-    it('announces the same count as the Select all note, leaving out the pinned rows', async () => {
+    it('announces the same count as the Select all note, with a pinned row whose label holds the query', async () => {
       vi.useFakeTimers();
       const items = [...people, { key: '', label: 'Unassigned', pinned: true }];
       const menu = await open(items, 'menuitemcheckbox');
       await type(menu, 'a', 500);
-      expect(menu.view.value[0].note).toBe('2 matches');
-      expect(message.value).toBe('2 matches');
+      expect(menu.view.value[0].note).toBe('3 matches');
+      expect(message.value).toBe('3 matches');
+    });
+
+    it('announces a pinned row that alone holds the query as a match', async () => {
+      vi.useFakeTimers();
+      const items = [...people, { key: '', label: 'Unassigned', pinned: true }];
+      const menu = await open(items, 'menuitemcheckbox');
+      await type(menu, 'una', 500);
+      expect(menu.hasNoMatches.value).toBe(false);
+      expect(message.value).toBe('1 match');
+    });
+
+    it('leaves a pinned row kept only for being pinned out of the count', async () => {
+      vi.useFakeTimers();
+      const items = [...people, { key: '', label: 'Unassigned', pinned: true }];
+      const menu = await open(items, 'menuitemcheckbox');
+      await type(menu, 'al', 500);
+      expect(menu.view.value[0].note).toBe('1 match');
+      expect(message.value).toBe('1 match');
     });
 
     it('announces no matches, a plural count and nothing for an empty query', async () => {

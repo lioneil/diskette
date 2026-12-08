@@ -29,8 +29,9 @@ const tidy = (list) => {
  * doubled. A searchable menu of checkbox items lists a Select all row first, then the pinned rows, then a separator.
  * The row ticks every plain item the query leaves listed (never a pinned, disabled or submenu item), reads Deselect all
  * once every one is ticked, is mixed while only some are, and names the number of matches under a query. A radio menu,
- * a menu with nothing to tick and an open submenu list none. Once typing pauses for 500 ms while the menu is open, the
- * number of matches, the same one the Select all row names, is announced.
+ * a menu with nothing to tick and an open submenu list none. A match is a row whose label holds the query, a pinned
+ * row included. Once typing pauses for 500 ms while the menu is open, the number of matches, the same one the Select
+ * all row names, is announced.
  *
  * @param {{ items?: import('@/composables/useDropMenu.js').MenuItem[], itemTitle: string, itemValue: string, role?: string, searchable?: boolean }} props - The menu's props: its items, the keys of an item that hold its text and its identity, the role of its items and
  *   whether its list narrows by a typed query.
@@ -90,10 +91,11 @@ export const useDropMenuSearch = (props, listed, sub, isOpen, onPickAll = () => 
     ),
   );
   const isAllTicked = computed(() => targets.value.length > 0 && targets.value.every((it) => it.checked === true));
-  // How many items match the query, which the Select all note and the announcement both say: every listed item that
-  // is not a pinned row, a heading, a separator or a back row.
+  // How many rows match the query, which the Select all note, the announcement and the No matches row all go by: every
+  // listed row whose label holds the query. A pinned row kept only for being pinned, a heading, a separator and a back
+  // row are not matches.
   const matchCount = computed(
-    () => narrowed.value.filter((it) => !it.separator && !it.heading && !it.back && !it.pinned).length,
+    () => narrowed.value.filter((it) => !it.separator && !it.heading && !it.back && holds(it)).length,
   );
   // What the main panel lists: the narrowed list, with a Select all row and a separator first when the menu is a
   // searchable checkbox menu with something to tick. The pinned rows come right under the Select all row.
@@ -115,13 +117,9 @@ export const useDropMenuSearch = (props, listed, sub, isOpen, onPickAll = () => 
     const rest = tidy(narrowed.value.filter((it) => !it.pinned));
     return [bulk, ...pinned, { separator: true }, ...rest];
   });
-  // Whether the query matches no item. A pinned row kept only for being pinned does not count.
+  // Whether the query matches no row.
   const hasNoMatches = computed(
-    () =>
-      !!props.searchable &&
-      !!needle.value &&
-      props.items.length > 0 &&
-      !narrowed.value.some((it) => !it.separator && !it.heading && holds(it)),
+    () => !!props.searchable && !!needle.value && props.items.length > 0 && matchCount.value === 0,
   );
 
   // The pending timer that announces the number of matches.
