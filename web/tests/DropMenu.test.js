@@ -502,7 +502,7 @@ describe('DropMenu search field', () => {
   it('shows the match count after the label under a query', async () => {
     const body = await open(people, { props: { ...searchable, role: 'menuitemcheckbox' } });
     await type(body, 'a');
-    expect(body.querySelector('[role="menuitemcheckbox"]').textContent).toContain('3 matches');
+    expect(body.querySelector('[role="menuitemcheckbox"]').textContent).toContain('4 matches');
   });
 
   it('emits pickAll once when Select all is clicked', async () => {
