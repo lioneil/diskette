@@ -42,13 +42,13 @@ describe('SelectionBar', () => {
     expect(host.querySelector('[role="toolbar"]')).toBeNull();
   });
 
-  it('reads the count in a polite live region and updates it', async () => {
+  it('draws the count as plain text with no live region, and updates it', async () => {
     const state = mount();
-    const live = () => document.body.querySelector('[aria-live="polite"]');
-    expect(live().textContent).toBe('3 selected');
+    expect(tray().textContent).toContain('3 selected');
+    expect(document.body.querySelector('[aria-live]')).toBeNull();
     state.text = '5 selected';
     await nextTick();
-    expect(live().textContent).toBe('5 selected');
+    expect(tray().textContent).toContain('5 selected');
   });
 
   it('makes two slotted buttons one Tab stop', async () => {

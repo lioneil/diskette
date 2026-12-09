@@ -10,13 +10,13 @@ import { useToolbarNavigation } from '@/composables/useToolbarNavigation.js';
 
 /**
  * A floating toolbar at the bottom of the page that shows while something is selected. It teleports to the body, draws
- * the count in a live region, and holds its actions in a roving Tab stop. Name it with `aria-label`: `class` and `style`
+ * the count as plain text, and holds its actions in a roving Tab stop. Name it with `aria-label`: `class` and `style`
  * go to the strip that centers the tray, and every other attribute to the tray. The default slot holds the actions.
  */
 defineProps({
   /** Whether the tray shows. */
   active: { type: Boolean, default: false },
-  /** The count the tray draws and announces. */
+  /** The count the tray draws. */
   text: { type: String, default: '' },
 });
 
@@ -46,7 +46,7 @@ const { onKeydown, onFocusin } = useToolbarNavigation(useComponentElement(tray))
           @focusin="onFocusin"
         >
           <Flex class="selection-bar-actions" align="center" gap="x-small">
-            <Block class="selection-bar-count" tag="span" aria-live="polite">{{ text }}</Block>
+            <Block class="selection-bar-count" tag="span">{{ text }}</Block>
             <slot />
           </Flex>
         </Sheet>
