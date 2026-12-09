@@ -536,9 +536,9 @@ This slice makes the two retro themes exist: the saved choice is read, applied b
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/useTheme.test.js` (the five values read, applied, saved and removed; an unknown value and a retro value in the old key fall back to System), `web/tests/themeHeadScript.test.js` (the head script applies the four values and ignores the rest), `web/tests/useMarkdown.test.js` (`retro-dark` draws dark, `retro-light` draws light on a computer set to dark), `web/tests/priorityContrast.test.js` (every contrast pair in both retro blocks) and `web/tests/retroTokens.test.js` (the default block and the full-set check). Run `npm --prefix web test` and `npm --prefix web run lint`.
-- [ ] **Feature** · N/A: no route, API or CLI behaviour changes; the unit tests drive the module and the CSS file directly, and the Manual drives the page.
-- [ ] **Verification** · Spec VP-1 (the stored value and the first paint), VP-5 (contrast) and VP-6 (diagrams), once their Verified when lines hold; use the `verification` skill.
+- [x] **Unit** · `web/tests/useTheme.test.js` (the five values read, applied, saved and removed; an unknown value and a retro value in the old key fall back to System), `web/tests/themeHeadScript.test.js` (the head script applies the four values and ignores the rest), `web/tests/useMarkdown.test.js` (`retro-dark` draws dark, `retro-light` draws light on a computer set to dark), `web/tests/priorityContrast.test.js` (every contrast pair in both retro blocks) and `web/tests/retroTokens.test.js` (the default block and the full-set check). Run `npm --prefix web test` and `npm --prefix web run lint`.
+- [x] **Feature** · N/A: no route, API or CLI behaviour changes; the unit tests drive the module and the CSS file directly, and the Manual drives the page.
+- [x] **Verification** · Spec VP-1 (the stored value and the first paint), VP-5 (contrast) and VP-6 (diagrams), once their Verified when lines hold; use the `verification` skill.
 
 ##### Manual *(covers VP-1, VP-5, VP-6)*
 
@@ -716,9 +716,9 @@ States to check in a real browser (Phase 2 Manual): hover on a label chip's clos
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/Sheet.test.js`, `web/tests/Toolbar.test.js`, `web/tests/AppBar.test.js`, `web/tests/PageHeader.test.js`, `web/tests/CommandPaletteTrigger.test.js` (the two new fills and each component's choice), `web/tests/useBoard.test.js` and `web/tests/SprintProgress.test.js` (lane tokens, the unknown-column fallback, the sprint class and fill), `web/tests/useLabels.test.js` and `web/tests/LabelChip.test.js` (the five-color mapping unchanged, the seven-stripe mapping, the class and custom properties). Run `npm --prefix web test` and `npm --prefix web run lint`.
-- [ ] **Feature** · N/A: no route, API or CLI behaviour changes; the colors are CSS, which the Manual checks.
-- [ ] **Verification** · Spec VP-2 (Light and Dark unchanged), VP-3 (retro surfaces) and VP-4 (stripes), once their Verified when lines hold; use the `verification` skill.
+- [x] **Unit** · `web/tests/Sheet.test.js`, `web/tests/Toolbar.test.js`, `web/tests/AppBar.test.js`, `web/tests/PageHeader.test.js`, `web/tests/CommandPaletteTrigger.test.js` (the two new fills and each component's choice), `web/tests/useBoard.test.js` and `web/tests/SprintProgress.test.js` (lane tokens, the unknown-column fallback, the sprint class and fill), `web/tests/useLabels.test.js` and `web/tests/LabelChip.test.js` (the five-color mapping unchanged, the seven-stripe mapping, the class and custom properties). Run `npm --prefix web test` and `npm --prefix web run lint`.
+- [x] **Feature** · N/A: no route, API or CLI behaviour changes; the colors are CSS, which the Manual checks.
+- [x] **Verification** · Spec VP-2 (Light and Dark unchanged), VP-3 (retro surfaces) and VP-4 (stripes), once their Verified when lines hold; use the `verification` skill.
 
 ##### Manual *(covers VP-2, VP-3, VP-4)*
 
