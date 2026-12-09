@@ -39,8 +39,67 @@ describe('useMultiSelect', () => {
     select.toggle('d');
     select.extendTo('a');
     expect(select.selected.value).toEqual(['a', 'b', 'c', 'd']);
+  });
+
+  it('shrinks the range when it moves back toward the anchor', () => {
+    const { select } = make();
+    select.toggle('b');
+    select.extendTo('c');
+    select.extendTo('d');
+    select.extendTo('c');
+    expect(select.selected.value).toEqual(['b', 'c']);
+  });
+
+  it('shrinks a longer range to a shorter one in the same direction', () => {
+    const { select } = make();
+    select.toggle('a');
     select.extendTo('e');
-    expect(select.selected.value).toEqual(['a', 'b', 'c', 'd', 'e']);
+    select.extendTo('c');
+    expect(select.selected.value).toEqual(['a', 'b', 'c']);
+  });
+
+  it('selects only the new side and the anchor when the range crosses the anchor', () => {
+    const { select } = make();
+    select.toggle('c');
+    select.extendTo('e');
+    select.extendTo('a');
+    expect(select.selected.value).toEqual(['a', 'b', 'c']);
+  });
+
+  it('keeps the rows selected before the anchor was set', () => {
+    const { select } = make();
+    select.toggle('a');
+    select.toggle('c');
+    select.extendTo('e');
+    select.extendTo('d');
+    expect(select.selected.value).toEqual(['a', 'c', 'd']);
+  });
+
+  it('resets what a range keeps when selectMany or clear is called', () => {
+    const { select } = make();
+    select.toggle('a');
+    select.selectMany(['b']);
+    select.toggle('d');
+    select.extendTo('e');
+    select.extendTo('d');
+    expect(select.selected.value).toEqual(['b', 'd']);
+    select.clear();
+    select.toggle('c');
+    select.extendTo('d');
+    expect(select.selected.value).toEqual(['c', 'd']);
+  });
+
+  it('drops a code that leaves the list from what a range keeps', async () => {
+    const { order, select } = make();
+    select.toggle('a');
+    select.toggle('c');
+    order.value = ['b', 'c', 'd', 'e'];
+    await nextTick();
+    order.value = ['a', 'b', 'c', 'd', 'e'];
+    await nextTick();
+    select.extendTo('d');
+    select.extendTo('c');
+    expect(select.selected.value).toEqual(['c']);
   });
 
   it('toggles one row when extending with no anchor', () => {
