@@ -11,6 +11,7 @@ const STRIPES = ['green', 'lime', 'yellow', 'orange', 'red', 'plum', 'violet'];
 
 const { isRetro } = useTheme();
 
+/** The stable 32-bit hash of a label name. */
 const hash = (name) => {
   let h = 0;
   for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
@@ -22,6 +23,7 @@ const labelColor = (name) => {
   return COLORS[hash(name) % COLORS.length];
 };
 
+/** The retro stripe of a label name, or undefined outside the retro themes. */
 const labelStripe = (name) => {
   if (!isRetro.value) return undefined;
   if (Object.hasOwn(STRIPE_LABELS, name)) return STRIPE_LABELS[name];

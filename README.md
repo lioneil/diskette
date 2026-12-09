@@ -27,7 +27,7 @@
 
 - **Tickets are files.** Each ticket is a markdown file with its specs, plans and documents in its own folder, so a ticket is reviewed, branched and merged with the code it describes.
 - **A web board in the binary.** `diskette serve` opens a kanban Board, a Planning page for sprints and the backlog, and a Tickets page with filters and sorting. Changes from the CLI, an agent or another browser appear live.
-- **Themes.** The board follows your computer's light or dark setting, or you pick Light, Dark, Retro Light or Retro Dark, whose colors come from the diskette logo.
+- **Themes.** The board follows your computer's light or dark setting, or you pick Light or Dark, or Retro Light or Retro Dark, whose colors come from the diskette logo.
 - **Sprints.** Plan, start and complete sprints from the CLI or the Planning page, and select several tickets to move them together. Projects that do not use sprints turn them off.
 - **A CLI for everything.** `new`, `edit`, `move`, `link`, `comment`, `list`, `show` and `sprint` cover the board from a terminal, and `--json` gives every command a machine-readable answer.
 - **An MCP server for AI agents.** `diskette mcp` serves the tickets to an agent on stdin and stdout, and `diskette serve` offers the same tools over HTTP.

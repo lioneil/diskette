@@ -44,7 +44,7 @@ const stripe = computed(() => labelStripe(props.text));
 </template>
 
 <style scoped>
-/* A retro theme gives each label one of seven stripes: the chip's color, label color and tint come from the stripe, and its text is the stripe color itself, which the token tests hold to 4.5:1 on its fill. The scoped class and its scope attribute outrank Chip's soft color rule. */
+/* A retro theme gives each label one of seven stripes: the chip's color, label color and tint come from the stripe, and its text is the stripe color itself, which the token tests hold to 4.5:1 on its fill. This rule ties with Chip's soft color rule at equal specificity and wins because this component's styles load after Chip's, which it imports. */
 .label-chip-striped {
   --color: var(--label-stripe);
   --color-label: var(--label-stripe);
