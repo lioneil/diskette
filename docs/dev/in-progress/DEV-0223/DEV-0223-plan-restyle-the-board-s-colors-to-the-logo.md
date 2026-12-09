@@ -56,17 +56,17 @@ All paths are relative to the repository root. A check left out of a line cannot
 - Modify: `web/src/composables/useMarkdown.js`: `dark()` (line 33).
   - Reuse: itself. The only reader of the theme value that decides dark; `useDiagramTheme.js` takes its `isDark` argument and needs no change. No CSS outside `imago-tokens.css` selects on `data-theme` or `prefers-color-scheme` (searched in `web/src` for both).
   - Tests: `web/tests/useMarkdown.test.js` extended; core (it chooses the palette).
-- Modify: `web/src/components/containers/Sheet.vue`: the `bgColor` type and JSDoc gain `'chrome'` and `'search'`; two scoped rules `.sheet-bg-color-chrome` and `.sheet-bg-color-search`.
+- Modify: `web/src/components/containers/Sheet.vue`: the `bgColor` type and JSDoc gain `'chrome'` (the fill of the app bar and page headers) and `'field'` (the fill of a field set on a bar); two scoped rules `.sheet-bg-color-chrome` and `.sheet-bg-color-field`.
   - Props: `Sheet` spreads `makeColorProps()`, `makeVariantProps({ variant: 'solid' })` and `makeTagProps()` already; `bgColor` is its own prop and no factory declares it, so only its type and doc change.
   - Reuse: the rules mirror `.sheet-bg-color-bg` and `.sheet-bg-color-sidebar` in the same file.
   - Tier and composition: container (a surface atom).
-  - Classes: `sheet-bg-color-chrome` and `sheet-bg-color-search`, named after the component and searched in `web/src` (no hit); they follow the existing `sheet-bg-color-<value>` pattern.
+  - Classes: `sheet-bg-color-chrome` and `sheet-bg-color-field`, named after the component and searched in `web/src` (no hit); they follow the existing `sheet-bg-color-<value>` pattern.
   - Shared defaults: the new values add to the enum, so every caller that passes `surface`, `surface-2`, `bg`, `sidebar` or `primary-soft` is unchanged.
   - Tests: `web/tests/Sheet.test.js` extended; peripheral (it observes a class).
 - Modify: `web/src/components/containers/Toolbar.vue`: the `bgColor` type and JSDoc gain `'chrome'`. Props: `bgColor` is its own prop; the factories `makeColorProps`, `makeVariantProps` and `makeTagProps` are already spread. Reuse: it passes `bgColor` to `Sheet`. Shared defaults: callers other than `AppBar` and `PageHeader` pass nothing or `surface` and are unchanged. Tests: `web/tests/Toolbar.test.js` extended; peripheral.
 - Modify: `web/src/components/shells/AppBar.vue`: `bg-color="sidebar"` becomes `bg-color="chrome"`. Reuse: unchanged structure. Tier: container (shell). Tests: `web/tests/AppBar.test.js` extended; peripheral.
 - Modify: `web/src/components/shells/PageHeader.vue`: `bg-color="surface"` becomes `bg-color="chrome"`. Tier: container (shell). Tests: `web/tests/PageHeader.test.js` extended; peripheral.
-- Modify: `web/src/components/command/CommandPaletteTrigger.vue`: the `Sheet` passes `bg-color="search"` instead of `bg-color="bg"`. Reuse: the same `Sheet`; its hover rule `.command-palette-trigger:hover .command-palette-trigger-surface` stays. Tier: molecule. Tests: `web/tests/CommandPaletteTrigger.test.js` extended; peripheral.
+- Modify: `web/src/components/command/CommandPaletteTrigger.vue`: the `Sheet` passes `bg-color="field"` instead of `bg-color="bg"`. Reuse: the same `Sheet`; its hover rule `.command-palette-trigger:hover .command-palette-trigger-surface` stays. Tier: molecule. Tests: `web/tests/CommandPaletteTrigger.test.js` extended; peripheral.
 - Modify: `web/src/components/controls/Button.vue`: the `.button-variant-outline` rule gains `background: var(--outline-fill)`.
   - Reuse: the rule block comment "Outline: a colored border over whatever is behind" is updated; hover, press and active rules later in the file have higher specificity and keep their tint.
   - Tier: atom.
@@ -86,10 +86,10 @@ All paths are relative to the repository root. A check left out of a line cannot
   - Tier: atom.
   - Props: it declares `level` and `text` itself and spreads no factory (it draws no shared concept).
   - Tests: CSS only; covered by `web/tests/retroTokens.test.js` (defaults) and the Manual in Phase 2.
-- Modify: `web/src/components/shells/SprintProgress.vue`: the `ProgressBar` gets the class `sprint-progress-bar`, and a scoped rule sets its `--color`.
-  - Reuse: `ProgressBar.vue` reads `--color` for its fill (`.progress-bar-fill`). The class is on a child component's root, which carries the parent's scope id, so no `:deep()` is needed. The epic bars (`EpicTickets.vue`, `EpicsItem.vue`) keep `color="success"`.
-  - Classes: `sprint-progress-bar`, searched in `web/src` (no hit); named after the component.
-  - Tests: new `web/tests/SprintProgress.test.js`; peripheral (observes the class).
+- Modify: `web/src/components/shells/SprintProgress.vue`: the `ProgressBar` takes `:color="isRetro ? 'primary' : 'success'"`, with `isRetro` from `useTheme()`.
+  - Reuse: `ProgressBar.vue` takes `color` from the shared color set, which already has `primary` and `success` (`makeColorProps`); `useTheme.js` exposes `isRetro`. The epic bars (`EpicTickets.vue`, `EpicsItem.vue`) keep `color="success"`.
+  - Props: the color comes from the prop of the shared set, with no override of the child's `--color` from outside.
+  - Tests: new `web/tests/SprintProgress.test.js`; peripheral (observes `data-color` in Light, Dark and a retro theme).
 - Modify: `web/src/composables/useLabels.js`: adds `labelStripe`; `labelColor` is unchanged.
   - Reuse: its own hash; the hash is lifted into one private function both use, with the same arithmetic.
   - Composable state: no module state of its own; it reads `isRetro` from `useTheme()`, whose state is module-level.
@@ -302,9 +302,9 @@ This slice makes the two retro themes exist: the saved choice is read, applied b
   describe('the default block')
     it('keeps Light and Dark on today\'s references')
       expect(declarations(retroCss, ':root {')).toEqual({
-        chrome: 'var(--surface)', 'search-fill': 'var(--bg)', 'outline-fill': 'transparent',
+        chrome: 'var(--surface)', 'field-fill': 'var(--bg)', 'outline-fill': 'transparent',
         'sidebar-border': 'var(--border)', 'sidebar-hover': 'var(--hover)', 'sidebar-active': 'var(--accent-soft)',
-        'sprint-progress-fill': 'var(--success)', 'priority-label': 'currentcolor',
+        'priority-label': 'currentcolor',
         'priority-critical': 'var(--error)', 'priority-high': 'var(--warning)', 'priority-medium': 'var(--success)',
         'priority-low': 'var(--info)', 'priority-trivial': 'var(--secondary)',
         'lane-backlog': 'var(--secondary)', 'lane-todo': 'var(--info)', 'lane-in-progress': 'var(--accent)',
@@ -313,7 +313,7 @@ This slice makes the two retro themes exist: the saved choice is read, applied b
     it(`${theme} sets every token the dark block of the Gesso copy sets`)
       for each name in declarations(imagoCss, ':root[data-theme="dark"]'): expect(Object.keys(declarations(retroCss, selector))).toContain(name)
     it(`${theme} sets every token the components read`)
-      the names chrome, search-fill, outline-fill, sidebar-border, sidebar-hover, sidebar-active, sprint-progress-fill,
+      the names chrome, field-fill, outline-fill, sidebar-border, sidebar-hover, sidebar-active,
       priority-label, the five priority-*, the five lane-*, and the pair label-green and label-green-soft with the same pair for each of the other six stripes: each is a key
     it(`${theme} sets the color scheme`)
       the block text contains 'color-scheme: light' for retro-light and 'color-scheme: dark' for retro-dark
@@ -328,12 +328,11 @@ This slice makes the two retro themes exist: the saved choice is read, applied b
   /* Tokens the retro themes change. Light and Dark keep today's look: each token in this block holds the reference the code used before the retro themes, so a component reads one name in every theme. */
   :root {
     --chrome: var(--surface);
-    --search-fill: var(--bg);
+    --field-fill: var(--bg);
     --outline-fill: transparent;
     --sidebar-border: var(--border);
     --sidebar-hover: var(--hover);
     --sidebar-active: var(--accent-soft);
-    --sprint-progress-fill: var(--success);
     --priority-label: currentcolor;
     --priority-critical: var(--error);
     --priority-high: var(--warning);
@@ -405,12 +404,11 @@ This slice makes the two retro themes exist: the saved choice is read, applied b
     --seq-6: #7e649e;
     --seq-7: #3d2b57;
     --chrome: var(--bg);
-    --search-fill: var(--surface);
+    --field-fill: var(--surface);
     --outline-fill: var(--surface);
     --sidebar-border: #e2ddd1;
     --sidebar-hover: #e8e4da;
     --sidebar-active: #e5dfe0;
-    --sprint-progress-fill: var(--primary);
     --priority-label: var(--text);
     --priority-critical: #c5424d;
     --priority-high: #c76d24;
@@ -496,12 +494,11 @@ This slice makes the two retro themes exist: the saved choice is read, applied b
     --seq-6: #ab92d9;
     --seq-7: #d9ccef;
     --chrome: var(--bg);
-    --search-fill: var(--surface);
+    --field-fill: var(--surface);
     --outline-fill: var(--surface);
     --sidebar-border: #292929;
     --sidebar-hover: #242424;
     --sidebar-active: #322e3a;
-    --sprint-progress-fill: var(--primary);
     --priority-label: var(--text);
     --priority-critical: #c5424d;
     --priority-high: #e07b29;
@@ -576,24 +573,24 @@ This slice makes the components read the new tokens: the bars, the search trigge
 
 **Interfaces:**
 
-- Consumes: `Sheet` props `bgColor` (string), `Toolbar` prop `bgColor`; the tokens `--chrome`, `--search-fill`, `--outline-fill`, `--sidebar-border`, `--sidebar-hover` and `--sidebar-active` from `web/src/styles/retro-tokens.css`.
-- Produces: `Sheet` classes `sheet-bg-color-chrome` and `sheet-bg-color-search`, which set `--sheet-bg-color` to `var(--chrome)` and `var(--search-fill)`.
+- Consumes: `Sheet` props `bgColor` (string), `Toolbar` prop `bgColor`; the tokens `--chrome`, `--field-fill`, `--outline-fill`, `--sidebar-border`, `--sidebar-hover` and `--sidebar-active` from `web/src/styles/retro-tokens.css`.
+- Produces: `Sheet` classes `sheet-bg-color-chrome` and `sheet-bg-color-field`, which set `--sheet-bg-color` to `var(--chrome)` and `var(--field-fill)`.
 
 - [ ] **Step 1: Write the failing tests.** Verbatim names and key assertions:
 
   ```
   Sheet.test.js:    it('gives a chrome sheet its class')       expect(mount({ bgColor: 'chrome' }).classList.contains('sheet-bg-color-chrome')).toBe(true)
-  Sheet.test.js:    it('gives a search sheet its class')       expect(mount({ bgColor: 'search' }).classList.contains('sheet-bg-color-search')).toBe(true)
+  Sheet.test.js:    it('gives a field sheet its class')        expect(mount({ bgColor: 'field' }).classList.contains('sheet-bg-color-field')).toBe(true)
   Toolbar.test.js:  it('passes the chrome fill to its sheet')  expect(mount({ bgColor: 'chrome' }).classList.contains('sheet-bg-color-chrome')).toBe(true)
   AppBar.test.js:   it('draws on the chrome fill')             expect(header.classList.contains('sheet-bg-color-chrome')).toBe(true)
   PageHeader.test.js: it('draws on the chrome fill')           expect(render({ title: 'Board' }).classList.contains('sheet-bg-color-chrome')).toBe(true)
   CommandPaletteTrigger.test.js: it('draws its surface on the search fill')
-                                  expect(root.querySelector('.command-palette-trigger-surface').classList.contains('sheet-bg-color-search')).toBe(true)
+                                  expect(root.querySelector('.command-palette-trigger-surface').classList.contains('sheet-bg-color-field')).toBe(true)
   ```
 
   Use each file's own `mount` or `render` helper. `AppBar.test.js` uses `await mount({ default: () => h('i') })` and its returned `header`.
 - [ ] **Step 2: Run them, watch them fail.** `npm --prefix web test -- tests/Sheet.test.js tests/Toolbar.test.js tests/AppBar.test.js tests/PageHeader.test.js tests/CommandPaletteTrigger.test.js`: each new case fails on `toBe(true)` (received `false`, because `sheet-bg-color-sidebar`, `sheet-bg-color-surface` and `sheet-bg-color-bg` are the current classes).
-- [ ] **Step 3: Implement.** In `Sheet.vue` widen the `bgColor` JSDoc and the `PropType` union to add `'chrome'` and `'search'`, and add two scoped rules after `.sheet-bg-color-sidebar`: `.sheet-bg-color-chrome { --sheet-bg-color: var(--chrome); }` and `.sheet-bg-color-search { --sheet-bg-color: var(--search-fill); }`. In `Toolbar.vue` add `'chrome'` to the `bgColor` union and its JSDoc. In `AppBar.vue` pass `bg-color="chrome"`, in `PageHeader.vue` pass `bg-color="chrome"`, in `CommandPaletteTrigger.vue` pass `bg-color="search"`. In `Button.vue`, in the `.button-variant-outline` rule, add `background: var(--outline-fill);` and update the comment above the rule to say the fill is the `--outline-fill` token, transparent in Light and Dark, so an outline button over a retro bar reads white. In `Sidebar.vue`, add to the scoped `.sidebar` rule the three lines `--border: var(--sidebar-border);`, `--hover: var(--sidebar-hover);` and `--accent-soft: var(--sidebar-active);` with a comment that says the sidebar's rows, divider and footer read these three names, so a theme gives the sidebar its own. Mirror the mockup's rule in `mockup/styles/mock.css` (`.sidebar{...}`) in this ticket's folder.
+- [ ] **Step 3: Implement.** In `Sheet.vue` widen the `bgColor` JSDoc and the `PropType` union to add `'chrome'` and `'field'`, with one clause each in the JSDoc (`chrome` is the fill of the app bar and page headers, `field` is the fill of a field set on a bar), and add two scoped rules after `.sheet-bg-color-sidebar`: `.sheet-bg-color-chrome { --sheet-bg-color: var(--chrome); }` and `.sheet-bg-color-field { --sheet-bg-color: var(--field-fill); }`. In `Toolbar.vue` add `'chrome'` to the `bgColor` union and its JSDoc. In `AppBar.vue` pass `bg-color="chrome"`, in `PageHeader.vue` pass `bg-color="chrome"`, in `CommandPaletteTrigger.vue` pass `bg-color="field"`. In `Button.vue`, in the `.button-variant-outline` rule, add `background: var(--outline-fill);` and update the comment above the rule to say the fill is the `--outline-fill` token, transparent in Light and Dark, so an outline button over a retro bar reads white. In `Sidebar.vue`, add to the scoped `.sidebar` rule the three lines `--border: var(--sidebar-border);`, `--hover: var(--sidebar-hover);` and `--accent-soft: var(--sidebar-active);` with a comment that says the sidebar's rows, divider and footer read these three names, so a theme gives the sidebar its own. The mockup in this ticket's folder is a frozen design record, so its `mockup/styles/mock.css` is not changed.
 - [ ] **Step 4: Run them, watch them pass.** Run `npm --prefix web test -- tests/Sheet.test.js tests/Toolbar.test.js tests/AppBar.test.js tests/PageHeader.test.js tests/CommandPaletteTrigger.test.js`, then `npm --prefix web run lint`. Show one test can fail: change `AppBar.vue` back to `bg-color="sidebar"`, watch `draws on the chrome fill` fail, and restore.
 - [ ] **Step 5: Commit.** `feat: read bar, search, outline and sidebar fills from tokens`
 
@@ -616,8 +613,8 @@ States to check in a real browser (Phase 2 Manual): hover on the search trigger 
 
 **Interfaces:**
 
-- Consumes: `columnDot(name: string): string` in `web/src/composables/useBoard.js`, exported through `useBoard()`; `ProgressBar` reads `--color` for its fill; the tokens `--lane-*`, `--priority-*`, `--priority-label` and `--sprint-progress-fill`.
-- Produces: `columnDot` returns `var(--lane-backlog)`, `var(--lane-todo)`, `var(--lane-in-progress)`, `var(--lane-review)` or `var(--lane-done)` for the five known columns and `var(--secondary)` for any other; `SprintProgress` puts the class `sprint-progress-bar` on its `ProgressBar`.
+- Consumes: `columnDot(name: string): string` in `web/src/composables/useBoard.js`, exported through `useBoard()`; `ProgressBar` takes `color` from the shared set; `useTheme()`'s `isRetro`; the tokens `--lane-*`, `--priority-*` and `--priority-label`.
+- Produces: `columnDot` returns `var(--lane-backlog)`, `var(--lane-todo)`, `var(--lane-in-progress)`, `var(--lane-review)` or `var(--lane-done)` for the five known columns and `var(--secondary)` for any other; `SprintProgress` gives its `ProgressBar` `color="success"` in Light and Dark and `color="primary"` in a retro theme.
 
 - [ ] **Step 1: Write the failing tests.** Verbatim:
 
@@ -629,14 +626,15 @@ States to check in a real browser (Phase 2 Manual): hover on the search trigger 
     it('keeps the secondary color for a column it does not know')
       expect(columnDot('qa')).toBe('var(--secondary)')
   SprintProgress.test.js (happy-dom, mounts SprintProgress with sprint { done_points: 3, scope_points: 8 } and days { text: '', late: false, pace: null })
-    it('puts its bar in the sprint fill class')   expect(root.querySelector('.progress-bar').classList.contains('sprint-progress-bar')).toBe(true)
-    it('keeps the bar a success bar by attribute') expect(root.querySelector('.progress-bar').getAttribute('data-color')).toBe('success')
+    it('draws a success bar in Light')             setTheme('light'); expect(root.querySelector('.progress-bar').getAttribute('data-color')).toBe('success')
+    it('draws a success bar in Dark')              setTheme('dark'); the same expectation
+    it('draws a primary bar in a retro theme')     setTheme('retro-light'); expect(root.querySelector('.progress-bar').getAttribute('data-color')).toBe('primary')
     it('fills the bar to the share of points done') expect(root.querySelector('.progress-bar-fill').style.width).toBe('37.5%')
   ```
 
-  The second `SprintProgress` case guards that Light and Dark still go through `color="success"`; the third uses non-round input (3 of 8).
-- [ ] **Step 2: Run them, watch them fail.** `npm --prefix web test -- tests/useBoard.test.js tests/SprintProgress.test.js`: the `columnDot` case fails on `toEqual` (received `'var(--secondary)'`, `'var(--info)'`, and so on), and `puts its bar in the sprint fill class` fails on `toBe(true)`.
-- [ ] **Step 3: Implement.** In `useBoard.js` change `DOTS` to `backlog: 'var(--lane-backlog)'`, `todo: 'var(--lane-todo)'`, `'in-progress': 'var(--lane-in-progress)'`, `review: 'var(--lane-review)'`, `done: 'var(--lane-done)'` and keep `columnDot`'s `|| 'var(--secondary)'`. In `PriorityMark.vue` change the five tone rules to `color: var(--priority-critical)`, `var(--priority-high)`, `var(--priority-medium)`, `var(--priority-low)` and `var(--priority-trivial)`, and give `.priority-mark-label` `color: var(--priority-label);`, with a comment that the token is `currentcolor` in Light and Dark, so the name takes the icon's tone, and `--text` in the retro themes. In `SprintProgress.vue` add `class="sprint-progress-bar"` to the `ProgressBar` and a scoped rule `.sprint-progress-bar { --color: var(--sprint-progress-fill); }` with a comment that the global `[data-color]` rule would give the bar `--success`, and the token is `--success` in Light and Dark and `--primary` in the retro themes.
+  The first two `SprintProgress` cases guard that Light and Dark still go through `color="success"`; the last uses non-round input (3 of 8).
+- [ ] **Step 2: Run them, watch them fail.** `npm --prefix web test -- tests/useBoard.test.js tests/SprintProgress.test.js`: the `columnDot` case fails on `toEqual` (received `'var(--secondary)'`, `'var(--info)'`, and so on), and `draws a primary bar in a retro theme` fails on `toBe('primary')` (received `'success'`).
+- [ ] **Step 3: Implement.** In `useBoard.js` change `DOTS` to `backlog: 'var(--lane-backlog)'`, `todo: 'var(--lane-todo)'`, `'in-progress': 'var(--lane-in-progress)'`, `review: 'var(--lane-review)'`, `done: 'var(--lane-done)'` and keep `columnDot`'s `|| 'var(--secondary)'`. In `PriorityMark.vue` change the five tone rules to `color: var(--priority-critical)`, `var(--priority-high)`, `var(--priority-medium)`, `var(--priority-low)` and `var(--priority-trivial)`, and give `.priority-mark-label` `color: var(--priority-label);`, with a comment that the token is `currentcolor` in Light and Dark, so the name takes the icon's tone, and `--text` in the retro themes. In `SprintProgress.vue` import `useTheme`, read `isRetro` from it, and give the `ProgressBar` `:color="isRetro ? 'primary' : 'success'"`: Light and Dark keep `success`, the retro themes draw `primary`.
 - [ ] **Step 4: Run them, watch them pass.** Run `npm --prefix web test -- tests/useBoard.test.js tests/SprintProgress.test.js`, then `npm --prefix web run lint`. Show one test can fail: change `'var(--lane-todo)'` back to `'var(--info)'`, watch `names a lane token for each known column` fail, and restore.
 - [ ] **Step 5: Commit.** `feat: read lane, priority and sprint bar colors from tokens`
 
@@ -716,7 +714,7 @@ States to check in a real browser (Phase 2 Manual): hover on a label chip's clos
 
 ### Testing
 
-- [x] **Unit** · `web/tests/Sheet.test.js`, `web/tests/Toolbar.test.js`, `web/tests/AppBar.test.js`, `web/tests/PageHeader.test.js`, `web/tests/CommandPaletteTrigger.test.js` (the two new fills and each component's choice), `web/tests/useBoard.test.js` and `web/tests/SprintProgress.test.js` (lane tokens, the unknown-column fallback, the sprint class and fill), `web/tests/useLabels.test.js` and `web/tests/LabelChip.test.js` (the five-color mapping unchanged, the seven-stripe mapping, the class and custom properties). Run `npm --prefix web test` and `npm --prefix web run lint`.
+- [x] **Unit** · `web/tests/Sheet.test.js`, `web/tests/Toolbar.test.js`, `web/tests/AppBar.test.js`, `web/tests/PageHeader.test.js`, `web/tests/CommandPaletteTrigger.test.js` (the two new fills and each component's choice), `web/tests/useBoard.test.js` and `web/tests/SprintProgress.test.js` (lane tokens, the unknown-column fallback, the sprint bar's color in each theme and its fill), `web/tests/useLabels.test.js` and `web/tests/LabelChip.test.js` (the five-color mapping unchanged, the seven-stripe mapping, the class and custom properties). Run `npm --prefix web test` and `npm --prefix web run lint`.
 - [x] **Feature** · N/A: no route, API or CLI behaviour changes; the colors are CSS, which the Manual checks.
 - [x] **Verification** · Spec VP-2 (Light and Dark unchanged), VP-3 (retro surfaces) and VP-4 (stripes), once their Verified when lines hold; use the `verification` skill.
 
@@ -874,12 +872,12 @@ States to check in a real browser (Phase 2 Manual): hover on a label chip's clos
 
 ## Phase 3: Settings and documentation
 
-This slice adds the two buttons to Settings so a user can choose the retro themes, wraps the row at 390 px, names the themes in the Appearance text, and documents the themes in the README. It tests on its own: the dialog's tests and the browser.
+This slice adds the two buttons to Settings so a user can choose the retro themes, lays the theme buttons out in a row of three and a row of two, names the themes in the Appearance text, and documents the themes in the README. It tests on its own: the dialog's tests and the browser.
 
 ### Task 7: Five theme buttons in Settings
 
 **Kind:** peripheral (UI wiring; the unit tests observe the buttons and the storage)
-**Breaking cases:** the pressed state must follow a saved retro value on open (targets a `theme === t.key` comparison against an old list); the five buttons at 390 px must wrap without sideways scroll (targets `flex: 1` with a basis of zero, which squeezes five buttons into one row).
+**Breaking cases:** the pressed state must follow a saved retro value on open (targets a `theme === t.key` comparison against an old list); the five buttons at 390 px must keep their rows of three and two, and at 320 px wrap, with no button past the dialog's right edge (targets a row that cannot shrink or wrap).
 
 **Files:**
 
@@ -896,7 +894,7 @@ This slice adds the two buttons to Settings so a user can choose the retro theme
 **Interfaces:**
 
 - Consumes: `useTheme(): { theme, setTheme }`; `ButtonGroup` props `gap` and `grow`; `Button` prop `active` (sets `aria-pressed`); `usePropDefaults(): { applyDefaults }` from `web/src/composables/usePropDefaults.js`.
-- The Theme row is laid out 3 + 2: System, Light and Dark on the first row, Retro Light and Retro Dark on the second (chosen by the user on 2026-12-09).
+- The Theme row is laid out 3 + 2: System, Light and Dark on the first row, Retro Light and Retro Dark on the second (chosen by the user on 2026-12-09). It is built from layout primitives: a `Flex` (`direction="column"`, `gap="small"`, the row gap) that carries `role="group"` and the Theme title's `aria-labelledby`, holding two `ButtonGroup` rows, each `grow wrap gap="small"` with `role="presentation"` so the five buttons sit in one labelled group. The rows come from a `themeRows` list in `SettingsModal.vue`; no `nth-child` rule or fixed pixel offset is involved.
 - Produces: `makeWrapProps(defaults?: { wrap?: boolean }): { wrap: { type: BooleanConstructor, default: boolean } }`, spread by `Flex`, `ButtonGroup`, `PageHeader` and `SearchHeader`; `ButtonGroup` adds the class `button-group-wrap` when `wrap` is true; `IconSave`; the `themes` array with keys `system`, `light`, `dark`, `retro-light`, `retro-dark`.
 
 - [ ] **Step 1: Write the failing tests.** In `web/tests/SettingsModal.test.js` change the expected first entry of `reads one set of section texts` to `"Choose the board's colors. System follows your computer's light or dark setting. Retro Light and Retro Dark take their colors from the diskette logo."` and add, in the `describe('SettingsModal Epics card and copy', ...)` block that holds the Theme test:
@@ -911,8 +909,10 @@ This slice adds the two buttons to Settings so a user can choose the retro theme
     click the 'Retro Light' button, await nextTick(): expect(localStorage.getItem('diskette.theme')).toBe('retro-light'); expect(document.documentElement.dataset.theme).toBe('retro-light')
   it('returns to the system choice from its button')
     after the click above, click 'System': expect(localStorage.getItem('diskette.theme')).toBeNull(); expect(document.documentElement.dataset.theme).toBeUndefined()
-  it('lets the theme buttons wrap')
-    expect(document.querySelector('.button-group').classList.contains('button-group-wrap')).toBe(true)
+  it('holds all five theme buttons in the one labelled group')
+    const groups = document.querySelectorAll('[role="group"][aria-labelledby]'): expect(groups).toHaveLength(1); expect(groups[0].querySelectorAll('button')).toHaveLength(5)
+  it('lays the theme buttons out in a row of three and a row of two')
+    the '.button-group' rows hold ['System', 'Light', 'Dark'] and ['Retro Light', 'Retro Dark'], and each has the class 'button-group-grow'
   ```
 
   Clean `document.documentElement.dataset.theme` in the file's `afterEach`. In the new `web/tests/ButtonGroup.test.js` (happy-dom, mounts `ButtonGroup` with two `button` children):
@@ -924,13 +924,13 @@ This slice adds the two buttons to Settings so a user can choose the retro theme
   ```
 
 - [ ] **Step 2: Run them, watch them fail.** `npm --prefix web test -- tests/SettingsModal.test.js tests/ButtonGroup.test.js`: `offers five theme buttons in order` fails on `toEqual` (received three labels), `reads one set of section texts` fails on the Appearance string, and `wraps when asked` fails on `toBe(true)`.
-- [ ] **Step 3: Implement.** Create `IconSave.vue` in the format of `IconSun.vue` with its first-line HTML comment naming Lucide `save` and `https://lucide.dev/icons/save`, fetching its children from `https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/save.svg` and keeping them unchanged (on the day of this plan the file holds three paths: `M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z`, `M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7` and `M7 3v4a1 1 0 0 0 1 1h7`). Create `web/src/props/makeWrapProps.js` in the shape of `makeDisabledProps.js`: `import { usePropDefaults } from '@/composables/usePropDefaults.js';`, `const { applyDefaults } = usePropDefaults();`, a module-level `wrapProps` object holding `/** Whether children wrap onto further lines when they do not fit. */ wrap: { type: Boolean, default: false }`, and `export const makeWrapProps = (defaults) => applyDefaults(wrapProps, defaults);` with a JSDoc comment (`The wrap prop, shared by the layout containers and the button group.`, `@param {{ wrap?: boolean }} [defaults] - The default a component sets for wrap, by name.`, `@returns {typeof wrapProps} The options object to spread into defineProps.`). In `Flex.vue` import it, delete the hand-written `wrap` key and its comment, and add `...makeWrapProps(),` after `...makeLayoutProps(),`. Do the same in `web/src/components/shells/PageHeader.vue` and `web/src/components/shells/SearchHeader.vue`: delete each hand-written `wrap` key and its comment and spread `...makeWrapProps(),` in its place. In `ButtonGroup.vue` import it, add `...makeWrapProps(),` after `...makeGapProps({ gap: 'x-small' }),`, add `{ 'button-group-wrap': props.wrap }` to the class list, and add the rules `.button-group-wrap { flex-wrap: wrap; }` and `.button-group-grow.button-group-wrap :slotted(*) { flex: 1 1 auto; }` (a wrapping row sizes each button by its content, then shares the leftover width, so five buttons break onto a second row on a phone and fill one row on a wide screen). In `SettingsModal.vue` import `IconSave`, extend the `themes` array and its `@type` with `{ key: 'retro-light', label: 'Retro Light', icon: IconSave }` and `{ key: 'retro-dark', label: 'Retro Dark', icon: IconSave }`, pass `wrap` to the `ButtonGroup` (`<ButtonGroup grow wrap gap="small" :aria-labelledby="titleId">`), and set the `SettingsSection` text to `Choose the board's colors. System follows your computer's light or dark setting. Retro Light and Retro Dark take their colors from the diskette logo.` Keep the `@media (max-width: 760px)` rule for `.settings-modal-theme-button` and the autofocus. The Theme row is laid out 3 + 2: System, Light and Dark on the first row, Retro Light and Retro Dark on the second (chosen by the user on 2026-12-09); two `flex-basis` rules on `.settings-modal-theme-button` (`:nth-child(-n + 3)` a third of the row, `:nth-child(n + 4)` a half) do it inside the one `ButtonGroup`.
-- [ ] **Step 4: Run them, watch them pass.** Run `npm --prefix web test -- tests/SettingsModal.test.js tests/ButtonGroup.test.js tests/Flex.test.js`, then `npm --prefix web test` (every existing Flex caller test still passes) and `npm --prefix web run lint`. Show one test can fail: remove `wrap` from the `ButtonGroup` in `SettingsModal.vue`, watch `lets the theme buttons wrap` fail, and restore it; remove `...makeWrapProps()` from `ButtonGroup.vue`, watch `wraps when asked` fail, and restore it.
+- [ ] **Step 3: Implement.** Create `IconSave.vue` in the format of `IconSun.vue` with its first-line HTML comment naming Lucide `save` and `https://lucide.dev/icons/save`, fetching its children from `https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/save.svg` and keeping them unchanged (on the day of this plan the file holds three paths: `M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z`, `M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7` and `M7 3v4a1 1 0 0 0 1 1h7`). Create `web/src/props/makeWrapProps.js` in the shape of `makeDisabledProps.js`: `import { usePropDefaults } from '@/composables/usePropDefaults.js';`, `const { applyDefaults } = usePropDefaults();`, a module-level `wrapProps` object holding `/** Whether children wrap onto further lines when they do not fit. */ wrap: { type: Boolean, default: false }`, and `export const makeWrapProps = (defaults) => applyDefaults(wrapProps, defaults);` with a JSDoc comment (`The wrap prop, shared by the layout containers and the button group.`, `@param {{ wrap?: boolean }} [defaults] - The default a component sets for wrap, by name.`, `@returns {typeof wrapProps} The options object to spread into defineProps.`). In `Flex.vue` import it, delete the hand-written `wrap` key and its comment, and add `...makeWrapProps(),` after `...makeLayoutProps(),`. Do the same in `web/src/components/shells/PageHeader.vue` and `web/src/components/shells/SearchHeader.vue`: delete each hand-written `wrap` key and its comment and spread `...makeWrapProps(),` in its place. In `ButtonGroup.vue` import it, add `...makeWrapProps(),` after `...makeGapProps({ gap: 'x-small' }),`, add `{ 'button-group-wrap': props.wrap }` to the class list, and add the rules `.button-group-wrap { flex-wrap: wrap; }` and `.button-group-grow.button-group-wrap :slotted(*) { flex: 1 1 auto; }` (a wrapping row sizes each button by its content, then shares the leftover width, so five buttons break onto a second row on a phone and fill one row on a wide screen). In `SettingsModal.vue` import `IconSave`, extend the `themes` array and its `@type` with `{ key: 'retro-light', label: 'Retro Light', icon: IconSave }` and `{ key: 'retro-dark', label: 'Retro Dark', icon: IconSave }`, render the buttons in two `ButtonGroup` rows inside one labelled `Flex` (`<Flex direction="column" gap="small" role="group" :aria-labelledby="titleId">` holding `<ButtonGroup v-for="(row, i) in themeRows" grow wrap gap="small" role="presentation">`), and set the `SettingsSection` text to `Choose the board's colors. System follows your computer's light or dark setting. Retro Light and Retro Dark take their colors from the diskette logo.` Keep the `@media (max-width: 760px)` rule for `.settings-modal-theme-button` and the autofocus. The Theme row is laid out 3 + 2: System, Light and Dark on the first row, Retro Light and Retro Dark on the second (chosen by the user on 2026-12-09): `themeRows` is `[themes.slice(0, 3), themes.slice(3)]`, and the layout comes from the two `ButtonGroup` rows with no scoped `flex-basis` rule.
+- [ ] **Step 4: Run them, watch them pass.** Run `npm --prefix web test -- tests/SettingsModal.test.js tests/ButtonGroup.test.js tests/Flex.test.js`, then `npm --prefix web test` (every existing Flex caller test still passes) and `npm --prefix web run lint`. Show one test can fail: put all five buttons in one `ButtonGroup` in `SettingsModal.vue`, watch `lays the theme buttons out in a row of three and a row of two` fail, and restore it; remove `...makeWrapProps()` from `ButtonGroup.vue`, watch `wraps when asked` fail, and restore it.
 - [ ] **Step 5: Commit.** `feat: offer Retro Light and Retro Dark in Settings`
 
 Covered by: the tests above for the buttons and the storage, and the Phase 3 Manual for the layout.
 
-States to check in a real browser (Phase 3 Manual): hover on each theme button, the focus ring on each button (violet in the retro themes), the open Settings dialog over both retro themes, Retro Light, Retro Dark, Light and Dark unchanged, and 390 px (the buttons wrap onto two rows, with no sideways scroll).
+States to check in a real browser (Phase 3 Manual): hover on each theme button, the focus ring on each button (violet in the retro themes), the open Settings dialog over both retro themes, Retro Light, Retro Dark, Light and Dark unchanged, and 390 px (rows of three and two, no button past the dialog's right edge) and 320 px (the rows wrap).
 
 ### Task 8: README
 
@@ -946,7 +946,7 @@ States to check in a real browser (Phase 3 Manual): hover on each theme button, 
 - Consumes: the Features list under the `## Features` heading.
 - Produces: one list item.
 
-- [ ] **Step 1: Write the line.** After the item that begins `**A web board in the binary.**`, add: `- **Themes.** The board follows your computer's light or dark setting, or you pick Light, Dark, Retro Light or Retro Dark, whose colors come from the diskette logo.` The README lists shipped features only, so the line goes in as the themes ship.
+- [ ] **Step 1: Write the line.** After the item that begins `**A web board in the binary.**`, add: `- **Themes.** The board follows your computer's light or dark setting, or you pick Light or Dark, or Retro Light or Retro Dark, whose colors come from the diskette logo.` The README lists shipped features only, so the line goes in as the themes ship.
 - [ ] **Step 2: Check it.** Reread the Features list for one sentence shape per item and no em or en dash.
 - [ ] **Step 3: Commit.** `docs: mention the retro themes in the README`
 
@@ -954,25 +954,25 @@ Covered by: Spec VP-8, read directly.
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/SettingsModal.test.js` (five buttons in order, the saved retro theme pressed, a retro choice saved and applied, System removing it, the wrap class, the Appearance text) and `web/tests/ButtonGroup.test.js` (the wrap class). Run `npm --prefix web test` and `npm --prefix web run lint`.
+- [ ] **Unit** · `web/tests/SettingsModal.test.js` (five buttons in order, the saved retro theme pressed, a retro choice saved and applied, System removing it, the one labelled group, the rows of three and two, the Appearance text) and `web/tests/ButtonGroup.test.js` (the wrap class). Run `npm --prefix web test` and `npm --prefix web run lint`.
 - [ ] **Feature** · N/A: no route, API or CLI behaviour changes.
 - [ ] **Verification** · Spec VP-1, VP-7 and VP-8, once their Verified when lines hold; use the `verification` skill.
 
 ##### Manual *(covers VP-1, VP-7, VP-8)*
 
 1. From the repository root, start the board with hot reload in the foreground: `make dev`, and open http://localhost:5173 at 1440 px wide.
-2. Click the user row at the bottom of the sidebar to open Settings, and expect Appearance first with the text `Choose the board's colors. System follows your computer's light or dark setting. Retro Light and Retro Dark take their colors from the diskette logo.` and five buttons in one row: System, Light, Dark, Retro Light, Retro Dark.
+2. Click the gear button in the top bar to open Settings, and expect Appearance first with the text `Choose the board's colors. System follows your computer's light or dark setting. Retro Light and Retro Dark take their colors from the diskette logo.` and five buttons in two rows: System, Light and Dark, then Retro Light and Retro Dark.
 3. Click Retro Light, and expect the board to change at once and the button to read as pressed; run `localStorage.getItem('diskette.theme')` in the console and expect `retro-light`.
 4. Reload, and expect Retro Light from the first paint (no flash of the Light look) and the Retro Light button pressed when Settings opens.
 5. Click Retro Dark, and expect `retro-dark` in storage and the graphite look with violet accents.
 6. Click System with the computer set to light, and expect the Light look and `localStorage.getItem('diskette.theme')` to be `null`; set the computer to dark and expect the Dark look.
-7. Click Dark, open the command palette with Ctrl+P, run Theme: light, and expect the Light look.
-7a. Click Retro Dark, open the command palette with Ctrl+P, run Theme: light, and expect the Light look.
-8. Press Escape to close Settings, reopen it with the sidebar user row, and expect focus on the pressed theme button (a visible ring, violet in the retro themes).
-9. Press Tab once to move to the next button, Enter, and expect that theme to apply and focus to stay on that button; press Shift+Tab, then Space, and expect that theme to apply and focus to stay on that button.
-10. Resize the window to 390 px wide, open Settings, and expect all five buttons visible on two or three rows, each at least 40 px tall, with no horizontal scrollbar in the dialog (run `document.querySelector('[role=dialog]').scrollWidth <= document.querySelector('[role=dialog]').clientWidth` and expect `true`).
+7. Click Dark, open the command palette with Ctrl+P, type `>Theme: light` (a command needs the `>` prefix), press Enter, and expect the Light look.
+7a. Click Retro Dark, open the command palette with Ctrl+P, type `>Theme: light`, press Enter, and expect the Light look.
+8. Press Escape to close Settings, reopen it with the gear button in the top bar, and expect focus on the pressed theme button (a visible ring, violet in the retro themes).
+9. Click Light, close Settings and reopen it so focus starts on Light. Press Tab once to move to Dark, Enter, and expect that theme to apply and focus to stay on that button; press Shift+Tab, then Space, and expect Light to apply and focus to stay on that button. Tab from Retro Dark leaves the group.
+10. Resize the window to 390 px wide, open Settings, and expect the buttons in two rows of three and two, each at least 40 px tall, with no button past the dialog's right edge (run `[...document.querySelectorAll('.settings-modal-theme-button')].every((b) => b.getBoundingClientRect().right <= document.querySelector('[role=dialog]').getBoundingClientRect().right)` and expect `true`; the dialog's own `scrollWidth` reads 4 px over its `clientWidth`, the focus room the modal body extends past its edge, which the dialog clips). At 320 px the rows wrap, with the same check `true`.
 11. At 390 px click Retro Dark and expect the dialog to stay in place and the buttons to keep their rows.
-12. Open the README and expect the Features list to carry the line `Themes. The board follows your computer's light or dark setting, or you pick Light, Dark, Retro Light or Retro Dark, whose colors come from the diskette logo.`
+12. Open the README and expect the Features list to carry the line `Themes. The board follows your computer's light or dark setting, or you pick Light or Dark, or Retro Light or Retro Dark, whose colors come from the diskette logo.`
 13. Open `web/src/styles/imago-tokens.css` and expect its header to say the retro themes are in `retro-tokens.css`.
 14. Cleanup: pick System in Settings, stop `make dev` with Ctrl+C.
 
@@ -1016,7 +1016,7 @@ Covered by: Spec VP-8, read directly.
 ### Walkthrough *(covers VP-1, VP-2, VP-3, VP-4, VP-5, VP-6, VP-7, VP-8)*
 
 1. Open http://localhost:7700 in a browser window about 1440 px wide, with the computer set to light.
-2. Open Settings with the user row at the bottom of the sidebar, and expect five theme buttons in one row: System, Light, Dark, Retro Light, Retro Dark.
+2. Open Settings with the gear button in the top bar, and expect five theme buttons in two rows: System, Light and Dark, then Retro Light and Retro Dark.
 3. Click Light. Look at the Board page: expect white bars, a grey search field, a cobalt blue accent, and label chips in five colors. Note how the labels `editor`, `bug`, `models`, `ux` and `infra` look.
 4. Click Dark and expect the graphite board with its blue accent and the same five label colors in their dark form.
 5. Click Retro Light. Expect the whole board to turn to a very light warm paper tone, the top bar and the page header on that same tone, the search field and the cards white, the sidebar a slightly deeper warm tint, and a violet accent.
@@ -1032,10 +1032,10 @@ Covered by: Spec VP-8, read directly.
 15. Reload the page and expect the chosen retro theme from the first paint, with no flash of another look.
 16. Open the developer console and run `localStorage.setItem('diskette.theme', 'retro-sepia')`, reload, and expect the page to follow the computer's setting.
 17. Open Settings, click System with the computer set to light and expect the Light look; set the computer to dark and expect the Dark look, never a retro theme.
-18. Open Settings, press Tab to move to a theme button, press Enter, and expect that theme to apply with focus staying on the button; press Tab again, then Space on the next button, and expect that theme to apply with focus staying on that button.
-19. Narrow the window to 390 px wide, open Settings, and expect all five theme buttons visible on two or three rows with no sideways scroll.
+18. Click Light, close Settings and open it again so focus starts on Light. Press Tab to move to Dark, press Enter, and expect that theme to apply with focus staying on the button; press Tab again, then Space on Retro Light, and expect that theme to apply with focus staying on that button. Tab from Retro Dark leaves the group.
+19. Narrow the window to 390 px wide, open Settings, and expect all five theme buttons visible in two rows of three and two, with no button past the dialog's right edge.
 20. At 390 px, open the sidebar from the top bar in each of the five themes and expect it to read as a bottom sheet in that theme's sidebar color, and expect no sideways scroll on the Board, Planning and Tickets pages.
-21. Open the command palette with Ctrl+P, run Theme: light, and expect the Light look.
+21. Open the command palette with Ctrl+P, type `>Theme: light` and press Enter, and expect the Light look.
 22. Open the README at the repository root and expect a Features line that names Retro Light and Retro Dark.
 
 ### Cleanup
