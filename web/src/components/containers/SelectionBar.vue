@@ -59,15 +59,16 @@ const { onKeydown, onFocusin } = useToolbarNavigation(useComponentElement(tray))
 .selection-bar {
   position: fixed;
   right: 0;
-  bottom: calc(20px + env(safe-area-inset-bottom));
+  bottom: calc(var(--space-5) + env(safe-area-inset-bottom));
   left: 0;
-  z-index: var(--z-sheet);
+  /* A sheet and its scrim, one level below the sheet, both cover the bar, so the bar sits a level under the scrim */
+  z-index: calc(var(--z-sheet) - 2);
   pointer-events: none;
 }
 
 .selection-bar-tray {
-  max-width: calc(100% - 24px);
-  padding: 8px 10px;
+  max-width: calc(100% - var(--space-6));
+  padding: var(--space-2) 10px;
   overflow-x: auto;
   pointer-events: auto;
   scrollbar-width: thin;
@@ -83,7 +84,7 @@ const { onKeydown, onFocusin } = useToolbarNavigation(useComponentElement(tray))
 
 .selection-bar-count {
   flex-shrink: 0;
-  padding: 0 8px;
+  padding: 0 var(--space-2);
   font-size: 13px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;

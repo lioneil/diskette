@@ -96,6 +96,7 @@ const hiddenLabelsLabel = computed(() => listed(hiddenLabels.value, 'label'));
       tabindex="-1"
       :aria-label="`Select ${ticket.code}`"
       :model-value="select.isSelected.value"
+      :disabled="select.isBusy.value"
       @update:model-value="select.onChange"
     />
     <Button
@@ -178,7 +179,7 @@ const hiddenLabelsLabel = computed(() => listed(hiddenLabels.value, 'label'));
 
 .planning-row-select {
   flex: none;
-  margin-left: 8px;
+  margin-left: var(--space-2);
   opacity: 0;
   transition: opacity var(--dur-fast) var(--ease);
 }

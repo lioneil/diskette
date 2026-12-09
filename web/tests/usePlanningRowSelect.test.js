@@ -155,13 +155,12 @@ describe('a Planning row', () => {
       expect(open).toHaveBeenCalledWith('DEV-0002');
     });
 
-    it('ignores a change on the checkbox', async () => {
-      const { row, selection, batch } = await load();
-      row('DEV-0001').onChange();
+    it('tells the row a batch is running, for its checkbox', async () => {
+      const { row, batch } = await load();
+      const r = row('DEV-0001');
+      expect(r.isBusy.value).toBe(false);
       batch.progress.value = { done: 1, total: 2 };
-      row('DEV-0002').onChange();
-      row('DEV-0001').onChange();
-      expect(selection.selected.value).toEqual(['DEV-0001']);
+      expect(r.isBusy.value).toBe(true);
     });
 
     it('works again once the batch ends', async () => {

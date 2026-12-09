@@ -136,6 +136,19 @@ describe('PlanningRow selection', () => {
     expect(selection.selected.value).toEqual(['T-1']);
   });
 
+  it('disables the checkbox while a batch moves the selection, and enables it after', async () => {
+    await mount(ticket({ type: 'bug' }), { selectable: true });
+    const { usePlanningBatchMoves } = await import('@/composables/usePlanningBatchMoves.js');
+    const { progress } = usePlanningBatchMoves();
+    expect(input().disabled).toBe(false);
+    progress.value = { done: 1, total: 2 };
+    await nextTick();
+    expect(input().disabled).toBe(true);
+    progress.value = null;
+    await nextTick();
+    expect(input().disabled).toBe(false);
+  });
+
   it('toggles on a Ctrl click of the row button and does not open the ticket', async () => {
     await mount(ticket({ type: 'bug' }), { selectable: true });
     button().dispatchEvent(new MouseEvent('click', { ctrlKey: true, bubbles: true }));

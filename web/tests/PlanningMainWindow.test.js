@@ -631,4 +631,18 @@ describe('PlanningMainWindow selection', () => {
     await nextTick();
     expect(bar().textContent).toContain('1 selected');
   });
+
+  it('makes room under the last row for the bar only while rows are selected', async () => {
+    planning.state = 'ready';
+    await mount({ tickets: [ticket('PLN-0001'), ticket('PLN-0002')] });
+    const page = () => root.querySelector('.planning-main-window-page');
+    expect(page().classList.contains('planning-main-window-page-selecting')).toBe(false);
+    const { usePlanningSelection } = await import('@/composables/usePlanningSelection.js');
+    usePlanningSelection().toggle('PLN-0001');
+    await nextTick();
+    expect(page().classList.contains('planning-main-window-page-selecting')).toBe(true);
+    usePlanningSelection().clear();
+    await nextTick();
+    expect(page().classList.contains('planning-main-window-page-selecting')).toBe(false);
+  });
 });

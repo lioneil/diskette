@@ -14,12 +14,14 @@ import { useTicketRoute } from '@/composables/useTicketRoute.js';
  * @returns {{
  *   isSelected: import('vue').ComputedRef<boolean>,
  *   isSelecting: import('vue').ComputedRef<boolean>,
+ *   isBusy: import('vue').ComputedRef<boolean>,
  *   onClick: (e: MouseEvent) => void,
  *   onMousedown: (e: MouseEvent) => void,
  *   onChange: () => void,
  *   pressAttrs: import('vue').ComputedRef<Record<string, (e: Event) => void>>,
- * }} Whether the row is selected, whether any row is, the row's click and mousedown handlers, the checkbox's change
- *   handler, and the long press handlers to bind on the row when it is selectable.
+ * }} Whether the row is selected, whether any row is, whether a batch is moving the selection (the checkbox is disabled
+ *   meanwhile), the row's click and mousedown handlers, the checkbox's change handler, and the long press handlers to
+ *   bind on the row when it is selectable.
  */
 export const usePlanningRowSelect = (code, isSelectable) => {
   const { isSelected, count, toggle, extendTo } = usePlanningSelection();
@@ -43,13 +45,12 @@ export const usePlanningRowSelect = (code, isSelectable) => {
     if (e.shiftKey && toValue(isSelectable)) e.preventDefault();
   };
 
-  const onChange = () => {
-    if (!isBusy.value) toggle(toValue(code));
-  };
+  const onChange = () => toggle(toValue(code));
 
   return {
     isSelected: computed(() => isSelected(toValue(code))),
     isSelecting: computed(() => count.value > 0),
+    isBusy,
     onClick,
     onMousedown,
     onChange,
