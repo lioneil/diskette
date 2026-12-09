@@ -1,16 +1,85 @@
-# Diskette
+<div align="center">
 
-A local-first issue tracker that keeps its tickets as markdown files in your git repo. It has sprints, a kanban board, a backlog, a wiki, an MCP server for AI agents and a bring-your-own-key AI chat, and it ships as one binary per platform.
+<img src="docs/assets/img/logo.png" alt="Diskette" width="560">
 
-Diskette is in early development and written in Go. The web board is a Vue 3 single-page app embedded in the binary.
+<br />
+<br />
 
-On the web board, with a sprint active, the board shows only that sprint's tickets and its Done column shows every ticket done in the sprint. With no active sprint, the board shows every ticket, its Done column shows the last 14 days, and Show all done at its foot shows the rest.
+![Go 1.26](https://img.shields.io/badge/Go-1.26-00ADD8)
+![Vue 3](https://img.shields.io/badge/Vue-3-42B883)
+![MCP](https://img.shields.io/badge/MCP-server-705393)
+![Local first](https://img.shields.io/badge/local--first-markdown%20in%20git-4C994F)
+
+<p><strong>A local-first issue tracker that keeps its tickets as markdown files in your git repo.</strong> Sprints, a kanban board, a backlog, a CLI and an MCP server for AI agents, in one binary.</p>
+
+</div>
+
+<div align="center">
+
+[Features](#features) · [Getting started](#getting-started) · [Configuration](#configuration) · [Teams](#teams) · [Development](#development)
+
+</div>
+
+---
+
+## Features
+
+- **Tickets are files.** Each ticket is a markdown file with its specs, plans and documents in its own folder, so a ticket is reviewed, branched and merged with the code it describes.
+- **A web board in the binary.** `diskette serve` opens a kanban Board, a Planning page for sprints and the backlog, and a Tickets page with filters and sorting. Changes from the CLI, an agent or another browser appear live.
+- **Sprints.** Plan, start and complete sprints from the CLI or the Planning page, and select several tickets to move them together. Projects that do not use sprints turn them off.
+- **A CLI for everything.** `new`, `edit`, `move`, `link`, `comment`, `list`, `show` and `sprint` cover the board from a terminal, and `--json` gives every command a machine-readable answer.
+- **An MCP server for AI agents.** `diskette mcp` serves the tickets to an agent on stdin and stdout, and `diskette serve` offers the same tools over HTTP.
+- **Built for teams.** Ticket codes are reserved on the git remote, so two clones never give out the same code, and `diskette doctor --fix` repairs what a merge leaves behind.
+
+---
+
+## Getting started
+
+Diskette has no published release yet, so build it from source. It needs Go 1.26 and Node.js (the version in `.nvmrc`). Run in the repository folder:
+
+```bash
+make build
+```
+
+That builds the web board and embeds it in `./diskette`. Put the binary on your `PATH`, then make a project. Run in the folder of the repository that will hold the tickets:
+
+```bash
+diskette init --key DEV
+```
+
+File a ticket:
+
+```bash
+diskette new "Show the sprint goal on the board"
+```
+
+Open the web board in your browser:
+
+```bash
+diskette serve --open
+```
+
+Register the MCP server with an agent, for example Claude Code, acting as a team handle such as `claude`:
+
+```bash
+claude mcp add diskette -- diskette mcp --as claude
+```
+
+**Or simply ask your AI agent!** Tell it to set diskette up, and start using it today!
+
+Every command lists its flags with `--help`.
+
+---
 
 ## Configuration
 
 A project's shared settings are in `.diskette/config.yml`, which git shares with the team. `sprints: false` turns sprints off for everyone: `diskette sprint off` and `diskette sprint on` change it, as do the Use sprints switch in the board's Settings and the MCP tool `settings_update`. Without the key, sprints are on. `serve.port` sets the port `diskette serve` starts from, 7700 without the key, and `--port` overrides it for one run.
 
 While sprints are off, the web board hides its sprint UI: the Planning page with its sidebar row, G then P and the command palette's Go to Planning, the app bar's sprint chip, the Tickets page's Sprint filter, column and sort, the sprint code on cards, and the ticket's Sprint field. The Done column then shows the last 14 days. A `/planning` address opens the board. Sprints, their files and the sprint commands are unchanged, and turning sprints back on shows every part again.
+
+On the web board, with a sprint active, the board shows only that sprint's tickets and its Done column shows every ticket done in the sprint. With no active sprint, the board shows every ticket, its Done column shows the last 14 days, and Show all done at its foot shows the rest.
+
+---
 
 ## Teams
 
@@ -24,15 +93,30 @@ A merge done on the server, such as GitHub's merge button, runs no merge driver,
 
 Every teammate needs a diskette with this feature, since an older one mints codes without reserving them. The merge driver runs `diskette` from the PATH of the program that runs git, so a GUI client or an IDE without `diskette` on its PATH still shows the conflict. The commits of the hidden ref show in `git log --all` and in clients that list every ref.
 
-## Building
+---
+
+## Development
+
+Diskette is written in Go. The web board is a Vue 3 single-page app in `web/`, built with Vite and embedded in the binary. Run the Go tests:
 
 ```bash
 go test ./...
-go build -o dist/ ./cmd/diskette
 ```
 
-The web board is linted with `npm --prefix web run lint`. Run `make hooks` once per clone to lint before every push.
+Run the web board's tests and linters:
 
-## Why Go
+```bash
+npm --prefix web test
+```
 
-Diskette was prototyped twice, as a Laravel app packaged with FrankenPHP and as a Go program, and both were measured on the same runners. The Go binary was about 12 MB against 124 to 144 MB, and listed tickets in single-digit milliseconds against 156 to 210 ms. The numbers are in [the Go spike results](docs/wiki/go-static-binary-spike.md).
+```bash
+npm --prefix web run lint
+```
+
+Build the binary with the web board embedded:
+
+```bash
+make build
+```
+
+Run `make hooks` once per clone to lint before every push.
