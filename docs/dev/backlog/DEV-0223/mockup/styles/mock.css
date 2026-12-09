@@ -1,0 +1,39 @@
+/* Colorway additions: label colors, lane dots, priority icons and the striped sprint bar. */
+[data-color=label-green]{--color:var(--label-green);--color-label:var(--label-green);--color-tint:var(--label-green-soft);--color-tint-hover:var(--label-green-soft);--on-color:var(--on-accent)}
+[data-color=label-lime]{--color:var(--label-lime);--color-label:var(--label-lime);--color-tint:var(--label-lime-soft);--color-tint-hover:var(--label-lime-soft);--on-color:var(--on-accent)}
+[data-color=label-yellow]{--color:var(--label-yellow);--color-label:var(--label-yellow);--color-tint:var(--label-yellow-soft);--color-tint-hover:var(--label-yellow-soft);--on-color:var(--on-accent)}
+[data-color=label-orange]{--color:var(--label-orange);--color-label:var(--label-orange);--color-tint:var(--label-orange-soft);--color-tint-hover:var(--label-orange-soft);--on-color:var(--on-accent)}
+[data-color=label-red]{--color:var(--label-red);--color-label:var(--label-red);--color-tint:var(--label-red-soft);--color-tint-hover:var(--label-red-soft);--on-color:var(--on-accent)}
+[data-color=label-plum]{--color:var(--label-plum);--color-label:var(--label-plum);--color-tint:var(--label-plum-soft);--color-tint-hover:var(--label-plum-soft);--on-color:var(--on-accent)}
+[data-color=label-violet]{--color:var(--label-violet);--color-label:var(--label-violet);--color-tint:var(--label-violet-soft);--color-tint-hover:var(--label-violet-soft);--on-color:var(--on-accent)}
+.chip-variant-soft[data-color^=label-]{color:var(--color-label)}
+#col-backlog .status-dot{background:var(--lane-backlog)}
+#col-todo .status-dot{background:var(--lane-todo)}
+#col-in-progress .status-dot{background:var(--lane-in-progress)}
+#col-review .status-dot{background:var(--lane-review)}
+#col-done .status-dot{background:var(--lane-done)}
+.priority-mark-critical .priority-mark-icon{color:var(--priority-critical)}
+.priority-mark-high .priority-mark-icon{color:var(--priority-high)}
+.priority-mark-medium .priority-mark-icon{color:var(--priority-medium)}
+.priority-mark-low .priority-mark-icon{color:var(--priority-low)}
+.priority-mark-trivial .priority-mark-icon{color:var(--priority-trivial)}
+[data-component=PriorityMark] small{color:var(--text)}
+.sidebar{--border:var(--sidebar-border);--hover:var(--sidebar-hover);--accent-soft:var(--sidebar-active)}
+.sheet.toolbar.app-bar{--sheet-bg-color:var(--surface)}
+/* Chrome options: White is the app's own (no attribute). Canvas puts the top bar and page header on the content ground; Frame puts the top bar on the sidebar's ground. */
+[data-chrome] .sheet.toolbar.page-header{--sheet-bg-color:var(--bg)}
+[data-chrome=canvas] .sheet.toolbar.app-bar{--sheet-bg-color:var(--bg)}
+[data-chrome=frame] .sheet.toolbar.app-bar{--sheet-bg-color:var(--sidebar);--border:var(--sidebar-border);--hover:var(--sidebar-hover)}
+[data-chrome] .command-palette-trigger-surface{--sheet-bg-color:var(--surface)}
+[data-chrome] .button-variant-outline{background:var(--surface)}
+/* Full-height sidebar: the sidebar runs the window's height and the app bar spans the main area only. */
+@media (width>=761px){
+[data-layout=full-sidebar] .default-layout{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:48px minmax(0,1fr);position:relative;overflow:clip}
+[data-layout=full-sidebar] .default-layout-body{display:contents}
+[data-layout=full-sidebar] .app-bar{grid-column:2;grid-row:1}
+[data-layout=full-sidebar] #side{grid-column:1;grid-row:1 / span 2;padding-top:62px}
+[data-layout=full-sidebar] #main{grid-column:2;grid-row:2;min-height:0}
+[data-layout=full-sidebar] .item-detail,[data-layout=full-sidebar] .document-drawer{top:48px}
+[data-layout=full-sidebar] .app-bar-start{--hover:var(--sidebar-hover);position:fixed;top:0;left:0;width:232px;height:48px;box-sizing:border-box;padding:0 10px 0 8px;border-bottom:1px solid var(--sidebar-border);z-index:6;background:transparent}
+[data-layout=full-sidebar][data-chrome=frame] .app-bar-start{border-bottom-color:transparent}
+}
