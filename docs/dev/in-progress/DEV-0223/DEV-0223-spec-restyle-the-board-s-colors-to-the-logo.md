@@ -147,4 +147,4 @@ The checklist lives in the ticket, in `DEV-0223-ticket-restyle-the-board-s-color
 
 ## Amendments
 
-None yet.
+- The `wrap` prop that `ButtonGroup` gains comes from a new `web/src/props/makeWrapProps.js`, which `Flex` also spreads in place of its hand-written `wrap` key, because two components share the concept; behaviour of `Flex` is unchanged.
