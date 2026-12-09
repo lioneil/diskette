@@ -8,6 +8,7 @@ import SearchHeaderField from '@/components/controls/SearchHeaderField.vue';
 import { useComponentElement } from '@/composables/useComponentElement.js';
 import { useSearchHeader } from '@/composables/useSearchHeader.js';
 import { useSearchShortcut } from '@/composables/useSearchShortcut.js';
+import { makeWrapProps } from '@/props/makeWrapProps.js';
 
 /**
  * A header that shows its own content, a magnifier button and an `append` slot, and turns into a full-width search
@@ -26,8 +27,7 @@ const props = defineProps({
   placeholder: { type: String, default: '' },
   /** The key that opens the field, shown in the button's tooltip. Only "/" is bound here. */
   shortcut: { type: String, default: null },
-  /** Lets the closed face wrap onto further lines. */
-  wrap: { type: Boolean, default: false },
+  ...makeWrapProps(),
   /** Leaves the search button out, for a host that cannot be searched yet; an open field stays open. */
   hideButton: { type: Boolean, default: false },
 });

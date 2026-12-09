@@ -49,6 +49,7 @@ const switchInput = () => document.querySelector('input[role="switch"]');
 describe('SettingsModal Epics card and copy', () => {
   beforeEach(() => localStorage.clear());
   afterEach(() => {
+    delete document.documentElement.dataset.theme;
     app?.unmount();
     root?.remove();
     document.body.innerHTML = '';
@@ -86,7 +87,7 @@ describe('SettingsModal Epics card and copy', () => {
     await mount({ dir: '/work/a', name: 'A', key: 'A' });
     const texts = [...document.querySelectorAll('.settings-section-text')].map(text);
     expect(texts).toEqual([
-      "Choose the board's colors. System follows your computer's light or dark setting.",
+      "Choose the board's colors. System follows your computer's light or dark setting. Retro Light and Retro Dark take their colors from the diskette logo.",
       'Choose which tickets the lanes show.',
       'Kept in .diskette/config.yml with the project.',
       'The board reads these when diskette serve starts.',
@@ -131,6 +132,44 @@ describe('SettingsModal Epics card and copy', () => {
     const title = document.getElementById(group.getAttribute('aria-labelledby'));
     expect(title.classList.contains('card-header')).toBe(true);
     expect(title.textContent).toBe('Theme');
+  });
+
+  const themeButtons = () => [...document.querySelectorAll('.button-group button')];
+  const buttonNamed = (label) => themeButtons().find((b) => text(b) === label);
+
+  it('offers five theme buttons in order', async () => {
+    await mount();
+    expect(themeButtons().map(text)).toEqual(['System', 'Light', 'Dark', 'Retro Light', 'Retro Dark']);
+  });
+
+  it('marks the saved retro theme as pressed', async () => {
+    localStorage.setItem('diskette.theme', 'retro-dark');
+    await mount();
+    const pressed = [...document.querySelectorAll('.button-group button[aria-pressed="true"]')].map(text);
+    expect(pressed).toEqual(['Retro Dark']);
+  });
+
+  it('saves and applies a retro choice from its button', async () => {
+    await mount();
+    buttonNamed('Retro Light').click();
+    await nextTick();
+    expect(localStorage.getItem('diskette.theme')).toBe('retro-light');
+    expect(document.documentElement.dataset.theme).toBe('retro-light');
+  });
+
+  it('returns to the system choice from its button', async () => {
+    await mount();
+    buttonNamed('Retro Light').click();
+    await nextTick();
+    buttonNamed('System').click();
+    await nextTick();
+    expect(localStorage.getItem('diskette.theme')).toBeNull();
+    expect(document.documentElement.dataset.theme).toBeUndefined();
+  });
+
+  it('lets the theme buttons wrap', async () => {
+    await mount();
+    expect(document.querySelector('.button-group').classList.contains('button-group-wrap')).toBe(true);
   });
 
   it('turns epics on and off from the switch', async () => {
