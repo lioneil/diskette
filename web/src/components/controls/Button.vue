@@ -208,8 +208,9 @@ const sizeClasses = {
 .button-variant-soft::before {
   background: none;
 }
-/* Outline: a colored border over whatever is behind, and the tint on hover, press and active; a colored label takes the shadow alone when pressed */
+/* Outline: a colored border over the `--outline-fill` token, transparent in Light and Dark so it shows whatever is behind and white in the retro themes, and the tint on hover, press and active; a colored label takes the shadow alone when pressed */
 .button-variant-outline {
+  background: var(--outline-fill);
   border-color: var(--color);
   color: var(--color);
 }

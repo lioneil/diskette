@@ -21,7 +21,7 @@ const props = defineProps({
 <template>
   <Toolbar
     tag="header"
-    bg-color="surface"
+    bg-color="chrome"
     density="default"
     :class="['page-header', { 'page-header-container': width === 'container', 'page-header-sticky': sticky }]"
   >

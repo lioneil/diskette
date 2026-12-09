@@ -44,4 +44,11 @@ describe('CommandPaletteTrigger', () => {
     expect(accessibleName(button)).toBe('Search diskette');
     expect(button.getAttribute('aria-keyshortcuts')).toBe('Control+P Meta+P');
   });
+
+  it('draws its surface on the search fill', async () => {
+    await mount();
+    expect(root.querySelector('.command-palette-trigger-surface').classList.contains('sheet-bg-color-search')).toBe(
+      true,
+    );
+  });
 });

@@ -14,7 +14,7 @@ import Toolbar from '@/components/containers/Toolbar.vue';
 </script>
 
 <template>
-  <Toolbar tag="header" bg-color="sidebar" density="compact" class="app-bar">
+  <Toolbar tag="header" bg-color="chrome" density="compact" class="app-bar">
     <template v-if="$slots.prepend" #prepend>
       <Flex align="center" gap="x-small" class="app-bar-start"><slot name="prepend" /></Flex>
     </template>
