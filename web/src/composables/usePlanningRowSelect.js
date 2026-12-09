@@ -1,5 +1,6 @@
 import { computed, toValue } from 'vue';
 import { useLongPress } from '@/composables/useLongPress.js';
+import { usePlanningBatchMoves } from '@/composables/usePlanningBatchMoves.js';
 import { usePlanningSelection } from '@/composables/usePlanningSelection.js';
 import { useTicketRoute } from '@/composables/useTicketRoute.js';
 
@@ -23,14 +24,18 @@ import { useTicketRoute } from '@/composables/useTicketRoute.js';
 export const usePlanningRowSelect = (code, isSelectable) => {
   const { isSelected, count, toggle, extendTo } = usePlanningSelection();
   const { open } = useTicketRoute();
-  const longPress = useLongPress(() => toggle(toValue(code)));
+  const { isBusy } = usePlanningBatchMoves();
+  const longPress = useLongPress(() => {
+    if (!isBusy.value) toggle(toValue(code));
+  });
 
+  // The selection stays as it is while a batch moves it.
   const onClick = (e) => {
     const target = toValue(code);
     if (!toValue(isSelectable)) return open(target);
-    if (e.shiftKey) return extendTo(target);
-    if (e.ctrlKey || e.metaKey) return toggle(target);
-    return open(target);
+    if (!e.shiftKey && !e.ctrlKey && !e.metaKey) return open(target);
+    if (isBusy.value) return;
+    return e.shiftKey ? extendTo(target) : toggle(target);
   };
 
   // A Shift press would start a text range across the rows it extends over.

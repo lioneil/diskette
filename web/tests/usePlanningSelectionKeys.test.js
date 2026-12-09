@@ -17,6 +17,7 @@ let handle;
 let selection;
 let overlay;
 let sheet;
+let batch;
 
 const markup = (code, list = 'main') =>
   `<div data-planning-row><button data-row="${code}" data-list="${list}" tabindex="0"></button></div>`;
@@ -50,6 +51,7 @@ async function load({ canWrite = true } = {}) {
   selection = usePlanningSelection();
   overlay = useOverlay();
   sheet = useEpicsSheetState();
+  batch = (await import('@/composables/usePlanningBatchMoves.js')).usePlanningBatchMoves();
   app = createApp({
     setup() {
       handle = usePlanningSelectionKeys();
@@ -164,6 +166,43 @@ describe('the Planning selection keys', () => {
     handle.onKeydown(e);
     expect(selection.count.value).toBe(0);
     expect(e.preventDefault).not.toHaveBeenCalled();
+  });
+});
+
+describe('the Planning selection keys while a batch moves the selection', () => {
+  afterEach(() => {
+    app?.unmount();
+    document.body.innerHTML = '';
+  });
+
+  it('ignores X, Shift+Down and Mod+A, and works again once the batch ends', async () => {
+    await load();
+    batch.progress.value = { done: 1, total: 2 };
+    for (const e of [
+      key(row('DEV-0009'), 'x'),
+      key(row('DEV-0009'), 'ArrowDown', { shiftKey: true }),
+      key(row('DEV-0009'), 'a', { ctrlKey: true }),
+    ]) {
+      handle.onKeydown(e);
+      expect(e.preventDefault).not.toHaveBeenCalled();
+    }
+    expect(selection.count.value).toBe(0);
+    batch.progress.value = null;
+    handle.onKeydown(key(row('DEV-0009'), 'x'));
+    expect(selection.selected.value).toEqual(['DEV-0009']);
+  });
+
+  it('leaves Escape alone and keeps the selection', async () => {
+    await load();
+    selection.toggle('DEV-0009');
+    batch.progress.value = { done: 1, total: 2 };
+    row('DEV-0009').focus();
+    const e = press('Escape');
+    expect(e.defaultPrevented).toBe(false);
+    expect(selection.count.value).toBe(1);
+    batch.progress.value = null;
+    expect(press('Escape').defaultPrevented).toBe(true);
+    expect(selection.count.value).toBe(0);
   });
 });
 

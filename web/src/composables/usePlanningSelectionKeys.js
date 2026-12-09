@@ -1,6 +1,7 @@
 import { onMounted, onScopeDispose } from 'vue';
 import { useEpicsSheetState } from '@/composables/useEpicsSheetState.js';
 import { useOverlay } from '@/composables/useOverlay.js';
+import { usePlanningBatchMoves } from '@/composables/usePlanningBatchMoves.js';
 import { usePlanningGroups } from '@/composables/usePlanningGroups.js';
 import { usePlanningRows } from '@/composables/usePlanningRows.js';
 import { usePlanningSelection } from '@/composables/usePlanningSelection.js';
@@ -23,8 +24,10 @@ export const usePlanningSelectionKeys = () => {
   const { canSelect, count, isSelected, toggle, extendTo, selectGroup, clear } = usePlanningSelection();
   const { isAnyOpen } = useOverlay();
   const { sheetOpen } = useEpicsSheetState();
+  const { isBusy } = usePlanningBatchMoves();
 
   const onKeydown = (e) => {
+    if (isBusy.value) return;
     const row = /** @type {HTMLElement | null} */ (
       e.target.closest?.('[data-planning-row]')?.querySelector('[data-row]') ?? null
     );
@@ -44,7 +47,7 @@ export const usePlanningSelectionKeys = () => {
 
   // A menu, a dialog or the Epics sheet is closed by this Escape before the selection is.
   const onEscape = (e) => {
-    if (e.key !== 'Escape' || e.isComposing || count.value === 0) return;
+    if (e.key !== 'Escape' || e.isComposing || count.value === 0 || isBusy.value) return;
     if (isAnyOpen.value || sheetOpen.value || document.querySelector('[data-popover]')) return;
     e.preventDefault();
     e.stopPropagation();

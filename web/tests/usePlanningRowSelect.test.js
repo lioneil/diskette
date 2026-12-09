@@ -41,9 +41,11 @@ async function load() {
   await nextTick();
   const { usePlanningRowSelect } = await import('@/composables/usePlanningRowSelect.js');
   const { usePlanningSelection } = await import('@/composables/usePlanningSelection.js');
+  const { usePlanningBatchMoves } = await import('@/composables/usePlanningBatchMoves.js');
   return {
     row: (code, isSelectable = true) => scope.run(() => usePlanningRowSelect(code, () => isSelectable)),
     selection: usePlanningSelection(),
+    batch: usePlanningBatchMoves(),
   };
 }
 
@@ -136,5 +138,30 @@ describe('a Planning row', () => {
     r.pressAttrs.value.onPointerdown({ pointerType: 'touch', pointerId: 1, clientX: 5, clientY: 5 });
     vi.advanceTimersByTime(500);
     expect(selection.selected.value).toEqual(['DEV-0002']);
+  });
+
+  describe('while a batch moves the selection', () => {
+    it('ignores a Ctrl click, a Shift click and a long press, and opens on a plain click', async () => {
+      vi.useFakeTimers();
+      const { row, selection, batch } = await load();
+      row('DEV-0001').onClick(event({ ctrlKey: true }));
+      batch.progress.value = { done: 1, total: 2 };
+      row('DEV-0002').onClick(event({ ctrlKey: true }));
+      row('DEV-0003').onClick(event({ shiftKey: true }));
+      row('DEV-0003').pressAttrs.value.onPointerdown({ pointerType: 'touch', pointerId: 1, clientX: 5, clientY: 5 });
+      vi.advanceTimersByTime(500);
+      expect(selection.selected.value).toEqual(['DEV-0001']);
+      row('DEV-0002').onClick(event());
+      expect(open).toHaveBeenCalledWith('DEV-0002');
+    });
+
+    it('works again once the batch ends', async () => {
+      const { row, selection, batch } = await load();
+      batch.progress.value = { done: 1, total: 2 };
+      row('DEV-0002').onClick(event({ ctrlKey: true }));
+      batch.progress.value = null;
+      row('DEV-0002').onClick(event({ ctrlKey: true }));
+      expect(selection.selected.value).toEqual(['DEV-0002']);
+    });
   });
 });
