@@ -100,7 +100,7 @@ describe('the Sortable options of a group list', () => {
       disabled: false,
     });
     expect(options.group).not.toHaveProperty('put');
-    expect(options.filter).toBe('[data-actions]');
+    expect(options.filter).toBe('[data-actions], [data-select]');
   });
 
   it('follows write access', async () => {

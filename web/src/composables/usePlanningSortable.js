@@ -101,7 +101,7 @@ export const usePlanningSortable = (list, draggable) => {
     sortable = Sortable.create(toValue(list), {
       group: 'diskette-planning',
       draggable: '[data-code]',
-      filter: '[data-actions]',
+      filter: '[data-actions], [data-select]',
       preventOnFilter: false,
       forceFallback: true,
       ghostClass: 'planning-rows-line',
