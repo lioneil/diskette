@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { effectScope, nextTick, ref } from 'vue';
-import { useMultiSelect } from '../src/composables/useMultiSelect.js';
+import { useMultiSelect } from '@/composables/useMultiSelect.js';
 
 const make = () => {
   const order = ref(['a', 'b', 'c', 'd', 'e']);
