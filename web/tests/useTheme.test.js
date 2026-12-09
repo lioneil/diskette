@@ -40,4 +40,66 @@ describe('the saved theme', () => {
     expect(theme.value).toBe('system');
     expect(localStorage.getItem('diskette.theme')).toBeNull();
   });
+
+  it('reads retro-light from the current key', async () => {
+    localStorage.setItem('diskette.theme', 'retro-light');
+    const { theme } = await load();
+    expect(theme.value).toBe('retro-light');
+    expect(document.documentElement.dataset.theme).toBe('retro-light');
+  });
+
+  it('reads retro-dark from the current key', async () => {
+    localStorage.setItem('diskette.theme', 'retro-dark');
+    const { theme } = await load();
+    expect(theme.value).toBe('retro-dark');
+    expect(document.documentElement.dataset.theme).toBe('retro-dark');
+  });
+
+  it('falls back to the system for an unknown value in the current key', async () => {
+    localStorage.setItem('diskette.theme', 'retro-sepia');
+    const { theme } = await load();
+    expect(theme.value).toBe('system');
+    expect(document.documentElement.dataset.theme).toBeUndefined();
+  });
+
+  it('ignores a retro value in the old key', async () => {
+    localStorage.setItem('dk-theme', 'retro-dark');
+    const { theme } = await load();
+    expect(theme.value).toBe('system');
+    expect(localStorage.getItem('diskette.theme')).toBeNull();
+  });
+});
+
+describe('setTheme', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    delete document.documentElement.dataset.theme;
+  });
+
+  it('applies and saves a retro choice', async () => {
+    const { setTheme } = await load();
+    setTheme('retro-dark');
+    expect(localStorage.getItem('diskette.theme')).toBe('retro-dark');
+    expect(document.documentElement.dataset.theme).toBe('retro-dark');
+  });
+
+  it('removes the saved value and the attribute for the system choice', async () => {
+    const { setTheme } = await load();
+    setTheme('retro-light');
+    setTheme('system');
+    expect(localStorage.getItem('diskette.theme')).toBeNull();
+    expect(document.documentElement.dataset.theme).toBeUndefined();
+  });
+
+  it('reports isRetro for the retro themes only', async () => {
+    const { setTheme, isRetro } = await load();
+    for (const t of ['retro-light', 'retro-dark']) {
+      setTheme(t);
+      expect(isRetro.value).toBe(true);
+    }
+    for (const t of ['system', 'light', 'dark']) {
+      setTheme(t);
+      expect(isRetro.value).toBe(false);
+    }
+  });
 });
