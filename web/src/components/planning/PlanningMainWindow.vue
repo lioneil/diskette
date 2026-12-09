@@ -18,6 +18,7 @@ import EpicsCard from '@/components/epics/EpicsCard.vue';
 import EpicsSheet from '@/components/epics/EpicsSheet.vue';
 import PlanningHeader from '@/components/planning/PlanningHeader.vue';
 import PlanningRowMenu from '@/components/planning/PlanningRowMenu.vue';
+import PlanningSelectionBar from '@/components/planning/PlanningSelectionBar.vue';
 import PlanningSortedNote from '@/components/planning/PlanningSortedNote.vue';
 import SprintGroup from '@/components/planning/SprintGroup.vue';
 import ItemDetail from '@/components/ticket/ItemDetail.vue';
@@ -144,6 +145,7 @@ const { sheetOpen, openSheet, onSheetClose, onSheetNew } = useEpicsLayout();
   </Block>
 
   <PlanningRowMenu />
+  <PlanningSelectionBar />
 
   <EpicsSheet
     :open="sheetOpen"

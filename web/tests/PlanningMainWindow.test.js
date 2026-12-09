@@ -620,4 +620,15 @@ describe('PlanningMainWindow selection', () => {
     document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'x', bubbles: true }));
     expect(usePlanningSelection().selected.value).toEqual(['PLN-0002']);
   });
+
+  it('shows the selection bar once a row is selected', async () => {
+    planning.state = 'ready';
+    await mount({ tickets: [ticket('PLN-0001'), ticket('PLN-0002')] });
+    const bar = () => document.body.querySelector('[role="toolbar"][aria-label="Selected tickets"]');
+    expect(bar()).toBeNull();
+    const { usePlanningSelection } = await import('@/composables/usePlanningSelection.js');
+    usePlanningSelection().toggle('PLN-0001');
+    await nextTick();
+    expect(bar().textContent).toContain('1 selected');
+  });
 });
