@@ -277,6 +277,29 @@ describe('moving the selection to the top or bottom of its groups', () => {
     expect(toasts().at(-1)).toEqual(['Moved 2 tickets to the bottom of its group', 'success']);
   });
 
+  it('leaves tickets already at the bottom of their group in place and says so', async () => {
+    select('DEV-0002', 'DEV-0003', 'DEV-0013');
+    await usePlanningBatchMoves().toEdge('bottom');
+    expect(editTicket).not.toHaveBeenCalled();
+    expect(toasts()).toEqual([['Those tickets are already at the bottom of its group', 'success']]);
+  });
+
+  it('moves the first of two tickets above an unselected ticket to the end, then the second', async () => {
+    card('DEV-0015').sprint = 'SPRINT-0003';
+    select('DEV-0006', 'DEV-0014');
+    await usePlanningBatchMoves().toEdge('bottom');
+    expect(editTicket).toHaveBeenNthCalledWith(1, 'DEV-0006', { position: 2 }, 'DEV-0006-h');
+    expect(editTicket).toHaveBeenNthCalledWith(2, 'DEV-0014', { position: 2 }, 'DEV-0014-h');
+  });
+
+  it('moves two tickets above an unselected ticket to the end, in page order', async () => {
+    card('DEV-0015').sprint = 'SPRINT-0003';
+    select('DEV-0006', 'DEV-0007');
+    await usePlanningBatchMoves().toEdge('bottom');
+    expect(editTicket).toHaveBeenNthCalledWith(1, 'DEV-0006', { position: 2 }, 'DEV-0006-h');
+    expect(editTicket).toHaveBeenNthCalledWith(2, 'DEV-0007', { position: 2 }, 'DEV-0007-h');
+  });
+
   it('puts a done and an open ticket at the top of their own parts while Done last is on', async () => {
     usePlanningView().sort.doneLast = true;
     select('DEV-0002', 'DEV-0013');

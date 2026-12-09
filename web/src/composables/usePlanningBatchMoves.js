@@ -252,7 +252,14 @@ export const usePlanningBatchMoves = () => {
             const { rows, offset } = partOf(code, group, view);
             const at = rows.findIndex((t) => t.code === code);
             const to = edge === 'top' ? i : rows.length - 1;
-            const position = at === to ? null : placeAmong(code, group, view, offset + to);
+            // A ticket at the bottom run stays only when the tickets after it are already below it, since each
+            // one that moves goes to the very end.
+            const tail = bucket.slice(i);
+            const isInPlace =
+              edge === 'top'
+                ? at === i
+                : tail.every((c, k) => rows.findIndex((t) => t.code === c) === rows.length - tail.length + k);
+            const position = isInPlace ? null : placeAmong(code, group, view, offset + to);
             if (position === null) {
               outcome.stayed.push(code);
               continue;
