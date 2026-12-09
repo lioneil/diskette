@@ -11,6 +11,7 @@ import { useMeta } from '@/composables/useMeta.js';
 import { usePlanningFilter } from '@/composables/usePlanningFilter.js';
 import { usePlanningGroups } from '@/composables/usePlanningGroups.js';
 import { usePlanningRowMoves } from '@/composables/usePlanningRowMoves.js';
+import { usePlanningTargets } from '@/composables/usePlanningTargets.js';
 import { usePlanningView } from '@/composables/usePlanningView.js';
 import { useTicketRemoval } from '@/composables/useTicketRemoval.js';
 import { useTicketRoute } from '@/composables/useTicketRoute.js';
@@ -47,22 +48,10 @@ export const usePlanningRowMenu = (menu = null) => {
   const { canReorder, sortName } = usePlanningView();
   const { viewRowsFor, partOf } = usePlanningFilter();
   const { moveToGroup, toEdge, removeRow } = usePlanningRowMoves();
+  const { targets } = usePlanningTargets();
   const { confirmArchive, confirmDelete } = useTicketRemoval(useTicketWrites());
   const { copyTicketLink } = useClipboard();
   const { open } = useTicketRoute();
-
-  const targets = (from) => {
-    const list = groupsInOrder().map((g) => ({
-      key: `to:${g.code}`,
-      label: g.code === 'backlog' ? 'Backlog' : g.code,
-      role: 'menuitemradio',
-      checked: g.code === from.code,
-      badge: g.state === 'active' ? 'Active' : undefined,
-    }));
-    return list.length && list.at(-1).key === 'to:backlog'
-      ? [...list.slice(0, -1), { separator: true }, list.at(-1)]
-      : list;
-  };
 
   const items = (code) => {
     const card = tickets.value.find((t) => t.code === code);
