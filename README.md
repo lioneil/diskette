@@ -5,6 +5,7 @@
 <br />
 <br />
 
+[![License: GPL-3.0-only](https://img.shields.io/badge/license-GPL--3.0--only-blue)](LICENSE)
 ![Go 1.26](https://img.shields.io/badge/Go-1.26-00ADD8)
 ![Vue 3](https://img.shields.io/badge/Vue-3-42B883)
 ![MCP](https://img.shields.io/badge/MCP-server-705393)
@@ -16,7 +17,7 @@
 
 <div align="center">
 
-[Features](#features) · [Getting started](#getting-started) · [Configuration](#configuration) · [Teams](#teams) · [Development](#development)
+[Features](#features) · [Getting started](#getting-started) · [Configuration](#configuration) · [Teams](#teams) · [Development](#development) · [License](#license)
 
 </div>
 
@@ -120,3 +121,9 @@ make build
 ```
 
 Run `make hooks` once per clone to lint before every push.
+
+---
+
+## License
+
+Diskette is licensed under the GNU General Public License v3.0 only ([`LICENSE`](LICENSE)).
