@@ -1,5 +1,6 @@
 /* Copied from Gesso v13, except the light contextual tokens noted below. */
 /* The light --error, --success, --info and --secondary are darker than Gesso's so label text passes 4.5:1 on --hover; tests/priorityContrast.test.js guards them. */
+/* The Retro Light and Retro Dark themes, with the colors taken from the diskette logo, are in retro-tokens.css, which loads after this file. */
 :root {
   color-scheme: light;
 

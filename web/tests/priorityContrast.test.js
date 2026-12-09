@@ -3,17 +3,24 @@ import { describe, expect, it } from 'vitest';
 
 const css = readFileSync(new URL('../src/styles/imago-tokens.css', import.meta.url), 'utf8');
 
+const retroCss = readFileSync(new URL('../src/styles/retro-tokens.css', import.meta.url), 'utf8');
+
 // The hex custom properties declared in the first block that follows selector.
-function tokens(selector) {
-  const open = css.indexOf('{', css.indexOf(selector));
-  const body = css.slice(open + 1, css.indexOf('}', open));
+function tokens(source, selector) {
+  const open = source.indexOf('{', source.indexOf(selector));
+  const body = source.slice(open + 1, source.indexOf('}', open));
   return Object.fromEntries([...body.matchAll(/--([a-z0-9-]+):\s*(#[0-9a-fA-F]{6})\b/g)].map((m) => [m[1], m[2]]));
 }
 
+const RETRO = {
+  'retro light': tokens(retroCss, ":root[data-theme='retro-light']"),
+  'retro dark': tokens(retroCss, ":root[data-theme='retro-dark']"),
+};
 const THEMES = {
-  light: tokens(':root {'),
-  dark: tokens(':root[data-theme="dark"]'),
-  'dark by the system setting': tokens(':root:not([data-theme="light"])'),
+  light: tokens(css, ':root {'),
+  dark: tokens(css, ':root[data-theme="dark"]'),
+  'dark by the system setting': tokens(css, ':root:not([data-theme="light"])'),
+  ...RETRO,
 };
 const LEVELS = { critical: 'error', high: 'warning', medium: 'success', low: 'info', trivial: 'secondary' };
 const SURFACES = ['surface', 'bg', 'surface-2', 'hover'];
@@ -51,4 +58,59 @@ describe('the priority colors', () => {
       for (const name of [...Object.values(LEVELS), ...SURFACES]) expect(values[name], name).toMatch(/^#[0-9a-f]{6}$/i);
     }
   });
+});
+
+const STRIPES = ['green', 'lime', 'yellow', 'orange', 'red', 'plum', 'violet'];
+
+describe('the retro label colors', () => {
+  for (const [theme, values] of Object.entries(RETRO)) {
+    for (const stripe of STRIPES) {
+      it(`${stripe} reads on its own fill in the ${theme} theme`, () => {
+        expect(contrast(values[`label-${stripe}`], values[`label-${stripe}-soft`])).toBeGreaterThanOrEqual(4.5);
+      });
+    }
+  }
+});
+
+describe('the retro text and accent', () => {
+  for (const [theme, values] of Object.entries(RETRO)) {
+    for (const token of ['text', 'text-dim', 'accent']) {
+      for (const surface of SURFACES) {
+        it(`${token} reads on ${surface} in the ${theme} theme`, () => {
+          expect(contrast(values[token], values[surface])).toBeGreaterThanOrEqual(4.5);
+        });
+      }
+    }
+  }
+});
+
+describe('the retro priority icons and lane dots', () => {
+  const marks = [
+    ...['critical', 'high', 'medium', 'low', 'trivial'].map((level) => `priority-${level}`),
+    ...['backlog', 'todo', 'in-progress', 'review', 'done'].map((lane) => `lane-${lane}`),
+  ];
+  for (const [theme, values] of Object.entries(RETRO)) {
+    for (const token of marks) {
+      for (const surface of SURFACES) {
+        it(`${token} reads on ${surface} in the ${theme} theme`, () => {
+          expect(contrast(values[token], values[surface])).toBeGreaterThanOrEqual(3);
+        });
+      }
+    }
+  }
+});
+
+describe('the retro sidebar', () => {
+  for (const [theme, values] of Object.entries(RETRO)) {
+    it(`text and dim text read on the sidebar and its hover row in the ${theme} theme`, () => {
+      for (const token of ['text', 'text-dim']) {
+        for (const background of ['sidebar', 'sidebar-hover']) {
+          expect(contrast(values[token], values[background]), `${token} on ${background}`).toBeGreaterThanOrEqual(4.5);
+        }
+      }
+    });
+    it(`the accent reads on the selected row in the ${theme} theme`, () => {
+      expect(contrast(values.accent, values['sidebar-active'])).toBeGreaterThanOrEqual(4.5);
+    });
+  }
 });
