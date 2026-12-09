@@ -32,6 +32,7 @@ import { usePlanningFilterAnnouncement } from '@/composables/usePlanningFilterAn
 import { usePlanningGroups } from '@/composables/usePlanningGroups.js';
 import { usePlanningNavigation } from '@/composables/usePlanningNavigation.js';
 import { usePlanningRowMoves } from '@/composables/usePlanningRowMoves.js';
+import { usePlanningSelection } from '@/composables/usePlanningSelection.js';
 import { usePlanningSelectionKeys } from '@/composables/usePlanningSelectionKeys.js';
 import { useRetryButton } from '@/composables/useRetryButton.js';
 import { useSprintDialog } from '@/composables/useSprintDialog.js';
@@ -53,6 +54,8 @@ const { closedOpen, toggleClosed } = usePlanningCollapse();
 const { onKeydown, onFocusin } = usePlanningNavigation();
 const { onMoveKey } = usePlanningRowMoves();
 const { onKeydown: onSelectKey } = usePlanningSelectionKeys();
+const { clearOnLeave } = usePlanningSelection();
+clearOnLeave();
 usePlanningFilterAnnouncement();
 
 const { code, close, open } = useTicketRoute();

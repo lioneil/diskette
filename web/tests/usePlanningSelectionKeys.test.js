@@ -43,7 +43,7 @@ async function load({ canWrite = true } = {}) {
     ticket('DEV-0012', { sprint: 'SPRINT-0001', column: 'done' }),
   ];
   await nextTick();
-  document.body.innerHTML = `${markup('DEV-0009')}${markup('DEV-0010')}${markup('DEV-0011')}${markup('DEV-0012', 'closed')}<input id="filter" />`;
+  document.body.innerHTML = `${markup('DEV-0009')}${markup('DEV-0010')}${markup('DEV-0011')}${markup('DEV-0012', 'closed')}<div data-planning-search><input id="filter" /></div><div data-drawer="ticket"><input id="title" /><div id="editor" contenteditable="true" tabindex="0"></div></div><textarea id="note"></textarea>`;
   const { usePlanningSelectionKeys } = await import('@/composables/usePlanningSelectionKeys.js');
   const { usePlanningSelection } = await import('@/composables/usePlanningSelection.js');
   const { useOverlay } = await import('@/composables/useOverlay.js');
@@ -235,6 +235,33 @@ describe('the Escape key of the Planning selection', () => {
     expect(selection.count.value).toBe(0);
   });
 
+  it('leaves the selection and the key alone in a field of the ticket drawer', async () => {
+    await load();
+    selection.toggle('DEV-0009');
+    document.getElementById('title').focus();
+    const e = press('Escape');
+    expect(selection.count.value).toBe(1);
+    expect(e.defaultPrevented).toBe(false);
+  });
+
+  it('leaves the selection and the key alone in an editor of the ticket drawer', async () => {
+    await load();
+    selection.toggle('DEV-0009');
+    document.getElementById('editor').focus();
+    const e = press('Escape');
+    expect(selection.count.value).toBe(1);
+    expect(e.defaultPrevented).toBe(false);
+  });
+
+  it('leaves the selection and the key alone in a text field other than the filter', async () => {
+    await load();
+    selection.toggle('DEV-0009');
+    document.getElementById('note').focus();
+    const e = press('Escape');
+    expect(selection.count.value).toBe(1);
+    expect(e.defaultPrevented).toBe(false);
+  });
+
   it('leaves the selection and the key alone while a menu is open', async () => {
     await load();
     selection.toggle('DEV-0009');
@@ -274,8 +301,6 @@ describe('the Escape key of the Planning selection', () => {
     await load();
     selection.toggle('DEV-0009');
     app.unmount();
-    expect(selection.count.value).toBe(0);
-    selection.toggle('DEV-0009');
     press('Escape');
     expect(selection.count.value).toBe(1);
   });

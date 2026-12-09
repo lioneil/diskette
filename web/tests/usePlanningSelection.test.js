@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { nextTick } from 'vue';
+import { effectScope, nextTick } from 'vue';
 import { describe, expect, it, vi } from 'vitest';
 
 const columns = [{ name: 'todo' }, { name: 'done', resolved: true }];
@@ -96,7 +96,6 @@ describe('the Planning selection', () => {
     selection.toggle('DEV-0009');
     selection.toggle('DEV-0010');
     selection.toggle('DEV-0011');
-    expect(selection.points.value).toBe(8);
     expect(selection.text.value).toBe('3 selected · 8 points');
   });
 
@@ -104,6 +103,17 @@ describe('the Planning selection', () => {
     const { selection } = await load({ tickets: [ticket('DEV-0009', { sprint: 'SPRINT-0002', points: 1 })] });
     selection.toggle('DEV-0009');
     expect(selection.text.value).toBe('1 selected · 1 point');
+  });
+
+  it('clears the selection without a word when the scope that asked for it ends', async () => {
+    const { selection, said } = await load();
+    const scope = effectScope();
+    scope.run(() => selection.clearOnLeave());
+    selection.toggle('DEV-0009');
+    scope.stop();
+    expect(selection.count.value).toBe(0);
+    expect(said).toHaveBeenCalledTimes(1);
+    expect(said).toHaveBeenLastCalledWith('DEV-0009 selected, 1 selected');
   });
 
   it('selects nothing for a viewer who cannot write', async () => {
