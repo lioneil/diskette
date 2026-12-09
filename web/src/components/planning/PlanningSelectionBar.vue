@@ -9,12 +9,7 @@ import IconChevronDown from '@/components/icons/IconChevronDown.vue';
 import IconListChecks from '@/components/icons/IconListChecks.vue';
 import IconTimer from '@/components/icons/IconTimer.vue';
 import IconX from '@/components/icons/IconX.vue';
-import { useMeta } from '@/composables/useMeta.js';
-import { usePlanningBatchMoves } from '@/composables/usePlanningBatchMoves.js';
-import { usePlanningSelection } from '@/composables/usePlanningSelection.js';
 import { usePlanningSelectionBar } from '@/composables/usePlanningSelectionBar.js';
-import { usePlanningTargets } from '@/composables/usePlanningTargets.js';
-import { usePlanningView } from '@/composables/usePlanningView.js';
 
 /**
  * The floating bar of the Planning page, shown to a writer while rows are selected or a batch moves them: the count
@@ -23,12 +18,21 @@ import { usePlanningView } from '@/composables/usePlanningView.js';
  * disabled, with the reason as their tooltip, while the page is not sorted by planning order.
  */
 
-const { canWrite } = useMeta();
-const { count, selectAll, clear } = usePlanningSelection();
-const { toEdge, isBusy } = usePlanningBatchMoves();
-const { targets } = usePlanningTargets();
-const { canReorder } = usePlanningView();
-const { allSelected, countText, topTitle, bottomTitle, onPickTarget } = usePlanningSelectionBar();
+const {
+  canWrite,
+  count,
+  isBusy,
+  canReorder,
+  allSelected,
+  countText,
+  topTitle,
+  bottomTitle,
+  targets,
+  onPickTarget,
+  selectAll,
+  clear,
+  toEdge,
+} = usePlanningSelectionBar();
 </script>
 
 <template>

@@ -3,6 +3,7 @@ import Sortable from 'sortablejs';
 import { useAnnounce } from '@/composables/useAnnounce.js';
 import { useLiveUpdates } from '@/composables/useLiveUpdates.js';
 import { useMeta } from '@/composables/useMeta.js';
+import { usePlanningBatchMoves } from '@/composables/usePlanningBatchMoves.js';
 import { usePlanningDrag } from '@/composables/usePlanningDrag.js';
 import { usePlanningFilter } from '@/composables/usePlanningFilter.js';
 import { usePlanningGroups } from '@/composables/usePlanningGroups.js';
@@ -19,7 +20,8 @@ const stillMotion = () => globalThis.matchMedia?.('(prefers-reduced-motion: redu
  * into any open or planned sprint or the Backlog. SortableJS moves the row in the page while it is dragged, shown as
  * the drop line; on the drop the row is put back where Vue rendered it and the move is made through the ticket writes,
  * which render it in its new place. The line goes to any place in a group, whatever the columns of its rows. Live
- * reloads wait while a row is dragged and until its move is answered.
+ * reloads wait while a row is dragged and until its move is answered. No row can be dragged while a batch moves the
+ * selection.
  *
  * @param {import('vue').MaybeRefOrGetter<HTMLElement | null>} list - The group's list element.
  * @param {import('vue').MaybeRefOrGetter<boolean>} draggable - Whether the group takes drags.
@@ -33,6 +35,7 @@ export const usePlanningSortable = (list, draggable) => {
   const { announce } = useAnnounce();
   const { drag, begin, over, end } = usePlanningDrag();
   const { hold, release } = useLiveUpdates();
+  const { isBusy } = usePlanningBatchMoves();
   let sortable = null;
   // The faded copy of the dragged row that keeps its place in the source list, so no list changes height when a drag starts.
   let origin = null;
@@ -111,7 +114,7 @@ export const usePlanningSortable = (list, draggable) => {
       animation: stillMotion() ? 0 : 150,
       delay: 150,
       delayOnTouchOnly: true,
-      disabled: !canWrite.value,
+      disabled: !canWrite.value || isBusy.value,
       sort: canReorder.value,
       onStart,
       onMove,
@@ -141,7 +144,7 @@ export const usePlanningSortable = (list, draggable) => {
       if (on) create();
     },
   );
-  watch(canWrite, (can) => sortable?.option('disabled', !can));
+  watch([canWrite, isBusy], ([can, busy]) => sortable?.option('disabled', !can || busy));
   watch(canReorder, (on) => sortable?.option('sort', on));
   onScopeDispose(destroy);
 };

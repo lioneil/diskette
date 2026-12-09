@@ -109,6 +109,7 @@ const sortSaid = computed(() => {
   return `Sorted by ${sortLabel.value}, ${direction}${sort.doneLast ? ', Done last' : ''}`;
 });
 const canReorder = computed(() => sort.field === 'planning' && sort.direction === 'asc');
+const sortedHint = computed(() => `Sorted by ${sortName.value}. Sort by planning order to reorder.`);
 
 const sortItems = computed(() => [
   ...FIELDS.map((f) => ({ key: f.key, label: f.label, role: 'menuitemradio', checked: sort.field === f.key })),
@@ -157,12 +158,14 @@ const wire = () => {
  *   sortSaid: import('vue').ComputedRef<string>,
  *   pickSort: (key: string) => void,
  *   canReorder: import('vue').ComputedRef<boolean>,
+ *   sortedHint: import('vue').ComputedRef<string>,
  *   orderRows: (rows: object[], isResolved: (ticket: object) => boolean, by?: { field: string, direction: 'asc' | 'desc', doneLast: boolean }) => object[],
  *   DEFAULT_SORT: { field: string, direction: 'asc' | 'desc', doneLast: boolean },
  * }} The values chosen in each filter menu, the sort, the menus with the values each offers (the tickets' own, plus
  *   any chosen earlier that is gone), whether any menu has a value chosen, the function that empties every menu, the
  *   rows of the sort menu, the sort field's label, the sort's name, the sentence that says the sort, the function that
- *   applies a choice from the sort menu, whether rows may be reordered by hand, the function that orders rows by the
+ *   applies a choice from the sort menu, whether rows may be reordered by hand, the sentence that says why they may not
+ *   while the rows are sorted, the function that orders rows by the
  *   sort (or by another one passed in, with the resolved rows last while Done last is on), and the sort a fresh view
  *   starts with.
  */
@@ -199,6 +202,7 @@ export const usePlanningView = () => {
     sortSaid,
     pickSort,
     canReorder,
+    sortedHint,
     orderRows,
     DEFAULT_SORT,
   };

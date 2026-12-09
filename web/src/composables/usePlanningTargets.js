@@ -6,8 +6,9 @@ import { usePlanningGroups } from '@/composables/usePlanningGroups.js';
  *
  * @returns {{
  *   targets: (from?: { code: string } | null) => import('@/composables/useDropMenu.js').MenuItem[],
+ *   groupFor: (key: string) => { code: string, state: string } | undefined,
  * }} The items for the groups, with the one named by `from` ticked; none is ticked when `from` is omitted or null, as
- *   for a selection that spans groups.
+ *   for a selection that spans groups, and the function that finds the group a picked key names.
  */
 export const usePlanningTargets = () => {
   const { groupsInOrder } = usePlanningGroups();
@@ -25,5 +26,8 @@ export const usePlanningTargets = () => {
       : list;
   };
 
-  return { targets };
+  // The group a Move to sprint item key names, or undefined when it names none.
+  const groupFor = (key) => groupsInOrder().find((g) => `to:${g.code}` === key);
+
+  return { targets, groupFor };
 };

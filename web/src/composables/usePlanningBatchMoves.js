@@ -144,7 +144,9 @@ export const usePlanningBatchMoves = () => {
         const where = `at the ${edge} of ${groups > 1 ? 'their groups' : 'its group'}`;
         return stayed.length === 1 ? `${stayed[0]} is already ${where}` : `Those tickets are already ${where}`;
       }
-      return isSeveral ? `Those tickets are already in ${nameOf(group)}` : `${stayed[0]} is already in ${nameOf(group)}`;
+      return isSeveral
+        ? `Those tickets are already in ${nameOf(group)}`
+        : `${stayed[0]} is already in ${nameOf(group)}`;
     }
     const done = moved.length + (edge ? stayed.length : 0);
     if (refused.length > 0) {

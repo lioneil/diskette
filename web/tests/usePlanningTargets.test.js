@@ -42,6 +42,14 @@ describe('the Move to sprint list', () => {
     ).toBe(false);
   });
 
+  it('finds the group a picked key names, and nothing for another key', () => {
+    const { groupFor } = usePlanningTargets();
+    expect(groupFor('to:SPRINT-0003').code).toBe('SPRINT-0003');
+    expect(groupFor('to:backlog').code).toBe('backlog');
+    expect(groupFor('to:SPRINT-0001')).toBeUndefined();
+    expect(groupFor('top')).toBeUndefined();
+  });
+
   it('never lists a closed sprint', () => {
     const keys = usePlanningTargets()
       .targets()

@@ -32,6 +32,8 @@ const wire = () => {
  * The Planning page's one selection of ticket rows, which only the rows the page shows can join, the line that gives
  * how many are selected and their points, and a spoken note of each change.
  *
+ * @param {{ clearOnLeave?: boolean }} [options] - `clearOnLeave` makes the scope that calls this clear the selection,
+ *   with no announcement, when it ends; false when omitted.
  * @returns {{
  *   selected: import('vue').ComputedRef<string[]>,
  *   count: import('vue').ComputedRef<number>,
@@ -43,12 +45,10 @@ const wire = () => {
  *   selectGroup: (group: { code: string, state: string }) => void,
  *   selectAll: () => void,
  *   clear: () => void,
- *   clearOnLeave: () => void,
  * }} The selected codes in page order, how many there are, the line that gives the count and the points of the selected
- *   tickets, whether the viewer can select, the functions that change the selection, and the function that makes the
- *   current scope clear the selection, with no announcement, when it ends.
+ *   tickets, whether the viewer can select, and the functions that change the selection.
  */
-export const usePlanningSelection = () => {
+export const usePlanningSelection = ({ clearOnLeave = false } = {}) => {
   if (!scope) {
     scope = effectScope(true);
     scope.run(wire);
@@ -84,7 +84,7 @@ export const usePlanningSelection = () => {
     state.clear();
     if (hasSelection) announce('Selection cleared');
   };
-  const clearOnLeave = () => onScopeDispose(state.clear);
+  if (clearOnLeave) onScopeDispose(state.clear);
 
   return {
     selected: state.selected,
@@ -97,6 +97,5 @@ export const usePlanningSelection = () => {
     selectGroup,
     selectAll,
     clear,
-    clearOnLeave,
   };
 };

@@ -40,6 +40,7 @@ async function load({ canWrite = true, tickets } = {}) {
   const { usePlanningCollapse } = await import('@/composables/usePlanningCollapse.js');
   const { usePlanningFilter } = await import('@/composables/usePlanningFilter.js');
   return {
+    usePlanningSelection,
     selection: usePlanningSelection(),
     collapse: usePlanningCollapse(),
     filter: usePlanningFilter(),
@@ -106,9 +107,9 @@ describe('the Planning selection', () => {
   });
 
   it('clears the selection without a word when the scope that asked for it ends', async () => {
-    const { selection, said } = await load();
+    const { selection, said, usePlanningSelection } = await load();
     const scope = effectScope();
-    scope.run(() => selection.clearOnLeave());
+    scope.run(() => usePlanningSelection({ clearOnLeave: true }));
     selection.toggle('DEV-0009');
     scope.stop();
     expect(selection.count.value).toBe(0);

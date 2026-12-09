@@ -50,13 +50,13 @@ const current = ref('');
 export const usePlanningRowMenu = (menu = null) => {
   const { tickets } = useBoard();
   const { canWrite } = useMeta();
-  const { groupOf, groupsInOrder } = usePlanningGroups();
-  const { canReorder, sortName } = usePlanningView();
+  const { groupOf } = usePlanningGroups();
+  const { canReorder, sortedHint } = usePlanningView();
   const { viewRowsFor, partOf } = usePlanningFilter();
   const { moveToGroup, toEdge, removeRow } = usePlanningRowMoves();
-  const { targets } = usePlanningTargets();
+  const { targets, groupFor } = usePlanningTargets();
   const { count, isSelected } = usePlanningSelection();
-  const { moveTo, toEdge: batchToEdge } = usePlanningBatchMoves();
+  const { moveTo, toEdge: batchToEdge, isBusy } = usePlanningBatchMoves();
   const { confirmArchive, confirmDelete } = useTicketRemoval(useTicketWrites());
   const { copyTicketLink } = useClipboard();
   const { open } = useTicketRoute();
@@ -65,8 +65,8 @@ export const usePlanningRowMenu = (menu = null) => {
   const isBatch = (code) => canWrite.value && isSelected(code) && count.value >= 2;
 
   const batchItems = () => {
-    const sorted = !canReorder.value;
-    const hint = sorted ? `Sorted by ${sortName.value}. Sort by planning order to reorder.` : undefined;
+    const isSorted = !canReorder.value;
+    const hint = isSorted ? sortedHint.value : undefined;
     return [
       { heading: true, label: `${count.value} tickets` },
       {
@@ -75,9 +75,16 @@ export const usePlanningRowMenu = (menu = null) => {
         icon: IconTimer,
         submenu: targets(),
         submenuLabel: `Move ${count.value} tickets to`,
+        disabled: isBusy.value,
       },
-      { key: 'top', label: 'Move to the top', icon: IconArrowUpToLine, disabled: sorted, hint },
-      { key: 'bottom', label: 'Move to the bottom', icon: IconArrowDownToLine, disabled: sorted, hint },
+      { key: 'top', label: 'Move to the top', icon: IconArrowUpToLine, disabled: isSorted || isBusy.value, hint },
+      {
+        key: 'bottom',
+        label: 'Move to the bottom',
+        icon: IconArrowDownToLine,
+        disabled: isSorted || isBusy.value,
+        hint,
+      },
     ];
   };
 
@@ -88,13 +95,12 @@ export const usePlanningRowMenu = (menu = null) => {
     const list = [{ key: 'open', label: 'Open', icon: IconExternalLink }];
     const from = card && groupOf(code);
     if (card && canWrite.value && from.state !== 'closed') {
-      const sorted = !canReorder.value;
-      const hint = `Sorted by ${sortName.value}. Sort by planning order to reorder.`;
+      const isSorted = !canReorder.value;
       const { rows: part } = partOf(code, from, viewRowsFor(from));
       const first = part[0]?.code === code;
       const last = part.at(-1)?.code === code;
       const edgeHint = (at, said) => {
-        if (sorted) return hint;
+        if (isSorted) return sortedHint.value;
         return at ? said : undefined;
       };
       list.push(
@@ -109,14 +115,14 @@ export const usePlanningRowMenu = (menu = null) => {
           key: 'top',
           label: 'Move to the top of its group',
           icon: IconArrowUpDown,
-          disabled: sorted || first,
+          disabled: isSorted || first,
           hint: edgeHint(first, 'Already first'),
         },
         {
           key: 'bottom',
           label: 'Move to the bottom of its group',
           icon: IconArrowUpDown,
-          disabled: sorted || last,
+          disabled: isSorted || last,
           hint: edgeHint(last, 'Already last'),
         },
         { separator: true },
@@ -140,7 +146,7 @@ export const usePlanningRowMenu = (menu = null) => {
     nextTick(() => {
       if (isBatch(code) && (key === 'top' || key === 'bottom')) batchToEdge(key);
       else if (isBatch(code) && key.startsWith('to:')) {
-        const group = groupsInOrder().find((g) => g.code === key.slice(3));
+        const group = groupFor(key);
         if (group) moveTo(group);
       } else if (key === 'open') open(code);
       else if (key === 'copy-link') copyTicketLink(code);
@@ -148,7 +154,7 @@ export const usePlanningRowMenu = (menu = null) => {
       else if (key === 'archive') removeRow(code, () => confirmArchive(code));
       else if (key === 'delete') removeRow(code, () => confirmDelete(code));
       else if (key.startsWith('to:')) {
-        const group = groupsInOrder().find((g) => g.code === key.slice(3));
+        const group = groupFor(key);
         if (group) moveToGroup(code, group, null, { animate: true });
       }
     });

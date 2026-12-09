@@ -16,7 +16,7 @@ const moves = vi.hoisted(() => ({
   removeRow: vi.fn((code, write) => write()),
 }));
 vi.mock('@/composables/usePlanningRowMoves.js', () => ({ usePlanningRowMoves: () => moves }));
-const batch = vi.hoisted(() => ({ moveTo: vi.fn(), toEdge: vi.fn() }));
+const batch = vi.hoisted(() => ({ moveTo: vi.fn(), toEdge: vi.fn(), isBusy: { value: false } }));
 vi.mock('@/composables/usePlanningBatchMoves.js', () => ({ usePlanningBatchMoves: () => batch }));
 const ask = vi.hoisted(() => vi.fn(async () => true));
 vi.mock('@/composables/useConfirmDialog.js', () => ({ useConfirmDialog: () => ({ ask }) }));
@@ -239,6 +239,23 @@ describe('the row menu on a selection', () => {
     expect(list[3]).toMatchObject({ key: 'bottom', disabled: true, hint });
     usePlanningView().sort.field = 'planning';
     expect(items('DEV-0001')[2].disabled).toBe(false);
+  });
+
+  it('disables the three moves while a batch runs', async () => {
+    const { items } = await load();
+    await selectRows('DEV-0001', 'DEV-0002');
+    batch.isBusy.value = true;
+    expect(
+      items('DEV-0001')
+        .slice(1)
+        .map((it) => it.disabled),
+    ).toEqual([true, true, true]);
+    batch.isBusy.value = false;
+    expect(
+      items('DEV-0001')
+        .slice(1)
+        .map((it) => !!it.disabled),
+    ).toEqual([false, false, false]);
   });
 
   it('gives a viewer no batch items', async () => {

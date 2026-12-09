@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useAnnounce } from '@/composables/useAnnounce.js';
 import { useBoard } from '@/composables/useBoard.js';
 import { useMeta } from '@/composables/useMeta.js';
+import { usePlanningBatchMoves } from '@/composables/usePlanningBatchMoves.js';
 import { usePlanningDrag } from '@/composables/usePlanningDrag.js';
 import { usePlanningView } from '@/composables/usePlanningView.js';
 import { usePlanningSortable } from '@/composables/usePlanningSortable.js';
@@ -108,6 +109,17 @@ describe('the Sortable options of a group list', () => {
     useMeta().meta.value = { columns, can_write: false };
     await nextTick();
     expect(instance.option).toHaveBeenCalledWith('disabled', true);
+  });
+
+  it('is disabled while a batch moves the selection, and enabled after', async () => {
+    const instance = mount(listOf('SPRINT-0002', ['DEV-0001']));
+    const { progress } = usePlanningBatchMoves();
+    progress.value = { done: 1, total: 2 };
+    await nextTick();
+    expect(instance.option).toHaveBeenLastCalledWith('disabled', true);
+    progress.value = null;
+    await nextTick();
+    expect(instance.option).toHaveBeenLastCalledWith('disabled', false);
   });
 
   it('is disabled from the start for a reader', () => {

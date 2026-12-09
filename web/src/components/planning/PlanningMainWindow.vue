@@ -54,8 +54,7 @@ const { closedOpen, toggleClosed } = usePlanningCollapse();
 const { onKeydown, onFocusin } = usePlanningNavigation();
 const { onMoveKey } = usePlanningRowMoves();
 const { onKeydown: onSelectKey } = usePlanningSelectionKeys();
-const { count, clearOnLeave } = usePlanningSelection();
-clearOnLeave();
+const { count } = usePlanningSelection({ clearOnLeave: true });
 usePlanningFilterAnnouncement();
 
 const { code, close, open } = useTicketRoute();
