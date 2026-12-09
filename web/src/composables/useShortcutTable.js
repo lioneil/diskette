@@ -4,8 +4,8 @@
 // write: true when it changes tickets, so a board without write access leaves it out, and sprint: true when it
 // belongs to sprints, so a project that uses no sprints leaves it out (a group with sprint: true is left out with all
 // its rows). A row with offLabel shows that label while sprints are off. A row that a handler runs also has key, the
-// KeyboardEvent.key that runs it (lowercase in a chord with Mod), mod and shift for a chord, and the name of its
-// action. Rows without an action are run by the board's own listeners and are listed for the modal only. A row with a
+// KeyboardEvent.key that runs it (lowercase in a chord with Mod), mod and shift for a chord (shift on a row without
+// mod needs Shift held with a plain key such as an arrow), and the name of its action. Rows without an action are run by the board's own listeners and are listed for the modal only. A row with a
 // sequence (two keys, such as ['g', 'p']) is run by useShortcuts when the second key follows the first within a short
 // window.
 const GROUPS = [
@@ -57,6 +57,25 @@ const GROUPS = [
     ],
   },
   {
+    scope: 'planning-selection',
+    title: 'Selection',
+    sprint: true,
+    rows: [
+      { keys: ['X'], label: 'Toggle the focused ticket', key: 'x', action: 'toggle', write: true },
+      {
+        keys: ['Shift', '↑', '↓'],
+        label: 'Extend the selection',
+        key: /^Arrow(Up|Down)$/,
+        shift: true,
+        action: 'extend',
+        write: true,
+      },
+      { keys: ['Mod', 'A'], label: "Select the group's tickets", key: 'a', mod: true, action: 'group', write: true },
+      // Escape runs with a capture listener on the Planning page, so it has no action here.
+      { keys: ['Esc'], label: 'Clear the selection', write: true },
+    ],
+  },
+  {
     scope: 'drawer',
     title: 'In the ticket drawer',
     rows: [
@@ -88,16 +107,18 @@ const GROUPS = [
 ];
 
 // Whether a key event is the row's key. A chord with Mod names its key in lowercase and must match Shift exactly and
-// have no Alt. A letter row ignores Caps Lock: a lowercase key needs Shift up, an uppercase key needs Shift down, so y
-// and Shift+Y can be two rows. Any other plain key matches KeyboardEvent.key as typed. No plain key runs with Ctrl or
-// Cmd held.
+// have no Alt. A plain-key row with shift needs Shift down and no Alt. A letter row ignores Caps Lock: a lowercase key
+// needs Shift up, an uppercase key needs Shift down, so y and Shift+Y can be two rows. Any other plain key matches
+// KeyboardEvent.key as typed. No plain key runs with Ctrl or Cmd held.
 const matches = (row, e) => {
   if (!row.key || !!row.mod !== (e.ctrlKey || e.metaKey)) return false;
+  const isKey = row.key instanceof RegExp ? row.key.test(e.key) : row.key === e.key;
   if (row.mod) return !e.altKey && !!row.shift === e.shiftKey && e.key.toLowerCase() === row.key;
+  if (row.shift) return e.shiftKey && !e.altKey && isKey;
   if (typeof row.key === 'string' && /^[a-z]$/i.test(row.key)) {
     return e.key.toLowerCase() === row.key.toLowerCase() && e.shiftKey === (row.key !== row.key.toLowerCase());
   }
-  return row.key instanceof RegExp ? row.key.test(e.key) : row.key === e.key;
+  return isKey;
 };
 
 /**

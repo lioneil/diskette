@@ -589,3 +589,35 @@ describe('PlanningMainWindow New ticket button on the cards', () => {
     expect(start.closest('.planning-group-header-actions')).toBeNull();
   });
 });
+
+describe('PlanningMainWindow selection', () => {
+  afterEach(() => {
+    app?.unmount();
+    root?.remove();
+    main?.remove();
+    overlays?.remove();
+  });
+
+  it('clears the selection when the page unmounts', async () => {
+    planning.state = 'ready';
+    await mount({ tickets: [ticket('PLN-0001'), ticket('PLN-0002')] });
+    const { usePlanningSelection } = await import('@/composables/usePlanningSelection.js');
+    const selection = usePlanningSelection();
+    selection.toggle('PLN-0001');
+    expect(selection.count.value).toBe(1);
+    app.unmount();
+    expect(selection.count.value).toBe(0);
+  });
+
+  it('runs the page keys and the selection keys on one key press', async () => {
+    planning.state = 'ready';
+    await mount({ tickets: [ticket('PLN-0001'), ticket('PLN-0002')] });
+    const { usePlanningSelection } = await import('@/composables/usePlanningSelection.js');
+    const first = root.querySelector('[data-row="PLN-0001"]');
+    first.focus();
+    first.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    expect(document.activeElement).toBe(root.querySelector('[data-row="PLN-0002"]'));
+    document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'x', bubbles: true }));
+    expect(usePlanningSelection().selected.value).toEqual(['PLN-0002']);
+  });
+});

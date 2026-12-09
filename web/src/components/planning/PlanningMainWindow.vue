@@ -31,6 +31,7 @@ import { usePlanningFilterAnnouncement } from '@/composables/usePlanningFilterAn
 import { usePlanningGroups } from '@/composables/usePlanningGroups.js';
 import { usePlanningNavigation } from '@/composables/usePlanningNavigation.js';
 import { usePlanningRowMoves } from '@/composables/usePlanningRowMoves.js';
+import { usePlanningSelectionKeys } from '@/composables/usePlanningSelectionKeys.js';
 import { useRetryButton } from '@/composables/useRetryButton.js';
 import { useSprintDialog } from '@/composables/useSprintDialog.js';
 import { useTicketRoute } from '@/composables/useTicketRoute.js';
@@ -50,6 +51,7 @@ const { active, planned, closed } = usePlanningGroups();
 const { closedOpen, toggleClosed } = usePlanningCollapse();
 const { onKeydown, onFocusin } = usePlanningNavigation();
 const { onMoveKey } = usePlanningRowMoves();
+const { onKeydown: onSelectKey } = usePlanningSelectionKeys();
 usePlanningFilterAnnouncement();
 
 const { code, close, open } = useTicketRoute();
@@ -66,7 +68,7 @@ const { sheetOpen, openSheet, onSheetClose, onSheetNew } = useEpicsLayout();
     @focusin="onFocusin"
   >
     <PlanningHeader :state="state" :epics-open="sheetOpen" @epics="openSheet()" />
-    <Block class="planning-main-window-page">
+    <Block class="planning-main-window-page" @keydown="onSelectKey">
       <Block class="planning-main-window-column">
         <List v-if="state === 'loading'" gap="default" aria-busy="true" aria-label="Loading the planning page">
           <ListItem v-for="n in 3" :key="n" aria-hidden="true">

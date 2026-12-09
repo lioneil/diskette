@@ -113,7 +113,7 @@ describe('the shortcut table', () => {
   });
 
   it('lists the row for a writer only', () => {
-    expect(visibleGroups(true)[3].rows.map((r) => r.label)).toContain('New ticket in this epic');
+    expect(visibleGroups(true)[4].rows.map((r) => r.label)).toContain('New ticket in this epic');
     expect(visibleGroups(false)[3].rows.map((r) => r.label)).not.toContain('New ticket in this epic');
   });
 
@@ -130,9 +130,10 @@ describe('the shortcut table', () => {
         'On the board',
         'Go to',
         'On the Planning page',
+        'Selection',
         'In the ticket drawer',
       ]);
-      expect(groups[3].rows).toHaveLength(17);
+      expect(groups[4].rows).toHaveLength(17);
     }
   });
 
@@ -147,13 +148,14 @@ describe('the shortcut table', () => {
       'On the board',
       'Go to',
       'On the Planning page',
+      'Selection',
       'In the ticket drawer',
     ]);
   });
 
   it('lists the drawer group, and leaves its write rows out for a viewer without write access', () => {
-    expect(visibleGroups(true)[3].rows).toHaveLength(17);
-    expect(visibleGroups(true)[3].rows.map((r) => r.label)).toContain('Change the type');
+    expect(visibleGroups(true)[4].rows).toHaveLength(17);
+    expect(visibleGroups(true)[4].rows.map((r) => r.label)).toContain('Change the type');
     const labels = visibleGroups(false)[3].rows.map((r) => r.label);
     expect(labels).not.toContain('Change the type');
     expect(labels).not.toContain('Edit the description');
@@ -231,6 +233,33 @@ describe('the Go to and Planning page groups', () => {
     expect(row.label).toBe('Move the focused ticket within its group');
     expect(row.action).toBeUndefined();
     expect(findRow('planning', key('ArrowUp', { altKey: true }))).toBeUndefined();
+  });
+
+  it('finds the selection row a key runs', () => {
+    expect(findRow('planning-selection', key('x'))?.action).toBe('toggle');
+    expect(findRow('planning-selection', key('X', { shiftKey: true }))).toBeUndefined();
+    expect(findRow('planning-selection', key('ArrowDown', { shiftKey: true }))?.action).toBe('extend');
+    expect(findRow('planning-selection', key('ArrowUp', { shiftKey: true }))?.action).toBe('extend');
+    expect(findRow('planning-selection', key('ArrowDown'))).toBeUndefined();
+    expect(findRow('planning-selection', key('ArrowDown', { shiftKey: true, altKey: true }))).toBeUndefined();
+    expect(findRow('planning-selection', key('ArrowDown', { shiftKey: true, ctrlKey: true }))).toBeUndefined();
+    expect(findRow('planning-selection', key('a', { ctrlKey: true }))?.action).toBe('group');
+    expect(findRow('planning-selection', key('a', { metaKey: true }))?.action).toBe('group');
+    expect(findRow('planning-selection', key('a'))).toBeUndefined();
+    expect(findRow('planning-selection', key('Escape'))).toBeUndefined();
+  });
+
+  it('lists the Selection group for a writer with sprints, and for no one else', () => {
+    const group = visibleGroups(true).find((g) => g.title === 'Selection');
+    expect(group.rows.map((r) => r.label)).toEqual([
+      'Toggle the focused ticket',
+      'Extend the selection',
+      "Select the group's tickets",
+      'Clear the selection',
+    ]);
+    expect(group.rows.map((r) => r.keys)).toEqual([['X'], ['Shift', '↑', '↓'], ['Mod', 'A'], ['Esc']]);
+    expect(visibleGroups(false).map((g) => g.title)).not.toContain('Selection');
+    expect(visibleGroups(true, false).map((g) => g.title)).not.toContain('Selection');
   });
 
   it('leaves only the search row of the Planning page group for a viewer without write access', () => {
