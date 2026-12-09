@@ -43,7 +43,9 @@ export const usePlanningRowSelect = (code, isSelectable) => {
     if (e.shiftKey && toValue(isSelectable)) e.preventDefault();
   };
 
-  const onChange = () => toggle(toValue(code));
+  const onChange = () => {
+    if (!isBusy.value) toggle(toValue(code));
+  };
 
   return {
     isSelected: computed(() => isSelected(toValue(code))),

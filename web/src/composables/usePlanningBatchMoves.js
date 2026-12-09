@@ -13,25 +13,8 @@ import { usePlanningView } from '@/composables/usePlanningView.js';
 import { useTicketWrites } from '@/composables/useTicketWrites.js';
 import { useToast } from '@/composables/useToast.js';
 
-// The fields a card holds apart from the three another ticket's write changes without its writer having changed them
-// (hash, rank and updated). A card has no key for a field the ticket does not set.
-const FIELDS = [
-  'code',
-  'column',
-  'title',
-  'type',
-  'priority',
-  'assignee',
-  'reporter',
-  'labels',
-  'points',
-  'due',
-  'parent',
-  'sprint',
-  'created',
-  'resolved',
-  'path',
-];
+// The three fields another ticket's write changes without this ticket's writer having changed them.
+const NEIGHBOR_FIELDS = new Set(['hash', 'rank', 'updated']);
 
 const LIST = new Intl.ListFormat('en');
 
@@ -45,9 +28,12 @@ const same = (a, b) => {
   return a === b;
 };
 
-// Whether the ticket the server has differs from the card only in the fields a neighbor's write changes. A missing key
-// reads as undefined.
-const isUnchanged = (card, fresh) => FIELDS.every((k) => same(card[k], fresh[k]));
+// Whether the ticket the server has differs from the card only in the fields a neighbor's write changes. The card holds
+// a key only for a field the ticket sets, so the keys of both are read and a missing one reads as undefined.
+const isUnchanged = (card, fresh) =>
+  Object.keys({ ...card, ...fresh })
+    .filter((k) => !NEIGHBOR_FIELDS.has(k))
+    .every((k) => same(card[k], fresh[k]));
 
 const points = (rows) => rows.reduce((sum, t) => sum + (t.points ?? 0), 0);
 
