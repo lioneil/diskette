@@ -1,4 +1,5 @@
 <script setup>
+import { computed } from 'vue';
 import Chip from '@/components/containers/Chip.vue';
 import { useLabels } from '@/composables/useLabels.js';
 
@@ -19,11 +20,19 @@ const props = defineProps({
  */
 const emit = defineEmits(['close']);
 
-const { labelColor } = useLabels();
+const { labelColor, labelStripe } = useLabels();
+
+const stripe = computed(() => labelStripe(props.text));
 </script>
 
 <template>
   <Chip
+    :class="{ 'label-chip-striped': stripe }"
+    :style="
+      stripe
+        ? { '--label-stripe': `var(--label-${stripe})`, '--label-stripe-soft': `var(--label-${stripe}-soft)` }
+        : undefined
+    "
     :color="labelColor(props.text)"
     :size="props.size"
     :closable="props.closable"
@@ -33,3 +42,14 @@ const { labelColor } = useLabels();
     {{ props.text }}
   </Chip>
 </template>
+
+<style scoped>
+/* A retro theme gives each label one of seven stripes: the chip's color, label color and tint come from the stripe, and its text is the stripe color itself, which the token tests hold to 4.5:1 on its fill. The scoped class and its scope attribute outrank Chip's soft color rule. */
+.label-chip-striped {
+  --color: var(--label-stripe);
+  --color-label: var(--label-stripe);
+  --color-tint: var(--label-stripe-soft);
+  --color-tint-hover: var(--label-stripe-soft);
+  color: var(--color-label);
+}
+</style>
