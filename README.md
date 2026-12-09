@@ -17,7 +17,7 @@
 
 <div align="center">
 
-[Features](#features) · [Getting started](#getting-started) · [Configuration](#configuration) · [Teams](#teams) · [Development](#development) · [License](#license)
+[Features](#features) · [Screenshots](#screenshots) · [Getting started](#getting-started) · [Configuration](#configuration) · [Teams](#teams) · [Development](#development) · [License](#license)
 
 </div>
 
@@ -31,6 +31,61 @@
 - **A CLI for everything.** `new`, `edit`, `move`, `link`, `comment`, `list`, `show` and `sprint` cover the board from a terminal, and `--json` gives every command a machine-readable answer.
 - **An MCP server for AI agents.** `diskette mcp` serves the tickets to an agent on stdin and stdout, and `diskette serve` offers the same tools over HTTP.
 - **Built for teams.** Ticket codes are reserved on the git remote, so two clones never give out the same code, and `diskette doctor --fix` repairs what a merge leaves behind.
+
+---
+
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%">
+      <a href="docs/assets/img/screenshots/board.png"><img src="docs/assets/img/screenshots/board.png" alt="The board with tickets in lanes" width="100%"></a>
+      <br>
+      <sub>The board: tickets in lanes, filtered by type, priority, assignee and label.</sub>
+    </td>
+    <td width="50%">
+      <a href="docs/assets/img/screenshots/ticket.png"><img src="docs/assets/img/screenshots/ticket.png" alt="A ticket open beside the board" width="100%"></a>
+      <br>
+      <sub>A ticket opens beside the board with its fields, its markdown body and its comments.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <a href="docs/assets/img/screenshots/planning.png"><img src="docs/assets/img/screenshots/planning.png" alt="The Planning page with sprints and epics" width="100%"></a>
+      <br>
+      <sub>Planning: the active and planned sprints with their progress, and the epics beside them.</sub>
+    </td>
+    <td width="50%">
+      <a href="docs/assets/img/screenshots/tickets.png"><img src="docs/assets/img/screenshots/tickets.png" alt="The Tickets page, a sortable table" width="100%"></a>
+      <br>
+      <sub>Tickets: every ticket in one table, with filters and sortable columns.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <a href="docs/assets/img/screenshots/search.png"><img src="docs/assets/img/screenshots/search.png" alt="The search dialog with results for a query" width="100%"></a>
+      <br>
+      <sub>Search: press Ctrl+P and type to find a ticket by its code or title.</sub>
+    </td>
+    <td width="50%">
+      <a href="docs/assets/img/screenshots/settings.png"><img src="docs/assets/img/screenshots/settings.png" alt="The Settings dialog" width="100%"></a>
+      <br>
+      <sub>Settings: pick the light, dark or system theme, and switch sprints and epics on the board on or off.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <a href="docs/assets/img/screenshots/board-dark.png"><img src="docs/assets/img/screenshots/board-dark.png" alt="The board in the dark theme" width="100%"></a>
+      <br>
+      <sub>The board in the dark theme.</sub>
+    </td>
+    <td width="50%">
+      <a href="docs/assets/img/screenshots/board-mobile.png"><img src="docs/assets/img/screenshots/board-mobile.png" alt="The board on a phone" width="40%"></a>
+      <br>
+      <sub>The board on a phone, with the lanes side by side to swipe through.</sub>
+    </td>
+  </tr>
+</table>
 
 ---
 
