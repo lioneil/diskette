@@ -5,11 +5,11 @@ import { usePlanningRanks } from './usePlanningRanks.js';
 
 // How a column looks: a known column gets its own dot; any other column is neutral.
 const DOTS = {
-  backlog: 'var(--secondary)',
-  todo: 'var(--info)',
-  'in-progress': 'var(--accent)',
-  review: 'var(--warning)',
-  done: 'var(--success)',
+  backlog: 'var(--lane-backlog)',
+  todo: 'var(--lane-todo)',
+  'in-progress': 'var(--lane-in-progress)',
+  review: 'var(--lane-review)',
+  done: 'var(--lane-done)',
 };
 
 const columnDot = (name) => DOTS[name] || 'var(--secondary)';

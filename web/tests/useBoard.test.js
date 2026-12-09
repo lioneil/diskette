@@ -58,6 +58,24 @@ describe('useBoard isResolved and isHidden', () => {
   });
 });
 
+describe('useBoard columnDot', () => {
+  it('names a lane token for each known column', () => {
+    const { columnDot } = useBoard();
+    expect(['backlog', 'todo', 'in-progress', 'review', 'done'].map(columnDot)).toEqual([
+      'var(--lane-backlog)',
+      'var(--lane-todo)',
+      'var(--lane-in-progress)',
+      'var(--lane-review)',
+      'var(--lane-done)',
+    ]);
+  });
+
+  it('keeps the secondary color for a column it does not know', () => {
+    const { columnDot } = useBoard();
+    expect(columnDot('qa')).toBe('var(--secondary)');
+  });
+});
+
 describe('useBoard isStarted', () => {
   it('follows the started flag of the project columns', () => {
     useMeta().meta.value = {

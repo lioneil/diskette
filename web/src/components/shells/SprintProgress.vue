@@ -26,7 +26,7 @@ const { done } = useSprintDetails(() => props.sprint);
       :class="['sprint-progress-track', { 'sprint-progress-track-paced': days.pace !== null }]"
       :style="days.pace !== null ? { '--sprint-progress-pace': `${days.pace * 100}%` } : undefined"
     >
-      <ProgressBar :model-value="done" color="success" :height="8" />
+      <ProgressBar :model-value="done" color="success" :height="8" class="sprint-progress-bar" />
     </Block>
     <Flex justify="space-between" wrap gap="small" class="sprint-progress-numbers">
       <Block tag="span">
@@ -46,6 +46,10 @@ const { done } = useSprintDetails(() => props.sprint);
 .sprint-progress-track {
   position: relative;
   display: block;
+}
+/* The global `[data-color]` rule would give the bar `--success`; the token is `--success` in Light and Dark and `--primary` in the retro themes */
+.sprint-progress-bar {
+  --color: var(--sprint-progress-fill);
 }
 /* The tick on the bar marks how much of the sprint's time has gone */
 .sprint-progress-track-paced::after {
