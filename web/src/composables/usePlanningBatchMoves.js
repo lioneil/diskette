@@ -139,9 +139,11 @@ export const usePlanningBatchMoves = () => {
   const summary = (outcome, { group, edge, groups }) => {
     const { moved, stayed, refused, home } = outcome;
     const isSeveral = stayed.length > 1;
+    // "its group" names one ticket's group, "their group" several tickets in one group, "their groups" several groups.
+    const groupOfTickets = (tickets) => (groups > 1 ? 'their groups' : tickets > 1 ? 'their group' : 'its group');
     if (moved.length === 0 && refused.length === 0) {
       if (edge) {
-        const where = `at the ${edge} of ${groups > 1 ? 'their groups' : 'its group'}`;
+        const where = `at the ${edge} of ${groupOfTickets(stayed.length)}`;
         return stayed.length === 1 ? `${stayed[0]} is already ${where}` : `Those tickets are already ${where}`;
       }
       return isSeveral
@@ -154,7 +156,7 @@ export const usePlanningBatchMoves = () => {
         moved.length === 0 ? 'Could not move the tickets.' : `Moved ${done} of ${done + refused.length} tickets.`;
       return `${lead} ${reasons(outcome)}`.trim();
     }
-    if (edge) return `Moved ${count(done, 'ticket')} to the ${edge} of ${groups > 1 ? 'their groups' : 'its group'}`;
+    if (edge) return `Moved ${count(done, 'ticket')} to the ${edge} of ${groupOfTickets(done)}`;
     const total = group.code === backlog.code ? '' : `, now ${count(points(rowsFor(group)), 'point')}`;
     const left =
       home.length > 0

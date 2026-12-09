@@ -281,7 +281,13 @@ describe('moving the selection to the top or bottom of its groups', () => {
     await usePlanningBatchMoves().toEdge('top');
     expect(editTicket).toHaveBeenNthCalledWith(1, 'DEV-0014', { position: 0 }, 'DEV-0014-h');
     expect(editTicket).toHaveBeenNthCalledWith(2, 'DEV-0015', { position: 1 }, 'DEV-0015-h');
-    expect(toasts()).toEqual([['Moved 2 tickets to the top of its group', 'success']]);
+    expect(toasts()).toEqual([['Moved 2 tickets to the top of their group', 'success']]);
+  });
+
+  it('says one ticket went to the top of its group', async () => {
+    select('DEV-0014');
+    await usePlanningBatchMoves().toEdge('top');
+    expect(toasts()).toEqual([['Moved 1 ticket to the top of its group', 'success']]);
   });
 
   it('puts two tickets after the rest at the bottom, keeping their order', async () => {
@@ -289,14 +295,14 @@ describe('moving the selection to the top or bottom of its groups', () => {
     await usePlanningBatchMoves().toEdge('bottom');
     expect(editTicket).toHaveBeenNthCalledWith(1, 'DEV-0006', { position: 3 }, 'DEV-0006-h');
     expect(editTicket).toHaveBeenNthCalledWith(2, 'DEV-0007', { position: 3 }, 'DEV-0007-h');
-    expect(toasts().at(-1)).toEqual(['Moved 2 tickets to the bottom of its group', 'success']);
+    expect(toasts().at(-1)).toEqual(['Moved 2 tickets to the bottom of their group', 'success']);
   });
 
   it('leaves tickets already at the bottom of their group in place and says so', async () => {
     select('DEV-0002', 'DEV-0003', 'DEV-0013');
     await usePlanningBatchMoves().toEdge('bottom');
     expect(editTicket).not.toHaveBeenCalled();
-    expect(toasts()).toEqual([['Those tickets are already at the bottom of its group', 'success']]);
+    expect(toasts()).toEqual([['Those tickets are already at the bottom of their group', 'success']]);
   });
 
   it('moves the first of two tickets above an unselected ticket to the end, then the second', async () => {
@@ -369,7 +375,7 @@ describe('moving the selection to the top or bottom of its groups', () => {
       await usePlanningBatchMoves().toEdge('top');
       expect(editTicket).toHaveBeenCalledTimes(3);
       expect(editTicket).toHaveBeenLastCalledWith('DEV-0015', { position: 1 }, 'fresh');
-      expect(toasts()).toEqual([['Moved 2 tickets to the top of its group', 'success']]);
+      expect(toasts()).toEqual([['Moved 2 tickets to the top of their group', 'success']]);
     });
 
     it('retries when the server answers the full ticket, which holds more than the card does', async () => {
@@ -388,7 +394,7 @@ describe('moving the selection to the top or bottom of its groups', () => {
       await usePlanningBatchMoves().toEdge('top');
       expect(editTicket).toHaveBeenCalledTimes(3);
       expect(editTicket).toHaveBeenLastCalledWith('DEV-0015', { position: 1 }, 'fresh');
-      expect(toasts()).toEqual([['Moved 2 tickets to the top of its group', 'success']]);
+      expect(toasts()).toEqual([['Moved 2 tickets to the top of their group', 'success']]);
     });
 
     it('is a conflict when anything else differs', async () => {
