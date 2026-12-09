@@ -15,7 +15,8 @@ const current = reactive({ main: '', closed: '' });
  *   isTabbable: (list: 'main' | 'closed', code: string) => boolean,
  *   stepFrom: (list: 'main' | 'closed', code: string, key: string) => string | undefined,
  *   remember: (list: 'main' | 'closed', code: string) => void,
- * }} Whether a row takes Tab, the row a key moves to, and a note of the row that has focus.
+ *   shownCodes: (list: 'main' | 'closed') => string[],
+ * }} Whether a row takes Tab, the row a key moves to, a note of the row that has focus, and a list's shown codes.
  */
 export const usePlanningRows = () => {
   const { active, planned, closed, backlog, hasSprints } = usePlanningGroups();
@@ -51,5 +52,7 @@ export const usePlanningRows = () => {
     return undefined;
   };
 
-  return { isTabbable, stepFrom, remember };
+  const shownCodes = (list) => codes[list].value;
+
+  return { isTabbable, stepFrom, remember, shownCodes };
 };

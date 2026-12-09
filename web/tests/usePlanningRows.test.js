@@ -95,6 +95,27 @@ describe('the Planning rows', () => {
     expect(rows.stepFrom('main', 'DEV-0010', 'ArrowUp')).toBe('DEV-0008');
   });
 
+  it('lists the shown codes of each list in page order', async () => {
+    const { rows, collapse } = await load();
+    expect(rows.shownCodes('main')).toEqual(['DEV-0009', 'DEV-0010', 'DEV-0011', 'DEV-0013', 'DEV-0014']);
+    expect(rows.shownCodes('closed')).toEqual([]);
+    collapse.toggle(planned);
+    expect(rows.shownCodes('main')).toEqual(['DEV-0009', 'DEV-0010', 'DEV-0013', 'DEV-0014']);
+    collapse.toggleClosed();
+    collapse.toggle(closed);
+    expect(rows.shownCodes('closed')).toEqual(['DEV-0012']);
+  });
+
+  it('leaves the rows a filter hides out of the shown codes', async () => {
+    const { rows } = await load();
+    const { useBoard } = await import('@/composables/useBoard.js');
+    const { usePlanningFilter } = await import('@/composables/usePlanningFilter.js');
+    for (const t of useBoard().tickets.value) t.title = t.code === 'DEV-0013' ? 'Cart' : 'Other';
+    usePlanningFilter().text.value = 'cart';
+    await nextTick();
+    expect(rows.shownCodes('main')).toEqual(['DEV-0013']);
+  });
+
   it('steps over the rows the filter hides', async () => {
     const { rows } = await load();
     const { useBoard } = await import('@/composables/useBoard.js');
