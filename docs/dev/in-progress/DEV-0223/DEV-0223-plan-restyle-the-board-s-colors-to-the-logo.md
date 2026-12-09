@@ -172,7 +172,7 @@ This slice makes the two retro themes exist: the saved choice is read, applied b
 - Consumes: `PREFERENCES.theme` is `'diskette.theme'` and `PREFERENCES.oldTheme` is `'dk-theme'` (`web/src/preferences.js`); `localStorage.getItem`, `setItem` and `removeItem`.
 - Produces: `useTheme(): { theme: Ref<'system' | 'light' | 'dark' | 'retro-light' | 'retro-dark'>, setTheme: (t: 'system' | 'light' | 'dark' | 'retro-light' | 'retro-dark') => void, isRetro: ComputedRef<boolean> }`.
 
-- [ ] **Step 1: Write the failing tests.** In `web/tests/useTheme.test.js`, add these cases inside the existing `describe('the saved theme', ...)`, and a second `describe` for `setTheme`. Test names, verbatim, with the key assertion of each:
+- [x] **Step 1: Write the failing tests.** In `web/tests/useTheme.test.js`, add these cases inside the existing `describe('the saved theme', ...)`, and a second `describe` for `setTheme`. Test names, verbatim, with the key assertion of each:
 
   ```
   it('reads retro-light from the current key')
@@ -207,10 +207,10 @@ This slice makes the two retro themes exist: the saved choice is read, applied b
 
   Each clears `localStorage` and `delete document.documentElement.dataset.theme` first. The key assertions are `document.documentElement.dataset.theme` equal to the saved value, `undefined` for the unknown and old-key retro cases, and `localStorage.getItem('diskette.theme')` equal to `'light'` and `localStorage.getItem('dk-theme')` null for the move.
 
-- [ ] **Step 2: Run them, watch them fail.** Run in the repository root: `npm --prefix web test -- tests/useTheme.test.js tests/themeHeadScript.test.js`. The retro reads fail on `expect(theme.value).toBe('retro-light')` (received `'system'`), and the head script tests fail on `dataset.theme` being `undefined`. The old-key and unknown cases pass before the change, which is expected: they guard the new code.
-- [ ] **Step 3: Implement.** In `web/src/composables/useTheme.js` add `const THEMES = ['light', 'dark', 'retro-light', 'retro-dark'];` above `stored`, and rewrite `stored` so the current key is read first and returned when `THEMES.includes(saved)`; otherwise the old key is read, and only `'light'` or `'dark'` there is moved to the current key (set, then remove the old) and returned; anything else returns `'system'`; the whole body stays inside the existing `try` and `catch`. `apply(t)` sets `root.dataset.theme = t` when `THEMES.includes(t)`. Add `const isRetro = computed(() => theme.value === 'retro-light' || theme.value === 'retro-dark');` at module level (import `computed` from `vue`) and return `{ theme, setTheme, isRetro }`. Update the two comments and the `@returns` to name the five values and `isRetro`. In `web/index.html` replace the script with the same logic spelled out for the pre-paint case: read `diskette.theme`; if `['light', 'dark', 'retro-light', 'retro-dark'].indexOf(t) === -1`, read `dk-theme` and, only when it is `light` or `dark`, move it over and use it, else set `t = null`; then `if (t) document.documentElement.dataset.theme = t;`. Mirror the existing script's `try { ... } catch (e) {}` shape. In `web/src/preferences.js` change the comment above `theme` to `// system (absent), light, dark, retro-light or retro-dark`.
-- [ ] **Step 4: Run them, watch them pass.** `npm --prefix web test -- tests/useTheme.test.js tests/themeHeadScript.test.js`. Then show the tests can fail: change `THEMES.includes(saved)` to `saved.startsWith('retro') || ...`, run, watch `falls back to the system for an unknown value in the current key` fail, and restore.
-- [ ] **Step 5: Commit.** `feat: accept the retro themes in the saved theme`
+- [x] **Step 2: Run them, watch them fail.** Run in the repository root: `npm --prefix web test -- tests/useTheme.test.js tests/themeHeadScript.test.js`. The retro reads fail on `expect(theme.value).toBe('retro-light')` (received `'system'`), and the head script tests fail on `dataset.theme` being `undefined`. The old-key and unknown cases pass before the change, which is expected: they guard the new code.
+- [x] **Step 3: Implement.** In `web/src/composables/useTheme.js` add `const THEMES = ['light', 'dark', 'retro-light', 'retro-dark'];` above `stored`, and rewrite `stored` so the current key is read first and returned when `THEMES.includes(saved)`; otherwise the old key is read, and only `'light'` or `'dark'` there is moved to the current key (set, then remove the old) and returned; anything else returns `'system'`; the whole body stays inside the existing `try` and `catch`. `apply(t)` sets `root.dataset.theme = t` when `THEMES.includes(t)`. Add `const isRetro = computed(() => theme.value === 'retro-light' || theme.value === 'retro-dark');` at module level (import `computed` from `vue`) and return `{ theme, setTheme, isRetro }`. Update the two comments and the `@returns` to name the five values and `isRetro`. In `web/index.html` replace the script with the same logic spelled out for the pre-paint case: read `diskette.theme`; if `['light', 'dark', 'retro-light', 'retro-dark'].indexOf(t) === -1`, read `dk-theme` and, only when it is `light` or `dark`, move it over and use it, else set `t = null`; then `if (t) document.documentElement.dataset.theme = t;`. Mirror the existing script's `try { ... } catch (e) {}` shape. In `web/src/preferences.js` change the comment above `theme` to `// system (absent), light, dark, retro-light or retro-dark`.
+- [x] **Step 4: Run them, watch them pass.** `npm --prefix web test -- tests/useTheme.test.js tests/themeHeadScript.test.js`. Then show the tests can fail: change `THEMES.includes(saved)` to `saved.startsWith('retro') || ...`, run, watch `falls back to the system for an unknown value in the current key` fail, and restore.
+- [x] **Step 5: Commit.** `feat: accept the retro themes in the saved theme`
 
 ### Task 2: Diagrams follow Retro Dark
 
@@ -227,7 +227,7 @@ This slice makes the two retro themes exist: the saved choice is read, applied b
 - Consumes: `document.documentElement.dataset.theme` (set by `useTheme`); `window.matchMedia('(prefers-color-scheme: dark)').matches`.
 - Produces: the private `dark(): boolean`, true for `dark` and `retro-dark`, false for `light` and `retro-light`, and the system setting only when no theme is set.
 
-- [ ] **Step 1: Write the failing tests.** In the existing `describe('useMarkdown', ...)` of `web/tests/useMarkdown.test.js`, near `it('redraws the diagrams when the theme changes', ...)`, add. The file's `render`, `DIAGRAM` and `mermaid` mocks are used as the neighbouring tests use them; the system setting is stubbed with `window.matchMedia = () => ({ matches: true, addEventListener() {}, removeEventListener() {} })` and restored in `finally`:
+- [x] **Step 1: Write the failing tests.** In the existing `describe('useMarkdown', ...)` of `web/tests/useMarkdown.test.js`, near `it('redraws the diagrams when the theme changes', ...)`, add. The file's `render`, `DIAGRAM` and `mermaid` mocks are used as the neighbouring tests use them; the system setting is stubbed with `window.matchMedia = () => ({ matches: true, addEventListener() {}, removeEventListener() {} })` and restored in `finally`:
 
   ```
   it('draws diagrams for a dark ground under retro-dark')
@@ -238,10 +238,10 @@ This slice makes the two retro themes exist: the saved choice is read, applied b
     render, wait for 1 render, setTheme('retro-dark'), wait for 2 renders: darkMode true
   ```
 
-- [ ] **Step 2: Run them, watch them fail.** `npm --prefix web test -- tests/useMarkdown.test.js`: `draws diagrams for a dark ground under retro-dark` fails on `darkMode` being `false`.
-- [ ] **Step 3: Implement.** In `dark()` replace `set === 'dark'` with `set === 'dark' || set === 'retro-dark'`. The comment above `dark` is not needed; the line is self-explanatory.
-- [ ] **Step 4: Run them, watch them pass.** Run `npm --prefix web test -- tests/useMarkdown.test.js`. Show the second test can fail: change the condition to `set !== 'light'`, watch `draws diagrams for a light ground under retro-light on a computer set to dark` fail, and restore.
-- [ ] **Step 5: Commit.** `fix: draw diagrams dark under the Retro Dark theme`
+- [x] **Step 2: Run them, watch them fail.** `npm --prefix web test -- tests/useMarkdown.test.js`: `draws diagrams for a dark ground under retro-dark` fails on `darkMode` being `false`.
+- [x] **Step 3: Implement.** In `dark()` replace `set === 'dark'` with `set === 'dark' || set === 'retro-dark'`. The comment above `dark` is not needed; the line is self-explanatory.
+- [x] **Step 4: Run them, watch them pass.** Run `npm --prefix web test -- tests/useMarkdown.test.js`. Show the second test can fail: change the condition to `set !== 'light'`, watch `draws diagrams for a light ground under retro-light on a computer set to dark` fail, and restore.
+- [x] **Step 5: Commit.** `fix: draw diagrams dark under the Retro Dark theme`
 
 ### Task 3: The retro token file and its tests
 
@@ -262,7 +262,7 @@ This slice makes the two retro themes exist: the saved choice is read, applied b
 - Consumes: the first block that follows a selector in a CSS file, as `tokens(selector)` in `web/tests/priorityContrast.test.js` reads it (`css.indexOf('{', css.indexOf(selector))` up to the next `}`); the retro blocks hold no nested braces.
 - Produces: the custom properties below, in `web/src/styles/retro-tokens.css`, and `tokens(css, selector)` in the contrast test (a `css` argument added so one function reads both files).
 
-- [ ] **Step 1: Write the failing tests.**
+- [x] **Step 1: Write the failing tests.**
 
   In `web/tests/priorityContrast.test.js`: read the new file beside the old (`const retroCss = readFileSync(new URL('../src/styles/retro-tokens.css', import.meta.url), 'utf8');`), change `tokens(selector)` to `tokens(css, selector)` and update the three existing calls, and add a `RETRO` constant that `THEMES` spreads, so the new describes below can loop over the retro themes alone:
 
@@ -321,8 +321,8 @@ This slice makes the two retro themes exist: the saved choice is read, applied b
 
   `declarations` needs the `color-scheme` line too, so match it separately with `block.includes(...)`.
 
-- [ ] **Step 2: Run them, watch them fail.** `npm --prefix web test -- tests/priorityContrast.test.js tests/retroTokens.test.js`. They fail because `web/src/styles/retro-tokens.css` does not exist (`ENOENT` on `readFileSync`); once the file exists as an empty file, the assertions fail on `expect(values[name], name).toMatch(...)` and on `toEqual`. A missing file is a missing-name error and does not count, so create the file empty first and run again to see the assertion failures.
-- [ ] **Step 3: Implement.** Write `web/src/styles/retro-tokens.css` with the content below (one declaration per line, formatted as Prettier formats CSS), add `import '@/styles/retro-tokens.css';` to `web/src/main.js` between the `imago-tokens.css` and `imago-components.css` imports, add `'src/styles/retro-tokens.css'` to `ignoreFiles` in `web/stylelint.config.js`, and add one sentence to the header of `web/src/styles/imago-tokens.css` after its second comment: `/* The Retro Light and Retro Dark themes, with the colors taken from the diskette logo, are in retro-tokens.css, which loads after this file. */`.
+- [x] **Step 2: Run them, watch them fail.** `npm --prefix web test -- tests/priorityContrast.test.js tests/retroTokens.test.js`. They fail because `web/src/styles/retro-tokens.css` does not exist (`ENOENT` on `readFileSync`); once the file exists as an empty file, the assertions fail on `expect(values[name], name).toMatch(...)` and on `toEqual`. A missing file is a missing-name error and does not count, so create the file empty first and run again to see the assertion failures.
+- [x] **Step 3: Implement.** Write `web/src/styles/retro-tokens.css` with the content below (one declaration per line, formatted as Prettier formats CSS), add `import '@/styles/retro-tokens.css';` to `web/src/main.js` between the `imago-tokens.css` and `imago-components.css` imports, add `'src/styles/retro-tokens.css'` to `ignoreFiles` in `web/stylelint.config.js`, and add one sentence to the header of `web/src/styles/imago-tokens.css` after its second comment: `/* The Retro Light and Retro Dark themes, with the colors taken from the diskette logo, are in retro-tokens.css, which loads after this file. */`.
 
   ```css
   /* Tokens the retro themes change. Light and Dark keep today's look: each token in this block holds the reference the code used before the retro themes, so a component reads one name in every theme. */
@@ -528,8 +528,8 @@ This slice makes the two retro themes exist: the saved choice is read, applied b
   ```
 
   The two retro blocks hold no `--*-tint` token: the tints in `imago-tokens.css` are `color-mix` over the base colors on the same element, so they follow the retro base colors without a restatement. The values are the ones in `mockup/styles/tokens.css` in this ticket's folder, which `mockup/snapshots/palette.html` shows with their contrast ratios.
-- [ ] **Step 4: Run them, watch them pass.** `npm --prefix web test -- tests/priorityContrast.test.js tests/retroTokens.test.js`, then `npm --prefix web run lint:css` and `npm --prefix web run lint:format`. If a contrast pair fails, report the pair and its ratio; do not change a hex value. Show the cascade test can fail: delete `--seq-7` from the Retro Light block, watch `retro-light sets every token the dark block of the Gesso copy sets` fail, and restore it; change `--lane-todo` in the default block to `var(--primary)`, watch `keeps Light and Dark on today's references` fail, and restore it.
-- [ ] **Step 5: Commit.** `feat: add the Retro Light and Retro Dark token blocks`
+- [x] **Step 4: Run them, watch them pass.** `npm --prefix web test -- tests/priorityContrast.test.js tests/retroTokens.test.js`, then `npm --prefix web run lint:css` and `npm --prefix web run lint:format`. If a contrast pair fails, report the pair and its ratio; do not change a hex value. Show the cascade test can fail: delete `--seq-7` from the Retro Light block, watch `retro-light sets every token the dark block of the Gesso copy sets` fail, and restore it; change `--lane-todo` in the default block to `var(--primary)`, watch `keeps Light and Dark on today's references` fail, and restore it.
+- [x] **Step 5: Commit.** `feat: add the Retro Light and Retro Dark token blocks`
 
 ### Testing
 
@@ -576,7 +576,7 @@ This slice makes the components read the new tokens: the bars, the search trigge
 - Consumes: `Sheet` props `bgColor` (string), `Toolbar` prop `bgColor`; the tokens `--chrome`, `--field-fill`, `--outline-fill`, `--sidebar-border`, `--sidebar-hover` and `--sidebar-active` from `web/src/styles/retro-tokens.css`.
 - Produces: `Sheet` classes `sheet-bg-color-chrome` and `sheet-bg-color-field`, which set `--sheet-bg-color` to `var(--chrome)` and `var(--field-fill)`.
 
-- [ ] **Step 1: Write the failing tests.** Verbatim names and key assertions:
+- [x] **Step 1: Write the failing tests.** Verbatim names and key assertions:
 
   ```
   Sheet.test.js:    it('gives a chrome sheet its class')       expect(mount({ bgColor: 'chrome' }).classList.contains('sheet-bg-color-chrome')).toBe(true)
@@ -589,10 +589,10 @@ This slice makes the components read the new tokens: the bars, the search trigge
   ```
 
   Use each file's own `mount` or `render` helper. `AppBar.test.js` uses `await mount({ default: () => h('i') })` and its returned `header`.
-- [ ] **Step 2: Run them, watch them fail.** `npm --prefix web test -- tests/Sheet.test.js tests/Toolbar.test.js tests/AppBar.test.js tests/PageHeader.test.js tests/CommandPaletteTrigger.test.js`: each new case fails on `toBe(true)` (received `false`, because `sheet-bg-color-sidebar`, `sheet-bg-color-surface` and `sheet-bg-color-bg` are the current classes).
-- [ ] **Step 3: Implement.** In `Sheet.vue` widen the `bgColor` JSDoc and the `PropType` union to add `'chrome'` and `'field'`, with one clause each in the JSDoc (`chrome` is the fill of the app bar and page headers, `field` is the fill of a field set on a bar), and add two scoped rules after `.sheet-bg-color-sidebar`: `.sheet-bg-color-chrome { --sheet-bg-color: var(--chrome); }` and `.sheet-bg-color-field { --sheet-bg-color: var(--field-fill); }`. In `Toolbar.vue` add `'chrome'` to the `bgColor` union and its JSDoc. In `AppBar.vue` pass `bg-color="chrome"`, in `PageHeader.vue` pass `bg-color="chrome"`, in `CommandPaletteTrigger.vue` pass `bg-color="field"`. In `Button.vue`, in the `.button-variant-outline` rule, add `background: var(--outline-fill);` and update the comment above the rule to say the fill is the `--outline-fill` token, transparent in Light and Dark, so an outline button over a retro bar reads white. In `Sidebar.vue`, add to the scoped `.sidebar` rule the three lines `--border: var(--sidebar-border);`, `--hover: var(--sidebar-hover);` and `--accent-soft: var(--sidebar-active);` with a comment that says the sidebar's rows, divider and footer read these three names, so a theme gives the sidebar its own. The mockup in this ticket's folder is a frozen design record, so its `mockup/styles/mock.css` is not changed.
-- [ ] **Step 4: Run them, watch them pass.** Run `npm --prefix web test -- tests/Sheet.test.js tests/Toolbar.test.js tests/AppBar.test.js tests/PageHeader.test.js tests/CommandPaletteTrigger.test.js`, then `npm --prefix web run lint`. Show one test can fail: change `AppBar.vue` back to `bg-color="sidebar"`, watch `draws on the chrome fill` fail, and restore.
-- [ ] **Step 5: Commit.** `feat: read bar, search, outline and sidebar fills from tokens`
+- [x] **Step 2: Run them, watch them fail.** `npm --prefix web test -- tests/Sheet.test.js tests/Toolbar.test.js tests/AppBar.test.js tests/PageHeader.test.js tests/CommandPaletteTrigger.test.js`: each new case fails on `toBe(true)` (received `false`, because `sheet-bg-color-sidebar`, `sheet-bg-color-surface` and `sheet-bg-color-bg` are the current classes).
+- [x] **Step 3: Implement.** In `Sheet.vue` widen the `bgColor` JSDoc and the `PropType` union to add `'chrome'` and `'field'`, with one clause each in the JSDoc (`chrome` is the fill of the app bar and page headers, `field` is the fill of a field set on a bar), and add two scoped rules after `.sheet-bg-color-sidebar`: `.sheet-bg-color-chrome { --sheet-bg-color: var(--chrome); }` and `.sheet-bg-color-field { --sheet-bg-color: var(--field-fill); }`. In `Toolbar.vue` add `'chrome'` to the `bgColor` union and its JSDoc. In `AppBar.vue` pass `bg-color="chrome"`, in `PageHeader.vue` pass `bg-color="chrome"`, in `CommandPaletteTrigger.vue` pass `bg-color="field"`. In `Button.vue`, in the `.button-variant-outline` rule, add `background: var(--outline-fill);` and update the comment above the rule to say the fill is the `--outline-fill` token, transparent in Light and Dark, so an outline button over a retro bar reads white. In `Sidebar.vue`, add to the scoped `.sidebar` rule the three lines `--border: var(--sidebar-border);`, `--hover: var(--sidebar-hover);` and `--accent-soft: var(--sidebar-active);` with a comment that says the sidebar's rows, divider and footer read these three names, so a theme gives the sidebar its own. The mockup in this ticket's folder is a frozen design record, so its `mockup/styles/mock.css` is not changed.
+- [x] **Step 4: Run them, watch them pass.** Run `npm --prefix web test -- tests/Sheet.test.js tests/Toolbar.test.js tests/AppBar.test.js tests/PageHeader.test.js tests/CommandPaletteTrigger.test.js`, then `npm --prefix web run lint`. Show one test can fail: change `AppBar.vue` back to `bg-color="sidebar"`, watch `draws on the chrome fill` fail, and restore.
+- [x] **Step 5: Commit.** `feat: read bar, search, outline and sidebar fills from tokens`
 
 Covered by: the class tests above for the wiring, and the Phase 2 Manual for the colors.
 
@@ -616,7 +616,7 @@ States to check in a real browser (Phase 2 Manual): hover on the search trigger 
 - Consumes: `columnDot(name: string): string` in `web/src/composables/useBoard.js`, exported through `useBoard()`; `ProgressBar` takes `color` from the shared set; `useTheme()`'s `isRetro`; the tokens `--lane-*`, `--priority-*` and `--priority-label`.
 - Produces: `columnDot` returns `var(--lane-backlog)`, `var(--lane-todo)`, `var(--lane-in-progress)`, `var(--lane-review)` or `var(--lane-done)` for the five known columns and `var(--secondary)` for any other; `SprintProgress` gives its `ProgressBar` `color="success"` in Light and Dark and `color="primary"` in a retro theme.
 
-- [ ] **Step 1: Write the failing tests.** Verbatim:
+- [x] **Step 1: Write the failing tests.** Verbatim:
 
   ```
   useBoard.test.js:  describe('useBoard columnDot')
@@ -633,10 +633,10 @@ States to check in a real browser (Phase 2 Manual): hover on the search trigger 
   ```
 
   The first two `SprintProgress` cases guard that Light and Dark still go through `color="success"`; the last uses non-round input (3 of 8).
-- [ ] **Step 2: Run them, watch them fail.** `npm --prefix web test -- tests/useBoard.test.js tests/SprintProgress.test.js`: the `columnDot` case fails on `toEqual` (received `'var(--secondary)'`, `'var(--info)'`, and so on), and `draws a primary bar in a retro theme` fails on `toBe('primary')` (received `'success'`).
-- [ ] **Step 3: Implement.** In `useBoard.js` change `DOTS` to `backlog: 'var(--lane-backlog)'`, `todo: 'var(--lane-todo)'`, `'in-progress': 'var(--lane-in-progress)'`, `review: 'var(--lane-review)'`, `done: 'var(--lane-done)'` and keep `columnDot`'s `|| 'var(--secondary)'`. In `PriorityMark.vue` change the five tone rules to `color: var(--priority-critical)`, `var(--priority-high)`, `var(--priority-medium)`, `var(--priority-low)` and `var(--priority-trivial)`, and give `.priority-mark-label` `color: var(--priority-label);`, with a comment that the token is `currentcolor` in Light and Dark, so the name takes the icon's tone, and `--text` in the retro themes. In `SprintProgress.vue` import `useTheme`, read `isRetro` from it, and give the `ProgressBar` `:color="isRetro ? 'primary' : 'success'"`: Light and Dark keep `success`, the retro themes draw `primary`.
-- [ ] **Step 4: Run them, watch them pass.** Run `npm --prefix web test -- tests/useBoard.test.js tests/SprintProgress.test.js`, then `npm --prefix web run lint`. Show one test can fail: change `'var(--lane-todo)'` back to `'var(--info)'`, watch `names a lane token for each known column` fail, and restore.
-- [ ] **Step 5: Commit.** `feat: read lane, priority and sprint bar colors from tokens`
+- [x] **Step 2: Run them, watch them fail.** `npm --prefix web test -- tests/useBoard.test.js tests/SprintProgress.test.js`: the `columnDot` case fails on `toEqual` (received `'var(--secondary)'`, `'var(--info)'`, and so on), and `draws a primary bar in a retro theme` fails on `toBe('primary')` (received `'success'`).
+- [x] **Step 3: Implement.** In `useBoard.js` change `DOTS` to `backlog: 'var(--lane-backlog)'`, `todo: 'var(--lane-todo)'`, `'in-progress': 'var(--lane-in-progress)'`, `review: 'var(--lane-review)'`, `done: 'var(--lane-done)'` and keep `columnDot`'s `|| 'var(--secondary)'`. In `PriorityMark.vue` change the five tone rules to `color: var(--priority-critical)`, `var(--priority-high)`, `var(--priority-medium)`, `var(--priority-low)` and `var(--priority-trivial)`, and give `.priority-mark-label` `color: var(--priority-label);`, with a comment that the token is `currentcolor` in Light and Dark, so the name takes the icon's tone, and `--text` in the retro themes. In `SprintProgress.vue` import `useTheme`, read `isRetro` from it, and give the `ProgressBar` `:color="isRetro ? 'primary' : 'success'"`: Light and Dark keep `success`, the retro themes draw `primary`.
+- [x] **Step 4: Run them, watch them pass.** Run `npm --prefix web test -- tests/useBoard.test.js tests/SprintProgress.test.js`, then `npm --prefix web run lint`. Show one test can fail: change `'var(--lane-todo)'` back to `'var(--info)'`, watch `names a lane token for each known column` fail, and restore.
+- [x] **Step 5: Commit.** `feat: read lane, priority and sprint bar colors from tokens`
 
 Covered by: the tests above for the strings and the class, and the Phase 2 Manual for the colors.
 
@@ -658,7 +658,7 @@ States to check in a real browser (Phase 2 Manual): hover on a card and on a pri
 - Consumes: `useTheme(): { isRetro: ComputedRef<boolean>, setTheme }` from Task 1; `Chip` props `color` and the attribute pass-through of `class` and `style` to its `Sheet` root.
 - Produces: `useLabels(): { labelColor: (name: string) => 'primary' | 'error' | 'success' | 'info' | 'warning', labelStripe: (name: string) => 'green' | 'lime' | 'yellow' | 'orange' | 'red' | 'plum' | 'violet' | undefined }`. `labelStripe` is `undefined` unless a retro theme is on.
 
-- [ ] **Step 1: Write the failing tests.** Give `web/tests/useLabels.test.js` the first line `// @vitest-environment happy-dom` (the module now imports `useTheme.js`, which touches `document` when it loads), import `useTheme`, and add an `afterEach(() => useTheme().setTheme('system'))`. Verbatim:
+- [x] **Step 1: Write the failing tests.** Give `web/tests/useLabels.test.js` the first line `// @vitest-environment happy-dom` (the module now imports `useTheme.js`, which touches `document` when it loads), import `useTheme`, and add an `afterEach(() => useTheme().setTheme('system'))`. Verbatim:
 
   ```
   useLabels.test.js
@@ -690,8 +690,8 @@ States to check in a real browser (Phase 2 Manual): hover on a card and on a pri
   ```
 
   The `LabelChip` tests import `useTheme` from `@/composables/useTheme.js` and clean up with `setTheme('system')` in the existing `afterEach`.
-- [ ] **Step 2: Run them, watch them fail.** `npm --prefix web test -- tests/useLabels.test.js tests/LabelChip.test.js`: the new `useLabels` cases fail on `labelStripe is not a function` (a missing name), so first add `labelStripe` as a stub that returns `undefined` and run again: `gives each fixed label its hue family in the retro themes` fails on `toEqual` (received an array of `undefined`) and `draws its stripe in a retro theme` fails on `toBe(true)`.
-- [ ] **Step 3: Implement.** In `web/src/composables/useLabels.js`: lift the loop into a private `hash(name)` above both functions (`let h = 0; for (...) h = (h * 31 + name.charCodeAt(i)) >>> 0; return h;`), let `labelColor` call it and keep `COLORS[hash(name) % COLORS.length]` and the `Object.hasOwn` check exactly, add `const STRIPE_LABELS = { editor: 'violet', bug: 'red', models: 'green', ux: 'plum', infra: 'orange' };` and `const STRIPES = ['green', 'lime', 'yellow', 'orange', 'red', 'plum', 'violet'];`, and add `labelStripe(name)`: `if (!isRetro.value) return undefined; if (Object.hasOwn(STRIPE_LABELS, name)) return STRIPE_LABELS[name]; return STRIPES[hash(name) % STRIPES.length];` where `const { isRetro } = useTheme();` is read once at module level (import `useTheme` from `@/composables/useTheme.js`). Update the file's top comment and the JSDoc `@returns` to list both functions. In `LabelChip.vue`: `const { labelColor, labelStripe } = useLabels();`, a `computed` named `stripe` over `labelStripe(props.text)`, and on the `Chip` add `:class="{ 'label-chip-striped': stripe }"` and `:style="stripe ? { '--label-stripe': `var(--label-${stripe})`, '--label-stripe-soft': `var(--label-${stripe}-soft)` } : undefined"`. Add a scoped style block:
+- [x] **Step 2: Run them, watch them fail.** `npm --prefix web test -- tests/useLabels.test.js tests/LabelChip.test.js`: the new `useLabels` cases fail on `labelStripe is not a function` (a missing name), so first add `labelStripe` as a stub that returns `undefined` and run again: `gives each fixed label its hue family in the retro themes` fails on `toEqual` (received an array of `undefined`) and `draws its stripe in a retro theme` fails on `toBe(true)`.
+- [x] **Step 3: Implement.** In `web/src/composables/useLabels.js`: lift the loop into a private `hash(name)` above both functions (`let h = 0; for (...) h = (h * 31 + name.charCodeAt(i)) >>> 0; return h;`), let `labelColor` call it and keep `COLORS[hash(name) % COLORS.length]` and the `Object.hasOwn` check exactly, add `const STRIPE_LABELS = { editor: 'violet', bug: 'red', models: 'green', ux: 'plum', infra: 'orange' };` and `const STRIPES = ['green', 'lime', 'yellow', 'orange', 'red', 'plum', 'violet'];`, and add `labelStripe(name)`: `if (!isRetro.value) return undefined; if (Object.hasOwn(STRIPE_LABELS, name)) return STRIPE_LABELS[name]; return STRIPES[hash(name) % STRIPES.length];` where `const { isRetro } = useTheme();` is read once at module level (import `useTheme` from `@/composables/useTheme.js`). Update the file's top comment and the JSDoc `@returns` to list both functions. In `LabelChip.vue`: `const { labelColor, labelStripe } = useLabels();`, a `computed` named `stripe` over `labelStripe(props.text)`, and on the `Chip` add `:class="{ 'label-chip-striped': stripe }"` and `:style="stripe ? { '--label-stripe': `var(--label-${stripe})`, '--label-stripe-soft': `var(--label-${stripe}-soft)` } : undefined"`. Add a scoped style block:
 
   ```css
   /* A retro theme gives each label one of seven stripes: the chip's color, label color and tint come from the stripe, and its text is the stripe color itself, which the token tests hold to 4.5:1 on its fill. The doubled class outranks Chip's soft color rule. */
@@ -705,8 +705,8 @@ States to check in a real browser (Phase 2 Manual): hover on a card and on a pri
   ```
 
   The mockup in this ticket's folder is a frozen design record, so its `mockup/styles/mock.css` is not changed.
-- [ ] **Step 4: Run them, watch them pass.** Run `npm --prefix web test -- tests/useLabels.test.js tests/LabelChip.test.js`, then `npm --prefix web test` and `npm --prefix web run lint`. Show the tests can fail: make `labelStripe` return a stripe in every theme, watch `gives no stripe outside the retro themes` fail; change the hash multiplier in `labelColor` from `31` to `33`, watch `gives each label its color` fail, and restore both.
-- [ ] **Step 5: Commit.** `feat: draw labels in seven stripes under the retro themes`
+- [x] **Step 4: Run them, watch them pass.** Run `npm --prefix web test -- tests/useLabels.test.js tests/LabelChip.test.js`, then `npm --prefix web test` and `npm --prefix web run lint`. Show the tests can fail: make `labelStripe` return a stripe in every theme, watch `gives no stripe outside the retro themes` fail; change the hash multiplier in `labelColor` from `31` to `33`, watch `gives each label its color` fail, and restore both.
+- [x] **Step 5: Commit.** `feat: draw labels in seven stripes under the retro themes`
 
 Covered by: the tests above for the mapping and the class, and the Phase 2 Manual for the colors.
 
@@ -897,7 +897,7 @@ This slice adds the two buttons to Settings so a user can choose the retro theme
 - The Theme row is laid out 3 + 2: System, Light and Dark on the first row, Retro Light and Retro Dark on the second (chosen by the user on 2026-12-09). It is built from layout primitives: a `Flex` (`direction="column"`, `gap="small"`, the row gap) that carries `role="group"` and the Theme title's `aria-labelledby`, holding two `ButtonGroup` rows, each `grow wrap gap="small"` with `role="presentation"` so the five buttons sit in one labelled group. The rows come from a `themeRows` list in `SettingsModal.vue`; no `nth-child` rule or fixed pixel offset is involved.
 - Produces: `makeWrapProps(defaults?: { wrap?: boolean }): { wrap: { type: BooleanConstructor, default: boolean } }`, spread by `Flex`, `ButtonGroup`, `PageHeader` and `SearchHeader`; `ButtonGroup` adds the class `button-group-wrap` when `wrap` is true; `IconSave`; the `themes` array with keys `system`, `light`, `dark`, `retro-light`, `retro-dark`.
 
-- [ ] **Step 1: Write the failing tests.** In `web/tests/SettingsModal.test.js` change the expected first entry of `reads one set of section texts` to `"Choose the board's colors. System follows your computer's light or dark setting. Retro Light and Retro Dark take their colors from the diskette logo."` and add, in the `describe('SettingsModal Epics card and copy', ...)` block that holds the Theme test:
+- [x] **Step 1: Write the failing tests.** In `web/tests/SettingsModal.test.js` change the expected first entry of `reads one set of section texts` to `"Choose the board's colors. System follows your computer's light or dark setting. Retro Light and Retro Dark take their colors from the diskette logo."` and add, in the `describe('SettingsModal Epics card and copy', ...)` block that holds the Theme test:
 
   ```
   it('offers five theme buttons in order')
@@ -923,10 +923,10 @@ This slice adds the two buttons to Settings so a user can choose the retro theme
   it('keeps the grow class with wrap') expect(mount({ grow: true, wrap: true }).classList.contains('button-group-grow')).toBe(true)
   ```
 
-- [ ] **Step 2: Run them, watch them fail.** `npm --prefix web test -- tests/SettingsModal.test.js tests/ButtonGroup.test.js`: `offers five theme buttons in order` fails on `toEqual` (received three labels), `reads one set of section texts` fails on the Appearance string, and `wraps when asked` fails on `toBe(true)`.
-- [ ] **Step 3: Implement.** Create `IconSave.vue` in the format of `IconSun.vue` with its first-line HTML comment naming Lucide `save` and `https://lucide.dev/icons/save`, fetching its children from `https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/save.svg` and keeping them unchanged (on the day of this plan the file holds three paths: `M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z`, `M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7` and `M7 3v4a1 1 0 0 0 1 1h7`). Create `web/src/props/makeWrapProps.js` in the shape of `makeDisabledProps.js`: `import { usePropDefaults } from '@/composables/usePropDefaults.js';`, `const { applyDefaults } = usePropDefaults();`, a module-level `wrapProps` object holding `/** Whether children wrap onto further lines when they do not fit. */ wrap: { type: Boolean, default: false }`, and `export const makeWrapProps = (defaults) => applyDefaults(wrapProps, defaults);` with a JSDoc comment (`The wrap prop, shared by the layout containers and the button group.`, `@param {{ wrap?: boolean }} [defaults] - The default a component sets for wrap, by name.`, `@returns {typeof wrapProps} The options object to spread into defineProps.`). In `Flex.vue` import it, delete the hand-written `wrap` key and its comment, and add `...makeWrapProps(),` after `...makeLayoutProps(),`. Do the same in `web/src/components/shells/PageHeader.vue` and `web/src/components/shells/SearchHeader.vue`: delete each hand-written `wrap` key and its comment and spread `...makeWrapProps(),` in its place. In `ButtonGroup.vue` import it, add `...makeWrapProps(),` after `...makeGapProps({ gap: 'x-small' }),`, add `{ 'button-group-wrap': props.wrap }` to the class list, and add the rules `.button-group-wrap { flex-wrap: wrap; }` and `.button-group-grow.button-group-wrap :slotted(*) { flex: 1 1 auto; }` (a wrapping row sizes each button by its content, then shares the leftover width, so five buttons break onto a second row on a phone and fill one row on a wide screen). In `SettingsModal.vue` import `IconSave`, extend the `themes` array and its `@type` with `{ key: 'retro-light', label: 'Retro Light', icon: IconSave }` and `{ key: 'retro-dark', label: 'Retro Dark', icon: IconSave }`, render the buttons in two `ButtonGroup` rows inside one labelled `Flex` (`<Flex direction="column" gap="small" role="group" :aria-labelledby="titleId">` holding `<ButtonGroup v-for="(row, i) in themeRows" grow wrap gap="small" role="presentation">`), and set the `SettingsSection` text to `Choose the board's colors. System follows your computer's light or dark setting. Retro Light and Retro Dark take their colors from the diskette logo.` Keep the `@media (max-width: 760px)` rule for `.settings-modal-theme-button` and the autofocus. The Theme row is laid out 3 + 2: System, Light and Dark on the first row, Retro Light and Retro Dark on the second (chosen by the user on 2026-12-09): `themeRows` is `[themes.slice(0, 3), themes.slice(3)]`, and the layout comes from the two `ButtonGroup` rows with no scoped `flex-basis` rule.
-- [ ] **Step 4: Run them, watch them pass.** Run `npm --prefix web test -- tests/SettingsModal.test.js tests/ButtonGroup.test.js tests/Flex.test.js`, then `npm --prefix web test` (every existing Flex caller test still passes) and `npm --prefix web run lint`. Show one test can fail: put all five buttons in one `ButtonGroup` in `SettingsModal.vue`, watch `lays the theme buttons out in a row of three and a row of two` fail, and restore it; remove `...makeWrapProps()` from `ButtonGroup.vue`, watch `wraps when asked` fail, and restore it.
-- [ ] **Step 5: Commit.** `feat: offer Retro Light and Retro Dark in Settings`
+- [x] **Step 2: Run them, watch them fail.** `npm --prefix web test -- tests/SettingsModal.test.js tests/ButtonGroup.test.js`: `offers five theme buttons in order` fails on `toEqual` (received three labels), `reads one set of section texts` fails on the Appearance string, and `wraps when asked` fails on `toBe(true)`.
+- [x] **Step 3: Implement.** Create `IconSave.vue` in the format of `IconSun.vue` with its first-line HTML comment naming Lucide `save` and `https://lucide.dev/icons/save`, fetching its children from `https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/save.svg` and keeping them unchanged (on the day of this plan the file holds three paths: `M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z`, `M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7` and `M7 3v4a1 1 0 0 0 1 1h7`). Create `web/src/props/makeWrapProps.js` in the shape of `makeDisabledProps.js`: `import { usePropDefaults } from '@/composables/usePropDefaults.js';`, `const { applyDefaults } = usePropDefaults();`, a module-level `wrapProps` object holding `/** Whether children wrap onto further lines when they do not fit. */ wrap: { type: Boolean, default: false }`, and `export const makeWrapProps = (defaults) => applyDefaults(wrapProps, defaults);` with a JSDoc comment (`The wrap prop, shared by the layout containers and the button group.`, `@param {{ wrap?: boolean }} [defaults] - The default a component sets for wrap, by name.`, `@returns {typeof wrapProps} The options object to spread into defineProps.`). In `Flex.vue` import it, delete the hand-written `wrap` key and its comment, and add `...makeWrapProps(),` after `...makeLayoutProps(),`. Do the same in `web/src/components/shells/PageHeader.vue` and `web/src/components/shells/SearchHeader.vue`: delete each hand-written `wrap` key and its comment and spread `...makeWrapProps(),` in its place. In `ButtonGroup.vue` import it, add `...makeWrapProps(),` after `...makeGapProps({ gap: 'x-small' }),`, add `{ 'button-group-wrap': props.wrap }` to the class list, and add the rules `.button-group-wrap { flex-wrap: wrap; }` and `.button-group-grow.button-group-wrap :slotted(*) { flex: 1 1 auto; }` (a wrapping row sizes each button by its content, then shares the leftover width, so five buttons break onto a second row on a phone and fill one row on a wide screen). In `SettingsModal.vue` import `IconSave`, extend the `themes` array and its `@type` with `{ key: 'retro-light', label: 'Retro Light', icon: IconSave }` and `{ key: 'retro-dark', label: 'Retro Dark', icon: IconSave }`, render the buttons in two `ButtonGroup` rows inside one labelled `Flex` (`<Flex direction="column" gap="small" role="group" :aria-labelledby="titleId">` holding `<ButtonGroup v-for="(row, i) in themeRows" grow wrap gap="small" role="presentation">`), and set the `SettingsSection` text to `Choose the board's colors. System follows your computer's light or dark setting. Retro Light and Retro Dark take their colors from the diskette logo.` Keep the `@media (max-width: 760px)` rule for `.settings-modal-theme-button` and the autofocus. The Theme row is laid out 3 + 2: System, Light and Dark on the first row, Retro Light and Retro Dark on the second (chosen by the user on 2026-12-09): `themeRows` is `[themes.slice(0, 3), themes.slice(3)]`, and the layout comes from the two `ButtonGroup` rows with no scoped `flex-basis` rule.
+- [x] **Step 4: Run them, watch them pass.** Run `npm --prefix web test -- tests/SettingsModal.test.js tests/ButtonGroup.test.js tests/Flex.test.js`, then `npm --prefix web test` (every existing Flex caller test still passes) and `npm --prefix web run lint`. Show one test can fail: put all five buttons in one `ButtonGroup` in `SettingsModal.vue`, watch `lays the theme buttons out in a row of three and a row of two` fail, and restore it; remove `...makeWrapProps()` from `ButtonGroup.vue`, watch `wraps when asked` fail, and restore it.
+- [x] **Step 5: Commit.** `feat: offer Retro Light and Retro Dark in Settings`
 
 Covered by: the tests above for the buttons and the storage, and the Phase 3 Manual for the layout.
 
@@ -946,17 +946,17 @@ States to check in a real browser (Phase 3 Manual): hover on each theme button, 
 - Consumes: the Features list under the `## Features` heading.
 - Produces: one list item.
 
-- [ ] **Step 1: Write the line.** After the item that begins `**A web board in the binary.**`, add: `- **Themes.** The board follows your computer's light or dark setting, or you pick Light or Dark, or Retro Light or Retro Dark, whose colors come from the diskette logo.` The README lists shipped features only, so the line goes in as the themes ship.
-- [ ] **Step 2: Check it.** Reread the Features list for one sentence shape per item and no em or en dash.
-- [ ] **Step 3: Commit.** `docs: mention the retro themes in the README`
+- [x] **Step 1: Write the line.** After the item that begins `**A web board in the binary.**`, add: `- **Themes.** The board follows your computer's light or dark setting, or you pick Light or Dark, or Retro Light or Retro Dark, whose colors come from the diskette logo.` The README lists shipped features only, so the line goes in as the themes ship.
+- [x] **Step 2: Check it.** Reread the Features list for one sentence shape per item and no em or en dash.
+- [x] **Step 3: Commit.** `docs: mention the retro themes in the README`
 
 Covered by: Spec VP-8, read directly.
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/SettingsModal.test.js` (five buttons in order, the saved retro theme pressed, a retro choice saved and applied, System removing it, the one labelled group, the rows of three and two, the Appearance text) and `web/tests/ButtonGroup.test.js` (the wrap class). Run `npm --prefix web test` and `npm --prefix web run lint`.
-- [ ] **Feature** · N/A: no route, API or CLI behaviour changes.
-- [ ] **Verification** · Spec VP-1, VP-7 and VP-8, once their Verified when lines hold; use the `verification` skill.
+- [x] **Unit** · `web/tests/SettingsModal.test.js` (five buttons in order, the saved retro theme pressed, a retro choice saved and applied, System removing it, the one labelled group, the rows of three and two, the Appearance text) and `web/tests/ButtonGroup.test.js` (the wrap class). Run `npm --prefix web test` and `npm --prefix web run lint`.
+- [x] **Feature** · N/A: no route, API or CLI behaviour changes.
+- [x] **Verification** · Spec VP-1, VP-7 and VP-8, once their Verified when lines hold; use the `verification` skill.
 
 ##### Manual *(covers VP-1, VP-7, VP-8)*
 
@@ -978,8 +978,8 @@ Covered by: Spec VP-8, read directly.
 
 ## User Testing Guide
 
-*Rehearsal pending.*
-*Needs you: nothing.*
+*Rehearsed 2026-12-09: driven once, 14 steps corrected and re-driven.*
+*Needs you: steps 1 and 24 (the computer's light and dark setting).*
 
 ### Setup
 
@@ -1005,38 +1005,68 @@ Covered by: Spec VP-8, read directly.
    ../../diskette edit SEL-0008 --priority Trivial --label constructor --label label-1 --label label-2
    ```
 
-4. The agent starts the board and leaves it running. In `/storage/development/lioneil/diskette/.dev/demo`, run:
+4. The agent gives `SEL-0002` a body with a diagram, for the diagram step. In `/storage/development/lioneil/diskette/.dev/demo`, run:
 
    ```
-   /storage/development/lioneil/diskette/diskette serve --port 7700
+   ../../diskette edit SEL-0002 --body "$(printf 'A flow of three steps.\n\n\x60\x60\x60mermaid\nflowchart LR\n  A[Start] --> B[Build] --> C[Ship]\n\x60\x60\x60\n')"
    ```
 
-   The board is at http://localhost:7700.
+5. The agent starts the board and leaves it running. In `/storage/development/lioneil/diskette/.dev/demo`, run:
+
+   ```
+   /storage/development/lioneil/diskette/diskette serve --port 7720
+   ```
+
+   The board is at http://localhost:7720 (port 7700 is left free for a board you already serve).
 
 ### Walkthrough *(covers VP-1, VP-2, VP-3, VP-4, VP-5, VP-6, VP-7, VP-8)*
 
-1. Open http://localhost:7700 in a browser window about 1440 px wide, with the computer set to light.
-2. Open Settings with the gear button in the top bar, and expect five theme buttons in two rows: System, Light and Dark, then Retro Light and Retro Dark.
-3. Click Light. Look at the Board page: expect white bars, a grey search field, a cobalt blue accent, and label chips in five colors. Note how the labels `editor`, `bug`, `models`, `ux` and `infra` look.
-4. Click Dark and expect the graphite board with its blue accent and the same five label colors in their dark form.
-5. Click Retro Light. Expect the whole board to turn to a very light warm paper tone, the top bar and the page header on that same tone, the search field and the cards white, the sidebar a slightly deeper warm tint, and a violet accent.
-6. On the Board page in Retro Light, look at the lane headers and expect five dots: grey, violet, yellow, orange, green.
-7. Look at the card priority marks in Retro Light and expect the icons red, orange, yellow, green and violet for Critical, High, Medium, Low and Trivial, with each priority name in plain dark text.
-8. Look at the labels in Retro Light and expect `editor` violet, `bug` red, `models` green, `ux` plum and `infra` orange, each on a stronger tint of its own color, and the other labels spread over green, lime, yellow, orange, red, plum or violet.
-9. Open the Planning page and expect the active sprint's progress bar to fill in violet.
-10. Hover a sidebar row and expect a slightly deeper warm hover; click a row and expect a warm selected row with a violet icon.
-11. Press Tab until the search field has focus and expect a violet focus ring.
-12. Click Retro Dark in Settings and expect today's graphite with a violet accent, the top bar and page header on the darkest tone, the search field and cards one shade lighter, and the sidebar a shade apart.
-13. Look at the lane dots, priority marks, labels and sprint bar in Retro Dark and expect lighter stripe colors that read well on the dark ground.
-14. Open a ticket whose body holds a diagram, if the demo project has one, and expect the diagram readable in Retro Dark; click Retro Light and expect it readable there too.
-15. Reload the page and expect the chosen retro theme from the first paint, with no flash of another look.
-16. Open the developer console and run `localStorage.setItem('diskette.theme', 'retro-sepia')`, reload, and expect the page to follow the computer's setting.
-17. Open Settings, click System with the computer set to light and expect the Light look; set the computer to dark and expect the Dark look, never a retro theme.
-18. Click Light, close Settings and open it again so focus starts on Light. Press Tab to move to Dark, press Enter, and expect that theme to apply with focus staying on the button; press Tab again, then Space on Retro Light, and expect that theme to apply with focus staying on that button. Tab from Retro Dark leaves the group.
-19. Narrow the window to 390 px wide, open Settings, and expect all five theme buttons visible in two rows of three and two, with no button past the dialog's right edge.
-20. At 390 px, open the sidebar from the top bar in each of the five themes and expect it to read as a bottom sheet in that theme's sidebar color, and expect no sideways scroll on the Board, Planning and Tickets pages.
-21. Open the command palette with Ctrl+P, type `>Theme: light` and press Enter, and expect the Light look.
-22. Open the README at the repository root and expect a Features line that names Retro Light and Retro Dark.
+1. Open http://localhost:7720 in a browser window about 1440 px wide, with the computer set to light (needs you). Expect the Board page.
+2. Open Settings with the gear button in the top bar, and expect five theme buttons in two rows: System, Light and Dark, then Retro Light and Retro Dark, with System selected.
+3. Click Light, then close Settings with its close button.
+4. Look at the Board page and expect a light grey page under a white top bar, a white sidebar and a white page header, a grey Search diskette field, and a blue selected Board row in the sidebar.
+5. Look at the labels on the cards and expect `editor` blue, `bug` red, `models` green and `ux` slate blue. The labels on the other tickets are on the Planning page, in a later step.
+6. Open Settings, click Dark, and close Settings. Expect a graphite page under a top bar, sidebar and page header one shade lighter, a blue accent on the Board row, and the same four labels in dark tints: `editor` blue, `bug` orange-red, `models` green, `ux` slate.
+7. Open Settings, click Retro Light, and close Settings. Expect the page, the top bar and the page header on one very light warm paper tone, the Search diskette field and the cards white, the sidebar a slightly deeper warm tint, and a violet Board row in the sidebar.
+8. Look at the lane headers on the Board and expect a dot before each name: Backlog grey, Todo violet, In progress yellow, Review orange, Done green. The Done lane is partly past the right edge at 1440 px, and its dot shows.
+9. Look at the two cards in Backlog and expect the priority icon red for Critical and orange for High, each name in plain dark text.
+10. Open Planning in the sidebar and look at the priority icons on the tickets `SEL-0002`, `SEL-0003`, `SEL-0006`, `SEL-0007` and `SEL-0008`. Expect red for Critical, orange for High, yellow for Medium, green for Low and violet for Trivial.
+11. Look at the labels on the Planning page and expect `editor` violet, `bug` red, `models` green, `ux` plum, `infra` orange, `web` yellow, `accessibility` red, `Quality of Life` violet, `constructor` green, `label-1` violet and `label-2` green, each on a stronger tint of its own color.
+12. Look at the active sprint's progress bar at the top of the Planning page and expect the filled part violet on a warm grey track, with the Complete and Plan a sprint buttons violet too.
+13. Move the pointer over the Tickets row in the sidebar and expect a slightly deeper warm hover.
+14. Click the Tickets row and expect a warm selected row with a violet icon and a violet name.
+15. Click the Board row, reload the page, and press Tab three times. Expect a violet focus ring around the Search diskette field in the top bar.
+16. Open Settings, click Retro Dark, and close Settings. Expect a graphite page with the top bar and page header on the same darkest tone, the Search diskette field and the cards one shade lighter, the sidebar one shade lighter than the page, and a lavender violet accent.
+17. Look at the Board in Retro Dark and expect the five lane dots grey, violet, yellow, orange and green, the Critical icon red and the High icon orange, and the four labels in lighter tints: `editor` violet, `bug` pink, `models` green, `ux` plum.
+18. Open Planning and expect the progress bar filled in lavender violet, and the labels and priority icons in the same lighter colors.
+19. Click Board, then click the `SEL-0002` card, and expect a ticket drawer with a three-box diagram, Start, Build and Ship, readable on the dark ground.
+20. With the drawer still open, open Settings, click Retro Light, and close Settings with Escape. Expect the same diagram readable on the light ground.
+21. Reload the page and expect Retro Light from the first paint, with no flash of another look.
+22. Open the developer console, run the line below, and reload:
+
+    ```
+    localStorage.setItem('diskette.theme', 'retro-sepia')
+    ```
+
+    Expect the page to follow the computer's setting: the Light look with the computer set to light.
+23. Open Settings and expect System selected. Click System, and expect the Light look.
+24. Set the computer to dark (needs you) and expect the Dark look, a graphite page with a blue accent and never a retro theme. Set the computer back to light afterwards.
+25. Click Light, press Escape to close Settings, and open Settings again. Expect focus on the Light button.
+26. Press Tab and expect focus on the Dark button, with the theme still Light.
+27. Press Enter and expect the Dark look, with focus staying on the Dark button.
+28. Press Tab and expect focus on the Retro Light button.
+29. Press Space and expect the Retro Light look, with focus staying on the Retro Light button.
+30. Press Tab and expect focus on the Retro Dark button.
+31. Press Tab again and expect focus to leave the theme buttons for the Show epics on the board switch. Do not press Space there.
+32. Close Settings with Escape and narrow the window to 390 px wide.
+33. Open Settings and expect all five theme buttons visible, System, Light and Dark in the first row and Retro Light and Retro Dark in the second, with no button past the dialog's right edge.
+34. Click Light and close Settings with Escape. Click the sidebar toggle at the top left and expect a white bottom sheet, then press Escape to close it.
+35. Open Settings, click Dark, and close Settings with Escape. Open the sidebar and expect a graphite bottom sheet one shade lighter than the page, then press Escape to close it.
+36. Open Settings, click Retro Light, and close Settings with Escape. Open the sidebar and expect a bottom sheet in a warm paper tint, then press Escape to close it.
+37. Open Settings, click Retro Dark, and close Settings with Escape. Open the sidebar and expect a bottom sheet one shade lighter than the page, then press Escape to close it.
+38. At 390 px, open the Board, Planning and Tickets pages in turn and expect no sideways scroll of the page itself. The Board's lanes scroll sideways inside the board, and that is fine.
+39. Open the command palette with Ctrl+P, type `>Theme: light`, press Enter, and expect the Light look.
+40. Open the README at the repository root and expect a Features line, Themes, that names Retro Light and Retro Dark.
 
 ### Cleanup
 
