@@ -18,6 +18,7 @@ import EpicsCard from '@/components/epics/EpicsCard.vue';
 import EpicsSheet from '@/components/epics/EpicsSheet.vue';
 import PlanningHeader from '@/components/planning/PlanningHeader.vue';
 import PlanningRowMenu from '@/components/planning/PlanningRowMenu.vue';
+import PlanningSelectionBar from '@/components/planning/PlanningSelectionBar.vue';
 import PlanningSortedNote from '@/components/planning/PlanningSortedNote.vue';
 import SprintGroup from '@/components/planning/SprintGroup.vue';
 import ItemDetail from '@/components/ticket/ItemDetail.vue';
@@ -31,6 +32,8 @@ import { usePlanningFilterAnnouncement } from '@/composables/usePlanningFilterAn
 import { usePlanningGroups } from '@/composables/usePlanningGroups.js';
 import { usePlanningNavigation } from '@/composables/usePlanningNavigation.js';
 import { usePlanningRowMoves } from '@/composables/usePlanningRowMoves.js';
+import { usePlanningSelection } from '@/composables/usePlanningSelection.js';
+import { usePlanningSelectionKeys } from '@/composables/usePlanningSelectionKeys.js';
 import { useRetryButton } from '@/composables/useRetryButton.js';
 import { useSprintDialog } from '@/composables/useSprintDialog.js';
 import { useTicketRoute } from '@/composables/useTicketRoute.js';
@@ -50,6 +53,8 @@ const { active, planned, closed } = usePlanningGroups();
 const { closedOpen, toggleClosed } = usePlanningCollapse();
 const { onKeydown, onFocusin } = usePlanningNavigation();
 const { onMoveKey } = usePlanningRowMoves();
+const { onKeydown: onSelectKey } = usePlanningSelectionKeys();
+const { count } = usePlanningSelection({ clearOnLeave: true });
 usePlanningFilterAnnouncement();
 
 const { code, close, open } = useTicketRoute();
@@ -66,7 +71,10 @@ const { sheetOpen, openSheet, onSheetClose, onSheetNew } = useEpicsLayout();
     @focusin="onFocusin"
   >
     <PlanningHeader :state="state" :epics-open="sheetOpen" @epics="openSheet()" />
-    <Block class="planning-main-window-page">
+    <Block
+      :class="['planning-main-window-page', { 'planning-main-window-page-selecting': count > 0 }]"
+      @keydown="onSelectKey"
+    >
       <Block class="planning-main-window-column">
         <List v-if="state === 'loading'" gap="default" aria-busy="true" aria-label="Loading the planning page">
           <ListItem v-for="n in 3" :key="n" aria-hidden="true">
@@ -142,6 +150,7 @@ const { sheetOpen, openSheet, onSheetClose, onSheetNew } = useEpicsLayout();
   </Block>
 
   <PlanningRowMenu />
+  <PlanningSelectionBar />
 
   <EpicsSheet
     :open="sheetOpen"
@@ -294,5 +303,11 @@ const { sheetOpen, openSheet, onSheetClose, onSheetNew } = useEpicsLayout();
   .planning-main-window:has([data-planning-search][data-open]:not([data-closing])) {
     --planning-main-window-header: 61px;
   }
+}
+
+/* While rows are selected the selection bar floats over the page's end, so the last row scrolls up clear of it: the
+   bar's offset (20 px), its height (about 50 px) and a margin */
+.planning-main-window-page.planning-main-window-page-selecting {
+  padding-bottom: calc(var(--space-16) + var(--space-5) + env(safe-area-inset-bottom));
 }
 </style>

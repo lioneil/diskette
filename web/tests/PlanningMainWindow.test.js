@@ -589,3 +589,60 @@ describe('PlanningMainWindow New ticket button on the cards', () => {
     expect(start.closest('.planning-group-header-actions')).toBeNull();
   });
 });
+
+describe('PlanningMainWindow selection', () => {
+  afterEach(() => {
+    app?.unmount();
+    root?.remove();
+    main?.remove();
+    overlays?.remove();
+  });
+
+  it('clears the selection when the page unmounts', async () => {
+    planning.state = 'ready';
+    await mount({ tickets: [ticket('PLN-0001'), ticket('PLN-0002')] });
+    const { usePlanningSelection } = await import('@/composables/usePlanningSelection.js');
+    const selection = usePlanningSelection();
+    selection.toggle('PLN-0001');
+    expect(selection.count.value).toBe(1);
+    app.unmount();
+    expect(selection.count.value).toBe(0);
+  });
+
+  it('runs the page keys and the selection keys on one key press', async () => {
+    planning.state = 'ready';
+    await mount({ tickets: [ticket('PLN-0001'), ticket('PLN-0002')] });
+    const { usePlanningSelection } = await import('@/composables/usePlanningSelection.js');
+    const first = root.querySelector('[data-row="PLN-0001"]');
+    first.focus();
+    first.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    expect(document.activeElement).toBe(root.querySelector('[data-row="PLN-0002"]'));
+    document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'x', bubbles: true }));
+    expect(usePlanningSelection().selected.value).toEqual(['PLN-0002']);
+  });
+
+  it('shows the selection bar once a row is selected', async () => {
+    planning.state = 'ready';
+    await mount({ tickets: [ticket('PLN-0001'), ticket('PLN-0002')] });
+    const bar = () => document.body.querySelector('[role="toolbar"][aria-label="Selected tickets"]');
+    expect(bar()).toBeNull();
+    const { usePlanningSelection } = await import('@/composables/usePlanningSelection.js');
+    usePlanningSelection().toggle('PLN-0001');
+    await nextTick();
+    expect(bar().textContent).toContain('1 selected');
+  });
+
+  it('makes room under the last row for the bar only while rows are selected', async () => {
+    planning.state = 'ready';
+    await mount({ tickets: [ticket('PLN-0001'), ticket('PLN-0002')] });
+    const page = () => root.querySelector('.planning-main-window-page');
+    expect(page().classList.contains('planning-main-window-page-selecting')).toBe(false);
+    const { usePlanningSelection } = await import('@/composables/usePlanningSelection.js');
+    usePlanningSelection().toggle('PLN-0001');
+    await nextTick();
+    expect(page().classList.contains('planning-main-window-page-selecting')).toBe(true);
+    usePlanningSelection().clear();
+    await nextTick();
+    expect(page().classList.contains('planning-main-window-page-selecting')).toBe(false);
+  });
+});

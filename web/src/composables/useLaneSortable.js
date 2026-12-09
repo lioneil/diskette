@@ -31,6 +31,7 @@ export const useLaneSortable = (list) => {
   const { columnOf } = useEpicProgress();
   let sortable = null;
   let refused = false;
+  let dragging = false;
 
   const visible = (el) => [...el.querySelectorAll(':scope > [data-code]')].map((card) => card.dataset.code);
   const lane = (column) => ordered.value.filter((t) => t.column === column).map((t) => t.code);
@@ -56,6 +57,7 @@ export const useLaneSortable = (list) => {
 
   const onStart = () => {
     refused = false;
+    dragging = true;
     hold();
   };
 
@@ -70,6 +72,7 @@ export const useLaneSortable = (list) => {
   };
 
   const onEnd = (e) => {
+    dragging = false;
     drop(e).finally(release);
   };
 
@@ -92,5 +95,14 @@ export const useLaneSortable = (list) => {
     });
   });
   watch(canWrite, (can) => sortable?.option('disabled', !can));
-  onScopeDispose(() => sortable?.destroy());
+  // Destroying a Sortable in the middle of its own drag ends that drag without an end event, so the hold taken at its
+  // start is released here.
+  const destroy = () => {
+    if (dragging) {
+      dragging = false;
+      release();
+    }
+    sortable?.destroy();
+  };
+  onScopeDispose(destroy);
 };

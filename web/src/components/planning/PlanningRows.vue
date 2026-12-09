@@ -9,6 +9,7 @@ import { useComponentElement } from '@/composables/useComponentElement.js';
 import { usePlanningRowEntries } from '@/composables/usePlanningRowEntries.js';
 import { usePlanningRows } from '@/composables/usePlanningRows.js';
 import { useItems } from '@/composables/useItems.js';
+import { usePlanningSelection } from '@/composables/usePlanningSelection.js';
 import { usePlanningSortable } from '@/composables/usePlanningSortable.js';
 import { makeItemsProps } from '@/props/makeItemsProps.js';
 
@@ -43,6 +44,7 @@ const rows = useItems(props);
 const entries = usePlanningRowEntries(rows, () => props.doneFrom);
 
 const { isTabbable } = usePlanningRows();
+const { canSelect } = usePlanningSelection();
 const rowsList = useTemplateRef('rowsList');
 usePlanningSortable(useComponentElement(rowsList), () => props.draggable);
 </script>
@@ -63,6 +65,7 @@ usePlanningSortable(useComponentElement(rowsList), () => props.draggable);
         :list="list"
         :handle="handle"
         :tabbable="isTabbable(list, entry.row.value)"
+        :selectable="canSelect && list === 'main'"
       />
     </ListItem>
     <ListItem v-if="!rows.length" class="planning-rows-empty">

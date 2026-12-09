@@ -155,6 +155,44 @@ describe('useTicketWrites', () => {
       expect(await saved()).toMatchObject({ message: 'Moved', action: null });
     });
   });
+
+  describe('an edit saved with an empty text', () => {
+    const refused = () => Object.assign(new Error('Could not save.'), { status: 500 });
+
+    beforeEach(() => {
+      useBoard().tickets.value = [{ ...card('ABC-0001', 'todo'), title: 'Old' }];
+      useToast().toasts.value = [];
+    });
+
+    it('makes no toast, applies the preview and resolves the saved ticket', async () => {
+      editTicket.mockResolvedValue({ ...card('ABC-0001', 'todo'), title: 'x', hash: 'saved' });
+      const result = await useTicketWrites().saveEdit('ABC-0001', { title: 'x' }, 'ABC-0001-h', '');
+      expect(useToast().toasts.value).toEqual([]);
+      expect(result.saved.hash).toBe('saved');
+      expect(useBoard().tickets.value[0].title).toBe('x');
+    });
+
+    it('toasts once for a text', async () => {
+      editTicket.mockResolvedValue({ ...card('ABC-0001', 'todo'), title: 'x', hash: 'saved' });
+      await useTicketWrites().saveEdit('ABC-0001', { title: 'x' }, 'ABC-0001-h', 'Saved');
+      expect(useToast().toasts.value.map((t) => t.message)).toEqual(['Saved']);
+    });
+
+    it('makes no warning on a refused write, puts the card back and resolves the error', async () => {
+      const error = refused();
+      editTicket.mockRejectedValue(error);
+      const result = await useTicketWrites().saveEdit('ABC-0001', { title: 'x' }, 'ABC-0001-h', '');
+      expect(useToast().toasts.value).toEqual([]);
+      expect(useBoard().tickets.value[0].title).toBe('Old');
+      expect(result).toEqual({ error });
+    });
+
+    it('warns with the reason on a refused write for a text', async () => {
+      editTicket.mockRejectedValue(refused());
+      await useTicketWrites().saveEdit('ABC-0001', { title: 'x' }, 'ABC-0001-h', 'Saved');
+      expect(useToast().toasts.value.map((t) => [t.message, t.kind])).toEqual([['Could not save.', 'warning']]);
+    });
+  });
 });
 
 describe('an edit with a position', () => {

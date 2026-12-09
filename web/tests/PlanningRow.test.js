@@ -2,14 +2,17 @@
 import { createApp, h, nextTick, reactive } from 'vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@/composables/useTicketRoute.js', () => ({ useTicketRoute: () => ({ open: () => {} }) }));
+const open = vi.fn();
+vi.mock('@/composables/useTicketRoute.js', () => ({ useTicketRoute: () => ({ open }) }));
 
 let app;
 let root;
+let selection;
 
-// Mounts a fresh row for the ticket, with the board's modules freshly loaded.
-async function mount(ticket) {
+// Mounts a fresh row for the ticket, with the board's modules freshly loaded and the ticket in the backlog.
+async function mount(ticket, props = {}) {
   vi.resetModules();
+  open.mockClear();
   const { useMeta } = await import('@/composables/useMeta.js');
   useMeta().meta.value = {
     dir: '/work/a',
@@ -17,10 +20,18 @@ async function mount(ticket) {
     columns: [{ name: 'todo' }],
     team: [{ handle: 'ana', name: 'Ana Maria Reyes', kind: 'human' }],
   };
+  const { useBoard } = await import('@/composables/useBoard.js');
+  const { useSprints } = await import('@/composables/useSprints.js');
+  useSprints().sprints.value = [{ code: 'SPRINT-0002', state: 'active' }];
+  useSprints().isLoaded.value = true;
+  useBoard().tickets.value = [ticket];
+  await nextTick();
+  const { usePlanningSelection } = await import('@/composables/usePlanningSelection.js');
+  selection = usePlanningSelection();
   const PlanningRow = (await import('@/components/planning/PlanningRow.vue')).default;
   root = document.createElement('div');
   document.body.append(root);
-  app = createApp({ render: () => h(PlanningRow, { ticket }) });
+  app = createApp({ render: () => h(PlanningRow, { ticket, ...props }) });
   app.mount(root);
   await nextTick();
 }
@@ -81,6 +92,117 @@ describe('PlanningRow accessible name', () => {
     expect(accessibleName()).toBe(
       'Bug T-1 A title labels web, cli, docs, mcp, and server Todo high priority unassigned',
     );
+  });
+});
+
+describe('PlanningRow selection', () => {
+  afterEach(() => {
+    app?.unmount();
+    root?.remove();
+  });
+
+  const input = () => root.querySelector('input[type="checkbox"]');
+  const button = () => root.querySelector('.planning-row-button');
+
+  it('draws a checkbox before the row button and outside it for a selectable row', async () => {
+    await mount(ticket({ type: 'bug' }), { selectable: true });
+    expect(root.querySelectorAll('input[type="checkbox"]')).toHaveLength(1);
+    expect(input().getAttribute('aria-label')).toBe('Select T-1');
+    expect(input().getAttribute('tabindex')).toBe('-1');
+    expect(button().contains(input())).toBe(false);
+    expect(input().compareDocumentPosition(button()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('draws no checkbox element for a row that is not selectable', async () => {
+    await mount(ticket({ type: 'bug' }), { selectable: false });
+    expect(input()).toBeNull();
+  });
+
+  it('checks the box, tints the row and ends the name with selected once the ticket is toggled', async () => {
+    await mount(ticket({ type: 'bug' }), { selectable: true });
+    expect(root.querySelector('.planning-row-selected')).toBeNull();
+    selection.toggle('T-1');
+    await nextTick();
+    expect(input().checked).toBe(true);
+    expect(root.querySelector('[data-planning-row]').classList.contains('planning-row-selected')).toBe(true);
+    expect(root.querySelector('[data-planning-row]').classList.contains('planning-row-selecting')).toBe(true);
+    expect(accessibleName()).toBe('Bug T-1 A title Todo high priority unassigned selected');
+  });
+
+  it('toggles the ticket when the checkbox is clicked', async () => {
+    await mount(ticket({ type: 'bug' }), { selectable: true });
+    input().click();
+    await nextTick();
+    expect(selection.selected.value).toEqual(['T-1']);
+  });
+
+  // Shows a row for the last of three tickets that are all on the page.
+  async function mountLastOfThree() {
+    const last = ticket({ code: 'T-3', type: 'bug' });
+    await mount(last, { selectable: true });
+    const { useBoard } = await import('@/composables/useBoard.js');
+    useBoard().tickets.value = [ticket({ code: 'T-1' }), ticket({ code: 'T-2' }), last];
+    await nextTick();
+  }
+
+  it('selects every row from the last toggled one on a Shift click of the checkbox', async () => {
+    await mountLastOfThree();
+    selection.toggle('T-1');
+    input().dispatchEvent(new MouseEvent('click', { shiftKey: true, bubbles: true, cancelable: true }));
+    await nextTick();
+    expect(selection.selected.value).toEqual(['T-1', 'T-2', 'T-3']);
+    expect(input().checked).toBe(true);
+  });
+
+  it('keeps the box checked on a Shift click of a row that is already selected', async () => {
+    await mountLastOfThree();
+    selection.toggle('T-3');
+    await nextTick();
+    input().dispatchEvent(new MouseEvent('click', { shiftKey: true, bubbles: true, cancelable: true }));
+    await nextTick();
+    expect(selection.selected.value).toEqual(['T-3']);
+    expect(input().checked).toBe(true);
+  });
+
+  it('toggles only its own row on a plain click of the checkbox, and sets the range anchor', async () => {
+    await mountLastOfThree();
+    selection.toggle('T-1');
+    input().click();
+    await nextTick();
+    expect(selection.selected.value).toEqual(['T-1', 'T-3']);
+    input().click();
+    await nextTick();
+    expect(selection.selected.value).toEqual(['T-1']);
+    expect(input().checked).toBe(false);
+    expect(open).not.toHaveBeenCalled();
+  });
+
+  it('disables the checkbox while a batch moves the selection, and enables it after', async () => {
+    await mount(ticket({ type: 'bug' }), { selectable: true });
+    const { usePlanningBatchMoves } = await import('@/composables/usePlanningBatchMoves.js');
+    const { progress } = usePlanningBatchMoves();
+    expect(input().disabled).toBe(false);
+    progress.value = { done: 1, total: 2 };
+    await nextTick();
+    expect(input().disabled).toBe(true);
+    progress.value = null;
+    await nextTick();
+    expect(input().disabled).toBe(false);
+  });
+
+  it('toggles on a Ctrl click of the row button and does not open the ticket', async () => {
+    await mount(ticket({ type: 'bug' }), { selectable: true });
+    button().dispatchEvent(new MouseEvent('click', { ctrlKey: true, bubbles: true }));
+    await nextTick();
+    expect(selection.selected.value).toEqual(['T-1']);
+    expect(open).not.toHaveBeenCalled();
+  });
+
+  it('opens the ticket on a plain click', async () => {
+    await mount(ticket({ type: 'bug' }), { selectable: true });
+    button().click();
+    expect(open).toHaveBeenCalledWith('T-1');
+    expect(selection.count.value).toBe(0);
   });
 });
 

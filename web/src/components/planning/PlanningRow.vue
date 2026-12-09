@@ -7,6 +7,7 @@ import Flex from '@/components/containers/Flex.vue';
 import Grid from '@/components/containers/Grid.vue';
 import Avatar from '@/components/images/Avatar.vue';
 import Button from '@/components/controls/Button.vue';
+import Checkbox from '@/components/controls/Checkbox.vue';
 import OverflowButton from '@/components/controls/OverflowButton.vue';
 import VisuallyHidden from '@/components/display/VisuallyHidden.vue';
 import Badge from '@/components/feedback/Badge.vue';
@@ -20,7 +21,7 @@ import { useComponentElement } from '@/composables/useComponentElement.js';
 import { useContextMenu } from '@/composables/useContextMenu.js';
 import { useFormat } from '@/composables/useFormat.js';
 import { usePlanningRowMenu } from '@/composables/usePlanningRowMenu.js';
-import { useTicketRoute } from '@/composables/useTicketRoute.js';
+import { usePlanningRowSelect } from '@/composables/usePlanningRowSelect.js';
 
 /**
  * One ticket in a Planning group: its type, code, title, labels, column, priority, assignee and points, as a row button
@@ -38,9 +39,14 @@ const props = defineProps({
   list: { type: String, default: 'main' },
   /** Whether this is the one row of its list that Tab reaches. */
   tabbable: { type: Boolean, default: false },
+  /** Whether the row can join the selection, which shows its checkbox. */
+  selectable: { type: Boolean, default: false },
 });
 
-const { open } = useTicketRoute();
+const select = usePlanningRowSelect(
+  () => props.ticket.code,
+  () => props.selectable,
+);
 const { cap, count, listed } = useFormat();
 const { name } = useAvatar(() => props.ticket.assignee);
 const { toggleFor, menuFor, isOpenFor } = usePlanningRowMenu();
@@ -71,16 +77,36 @@ const hiddenLabelsLabel = computed(() => listed(hiddenLabels.value, 'label'));
     align="center"
     gap="x-small"
     data-planning-row
-    :class="['planning-row', { 'planning-row-open': isOpenFor(ticket.code) }]"
+    :class="[
+      'planning-row',
+      {
+        'planning-row-open': isOpenFor(ticket.code),
+        'planning-row-selected': select.isSelected.value,
+        'planning-row-selecting': select.isSelecting.value,
+      },
+    ]"
+    v-bind="select.pressAttrs.value"
     @contextmenu="onContextmenu"
   >
+    <Checkbox
+      v-if="selectable"
+      class="planning-row-select"
+      data-select
+      hide-details
+      tabindex="-1"
+      :aria-label="`Select ${ticket.code}`"
+      :model-value="select.isSelected.value"
+      :disabled="select.isBusy.value"
+      @click="select.onCheckboxClick"
+    />
     <Button
       unstyled
       class="planning-row-button"
       :tabindex="tabbable ? 0 : -1"
       :data-row="ticket.code"
       :data-list="list"
-      @click="open(ticket.code)"
+      @click="select.onClick"
+      @mousedown="select.onMousedown"
       @keydown="onKeydown"
     >
       <Grid
@@ -125,6 +151,7 @@ const hiddenLabelsLabel = computed(() => listed(hiddenLabels.value, 'label'));
           <Badge aria-hidden="true" :title="pointsLabel">{{ ticket.points }}</Badge>
           <VisuallyHidden>{{ pointsLabel }}</VisuallyHidden>
         </Flex>
+        <VisuallyHidden v-if="select.isSelected.value">selected</VisuallyHidden>
       </Grid>
     </Button>
     <OverflowButton
@@ -148,6 +175,20 @@ const hiddenLabelsLabel = computed(() => listed(hiddenLabels.value, 'label'));
 .planning-row:hover,
 .planning-row-open {
   background: var(--hover);
+}
+
+.planning-row-select {
+  flex: none;
+  margin-left: var(--space-2);
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease);
+}
+
+.planning-row:hover .planning-row-select,
+.planning-row:focus-within .planning-row-select,
+.planning-row-selected .planning-row-select,
+.planning-row-selecting .planning-row-select {
+  opacity: 1;
 }
 
 .planning-row-actions {
@@ -184,6 +225,20 @@ const hiddenLabelsLabel = computed(() => listed(hiddenLabels.value, 'label'));
   outline: var(--focus-width) solid var(--accent);
   outline-offset: -2px;
   background: var(--hover);
+}
+
+.planning-row-selected {
+  background: var(--accent-soft);
+}
+
+.planning-row-selected:hover,
+.planning-row-selected.planning-row-open {
+  background: color-mix(in srgb, var(--accent) 14%, var(--accent-soft));
+}
+
+.planning-row-selected .planning-row-button,
+.planning-row-selected .planning-row-button:focus-visible {
+  background: transparent;
 }
 
 .planning-row-grid {
@@ -328,6 +383,10 @@ const hiddenLabelsLabel = computed(() => listed(hiddenLabels.value, 'label'));
 
 /* On a phone the actions button shows at rest */
 @media (max-width: 760px) {
+  .planning-row-select {
+    opacity: 1;
+  }
+
   .planning-row-actions {
     opacity: 1;
     margin-right: 2px;

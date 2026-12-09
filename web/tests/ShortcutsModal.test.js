@@ -36,6 +36,16 @@ describe('ShortcutsModal', () => {
     expect(text).toContain('Filter the board, the Planning page or the Tickets page');
   });
 
+  it('lists the Selection group for a writer while sprints are on and not while they are off', async () => {
+    const text = await open(true);
+    expect(text).toContain('Selection');
+    expect(text).toContain('Toggle the focused ticket');
+    expect(text).toContain('Clear the selection');
+    app.unmount();
+    root.remove();
+    expect(await open(false)).not.toContain('Toggle the focused ticket');
+  });
+
   it('lists no Planning row while sprints are off', async () => {
     const text = await open(false);
     expect(text).toContain('Open Tickets');

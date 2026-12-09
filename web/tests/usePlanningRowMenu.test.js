@@ -16,6 +16,8 @@ const moves = vi.hoisted(() => ({
   removeRow: vi.fn((code, write) => write()),
 }));
 vi.mock('@/composables/usePlanningRowMoves.js', () => ({ usePlanningRowMoves: () => moves }));
+const batch = vi.hoisted(() => ({ moveTo: vi.fn(), toEdge: vi.fn(), isBusy: { value: false } }));
+vi.mock('@/composables/usePlanningBatchMoves.js', () => ({ usePlanningBatchMoves: () => batch }));
 const ask = vi.hoisted(() => vi.fn(async () => true));
 vi.mock('@/composables/useConfirmDialog.js', () => ({ useConfirmDialog: () => ({ ask }) }));
 const api = vi.hoisted(() => ({ archiveTicket: vi.fn(async () => ({})), deleteTicket: vi.fn(async () => ({})) }));
@@ -178,6 +180,123 @@ describe('the row menu items', () => {
     expect(items('DEV-0003')[3].disabled).toBeFalsy();
     expect(items('DEV-0002')[3]).toMatchObject({ key: 'bottom', disabled: true, hint: 'Already last' });
     expect(items('DEV-0002')[2].disabled).toBeFalsy();
+  });
+});
+
+describe('the row menu on a selection', () => {
+  const selectRows = async (...codes) => {
+    const { usePlanningSelection } = await import('@/composables/usePlanningSelection.js');
+    codes.forEach((c) => usePlanningSelection().toggle(c));
+  };
+  const hint = 'Sorted by Priority. Sort by planning order to reorder.';
+
+  it('is titled with the count and holds the three moves on a selected row', async () => {
+    const { items } = await load();
+    await selectRows('DEV-0001', 'DEV-0002', 'DEV-0005');
+    const list = items('DEV-0001');
+    expect(list.map((it) => it.key ?? it.label)).toEqual(['3 tickets', 'move-to', 'top', 'bottom']);
+    expect(list[0].heading).toBe(true);
+    expect(list.map((it) => it.label)).toEqual([
+      '3 tickets',
+      'Move to sprint',
+      'Move to the top',
+      'Move to the bottom',
+    ]);
+    expect(list[1].submenuLabel).toBe('Move 3 tickets to');
+    expect(keys(list[1].submenu)).toEqual([
+      'to:SPRINT-0002',
+      'to:SPRINT-0003',
+      'to:SPRINT-0004',
+      'separator',
+      'to:backlog',
+    ]);
+    expect(list[1].submenu.every((it) => !it.checked)).toBe(true);
+  });
+
+  it('is the single-row menu on an unselected row and leaves the selection as it is', async () => {
+    const { items } = await load();
+    await selectRows('DEV-0001', 'DEV-0002', 'DEV-0005');
+    const { usePlanningSelection } = await import('@/composables/usePlanningSelection.js');
+    expect(keys(items('DEV-0003'))).toContain('open');
+    expect(keys(items('DEV-0003'))).toContain('archive');
+    expect(usePlanningSelection().selected.value).toEqual(['DEV-0001', 'DEV-0002', 'DEV-0005']);
+  });
+
+  it('keeps the single-row menu for a selection of one row', async () => {
+    const { items } = await load();
+    await selectRows('DEV-0001');
+    expect(keys(items('DEV-0001'))).toContain('open');
+    expect(keys(items('DEV-0001'))).toContain('archive');
+  });
+
+  it('disables the two edge items with the hint while sorted', async () => {
+    const { items } = await load();
+    const { usePlanningView } = await import('@/composables/usePlanningView.js');
+    await selectRows('DEV-0001', 'DEV-0002');
+    usePlanningView().sort.field = 'priority';
+    const list = items('DEV-0001');
+    expect(list[2]).toMatchObject({ key: 'top', disabled: true, hint });
+    expect(list[3]).toMatchObject({ key: 'bottom', disabled: true, hint });
+    usePlanningView().sort.field = 'planning';
+    expect(items('DEV-0001')[2].disabled).toBe(false);
+  });
+
+  it('disables the three moves while a batch runs', async () => {
+    const { items } = await load();
+    await selectRows('DEV-0001', 'DEV-0002');
+    batch.isBusy.value = true;
+    expect(
+      items('DEV-0001')
+        .slice(1)
+        .map((it) => it.disabled),
+    ).toEqual([true, true, true]);
+    batch.isBusy.value = false;
+    expect(
+      items('DEV-0001')
+        .slice(1)
+        .map((it) => !!it.disabled),
+    ).toEqual([false, false, false]);
+  });
+
+  it('gives a viewer no batch items', async () => {
+    const { items } = await load({ canWrite: false });
+    await selectRows('DEV-0001', 'DEV-0002');
+    expect(keys(items('DEV-0001'))).toEqual(['open', 'copy-link']);
+  });
+
+  describe('picking', () => {
+    async function pickOn(key, code = 'DEV-0001') {
+      const menu = await load();
+      await selectRows('DEV-0001', 'DEV-0002');
+      menu.showFor(code, document.body, document.body);
+      menu.pick(key);
+      await nextTick();
+      await nextTick();
+    }
+
+    it('moves the selection to the group a submenu item names, and not the one row', async () => {
+      await pickOn('to:SPRINT-0003');
+      expect(batch.moveTo).toHaveBeenCalledTimes(1);
+      expect(batch.moveTo.mock.calls[0][0].code).toBe('SPRINT-0003');
+      expect(moves.moveToGroup).not.toHaveBeenCalled();
+    });
+
+    it('moves the selection to the top and the bottom', async () => {
+      await pickOn('top');
+      expect(batch.toEdge).toHaveBeenCalledWith('top');
+      await pickOn('bottom');
+      expect(batch.toEdge).toHaveBeenCalledWith('bottom');
+      expect(moves.toEdge).not.toHaveBeenCalled();
+    });
+
+    it('still moves one row from an unselected row', async () => {
+      await pickOn('to:SPRINT-0003', 'DEV-0005');
+      expect(moves.moveToGroup).toHaveBeenCalledTimes(1);
+      expect(batch.moveTo).not.toHaveBeenCalled();
+      await pickOn('top', 'DEV-0005');
+      expect(moves.toEdge).toHaveBeenCalledWith('DEV-0005', 'top');
+      expect(batch.toEdge).not.toHaveBeenCalled();
+    });
   });
 });
 

@@ -1,6 +1,8 @@
 import { nextTick, onScopeDispose, ref, shallowRef } from 'vue';
 import IconArchive from '@/components/icons/IconArchive.vue';
+import IconArrowDownToLine from '@/components/icons/IconArrowDownToLine.vue';
 import IconArrowUpDown from '@/components/icons/IconArrowUpDown.vue';
+import IconArrowUpToLine from '@/components/icons/IconArrowUpToLine.vue';
 import IconExternalLink from '@/components/icons/IconExternalLink.vue';
 import IconLink from '@/components/icons/IconLink.vue';
 import IconTimer from '@/components/icons/IconTimer.vue';
@@ -10,7 +12,10 @@ import { useClipboard } from '@/composables/useClipboard.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { usePlanningFilter } from '@/composables/usePlanningFilter.js';
 import { usePlanningGroups } from '@/composables/usePlanningGroups.js';
+import { usePlanningBatchMoves } from '@/composables/usePlanningBatchMoves.js';
 import { usePlanningRowMoves } from '@/composables/usePlanningRowMoves.js';
+import { usePlanningSelection } from '@/composables/usePlanningSelection.js';
+import { usePlanningTargets } from '@/composables/usePlanningTargets.js';
 import { usePlanningView } from '@/composables/usePlanningView.js';
 import { useTicketRemoval } from '@/composables/useTicketRemoval.js';
 import { useTicketRoute } from '@/composables/useTicketRoute.js';
@@ -24,7 +29,8 @@ const current = ref('');
  * The one menu of a Planning row, opened from a row's ⋯ button, a right click, the Menu key or Shift+F10. A writer
  * gets Open, Move to sprint (a submenu of the groups), moves to the top and bottom of the ticket's group, Copy
  * link, and Archive and Delete permanently, which ask first. A reader, and any row of a closed sprint, gets Open and
- * Copy link.
+ * Copy link. On one of two or more selected rows a writer gets a menu titled with the count that moves the whole
+ * selection: Move to sprint, Move to the top and Move to the bottom.
  *
  * @param {import('vue').Ref<{ show: (el: globalThis.HTMLElement, from?: globalThis.HTMLElement, at?: { x: number, y: number } | null) => Promise<void>, open: boolean } | null> | null} [menu] - The ref of the `DropMenu`, given by
  *   the component that holds the menu so rows can open it.
@@ -37,46 +43,64 @@ const current = ref('');
  *   toggleFor: (code: string, el: HTMLElement) => void,
  *   menuFor: (code: string) => { show: (el: HTMLElement, opener?: HTMLElement, at?: { x: number, y: number } | null) => void },
  *   isOpenFor: (code: string) => boolean,
- * }} The `DropMenu` items for a ticket, the handler for a picked key, the code the menu is for, the registration of
- *   the menu component, and the ways a row opens the menu and asks whether it is open for it.
+ * }} The `DropMenu` items for a ticket (those of the selection when the ticket is one of several selected), the
+ *   handler for a picked key (which sends a move to the batch under the same condition), the code the menu is for, the
+ *   registration of the menu component, and the ways a row opens the menu and asks whether it is open for it.
  */
 export const usePlanningRowMenu = (menu = null) => {
   const { tickets } = useBoard();
   const { canWrite } = useMeta();
-  const { groupOf, groupsInOrder } = usePlanningGroups();
-  const { canReorder, sortName } = usePlanningView();
+  const { groupOf } = usePlanningGroups();
+  const { canReorder, sortedHint } = usePlanningView();
   const { viewRowsFor, partOf } = usePlanningFilter();
   const { moveToGroup, toEdge, removeRow } = usePlanningRowMoves();
+  const { targets, groupFor } = usePlanningTargets();
+  const { count, isSelected } = usePlanningSelection();
+  const { moveTo, toEdge: batchToEdge, isBusy } = usePlanningBatchMoves();
   const { confirmArchive, confirmDelete } = useTicketRemoval(useTicketWrites());
   const { copyTicketLink } = useClipboard();
   const { open } = useTicketRoute();
 
-  const targets = (from) => {
-    const list = groupsInOrder().map((g) => ({
-      key: `to:${g.code}`,
-      label: g.code === 'backlog' ? 'Backlog' : g.code,
-      role: 'menuitemradio',
-      checked: g.code === from.code,
-      badge: g.state === 'active' ? 'Active' : undefined,
-    }));
-    return list.length && list.at(-1).key === 'to:backlog'
-      ? [...list.slice(0, -1), { separator: true }, list.at(-1)]
-      : list;
+  // Whether the menu acts on the whole selection: a writer opened it on one of two or more selected rows.
+  const isBatch = (code) => canWrite.value && isSelected(code) && count.value >= 2;
+
+  const batchItems = () => {
+    const isSorted = !canReorder.value;
+    const hint = isSorted ? sortedHint.value : undefined;
+    return [
+      { heading: true, label: `${count.value} tickets` },
+      {
+        key: 'move-to',
+        label: 'Move to sprint',
+        icon: IconTimer,
+        submenu: targets(),
+        submenuLabel: `Move ${count.value} tickets to`,
+        disabled: isBusy.value,
+      },
+      { key: 'top', label: 'Move to the top', icon: IconArrowUpToLine, disabled: isSorted || isBusy.value, hint },
+      {
+        key: 'bottom',
+        label: 'Move to the bottom',
+        icon: IconArrowDownToLine,
+        disabled: isSorted || isBusy.value,
+        hint,
+      },
+    ];
   };
 
   const items = (code) => {
+    if (isBatch(code)) return batchItems();
     const card = tickets.value.find((t) => t.code === code);
     /** @type {import('@/composables/useDropMenu.js').MenuItem[]} */
     const list = [{ key: 'open', label: 'Open', icon: IconExternalLink }];
     const from = card && groupOf(code);
     if (card && canWrite.value && from.state !== 'closed') {
-      const sorted = !canReorder.value;
-      const hint = `Sorted by ${sortName.value}. Sort by planning order to reorder.`;
+      const isSorted = !canReorder.value;
       const { rows: part } = partOf(code, from, viewRowsFor(from));
       const first = part[0]?.code === code;
       const last = part.at(-1)?.code === code;
       const edgeHint = (at, said) => {
-        if (sorted) return hint;
+        if (isSorted) return sortedHint.value;
         return at ? said : undefined;
       };
       list.push(
@@ -91,14 +115,14 @@ export const usePlanningRowMenu = (menu = null) => {
           key: 'top',
           label: 'Move to the top of its group',
           icon: IconArrowUpDown,
-          disabled: sorted || first,
+          disabled: isSorted || first,
           hint: edgeHint(first, 'Already first'),
         },
         {
           key: 'bottom',
           label: 'Move to the bottom of its group',
           icon: IconArrowUpDown,
-          disabled: sorted || last,
+          disabled: isSorted || last,
           hint: edgeHint(last, 'Already last'),
         },
         { separator: true },
@@ -120,13 +144,17 @@ export const usePlanningRowMenu = (menu = null) => {
   const pick = (key) => {
     const code = current.value;
     nextTick(() => {
-      if (key === 'open') open(code);
+      if (isBatch(code) && (key === 'top' || key === 'bottom')) batchToEdge(key);
+      else if (isBatch(code) && key.startsWith('to:')) {
+        const group = groupFor(key);
+        if (group) moveTo(group);
+      } else if (key === 'open') open(code);
       else if (key === 'copy-link') copyTicketLink(code);
       else if (key === 'top' || key === 'bottom') toEdge(code, key);
       else if (key === 'archive') removeRow(code, () => confirmArchive(code));
       else if (key === 'delete') removeRow(code, () => confirmDelete(code));
       else if (key.startsWith('to:')) {
-        const group = groupsInOrder().find((g) => g.code === key.slice(3));
+        const group = groupFor(key);
         if (group) moveToGroup(code, group, null, { animate: true });
       }
     });

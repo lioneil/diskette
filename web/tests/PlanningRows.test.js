@@ -38,7 +38,7 @@ let app;
 let items;
 let root;
 
-function mountRows(codes, { doneFrom = -1 } = {}) {
+function mountRows(codes, { doneFrom = -1, list = 'main' } = {}) {
   items = ref(codes.map((c) => ticket(c)));
   root = document.createElement('div');
   document.body.append(root);
@@ -51,6 +51,7 @@ function mountRows(codes, { doneFrom = -1 } = {}) {
         group: 'SPRINT-0002',
         draggable: true,
         doneFrom,
+        list,
       }),
   });
   app.mount(root);
@@ -102,6 +103,27 @@ describe('a drop through the rendered rows', () => {
     items.value = items.value.filter((t) => t.code !== 'A');
     await nextTick();
     expect(codesIn(list)).toEqual(['B', 'C', 'D']);
+  });
+});
+
+describe('the row checkboxes', () => {
+  const boxes = () => root.querySelectorAll('input[type="checkbox"]');
+
+  it('draws one for each row of the main list for a writer', () => {
+    mountRows(['A', 'B']);
+    expect(boxes()).toHaveLength(2);
+  });
+
+  it('draws none for the rows of the closed list', () => {
+    mountRows(['A', 'B'], { list: 'closed' });
+    expect(boxes()).toHaveLength(0);
+  });
+
+  it('draws none for a viewer', async () => {
+    useMeta().meta.value = { columns, can_write: false };
+    mountRows(['A', 'B']);
+    await nextTick();
+    expect(boxes()).toHaveLength(0);
   });
 });
 

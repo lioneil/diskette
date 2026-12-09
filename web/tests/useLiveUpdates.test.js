@@ -128,4 +128,37 @@ describe('useLiveUpdates', () => {
     effectScope().run(() => live.start());
     expect(sources).toHaveLength(2);
   });
+
+  describe('holding the reloads', () => {
+    it('reloads the board once on release, after the events that came while held', async () => {
+      const live = await start();
+      live.hold();
+      handlers.onEvent({ kind: 'updated', code: 'A-1', hash: '' });
+      vi.advanceTimersByTime(150);
+      expect(load).not.toHaveBeenCalled();
+      live.release();
+      expect(load).toHaveBeenCalledTimes(1);
+    });
+
+    it('keeps holding until every hold has been released', async () => {
+      const live = await start();
+      live.hold();
+      live.hold();
+      handlers.onEvent({ kind: 'updated', code: 'A-1', hash: '' });
+      vi.advanceTimersByTime(150);
+      live.release();
+      expect(load).not.toHaveBeenCalled();
+      live.release();
+      expect(load).toHaveBeenCalledTimes(1);
+    });
+
+    it('ignores a release that has no hold', async () => {
+      const live = await start();
+      live.release();
+      live.hold();
+      handlers.onEvent({ kind: 'updated', code: 'A-1', hash: '' });
+      vi.advanceTimersByTime(150);
+      expect(load).not.toHaveBeenCalled();
+    });
+  });
 });

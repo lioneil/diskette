@@ -34,12 +34,13 @@ const { load } = useBoard();
 const { reloadSprints } = useSprints();
 
 // A drag holds the board's reloads: replacing the lanes while SortableJS has moved the dragged card into another one
-// would leave Vue patching a page it no longer matches. The reloads asked for meanwhile run once, on release.
-let held = false;
+// would leave Vue patching a page it no longer matches. The reloads asked for meanwhile run once, when the last hold is
+// released, so one holder's release never ends another's hold.
+let holds = 0;
 let missed = null;
 
 const loadBoard = (options) => {
-  if (!held) {
+  if (holds === 0) {
     load(options);
     return;
   }
@@ -47,11 +48,12 @@ const loadBoard = (options) => {
 };
 
 const hold = () => {
-  held = true;
+  holds += 1;
 };
 
 const release = () => {
-  held = false;
+  holds = Math.max(0, holds - 1);
+  if (holds > 0) return;
   const options = missed;
   missed = null;
   if (options) load(options);
@@ -155,7 +157,7 @@ const onPageShow = (event) => {
  * screen. The stream closes while the browser hides the page, and a page shown again from the back-forward cache opens
  * a fresh one and reloads what it missed. A drag holds the board's reloads: replacing the lanes while SortableJS has
  * moved the dragged card into another one would leave Vue patching a page it no longer matches. The reloads asked for
- * meanwhile run once, on release.
+ * meanwhile run once, when the last hold is released.
  *
  * @returns {{
  *   start: (openCodeFn?: () => string | null | undefined) => void,
@@ -169,7 +171,8 @@ const onPageShow = (event) => {
  *   lastEvent: import('vue').Ref<import('@/api/events.js').Event | null>,
  * }} The function that opens the stream once, taking a function that returns the code of the ticket on screen, or
  *   nothing, the function that opens a fresh stream now and loads what it may have missed, the function that holds the
- *   board's reloads, the function that runs the reloads held, whether the stream is up, the counter that rises when the
+ *   board's reloads (each hold needs its own release), the function that ends one hold and runs the reloads held once
+ *   none is left, whether the stream is up, the counter that rises when the
  *   open ticket should be fetched again, the counter that rises when any change arrived, the counter that rises when the board reloads after a gap in the
  *   events, and the latest event, which an
  *   open edit compares with the hash it began from.

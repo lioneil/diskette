@@ -19,16 +19,20 @@ vi.mock('sortablejs', () => ({
 }));
 const writes = { move: vi.fn() };
 vi.mock('@/composables/useTicketWrites.js', () => ({ useTicketWrites: () => writes }));
-vi.mock('@/composables/useLiveUpdates.js', () => ({ useLiveUpdates: () => ({ hold: vi.fn(), release: vi.fn() }) }));
+const live = { hold: vi.fn(), release: vi.fn() };
+vi.mock('@/composables/useLiveUpdates.js', () => ({ useLiveUpdates: () => live }));
 
 const card = (code, rank) => ({ code, title: code, column: 'todo', type: 'task', priority: 'Medium', rank });
-const mountSortable = (list) =>
-  createApp({
+const mountSortable = (list) => {
+  const app = createApp({
     setup() {
       useLaneSortable(() => list);
       return () => h('div');
     },
-  }).mount(document.createElement('div'));
+  });
+  app.mount(document.createElement('div'));
+  return app;
+};
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 
 describe('a drop in a lane', () => {
@@ -153,6 +157,46 @@ describe('a drag of an epic card', () => {
     expect(options.onMove({ from: todo, to: todo, dragged: cardE })).toBe(true);
     expect(options.onMove({ from: todo, to: done, dragged: cardF })).toBe(true);
     expect(toasts()).toHaveLength(0);
+  });
+});
+
+describe('the live update hold of a drag', () => {
+  beforeEach(() => {
+    created.length = 0;
+    vi.clearAllMocks();
+    useMeta().meta.value = { dir: '/work/a', columns: [{ name: 'todo' }] };
+    useBoard().tickets.value = [card('A', 1024), card('B', 2048)];
+  });
+
+  it('releases the hold once when a drop settles', async () => {
+    const list = document.createElement('div');
+    list.dataset.column = 'todo';
+    for (const code of ['A', 'B']) {
+      const el = document.createElement('div');
+      el.dataset.code = code;
+      list.append(el);
+    }
+    mountSortable(list);
+    const [item] = list.children;
+    created[0].options.onStart();
+    list.append(item);
+    created[0].options.onEnd({ item, from: list, to: list, oldIndex: 0, newIndex: 1 });
+    await settle();
+    expect(live.hold).toHaveBeenCalledTimes(1);
+    expect(live.release).toHaveBeenCalledTimes(1);
+  });
+
+  it('releases the hold once when the lane unmounts during a drag', () => {
+    const list = document.createElement('div');
+    list.dataset.column = 'todo';
+    const el = document.createElement('div');
+    el.dataset.code = 'A';
+    list.append(el);
+    const app = mountSortable(list);
+    created[0].options.onStart();
+    app.unmount();
+    expect(live.hold).toHaveBeenCalledTimes(1);
+    expect(live.release).toHaveBeenCalledTimes(1);
   });
 });
 
