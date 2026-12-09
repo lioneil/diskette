@@ -258,6 +258,21 @@ describe('progress', () => {
     expect(batch.progress.value).toBeNull();
     expect(batch.isBusy.value).toBe(false);
   });
+
+  it('counts only the tickets a move writes, leaving out those already in the target', async () => {
+    select('DEV-0004', 'DEV-0005', 'DEV-0006', 'DEV-0007', 'DEV-0014');
+    const seen = [];
+    editTicket.mockImplementation(async (code, fields) => {
+      seen.push({ ...usePlanningBatchMoves().progress.value });
+      return { ...card(code), ...fields, hash: 'saved' };
+    });
+    await usePlanningBatchMoves().moveTo(group('SPRINT-0003'));
+    expect(seen).toEqual([
+      { done: 1, total: 3 },
+      { done: 2, total: 3 },
+      { done: 3, total: 3 },
+    ]);
+  });
 });
 
 describe('moving the selection to the top or bottom of its groups', () => {

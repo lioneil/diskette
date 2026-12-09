@@ -208,14 +208,14 @@ export const usePlanningBatchMoves = () => {
     return run(
       async (codes, outcome) => {
         const isToBacklog = group.code === backlog.code;
-        for (const [i, code] of codes.entries()) {
-          progress.value = { done: i + 1, total: codes.length };
+        // The tickets already in the target stay without a pause, so only the rest are counted.
+        const isStaying = (code) => cardOf(code) && isShown(code) && groupOf(code).code === group.code;
+        outcome.stayed.push(...codes.filter(isStaying));
+        const rest = codes.filter((code) => !isStaying(code));
+        for (const [i, code] of rest.entries()) {
+          progress.value = { done: i + 1, total: rest.length };
           const card = cardOf(code);
           if (!card || !isShown(code)) continue;
-          if (groupOf(code).code === group.code) {
-            outcome.stayed.push(code);
-            continue;
-          }
           const from = groupOf(code);
           const isDone = isToBacklog && isResolved(card.column);
           const fields = { sprint: isToBacklog ? '' : group.code };
