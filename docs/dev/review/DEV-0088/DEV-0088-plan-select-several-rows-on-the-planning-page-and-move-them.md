@@ -629,10 +629,10 @@ The silent `saveEdit`, the exported `settleConflict`, the shared targets, the ba
   - `moveTo` into `SPRINT-0003` with `DEV-0007` and `DEV-0006` selected: `editTicket` is called in page order, each with `{ sprint: 'SPRINT-0003', position: n }` where `n` is the group's size after the earlier writes (the first gets 2, the second 3), and each is sent after the previous answered; one toast, "Moved 2 tickets to SPRINT-0003, now 7 points", and the announcer reads the same text; `hold` ran once before the first write and `release` once after the last.
   - A selected ticket already in the target is skipped with no request and is not counted; a selection that is all in the target toasts "Those tickets are already in SPRINT-0003" ("DEV-0004 is already in SPRINT-0003" for one) and writes nothing.
   - `moveTo(backlog)` with an open and a done ticket: fields as in Breaking cases, the toast "Moved 2 tickets to the backlog. 1 done ticket is not listed there." with an `Undo` action; running Undo writes `{ sprint: <origin> }` with the hash the move returned and toasts "Move undone"; a done ticket leaves the selection while the open one stays.
-  - A stale hash from the batch itself: `toEdge('top')` with two adjacent selected tickets where the first write answers with a respaced rank for the second, so the second's first `editTicket` rejects 409 and `getTicket` returns it with only `hash`, `rank` and `updated` changed: the second is retried once with the fresh hash, both move, and the toast reads "Moved 2 tickets to the top of its group". When `getTicket` returns a different `sprint`, there is no retry and it is a conflict.
+  - A stale hash from the batch itself: `toEdge('top')` with two adjacent selected tickets where the first write answers with a respaced rank for the second, so the second's first `editTicket` rejects 409 and `getTicket` returns it with only `hash`, `rank` and `updated` changed: the second is retried once with the fresh hash, both move, and the toast reads "Moved 2 tickets to the top of their group". When `getTicket` returns a different `sprint`, there is no retry and it is a conflict.
   - A 409 and an error mid-batch as in Breaking cases: the refused card shows the server's version (`getTicket` called, `settleConflict` with `warn: false`), the toast kind is `warning`; a non-conflict refusal reads "Moved 2 of 3 tickets. <the error's message>"; every write refused reads "Could not move the tickets. <reason>".
   - `progress` reads `{ done: 1, total: 3 }` while the first write is pending and `{ done: 2, total: 3 }` for the second, `isBusy` is true meanwhile and `progress` is null afterward; a second `moveTo` while busy sends nothing.
-  - `toEdge('top')` and `toEdge('bottom')` per Breaking cases, asserting each `position` against `placeAmong`'s values for the seeded ranks, a ticket already in its target place sending nothing, and the toast "Moved 3 tickets to the top of their groups", "Moved 2 tickets to the bottom of its group" or "DEV-0007 is already at the top of its group"; while `canReorder` is false it writes nothing.
+  - `toEdge('top')` and `toEdge('bottom')` per Breaking cases, asserting each `position` against `placeAmong`'s values for the seeded ranks, a ticket already in its target place sending nothing, and the toast "Moved 3 tickets to the top of their groups", "Moved 2 tickets to the bottom of their group" or "DEV-0007 is already at the top of its group"; while `canReorder` is false it writes nothing.
   - Focus: with a selected row focused before the batch, `document.activeElement` is that row's element, or its re-rendered replacement found by `[data-row]`, after it.
   - Busy guard, in `usePlanningRowSelect.test.js` and `usePlanningSelectionKeys.test.js`: while `isBusy` is true a Ctrl click, a Shift click, a long press, X, Shift+ArrowDown and Mod+A change nothing, and Escape is left alone (not stopped, selection kept); once the batch ends they work again.
 - [x] **Step 2: Run it, watch it fail:**
@@ -807,7 +807,7 @@ Run the Walkthrough in order on one project: each step starts from what the step
 To start over, first stop the demo server. Run in any folder:
 
 ```
-kill 2803979
+kill 2885311
 ```
 
 Then reseed the project. Run in any folder:
@@ -853,21 +853,22 @@ Serve it again. Run in `/tmp/claude-1000/s/615912402091/scratchpad/select-demo`:
 3. Press X. Expect: `SEL-0006` is selected and the bar reads "1 selected · 3 points".
 4. Press Shift+Down. Expect: `SEL-0007` is added, focus moves to it, and the bar reads "2 selected · 8 points".
 5. Press Shift+Down again. Expect: `SEL-0008` is added, focus moves to it, and the bar reads "3 selected · 9 points".
-6. Press Ctrl+A (Command+A on a Mac). Expect: all six Backlog rows are selected, no row in Now or Next is, and the bar reads "6 selected · 23 points".
-7. Press Escape. Expect: the selection is cleared, the bar slides away, and the drawer stays closed.
-8. Press X on the focused row, `SEL-0008`. Expect: the bar reads "1 selected · 1 point".
-9. Press Enter. Expect: the drawer of `SEL-0008` opens.
-10. Press Escape. Expect: the drawer closes and `SEL-0008` stays selected.
-11. Press Escape again. Expect: the selection is cleared.
-12. Tick the checkbox of `SEL-0003`. Expect: the bar reads "1 selected · 5 points".
-13. Tick the checkbox of `SEL-0010`. Expect: the bar reads "2 selected · 7 points".
-14. Click the Filter by code or title button, left of Type, and type `Backlog`. Expect: the list narrows to the six Backlog rows, `SEL-0003` leaves the selection, and the bar reads "1 selected · 2 points".
-15. Press Ctrl+A (Command+A on a Mac) in the filter field. Expect: the field's text is highlighted and the bar still reads "1 selected · 2 points".
-16. Press Backspace. Expect: the field is empty, all ten rows return, and `SEL-0010` is still selected.
-17. Click the title of `SEL-0010`. Expect: the drawer opens.
-18. Click the ticket title at the top of the drawer. Expect: it becomes an editable field.
-19. Press Escape. Expect: the edit is cancelled with the title still "Backlog 2 points", the drawer stays open, and `SEL-0010` stays selected.
-20. Click the X at the top of the drawer. Expect: the drawer closes and the bar still reads "1 selected · 2 points".
+6. Press Shift+Up. Expect: `SEL-0008` is deselected, focus moves to `SEL-0007`, and the bar reads "2 selected · 8 points".
+7. Press Ctrl+A (Command+A on a Mac). Expect: all six Backlog rows are selected, no row in Now or Next is, and the bar reads "6 selected · 23 points".
+8. Press Escape. Expect: the selection is cleared, the bar slides away, and the drawer stays closed.
+9. Press X on the focused row, `SEL-0007`. Expect: the bar reads "1 selected · 5 points".
+10. Press Enter. Expect: the drawer of `SEL-0007` opens.
+11. Press Escape. Expect: the drawer closes and `SEL-0007` stays selected.
+12. Press Escape again. Expect: the selection is cleared.
+13. Tick the checkbox of `SEL-0003`. Expect: the bar reads "1 selected · 5 points".
+14. Tick the checkbox of `SEL-0010`. Expect: the bar reads "2 selected · 7 points".
+15. Click the Filter by code or title button, left of Type, and type `Backlog`. Expect: the list narrows to the six Backlog rows, `SEL-0003` leaves the selection, and the bar reads "1 selected · 2 points".
+16. Press Ctrl+A (Command+A on a Mac) in the filter field. Expect: the field's text is highlighted and the bar still reads "1 selected · 2 points".
+17. Press Backspace. Expect: the field is empty, all ten rows return, and `SEL-0010` is still selected.
+18. Click the title of `SEL-0010`. Expect: the drawer opens.
+19. Click the ticket title at the top of the drawer. Expect: it becomes an editable field.
+20. Press Escape. Expect: the edit is cancelled with the title still "Backlog 2 points", the drawer stays open, and `SEL-0010` stays selected.
+21. Click the X at the top of the drawer. Expect: the drawer closes and the bar still reads "1 selected · 2 points".
 
 #### The selection bar
 
@@ -958,10 +959,10 @@ Run in headless Chrome with real mouse, key and touch events against the same bu
 
 - A conflict from a terminal edit during a batch: with `*/api/v1/events*` blocked so the page could not hear the change, `SEL-0010`, `SEL-0011` and `SEL-0002` were selected, `diskette edit SEL-0010 --title "Changed from the terminal"` ran, and Move to sprint to `SPRINT-0003` toasted "Moved 2 of 3 tickets. SEL-0010 changed elsewhere."; `SEL-0010` showed the new title and all three stayed selected.
 - The server stopped before a batch: with the server killed, Move to sprint on `SEL-0003` and `SEL-0009` toasted and announced "Could not move the tickets. Cannot reach the server." and both rows stayed selected.
-- The progress count: Select all on ten rows, then Move to sprint and Backlog, showed "Moving 1 of 10" through "Moving 6 of 10" and "Moving 10 of 10" (writes are fast, so counts 7 to 9 passed between two observations) with all five bar buttons disabled, then "Moved 6 tickets to the backlog. 1 done ticket is not listed there."
-- A reader without write access: with `/api/v1/meta` rewritten to `can_write: false`, the page had no checkbox and no bar, Ctrl+click and Shift+click only opened the ticket, X, Shift+Down and Ctrl+A did nothing, a touch long press at 390 px did nothing, and the shortcuts list had no Selection group.
+- The progress count: Select all on ten rows, then Move to sprint and Backlog, counted only the four tickets not already in the Backlog, "Moving 1 of 4", "Moving 2 of 4", "Moving 3 of 4" and "Moving 4 of 4" (every count seen, with each write slowed to 250 ms), with all five bar buttons disabled, then "Moved 4 tickets to the backlog. 1 done ticket is not listed there."
+- A reader without write access: with `/api/v1/meta` rewritten to `can_write: false`, the page had no checkbox and no bar, Ctrl+click and Shift+click only opened the ticket, X, Shift+Down and Ctrl+A did nothing, a touch long press at 390 px selected nothing (on release it opened the ticket, as a tap does), and the shortcuts list had no Selection group.
 - A touch long press at 390 px as a writer: holding the row of `SEL-0011` for 650 ms selected it and opened no drawer; the checkboxes were always shown, and the bar was icon-only inside the window with the page 390 px wide, as at 480 px.
-- The live region: it announced "SEL-0006 selected, 1 selected", "SEL-0010 deselected, 1 selected", "6 selected" after a range and after Ctrl+A, "10 selected" after Select all, "Selection cleared", "6 tickets match" for the filter, and the text of each batch toast listed above.
+- The announcements, one per change, the bar's count being plain text with no live region: the page's live region announced "SEL-0006 selected, 1 selected", "SEL-0010 deselected, 1 selected", "6 selected" after a range and after Ctrl+A, "10 selected" after Select all, "Selection cleared", "6 tickets match" for the filter, and the text of each batch toast listed above.
 - Leaving the page: with `SEL-0010` selected, going to the Board and back to Planning showed an empty selection.
 - Reduced motion: with `prefers-reduced-motion` set to no preference the bar's slide ran 0.22 s in and 0.22 s out; set to reduce it ran 0.001 s.
 - The dark theme: with `prefers-color-scheme` dark, the selected fill was `rgb(27, 43, 71)` with row text at a contrast of 11.45:1, and the bar's text on its background was 13.63:1 (light theme: 10.89:1 and 12.63:1).
@@ -973,10 +974,10 @@ Run in headless Chrome with real mouse, key and touch events against the same bu
 
 ### Cleanup
 
-1. Stop the demo server, which runs in the background as process 2803979. Run in any folder:
+1. Stop the demo server, which runs in the background as process 2885311. Run in any folder:
 
    ```
-   kill 2803979
+   kill 2885311
    ```
 
 2. Remove the demo folder:
