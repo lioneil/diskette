@@ -284,6 +284,29 @@ describe('moving a ticket to a group', () => {
   });
 });
 
+describe('settling a conflict', () => {
+  it('is returned and warns by default', async () => {
+    getTicket.mockResolvedValue(ticket('DEV-0001', { title: 'Fresh', hash: 'fresh' }));
+    const { settleConflict } = usePlanningRowMoves();
+    expect(settleConflict).toBeTypeOf('function');
+    await settleConflict('DEV-0001');
+    expect(toasts()).toEqual([['DEV-0001 changed elsewhere. Its row is up to date; move it again.', 'warning']]);
+  });
+
+  it('refreshes the card and stays silent with warn off', async () => {
+    useAnnounce().message.value = '';
+    getTicket.mockResolvedValue(ticket('DEV-0001', { title: 'Fresh', hash: 'fresh' }));
+    await usePlanningRowMoves().settleConflict('DEV-0001', { warn: false });
+    expect(getTicket).toHaveBeenCalledWith('DEV-0001');
+    expect(useBoard().tickets.value.find((t) => t.code === 'DEV-0001')).toMatchObject({
+      title: 'Fresh',
+      hash: 'fresh',
+    });
+    expect(toasts()).toEqual([]);
+    expect(useAnnounce().message.value).toBe('');
+  });
+});
+
 describe('reordering inside a group', () => {
   it('sends the position in one edit with the card hash and says where the ticket went', async () => {
     await usePlanningRowMoves().reorder('DEV-0004', 1);

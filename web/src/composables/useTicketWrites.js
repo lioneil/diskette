@@ -227,7 +227,8 @@ export const useTicketWrites = (open = null) => {
   // Saves an edit that started from hash: the title, the body, or a sprint and a position. The ranks the server will
   // write show on the cards at once and go back with the rest when the edit is not saved. A 409 is handed back for the
   // user to choose what happens next, so it is neither retried nor shown as a toast. A toast action, { label, run },
-  // goes on the success toast. Returns { saved }, { conflict } or { error }.
+  // goes on the success toast. The empty string makes no toast, on success or failure, so the caller reports. Returns
+  // { saved }, { conflict } or { error }.
   const saveEdit = async (code, fields, hash, said, action) => {
     const ranks = plannedRanks(code, fields);
     const { [code]: mine, ...neighbors } = ranks;
@@ -237,14 +238,14 @@ export const useTicketWrites = (open = null) => {
     try {
       const saved = await run(code, () => editTicket(code, fields, hash));
       settle(saved);
-      toast(said, 'success', { action });
+      if (said !== '') toast(said, 'success', { action });
       return { saved };
     } catch (e) {
       if (card) patchCard(code, card);
       if (shown) patchOpen(code, shown);
       for (const [c, before] of others) if (before) patchCard(c, before);
       if (e.status === 409) return { conflict: e };
-      fail(e);
+      if (said !== '') fail(e);
       return { error: e };
     }
   };

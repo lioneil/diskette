@@ -33,11 +33,13 @@ const queued = new Map();
  *   reorder: (code: string, position: number, said?: string, motion?: { animate?: boolean }) => Promise<void>,
  *   toEdge: (code: string, edge: 'top' | 'bottom') => Promise<void>,
  *   removeRow: (code: string, write: () => Promise<boolean>) => Promise<void>,
+ *   settleConflict: (code: string, options?: { warn?: boolean }) => Promise<void>,
  * }} The handler of Alt with Up or Down on a row, which moves the ticket one place or into the neighboring group; move
  *   a ticket to a group, optionally to a 0-based position there; move it to a 0-based position in its own group, with
  *   the toast text it is given (both take `{ animate: true }` to show where the row went); move it to the first or
  *   last place of its group; and run a write that removes a ticket, then focus the row that was below it, else the
- *   row above, else the group's chevron, or the row itself when the write did not remove it.
+ *   row above, else the group's chevron, or the row itself when the write did not remove it; and show a ticket as the
+ *   server has it after a conflict, with a warning unless `{ warn: false }`.
  */
 export const usePlanningRowMoves = () => {
   const { tickets, columns } = useBoard();
@@ -106,8 +108,9 @@ export const usePlanningRowMoves = () => {
     return `Moved ${card.code} to ${nameOf(to)}`;
   };
 
-  // Shows the ticket as the server has it after another writer changed it, and says the move did not happen.
-  const settleConflict = async (code) => {
+  // Shows the ticket as the server has it after another writer changed it, and says the move did not happen unless
+  // warn is false, where the caller reports.
+  const settleConflict = async (code, { warn = true } = {}) => {
     try {
       const fresh = await getTicket(code);
       const card = cardOf(code);
@@ -115,7 +118,7 @@ export const usePlanningRowMoves = () => {
     } catch {
       // The live update brings the ticket's new state.
     }
-    say(`${code} changed elsewhere. Its row is up to date; move it again.`, 'warning');
+    if (warn) say(`${code} changed elsewhere. Its row is up to date; move it again.`, 'warning');
   };
 
   // Puts a done ticket that was sent to the backlog back in the sprint it came from, with the hash the move gave it, so
@@ -269,5 +272,5 @@ export const usePlanningRowMoves = () => {
     });
   };
 
-  return { onMoveKey, moveToGroup, reorder, toEdge, removeRow };
+  return { onMoveKey, moveToGroup, reorder, toEdge, removeRow, settleConflict };
 };
