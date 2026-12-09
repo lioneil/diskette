@@ -128,10 +128,17 @@ describe('SettingsModal Epics card and copy', () => {
 
   it('names the theme buttons by the Theme title', async () => {
     await mount();
-    const group = document.querySelector('.button-group');
+    const group = document.querySelector('[role="group"][aria-labelledby]');
     const title = document.getElementById(group.getAttribute('aria-labelledby'));
     expect(title.classList.contains('card-header')).toBe(true);
     expect(title.textContent).toBe('Theme');
+  });
+
+  it('holds all five theme buttons in the one labelled group', async () => {
+    await mount();
+    const groups = document.querySelectorAll('[role="group"][aria-labelledby]');
+    expect(groups).toHaveLength(1);
+    expect(groups[0].querySelectorAll('button')).toHaveLength(5);
   });
 
   const themeButtons = () => [...document.querySelectorAll('.button-group button')];
@@ -167,9 +174,14 @@ describe('SettingsModal Epics card and copy', () => {
     expect(document.documentElement.dataset.theme).toBeUndefined();
   });
 
-  it('lets the theme buttons wrap', async () => {
+  it('lays the theme buttons out in a row of three and a row of two', async () => {
     await mount();
-    expect(document.querySelector('.button-group').classList.contains('button-group-wrap')).toBe(true);
+    const rows = [...document.querySelectorAll('.button-group')];
+    expect(rows.map((row) => [...row.querySelectorAll('button')].map(text))).toEqual([
+      ['System', 'Light', 'Dark'],
+      ['Retro Light', 'Retro Dark'],
+    ]);
+    expect(rows.every((row) => row.classList.contains('button-group-grow'))).toBe(true);
   });
 
   it('turns epics on and off from the switch', async () => {

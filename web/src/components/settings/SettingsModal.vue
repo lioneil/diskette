@@ -38,6 +38,8 @@ const themes = [
   { key: 'retro-light', label: 'Retro Light', icon: IconSave },
   { key: 'retro-dark', label: 'Retro Dark', icon: IconSave },
 ];
+// Two rows: System, Light and Dark, then the two retro themes.
+const themeRows = computed(() => [themes.slice(0, 3), themes.slice(3)]);
 const me = computed(() => meta.value?.me);
 </script>
 
@@ -58,19 +60,21 @@ const me = computed(() => meta.value?.me);
               text="Choose the board's colors. System follows your computer's light or dark setting. Retro Light and Retro Dark take their colors from the diskette logo."
             >
               <SettingsCard v-slot="{ titleId }" title="Theme">
-                <ButtonGroup grow wrap gap="small" :aria-labelledby="titleId">
-                  <Button
-                    v-for="t in themes"
-                    :key="t.key"
-                    v-autofocus="theme === t.key"
-                    depressed
-                    class="settings-modal-theme-button"
-                    :active="theme === t.key"
-                    @click="setTheme(t.key)"
-                  >
-                    <component :is="t.icon" size="default" /> {{ t.label }}
-                  </Button>
-                </ButtonGroup>
+                <Flex direction="column" gap="small" role="group" :aria-labelledby="titleId">
+                  <ButtonGroup v-for="(row, i) in themeRows" :key="i" grow wrap gap="small" role="presentation">
+                    <Button
+                      v-for="t in row"
+                      :key="t.key"
+                      v-autofocus="theme === t.key"
+                      depressed
+                      class="settings-modal-theme-button"
+                      :active="theme === t.key"
+                      @click="setTheme(t.key)"
+                    >
+                      <component :is="t.icon" size="default" /> {{ t.label }}
+                    </Button>
+                  </ButtonGroup>
+                </Flex>
               </SettingsCard>
             </SettingsSection>
             <SettingsSection title="Board" text="Choose which tickets the lanes show.">
@@ -130,15 +134,6 @@ const me = computed(() => meta.value?.me);
   font-family: var(--font-mono);
   font-size: 0.92em;
   overflow-wrap: anywhere;
-}
-
-/* Two rows: the first three buttons take a third of the row each, the last two half each. */
-.settings-modal-theme-button:nth-child(-n + 3) {
-  flex-basis: calc((100% - 2 * var(--space-2)) / 3 - 1px);
-}
-
-.settings-modal-theme-button:nth-child(n + 4) {
-  flex-basis: calc((100% - var(--space-2)) / 2 - 1px);
 }
 
 @media (max-width: 760px) {
