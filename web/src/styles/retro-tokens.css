@@ -1,12 +1,11 @@
 /* Tokens the retro themes change. Light and Dark keep today's look: each token in this block holds the reference the code used before the retro themes, so a component reads one name in every theme. */
 :root {
   --chrome: var(--surface);
-  --search-fill: var(--bg);
+  --field-fill: var(--bg);
   --outline-fill: transparent;
   --sidebar-border: var(--border);
   --sidebar-hover: var(--hover);
   --sidebar-active: var(--accent-soft);
-  --sprint-progress-fill: var(--success);
   --priority-label: currentcolor;
   --priority-critical: var(--error);
   --priority-high: var(--warning);
@@ -78,12 +77,11 @@
   --seq-6: #7e649e;
   --seq-7: #3d2b57;
   --chrome: var(--bg);
-  --search-fill: var(--surface);
+  --field-fill: var(--surface);
   --outline-fill: var(--surface);
   --sidebar-border: #e2ddd1;
   --sidebar-hover: #e8e4da;
   --sidebar-active: #e5dfe0;
-  --sprint-progress-fill: var(--primary);
   --priority-label: var(--text);
   --priority-critical: #c5424d;
   --priority-high: #c76d24;
@@ -169,12 +167,11 @@
   --seq-6: #ab92d9;
   --seq-7: #d9ccef;
   --chrome: var(--bg);
-  --search-fill: var(--surface);
+  --field-fill: var(--surface);
   --outline-fill: var(--surface);
   --sidebar-border: #292929;
   --sidebar-hover: #242424;
   --sidebar-active: #322e3a;
-  --sprint-progress-fill: var(--primary);
   --priority-label: var(--text);
   --priority-critical: #c5424d;
   --priority-high: #e07b29;

@@ -12,9 +12,12 @@ const props = defineProps({
   ...makeColorProps(),
   ...makeVariantProps({ variant: 'solid' }),
   ...makeTagProps(),
-  /** The fill of a solid sheet of the `default` color. A sheet with a contextual color ignores it. */
+  /**
+   * The fill of a solid sheet of the `default` color. A sheet with a contextual color ignores it. `chrome` is the fill of
+   * the app bar and the page headers, and `field` is the fill of a field set on a bar.
+   */
   bgColor: {
-    type: /** @type {import('vue').PropType<'surface' | 'surface-2' | 'bg' | 'sidebar' | 'chrome' | 'search' | 'primary-soft'>} */ (
+    type: /** @type {import('vue').PropType<'surface' | 'surface-2' | 'bg' | 'sidebar' | 'chrome' | 'field' | 'primary-soft'>} */ (
       String
     ),
     default: 'surface',
@@ -93,8 +96,8 @@ const sides = { t: 'top', b: 'bottom', s: 'start', e: 'end' };
   --sheet-bg-color: var(--chrome);
 }
 
-.sheet-bg-color-search {
-  --sheet-bg-color: var(--search-fill);
+.sheet-bg-color-field {
+  --sheet-bg-color: var(--field-fill);
 }
 
 .sheet-bg-color-primary-soft {

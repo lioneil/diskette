@@ -25,12 +25,11 @@ const THEMES = {
 const STRIPES = ['green', 'lime', 'yellow', 'orange', 'red', 'plum', 'violet'];
 const READ = [
   'chrome',
-  'search-fill',
+  'field-fill',
   'outline-fill',
   'sidebar-border',
   'sidebar-hover',
   'sidebar-active',
-  'sprint-progress-fill',
   'priority-label',
   ...['critical', 'high', 'medium', 'low', 'trivial'].map((level) => `priority-${level}`),
   ...['backlog', 'todo', 'in-progress', 'review', 'done'].map((lane) => `lane-${lane}`),
@@ -41,12 +40,11 @@ describe('the default block', () => {
   it("keeps Light and Dark on today's references", () => {
     expect(declarations(retroCss, ':root {')).toEqual({
       chrome: 'var(--surface)',
-      'search-fill': 'var(--bg)',
+      'field-fill': 'var(--bg)',
       'outline-fill': 'transparent',
       'sidebar-border': 'var(--border)',
       'sidebar-hover': 'var(--hover)',
       'sidebar-active': 'var(--accent-soft)',
-      'sprint-progress-fill': 'var(--success)',
       'priority-label': 'currentcolor',
       'priority-critical': 'var(--error)',
       'priority-high': 'var(--warning)',

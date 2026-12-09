@@ -30,8 +30,8 @@ describe('Sheet', () => {
     expect(mount({ bgColor: 'chrome' }).classList.contains('sheet-bg-color-chrome')).toBe(true);
   });
 
-  it('gives a search sheet its class', () => {
-    expect(mount({ bgColor: 'search' }).classList.contains('sheet-bg-color-search')).toBe(true);
+  it('gives a field sheet its class', () => {
+    expect(mount({ bgColor: 'field' }).classList.contains('sheet-bg-color-field')).toBe(true);
   });
 
   it('sets the color attribute and the variant class', () => {
