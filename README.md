@@ -104,6 +104,16 @@ Diskette is written in Go. The web board is a Vue 3 single-page app in `web/`, b
 go test ./...
 ```
 
+Serve a demo project and the web board with hot reload at http://localhost:5173. The demo project is `.dev/demo`, seeded on the first run, and its API answers on port 7710, so a board you serve on 7700 keeps running. Pass `DIR=` to serve another project:
+
+```bash
+make dev
+```
+
+```bash
+make dev DIR=/path/to/project
+```
+
 Run the web board's tests and linters:
 
 ```bash

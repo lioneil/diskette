@@ -6,6 +6,10 @@ import vue from '@vitejs/plugin-vue';
 
 const dist = fileURLToPath(new URL('./dist', import.meta.url));
 
+// The diskette server the dev server sends API and file requests to. `make dev` sets it, so the dev server never
+// reaches a board already served on the default port.
+const api = process.env.DISKETTE_API ?? 'http://127.0.0.1:7700';
+
 // Empties dist/ except .gitkeep, so the embedded directory never goes missing
 // and `go build` keeps compiling after a build.
 function cleanDist() {
@@ -66,8 +70,8 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: {
-      '/api': { target: 'http://127.0.0.1:7700', changeOrigin: true },
-      '/files': { target: 'http://127.0.0.1:7700', changeOrigin: true },
+      '/api': { target: api, changeOrigin: true },
+      '/files': { target: api, changeOrigin: true },
     },
   },
 });
