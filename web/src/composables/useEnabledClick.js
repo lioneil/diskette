@@ -5,12 +5,12 @@ import { toValue } from 'vue';
  * keeps its tooltip while disabled.
  *
  * @param {import('vue').MaybeRefOrGetter<boolean>} disabled - Whether the control is disabled.
- * @param {(e: 'click', event: MouseEvent) => void} emit - The emit function of the component.
+ * @param {(event: MouseEvent) => void} send - The function that sends the click on, such as one that emits `click`.
  * @returns {{ onClick: (event: MouseEvent) => void }} The click handler.
  */
-export const useEnabledClick = (disabled, emit) => {
+export const useEnabledClick = (disabled, send) => {
   const onClick = (event) => {
-    if (!toValue(disabled)) emit('click', event);
+    if (!toValue(disabled)) send(event);
   };
 
   return { onClick };

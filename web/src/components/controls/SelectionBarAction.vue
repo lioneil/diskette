@@ -24,7 +24,10 @@ const props = defineProps({
  */
 const emit = defineEmits(['click']);
 
-const { onClick } = useEnabledClick(() => props.disabled, emit);
+const { onClick } = useEnabledClick(
+  () => props.disabled,
+  (event) => emit('click', event),
+);
 </script>
 
 <template>

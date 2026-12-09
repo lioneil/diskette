@@ -86,6 +86,16 @@ describe('useToolbarNavigation', () => {
     expect(tabindexes()).toEqual(['-1', '0', '-1', '-1']);
   });
 
+  it('gives the stop to the focused button once every button is enabled again', async () => {
+    btn.d.focus();
+    for (const b of [btn.a, btn.b, btn.d]) b.setAttribute('aria-disabled', 'true');
+    await settle();
+    expect(tabindexes()).toEqual(['-1', '-1', '-1', '-1']);
+    for (const b of [btn.a, btn.b, btn.d]) b.removeAttribute('aria-disabled');
+    await settle();
+    expect(tabindexes()).toEqual(['-1', '-1', '-1', '0']);
+  });
+
   it('gives the first enabled button the stop again once buttons are enabled', async () => {
     btn.a.disabled = true;
     btn.b.disabled = true;

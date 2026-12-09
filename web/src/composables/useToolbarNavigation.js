@@ -1,5 +1,6 @@
 import { onScopeDispose, toValue, watch } from 'vue';
 
+// Whether a button is disabled, by the attribute or by `aria-disabled`.
 const isDisabled = (button) => button.disabled || button.getAttribute('aria-disabled') === 'true';
 
 /**
@@ -17,10 +18,15 @@ export const useToolbarNavigation = (toolbar) => {
   let stop = null;
   let observer = null;
 
+  // The toolbar's buttons in document order.
   const buttons = () => [...(toValue(toolbar)?.querySelectorAll('button') ?? [])];
 
+  // Gives the Tab stop to the focused button, or else keeps it, or moves it to the next enabled button when its own is
+  // gone or disabled, and sets every button's `tabindex` to match.
   const sync = () => {
     const list = buttons();
+    const focused = list.find((b) => b === document.activeElement);
+    if (focused && !isDisabled(focused)) stop = focused;
     if (!stop || isDisabled(stop) || !list.includes(stop)) {
       const from = list.indexOf(stop);
       stop = null;
