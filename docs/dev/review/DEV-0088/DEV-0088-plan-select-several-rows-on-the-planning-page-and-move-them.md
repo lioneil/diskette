@@ -191,14 +191,14 @@ Each item names the file and function that differs from the spec, and the option
 - Consumes: `order: MaybeRefOrGetter<string[]>`, the codes that can be selected, in range order.
 - Produces: `useMultiSelect(order) => { selected: ComputedRef<string[]> (readonly, in order's order), isSelected(code): boolean, toggle(code): void (sets the anchor), extendTo(code): void (adds every code from the anchor to code, keeps the anchor), selectMany(codes: string[]): void, clear(): void, count: ComputedRef<number> }`.
 
-- [ ] **Step 1: Write the failing tests** in `web/tests/useMultiSelect.test.js` with `order` a `ref(['a','b','c','d','e'])`: `toggle` adds then removes; `selected` is in `order`'s order whatever the click order; `extendTo('d')` after `toggle('b')` selects `b,c,d`; `extendTo('a')` after `toggle('d')` selects `a,b,c,d` and the anchor stays `d`, so a later `extendTo('e')` selects `d,e` as well; `extendTo('c')` with no anchor selects only `c`; `toggle('z')` for a code outside `order` leaves `count` at 0; removing `c` from `order` drops it, and putting it back does not select it again; `selectMany(['b','x'])` keeps only `b`.
-- [ ] **Step 2: Run it, watch it fail** (assertions fail against a stub that returns an empty object):
+- [x] **Step 1: Write the failing tests** in `web/tests/useMultiSelect.test.js` with `order` a `ref(['a','b','c','d','e'])`: `toggle` adds then removes; `selected` is in `order`'s order whatever the click order; `extendTo('d')` after `toggle('b')` selects `b,c,d`; `extendTo('a')` after `toggle('d')` selects `a,b,c,d` and the anchor stays `d`, so a later `extendTo('e')` selects `d,e` as well; `extendTo('c')` with no anchor selects only `c`; `toggle('z')` for a code outside `order` leaves `count` at 0; removing `c` from `order` drops it, and putting it back does not select it again; `selectMany(['b','x'])` keeps only `b`.
+- [x] **Step 2: Run it, watch it fail** (assertions fail against a stub that returns an empty object):
 
   ```
   npm --prefix web test -- tests/useMultiSelect.test.js
   ```
 
-- [ ] **Step 3: Implement.** Hold a `shallowRef(new Set())` replaced on every change and a plain `anchor` variable. `selected` is `computed(() => codes().filter((c) => chosen.value.has(c)))`. A `watch(codes, ...)` rebuilds the set with only the codes still in `order` and clears `anchor` when it left, so a returning code stays unselected. The range is the easy part to get wrong:
+- [x] **Step 3: Implement.** Hold a `shallowRef(new Set())` replaced on every change and a plain `anchor` variable. `selected` is `computed(() => codes().filter((c) => chosen.value.has(c)))`. A `watch(codes, ...)` rebuilds the set with only the codes still in `order` and clears `anchor` when it left, so a returning code stays unselected. The range is the easy part to get wrong:
 
   ```js
   const extendTo = (code) => {
@@ -213,14 +213,14 @@ Each item names the file and function that differs from the spec, and the option
   ```
 
   `toggle` returns when `code` is not in `codes()`, adds or removes the code and sets `anchor = code`. JSDoc `@param` and `@returns`; read `order` with `toValue()`.
-- [ ] **Step 4: Run it, watch it pass:**
+- [x] **Step 4: Run it, watch it pass:**
 
   ```
   npm --prefix web test -- tests/useMultiSelect.test.js
   ```
 
   Then break the `from < 0` line, run it to see the no-anchor test fail, and restore it.
-- [ ] **Step 5: Commit:** `feat(web): add a generic multi-select composable`.
+- [x] **Step 5: Commit:** `feat(web): add a generic multi-select composable`.
 
 ### Task 2: useToolbarNavigation
 
@@ -237,14 +237,14 @@ Each item names the file and function that differs from the spec, and the option
 - Consumes: `toolbar: MaybeRefOrGetter<HTMLElement | undefined>`, the toolbar element.
 - Produces: `useToolbarNavigation(toolbar) => { onKeydown(e: KeyboardEvent): void, onFocusin(e: FocusEvent): void }`. A button is disabled when `button.disabled` is true or its `aria-disabled` is `"true"`.
 
-- [ ] **Step 1: Write the failing tests** with a real `<div><button>A</button><button>B</button><button disabled>C</button><button>D</button></div>` in happy-dom and the composable run in an `effectScope`: after `nextTick` only the first button has `tabindex="0"` and the rest `-1`; Right from A focuses B, Right from D wraps to A, Left from A wraps to D, Right from B skips the disabled C and focuses D; Home focuses A and End focuses D; a key with Shift, Ctrl, Alt or Meta does nothing; a focus on D moves the stop to D (`onFocusin`); setting `aria-disabled="true"` on the stop button moves the stop to the next enabled one (await the `MutationObserver`, `await new Promise((r) => setTimeout(r))`); removing `disabled` from every button after all were disabled gives the first enabled button the stop again.
-- [ ] **Step 2: Run it, watch it fail:**
+- [x] **Step 1: Write the failing tests** with a real `<div><button>A</button><button>B</button><button disabled>C</button><button>D</button></div>` in happy-dom and the composable run in an `effectScope`: after `nextTick` only the first button has `tabindex="0"` and the rest `-1`; Right from A focuses B, Right from D wraps to A, Left from A wraps to D, Right from B skips the disabled C and focuses D; Home focuses A and End focuses D; a key with Shift, Ctrl, Alt or Meta does nothing; a focus on D moves the stop to D (`onFocusin`); setting `aria-disabled="true"` on the stop button moves the stop to the next enabled one (await the `MutationObserver`, `await new Promise((r) => setTimeout(r))`); removing `disabled` from every button after all were disabled gives the first enabled button the stop again.
+- [x] **Step 2: Run it, watch it fail:**
 
   ```
   npm --prefix web test -- tests/useToolbarNavigation.test.js
   ```
 
-- [ ] **Step 3: Implement** in `web/src/composables/useToolbarNavigation.js`. `buttons()` lists `toolbar.querySelectorAll('button')`. `sync()` keeps a private `stop` element: when it is missing or disabled it becomes the next enabled button after its old index, wrapping, else the first enabled one; then it sets `tabindex` to `'0'` on the stop and `'-1'` on every other button. A `watch(() => toValue(toolbar), ..., { flush: 'post', immediate: true })` disconnects the old observer and, for a new element, calls `sync()` and observes it with `{ subtree: true, childList: true, attributes: true, attributeFilter: ['disabled', 'aria-disabled'] }` (`tabindex` is not filtered, so `sync` cannot loop); `onScopeDispose` disconnects. The key handler is:
+- [x] **Step 3: Implement** in `web/src/composables/useToolbarNavigation.js`. `buttons()` lists `toolbar.querySelectorAll('button')`. `sync()` keeps a private `stop` element: when it is missing or disabled it becomes the next enabled button after its old index, wrapping, else the first enabled one; then it sets `tabindex` to `'0'` on the stop and `'-1'` on every other button. A `watch(() => toValue(toolbar), ..., { flush: 'post', immediate: true })` disconnects the old observer and, for a new element, calls `sync()` and observes it with `{ subtree: true, childList: true, attributes: true, attributeFilter: ['disabled', 'aria-disabled'] }` (`tabindex` is not filtered, so `sync` cannot loop); `onScopeDispose` disconnects. The key handler is:
 
   ```js
   const onKeydown = (e) => {
@@ -261,8 +261,8 @@ Each item names the file and function that differs from the spec, and the option
   ```
 
   `onFocusin` sets `stop` to the focused enabled button and calls `sync()`.
-- [ ] **Step 4: Run it, watch it pass** (the same command), then break the skip-disabled filter, watch the Right-skips test fail, and restore it.
-- [ ] **Step 5: Commit:** `feat(web): add roving keys for a toolbar`.
+- [x] **Step 4: Run it, watch it pass** (the same command), then break the skip-disabled filter, watch the Right-skips test fail, and restore it.
+- [x] **Step 5: Commit:** `feat(web): add roving keys for a toolbar`.
 
 ### Task 3: Transition and icons
 
@@ -280,16 +280,16 @@ Each item names the file and function that differs from the spec, and the option
 - Consumes: the default slot.
 - Produces: `<SlideYReverseTransition>`, which enters and leaves with `translateY(24px)` and `opacity: 0` over `var(--dur-slow)` with `var(--ease-out)`, the mockup's `.bar` rule; each icon is a template-only `<svg>` as `IconTimer.vue` is.
 
-- [ ] **Step 1: Write the test.** Covered by: a mount of a `v-if` child inside the transition adds `slide-y-reverse-transition-entering` while entering and `slide-y-reverse-transition-leaving` while leaving (`Transition` hooks in happy-dom do not run animations, so assert the class names on the element after toggling, with `nextTick`).
-- [ ] **Step 2: Implement.** `SlideYReverseTransition.vue` mirrors `FadeTransition.vue`: a `Transition` with `enter-active-class` and `leave-active-class` and two keyframes whose `from` and `to` states are the 24 px offset and `opacity: 0`; the classes are defined through `:global()` with a comment that the class is applied by `Transition` to a slot root, as `SlideYTransition.vue` does. Under `prefers-reduced-motion: reduce` it adds no rule, so the page's global reduced-motion rule cuts the animation and the bar appears and leaves with no slide. Fetch each icon from its Lucide URL and keep the children unchanged, with a comment above the template that names the icon and its Lucide URL, and the attributes of `IconSearch.vue`.
-- [ ] **Step 3: Run it:**
+- [x] **Step 1: Write the test.** Covered by: a mount of a `v-if` child inside the transition adds `slide-y-reverse-transition-entering` while entering and `slide-y-reverse-transition-leaving` while leaving (`Transition` hooks in happy-dom do not run animations, so assert the class names on the element after toggling, with `nextTick`).
+- [x] **Step 2: Implement.** `SlideYReverseTransition.vue` mirrors `FadeTransition.vue`: a `Transition` with `enter-active-class` and `leave-active-class` and two keyframes whose `from` and `to` states are the 24 px offset and `opacity: 0`; the classes are defined through `:global()` with a comment that the class is applied by `Transition` to a slot root, as `SlideYTransition.vue` does. Under `prefers-reduced-motion: reduce` it adds no rule, so the page's global reduced-motion rule cuts the animation and the bar appears and leaves with no slide. Fetch each icon from its Lucide URL and keep the children unchanged, with a comment above the template that names the icon and its Lucide URL, and the attributes of `IconSearch.vue`.
+- [x] **Step 3: Run it:**
 
   ```
   npm --prefix web test -- tests/SlideYReverseTransition.test.js
   ```
 
   Then run `npm --prefix web run lint:js` and fix what it reports without a suppression.
-- [ ] **Step 4: Commit:** `feat(web): add a bottom slide transition and three icons`.
+- [x] **Step 4: Commit:** `feat(web): add a bottom slide transition and three icons`.
 
 ### Task 4: SelectionBarAction
 
@@ -306,15 +306,15 @@ Each item names the file and function that differs from the spec, and the option
 - Consumes: `Button` props `variant` (`'ghost'`), `size` (`'small'`), `color`; the `makeColorProps()` and `makeDisabledProps()` factories.
 - Produces: `<SelectionBarAction text color disabled iconOnly>` with slots `icon` and `trailing`, event `click(event: MouseEvent)`; the root `Button` has `aria-label` and `title` equal to `text` and `aria-disabled="true"` while disabled.
 
-- [ ] **Step 1: Write the tests.** The root is a `button` with `aria-label="Move to sprint"` and `title="Move to sprint"`; a click emits `click` once; with `disabled: true` the button has `aria-disabled="true"` and no `disabled` attribute, a click emits nothing, and a `title` attribute from the caller replaces the default title (the sorted hint); `iconOnly` adds `selection-bar-action-icon-only`; the text span is present with `iconOnly` false and absent with it true; `aria-haspopup` and `aria-expanded` reach the button.
-- [ ] **Step 2: Implement.** Spread `...makeColorProps()` and `...makeDisabledProps()`, declare `text` (String, JSDoc "visible text the component draws") and `iconOnly` (Boolean), `defineEmits` with a call-signature `@type` for `click`. Template: a `Button` with `variant="ghost" size="small" :color="props.color" :aria-label="props.text" :title="props.text" :aria-disabled="props.disabled || undefined" class="selection-bar-action"` and `@click="onClick"`, where `onClick` emits only when not disabled; slot `icon` first, then `<Block v-if="!props.iconOnly" tag="span" class="selection-bar-action-text">{{ props.text }}</Block>`, then slot `trailing` in a `Block tag="span" class="selection-bar-action-trailing"`. Scoped styles: below 640 px `.selection-bar-action-text` and `.selection-bar-action-trailing` are `display: none` and the button padding is `7px 9px`; `.selection-bar-action-icon-only` padding is `7px` at every width; both padding rules chain the `Button`'s own class so they beat its single-class `.button-small` padding, and no lint suppression is added. `Button`'s `:slotted(svg)` rule already sizes icons to 18 px.
-- [ ] **Step 3: Run it:**
+- [x] **Step 1: Write the tests.** The root is a `button` with `aria-label="Move to sprint"` and `title="Move to sprint"`; a click emits `click` once; with `disabled: true` the button has `aria-disabled="true"` and no `disabled` attribute, a click emits nothing, and a `title` attribute from the caller replaces the default title (the sorted hint); `iconOnly` adds `selection-bar-action-icon-only`; the text span is present with `iconOnly` false and absent with it true; `aria-haspopup` and `aria-expanded` reach the button.
+- [x] **Step 2: Implement.** Spread `...makeColorProps()` and `...makeDisabledProps()`, declare `text` (String, JSDoc "visible text the component draws") and `iconOnly` (Boolean), `defineEmits` with a call-signature `@type` for `click`. Template: a `Button` with `variant="ghost" size="small" :color="props.color" :aria-label="props.text" :title="props.text" :aria-disabled="props.disabled || undefined" class="selection-bar-action"` and `@click="onClick"`, where `onClick` emits only when not disabled; slot `icon` first, then `<Block v-if="!props.iconOnly" tag="span" class="selection-bar-action-text">{{ props.text }}</Block>`, then slot `trailing` in a `Block tag="span" class="selection-bar-action-trailing"`. Scoped styles: below 640 px `.selection-bar-action-text` and `.selection-bar-action-trailing` are `display: none` and the button padding is `7px 9px`; `.selection-bar-action-icon-only` padding is `7px` at every width; both padding rules chain the `Button`'s own class so they beat its single-class `.button-small` padding, and no lint suppression is added. `Button`'s `:slotted(svg)` rule already sizes icons to 18 px.
+- [x] **Step 3: Run it:**
 
   ```
   npm --prefix web test -- tests/SelectionBarAction.test.js
   ```
 
-- [ ] **Step 4: Commit:** `feat(web): add the selection bar action button`.
+- [x] **Step 4: Commit:** `feat(web): add the selection bar action button`.
 
 ### Task 5: SelectionBar
 
@@ -331,14 +331,14 @@ Each item names the file and function that differs from the spec, and the option
 - Consumes: `useToolbarNavigation(toolbar) => { onKeydown, onFocusin }` (Task 2), `SlideYReverseTransition` (Task 3), `useSplitAttrs() => { rootAttrs, elementAttrs }`.
 - Produces: `<SelectionBar active text aria-label>` with a default slot for the actions.
 
-- [ ] **Step 1: Write the failing tests** in `web/tests/SelectionBar.test.js`, querying `document.body` because the bar is teleported: with `active: false` there is no `[role="toolbar"]`; with `active: true` and `aria-label: 'Selected tickets'` the toolbar has that name; a `[aria-live="polite"]` element reads `text` and updates when `text` changes; two slotted buttons become one Tab stop (first `tabindex="0"`, second `-1`); `keydown` Right on the first focuses the second; a `Divider` with `vertical` in the slot renders an `hr[aria-orientation="vertical"]`.
-- [ ] **Step 2: Run it, watch it fail:**
+- [x] **Step 1: Write the failing tests** in `web/tests/SelectionBar.test.js`, querying `document.body` because the bar is teleported: with `active: false` there is no `[role="toolbar"]`; with `active: true` and `aria-label: 'Selected tickets'` the toolbar has that name; a `[aria-live="polite"]` element reads `text` and updates when `text` changes; two slotted buttons become one Tab stop (first `tabindex="0"`, second `-1`); `keydown` Right on the first focuses the second; a `Divider` with `vertical` in the slot renders an `hr[aria-orientation="vertical"]`.
+- [x] **Step 2: Run it, watch it fail:**
 
   ```
   npm --prefix web test -- tests/SelectionBar.test.js
   ```
 
-- [ ] **Step 3: Implement.** `defineOptions({ inheritAttrs: false })`; `rootAttrs` go to the strip and `elementAttrs` to the tray. Template, from the mockup's `.bar-wrap` and `.bar` rules and imago's `SelectionBar.vue`:
+- [x] **Step 3: Implement.** `defineOptions({ inheritAttrs: false })`; `rootAttrs` go to the strip and `elementAttrs` to the tray. Template, from the mockup's `.bar-wrap` and `.bar` rules and imago's `SelectionBar.vue`:
 
   ```
   Teleport(to="body")
@@ -351,14 +351,14 @@ Each item names the file and function that differs from the spec, and the option
   ```
 
   Scoped CSS from the mockup: `.selection-bar` is `position: fixed; left: 0; right: 0; bottom: calc(20px + env(safe-area-inset-bottom)); z-index: var(--z-sheet); pointer-events: none`, so a menu (`--z-popover`) and a dialog (`--z-modal`) cover it; `.selection-bar-tray` is `pointer-events: auto; max-width: calc(100% - 24px); padding: 8px 10px; overflow-x: auto; scrollbar-width: thin`; `.selection-bar-actions` is `min-width: max-content` and its slotted children `flex-shrink: 0`, so the tray scrolls inside itself and the page never scrolls sideways; `.selection-bar-count` is `padding: 0 8px; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap`. The tray element for `useToolbarNavigation` is `useComponentElement(trayRef)`. JSDoc both props and the slot.
-- [ ] **Step 4: Run it, watch it pass** (the same command), then remove the `v-if="active"` binding, watch the absence test fail, and restore it.
-- [ ] **Step 5: Commit:** `feat(web): add a floating selection bar`.
+- [x] **Step 4: Run it, watch it pass** (the same command), then remove the `v-if="active"` binding, watch the absence test fail, and restore it.
+- [x] **Step 5: Commit:** `feat(web): add a floating selection bar`.
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/useMultiSelect.test.js` (toggle, range both ways, no anchor, drop, order, outside codes), `web/tests/useToolbarNavigation.test.js` (each key, wrap, skip, hand-over); run `npm --prefix web test`.
-- [ ] **Feature** · `web/tests/SelectionBar.test.js`, `web/tests/SelectionBarAction.test.js` and `web/tests/SlideYReverseTransition.test.js`: the tray, the live region, the toolbar name, the keys, the disabled state; run `npm --prefix web run lint` with no warning.
-- [ ] **Verification** · N/A: nothing user-facing ships in this phase. Spec VP-2 (bar keys) and VP-3 (the bar) are proven in Phase 3, where the bar mounts.
+- [x] **Unit** · `web/tests/useMultiSelect.test.js` (toggle, range both ways, no anchor, drop, order, outside codes), `web/tests/useToolbarNavigation.test.js` (each key, wrap, skip, hand-over); run `npm --prefix web test`.
+- [x] **Feature** · `web/tests/SelectionBar.test.js`, `web/tests/SelectionBarAction.test.js` and `web/tests/SlideYReverseTransition.test.js`: the tray, the live region, the toolbar name, the keys, the disabled state; run `npm --prefix web run lint` with no warning.
+- [x] **Verification** · N/A: nothing user-facing ships in this phase. Spec VP-2 (bar keys) and VP-3 (the bar) are proven in Phase 3, where the bar mounts.
 
 ##### Manual *(covers no VP: the units have no page yet)*
 
@@ -384,14 +384,14 @@ The one Planning selection, the checkbox and tint on each row, and the keys. It 
 - Consumes: `usePlanningRows()` now also returning `shownCodes(list: 'main' | 'closed'): string[]`; `useMultiSelect(order)` (Task 1); `usePlanningFilter().shownRowsFor(group)`; `usePlanningGroups().groupOf(code)`; `useMeta().canWrite`; `useAnnounce().announce(text)`; `useFormat().count(n, noun)`.
 - Produces: `usePlanningSelection() => { selected, count, points: ComputedRef<number>, text: ComputedRef<string>, canSelect: ComputedRef<boolean>, isSelected(code), toggle(code), extendTo(code), selectGroup(group), selectAll(), clear() }`. `text` is `"3 selected · 8 points"` built from `count(n, 'point')`.
 
-- [ ] **Step 1: Write the failing tests.** In `usePlanningRows.test.js`: `shownCodes('main')` lists the active, planned and backlog codes in page order, skips a collapsed group and a filtered-out row, and `shownCodes('closed')` is empty while Closed sprints is shut. In `usePlanningSelection.test.js` (modules reloaded with `vi.resetModules()`, seeded as `usePlanningRowMenu.test.js` `load` seeds, sprints `SPRINT-0001` closed, `SPRINT-0002` active, `SPRINT-0003` planned): `selectAll` selects no closed-sprint ticket and `count` matches the shown rows; `toggle` of a closed row selects nothing; `extendTo` across the active sprint and the backlog selects the rows between in page order; a filter change drops the rows it hides; collapsing a group drops its rows; `points` of tickets with 3, 5 and no points is 8; `text` reads "3 selected · 8 points" and, for one 1-point ticket, "1 selected · 1 point"; a viewer (`can_write: false`) selects nothing; the announcer reads "DEV-0042 selected, 3 selected", "DEV-0042 deselected, 2 selected", "5 selected" after `extendTo`, `selectAll` and `selectGroup`, and "Selection cleared" after `clear` (and nothing when the selection was empty).
-- [ ] **Step 2: Run them, watch them fail:**
+- [x] **Step 1: Write the failing tests.** In `usePlanningRows.test.js`: `shownCodes('main')` lists the active, planned and backlog codes in page order, skips a collapsed group and a filtered-out row, and `shownCodes('closed')` is empty while Closed sprints is shut. In `usePlanningSelection.test.js` (modules reloaded with `vi.resetModules()`, seeded as `usePlanningRowMenu.test.js` `load` seeds, sprints `SPRINT-0001` closed, `SPRINT-0002` active, `SPRINT-0003` planned): `selectAll` selects no closed-sprint ticket and `count` matches the shown rows; `toggle` of a closed row selects nothing; `extendTo` across the active sprint and the backlog selects the rows between in page order; a filter change drops the rows it hides; collapsing a group drops its rows; `points` of tickets with 3, 5 and no points is 8; `text` reads "3 selected · 8 points" and, for one 1-point ticket, "1 selected · 1 point"; a viewer (`can_write: false`) selects nothing; the announcer reads "DEV-0042 selected, 3 selected", "DEV-0042 deselected, 2 selected", "5 selected" after `extendTo`, `selectAll` and `selectGroup`, and "Selection cleared" after `clear` (and nothing when the selection was empty).
+- [x] **Step 2: Run them, watch them fail:**
 
   ```
   npm --prefix web test -- tests/usePlanningRows.test.js tests/usePlanningSelection.test.js
   ```
 
-- [ ] **Step 3: Implement.** In `usePlanningRows.js` add `shownCodes: (list) => codes[list].value` to the return and the JSDoc `@returns`. In `usePlanningSelection.js` make the instance once at module level, in a detached scope, as `usePlanningCollapse.js` does:
+- [x] **Step 3: Implement.** In `usePlanningRows.js` add `shownCodes: (list) => codes[list].value` to the return and the JSDoc `@returns`. In `usePlanningSelection.js` make the instance once at module level, in a detached scope, as `usePlanningCollapse.js` does:
 
   ```js
   /** @type {import('vue').EffectScope | undefined} */
@@ -405,8 +405,8 @@ The one Planning selection, the checkbox and tint on each row, and the keys. It 
   ```
 
   Each function of the returned object announces after it acts: `toggle(code)` says `${code} ${now ? 'selected' : 'deselected'}, ${count} selected`; `extendTo`, `selectAll` and `selectGroup(group)` say `${count} selected`; `clear` says "Selection cleared" when `count > 0`. `selectGroup` calls `selectMany(shownRowsFor(group).map((t) => t.code))`; `selectAll` calls `selectMany(shownCodes('main'))`. `points` sums `points ?? 0` over `tickets` found by `selected`. JSDoc `@returns`.
-- [ ] **Step 4: Run them, watch them pass** (the same command), then change `canWrite.value ? ... : []` to the list alone, watch the viewer test fail, and restore it.
-- [ ] **Step 5: Commit:** `feat(web): add the Planning page selection`.
+- [x] **Step 4: Run them, watch them pass** (the same command), then change `canWrite.value ? ... : []` to the list alone, watch the viewer test fail, and restore it.
+- [x] **Step 5: Commit:** `feat(web): add the Planning page selection`.
 
 ### Task 7: usePlanningRowSelect
 
@@ -423,16 +423,16 @@ The one Planning selection, the checkbox and tint on each row, and the keys. It 
 - Consumes: `usePlanningSelection()` (Task 6), `useLongPress(onPress)`, `useTicketRoute().open(code)`. The busy guard (no modifier click or long press while a batch runs) joins in Task 12, where `isBusy` exists.
 - Produces: `usePlanningRowSelect(code: MaybeRefOrGetter<string>, isSelectable: MaybeRefOrGetter<boolean>) => { isSelected: ComputedRef<boolean>, isSelecting: ComputedRef<boolean>, onClick(e: MouseEvent): void, onMousedown(e: MouseEvent): void, onChange(): void, pressAttrs: ComputedRef<Record<string, Function>> }`.
 
-- [ ] **Step 1: Write the failing tests** with a fake event `{ ctrlKey, metaKey, shiftKey, preventDefault }` and the selectable getter: a plain click calls `open(code)` and selects nothing; Ctrl click toggles and does not open; Meta click toggles; Shift click extends from the last toggled row; Shift click on an unselectable row opens; `onMousedown` with Shift calls `preventDefault` only when selectable, so no text range is selected; `onChange` toggles; `pressAttrs` is `{}` for an unselectable row and holds `onPointerdown`, `onPointermove`, `onPointerup`, `onPointercancel`, `onTouchend`, `onClickCapture` and `onContextmenuCapture` for a selectable one; firing the long press (fake timers, 500 ms, a touch `pointerdown`) toggles the row.
-- [ ] **Step 2: Run it, watch it fail:**
+- [x] **Step 1: Write the failing tests** with a fake event `{ ctrlKey, metaKey, shiftKey, preventDefault }` and the selectable getter: a plain click calls `open(code)` and selects nothing; Ctrl click toggles and does not open; Meta click toggles; Shift click extends from the last toggled row; Shift click on an unselectable row opens; `onMousedown` with Shift calls `preventDefault` only when selectable, so no text range is selected; `onChange` toggles; `pressAttrs` is `{}` for an unselectable row and holds `onPointerdown`, `onPointermove`, `onPointerup`, `onPointercancel`, `onTouchend`, `onClickCapture` and `onContextmenuCapture` for a selectable one; firing the long press (fake timers, 500 ms, a touch `pointerdown`) toggles the row.
+- [x] **Step 2: Run it, watch it fail:**
 
   ```
   npm --prefix web test -- tests/usePlanningRowSelect.test.js
   ```
 
-- [ ] **Step 3: Implement.** `onClick(e)`: `if (!selectable) return open(code)`; Shift: `extendTo(code)`; Ctrl or Meta: `toggle(code)`; otherwise `open(code)`. Mirror the long-press binding of `web/src/components/board/KanbanCard.vue` (lines 47 and 67 to 73) with `useLongPress(() => toggle(code))`, returning the handlers under `onPointerdown` and the others in `pressAttrs` when selectable. `isSelecting` is `count > 0`. JSDoc `@param` and `@returns`.
-- [ ] **Step 4: Run it, watch it pass** (the same command), then drop the `selectable` guard on the Ctrl branch, watch the closed-row test fail, and restore it.
-- [ ] **Step 5: Commit:** `feat(web): add click and long press selection for a row`.
+- [x] **Step 3: Implement.** `onClick(e)`: `if (!selectable) return open(code)`; Shift: `extendTo(code)`; Ctrl or Meta: `toggle(code)`; otherwise `open(code)`. Mirror the long-press binding of `web/src/components/board/KanbanCard.vue` (lines 47 and 67 to 73) with `useLongPress(() => toggle(code))`, returning the handlers under `onPointerdown` and the others in `pressAttrs` when selectable. `isSelecting` is `count > 0`. JSDoc `@param` and `@returns`.
+- [x] **Step 4: Run it, watch it pass** (the same command), then drop the `selectable` guard on the Ctrl branch, watch the closed-row test fail, and restore it.
+- [x] **Step 5: Commit:** `feat(web): add click and long press selection for a row`.
 
 ### Task 8: Row checkbox, tint and name
 
@@ -449,14 +449,14 @@ The one Planning selection, the checkbox and tint on each row, and the keys. It 
 - Consumes: `usePlanningRowSelect(code, isSelectable)` (Task 7); `usePlanningSelection().canSelect` (Task 6); `Checkbox` with `modelValue`, `hideDetails`, attributes `aria-label` and `tabindex` to the input.
 - Produces: `PlanningRow` prop `selectable` (Boolean, default `false`); the row root gets `planning-row-selected` when selected and `planning-row-selecting` while any row is selected; the Checkbox has `data-select`.
 
-- [ ] **Step 1: Write the tests.** `PlanningRow.test.js` (the file's `mount` helper takes extra props; pass `selectable`): with `selectable: true` there is one `input[type="checkbox"]` with `aria-label="Select T-1"` and `tabindex="-1"`, placed before the row button and outside it; with `selectable: false` there is none; after `toggle('T-1')` the checkbox is checked, the root has `planning-row-selected` and `accessibleName()` ends with "selected"; a click on the input toggles; a Ctrl click on the row button toggles and does not call `open`. `PlanningRows.test.js`: rows of `list="closed"` render no checkbox, rows of `list="main"` render one for a writer and none for a viewer. Existing name assertions must still pass unchanged.
-- [ ] **Step 2: Run them, watch the new cases fail:**
+- [x] **Step 1: Write the tests.** `PlanningRow.test.js` (the file's `mount` helper takes extra props; pass `selectable`): with `selectable: true` there is one `input[type="checkbox"]` with `aria-label="Select T-1"` and `tabindex="-1"`, placed before the row button and outside it; with `selectable: false` there is none; after `toggle('T-1')` the checkbox is checked, the root has `planning-row-selected` and `accessibleName()` ends with "selected"; a click on the input toggles; a Ctrl click on the row button toggles and does not call `open`. `PlanningRows.test.js`: rows of `list="closed"` render no checkbox, rows of `list="main"` render one for a writer and none for a viewer. Existing name assertions must still pass unchanged.
+- [x] **Step 2: Run them, watch the new cases fail:**
 
   ```
   npm --prefix web test -- tests/PlanningRow.test.js tests/PlanningRows.test.js
   ```
 
-- [ ] **Step 3: Implement.** In `PlanningRow.vue`: add the `selectable` prop with its JSDoc; call `usePlanningRowSelect(() => props.ticket.code, () => props.selectable)`; draw `<Checkbox v-if="selectable" class="planning-row-select" data-select hide-details tabindex="-1" :aria-label="`Select ${ticket.code}`" :model-value="select.isSelected.value" @update:model-value="select.onChange" />` as the first child of the row `Flex`; replace the button's `@click="open(ticket.code)"` with `@click="select.onClick"`, add `@mousedown="select.onMousedown"`, and bind `v-bind="select.pressAttrs.value"` on the row `Flex`; add `<VisuallyHidden v-if="select.isSelected.value">selected</VisuallyHidden>` as the last child of the `Grid`; add the two classes to the row's class list. Scoped styles, values from the mockup's `.row-check` and `.is-selected` rules:
+- [x] **Step 3: Implement.** In `PlanningRow.vue`: add the `selectable` prop with its JSDoc; call `usePlanningRowSelect(() => props.ticket.code, () => props.selectable)`; draw `<Checkbox v-if="selectable" class="planning-row-select" data-select hide-details tabindex="-1" :aria-label="`Select ${ticket.code}`" :model-value="select.isSelected.value" @update:model-value="select.onChange" />` as the first child of the row `Flex`; replace the button's `@click="open(ticket.code)"` with `@click="select.onClick"`, add `@mousedown="select.onMousedown"`, and bind `v-bind="select.pressAttrs.value"` on the row `Flex`; add `<VisuallyHidden v-if="select.isSelected.value">selected</VisuallyHidden>` as the last child of the `Grid`; add the two classes to the row's class list. Scoped styles, values from the mockup's `.row-check` and `.is-selected` rules:
 
   ```css
   .planning-row-select { flex: none; margin-left: 8px; opacity: 0; transition: opacity var(--dur-fast) var(--ease); }
@@ -472,15 +472,15 @@ The one Planning selection, the checkbox and tint on each row, and the keys. It 
   ```
 
   and inside the existing `@media (max-width: 760px)` block `.planning-row-select { opacity: 1; }`. In `PlanningRows.vue` pass `:selectable="canSelect && list === 'main'"` with `canSelect` from `usePlanningSelection()`. In `usePlanningSortable.js` `create`, set `filter: '[data-actions], [data-select]'`.
-- [ ] **Step 4: Run them, watch them pass** (the same command), then run the full suite:
+- [x] **Step 4: Run them, watch them pass** (the same command), then run the full suite:
 
   ```
   npm --prefix web test
   ```
 
   and break the `v-if="selectable"` binding to see the closed-row test fail, then restore it.
-- [ ] **Step 5: Check in a real browser** (build with `make build`, serve a scratch project in the foreground, stop it after): at 1440 and 390 px in both themes, the checkbox fades in on hover and on focus, shows on every selectable row once one is selected and always at 390 px, the selected fill stays under hover and while the actions menu is open, and the row keeps one line. Compare the 14 px box with the mockup's 16 px (Open questions item 5).
-- [ ] **Step 6: Commit:** `feat(web): show a checkbox and a tint on selectable Planning rows`.
+- [x] **Step 5: Check in a real browser** (build with `make build`, serve a scratch project in the foreground, stop it after): at 1440 and 390 px in both themes, the checkbox fades in on hover and on focus, shows on every selectable row once one is selected and always at 390 px, the selected fill stays under hover and while the actions menu is open, and the row keeps one line. Compare the 14 px box with the mockup's 16 px (Open questions item 5).
+- [x] **Step 6: Commit:** `feat(web): show a checkbox and a tint on selectable Planning rows`.
 
 ### Task 9: Selection keys and the shortcut group
 
@@ -498,14 +498,14 @@ The one Planning selection, the checkbox and tint on each row, and the keys. It 
 - Consumes: `useShortcutTable().findRow(scope, e)`; `usePlanningSelection()` (Task 6) and `usePlanningRows().stepFrom(list, code, key)`; `useOverlay().isAnyOpen`; `useEpicsSheetState().sheetOpen`. The busy guard (keys and Escape left alone while a batch runs) joins in Task 12, where `isBusy` exists.
 - Produces: `usePlanningSelectionKeys() => { onKeydown(e: KeyboardEvent): void }`, which also adds the window Escape listener; a `planning-selection` group in `useShortcutTable`.
 
-- [ ] **Step 1: Write the failing tests.** `useShortcutTable.test.js`: `findRow('planning-selection', key('x'))?.action` is `'toggle'`, `key('X', { shiftKey: true })` is undefined, `key('ArrowDown', { shiftKey: true })?.action` is `'extend'`, plain `key('ArrowDown')` is undefined (the `shift` rule), `key('ArrowDown', { shiftKey: true, altKey: true })` is undefined, `key('a', { ctrlKey: true })?.action` is `'group'`; `visibleGroups(true)` lists a "Selection" group with rows labeled "Toggle the focused ticket", "Extend the selection", "Select the group's tickets" and "Clear the selection", whose keys read `['X']`, `['Shift', '↑', '↓']`, `['Mod', 'A']` and `['Esc']`, and `visibleGroups(false)` and `visibleGroups(true, false)` list none; update the existing group-order expectations. `ShortcutsModal.test.js`: the modal lists the group for a writer with sprints on. `usePlanningSelectionKeys.test.js` (a mounted row list as `usePlanningNavigation.test.js` mounts one): X toggles the focused row; Shift+ArrowDown on an unselected row selects it and the next row and moves focus there; Shift+ArrowUp on the first row changes nothing; Mod+A selects every shown row of the focused row's group and calls `preventDefault`; Mod+A with focus in an `<input>` outside a row does nothing; a keydown with Alt does nothing; a viewer's keys do nothing; Escape with a selection clears it, calls `stopPropagation`, and a `document` keydown listener never sees it; Escape with `[data-popover]` in the page, with `useOverlay().open('shortcuts')`, with the Epics sheet open or with an empty selection leaves the selection and the event alone. `PlanningMainWindow.test.js`: unmounting the page clears the selection.
-- [ ] **Step 2: Run them, watch them fail:**
+- [x] **Step 1: Write the failing tests.** `useShortcutTable.test.js`: `findRow('planning-selection', key('x'))?.action` is `'toggle'`, `key('X', { shiftKey: true })` is undefined, `key('ArrowDown', { shiftKey: true })?.action` is `'extend'`, plain `key('ArrowDown')` is undefined (the `shift` rule), `key('ArrowDown', { shiftKey: true, altKey: true })` is undefined, `key('a', { ctrlKey: true })?.action` is `'group'`; `visibleGroups(true)` lists a "Selection" group with rows labeled "Toggle the focused ticket", "Extend the selection", "Select the group's tickets" and "Clear the selection", whose keys read `['X']`, `['Shift', '↑', '↓']`, `['Mod', 'A']` and `['Esc']`, and `visibleGroups(false)` and `visibleGroups(true, false)` list none; update the existing group-order expectations. `ShortcutsModal.test.js`: the modal lists the group for a writer with sprints on. `usePlanningSelectionKeys.test.js` (a mounted row list as `usePlanningNavigation.test.js` mounts one): X toggles the focused row; Shift+ArrowDown on an unselected row selects it and the next row and moves focus there; Shift+ArrowUp on the first row changes nothing; Mod+A selects every shown row of the focused row's group and calls `preventDefault`; Mod+A with focus in an `<input>` outside a row does nothing; a keydown with Alt does nothing; a viewer's keys do nothing; Escape with a selection clears it, calls `stopPropagation`, and a `document` keydown listener never sees it; Escape with `[data-popover]` in the page, with `useOverlay().open('shortcuts')`, with the Epics sheet open or with an empty selection leaves the selection and the event alone. `PlanningMainWindow.test.js`: unmounting the page clears the selection.
+- [x] **Step 2: Run them, watch them fail:**
 
   ```
   npm --prefix web test -- tests/useShortcutTable.test.js tests/ShortcutsModal.test.js tests/usePlanningSelectionKeys.test.js tests/PlanningMainWindow.test.js
   ```
 
-- [ ] **Step 3: Implement.** In `useShortcutTable.js` add, after the `planning` group, the group `{ scope: 'planning-selection', title: 'Selection', sprint: true, rows }` with the four rows (`write: true` on each, so a board without write access leaves them out):
+- [x] **Step 3: Implement.** In `useShortcutTable.js` add, after the `planning` group, the group `{ scope: 'planning-selection', title: 'Selection', sprint: true, rows }` with the four rows (`write: true` on each, so a board without write access leaves them out):
 
   ```js
   { keys: ['X'], label: 'Toggle the focused ticket', key: 'x', action: 'toggle', write: true },
@@ -529,15 +529,15 @@ The one Planning selection, the checkbox and tint on each row, and the keys. It 
   ```
 
   A capture listener on `window` runs before the capture listeners on `document` (`useEscapeClose.js`), the bubble listener of `useShortcuts.js` and the search field's own handler, so the selection clears first. In `PlanningMainWindow.vue` add `usePlanningSelectionKeys()` and bind `@keydown="onSelectKey"` on the root beside `@keydown="onKeydown"` (Vue merges the two), and `onScopeDispose(clear)` with `clear` from `usePlanningSelection()`. `usePlanningNavigation.onKeydown` already returns on `shiftKey`, so the arrows do not move focus twice.
-- [ ] **Step 4: Run them, watch them pass** (the same command), then reorder the guard so Escape clears before the `[data-popover]` check, watch the menu test fail, and restore it.
-- [ ] **Step 5: Check in a real browser:** X, Shift with Up or Down and Mod+A on a focused row at 1440 px in both themes; Escape with the filter field focused and a selection (clears the selection first, then the field's text on a second press); Escape with the ticket drawer open; Escape with an open row menu (closes the menu only); the Keyboard shortcuts modal's Selection group at 390 px.
-- [ ] **Step 6: Commit:** `feat(web): select Planning rows from the keyboard`.
+- [x] **Step 4: Run them, watch them pass** (the same command), then reorder the guard so Escape clears before the `[data-popover]` check, watch the menu test fail, and restore it.
+- [x] **Step 5: Check in a real browser:** X, Shift with Up or Down and Mod+A on a focused row at 1440 px in both themes; Escape with the filter field focused and a selection (clears the selection first, then the field's text on a second press); Escape with the ticket drawer open; Escape with an open row menu (closes the menu only); the Keyboard shortcuts modal's Selection group at 390 px.
+- [x] **Step 6: Commit:** `feat(web): select Planning rows from the keyboard`.
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/usePlanningRows.test.js`, `web/tests/usePlanningSelection.test.js`, `web/tests/usePlanningRowSelect.test.js`, `web/tests/usePlanningSelectionKeys.test.js`, `web/tests/useShortcutTable.test.js`: the order, the guards, the points, the announcements, the click and key rules.
-- [ ] **Feature** · `web/tests/PlanningRow.test.js`, `web/tests/PlanningRows.test.js`, `web/tests/PlanningMainWindow.test.js`, `web/tests/ShortcutsModal.test.js`: the checkbox, the tint, the name, the modal's group; run `npm --prefix web test` and `npm --prefix web run lint` with no warning.
-- [ ] **Verification** · Spec VP-1, and VP-2 for the keys and the modal's group (the bar's Tab stop is Phase 3), tick only after Verified when holds (use the `verification` skill). VP-6 is checked for the selection announcements and the read-only page here and for the batch toasts in Phase 3.
+- [x] **Unit** · `web/tests/usePlanningRows.test.js`, `web/tests/usePlanningSelection.test.js`, `web/tests/usePlanningRowSelect.test.js`, `web/tests/usePlanningSelectionKeys.test.js`, `web/tests/useShortcutTable.test.js`: the order, the guards, the points, the announcements, the click and key rules.
+- [x] **Feature** · `web/tests/PlanningRow.test.js`, `web/tests/PlanningRows.test.js`, `web/tests/PlanningMainWindow.test.js`, `web/tests/ShortcutsModal.test.js`: the checkbox, the tint, the name, the modal's group; run `npm --prefix web test` and `npm --prefix web run lint` with no warning.
+- [x] **Verification** · Spec VP-1, and VP-2 for the keys and the modal's group (the bar's Tab stop is Phase 3), tick only after Verified when holds (use the `verification` skill). VP-6 is checked for the selection announcements and the read-only page here and for the batch toasts in Phase 3.
 
 ##### Manual *(covers VP-1, VP-2 without the bar, and VP-6 without the batch toasts)*
 
@@ -571,16 +571,16 @@ The silent `saveEdit`, the exported `settleConflict`, the shared targets, the ba
 - Consumes: `saveEdit(code, fields, hash, said, action?) => Promise<{ saved? } | { conflict? } | { error? }>` and `settleConflict(code)` (private).
 - Produces: `saveEdit` that makes no success toast and no failure toast when `said === ''`; `usePlanningRowMoves()` returning `settleConflict(code: string, options?: { warn?: boolean }): Promise<void>`.
 
-- [ ] **Step 1: Write the failing tests.** `useTicketWrites.test.js`: `saveEdit(code, { title: 'x' }, hash, '')` leaves `useToast().toasts` empty and resolves `{ saved }`; with `'Saved'` it toasts once; with `''` and `editTicket` rejecting a 500 `ApiError`, the toasts stay empty, the card shows its old title and the call resolves `{ error }`; with `'Saved'` and the same 500, one warning toast with the error's message. `usePlanningRowMoves.test.js`: `settleConflict` appears in the returned object; `settleConflict('DEV-0001', { warn: false })` calls `getTicket`, previews the fresh fields on the card, and leaves toasts and the announcer empty; `settleConflict('DEV-0001')` toasts "DEV-0001 changed elsewhere. Its row is up to date; move it again." as it does today.
-- [ ] **Step 2: Run them, watch them fail:**
+- [x] **Step 1: Write the failing tests.** `useTicketWrites.test.js`: `saveEdit(code, { title: 'x' }, hash, '')` leaves `useToast().toasts` empty and resolves `{ saved }`; with `'Saved'` it toasts once; with `''` and `editTicket` rejecting a 500 `ApiError`, the toasts stay empty, the card shows its old title and the call resolves `{ error }`; with `'Saved'` and the same 500, one warning toast with the error's message. `usePlanningRowMoves.test.js`: `settleConflict` appears in the returned object; `settleConflict('DEV-0001', { warn: false })` calls `getTicket`, previews the fresh fields on the card, and leaves toasts and the announcer empty; `settleConflict('DEV-0001')` toasts "DEV-0001 changed elsewhere. Its row is up to date; move it again." as it does today.
+- [x] **Step 2: Run them, watch them fail:**
 
   ```
   npm --prefix web test -- tests/useTicketWrites.test.js tests/usePlanningRowMoves.test.js
   ```
 
-- [ ] **Step 3: Implement.** In `saveEdit` (line 240) change the success line to `if (said !== '') toast(said, 'success', { action });` and the failure line (line 247) to `if (said !== '') fail(e);`, and extend the comment above `saveEdit` with "the empty string makes no toast, on success or failure, so the caller reports". In `usePlanningRowMoves.js` change `settleConflict` to `async (code, { warn = true } = {})`, guard the final `say(...)` with `if (warn)`, and add it to the returned object and the JSDoc `@returns`. The three internal callers (`moveBack`, `send`, `place`) keep passing only a code.
-- [ ] **Step 4: Run them, watch them pass** (the same command), then remove the `!== ''` test from the guard, watch the silent case fail, and restore it.
-- [ ] **Step 5: Commit:** `refactor(web): let a ticket edit save without a toast`.
+- [x] **Step 3: Implement.** In `saveEdit` (line 240) change the success line to `if (said !== '') toast(said, 'success', { action });` and the failure line (line 247) to `if (said !== '') fail(e);`, and extend the comment above `saveEdit` with "the empty string makes no toast, on success or failure, so the caller reports". In `usePlanningRowMoves.js` change `settleConflict` to `async (code, { warn = true } = {})`, guard the final `say(...)` with `if (warn)`, and add it to the returned object and the JSDoc `@returns`. The three internal callers (`moveBack`, `send`, `place`) keep passing only a code.
+- [x] **Step 4: Run them, watch them pass** (the same command), then remove the `!== ''` test from the guard, watch the silent case fail, and restore it.
+- [x] **Step 5: Commit:** `refactor(web): let a ticket edit save without a toast`.
 
 ### Task 11: usePlanningTargets
 
@@ -598,16 +598,16 @@ The silent `saveEdit`, the exported `settleConflict`, the shared targets, the ba
 - Consumes: `usePlanningGroups().groupsInOrder()`.
 - Produces: `usePlanningTargets() => { targets(from?: { code: string } | null): MenuItem[] }`. For a group, each item is `{ key: 'to:<code>', label ('Backlog' for the backlog), role: 'menuitemradio', checked: g.code === from.code, badge: 'Active' for the active sprint }` with a separator before the Backlog; for `from` null (a selection) every `checked` is `false`.
 
-- [ ] **Step 1: Write the test** in `web/tests/usePlanningTargets.test.js`: for `targets({ code: 'SPRINT-0002' })` the active sprint is checked and carries the badge "Active", the planned sprints follow by code, then a separator, then Backlog; for `targets()` no item is checked; a closed sprint is never listed.
-- [ ] **Step 2: Implement.** Move `targets` from `usePlanningRowMenu.js` (lines 54 to 65) into the new composable unchanged except `checked: from ? g.code === from.code : false`; `usePlanningRowMenu.js` imports it and calls `targets(from)`.
-- [ ] **Step 3: Run the tests:**
+- [x] **Step 1: Write the test** in `web/tests/usePlanningTargets.test.js`: for `targets({ code: 'SPRINT-0002' })` the active sprint is checked and carries the badge "Active", the planned sprints follow by code, then a separator, then Backlog; for `targets()` no item is checked; a closed sprint is never listed.
+- [x] **Step 2: Implement.** Move `targets` from `usePlanningRowMenu.js` (lines 54 to 65) into the new composable unchanged except `checked: from ? g.code === from.code : false`; `usePlanningRowMenu.js` imports it and calls `targets(from)`.
+- [x] **Step 3: Run the tests:**
 
   ```
   npm --prefix web test -- tests/usePlanningTargets.test.js tests/usePlanningRowMenu.test.js
   ```
 
   The row menu's existing cases pass unchanged.
-- [ ] **Step 4: Commit:** `refactor(web): share the Move to sprint list`.
+- [x] **Step 4: Commit:** `refactor(web): share the Move to sprint list`.
 
 ### Task 12: usePlanningBatchMoves
 
@@ -625,7 +625,7 @@ The silent `saveEdit`, the exported `settleConflict`, the shared targets, the ba
 - Consumes: `useTicketWrites().saveEdit(code, fields, hash, said, action?)` (silent for `''`, Task 10); `usePlanningRowMoves().settleConflict(code, { warn })` (Task 10); `usePlanningSelection().selected` (Task 6); `usePlanningGroups()` `groupOf`, `rowsFor`, `backlog`; `usePlanningFilter()` `viewRowsFor`, `partOf`, `placeAmong`; `usePlanningView().canReorder`; `useLiveUpdates()` `hold`, `release`; `useToast().toast(message, kind, { action })`; `useAnnounce().announce`; `useFormat().count`.
 - Produces: `usePlanningBatchMoves() => { moveTo(group): Promise<void>, toEdge(edge: 'top' | 'bottom'): Promise<void>, progress: Ref<{ done: number, total: number } | null>, isBusy: ComputedRef<boolean> }`. `progress` and `isBusy` are module state.
 
-- [ ] **Step 1: Write the failing tests**, seeded as `web/tests/usePlanningRowMoves.test.js` seeds (mock `@/api/tickets.js` `editTicket`, `getTicket`, `moveTicket`; `useMeta().meta.value = { columns, can_write: true }`), with `useLiveUpdates` real and its `hold` and `release` spied. Each case selects through `usePlanningSelection().toggle`:
+- [x] **Step 1: Write the failing tests**, seeded as `web/tests/usePlanningRowMoves.test.js` seeds (mock `@/api/tickets.js` `editTicket`, `getTicket`, `moveTicket`; `useMeta().meta.value = { columns, can_write: true }`), with `useLiveUpdates` real and its `hold` and `release` spied. Each case selects through `usePlanningSelection().toggle`:
   - `moveTo` into `SPRINT-0003` with `DEV-0007` and `DEV-0006` selected: `editTicket` is called in page order, each with `{ sprint: 'SPRINT-0003', position: n }` where `n` is the group's size after the earlier writes (the first gets 2, the second 3), and each is sent after the previous answered; one toast, "Moved 2 tickets to SPRINT-0003, now 7 points", and the announcer reads the same text; `hold` ran once before the first write and `release` once after the last.
   - A selected ticket already in the target is skipped with no request and is not counted; a selection that is all in the target toasts "Those tickets are already in SPRINT-0003" ("DEV-0004 is already in SPRINT-0003" for one) and writes nothing.
   - `moveTo(backlog)` with an open and a done ticket: fields as in Breaking cases, the toast "Moved 2 tickets to the backlog. 1 done ticket is not listed there." with an `Undo` action; running Undo writes `{ sprint: <origin> }` with the hash the move returned and toasts "Move undone"; a done ticket leaves the selection while the open one stays.
@@ -635,13 +635,13 @@ The silent `saveEdit`, the exported `settleConflict`, the shared targets, the ba
   - `toEdge('top')` and `toEdge('bottom')` per Breaking cases, asserting each `position` against `placeAmong`'s values for the seeded ranks, a ticket already in its target place sending nothing, and the toast "Moved 3 tickets to the top of their groups", "Moved 2 tickets to the bottom of its group" or "DEV-0007 is already at the top of its group"; while `canReorder` is false it writes nothing.
   - Focus: with a selected row focused before the batch, `document.activeElement` is that row's element, or its re-rendered replacement found by `[data-row]`, after it.
   - Busy guard, in `usePlanningRowSelect.test.js` and `usePlanningSelectionKeys.test.js`: while `isBusy` is true a Ctrl click, a Shift click, a long press, X, Shift+ArrowDown and Mod+A change nothing, and Escape is left alone (not stopped, selection kept); once the batch ends they work again.
-- [ ] **Step 2: Run it, watch it fail:**
+- [x] **Step 2: Run it, watch it fail:**
 
   ```
   npm --prefix web test -- tests/usePlanningBatchMoves.test.js tests/usePlanningRowSelect.test.js tests/usePlanningSelectionKeys.test.js
   ```
 
-- [ ] **Step 3: Implement** `web/src/composables/usePlanningBatchMoves.js`. `run(work)` is the shared frame: it returns when `!canWrite.value`, `isBusy.value` or no ticket is selected; takes `codes = selected.value.slice()` (page order); remembers `document.activeElement`; sets `progress.value = { done: 0, total: codes.length }`; calls `hold()`; awaits `work(codes, outcome)` where `outcome = { moved: [], stayed: [], refused: [], home: [] }`; in `finally` clears `progress` and calls `release()`; then toasts and announces `summary(outcome)`, and restores focus (`nextTick`, then the remembered element when it is still connected, else `[data-row="<code>"]` of the first code that has one). A private `write(code, fields, outcome)` calls `saveEdit(code, fields, cardOf(code).hash, '')`, pushes to `outcome.moved` on `saved`, on `error` pushes `{ code, message: error.message }`, and on `conflict` first fetches `getTicket(code)`: when the fresh ticket equals the card on every card key except `hash`, `rank` and `updated` (an earlier write in this batch respaced its rank), it retries once with `saveEdit(code, fields, fresh.hash, '')`, pushing to `outcome.moved` on `saved` and `{ code, message: error.message }` on `error`; otherwise, or when the retry answers 409 too, it awaits `settleConflict(code, { warn: false })` and pushes `{ code, conflict: true }`. Before each ticket `progress.value = { done: i + 1, total }`. `moveTo` follows `usePlanningRowMoves.send` (lines 132 to 157):
+- [x] **Step 3: Implement** `web/src/composables/usePlanningBatchMoves.js`. `run(work)` is the shared frame: it returns when `!canWrite.value`, `isBusy.value` or no ticket is selected; takes `codes = selected.value.slice()` (page order); remembers `document.activeElement`; sets `progress.value = { done: 0, total: codes.length }`; calls `hold()`; awaits `work(codes, outcome)` where `outcome = { moved: [], stayed: [], refused: [], home: [] }`; in `finally` clears `progress` and calls `release()`; then toasts and announces `summary(outcome)`, and restores focus (`nextTick`, then the remembered element when it is still connected, else `[data-row="<code>"]` of the first code that has one). A private `write(code, fields, outcome)` calls `saveEdit(code, fields, cardOf(code).hash, '')`, pushes to `outcome.moved` on `saved`, on `error` pushes `{ code, message: error.message }`, and on `conflict` first fetches `getTicket(code)`: when the fresh ticket equals the card on every card key except `hash`, `rank` and `updated` (an earlier write in this batch respaced its rank), it retries once with `saveEdit(code, fields, fresh.hash, '')`, pushing to `outcome.moved` on `saved` and `{ code, message: error.message }` on `error`; otherwise, or when the retry answers 409 too, it awaits `settleConflict(code, { warn: false })` and pushes `{ code, conflict: true }`. Before each ticket `progress.value = { done: i + 1, total }`. `moveTo` follows `usePlanningRowMoves.send` (lines 132 to 157):
 
   ```js
   const moveTo = (group) =>
@@ -681,14 +681,14 @@ The silent `saveEdit`, the exported `settleConflict`, the shared targets, the ba
   ```
 
   and returns at once when `!canReorder.value`. A ticket skipped for being in place counts in `progress` and in the toast's number. `summary(outcome)` builds the text in the spec's wording: moved count is `outcome.moved.length`; the sprint total is `count(sum of points of rowsFor(group), 'point')`, appended as ", now N points" for a sprint and left out for the Backlog; a done tickets sentence is "1 done ticket is not listed there." or "2 done tickets are not listed there." when `home` is not empty; a partial result reads `Moved ${moved} of ${moved + refused} tickets. ` followed by "<codes> changed elsewhere." (codes joined with a private `new Intl.ListFormat('en')`, since `useFormat` does not export its list helper) and the first distinct server reason of the non-conflict refusals; a total refusal reads "Could not move the tickets." and the same reasons. The toast kind is `'warning'` when anything was refused, else `'success'`, with `{ action: { label: 'Undo', run: undo } }` when `home` is not empty. `undo` runs inside `hold()` and `release()`, writes `{ sprint: from.code }` with each stored hash through `saveEdit(code, fields, hash, '')`, settles a 409 with `settleConflict(code)`, and toasts "Move undone". JSDoc on every export and private helper. Then add the busy guard: `usePlanningRowSelect.onClick` returns for a Shift, Ctrl or Meta click and the long-press callback returns while `isBusy.value`; `usePlanningSelectionKeys.onKeydown` returns while `isBusy.value`, and `onEscape` adds `|| isBusy.value` to its first guard.
-- [ ] **Step 4: Run it, watch it pass:**
+- [x] **Step 4: Run it, watch it pass:**
 
   ```
   npm --prefix web test -- tests/usePlanningBatchMoves.test.js tests/usePlanningRowSelect.test.js tests/usePlanningSelectionKeys.test.js
   ```
 
   Then break each of three lines in turn (the 409 branch, the `at === to` skip and the `isDone` position guard), watch its test fail, and restore it; record the three runs in the report.
-- [ ] **Step 5: Commit:** `feat(web): move several selected Planning tickets in one batch`.
+- [x] **Step 5: Commit:** `feat(web): move several selected Planning tickets in one batch`.
 
 ### Task 13: PlanningSelectionBar
 
@@ -706,15 +706,15 @@ The silent `saveEdit`, the exported `settleConflict`, the shared targets, the ba
 - Consumes: `SelectionBar` (`active`, `text`, `aria-label`), `SelectionBarAction` (`text`, `disabled`, `iconOnly`, slots `icon` and `trailing`, event `click`), `usePlanningSelection()` (`count`, `text`, `selectAll`, `clear`), `usePlanningBatchMoves()` (`moveTo`, `toEdge`, `progress`, `isBusy`), `usePlanningTargets().targets()`, `usePlanningView()` (`canReorder`, `sortName`), `useMeta().canWrite`.
 - Produces: `<PlanningSelectionBar />`, placed once in `PlanningMainWindow.vue` beside `<PlanningRowMenu />`.
 
-- [ ] **Step 1: Write the failing tests** (mounting as `web/tests/PlanningMainWindow.test.js` mounts, querying `document.body`): no `[role="toolbar"]` while nothing is selected or for a viewer; after `toggle` of two rows the toolbar named "Selected tickets" reads "2 selected · 8 points"; its buttons in order are Select all, Move to sprint, Move to the top, Move to the bottom, Clear selection, with a vertical `hr` after Select all and after Move to the bottom; Select all selects every selectable row and then is `aria-disabled`; Clear selection clears; Move to sprint opens a menu listing the targets with nothing checked and a pick calls `moveTo` for that group (mock `usePlanningBatchMoves`); Move to the top calls `toEdge('top')`; with the sort set to Priority both edge buttons are `aria-disabled` with that title; while `progress` is `{ done: 2, total: 3 }` the count reads "Moving 2 of 3" and every button is `aria-disabled`.
-- [ ] **Step 2: Run them, watch them fail:**
+- [x] **Step 1: Write the failing tests** (mounting as `web/tests/PlanningMainWindow.test.js` mounts, querying `document.body`): no `[role="toolbar"]` while nothing is selected or for a viewer; after `toggle` of two rows the toolbar named "Selected tickets" reads "2 selected · 8 points"; its buttons in order are Select all, Move to sprint, Move to the top, Move to the bottom, Clear selection, with a vertical `hr` after Select all and after Move to the bottom; Select all selects every selectable row and then is `aria-disabled`; Clear selection clears; Move to sprint opens a menu listing the targets with nothing checked and a pick calls `moveTo` for that group (mock `usePlanningBatchMoves`); Move to the top calls `toEdge('top')`; with the sort set to Priority both edge buttons are `aria-disabled` with that title; while `progress` is `{ done: 2, total: 3 }` the count reads "Moving 2 of 3" and every button is `aria-disabled`.
+- [x] **Step 2: Run them, watch them fail:**
 
   ```
   npm --prefix web test -- tests/PlanningSelectionBar.test.js tests/PlanningMainWindow.test.js
   ```
 
-- [ ] **Step 3: Implement.** `<SelectionBar v-if="canWrite" aria-label="Selected tickets" :active="count > 0 || isBusy" :text="isBusy ? `Moving ${progress.done} of ${progress.total}` : text">` with, in order: `SelectionBarAction text="Select all"` (`IconListChecks`, `:disabled="isBusy || allSelected"`, where `allSelected` is `count === shownCodes('main').length`), `<Divider vertical />`, the `DropMenu` as `SprintGroup.vue` (lines 107 to 111) draws its menu (`:items="targets()" role="menuitem" :keep-open="false" aria-label="Move to sprint" @pick="onPickTarget"`, trigger slot holding `SelectionBarAction text="Move to sprint" aria-haspopup="menu" :aria-expanded="open" :disabled="isBusy"` with `IconTimer` in `#icon` and `IconChevronDown` in `#trailing`, `@click="openMenu"`), `onPickTarget(key)` finding the group in `groupsInOrder()` and calling `moveTo(group)` in `nextTick` as `usePlanningRowMenu.pick` does so the menu has returned focus first, then Move to the top (`IconArrowUpToLine`) and Move to the bottom (`IconArrowDownToLine`) with `:disabled="isBusy || !canReorder"` and `:title="canReorder ? undefined : `Sorted by ${sortName}. Sort by planning order to reorder.`"`, `<Divider vertical />`, and `SelectionBarAction text="Clear selection" icon-only` with `IconX`. The DropMenu opens above the bar when it does not fit below (`useDropMenu.js` lines 205 to 209). Add `<PlanningSelectionBar />` to `PlanningMainWindow.vue` after `<PlanningRowMenu />`. No class is written.
-- [ ] **Step 4: Run them, watch them pass** (the same command), then run the whole suite and the linter:
+- [x] **Step 3: Implement.** `<SelectionBar v-if="canWrite" aria-label="Selected tickets" :active="count > 0 || isBusy" :text="isBusy ? `Moving ${progress.done} of ${progress.total}` : text">` with, in order: `SelectionBarAction text="Select all"` (`IconListChecks`, `:disabled="isBusy || allSelected"`, where `allSelected` is `count === shownCodes('main').length`), `<Divider vertical />`, the `DropMenu` as `SprintGroup.vue` (lines 107 to 111) draws its menu (`:items="targets()" role="menuitem" :keep-open="false" aria-label="Move to sprint" @pick="onPickTarget"`, trigger slot holding `SelectionBarAction text="Move to sprint" aria-haspopup="menu" :aria-expanded="open" :disabled="isBusy"` with `IconTimer` in `#icon` and `IconChevronDown` in `#trailing`, `@click="openMenu"`), `onPickTarget(key)` finding the group in `groupsInOrder()` and calling `moveTo(group)` in `nextTick` as `usePlanningRowMenu.pick` does so the menu has returned focus first, then Move to the top (`IconArrowUpToLine`) and Move to the bottom (`IconArrowDownToLine`) with `:disabled="isBusy || !canReorder"` and `:title="canReorder ? undefined : `Sorted by ${sortName}. Sort by planning order to reorder.`"`, `<Divider vertical />`, and `SelectionBarAction text="Clear selection" icon-only` with `IconX`. The DropMenu opens above the bar when it does not fit below (`useDropMenu.js` lines 205 to 209). Add `<PlanningSelectionBar />` to `PlanningMainWindow.vue` after `<PlanningRowMenu />`. No class is written.
+- [x] **Step 4: Run them, watch them pass** (the same command), then run the whole suite and the linter:
 
   ```
   npm --prefix web test
@@ -724,8 +724,8 @@ The silent `saveEdit`, the exported `settleConflict`, the shared targets, the ba
   npm --prefix web run lint
   ```
 
-- [ ] **Step 5: Check in a real browser:** the bar at 1440 px in both themes against the mockup (14 px radius, the float shadow, the 20 px offset, count weight 600, `gap="x-small"` against the mockup's 6 px); the slide up and away, and none under reduced motion; hover and focus on each button; the Move to sprint menu open above the bar and, at 390 px, as the bottom sheet; at 390 px icon-only buttons that keep their names, the tray at most the window's width less 24 px, sideways scroll inside the tray and none on the page; the page's width equals the window's; Tab from the last row reaches the bar once and the arrows, Home and End move among its enabled buttons.
-- [ ] **Step 6: Commit:** `feat(web): add the Planning selection bar`.
+- [x] **Step 5: Check in a real browser:** the bar at 1440 px in both themes against the mockup (14 px radius, the float shadow, the 20 px offset, count weight 600, `gap="x-small"` against the mockup's 6 px); the slide up and away, and none under reduced motion; hover and focus on each button; the Move to sprint menu open above the bar and, at 390 px, as the bottom sheet; at 390 px icon-only buttons that keep their names, the tray at most the window's width less 24 px, sideways scroll inside the tray and none on the page; the page's width equals the window's; Tab reaches the bar once, after the page's content, which includes the Epics card, and the arrows, Home and End move among its enabled buttons.
+- [x] **Step 6: Commit:** `feat(web): add the Planning selection bar`.
 
 ### Task 14: Row menu on a selection
 
@@ -742,29 +742,29 @@ The silent `saveEdit`, the exported `settleConflict`, the shared targets, the ba
 - Consumes: `usePlanningSelection()` (`count`, `isSelected`), `usePlanningBatchMoves()` (`moveTo`, `toEdge`), `usePlanningTargets().targets(from?)`, `usePlanningView()` (`canReorder`, `sortName`), `usePlanningRowMoves()` (`moveToGroup`, `toEdge`, `removeRow`).
 - Produces: `items(code)` returning, when `canWrite`, `isSelected(code)` and `count >= 2`, `[{ heading: true, label: '3 tickets' }, { key: 'move-to', label: 'Move to sprint', icon: IconTimer, submenu: targets(), submenuLabel: 'Move 3 tickets to' }, { key: 'top', label: 'Move to the top', icon: IconArrowUpToLine, disabled: sorted, hint }, { key: 'bottom', label: 'Move to the bottom', icon: IconArrowDownToLine, disabled: sorted, hint }]` with `hint` the sorted sentence while sorted; `pick(key)` routes `top`, `bottom` and `to:<code>` to the batch while that same selection test holds.
 
-- [ ] **Step 1: Write the failing tests** (the file's `load` helper, the `moves` mock extended with a mocked `usePlanningBatchMoves` module `{ moveTo, toEdge }`): with `DEV-0001`, `DEV-0002` and `DEV-0005` selected, `items('DEV-0001')` has the heading "3 tickets", then keys `move-to`, `top`, `bottom`, and no Open, Copy link, Archive or Delete; `items('DEV-0003')` (unselected) is today's list; with one selected row `items` is today's list; sorted by priority the two edge items are disabled with "Sorted by Priority. Sort by planning order to reorder."; `pick('to:SPRINT-0004')` calls `moveTo` with the `SPRINT-0004` group and not `moveToGroup`, `pick('top')` calls the batch `toEdge('top')`, and an unselected row's picks still call the single-row functions; a viewer's `items` has no batch items.
-- [ ] **Step 2: Run it, watch it fail:**
+- [x] **Step 1: Write the failing tests** (the file's `load` helper, the `moves` mock extended with a mocked `usePlanningBatchMoves` module `{ moveTo, toEdge }`): with `DEV-0001`, `DEV-0002` and `DEV-0005` selected, `items('DEV-0001')` has the heading "3 tickets", then keys `move-to`, `top`, `bottom`, and no Open, Copy link, Archive or Delete; `items('DEV-0003')` (unselected) is today's list; with one selected row `items` is today's list; sorted by priority the two edge items are disabled with "Sorted by Priority. Sort by planning order to reorder."; `pick('to:SPRINT-0004')` calls `moveTo` with the `SPRINT-0004` group and not `moveToGroup`, `pick('top')` calls the batch `toEdge('top')`, and an unselected row's picks still call the single-row functions; a viewer's `items` has no batch items.
+- [x] **Step 2: Run it, watch it fail:**
 
   ```
   npm --prefix web test -- tests/usePlanningRowMenu.test.js
   ```
 
-- [ ] **Step 3: Implement.** Add a private `isBatch(code)` (`canWrite.value && isSelected(code) && count.value >= 2`), use it first in `items` (the selection list above) and in the `nextTick` body of `pick` to send `top`, `bottom` and `to:` keys to `usePlanningBatchMoves`. Import the two new icons. The title row is a `heading` item, which the arrows and a pick skip (`DropMenu.vue` comment and `useDropMenu.js` `MenuItem.heading`). Update the `@returns` and the opening JSDoc sentence.
-- [ ] **Step 4: Run it, watch it pass** (the same command), then break `count.value >= 2` to `>= 1`, watch the one-row test fail, and restore it.
-- [ ] **Step 5: Check in a real browser:** a right click, the Menu key and Shift+F10 on a selected row show the menu titled "3 tickets" with its three items, the Move to sprint submenu opens beside it, and a pick moves the selection; a right click on an unselected row shows the usual menu and leaves the selection; dark theme and 390 px (the menu is the bottom sheet, the title heading above the items).
-- [ ] **Step 6: Commit:** `feat(web): act on the whole selection from a row menu`.
+- [x] **Step 3: Implement.** Add a private `isBatch(code)` (`canWrite.value && isSelected(code) && count.value >= 2`), use it first in `items` (the selection list above) and in the `nextTick` body of `pick` to send `top`, `bottom` and `to:` keys to `usePlanningBatchMoves`. Import the two new icons. The title row is a `heading` item, which the arrows and a pick skip (`DropMenu.vue` comment and `useDropMenu.js` `MenuItem.heading`). Update the `@returns` and the opening JSDoc sentence.
+- [x] **Step 4: Run it, watch it pass** (the same command), then break `count.value >= 2` to `>= 1`, watch the one-row test fail, and restore it.
+- [x] **Step 5: Check in a real browser:** a right click, the Menu key and Shift+F10 on a selected row show the menu titled "3 tickets" with its three items, the Move to sprint submenu opens beside it, and a pick moves the selection; a right click on an unselected row shows the usual menu and leaves the selection; dark theme and 390 px (the menu is the bottom sheet, the title heading above the items).
+- [x] **Step 6: Commit:** `feat(web): act on the whole selection from a row menu`.
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/usePlanningBatchMoves.test.js` (write order and fields, the skip, part edges, progress, conflict and error mid-batch, a total refusal, Undo, hold and release), `web/tests/useTicketWrites.test.js` (silent case), `web/tests/usePlanningRowMoves.test.js` (`settleConflict`), `web/tests/usePlanningTargets.test.js`, `web/tests/usePlanningRowMenu.test.js` (selection mode and routing).
-- [ ] **Feature** · `web/tests/PlanningSelectionBar.test.js` and `web/tests/PlanningMainWindow.test.js`: the bar's presence, order, disabled states and count; run `npm --prefix web test`, `npm --prefix web run lint`, and `npm --prefix web run build` (a failed build means a broken import) with no warning.
-- [ ] **Verification** · Spec VP-2 (the bar's Tab stop and keys, AC-10), VP-3, VP-4, VP-5 and VP-6, tick only after Verified when holds (use the `verification` skill).
+- [x] **Unit** · `web/tests/usePlanningBatchMoves.test.js` (write order and fields, the skip, part edges, progress, conflict and error mid-batch, a total refusal, Undo, hold and release), `web/tests/useTicketWrites.test.js` (silent case), `web/tests/usePlanningRowMoves.test.js` (`settleConflict`), `web/tests/usePlanningTargets.test.js`, `web/tests/usePlanningRowMenu.test.js` (selection mode and routing).
+- [x] **Feature** · `web/tests/PlanningSelectionBar.test.js` and `web/tests/PlanningMainWindow.test.js`: the bar's presence, order, disabled states and count; run `npm --prefix web test`, `npm --prefix web run lint`, and `npm --prefix web run build` (a failed build means a broken import) with no warning.
+- [x] **Verification** · Spec VP-2 (the bar's Tab stop and keys, AC-10), VP-3, VP-4, VP-5 and VP-6, tick only after Verified when holds (use the `verification` skill). Verified 2026-12-09 in headless Chrome at eb277fc: VP-2 to VP-6 PASS; suite 2484 passed, lint and build clean.
 
 ##### Manual *(covers VP-2 for the bar, VP-3, VP-4, VP-5 and VP-6 for the batch toasts)*
 
 1. Use the scratch project of Phase 2's Manual (`/tmp/select-demo`: closed `SPRINT-0001` with `SEL-0001`; active `SPRINT-0002` with `SEL-0002` 3 points, `SEL-0003` 5 points, `SEL-0004` 1 point done; planned `SPRINT-0003` with `SEL-0005` 2 points; Backlog `SEL-0006` to `SEL-0011` of 3, 5, 1, 8, 2 and 4 points), run `diskette serve` in the foreground there, and open its Planning page at 1440 px.
 2. Tick `SEL-0006`, `SEL-0007` and `SEL-0008`: expect the bar to slide up reading "3 selected · 9 points" with Select all, Move to sprint, Move to the top, Move to the bottom and Clear selection.
-3. Press Tab from the last row: expect focus on the bar's first button; press Right, End, Home: expect focus to move among the buttons, and Tab again to leave the bar.
+3. Press Tab from the last row until focus leaves the page's content, which includes the Epics card: expect focus on the bar's first button once, after the content; press Right, End, Home: expect focus to move among the buttons, and Tab again to leave the bar.
 4. Pick Move to sprint, then `SPRINT-0003`: expect "Moved 3 tickets to SPRINT-0003, now 11 points", the three rows at the end of that sprint in page order, the bar still showing the same three, and focus unchanged.
 5. Pick Move to sprint, then Backlog, with `SEL-0004` (done) and `SEL-0002` selected: expect "Moved 2 tickets to the backlog. 1 done ticket is not listed there.", `SEL-0004` gone from the page and the selection, and Undo putting it back in `SPRINT-0002`.
 6. Select `SEL-0009` and `SEL-0005` and pick Move to the top: expect each at the top of its own group and "Moved 2 tickets to the top of their groups". Pick Move to the bottom: expect the matching toast.
@@ -776,8 +776,8 @@ The silent `saveEdit`, the exported `settleConflict`, the shared targets, the ba
 
 ## User Testing Guide
 
-*Unrehearsed: to be rehearsed before review.*
-*Needs you: nothing.*
+*Rehearsed 2026-12-09: driven once, 8 steps corrected and re-driven.*
+*Needs you: step 14 on a second device (rehearsed by rewriting `/api/v1/meta` to `can_write: false` through DevTools), or nothing if that simulation is enough.*
 
 The guide builds a scratch project in `/tmp/select-demo` and serves it from the rebuilt binary. It follows the spec's stories in order. US-14 (drag a selection, DEV-0089) and US-15 (archive, delete or retag a selection, DEV-0090) are siblings the user cannot run yet, so the steps that name them only check that nothing drags a selection and that the bar has no archive, delete or tag button.
 
@@ -867,7 +867,7 @@ The guide builds a scratch project in `/tmp/select-demo` and serves it from the 
    for p in 3 5 1 8 2 4; do diskette new "Backlog $p points" --points $p; done
    ```
 
-   Expect `SEL-0002` (3), `SEL-0003` (5), `SEL-0004` (1, done) in `SPRINT-0002`, `SEL-0005` (2) in `SPRINT-0003`, and `SEL-0006` to `SEL-0011` (3, 5, 1, 8, 2, 4 points) in the Backlog. If a command's flags or output differ, the rehearsal corrects this step.
+   Expect `SEL-0002` (3), `SEL-0003` (5), `SEL-0004` (1, done) in `SPRINT-0002`, `SEL-0005` (2) in `SPRINT-0003`, and `SEL-0006` to `SEL-0011` (3, 5, 1, 8, 2, 4 points) in the Backlog.
 7. Serve the board in the foreground, in `/tmp/select-demo`, and open the URL it prints at `/planning` at 1440 px:
 
    ```
@@ -876,14 +876,14 @@ The guide builds a scratch project in `/tmp/select-demo` and serves it from the 
 
 ### Walkthrough *(covers VP-1, VP-2, VP-3, VP-4, VP-5 and VP-6)*
 
-1. (US-1) Point at `SEL-0006`: expect a checkbox at the start of the row, before the drag handle; Tab onto the row: expect it there too. Hover a row in the closed sprint (open Closed sprints first): expect none, and Ctrl click on it opens the ticket.
+1. (US-1) Point at `SEL-0006`: expect a checkbox at the start of the row, before the drag handle; Tab onto the row: expect it there too. Hover a row in the closed sprint (open Closed sprints, then the chevron of `SPRINT-0001`): expect none, and Ctrl click on it opens the ticket.
 2. (US-2) Tick `SEL-0006`: expect the soft accent fill and a checkbox on every selectable row. Ctrl click (Command on a Mac) `SEL-0008`: expect it selected and the drawer closed. Shift click `SEL-0003` in `SPRINT-0002`: expect the rows between `SEL-0003` and `SEL-0008` selected in page order, across the active sprint, `SPRINT-0003` and the Backlog. Click the title of `SEL-0007`: expect the drawer to open.
-3. (US-5) Expect the bar at the bottom center, reading the count and points of the selected rows with non-round points: with `SEL-0006`, `SEL-0007` and `SEL-0008` alone selected it reads "3 selected · 9 points". Press Select all: expect every selectable row selected and Select all dimmed.
+3. (US-5) Expect the bar at the bottom center, reading the count and points of the selected rows: with the six rows selected in step 2 it reads "6 selected · 17 points", and with `SEL-0006`, `SEL-0007` and `SEL-0008` alone selected it reads "3 selected · 9 points". Press Select all: expect every selectable row selected and Select all dimmed.
 4. (US-10) Press Clear selection: expect the bar to slide away. Select `SEL-0006` to `SEL-0008` again with the mouse. Reload the page: expect an empty selection. Select them again.
 5. (US-6) Press Move to sprint and pick `SPRINT-0003`: expect "Moved 3 tickets to SPRINT-0003, now 11 points", the three rows at the end of that sprint in page order, the same three still selected, and focus where it was. Press-and-hold on a row's checkbox and drag: expect no drag. Drag a selected row: expect only that row to drag (selection drag is DEV-0089).
-6. (US-6) Select `SEL-0002` and `SEL-0004` (done) and pick Move to sprint, then Backlog: expect "Moved 2 tickets to the backlog. 1 done ticket is not listed there.", `SEL-0004` gone from the page and the selection, and Undo putting it back in `SPRINT-0002`. Select `SEL-0002` and `SEL-0009`, pick Move to sprint, then `SPRINT-0002`: expect `SEL-0002` skipped and the toast to count one ticket.
-7. (US-7) Select `SEL-0009` and `SEL-0005` and pick Move to the top: expect each at the top of its own group and "Moved 2 tickets to the top of their groups". Pick Move to the bottom: expect each at the bottom of its group. Open the sort menu and choose Priority: expect both buttons dimmed, with "Sorted by Priority. Sort by planning order to reorder." as their tooltip. Choose Planning order again.
-8. (US-3) Click the title of `SEL-0006` to open the drawer and close it, then focus the row with Tab and the arrows. Press X: expect it selected and "SEL-0006 selected, 1 selected" in the live region. Press Shift+Down twice: expect the two rows below added and focus on the last. Press Mod+A: expect every row of that group selected. Press Escape: expect the selection cleared first; press Escape again with the drawer open: expect the drawer to close. Press `?`: expect a "Selection" group with X, Shift with Up or Down, Mod+A and Esc. Click into the filter field, type `Backlog`, press Mod+A: expect the field's text selected and no rows. Press Tab through the page with a selection: expect the bar to be one stop after the last row, and Left, Right, Home and End to move among its enabled buttons.
+6. (US-6) Press Clear selection, then select `SEL-0002` and `SEL-0004` (done) and pick Move to sprint, then Backlog: expect "Moved 2 tickets to the backlog. 1 done ticket is not listed there.", `SEL-0004` gone from the page and the selection, and Undo putting it back in `SPRINT-0002` (`SEL-0002` stays in the Backlog). Press Clear selection, select `SEL-0003` and `SEL-0009`, pick Move to sprint, then `SPRINT-0002`: expect `SEL-0003` skipped, since it is already there, and "Moved 1 ticket to SPRINT-0002, now 14 points".
+7. (US-7) Press Clear selection, select `SEL-0009` and `SEL-0005` and pick Move to the top: expect each at the top of its own group and "Moved 2 tickets to the top of their groups". Pick Move to the bottom: expect each at the bottom of its group. Open the sort menu and choose Priority: expect both buttons dimmed, with "Sorted by Priority. Sort by planning order to reorder." as their tooltip. Choose Planning order again.
+8. (US-3) Click the title of `SEL-0006` to open the drawer and close it, then focus the row with Tab and the arrows. Press X: expect it selected and "SEL-0006 selected, 1 selected" in the live region. Press Shift+Down twice: expect the two rows below added and focus on the last. Press Mod+A: expect every row of that group selected. Press Escape: expect the selection cleared. Press X on the focused row and Enter to open the drawer, then Escape: expect the drawer to close and the selection kept; press Escape again: expect the selection cleared. Press `?`: expect a "Selection" group with X, Shift with Up or Down, Mod+A and Esc. Click into the filter field, type `Backlog`, press Mod+A: expect the field's text selected and no row added to the selection. Select a row, open its drawer, click the title and press Escape: expect the title field to cancel its edit, the drawer to stay open and the selection kept. Press Tab through the page with a selection: expect the bar to be one stop after the last row, and Left, Right, Home and End to move among its enabled buttons.
 9. (US-8) Select `SEL-0006`, `SEL-0007` and `SEL-0008`, right click `SEL-0007`: expect a menu titled "3 tickets" with Move to sprint, Move to the top and Move to the bottom, and a pick to move all three. Right click an unselected row: expect today's menu and the selection unchanged.
 10. (US-9) In the browser's developer tools, block the request URL `*/api/v1/events*`, reload, and select `SEL-0010`, `SEL-0011` and `SEL-0006`. In `/tmp/select-demo` change one of them from the terminal:
 
@@ -891,8 +891,8 @@ The guide builds a scratch project in `/tmp/select-demo` and serves it from the 
     diskette edit SEL-0010 --title "Changed from the terminal"
     ```
 
-    Pick Move to sprint, then `SPRINT-0003`: expect "Moved 2 of 3 tickets. SEL-0010 changed elsewhere.", the refused row showing its new title and still selected. Unblock the URL and reload. Stop the server with Ctrl+C, select two rows, pick Move to sprint: expect "Could not move the tickets." and both rows still selected. Start the server again.
-11. (US-9) Select nine or more rows and pick Move to sprint: expect the count to read "Moving 1 of 9" and on while every button is dimmed, then the summary.
+    Pick Move to sprint, then `SPRINT-0003`: expect "Moved 2 of 3 tickets. SEL-0010 changed elsewhere.", the refused row showing its new title and still selected. Unblock the URL and reload. Stop the server with Ctrl+C, select two rows, pick Move to sprint, then `SPRINT-0003`: expect "Could not move the tickets. Cannot reach the server." and both rows still selected. Start the server again.
+11. (US-9) Press Select all (nine or more rows) and pick Move to sprint, then Backlog: expect the count to read "Moving 1 of N" and on, N being the selected rows, while every button is dimmed, then the summary toast.
 12. (US-11) With a screen reader or the live region's text in the developer tools, repeat steps 2, 4 and 8: expect "SEL-0006 selected, 1 selected", "SEL-0006 deselected, 2 selected", "5 selected" after a range, Select all or Mod+A, "Selection cleared", and each batch's toast text.
 13. (US-4) Resize to 390 px (or use touch emulation): expect the checkboxes always shown, the bar's buttons icon-only with their names in the accessibility tree, the bar inside the window with sideways scroll inside itself and none on the page. Hold a row for half a second: expect it toggled and the drawer closed.
 14. (US-12) Open `http://<this machine's LAN address>:<port>/planning` from another device as a reader: expect no checkbox and no bar, and X, Shift+Down, Mod+A, Ctrl click, Shift click and a long press to do nothing new.
