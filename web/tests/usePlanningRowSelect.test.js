@@ -104,12 +104,21 @@ describe('a Planning row', () => {
     expect(plain.preventDefault).not.toHaveBeenCalled();
   });
 
-  it('toggles from the checkbox change and reports its state', async () => {
+  it('extends from the last toggled row on a Shift click of the checkbox and keeps its box checked', async () => {
+    const { row, selection } = await load();
+    row('DEV-0001').onCheckboxClick({ shiftKey: false, target: { checked: true } });
+    const target = { checked: false };
+    row('DEV-0003').onCheckboxClick({ shiftKey: true, target });
+    expect(selection.selected.value).toEqual(['DEV-0001', 'DEV-0002', 'DEV-0003']);
+    expect(target.checked).toBe(true);
+  });
+
+  it('toggles from the checkbox click and reports its state', async () => {
     const { row } = await load();
     const r = row('DEV-0001');
     expect(r.isSelected.value).toBe(false);
     expect(r.isSelecting.value).toBe(false);
-    r.onChange();
+    r.onCheckboxClick({ shiftKey: false, target: { checked: true } });
     expect(r.isSelected.value).toBe(true);
     expect(r.isSelecting.value).toBe(true);
     expect(row('DEV-0002').isSelected.value).toBe(false);

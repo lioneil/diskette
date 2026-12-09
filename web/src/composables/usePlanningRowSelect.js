@@ -6,7 +6,8 @@ import { useTicketRoute } from '@/composables/useTicketRoute.js';
 
 /**
  * What a Planning row does with a click, a modifier click and a long press: a plain click opens the ticket, Ctrl or
- * Meta click toggles the row, Shift click extends the selection to it, and a long press on a touch screen toggles it.
+ * Meta click toggles the row, Shift click extends the selection to it, and a long press on a touch screen toggles it. A
+ * click on the row's checkbox toggles the row, and a Shift click on it extends the selection to it.
  * A row the viewer cannot select, such as one in a closed sprint, opens the ticket for every click.
  *
  * @param {import('vue').MaybeRefOrGetter<string>} code - The row's ticket code.
@@ -17,10 +18,10 @@ import { useTicketRoute } from '@/composables/useTicketRoute.js';
  *   isBusy: import('vue').ComputedRef<boolean>,
  *   onClick: (e: MouseEvent) => void,
  *   onMousedown: (e: MouseEvent) => void,
- *   onChange: () => void,
+ *   onCheckboxClick: (e: MouseEvent) => void,
  *   pressAttrs: import('vue').ComputedRef<Record<string, (e: Event) => void>>,
  * }} Whether the row is selected, whether any row is, whether a batch is moving the selection (the checkbox is disabled
- *   meanwhile), the row's click and mousedown handlers, the checkbox's change handler, and the long press handlers to
+ *   meanwhile), the row's click and mousedown handlers, the checkbox's click handler, and the long press handlers to
  *   bind on the row when it is selectable.
  */
 export const usePlanningRowSelect = (code, isSelectable) => {
@@ -45,7 +46,14 @@ export const usePlanningRowSelect = (code, isSelectable) => {
     if (e.shiftKey && toValue(isSelectable)) e.preventDefault();
   };
 
-  const onChange = () => toggle(toValue(code));
+  // The box toggles its row, and a Shift click extends the selection to it. The box is set to the row's state afterward,
+  // since a Shift click on a selected row leaves it selected and the browser has already unchecked the box.
+  const onCheckboxClick = (e) => {
+    const target = toValue(code);
+    if (e.shiftKey) extendTo(target);
+    else toggle(target);
+    e.target.checked = isSelected(target);
+  };
 
   return {
     isSelected: computed(() => isSelected(toValue(code))),
@@ -53,7 +61,7 @@ export const usePlanningRowSelect = (code, isSelectable) => {
     isBusy,
     onClick,
     onMousedown,
-    onChange,
+    onCheckboxClick,
     pressAttrs: computed(() => (toValue(isSelectable) ? longPress : {})),
   };
 };

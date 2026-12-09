@@ -136,6 +136,47 @@ describe('PlanningRow selection', () => {
     expect(selection.selected.value).toEqual(['T-1']);
   });
 
+  // Shows a row for the last of three tickets that are all on the page.
+  async function mountLastOfThree() {
+    const last = ticket({ code: 'T-3', type: 'bug' });
+    await mount(last, { selectable: true });
+    const { useBoard } = await import('@/composables/useBoard.js');
+    useBoard().tickets.value = [ticket({ code: 'T-1' }), ticket({ code: 'T-2' }), last];
+    await nextTick();
+  }
+
+  it('selects every row from the last toggled one on a Shift click of the checkbox', async () => {
+    await mountLastOfThree();
+    selection.toggle('T-1');
+    input().dispatchEvent(new MouseEvent('click', { shiftKey: true, bubbles: true, cancelable: true }));
+    await nextTick();
+    expect(selection.selected.value).toEqual(['T-1', 'T-2', 'T-3']);
+    expect(input().checked).toBe(true);
+  });
+
+  it('keeps the box checked on a Shift click of a row that is already selected', async () => {
+    await mountLastOfThree();
+    selection.toggle('T-3');
+    await nextTick();
+    input().dispatchEvent(new MouseEvent('click', { shiftKey: true, bubbles: true, cancelable: true }));
+    await nextTick();
+    expect(selection.selected.value).toEqual(['T-3']);
+    expect(input().checked).toBe(true);
+  });
+
+  it('toggles only its own row on a plain click of the checkbox, and sets the range anchor', async () => {
+    await mountLastOfThree();
+    selection.toggle('T-1');
+    input().click();
+    await nextTick();
+    expect(selection.selected.value).toEqual(['T-1', 'T-3']);
+    input().click();
+    await nextTick();
+    expect(selection.selected.value).toEqual(['T-1']);
+    expect(input().checked).toBe(false);
+    expect(open).not.toHaveBeenCalled();
+  });
+
   it('disables the checkbox while a batch moves the selection, and enables it after', async () => {
     await mount(ticket({ type: 'bug' }), { selectable: true });
     const { usePlanningBatchMoves } = await import('@/composables/usePlanningBatchMoves.js');

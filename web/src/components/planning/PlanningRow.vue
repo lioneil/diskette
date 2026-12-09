@@ -97,7 +97,7 @@ const hiddenLabelsLabel = computed(() => listed(hiddenLabels.value, 'label'));
       :aria-label="`Select ${ticket.code}`"
       :model-value="select.isSelected.value"
       :disabled="select.isBusy.value"
-      @update:model-value="select.onChange"
+      @click="select.onCheckboxClick"
     />
     <Button
       unstyled
