@@ -776,144 +776,211 @@ The silent `saveEdit`, the exported `settleConflict`, the shared targets, the ba
 
 ## User Testing Guide
 
-*Rehearsed 2026-12-09: driven once, 8 steps corrected and re-driven.*
-*Needs you: step 14 on a second device (rehearsed by rewriting `/api/v1/meta` to `can_write: false` through DevTools), or nothing if that simulation is enough.*
+*Rehearsed 2026-12-09: driven once, 2 steps corrected and re-driven.*
+*Needs you: nothing.*
 
-The guide builds a scratch project in `/tmp/select-demo` and serves it from the rebuilt binary. It follows the spec's stories in order. US-14 (drag a selection, DEV-0089) and US-15 (archive, delete or retag a selection, DEV-0090) are siblings the user cannot run yet, so the steps that name them only check that nothing drags a selection and that the bar has no archive, delete or tag button.
+The guide covers selecting rows on the Planning page with the mouse and the keyboard, the selection bar, moving a selection to a sprint, to the top or bottom and from the row menu, a phone width and the shortcuts list, on a demo project that is already set up.
 
-### Setup
+### Setup (done for you)
 
-1. Build the binary with the web app embedded. Run in `/storage/development/lioneil/diskette`:
+- The binary is rebuilt from the branch head and includes every change.
+- The demo project is at `/tmp/claude-1000/s/615912402091/scratchpad/select-demo`, key `SEL`, with these tickets:
 
-   ```
-   make build
-   ```
+  | Code | Title | Points | Where |
+  | --- | --- | --- | --- |
+  | `SEL-0001` | Old finished | 2 | `SPRINT-0001` (closed, done) |
+  | `SEL-0002` | Active open | 3 | `SPRINT-0002` (Now, active) |
+  | `SEL-0003` | Active in progress | 5 | `SPRINT-0002` |
+  | `SEL-0004` | Active done | 1 | `SPRINT-0002`, below the Done line |
+  | `SEL-0005` | Next one | 2 | `SPRINT-0003` (Next, planned) |
+  | `SEL-0006` | Backlog 3 points | 3 | Backlog |
+  | `SEL-0007` | Backlog 5 points | 5 | Backlog |
+  | `SEL-0008` | Backlog 1 points | 1 | Backlog |
+  | `SEL-0009` | Backlog 8 points | 8 | Backlog |
+  | `SEL-0010` | Backlog 2 points | 2 | Backlog |
+  | `SEL-0011` | Backlog 4 points | 4 | Backlog |
 
-2. Put the binary on the path for this terminal:
+- The board is served at `http://127.0.0.1:8790/planning`. Open it in a window wider than 760 px, such as a maximized one, and keep it there until the phone width steps.
 
-   ```
-   export PATH=/storage/development/lioneil/diskette:$PATH
-   ```
+Run the Walkthrough in order on one project: each step starts from what the step before it left. Tickets are rows, so "click a row" means its title text, and "tick" means the checkbox at the start of the row. Toasts show at the top center of the window, and the selection bar floats at the bottom center.
 
-3. Make the scratch project. Run in `/tmp`:
+To start over, first stop the demo server. Run in any folder:
 
-   ```
-   mkdir /tmp/select-demo
-   ```
+```
+kill 2803979
+```
 
-4. Initialize it. Run in `/tmp/select-demo`:
+Then reseed the project. Run in any folder:
 
-   ```
-   diskette init --key SEL --name Select
-   ```
+```
+/tmp/claude-1000/s/615912402091/scratchpad/select-demo-seed.sh
+```
 
-5. Plan the sprints, start the first, finish one ticket in it and close it, then plan the two sprints the page shows. Run each in `/tmp/select-demo`:
+Serve it again. Run in `/tmp/claude-1000/s/615912402091/scratchpad/select-demo`:
 
-   ```
-   diskette sprint new "Old"
-   ```
-
-   ```
-   diskette sprint start SPRINT-0001
-   ```
-
-   ```
-   diskette new "Old finished" --sprint SPRINT-0001 --points 2
-   ```
-
-   ```
-   diskette move SEL-0001 done
-   ```
-
-   ```
-   diskette sprint complete SPRINT-0001
-   ```
-
-   ```
-   diskette sprint new "Now"
-   ```
-
-   ```
-   diskette sprint start SPRINT-0002
-   ```
-
-   ```
-   diskette sprint new "Next"
-   ```
-
-6. File the other tickets. Run each in `/tmp/select-demo`, then move `SEL-0004` to done:
-
-   ```
-   diskette new "Active open" --sprint SPRINT-0002 --points 3
-   ```
-
-   ```
-   diskette new "Active in progress" --sprint SPRINT-0002 --points 5
-   ```
-
-   ```
-   diskette new "Active done" --sprint SPRINT-0002 --points 1
-   ```
-
-   ```
-   diskette move SEL-0004 done
-   ```
-
-   ```
-   diskette new "Next one" --sprint SPRINT-0003 --points 2
-   ```
-
-   ```
-   for p in 3 5 1 8 2 4; do diskette new "Backlog $p points" --points $p; done
-   ```
-
-   Expect `SEL-0002` (3), `SEL-0003` (5), `SEL-0004` (1, done) in `SPRINT-0002`, `SEL-0005` (2) in `SPRINT-0003`, and `SEL-0006` to `SEL-0011` (3, 5, 1, 8, 2, 4 points) in the Backlog.
-7. Serve the board in the foreground, in `/tmp/select-demo`, and open the URL it prints at `/planning` at 1440 px:
-
-   ```
-   diskette serve
-   ```
+```
+/storage/development/lioneil/diskette/diskette serve --port 8790
+```
 
 ### Walkthrough *(covers VP-1, VP-2, VP-3, VP-4, VP-5 and VP-6)*
 
-1. (US-1) Point at `SEL-0006`: expect a checkbox at the start of the row, before the drag handle; Tab onto the row: expect it there too. Hover a row in the closed sprint (open Closed sprints, then the chevron of `SPRINT-0001`): expect none, and Ctrl click on it opens the ticket.
-2. (US-2) Tick `SEL-0006`: expect the soft accent fill and a checkbox on every selectable row. Ctrl click (Command on a Mac) `SEL-0008`: expect it selected and the drawer closed. Shift click `SEL-0003` in `SPRINT-0002`: expect the rows between `SEL-0003` and `SEL-0008` selected in page order, across the active sprint, `SPRINT-0003` and the Backlog. Click the title of `SEL-0007`: expect the drawer to open.
-3. (US-2) Press Clear selection, then tick the checkbox of `SEL-0003` and Shift click the checkbox of `SEL-0008`, further down in the Backlog: expect `SEL-0003` to `SEL-0008` selected in page order, across the active sprint, `SPRINT-0003` and the Backlog, every checkbox in the range ticked, the drawer closed and the bar reading "6 selected · 17 points". Shift click the checkbox of `SEL-0008` again: expect it still ticked.
-4. (US-5) Expect the bar at the bottom center, reading the count and points of the selected rows: with the six rows selected in step 2 it reads "6 selected · 17 points", and with `SEL-0006`, `SEL-0007` and `SEL-0008` alone selected it reads "3 selected · 9 points". Press Select all: expect every selectable row selected and Select all dimmed.
-5. (US-10) Press Clear selection: expect the bar to slide away. Select `SEL-0006` to `SEL-0008` again with the mouse. Reload the page: expect an empty selection. Select them again.
-6. (US-6) Press Move to sprint and pick `SPRINT-0003`: expect "Moved 3 tickets to SPRINT-0003, now 11 points", the three rows at the end of that sprint in page order, the same three still selected, and focus where it was. Press-and-hold on a row's checkbox and drag: expect no drag. Drag a selected row: expect only that row to drag (selection drag is DEV-0089).
-7. (US-6) Press Clear selection, then select `SEL-0002` and `SEL-0004` (done) and pick Move to sprint, then Backlog: expect "Moved 2 tickets to the backlog. 1 done ticket is not listed there.", `SEL-0004` gone from the page and the selection, and Undo putting it back in `SPRINT-0002` (`SEL-0002` stays in the Backlog). Press Clear selection, select `SEL-0003` and `SEL-0009`, pick Move to sprint, then `SPRINT-0002`: expect `SEL-0003` skipped, since it is already there, and "Moved 1 ticket to SPRINT-0002, now 14 points".
-8. (US-7) Press Clear selection, select `SEL-0009` and `SEL-0005` and pick Move to the top: expect each at the top of its own group and "Moved 2 tickets to the top of their groups". Pick Move to the bottom: expect each at the bottom of its group. Open the sort menu and choose Priority: expect both buttons dimmed, with "Sorted by Priority. Sort by planning order to reorder." as their tooltip. Choose Planning order again.
-9. (US-3) Click the title of `SEL-0006` to open the drawer and close it, then focus the row with Tab and the arrows. Press X: expect it selected and "SEL-0006 selected, 1 selected" in the live region. Press Shift+Down twice: expect the two rows below added and focus on the last. Press Mod+A: expect every row of that group selected. Press Escape: expect the selection cleared. Press X on the focused row and Enter to open the drawer, then Escape: expect the drawer to close and the selection kept; press Escape again: expect the selection cleared. Press `?`: expect a "Selection" group with X, Shift with Up or Down, Mod+A and Esc. Click into the filter field, type `Backlog`, press Mod+A: expect the field's text selected and no row added to the selection. Select a row, open its drawer, click the title and press Escape: expect the title field to cancel its edit, the drawer to stay open and the selection kept. Press Tab through the page with a selection: expect the bar to be one stop after the last row, and Left, Right, Home and End to move among its enabled buttons.
-10. (US-8) Select `SEL-0006`, `SEL-0007` and `SEL-0008`, right click `SEL-0007`: expect a menu titled "3 tickets" with Move to sprint, Move to the top and Move to the bottom, and a pick to move all three. Right click an unselected row: expect today's menu and the selection unchanged.
-11. (US-9) In the browser's developer tools, block the request URL `*/api/v1/events*`, reload, and select `SEL-0010`, `SEL-0011` and `SEL-0006`. In `/tmp/select-demo` change one of them from the terminal:
+#### Selecting with the mouse
 
-    ```
-    diskette edit SEL-0010 --title "Changed from the terminal"
-    ```
+1. Point at the row of `SEL-0006` in the Backlog, without clicking. Expect: a checkbox at the start of the row, left of the drag handle. Every other row shows none.
+2. Scroll to the bottom of the page and click Closed sprints. Expect: `SPRINT-0001` listed.
+3. Click the chevron at the start of the `SPRINT-0001` header. Expect: `SEL-0001` listed under it.
+4. Point at `SEL-0001`. Expect: no checkbox, since a closed sprint's rows cannot be selected.
+5. Ctrl+click `SEL-0001` (Command+click on a Mac). Expect: the ticket's drawer opens and no selection bar appears.
+6. Press Escape. Expect: the drawer closes.
+7. Click Closed sprints again. Expect: `SPRINT-0001` and `SEL-0001` are hidden.
+8. Tick the checkbox of `SEL-0006`. Expect: the row gets a soft accent fill, a bar slides up at the bottom center reading "1 selected · 3 points", and every row now shows its checkbox.
+9. Ctrl+click the row of `SEL-0008` (Command+click on a Mac). Expect: the bar reads "2 selected · 4 points", `SEL-0007` between them stays unselected, and the drawer stays closed.
+10. Shift+click the row of `SEL-0003` in Now. Expect: `SEL-0003`, `SEL-0004`, `SEL-0005`, `SEL-0006`, `SEL-0007` and `SEL-0008` are selected, across Now, Next and the Backlog, the bar reads "6 selected · 17 points", and the drawer stays closed.
+11. Click the title of `SEL-0007`. Expect: the drawer opens and the six rows stay selected.
+12. Press Escape. Expect: the drawer closes and the six rows stay selected.
+13. Click Clear selection, the X at the right end of the bar. Expect: no row is selected and the bar slides away.
+14. Tick the checkbox of `SEL-0003`. Expect: the bar reads "1 selected · 5 points".
+15. Shift+click the checkbox of `SEL-0008`, further down in the Backlog. Expect: the checkboxes of `SEL-0003` to `SEL-0008` are ticked, the bar reads "6 selected · 17 points", and the drawer stays closed.
+16. Shift+click the checkbox of `SEL-0008` again. Expect: all six stay ticked and the bar still reads "6 selected · 17 points".
+17. Click Clear selection. Expect: no row is selected.
+18. Tick the checkbox of `SEL-0006`. Expect: the bar reads "1 selected · 3 points".
+19. Reload the page. Expect: no row is selected and no bar shows.
 
-    Pick Move to sprint, then `SPRINT-0003`: expect "Moved 2 of 3 tickets. SEL-0010 changed elsewhere.", the refused row showing its new title and still selected. Unblock the URL and reload. Stop the server with Ctrl+C, select two rows, pick Move to sprint, then `SPRINT-0003`: expect "Could not move the tickets. Cannot reach the server." and both rows still selected. Start the server again.
-12. (US-9) Press Select all (nine or more rows) and pick Move to sprint, then Backlog: expect the count to read "Moving 1 of N" and on, N being the selected rows, while every button is dimmed, then the summary toast.
-13. (US-11) With a screen reader or the live region's text in the developer tools, repeat steps 2, 5 and 9: expect "SEL-0006 selected, 1 selected", "SEL-0006 deselected, 2 selected", "5 selected" after a range, Select all or Mod+A, "Selection cleared", and each batch's toast text.
-14. (US-4) Resize to 390 px (or use touch emulation): expect the checkboxes always shown, the bar's buttons icon-only with their names in the accessibility tree, the bar inside the window with sideways scroll inside itself and none on the page. Hold a row for half a second: expect it toggled and the drawer closed.
-15. (US-12) Open `http://<this machine's LAN address>:<port>/planning` from another device as a reader: expect no checkbox and no bar, and X, Shift+Down, Mod+A, Ctrl click, Shift click and a long press to do nothing new.
-16. (US-13) Press `?` on the writer's page at 390 px and 1440 px: expect the Selection group to list the four rows, and none for the reader.
-17. (US-14, US-15) Sibling work, not runnable: expect no way to drag a selection and no archive, delete or tag button in the bar.
-18. (US-16) Run in `/tmp/select-demo` and expect the tickets to move as the page moved them:
+#### Selecting with the keyboard
 
-    ```
-    diskette sprint add SPRINT-0003 SEL-0006 SEL-0007
-    ```
+1. Click the title of `SEL-0006`. Expect: the drawer opens.
+2. Press Escape. Expect: the drawer closes, the focus ring is on the row of `SEL-0006`, and its checkbox shows.
+3. Press X. Expect: `SEL-0006` is selected and the bar reads "1 selected · 3 points".
+4. Press Shift+Down. Expect: `SEL-0007` is added, focus moves to it, and the bar reads "2 selected · 8 points".
+5. Press Shift+Down again. Expect: `SEL-0008` is added, focus moves to it, and the bar reads "3 selected · 9 points".
+6. Press Ctrl+A (Command+A on a Mac). Expect: all six Backlog rows are selected, no row in Now or Next is, and the bar reads "6 selected · 23 points".
+7. Press Escape. Expect: the selection is cleared, the bar slides away, and the drawer stays closed.
+8. Press X on the focused row, `SEL-0008`. Expect: the bar reads "1 selected · 1 point".
+9. Press Enter. Expect: the drawer of `SEL-0008` opens.
+10. Press Escape. Expect: the drawer closes and `SEL-0008` stays selected.
+11. Press Escape again. Expect: the selection is cleared.
+12. Tick the checkbox of `SEL-0003`. Expect: the bar reads "1 selected · 5 points".
+13. Tick the checkbox of `SEL-0010`. Expect: the bar reads "2 selected · 7 points".
+14. Click the Filter by code or title button, left of Type, and type `Backlog`. Expect: the list narrows to the six Backlog rows, `SEL-0003` leaves the selection, and the bar reads "1 selected · 2 points".
+15. Press Ctrl+A (Command+A on a Mac) in the filter field. Expect: the field's text is highlighted and the bar still reads "1 selected · 2 points".
+16. Press Backspace. Expect: the field is empty, all ten rows return, and `SEL-0010` is still selected.
+17. Click the title of `SEL-0010`. Expect: the drawer opens.
+18. Click the ticket title at the top of the drawer. Expect: it becomes an editable field.
+19. Press Escape. Expect: the edit is cancelled with the title still "Backlog 2 points", the drawer stays open, and `SEL-0010` stays selected.
+20. Click the X at the top of the drawer. Expect: the drawer closes and the bar still reads "1 selected · 2 points".
 
-    ```
-    diskette sprint remove SEL-0006 SEL-0007
-    ```
+#### The selection bar
+
+1. Press Select all in the bar. Expect: every row in Now, Next and the Backlog is selected, the bar reads "10 selected · 34 points", and Select all is dimmed.
+2. Click Clear selection. Expect: the bar slides away.
+3. Tick the checkbox of `SEL-0006`. Expect: the bar reads "1 selected · 3 points".
+4. Shift+click the row of `SEL-0008`. Expect: the bar reads "3 selected · 9 points".
+5. Click the title of `SEL-0011`. Expect: the drawer opens.
+6. Press Escape. Expect: the drawer closes, the focus ring is on the row of `SEL-0011`, and the three rows stay selected.
+7. Press Tab four times. Expect: focus visits the actions button of `SEL-0011`, the Closed sprints button and New epic, then lands on Select all in the bar.
+8. Press Right. Expect: focus moves to Move to sprint.
+9. Press End. Expect: focus moves to Clear selection.
+10. Press Home. Expect: focus moves back to Select all.
+11. Press Tab. Expect: focus leaves the bar, which is a single Tab stop.
+12. Click Clear selection. Expect: no row is selected.
+
+#### Moving to a sprint
+
+1. Tick the checkbox of `SEL-0006`. Expect: the bar reads "1 selected · 3 points".
+2. Shift+click the row of `SEL-0008`. Expect: the bar reads "3 selected · 9 points".
+3. Click Move to sprint in the bar. Expect: a menu above the bar lists `SPRINT-0002` (Active), `SPRINT-0003` and Backlog.
+4. Pick `SPRINT-0003`. Expect: the toast "Moved 3 tickets to SPRINT-0003, now 11 points", Next lists `SEL-0005`, `SEL-0006`, `SEL-0007` and `SEL-0008` in that order, the three moved rows stay selected, and focus is on Move to sprint.
+5. Click Clear selection. Expect: no row is selected.
+6. Tick the checkbox of `SEL-0002`. Expect: the bar reads "1 selected · 3 points".
+7. Tick the checkbox of `SEL-0004`, below the Done line in Now. Expect: the bar reads "2 selected · 4 points".
+8. Click Move to sprint, then pick Backlog. Expect: the toast "Moved 2 tickets to the backlog. 1 done ticket is not listed there." with an Undo button, `SEL-0004` gone from the page and from the selection, `SEL-0002` last in the Backlog, and the bar reading "1 selected · 3 points".
+9. Click Undo in the toast while it shows. Expect: the toast "Move undone", `SEL-0004` back below the Done line in Now, and `SEL-0002` still in the Backlog.
+10. Click Clear selection. Expect: no row is selected.
+11. Tick the checkbox of `SEL-0003`. Expect: the bar reads "1 selected · 5 points".
+12. Tick the checkbox of `SEL-0009`. Expect: the bar reads "2 selected · 13 points".
+13. Click Move to sprint, then pick `SPRINT-0002`. Expect: the toast "Moved 1 ticket to SPRINT-0002, now 14 points", `SEL-0003` stays where it was, `SEL-0009` is below it and above the Done line, and both rows stay selected.
+
+#### Moving to the top or bottom
+
+1. Click Clear selection. Expect: no row is selected.
+2. Tick the checkbox of `SEL-0009`. Expect: the bar reads "1 selected · 8 points".
+3. Ctrl+click the row of `SEL-0007` in Next (Command+click on a Mac). Expect: the bar reads "2 selected · 13 points".
+4. Click Move to the top. Expect: the toast "Moved 2 tickets to the top of their groups", `SEL-0009` first in Now above `SEL-0003`, `SEL-0007` first in Next above `SEL-0005`, and both rows still selected.
+5. Click Move to the bottom. Expect: the toast "Moved 2 tickets to the bottom of their groups", `SEL-0009` below `SEL-0003` and above the Done line, and `SEL-0007` last in Next.
+6. Open the sort menu in the toolbar above the list, the button reading Planning order, and pick Priority. Expect: Move to the top and Move to the bottom are dimmed, and pointing at one shows "Sorted by Priority. Sort by planning order to reorder."
+7. Open the sort menu and pick Planning order. Expect: both buttons work again.
+
+#### The row menu
+
+1. Click Clear selection. Expect: no row is selected.
+2. Tick the checkbox of `SEL-0003`. Expect: the bar reads "1 selected · 5 points".
+3. Ctrl+click the row of `SEL-0009` (Command+click on a Mac). Expect: the bar reads "2 selected · 13 points".
+4. Ctrl+click the row of `SEL-0007`. Expect: the bar reads "3 selected · 18 points".
+5. Right-click the row of `SEL-0009`. Expect: a menu titled "3 tickets" with Move to sprint, Move to the top and Move to the bottom.
+6. Pick Move to sprint, then Backlog. Expect: the toast "Moved 3 tickets to the backlog", the last three Backlog rows are `SEL-0003`, `SEL-0009` and `SEL-0007` in that order, and all three stay selected.
+7. Right-click the row of `SEL-0010`, which is not selected. Expect: the usual menu (Open, Move to sprint, Move to the top of its group, and so on) and the three rows still selected.
+8. Press Escape. Expect: the menu closes and the three rows stay selected.
+9. Press Escape again. Expect: the selection is cleared.
+
+#### On a phone width
+
+1. Zoom the browser to 300% with Ctrl and + (Command and + on a Mac). That is a 480 px page on a 1440 px wide screen; use 400% on a 1920 px wide screen. Expect: a checkbox at the start of every row without pointing at it, and no sideways scroll of the page.
+2. Tick the checkbox of `SEL-0010`. Expect: the bar shows the count and five icon-only buttons, fits inside the window with a gap on both sides, and the page does not scroll sideways.
+3. Point at the first icon of the bar. Expect: the tooltip "Select all".
+4. Click the X icon of the bar. Expect: no row is selected.
+5. Press Ctrl+0 (Command+0 on a Mac) to reset the zoom. Expect: the page returns to its full width.
+
+#### Keyboard shortcuts list
+
+1. Press `?` on the page. Expect: the Keyboard shortcuts modal has a Selection group with four rows: Toggle the focused ticket (X), Extend the selection (Shift with Up or Down), Select the group's tickets (Ctrl+A, Command+A on a Mac) and Clear the selection (Esc).
+2. Press Escape. Expect: the modal closes.
+
+#### From the terminal
+
+1. Add two Backlog tickets to Next. Run in `/tmp/claude-1000/s/615912402091/scratchpad/select-demo`:
+
+   ```
+   /storage/development/lioneil/diskette/diskette sprint add SPRINT-0003 SEL-0010 SEL-0011
+   ```
+
+   Expect: with no reload, `SEL-0010` and `SEL-0011` move to the end of Next on the page.
+2. Take them out again. Run in the same folder:
+
+   ```
+   /storage/development/lioneil/diskette/diskette sprint remove SEL-0010 SEL-0011
+   ```
+
+   Expect: with no reload, both rows are back in the Backlog.
+
+### Checked for you
+
+Run in headless Chrome with real mouse, key and touch events against the same build, on a copy of the demo project.
+
+- A conflict from a terminal edit during a batch: with `*/api/v1/events*` blocked so the page could not hear the change, `SEL-0010`, `SEL-0011` and `SEL-0002` were selected, `diskette edit SEL-0010 --title "Changed from the terminal"` ran, and Move to sprint to `SPRINT-0003` toasted "Moved 2 of 3 tickets. SEL-0010 changed elsewhere."; `SEL-0010` showed the new title and all three stayed selected.
+- The server stopped before a batch: with the server killed, Move to sprint on `SEL-0003` and `SEL-0009` toasted and announced "Could not move the tickets. Cannot reach the server." and both rows stayed selected.
+- The progress count: Select all on ten rows, then Move to sprint and Backlog, showed "Moving 1 of 10" through "Moving 6 of 10" and "Moving 10 of 10" (writes are fast, so counts 7 to 9 passed between two observations) with all five bar buttons disabled, then "Moved 6 tickets to the backlog. 1 done ticket is not listed there."
+- A reader without write access: with `/api/v1/meta` rewritten to `can_write: false`, the page had no checkbox and no bar, Ctrl+click and Shift+click only opened the ticket, X, Shift+Down and Ctrl+A did nothing, a touch long press at 390 px did nothing, and the shortcuts list had no Selection group.
+- A touch long press at 390 px as a writer: holding the row of `SEL-0011` for 650 ms selected it and opened no drawer; the checkboxes were always shown, and the bar was icon-only inside the window with the page 390 px wide, as at 480 px.
+- The live region: it announced "SEL-0006 selected, 1 selected", "SEL-0010 deselected, 1 selected", "6 selected" after a range and after Ctrl+A, "10 selected" after Select all, "Selection cleared", "6 tickets match" for the filter, and the text of each batch toast listed above.
+- Leaving the page: with `SEL-0010` selected, going to the Board and back to Planning showed an empty selection.
+- Reduced motion: with `prefers-reduced-motion` set to no preference the bar's slide ran 0.22 s in and 0.22 s out; set to reduce it ran 0.001 s.
+- The dark theme: with `prefers-color-scheme` dark, the selected fill was `rgb(27, 43, 71)` with row text at a contrast of 11.45:1, and the bar's text on its background was 13.63:1 (light theme: 10.89:1 and 12.63:1).
+
+### Sibling work
+
+- Dragging a selection (DEV-0089) is not in this ticket.
+- Archive, delete or retag a selection (DEV-0090) is not in this ticket, so the bar has no such button.
 
 ### Cleanup
 
-1. Stop the server with Ctrl+C.
-2. Remove the scratch project:
+1. Stop the demo server, which runs in the background as process 2803979. Run in any folder:
 
    ```
-   rm -r /tmp/select-demo
+   kill 2803979
+   ```
+
+2. Remove the demo folder:
+
+   ```
+   rm -r /tmp/claude-1000/s/615912402091/scratchpad/select-demo
    ```
