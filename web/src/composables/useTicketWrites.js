@@ -77,6 +77,16 @@ const run = async (code, request) => {
 };
 
 const pick = (from, keys) => Object.fromEntries(keys.map((k) => [k, from[k]]));
+
+/**
+ * Reduces a ticket to the fields a card holds, so a full ticket can be compared with a card.
+ *
+ * @param {import('@/api/tickets.js').Ticket} ticket - The ticket, which may hold more than a card does.
+ * @returns {Partial<import('@/api/tickets.js').Ticket>} The card fields of the ticket, each key present and undefined
+ *   when the ticket does not set it.
+ */
+const toCard = (ticket) => pick(ticket, CARD_KEYS);
+
 /**
  * Copies an object without the named keys.
  *
@@ -143,6 +153,7 @@ const fail = (e) => toast(e.message, 'warning');
  *   archive: (code: string) => Promise<boolean>,
  *   remove: (code: string) => Promise<boolean>,
  *   isOwn: (code: string, hash: string) => Promise<boolean>,
+ *   toCard: (ticket: import('@/api/tickets.js').Ticket) => Partial<import('@/api/tickets.js').Ticket>,
  * }} The function that shows fields on the card and on the open ticket without saving them (showing the values the
  *   ticket had puts it back), the function that changes fields of a ticket with the hash held for it now (on a 409 it
  *   fetches the ticket and tries once more with the new hash, a keepalive write is completed by the browser even while
@@ -161,7 +172,8 @@ const fail = (e) => toast(e.message, 'warning');
  *   that ticket's file) and add a document of a
  *   kind (each resolves whether it succeeded, or the document), the functions that archive and delete a ticket and
  *   resolve whether it was done, and the function that resolves whether the event for a code carrying a hash is the
- *   echo of this board's own write, once the write on that code settles.
+ *   echo of this board's own write, once the write on that code settles, and the function that reduces a ticket to the
+ *   fields a card holds.
  */
 export const useTicketWrites = (open = null) => {
   const isOpen = (code) => open?.value?.code === code;
@@ -176,8 +188,8 @@ export const useTicketWrites = (open = null) => {
 
   // Puts a saved ticket on its card and on the open ticket, which keeps its links, documents and comments.
   const settle = (saved) => {
-    patchCard(saved.code, pick(saved, CARD_KEYS));
-    if (isOpen(saved.code)) open.value = { ...open.value, ...pick(saved, CARD_KEYS), body: saved.body };
+    patchCard(saved.code, toCard(saved));
+    if (isOpen(saved.code)) open.value = { ...open.value, ...toCard(saved), body: saved.body };
   };
 
   // Fetches the open ticket again after a change to its links or documents, which a saved ticket does not hold. The
@@ -412,5 +424,5 @@ export const useTicketWrites = (open = null) => {
     }
   };
 
-  return { preview, setFields, saveEdit, move, create, link, unlink, addDoc, archive, remove, isOwn };
+  return { preview, setFields, saveEdit, move, create, link, unlink, addDoc, archive, remove, isOwn, toCard };
 };

@@ -8,6 +8,7 @@ import { useMeta } from '@/composables/useMeta.js';
 import { usePlanningFilter } from '@/composables/usePlanningFilter.js';
 import { usePlanningGroups } from '@/composables/usePlanningGroups.js';
 import { usePlanningRowMoves } from '@/composables/usePlanningRowMoves.js';
+import { usePlanningRows } from '@/composables/usePlanningRows.js';
 import { usePlanningSelection } from '@/composables/usePlanningSelection.js';
 import { usePlanningView } from '@/composables/usePlanningView.js';
 import { useTicketWrites } from '@/composables/useTicketWrites.js';
@@ -16,6 +17,7 @@ import { useToast } from '@/composables/useToast.js';
 // The three fields another ticket's write changes without this ticket's writer having changed them.
 const NEIGHBOR_FIELDS = new Set(['hash', 'rank', 'updated']);
 
+// Joins the codes a toast names, as "A, B and C".
 const LIST = new Intl.ListFormat('en');
 
 // One batch runs at a time, and the bar and the row menu read the same one.
@@ -23,18 +25,21 @@ const LIST = new Intl.ListFormat('en');
 const progress = ref(null);
 const isBusy = computed(() => progress.value !== null);
 
+// Whether two field values are equal, comparing lists by their items.
 const same = (a, b) => {
   if (Array.isArray(a) && Array.isArray(b)) return a.length === b.length && a.every((v, i) => v === b[i]);
   return a === b;
 };
 
-// Whether the ticket the server has differs from the card only in the fields a neighbor's write changes. The card holds
-// a key only for a field the ticket sets, so the keys of both are read and a missing one reads as undefined.
+// Whether the ticket the server has differs from the card only in the fields a neighbor's write changes. fresh holds
+// the card fields of the server's ticket, each key present, so a field the card lacks reads as undefined and a field the
+// server sets since shows as a difference.
 const isUnchanged = (card, fresh) =>
-  Object.keys({ ...card, ...fresh })
+  Object.keys(fresh)
     .filter((k) => !NEIGHBOR_FIELDS.has(k))
     .every((k) => same(card[k], fresh[k]));
 
+// The points of rows added together, a row without points adding none.
 const points = (rows) => rows.reduce((sum, t) => sum + (t.points ?? 0), 0);
 
 /**
@@ -56,9 +61,10 @@ const points = (rows) => rows.reduce((sum, t) => sum + (t.points ?? 0), 0);
 export const usePlanningBatchMoves = () => {
   const { tickets, columns } = useBoard();
   const { canWrite } = useMeta();
-  const { saveEdit } = useTicketWrites();
+  const { saveEdit, toCard } = useTicketWrites();
   const { settleConflict } = usePlanningRowMoves();
   const { selected } = usePlanningSelection();
+  const { shownCodes } = usePlanningRows();
   const { viewRowsFor, partOf, placeAmong } = usePlanningFilter();
   const { canReorder, sort } = usePlanningView();
   const { backlog, rowsFor, groupOf } = usePlanningGroups();
@@ -67,9 +73,14 @@ export const usePlanningBatchMoves = () => {
   const { announce } = useAnnounce();
   const { count } = useFormat();
 
+  // The card of the ticket code, or undefined when the board no longer has it.
   const cardOf = (code) => tickets.value.find((t) => t.code === code);
+  // Whether the column named column is one the project marks resolved.
   const isResolved = (column) => columns.value.find((c) => c.name === column)?.resolved === true;
+  // How a toast names a group: the backlog by its name, a sprint by its code.
   const nameOf = (group) => (group.code === backlog.code ? 'the backlog' : group.code);
+  // Whether the page still shows the row of code, which a filter or a collapse can take away while a batch runs.
+  const isShown = (code) => shownCodes('main').includes(code);
 
   // Writes fields for code with the hash the card holds, and records the result in outcome. A 409 is retried once
   // with the fresh hash when the ticket differs from the card only where an earlier write of this batch changed it.
@@ -79,7 +90,7 @@ export const usePlanningBatchMoves = () => {
     if (result.conflict) {
       const fresh = await getTicket(code).catch(() => null);
       const card = cardOf(code);
-      if (fresh && card && isUnchanged(card, fresh)) result = await saveEdit(code, fields, fresh.hash, '');
+      if (fresh && card && isUnchanged(card, toCard(fresh))) result = await saveEdit(code, fields, fresh.hash, '');
       if (result.conflict) {
         await settleConflict(code, { warn: false });
         outcome.refused.push({ code, conflict: true });
@@ -96,6 +107,7 @@ export const usePlanningBatchMoves = () => {
 
   // Puts the done tickets back in the sprints they came from with the hashes their moves gave them.
   const undo = async (home) => {
+    if (isBusy.value) return;
     hold();
     let restored = 0;
     try {
@@ -126,13 +138,13 @@ export const usePlanningBatchMoves = () => {
   // The toast and announcement text of a batch, from what was written, skipped and refused.
   const summary = (outcome, { group, edge, groups }) => {
     const { moved, stayed, refused, home } = outcome;
-    const several = stayed.length > 1;
+    const isSeveral = stayed.length > 1;
     if (moved.length === 0 && refused.length === 0) {
       if (edge) {
         const where = `at the ${edge} of ${groups > 1 ? 'their groups' : 'its group'}`;
         return stayed.length === 1 ? `${stayed[0]} is already ${where}` : `Those tickets are already ${where}`;
       }
-      return several ? `Those tickets are already in ${nameOf(group)}` : `${stayed[0]} is already in ${nameOf(group)}`;
+      return isSeveral ? `Those tickets are already in ${nameOf(group)}` : `${stayed[0]} is already in ${nameOf(group)}`;
     }
     const done = moved.length + (edge ? stayed.length : 0);
     if (refused.length > 0) {
@@ -149,14 +161,21 @@ export const usePlanningBatchMoves = () => {
     return `Moved ${count(moved.length, 'ticket')} to ${nameOf(group)}${total}${left}`;
   };
 
-  // Puts focus back on the row that had it, or on the first selected row that is drawn once the batch has settled.
+  // Puts focus back on the element that had it, or on the first row of the batch that is drawn once it has settled, or on
+  // the chevron of the group the first ticket is in. A bar button that had focus is left out when the selection is empty,
+  // since the bar is about to leave and takes the focus with it.
   const restoreFocus = async (before, codes) => {
     await nextTick();
-    if (before?.isConnected) return before.focus({ preventScroll: true });
+    const isLeaving = selected.value.length === 0 && before?.closest('[role="toolbar"]') != null;
+    if (before?.isConnected && !isLeaving) return before.focus({ preventScroll: true });
     for (const code of codes) {
       const row = /** @type {HTMLElement | null} */ (document.querySelector(`[data-row="${CSS.escape(code)}"]`));
       if (row) return row.focus({ preventScroll: true });
     }
+    const group = groupOf(codes[0]).code;
+    /** @type {HTMLElement | null} */ (
+      document.querySelector(`[data-group="${CSS.escape(group)}"] [data-chevron]`)
+    )?.focus({ preventScroll: true });
   };
 
   // The frame of a batch: takes the selection in page order, holds the live reloads while work writes, then reports.
@@ -186,18 +205,18 @@ export const usePlanningBatchMoves = () => {
     if (group.state === 'closed') return Promise.resolve();
     return run(
       async (codes, outcome) => {
-        const toBacklog = group.code === backlog.code;
+        const isToBacklog = group.code === backlog.code;
         for (const [i, code] of codes.entries()) {
           progress.value = { done: i + 1, total: codes.length };
           const card = cardOf(code);
-          if (!card) continue;
+          if (!card || !isShown(code)) continue;
           if (groupOf(code).code === group.code) {
             outcome.stayed.push(code);
             continue;
           }
           const from = groupOf(code);
-          const isDone = toBacklog && isResolved(card.column);
-          const fields = { sprint: toBacklog ? '' : group.code };
+          const isDone = isToBacklog && isResolved(card.column);
+          const fields = { sprint: isToBacklog ? '' : group.code };
           if (!isDone && rowsFor(group).length > 0) fields.position = rowsFor(group).length;
           const saved = await write(code, fields, outcome);
           if (saved && isDone) outcome.home.push({ code, from, hash: saved.hash });
@@ -224,6 +243,7 @@ export const usePlanningBatchMoves = () => {
         for (const bucket of buckets.values()) {
           for (const [i, code] of bucket.entries()) {
             progress.value = { done: (started += 1), total: codes.length };
+            if (!isShown(code)) continue;
             // The views are read again for each ticket, since the one before it has moved.
             const group = groupOf(code);
             const view = viewRowsFor(group);

@@ -5,6 +5,7 @@ import { useAnnounce } from '@/composables/useAnnounce.js';
 import { useBoard } from '@/composables/useBoard.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { usePlanningBatchMoves } from '@/composables/usePlanningBatchMoves.js';
+import { usePlanningCollapse } from '@/composables/usePlanningCollapse.js';
 import { usePlanningGroups } from '@/composables/usePlanningGroups.js';
 import { usePlanningSelection } from '@/composables/usePlanningSelection.js';
 import { usePlanningView } from '@/composables/usePlanningView.js';
@@ -133,6 +134,29 @@ describe('moving the selection to a group', () => {
     expect(live.release).toHaveBeenCalledTimes(2);
   });
 
+  it('does nothing when Undo is chosen while another batch runs', async () => {
+    select('DEV-0003');
+    await usePlanningBatchMoves().moveTo(usePlanningGroups().backlog);
+    const [toast] = useToast().toasts.value;
+    select('DEV-0001');
+    const answers = [];
+    editTicket.mockClear();
+    editTicket.mockImplementation(
+      (code, fields) =>
+        new Promise((resolve) => answers.push(() => resolve({ ...card(code), ...fields, hash: 'saved' }))),
+    );
+    const done = usePlanningBatchMoves().moveTo(group('SPRINT-0003'));
+    await vi.waitFor(() => expect(editTicket).toHaveBeenCalledTimes(1));
+    const undone = toast.action.run();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    const started = editTicket.mock.calls.length;
+    answers.forEach((answer) => answer());
+    await Promise.all([done, undone]);
+    expect(started).toBe(1);
+    expect(live.hold).toHaveBeenCalledTimes(2);
+    expect(live.release).toHaveBeenCalledTimes(2);
+  });
+
   it('sends nothing to a closed group, from a viewer, with no selection or while a batch runs', async () => {
     select('DEV-0006');
     await usePlanningBatchMoves().moveTo(group('SPRINT-0001') ?? { code: 'SPRINT-0001', state: 'closed' });
@@ -142,6 +166,29 @@ describe('moving the selection to a group', () => {
     usePlanningSelection().clear();
     await usePlanningBatchMoves().moveTo(group('SPRINT-0003'));
     expect(editTicket).not.toHaveBeenCalled();
+  });
+});
+
+describe('a row that stops being shown during a batch', () => {
+  it('is not moved', async () => {
+    select('DEV-0001', 'DEV-0007');
+    const answers = [];
+    editTicket.mockImplementation(
+      (code, fields) =>
+        new Promise((resolve) => answers.push(() => resolve({ ...card(code), ...fields, hash: 'saved' }))),
+    );
+    const done = usePlanningBatchMoves().moveTo(group('SPRINT-0003'));
+    await vi.waitFor(() => expect(editTicket).toHaveBeenCalledTimes(1));
+    usePlanningCollapse().toggle(usePlanningGroups().backlog);
+    answers[0]();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    const started = editTicket.mock.calls.length;
+    answers.forEach((answer) => answer());
+    await done;
+    usePlanningCollapse().toggle(usePlanningGroups().backlog);
+    expect(started).toBe(1);
+    expect(card('DEV-0007').sprint).toBeUndefined();
+    expect(toasts()).toEqual([['Moved 1 ticket to SPRINT-0003, now 7 points', 'success']]);
   });
 });
 
@@ -287,6 +334,25 @@ describe('moving the selection to the top or bottom of its groups', () => {
       expect(toasts()).toEqual([['Moved 2 tickets to the top of its group', 'success']]);
     });
 
+    it('retries when the server answers the full ticket, which holds more than the card does', async () => {
+      select('DEV-0014', 'DEV-0015');
+      stale();
+      getTicket.mockImplementation(async (code) => ({
+        ...card(code),
+        hash: 'fresh',
+        rank: 9999,
+        updated: 'later',
+        body: 'Some text',
+        links: [],
+        docs: [],
+        comments: [],
+      }));
+      await usePlanningBatchMoves().toEdge('top');
+      expect(editTicket).toHaveBeenCalledTimes(3);
+      expect(editTicket).toHaveBeenLastCalledWith('DEV-0015', { position: 1 }, 'fresh');
+      expect(toasts()).toEqual([['Moved 2 tickets to the top of its group', 'success']]);
+    });
+
     it('is a conflict when anything else differs', async () => {
       select('DEV-0014', 'DEV-0015');
       stale();
@@ -313,6 +379,36 @@ describe('focus', () => {
     select('DEV-0014');
     await usePlanningBatchMoves().moveTo(group('SPRINT-0003'));
     expect(document.activeElement).toBe(el);
+  });
+
+  it('goes to the group chevron when the bar button that had focus leaves with an empty selection', async () => {
+    const tray = document.createElement('div');
+    tray.setAttribute('role', 'toolbar');
+    const button = document.createElement('button');
+    tray.append(button);
+    const groupEl = document.createElement('div');
+    groupEl.dataset.group = 'backlog';
+    const chevron = document.createElement('button');
+    chevron.dataset.chevron = '';
+    groupEl.append(chevron);
+    document.body.append(tray, groupEl);
+    button.focus();
+    select('DEV-0003');
+    await usePlanningBatchMoves().moveTo(usePlanningGroups().backlog);
+    expect(selected()).toEqual([]);
+    expect(document.activeElement).toBe(chevron);
+  });
+
+  it('stays on the bar button while the selection is not empty', async () => {
+    const tray = document.createElement('div');
+    tray.setAttribute('role', 'toolbar');
+    const button = document.createElement('button');
+    tray.append(button);
+    document.body.append(tray);
+    button.focus();
+    select('DEV-0007');
+    await usePlanningBatchMoves().moveTo(group('SPRINT-0003'));
+    expect(document.activeElement).toBe(button);
   });
 
   it('goes to the row the page drew again in its place', async () => {
