@@ -132,6 +132,15 @@ const me = computed(() => meta.value?.me);
   overflow-wrap: anywhere;
 }
 
+/* Two rows: the first three buttons take a third of the row each, the last two half each. */
+.settings-modal-theme-button:nth-child(-n + 3) {
+  flex-basis: calc((100% - 2 * var(--space-2)) / 3 - 1px);
+}
+
+.settings-modal-theme-button:nth-child(n + 4) {
+  flex-basis: calc((100% - var(--space-2)) / 2 - 1px);
+}
+
 @media (max-width: 760px) {
   .settings-modal-theme-button {
     min-height: 40px;
