@@ -704,7 +704,7 @@ States to check in a real browser (Phase 2 Manual): hover on a card and on a pri
   }
   ```
 
-  Mirror the mockup's `[data-color=label-*]` rules in `mockup/styles/mock.css` in this ticket's folder.
+  The mockup in this ticket's folder is a frozen design record, so its `mockup/styles/mock.css` is not changed.
 - [ ] **Step 4: Run them, watch them pass.** Run `npm --prefix web test -- tests/useLabels.test.js tests/LabelChip.test.js`, then `npm --prefix web test` and `npm --prefix web run lint`. Show the tests can fail: make `labelStripe` return a stripe in every theme, watch `gives no stripe outside the retro themes` fail; change the hash multiplier in `labelColor` from `31` to `33`, watch `gives each label its color` fail, and restore both.
 - [ ] **Step 5: Commit.** `feat: draw labels in seven stripes under the retro themes`
 
