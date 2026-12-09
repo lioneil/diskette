@@ -140,7 +140,10 @@ export const usePlanningBatchMoves = () => {
     const { moved, stayed, refused, home } = outcome;
     const isSeveral = stayed.length > 1;
     // "its group" names one ticket's group, "their group" several tickets in one group, "their groups" several groups.
-    const groupOfTickets = (tickets) => (groups > 1 ? 'their groups' : tickets > 1 ? 'their group' : 'its group');
+    const groupOfTickets = (tickets) => {
+      if (groups > 1) return 'their groups';
+      return tickets > 1 ? 'their group' : 'its group';
+    };
     if (moved.length === 0 && refused.length === 0) {
       if (edge) {
         const where = `at the ${edge} of ${groupOfTickets(stayed.length)}`;
