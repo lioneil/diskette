@@ -123,13 +123,13 @@ Each item names a code fact that differs from the spec, or a detail the spec lea
 | Story | Criteria | VP | Task or test |
 |---|---|---|---|
 | US-1 | AC-1, AC-2, AC-3 | VP-1 | Task 2, Task 3, User Testing Guide "Selecting with the mouse" |
-| US-2 | AC-4, AC-5, AC-6, AC-10 | VP-1, VP-3 | Task 3, Task 6, User Testing Guide "Selecting with the mouse" steps 3 to 14 |
+| US-2 | AC-4, AC-5, AC-6, AC-10, AC-28 | VP-1, VP-3 | Task 3, Task 6, User Testing Guide "Selecting with the mouse" steps 3 to 14 |
 | US-3 | AC-6, AC-7, AC-8, AC-9, AC-10, AC-21 | VP-3 | Task 4, Task 5, Task 6, `web/tests/useBoardBatchMoves.test.js` |
 | US-4 | AC-11, AC-12 | VP-4 | Task 7, User Testing Guide "The card menu" |
-| US-5 | AC-6, AC-13, AC-14, AC-15, AC-16 | VP-2, VP-3 | Task 6, Task 9, User Testing Guide "Selecting with the keyboard" |
+| US-5 | AC-6, AC-13, AC-14, AC-15, AC-16, AC-27 | VP-2, VP-3 | Task 6, Task 9, User Testing Guide "Selecting with the keyboard" |
 | US-6 | AC-17, AC-18 | VP-1, VP-4 | Task 3, Task 7, User Testing Guide "On a phone width" |
 | US-7 | AC-19, AC-20 | VP-5 | Task 5, `web/tests/useBoardBatchMoves.test.js`, User Testing Guide "A refused move" |
-| US-8 | AC-16, AC-21, AC-22, AC-23 | VP-2, VP-3, VP-5 | Task 2, Task 5, Task 9, User Testing Guide "Live changes and clearing" |
+| US-8 | AC-16, AC-21, AC-22, AC-23, AC-27 | VP-2, VP-3, VP-5 | Task 2, Task 5, Task 9, User Testing Guide "Live changes and clearing" |
 | US-9 | AC-4, AC-24 | VP-1, VP-6 | Task 2, Task 3, Task 5, User Testing Guide "Announcements" |
 | US-10 | AC-25 | VP-6 | Task 2, Task 3, Task 6, Task 7, Task 9, User Testing Guide "A reader" |
 | US-11 | AC-26 | VP-2 | Task 8, `web/tests/useShortcutTable.test.js`, `web/tests/ShortcutsModal.test.js` |

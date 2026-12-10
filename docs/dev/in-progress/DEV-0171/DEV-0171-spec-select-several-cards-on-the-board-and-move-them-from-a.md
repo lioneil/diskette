@@ -75,6 +75,8 @@ Settled at the design review on 2026-12-10:
 - AC-24: The board shall announce "DEV-0042 selected, 3 selected", "DEV-0042 deselected, 2 selected", "5 selected" after a range or Mod+A, "Selection cleared", and each batch's toast text. (US-9)
 - AC-25: While the board has no write access, it shall show no tint, no bar and no Select item, X, Shift with Up or Down, Mod+A and Escape shall do nothing new, and a Ctrl, Command or Shift click shall do what the browser does with a link. (US-10)
 - AC-26: The Keyboard shortcuts modal shall list one "Selection" group for the board and the Planning page, on boards with write access and with sprints on or off, with X (toggle the focused ticket), Shift with Up or Down (extend the selection), Mod+A (select the lane's or the group's tickets, "the lane's tickets" with sprints off) and Esc (clear the selection). (US-11)
+- AC-27: When the bar leaves while one of its buttons has focus, focus shall return to the element that had it before focus entered the bar, when that element is still on the page; the bar is shared, so the Planning page does the same. (US-5, US-8)
+- AC-28: While the bar shows, the board shall leave room below its lanes so that the bar covers no card and no lane button. (US-2)
 
 ## Design
 
@@ -174,10 +176,10 @@ The repo adds tests only for tricky UI or business-critical logic. One unit test
 - **Expectations:** X, Shift with Up or Down and Mod+A select as described and Shift+Up and Down stop at a lane's ends; Escape clears the selection first and, pressed again, does what it does today; Escape in the drawer's fields and in a text field acts on the field, and in the filter field clears the selection first; the Keyboard shortcuts modal lists the Selection group with sprints on and off.
 - **Verified when:** each key's result matches its criterion, Mod+A in the filter field still selects the field's text, and the modal's group reads the four rows with the Mod+A label "Select the lane's tickets" when sprints are off.
 
-### VP-3: The bar and Move to (covers AC-5, AC-6, AC-7, AC-8, AC-9, AC-10, AC-21)
+### VP-3: The bar and Move to (covers AC-5, AC-6, AC-7, AC-8, AC-9, AC-10, AC-21, AC-27, AC-28)
 
-- **Preconditions:** as VP-1, with a lane that has at least five cards for the batch.
-- **Expectations:** the bar slides up with the count and points and holds Move to, a separator and Clear selection; Move to lists the shown lanes with none checked; a pick moves the cards not already there in board order and toasts the count with the lane's title; a pick of a lane that holds every selected card sends nothing and says so; during a batch of five the count reads "Moving N of M" and every button is disabled; the selection stays, except cards moved into a collapsed lane; focus stays; the bar fits the window at 390 px and one Tab stop reaches it, with Left, Right, Home and End moving among its buttons.
+- **Preconditions:** as VP-1, with a lane that has at least five cards for the batch, and a lane tall enough to reach the bottom of the window.
+- **Expectations:** the bar slides up with the count and points and holds Move to, a separator and Clear selection; Move to lists the shown lanes with none checked; a pick moves the cards not already there in board order and toasts the count with the lane's title; a pick of a lane that holds every selected card sends nothing and says so; during a batch of five the count reads "Moving N of M" and every button is disabled; the selection stays, except cards moved into a collapsed lane; focus stays; the bar fits the window at 390 px and one Tab stop reaches it, with Left, Right, Home and End moving among its buttons; Clear selection, or Escape on a bar button, puts focus back on the card it came from; with the bar up, the last card and the New ticket button of the tallest lane can be scrolled clear of the bar and clicked.
 - **Verified when:** the bar matches the approved mockup in both themes at 1440 and 390 px, the page's width equals the window's, the progress text is observed during the batch, and the `column` and `rank` in the scratch project's ticket files match the expected order after the move.
 
 ### VP-4: The card menu (covers AC-11, AC-12, AC-17)
@@ -202,3 +204,6 @@ The repo adds tests only for tricky UI or business-critical logic. One unit test
 
 - 2026-12-10, planning: AC-11 changed from "it shall be titled "3 tickets" and offer only Move to" to "it shall be titled "3 tickets", be named "Actions for 3 tickets" and offer only Move to". The menu kept the name of the card it opened on while it acts on the whole selection.
 - 2026-12-10, implementation: AC-6 changed from "below 640 px its buttons shall show their icons only" to "while the labeled bar would not fit the window its buttons shall show their icons only". The shared `SelectionBar` hides its labels only when they would overflow the window (`useSelectionBarCompact`), and the board's two buttons fit at 390 px; the approved mockup had drawn the older 640 px rule.
+- 2026-12-10, review: AC-27 added. Clear selection removed the bar with focus in it and left focus on the page body, so a keyboard user's next Tab started from the top; the spec said nothing on where focus goes.
+- 2026-12-10, review: AC-28 added. The bar floated over the foot of a full-height lane, so its New ticket and Show all buttons could not be clicked while cards were selected; the approved mockup and the Planning page both leave room below.
+- 2026-12-10, review: AC-10 unchanged; the card menu's Select or Deselect and its single-card Move to are disabled while a batch runs, which the criterion already required.
