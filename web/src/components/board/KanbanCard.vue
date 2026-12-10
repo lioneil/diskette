@@ -21,10 +21,10 @@ import Sheet from '@/components/containers/Sheet.vue';
 import TypeGlyph from '@/components/ticket/TypeGlyph.vue';
 import VisuallyHidden from '@/components/display/VisuallyHidden.vue';
 import { useAvatar } from '@/composables/useAvatar.js';
+import { useCardSelect } from '@/composables/useCardSelect.js';
 import { useComponentElement } from '@/composables/useComponentElement.js';
 import { useContextMenu } from '@/composables/useContextMenu.js';
 import { useFormat } from '@/composables/useFormat.js';
-import { useLongPress } from '@/composables/useLongPress.js';
 import { useSprintsSetting } from '@/composables/useSprintsSetting.js';
 import { useTicketContextMenu } from '@/composables/useTicketContextMenu.js';
 import { useTicketCover } from '@/composables/useTicketCover.js';
@@ -44,9 +44,12 @@ const cardRef = useTemplateRef('card');
 const element = useComponentElement(cardRef);
 const { menuFor, isOpenFor } = useTicketContextMenu();
 const { onContextmenu, onKeydown } = useContextMenu(() => menuFor(props.ticket.code), element);
-const longPress = useLongPress((point) => menuFor(props.ticket.code).show(element.value, element.value, point));
+const select = useCardSelect(
+  () => props.ticket.code,
+  (point) => menuFor(props.ticket.code).show(element.value, element.value, point),
+);
 
-const selected = computed(() => code.value === props.ticket.code);
+const isOpen = computed(() => code.value === props.ticket.code);
 /** The ticket's points as a phrase, "1 point" or "3 points", for the badge's tooltip and the card's name. */
 const pointsLabel = computed(() => count(props.ticket.points, 'point'));
 const { cover, onError: onCoverError } = useTicketCover(() => props.ticket);
@@ -60,17 +63,19 @@ const { cover, onError: onCoverError } = useTicketCover(() => props.ticket);
       :to="`/board/${ticket.code}`"
       border
       rounded="small"
-      :class="['kanban-card', { 'kanban-card-selected': selected, 'kanban-card-menu-open': isOpenFor(ticket.code) }]"
+      :class="[
+        'kanban-card',
+        {
+          'kanban-card-open': isOpen,
+          'kanban-card-selected': select.isSelected.value,
+          'kanban-card-menu-open': isOpenFor(ticket.code),
+        },
+      ]"
       :data-card="ticket.code"
+      v-bind="select.pressAttrs"
       @contextmenu="onContextmenu"
       @keydown="onKeydown"
-      @pointerdown="longPress.onPointerdown"
-      @pointermove="longPress.onPointermove"
-      @pointerup="longPress.onPointerup"
-      @pointercancel="longPress.onPointercancel"
-      @touchend="longPress.onTouchend"
-      @click.capture="longPress.onClickCapture"
-      @contextmenu.capture="longPress.onContextmenuCapture"
+      @mousedown="select.onMousedown"
     >
       <Flex direction="column" gap="small">
         <img
@@ -127,6 +132,7 @@ const { cover, onError: onCoverError } = useTicketCover(() => props.ticket);
           <Avatar v-if="ticket.assignee" aria-hidden="true" :handle="ticket.assignee" />
           <VisuallyHidden v-if="ticket.assignee">assigned to {{ name }}</VisuallyHidden>
         </Flex>
+        <VisuallyHidden v-if="select.isSelected.value">selected</VisuallyHidden>
       </Flex>
     </Sheet>
   </ListItem>
@@ -154,9 +160,16 @@ const { cover, onError: onCoverError } = useTicketCover(() => props.ticket);
   border-color: var(--border-strong);
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
 }
-.kanban-card.kanban-card-selected {
+.kanban-card.kanban-card-open {
   border-color: var(--accent);
   box-shadow: 0 0 0 1px var(--accent);
+}
+.kanban-card.kanban-card-selected {
+  background: var(--accent-soft);
+}
+.kanban-card.kanban-card-selected:hover,
+.kanban-card.kanban-card-selected.kanban-card-menu-open {
+  background: color-mix(in srgb, var(--accent) 14%, var(--accent-soft));
 }
 /* The card its menu is open for keeps the focus ring, as the focus moves into the menu */
 .kanban-card.kanban-card-menu-open {
