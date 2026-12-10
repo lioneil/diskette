@@ -157,14 +157,14 @@ US-12 is a sibling story (DEV-0172) and gets no row.
 - Consumes: nothing.
 - Produces: `useBatch() => { progress: Ref<{ done: number, total: number, verb: string } | null>, isBusy: ComputedRef<boolean>, advance(done: number, total: number): void, reasons(outcome: { refused: { code: string, conflict?: boolean, message?: string }[] }): string }`. `usePlanningBatch()` still returns `progress`, `isBusy`, `run`, `advance`, `write`, `reasons`, `restoreFocus`, `cardOf`, `rowSelector` and `chevronSelector`, the first, fourth and sixth of them now read from `useBatch`.
 
-- [ ] **Step 1: Implement.** In `useBatch.js`, move from `usePlanningBatch.js` the `LIST` formatter, the module-level `progress` ref and `isBusy` computed with their comment, the `sentence` helper, the `advance` body and the `reasons` body, unchanged. `useBatch` returns the four names with a JSDoc `@returns` that describes each. In `usePlanningBatch.js` replace those definitions with `const { progress, isBusy, advance, reasons } = useBatch();` inside `usePlanningBatch` and drop the `computed` and `ref` imports that nothing else uses (`nextTick` stays). Its return object keeps every name.
-- [ ] **Step 2: Run the Planning suites**, which must pass with no edit to a test:
+- [x] **Step 1: Implement.** In `useBatch.js`, move from `usePlanningBatch.js` the `LIST` formatter, the module-level `progress` ref and `isBusy` computed with their comment, the `sentence` helper, the `advance` body and the `reasons` body, unchanged. `useBatch` returns the four names with a JSDoc `@returns` that describes each. In `usePlanningBatch.js` replace those definitions with `const { progress, isBusy, advance, reasons } = useBatch();` inside `usePlanningBatch` and drop the `computed` and `ref` imports that nothing else uses (`nextTick` stays). Its return object keeps every name.
+- [x] **Step 2: Run the Planning suites**, which must pass with no edit to a test:
 
   ```
   npm --prefix web test -- tests/usePlanningBatchMoves.test.js tests/usePlanningBatchEdits.test.js tests/usePlanningRowMenu.test.js tests/PlanningSelectionBar.test.js
   ```
 
-- [ ] **Step 3: Commit:** `refactor(web): share the batch state and refusal sentence`.
+- [x] **Step 3: Commit:** `refactor(web): share the batch state and refusal sentence`.
 
 ### Task 2: useBoardSelection
 
@@ -180,7 +180,7 @@ US-12 is a sibling story (DEV-0172) and gets no row.
 - Consumes: `useBoardView() => { viewColumns: ComputedRef<{ name: string, tickets: Ticket[] }[]>, collapsed: Set<string> }`; `useMultiSelect(order: MaybeRefOrGetter<string[]>) => { selected, isSelected(code), toggle(code), extendTo(code), selectMany(codes), clear(), count }`; `useMeta().canWrite`; `useBoard().tickets`; `useFormat().count(n, noun)`; `useAnnounce().announce(text)`.
 - Produces: `useBoardSelection({ clearOnLeave?: boolean }) => { selected: ComputedRef<string[]>, count: ComputedRef<number>, text: ComputedRef<string>, canSelect: ComputedRef<boolean>, isSelected(code): boolean, toggle(code): void, extendTo(code): void, selectLane(column: string): void, clear(): void, points: ComputedRef<number> }`.
 
-- [ ] **Step 1: Implement** in `web/src/composables/useBoardSelection.js`, shaped as `usePlanningSelection.js` (module-level `scope` and `state`, `wire` run once in `effectScope(true)`). The order is the one decision a description gets wrong, so it is written out:
+- [x] **Step 1: Implement** in `web/src/composables/useBoardSelection.js`, shaped as `usePlanningSelection.js` (module-level `scope` and `state`, `wire` run once in `effectScope(true)`). The order is the one decision a description gets wrong, so it is written out:
 
   ```js
   const wire = () => {
@@ -197,13 +197,13 @@ US-12 is a sibling story (DEV-0172) and gets no row.
   ```
 
   The wrappers announce through `useAnnounce`: `toggle(code)` says `${code} selected, ${count} selected` or `${code} deselected, ${count} selected` when the state changed and nothing when it did not (a code outside the order); `extendTo(code)` and `selectLane(column)` say `${count} selected`; `clear()` says "Selection cleared" only when something was selected. `selectLane` calls `selectMany` with the codes of `viewColumns.value.find((c) => c.name === column)?.tickets`, or none. With `clearOnLeave`, `onScopeDispose(state.clear)` clears with no announcement. JSDoc `@param` and `@returns` as `usePlanningSelection.js` writes them.
-- [ ] **Step 2: Run the JavaScript lint** so a type or format slip shows now:
+- [x] **Step 2: Run the JavaScript lint** so a type or format slip shows now:
 
   ```
   npm --prefix web run lint:js
   ```
 
-- [ ] **Step 3: Commit:** `feat(web): add the board selection`.
+- [x] **Step 3: Commit:** `feat(web): add the board selection`.
 
 ### Task 3: useCardSelect and the card
 
@@ -220,7 +220,7 @@ US-12 is a sibling story (DEV-0172) and gets no row.
 - Consumes: `useBoardSelection() => { isSelected(code), count, canSelect, toggle(code), extendTo(code) }` (Task 2); `useLongPress(onPress: (point: { x: number, y: number }) => void)` handlers `onPointerdown`, `onPointermove`, `onPointerup`, `onPointercancel`, `onTouchend`, `onClickCapture`, `onContextmenuCapture`; `useBatch().isBusy` (Task 1).
 - Produces: `useCardSelect(code: MaybeRefOrGetter<string>, onPress: (point: { x: number, y: number }) => void) => { isSelected: ComputedRef<boolean>, isSelecting: ComputedRef<boolean>, isBusy: ComputedRef<boolean>, onMousedown(e: MouseEvent): void, pressAttrs: Record<string, (e: Event) => void> }`. `pressAttrs` holds the seven long press handlers, with `onClickCapture` replaced by the combined handler below.
 
-- [ ] **Step 1: Implement `useCardSelect`.** `onPress` is what a long press does, which the card passes as "open this card's menu at the point". `pressAttrs` is `useLongPress(onPress)` with its `onClickCapture` replaced. The click rule is the part to get right. It runs in the capture phase because `RouterLink` navigates in its own bubble handler and checks `defaultPrevented` first, so a handler that runs after it cannot stop the navigation:
+- [x] **Step 1: Implement `useCardSelect`.** `onPress` is what a long press does, which the card passes as "open this card's menu at the point". `pressAttrs` is `useLongPress(onPress)` with its `onClickCapture` replaced. The click rule is the part to get right. It runs in the capture phase because `RouterLink` navigates in its own bubble handler and checks `defaultPrevented` first, so a handler that runs after it cannot stop the navigation:
 
   ```js
   const PHONE = '(max-width: 760px)';
@@ -240,8 +240,8 @@ US-12 is a sibling story (DEV-0172) and gets no row.
   ```
 
   A plain click on a desktop with nothing selected, and every click of a viewer, return before `preventDefault`, so the router link opens the ticket and a modified click on a viewer's link does what the browser does. `onMousedown(e)` calls `e.preventDefault()` when `e.shiftKey && canSelect.value`, so no text range starts. `isSelected` is `computed(() => isSelected(toValue(code)))` and `isSelecting` is `computed(() => count.value > 0)`. The long press stays in force for a viewer, whose menu offers Open and the two copies. JSDoc `@param` and `@returns`.
-- [ ] **Step 2: Wire `KanbanCard.vue`.** Replace the `useLongPress` call (line 47) with `useCardSelect(() => props.ticket.code, (point) => menuFor(props.ticket.code).show(element.value, element.value, point))` and `v-bind="select.pressAttrs"` in place of the seven handler bindings (lines 66 to 73); keep `@contextmenu="onContextmenu"` and `@keydown="onKeydown"`, and add `@mousedown="select.onMousedown"`. Rename the `selected` computed (line 49) to `isOpen` and its class `kanban-card-selected` to `kanban-card-open` in the class list and in the rule at line 157, so "selected" means the selection. Add `kanban-card-selected: select.isSelected.value` to the class list. Add `<VisuallyHidden v-if="select.isSelected.value">selected</VisuallyHidden>` as the last child of the card's column `Flex`, so the card's name ends in "selected". The card has no `aria-selected` (it is not allowed on a link inside a list item) and stays one Tab stop.
-- [ ] **Step 3: Style** in the scoped block, after the `.kanban-card.kanban-card-open` rule. Values are the mockup's `.kanban-card.is-selected` rules; the doubled class outranks `Sheet`'s own background:
+- [x] **Step 2: Wire `KanbanCard.vue`.** Replace the `useLongPress` call (line 47) with `useCardSelect(() => props.ticket.code, (point) => menuFor(props.ticket.code).show(element.value, element.value, point))` and `v-bind="select.pressAttrs"` in place of the seven handler bindings (lines 66 to 73); keep `@contextmenu="onContextmenu"` and `@keydown="onKeydown"`, and add `@mousedown="select.onMousedown"`. Rename the `selected` computed (line 49) to `isOpen` and its class `kanban-card-selected` to `kanban-card-open` in the class list and in the rule at line 157, so "selected" means the selection. Add `kanban-card-selected: select.isSelected.value` to the class list. Add `<VisuallyHidden v-if="select.isSelected.value">selected</VisuallyHidden>` as the last child of the card's column `Flex`, so the card's name ends in "selected". The card has no `aria-selected` (it is not allowed on a link inside a list item) and stays one Tab stop.
+- [x] **Step 3: Style** in the scoped block, after the `.kanban-card.kanban-card-open` rule. Values are the mockup's `.kanban-card.is-selected` rules; the doubled class outranks `Sheet`'s own background:
 
   ```css
   .kanban-card.kanban-card-selected {
@@ -254,20 +254,20 @@ US-12 is a sibling story (DEV-0172) and gets no row.
   ```
 
   A card that is both open and selected shows this fill with the open card's accent border and ring, which the `kanban-card-open` rule keeps.
-- [ ] **Step 4: Run the card and board tests** and the JavaScript lint (`npm --prefix web run lint:js`); fix the mount in `web/tests/KanbanCard.test.js` only if the added composable import breaks it (its `mount` loads modules fresh and sets `useMeta().meta`, so `useBoardSelection` and `useBoardView` load there):
+- [x] **Step 4: Run the card and board tests** and the JavaScript lint (`npm --prefix web run lint:js`); fix the mount in `web/tests/KanbanCard.test.js` only if the added composable import breaks it (its `mount` loads modules fresh and sets `useMeta().meta`, so `useBoardSelection` and `useBoardView` load there):
 
   ```
   npm --prefix web test -- tests/KanbanCard.test.js tests/KanbanColumn.test.js tests/useBoardScroll.test.js
   ```
 
-- [ ] **Step 5: Check in a real browser** (run this phase's Manual below in the browser: it builds the binary, seeds `/tmp/select-cards-demo` and serves it on port 8791 in the foreground, and the server is stopped after): at 1440 and 390 px in both themes, the fill shows under hover and while the card's menu is open, an open and selected card keeps its accent border and ring, the Shift press starts no text range, and the cards keep their one Tab stop each.
-- [ ] **Step 6: Commit:** `feat(web): select cards with a modified click or a tap`.
+- [x] **Step 5: Check in a real browser** (run this phase's Manual below in the browser: it builds the binary, seeds `/tmp/select-cards-demo` and serves it on port 8791 in the foreground, and the server is stopped after): at 1440 and 390 px in both themes, the fill shows under hover and while the card's menu is open, an open and selected card keeps its accent border and ring, the Shift press starts no text range, and the cards keep their one Tab stop each.
+- [x] **Step 6: Commit:** `feat(web): select cards with a modified click or a tap`.
 
 ### Testing
 
 - [x] **Unit** · N/A: the spec adds no unit test for the selection or the click rules; the Planning suites that read the shared batch state (`usePlanningBatchMoves.test.js`, `usePlanningBatchEdits.test.js`, `usePlanningRowMenu.test.js`, `PlanningSelectionBar.test.js`) pass unchanged.
-- [ ] **Feature** · `web/tests/KanbanCard.test.js` and `web/tests/KanbanColumn.test.js` pass; at the phase boundary run, from `/storage/development/lioneil/diskette/web`, `npm run lint && npm run lint:rules && npm test && npm run build` with no warning and no failure.
-- [ ] **Verification** · Spec VP-1, tick only after Verified when holds (use the `verification` skill).
+- [x] **Feature** · `web/tests/KanbanCard.test.js` and `web/tests/KanbanColumn.test.js` pass; at the phase boundary run, from `/storage/development/lioneil/diskette/web`, `npm run lint && npm run lint:rules && npm test && npm run build` with no warning and no failure.
+- [x] **Verification** · Spec VP-1, tick only after Verified when holds (use the `verification` skill). 2026-12-10: suites green (238 files, 2735 tests; lint, rules and build exit 0); Manual driven in headless Chrome at 1440 and 390 px, light and dark. AC-1: pass (VP-1). AC-2: pass (VP-1). AC-3: pass (VP-1). AC-4: pass (VP-1). AC-18: pass for the tap (VP-1); the long press is unchanged code that headless Chrome cannot raise, so it stays a User Testing Guide step for the user.
 
 ##### Manual *(covers VP-1)*
 
