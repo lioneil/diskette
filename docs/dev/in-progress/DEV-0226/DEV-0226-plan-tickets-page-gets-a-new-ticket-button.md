@@ -36,22 +36,23 @@ Each result was read from the code on 2026-12-10.
 
 ## Code grounding
 
-- Modify: `web/src/components/tickets/TicketsHeader.vue`: the `append` slot gains the New ticket button after `<TicketsToolbar />`.
-  - Props: `Button` spreads `makeColorProps()` and `makeVariantProps()` itself; the header passes `color="primary"`, `variant="solid"`, `size="small"` and `icon` as plain values by prop name. No prop of its own, so no factory applies.
-  - Reuse: the empty state's button in `web/src/components/tickets/TicketsMainWindow.vue` (`color="primary"`, `variant="solid"`, `IconPlus size="default"`, `@click="open('')"`) is the model for the button; `SearchHeaderButton.vue` is the model for the tooltip (`title` of the label and the key) and `aria-keyshortcuts`; `PlanningHeader.vue` (`Plan a sprint`) is the model for a header button gated by `canWrite` that takes `useMeta()`. No existing unit shows an icon-only form of a labeled button, so the header holds both forms inline with one `v-if` on the text.
-  - Tier and composition: page container, unchanged. Made of `Button` and `IconPlus`; no native element where a control exists.
-  - Classes: none added. `tickets-header` and `new-ticket` were searched in `web/src`: only `kanban-column-new-ticket` in `KanbanColumn.vue` matches, and the header uses no class of that name.
-  - Events and docs: no emits and no props. The component's JSDoc is updated to name the New ticket button, its visibility and the phone form.
+- Create: `web/src/components/tickets/TicketsNewTicketButton.vue`: the New ticket button, mirroring `web/src/components/epics/EpicsButton.vue` as a header button in its own file.
+  - Shape: `TicketsNewTicketButton > Button(color primary, variant solid, size, icon, aria-label, title, aria-keyshortcuts) > IconPlus + text`. Tier: molecule. No props, emits or slots; no class.
+  - Props: `Button` spreads `makeColorProps()` and `makeVariantProps()` itself; the component passes `color="primary"`, `variant="solid"`, `size` (`small`, and `default` at 760 px and narrower) and `icon` as plain values by prop name. No prop of its own, so no factory applies.
+  - Reuse: `EpicsButton.vue` is the model for a header button in its own component; the empty state's button in `TicketsMainWindow.vue` for the button's look; `SearchHeaderButton.vue` for the tooltip and `aria-keyshortcuts`.
+  - Classes: none; `tickets-new-ticket-button` was searched in `web/src` and has no match.
+  - Events and docs: no emits and no props; a JSDoc comment on the component.
   - Composable state: none; it reads `useMeta().canWrite`, `useTickets().state`, `useNewTicketModal().open` and `useMediaQuery('(max-width: 760px)')`, created in setup like `TicketsToolbar.vue`.
-  - Storage: none.
-  - Icons: `web/src/components/icons/IconPlus.vue`, which exists and is used by the empty state.
-  - Shared defaults: none change.
+  - Tests: covered through `web/tests/TicketsMainWindow.test.js`, which finds the button by `button[aria-label="New ticket"]` inside `.page-header`.
+- Modify: `web/src/components/tickets/TicketsHeader.vue`: the `append` slot renders `<TicketsNewTicketButton />` after `<TicketsToolbar />`; the imports and refs only the button used are gone.
+  - Props: none of its own, so no factory applies.
+  - Tier and composition: page container, unchanged. Its JSDoc names the button.
   - Tests: extends `web/tests/TicketsMainWindow.test.js`; core.
   - Layers: web only. The server's create route is called by `create` in `web/src/composables/useTicketWrites.js`, which the modal already uses; the CLI is `diskette new` in `internal/cli`; MCP is `ticket_create` in `internal/mcpserver/server.go`.
-- Modify (conditional, see Resolved question 5): `web/src/components/tickets/TicketsToolbar.vue` and `web/src/components/tickets/TicketsMainWindow.vue`: the `@container main (width < 1060px)` threshold, only if the browser check shows the first line breaking.
-  - Shared defaults: the two thresholds must stay equal; every `--tickets-main-window-header` value is rechecked.
+- Modify: `web/src/components/tickets/TicketsToolbar.vue` and `web/src/components/tickets/TicketsMainWindow.vue`: the `@container main (width < 1060px)` threshold became 1100 px, because the first line broke at 1060 to 1091 px.
+  - Shared defaults: the two thresholds stay equal; every `--tickets-main-window-header` value was rechecked (55, 95, 57 and 61 px).
 - Test: `web/tests/TicketsMainWindow.test.js`: the header button's visibility, phone form, name, tooltip, call and focus return.
-- Test: `web/tests/useShortcutsGo.test.js`: `c` on the Tickets page.
+- No test for the `c` key: it already worked and its tests met none of the Testing effort rule's cases.
 
 ## Traceability
 
@@ -98,12 +99,14 @@ The button, its phone form and the two pin tests. It ships alone: the modal, the
   The four new tests that look for the button fail on `null` (the header has none); the focus test fails at `button.focus()` on `null`. The existing tests still pass.
 - [x] **Step 3: Implement** in `TicketsHeader.vue`. Import `Button`, `IconPlus`, `useMediaQuery`, `useMeta` and `useNewTicketModal`; read `const { canWrite } = useMeta();`, `const { open } = useNewTicketModal();` and `const isPhone = useMediaQuery('(max-width: 760px)');`. In the `append` slot, after `<TicketsToolbar />`:
 
+  The review later moved the button into `TicketsNewTicketButton.vue`, which the header renders.
+
   ```vue
   <Button
     v-if="canWrite && state === 'ready'"
     color="primary"
     variant="solid"
-    size="small"
+    :size="isPhone ? 'default' : 'small'"
     :icon="isPhone"
     aria-label="New ticket"
     title="New ticket (c)"
@@ -126,7 +129,9 @@ The button, its phone form and the two pin tests. It ships alone: the modal, the
 - [x] **Step 4b: Check it in a real browser.** Build the web app and the binary, serve the demo project, and check at 1440 px, 1200 px, 1100 px, 1060 px, 900 px, 760 px and 390 px, in the light and dark themes: the button's height against the Filter and sort button, Clear and Show archived, hover, the focus ring, the open modal, Tab order (the button last), Enter and Space, Escape back to the button, and the key `c`. If the first line breaks at or above 1060 px, raise the container threshold in `TicketsToolbar.vue` and `TicketsMainWindow.vue` together (Resolved question 5). If the button's height differs from its neighbors, change the `size` prop, never CSS.
 - [x] **Step 5: Commit:** `feat(web): add a New ticket button to the Tickets header`.
 
-### Task 2: The shortcut on the Tickets page
+### Task 2: The shortcut on the Tickets page (removed)
+
+Struck under the Testing effort rule: the `c` key already worked, and its tests met none of the rule's cases. The commit `test(web): pin the c key on the Tickets page` was followed by `test(web): drop the c key tests on the Tickets page`.
 
 **Kind:** peripheral (a test of behavior that already exists; the key's code does not change)
 **Breaking cases:** a later change that returns `false` from `newTicket` on the Tickets page makes the key do nothing there (targets a key scoped to the board); a hidden first column makes the key open a lane the board does not show (targets a lane that skips the hidden filter).
@@ -232,6 +237,10 @@ The demo project has the key `SEL`, three sprints and eleven tickets. Run the Wa
 3. Click it. Expect: the New ticket modal opens.
 4. Press Escape. Expect: the modal closes and focus is on the plus button.
 5. Widen the window to 1440 px. Expect: the text button is back.
+
+#### A narrower window
+
+1. Make the window 1200 px wide (the main area is about 968 px). Expect: the title, the magnifier and the New ticket button on the first line, the filter menus on the second, both readable and nothing clipped.
 
 #### An empty board
 

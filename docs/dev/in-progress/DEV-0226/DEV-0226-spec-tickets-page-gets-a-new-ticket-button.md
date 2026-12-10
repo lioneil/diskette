@@ -43,11 +43,11 @@ Settled in the session on 2026-12-10, with no mockup:
 
 ### The header button
 
-`TicketsHeader.vue` adds a `Button` (`color="primary"`, `variant="solid"`, `size="small"`) with `IconPlus` to `SearchHeader`'s `append` slot, after `TicketsToolbar`. It shows when `canWrite` is true and the page's `state` is `ready`. At 760 px and narrower (`useMediaQuery('(max-width: 760px)')`, the query `TicketsToolbar.vue` and `PlanningHeader.vue` use) it takes the `icon` prop and drops its text. The `aria-label` is "New ticket" at every width, the `title` is "New ticket (c)" and `aria-keyshortcuts` is "C". A click calls `open('')` from `useNewTicketModal`. While the search field is open the header's closed face, button included, is hidden by `SearchHeader`, as the other tools are.
+`TicketsHeader.vue` renders a new `TicketsNewTicketButton.vue` in `SearchHeader`'s `append` slot, after `TicketsToolbar`. The component takes no props and reads its own composables. It is a `Button` (`color="primary"`, `variant="solid"`, `size="small"`, and `default` at 760 px and narrower) with `IconPlus`. It shows when `canWrite` is true and the page's `state` is `ready`. At 760 px and narrower (`useMediaQuery('(max-width: 760px)')`, the query `TicketsToolbar.vue` and `PlanningHeader.vue` use) it takes the `icon` prop and drops its text. The `aria-label` is "New ticket" at every width, the `title` is "New ticket (c)" and `aria-keyshortcuts` is "C". A click calls `open('')` from `useNewTicketModal`. While the search field is open the header's closed face, button included, is hidden by `SearchHeader`, as the other tools are.
 
 ### The shortcut and the lane
 
-The `c` key reaches `useShortcuts`'s `newTicket` action on every page: the listener is global and the `c` row has no page condition. The action opens the lane of the focused card, else the first shown lane; a Tickets row has no `data-code`, so it is the first shown lane, the lane `open('')` picks. A test pins this so a later change that scopes the key to the board fails.
+The `c` key reaches `useShortcuts`'s `newTicket` action on every page: the listener is global and the `c` row has no page condition. The action opens the lane of the focused card, else the first shown lane; a Tickets row has no `data-code`, so it is the first shown lane, the lane `open('')` picks. The key already worked, so it has no test of its own.
 
 ### Focus
 
@@ -55,7 +55,7 @@ The `c` key reaches `useShortcuts`'s `newTicket` action on every page: the liste
 
 ### Files and layers
 
-Web only. `TicketsHeader.vue` is the one source change; the tests are `web/tests/TicketsMainWindow.test.js` and `web/tests/useShortcutsGo.test.js`. The server, API, CLI and MCP tools are unchanged.
+Web only. `TicketsNewTicketButton.vue` is new, `TicketsHeader.vue` renders it, and `TicketsToolbar.vue` and `TicketsMainWindow.vue` change their container threshold; the tests are in `web/tests/TicketsMainWindow.test.js`. The server, API, CLI and MCP tools are unchanged.
 
 ## Verification Plan
 
@@ -85,4 +85,8 @@ Web only. `TicketsHeader.vue` is the one source change; the tests are `web/tests
 
 ## Amendments
 
-None yet.
+- **Size.** The button is `small` and `default` at 760 px and narrower, so it matches the magnifier's height at every width; the 2 to 4 px difference with the Filter and sort button was already there for the magnifier.
+- **Header threshold.** The Tickets header takes two lines below a main area of 1100 px (it was 1060 px), for readers too, because the button needs the room: a measured wrap at 1060 to 1091 px. Decided by the user on 2026-12-10. `TicketsToolbar.vue` and `TicketsMainWindow.vue` hold the same rule.
+- **Tab order.** Between 761 and 1099 px the button follows the toolbar in the DOM while the toolbar sits on the second line, the same Tab order as `PlanningHeader.vue`. Accepted.
+- **Extracted component.** The button is its own component, `TicketsNewTicketButton.vue`, after the whole-ticket review.
+- **No shortcut test.** The `c` key already worked on the Tickets page, so its tests were dropped under the Testing effort rule.
