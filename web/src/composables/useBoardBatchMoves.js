@@ -99,7 +99,7 @@ export const useBoardBatchMoves = () => {
         if (!cardOf(code) || !isSelected(code)) continue;
         const result = await move(code, column, null, false, '', { isSilent: true });
         if (!result) continue;
-        if (result.error) {
+        if ('error' in result) {
           outcome.refused.push(
             result.error.status === 409 ? { code, conflict: true } : { code, message: result.error.message },
           );
