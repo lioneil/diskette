@@ -21,8 +21,6 @@
 
 </div>
 
----
-
 ## Features
 
 - **Tickets are files.** Each ticket is a markdown file with its specs, plans and documents in its own folder, so a ticket is reviewed, branched and merged with the code it describes.
@@ -32,8 +30,6 @@
 - **A CLI for everything.** `new`, `edit`, `move`, `link`, `comment`, `list`, `show` and `sprint` cover the board from a terminal, and `--json` gives every command a machine-readable answer.
 - **An MCP server for AI agents.** `diskette mcp` serves the tickets to an agent on stdin and stdout, and `diskette serve` offers the same tools over HTTP.
 - **Built for teams.** Ticket codes are reserved on the git remote, so two clones never give out the same code, and `diskette doctor --fix` repairs what a merge leaves behind.
-
----
 
 ## Screenshots
 
@@ -88,8 +84,6 @@
   </tr>
 </table>
 
----
-
 ## Getting started
 
 Diskette has no published release yet, so build it from source. It needs Go 1.26 and Node.js (the version in `.nvmrc`). Run in the repository folder:
@@ -126,8 +120,6 @@ claude mcp add diskette -- diskette mcp --as claude
 
 Every command lists its flags with `--help`.
 
----
-
 ## Configuration
 
 A project's shared settings are in `.diskette/config.yml`, which git shares with the team. `sprints: false` turns sprints off for everyone: `diskette sprint off` and `diskette sprint on` change it, as do the Use sprints switch in the board's Settings and the MCP tool `settings_update`. Without the key, sprints are on. `serve.port` sets the port `diskette serve` starts from, 7700 without the key, and `--port` overrides it for one run.
@@ -135,8 +127,6 @@ A project's shared settings are in `.diskette/config.yml`, which git shares with
 While sprints are off, the web board hides its sprint UI: the Planning page with its sidebar row, G then P and the command palette's Go to Planning, the app bar's sprint chip, the Tickets page's Sprint filter, column and sort, the sprint code on cards, and the ticket's Sprint field. The Done column then shows the last 14 days. A `/planning` address opens the board. Sprints, their files and the sprint commands are unchanged, and turning sprints back on shows every part again.
 
 On the web board, with a sprint active, the board shows only that sprint's tickets and its Done column shows every ticket done in the sprint. With no active sprint, the board shows every ticket, its Done column shows the last 14 days, and Show all done at its foot shows the rest.
-
----
 
 ## Teams
 
@@ -160,7 +150,7 @@ Diskette is written in Go. The web board is a Vue 3 single-page app in `web/`, b
 go test ./...
 ```
 
-Serve a demo project and the web board with hot reload at http://localhost:5173. The demo project is `.dev/demo`, seeded on the first run, and its API answers on port 7710, so a board you serve on 7700 keeps running. Pass `DIR=` to serve another project:
+Serve a demo project and the web board with hot reload at <http://localhost:5173>. The demo project is `.dev/demo`, seeded on the first run, and its API answers on port 7710, so a board you serve on 7700 keeps running. Pass `DIR=` to serve another project:
 
 ```bash
 make dev
