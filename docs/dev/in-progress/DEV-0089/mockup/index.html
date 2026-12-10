@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Planning selection drag mockup</title>
+<link rel="stylesheet" href="styles/imago-tokens.css" />
+<link rel="stylesheet" href="styles/retro-tokens.css" />
+<link rel="stylesheet" href="styles/mockup.css" />
+</head>
+<body data-fade="a">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-chevron-up" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-grip" viewBox="0 0 24 24"><circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/></symbol>
+    <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></symbol>
+    <symbol id="i-timer" viewBox="0 0 24 24"><line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></symbol>
+    <symbol id="i-arrow-up-to-line" viewBox="0 0 24 24"><path d="M5 3h14"/><path d="m18 13-6-6-6 6"/><path d="M12 7v14"/></symbol>
+    <symbol id="i-arrow-down-to-line" viewBox="0 0 24 24"><path d="M12 17V3"/><path d="m6 11 6 6 6-6"/><path d="M19 21H5"/></symbol>
+    <symbol id="i-arrow-up-down" viewBox="0 0 24 24"><path d="m21 16-4 4-4-4"/><path d="M17 20V4"/><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/></symbol>
+    <symbol id="i-list-checks" viewBox="0 0 24 24"><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/></symbol>
+    <symbol id="i-external-link" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+    <symbol id="i-archive" viewBox="0 0 24 24"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></symbol>
+    <symbol id="i-trash-2" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></symbol>
+    <symbol id="i-triangle-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+    <symbol id="i-p-critical" viewBox="0 0 24 24"><path d="m17 11-5-5-5 5M17 18l-5-5-5 5"/></symbol>
+    <symbol id="i-p-high" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></symbol>
+    <symbol id="i-p-medium" viewBox="0 0 24 24"><path d="M5 9h14M5 15h14"/></symbol>
+    <symbol id="i-p-low" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-p-trivial" viewBox="0 0 24 24"><path d="m7 6 5 5 5-5M7 13l5 5 5-5"/></symbol>
+    <symbol id="i-t-feature" viewBox="0 0 24 24"><path d="m12 3 2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></symbol>
+    <symbol id="i-t-task" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-pointer" viewBox="0 0 24 24"><path d="M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.5a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063z"/></symbol>
+    <symbol id="i-t-bug" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/></symbol>
+  </defs>
+</svg>
+
+<aside class="mock-panel" id="panel" aria-label="Review controls">
+  <button class="mock-panel-toggle" id="panelToggle" type="button" aria-expanded="true" aria-controls="panelBody">
+    Review controls <svg class="i s14" aria-hidden="true"><use href="#i-chevron-up"/></svg>
+  </button>
+  <form class="mock-panel-body" id="panelBody" onsubmit="return false">
+    <fieldset><legend>Theme</legend>
+      <label><input type="radio" name="theme" value="light" checked /> Imago Light</label>
+      <label><input type="radio" name="theme" value="dark" /> Imago Dark</label>
+      <label><input type="radio" name="theme" value="retro-light" /> Retro Light</label>
+      <label><input type="radio" name="theme" value="retro-dark" /> Retro Dark</label></fieldset>
+    <fieldset><legend>Width</legend>
+      <label><input type="radio" name="width" value="full" checked /> Full</label>
+      <label><input type="radio" name="width" value="390" /> 390 px</label></fieldset>
+    <fieldset><legend>Faded style</legend>
+      <label><input type="radio" name="fade" value="a" checked /> (a) Dim text</label>
+      <label><input type="radio" name="fade" value="b" /> (b) Dashed outline</label>
+      <label class="switch"><input type="checkbox" name="today" /> Compare to today (opacity 0.4)</label>
+      <p class="note" id="todayNote"></p></fieldset>
+    <fieldset><legend>Count badge color</legend>
+      <label><input type="radio" name="badge" value="primary" checked /> Primary</label>
+      <label><input type="radio" name="badge" value="info" /> Info</label></fieldset>
+    <fieldset class="scenarios"><legend>Scenario</legend>
+      <button type="button" data-scenario="selected">Selected</button>
+      <button type="button" data-scenario="dragging3">Dragging 3</button>
+      <button type="button" data-scenario="dropped">Dropped</button>
+      <button type="button" data-scenario="dragging1">Dragging one</button>
+      <button type="button" data-scenario="refused">Partly refused</button></fieldset>
+    <fieldset><legend>Measured contrast</legend>
+      <table class="contrast" id="fadeTable"></table>
+      <table class="contrast" id="badgeTable"></table>
+      <p class="note">Faded rows: the lowest ratio of the row's text (title, code, status, label, points, initials) against the row's background, selected and unselected rows, composited with the card behind. Badge: its number against its fill. Needs 4.5.</p></fieldset>
+  </form>
+</aside>
+
+<div class="frame" id="frame">
+  <header class="appbar">
+    <h1 class="appbar-title">Planning</h1>
+    <label class="search"><svg class="i s16" aria-hidden="true"><use href="#i-search"/></svg><input placeholder="Filter by code or title" aria-label="Filter tickets" /></label>
+    <button class="btn btn-primary" type="button"><svg class="i s16" aria-hidden="true"><use href="#i-plus"/></svg> Plan a sprint</button>
+  </header>
+
+  <main class="page">
+    <ul class="groups" id="groups" aria-label="Sprints and backlog"></ul>
+
+    <section class="mock-notes">
+      <h2>How to try it</h2>
+      <ul>
+        <li>Pick a Scenario. Each one is a still of the Planning page, not a live drag.</li>
+        <li>"Dragging 3": the pointer holds DRG-0008 with a count badge; DRG-0002, DRG-0006 and DRG-0008's place are faded; the headings show what the drop would leave.</li>
+        <li>Choose the faded style and the badge color, in each theme and at 390 px. The panel prints each style's contrast per theme.</li>
+        <li>"Compare to today" draws the faded rows at today's opacity 0.4.</li>
+      </ul>
+    </section>
+  </main>
+</div>
+
+<div class="bar-wrap" id="barWrap" data-open="false">
+  <div class="bar" id="bar" role="toolbar" aria-label="Selected tickets">
+    <span class="bar-count" id="barCount" aria-live="polite">0 selected</span>
+    <button class="btn btn-small btn-ghost" type="button" data-bar="all" aria-label="Select all" title="Select all" tabindex="0">
+      <svg class="i s16 compact-only" aria-hidden="true"><use href="#i-list-checks"/></svg><span class="label">Select all</span>
+    </button>
+    <span class="bar-sep" aria-hidden="true"></span>
+    <button class="btn btn-small btn-ghost" type="button" data-bar="sprint" data-toggle aria-haspopup="menu" aria-expanded="false" aria-label="Move to sprint" title="Move to sprint" tabindex="-1">
+      <svg class="i s16" aria-hidden="true"><use href="#i-timer"/></svg><span class="label">Move to sprint</span><svg class="i s14 chev" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+    </button>
+    <button class="btn btn-small btn-ghost" type="button" data-bar="top" aria-label="Move to the top" title="Move to the top" tabindex="-1">
+      <svg class="i s16" aria-hidden="true"><use href="#i-arrow-up-to-line"/></svg><span class="label">Move to the top</span>
+    </button>
+    <button class="btn btn-small btn-ghost" type="button" data-bar="bottom" aria-label="Move to the bottom" title="Move to the bottom" tabindex="-1">
+      <svg class="i s16" aria-hidden="true"><use href="#i-arrow-down-to-line"/></svg><span class="label">Move to the bottom</span>
+    </button>
+    <span class="bar-sep" aria-hidden="true"></span>
+    <button class="btn btn-small btn-ghost btn-icon-only" type="button" data-bar="clear" aria-label="Clear selection" title="Clear selection" tabindex="-1">
+      <svg class="i s16" aria-hidden="true"><use href="#i-x"/></svg>
+    </button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<div class="drop-menu" id="menu" role="menu" hidden></div>
+<div class="drop-menu" id="submenu" role="menu" hidden></div>
+
+<script src="mockup.js"></script>
+</body>
+</html>
