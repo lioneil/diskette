@@ -37,6 +37,18 @@ Sprints are one week, with about 45 points committed. 40 hours at 2 points an ho
 
 A design the user started or approved (the decisions, the mockup, the shapes) covers every component, prop, event, composable and focus step needed to build it. Record such a detail in the plan, and in the spec's Amendments when it adds behaviour, and build it without asking again. Ask again only for new scope, a different architecture, or a visible change the approved mockup does not show.
 
+## Testing effort
+
+By default, work adds no test. A test is added when a bug has regressed and has been met twice, and in these cases:
+
+- **Frontend: minimal.** A test case is opened only when the UI is tricky.
+- **Backend: conservative.** A test case is opened only when the logic is critical to the business.
+- **Negative paths:** a test case covers one only when it matters that the case is handled correctly.
+
+## Review phase
+
+The hand-off to the user runs no long test suites and no linters. Review can take several rounds with the user, from small details to large refactors, and each round goes straight back to the user. The full test suites and linters run after the user signs off, before the push, and in the pull request's checks.
+
 ## Lessons for agent briefs
 
 Each line comes from a regression a final review or the user caught. Every implementation brief includes them, and the lessons under Briefs and premises, Tests and Testing guides in `docs/wiki/work/retro-lessons.md`.
