@@ -131,7 +131,7 @@ The drag state, the batch placement, the drop and the rows. It ships the whole f
 - Consumes: `usePlanningGroups().rowsFor(group): object[]`, `tally(rows): string`, `groupOf(code): object`.
 - Produces: `tallyAfter(group: { code: string }, codes: string[], to: string): string`; `usePlanningDrag().begin(code: string, from: string, codes?: string[]): void` (codes default `[code]`); `drag: Ref<{ code: string, from: string, to: string, codes: string[] } | null>`; `isFaded(code: string): boolean`.
 
-- [ ] **Step 1: `tallyAfter`.** Replace the body:
+- [x] **Step 1: `tallyAfter`.** Replace the body:
 
   ```js
   // The tally of a group once codes have gone to the group whose code is to: the target lists its rows and every one of
@@ -149,16 +149,16 @@ The drag state, the batch placement, the drop and the rows. It ships the whole f
   ```
 
   In `usePlanningRowMoves.js` `send`, the `told` line calls `tallyAfter(group, [code], group.code)`.
-- [ ] **Step 2: The drag state.** In `usePlanningDrag.js`: `begin(code, from, codes = [code])` sets `{ code, from, to: from, codes }`; `isFaded(code)` is true while `drag.value` holds two or more codes and `code` is one of them; `shownTally(group, rows)` returns `{ text: tallyAfter(group, current.codes, current.to), would: true }` when a drag is in progress and that text differs from `tally(rows)`, else `{ text: tally(rows), would: false }`. Return `isFaded` and update the JSDoc `@returns`.
-- [ ] **Step 3: Tests.** In `usePlanningGroups.test.js`, rewrite the cases at lines 166 to 180 to the new arguments with the same expected tallies (a code in the group passes another group's code as `to`; a code outside it passes the group's own code), and add "counts every code: the target gains them and each other group loses its own" with a Backlog code and an active sprint code going to a planned sprint, asserting the three tallies. In `usePlanningDrag.test.js` add "shows the tally after the drop on every group the drag changes", with a two-code drag from two groups, and "fades the codes of a selection drag only", asserting `isFaded` false for a one-code drag.
-- [ ] **Step 4: Run them:**
+- [x] **Step 2: The drag state.** In `usePlanningDrag.js`: `begin(code, from, codes = [code])` sets `{ code, from, to: from, codes }`; `isFaded(code)` is true while `drag.value` holds two or more codes and `code` is one of them; `shownTally(group, rows)` returns `{ text: tallyAfter(group, current.codes, current.to), would: true }` when a drag is in progress and that text differs from `tally(rows)`, else `{ text: tally(rows), would: false }`. Return `isFaded` and update the JSDoc `@returns`.
+- [x] **Step 3: Tests.** In `usePlanningGroups.test.js`, rewrite the cases at lines 166 to 180 to the new arguments with the same expected tallies (a code in the group passes another group's code as `to`; a code outside it passes the group's own code), and add "counts every code: the target gains them and each other group loses its own" with a Backlog code and an active sprint code going to a planned sprint, asserting the three tallies. In `usePlanningDrag.test.js` add "shows the tally after the drop on every group the drag changes", with a two-code drag from two groups, and "fades the codes of a selection drag only", asserting `isFaded` false for a one-code drag.
+- [x] **Step 4: Run them:**
 
   ```
   npm --prefix web test -- tests/usePlanningGroups.test.js tests/usePlanningDrag.test.js tests/usePlanningRowMoves.test.js
   ```
 
   Then make `tallyAfter` add every code to every group, watch the new case fail, and restore it.
-- [ ] **Step 5: Commit:** `feat(web): count every dragged ticket in the Planning tallies`.
+- [x] **Step 5: Commit:** `feat(web): count every dragged ticket in the Planning tallies`.
 
 ### Task 3: Placing a selection at a drop place
 
@@ -175,8 +175,8 @@ The drag state, the batch placement, the drop and the rows. It ships the whole f
 - Consumes: `usePlanningFilter().placeAmong(code: string, group: { code: string }, rows: object[], index: number): number | null` (the place in the group's planning order of a ticket put at `index` of `rows`, clamped into the ticket's part, null when its part has no other row); `usePlanningFilter().shownRowsFor(group): object[]`; `usePlanningRowMoves().placeText(code: string, group: object): string` ("position 4 of 9 in SPRINT-0003", "position 2 of 3 shown in SPRINT-0003" with a filter on).
 - Produces: `usePlanningBatchMoves().moveToPlace(group: { code: string, state: string }, index: number, lead: string): Promise<void>`.
 
-- [ ] **Step 1: Export `placeText`.** Add `placeText` to the object `usePlanningRowMoves` returns and to its `@returns`.
-- [ ] **Step 2: `moveToPlace`.** Add it beside `moveTo`. `within` is whether every selected ticket was already in `group`, read before the writes. A drop that asks for the shown order the group already has sends nothing: placing each ticket after the one before it reaches the right order from any start, but on its way it would write tickets that end where they began, such as a selection already at the top of its group dropped at index 0:
+- [x] **Step 1: Export `placeText`.** Add `placeText` to the object `usePlanningRowMoves` returns and to its `@returns`.
+- [x] **Step 2: `moveToPlace`.** Add it beside `moveTo`. `within` is whether every selected ticket was already in `group`, read before the writes. A drop that asks for the shown order the group already has sends nothing: placing each ticket after the one before it reaches the right order from any start, but on its way it would write tickets that end where they began, such as a selection already at the top of its group dropped at index 0:
 
   ```js
   const moveToPlace = (group, index, lead) => {
@@ -228,26 +228,26 @@ The drag state, the batch placement, the drop and the rows. It ships the whole f
   ```
 
   A refused ticket is not recorded in `last`, so the next ticket follows the last one placed. `rowsFor(group)` is read again for each ticket because `saveEdit` previews each move on the card at once. `isSelected` comes from the `usePlanningSelection()` call the file already makes.
-- [ ] **Step 3: The drop's report.** In `run`, when `context.lead` is set:
+- [x] **Step 3: The drop's report.** In `run`, when `context.lead` is set:
   - No toast and no announcement when `moved` and `refused` are both empty.
   - With a refusal, the toast and the announcement are the existing summary, with `done` counting `moved` and `stayed`, as `toEdge` counts them: "Moved 2 of 3 tickets. DRG-0006 changed elsewhere.".
   - With no refusal and `within` true, the toast is `Moved ${count(n, 'ticket')} to position ${p} in ${nameOf(group)}`, where `n` counts `moved` and `stayed` and `p` is 1 plus the index in `rowsFor(group)` of the first of the selected codes, in page order, that is in `group`.
   - With no refusal and `within` false, the toast is the existing Move to sprint text with `n` in place of `moved.length`: "Moved 3 tickets to SPRINT-0002, now 12 points", "Moved 3 tickets to the backlog", with the done-ticket sentence and Undo when `home` is not empty.
   - With no refusal, the announcement is `${count(m, 'ticket')} moved to ${placeText(first, group)}`, where `first` is the first of the selected codes, in page order, still listed in `group` and `m` counts `moved` and `stayed` without `home`, followed by the toast's done-ticket sentence when `home` is not empty; when no ticket is listed in `group`, the announcement is the toast's text.
   - `restoreFocus` takes `context.lead` and, when it is set, focuses that row first, then the rows of the batch, then the chevron of the first ticket's group, skipping the element that had focus before.
-- [ ] **Step 4: Tests.** In `web/tests/usePlanningBatchMoves.test.js` add `describe('dropping the selection at a place')` with the file's `seed()` (Backlog `DEV-0006`, `DEV-0007`, `DEV-0014`, `DEV-0015`; `SPRINT-0003` holding `DEV-0004`, `DEV-0005`; active `SPRINT-0002` holding `DEV-0001`, `DEV-0002`, `DEV-0003` and `DEV-0013`, the last two done):
+- [x] **Step 4: Tests.** In `web/tests/usePlanningBatchMoves.test.js` add `describe('dropping the selection at a place')` with the file's `seed()` (Backlog `DEV-0006`, `DEV-0007`, `DEV-0014`, `DEV-0015`; `SPRINT-0003` holding `DEV-0004`, `DEV-0005`; active `SPRINT-0002` holding `DEV-0001`, `DEV-0002`, `DEV-0003` and `DEV-0013`, the last two done):
   - "places tickets from two groups together in page order": select `DEV-0001`, `DEV-0006`, `DEV-0007`; `moveToPlace(group('SPRINT-0003'), 1, 'DEV-0007')`; `editTicket` called three times in order with `sprint: 'SPRINT-0003'` and positions 1, 2 and 3; the toast "Moved 3 tickets to SPRINT-0003, now 12 points" (`DEV-0005` 2, `DEV-0004` none, `DEV-0001` 5, `DEV-0006` 4, `DEV-0007` 1); the announcement "3 tickets moved to position 2 of 5 in SPRINT-0003".
   - "reorders tickets within their group": select `DEV-0006` and `DEV-0014`, drop at index 2 of the Backlog (after `DEV-0015` among the unselected `DEV-0007`, `DEV-0015`); two writes with `{ position }` alone; the toast "Moved 2 tickets to position 3 in the backlog".
   - "sends nothing when the drop leaves every ticket in place": select `DEV-0006` and `DEV-0007`, the first two Backlog rows, and `moveToPlace(group('backlog'), 0, 'DEV-0006')`; `editTicket` not called; no toast.
   - "places the next ticket after the last one placed when a write between them is refused": three tickets, the second answering 409 with `getTicket` returning a different title; the third written right after the first; the toast "Moved 2 of 3 tickets. DEV-0006 changed elsewhere."; all three selected.
-- [ ] **Step 5: Run them:**
+- [x] **Step 5: Run them:**
 
   ```
   npm --prefix web test -- tests/usePlanningBatchMoves.test.js tests/usePlanningRowMoves.test.js
   ```
 
   Then make every ticket take `placeAmong(code, group, others, index)` in place of the place after the last one, watch the first case fail, and restore it; then remove the `within` guard, watch the unchanged case fail, and restore it.
-- [ ] **Step 6: Commit:** `feat(web): place a selection of Planning rows at a drop place`.
+- [x] **Step 6: Commit:** `feat(web): place a selection of Planning rows at a drop place`.
 
 ### Task 4: Dragging a selection
 
@@ -264,8 +264,8 @@ The drag state, the batch placement, the drop and the rows. It ships the whole f
 - Consumes: `usePlanningSelection()` returning `selected: ComputedRef<string[]>` (page order), `count: ComputedRef<number>`, `isSelected(code: string): boolean`; `usePlanningBatchMoves()` returning `moveToPlace(group, index, lead): Promise<void>` and `moveTo(group): Promise<void>`; `usePlanningDrag()` returning `begin(code, from, codes?)`, `drag`.
 - Produces: no new export.
 
-- [ ] **Step 1: Start.** In `onStart`, after `showOrigin` and `hold()`, read the dragged code; when `isSelected(code)` and `count.value > 1`, call `begin(code, e.from.dataset.group, selected.value.slice())`, else `begin(code, e.from.dataset.group)`. While `!canReorder.value`, announce "Sorted by ${sortName.value}. Drop the tickets on another group to move them." for a selection drag and today's sentence for one row.
-- [ ] **Step 2: Drop.** At the top of `drop`, read `const codes = drag.value?.codes ?? []` before `end()`. For two or more codes, after putting the node back and calling `end()` as today:
+- [x] **Step 1: Start.** In `onStart`, after `showOrigin` and `hold()`, read the dragged code; when `isSelected(code)` and `count.value > 1`, call `begin(code, e.from.dataset.group, selected.value.slice())`, else `begin(code, e.from.dataset.group)`. While `!canReorder.value`, announce "Sorted by ${sortName.value}. Drop the tickets on another group to move them." for a selection drag and today's sentence for one row.
+- [x] **Step 2: Drop.** At the top of `drop`, read `const codes = drag.value?.codes ?? []` before `end()`. For two or more codes, after putting the node back and calling `end()` as today:
 
   ```js
   const chosen = new Set(codes);
@@ -279,14 +279,14 @@ The drag state, the batch placement, the drop and the rows. It ships the whole f
   ```
 
   `rows` is read with `rowsOf(e.to)` before the node is put back, as today. One code keeps today's path unchanged.
-- [ ] **Step 3: Tests.** In `web/tests/usePlanningSortable.test.js`: the expectation at line 140 gains `codes: ['DEV-0001']`; add "starts a selection drag from a selected row of a selection of two" (the drag's `codes` are the selection in page order) and "counts the drop index among the unselected rows" (two selected rows in the target list above the dropped node, `moveToPlace` called with the index that leaves them out). Mock `usePlanningBatchMoves` as line 24 mocks `usePlanningRowMoves`, with a hoisted `{ moveToPlace: vi.fn(), moveTo: vi.fn(), isBusy: ref(false) }`, since `usePlanningSortable` also reads `isBusy`; select rows through the real `usePlanningSelection`.
-- [ ] **Step 4: Run them:**
+- [x] **Step 3: Tests.** In `web/tests/usePlanningSortable.test.js`: the expectation at line 140 gains `codes: ['DEV-0001']`; add "starts a selection drag from a selected row of a selection of two" (the drag's `codes` are the selection in page order) and "counts the drop index among the unselected rows" (two selected rows in the target list above the dropped node, `moveToPlace` called with the index that leaves them out). Mock `usePlanningBatchMoves` as line 24 mocks `usePlanningRowMoves`, with a hoisted `{ moveToPlace: vi.fn(), moveTo: vi.fn(), isBusy: ref(false) }`, since `usePlanningSortable` also reads `isBusy`; select rows through the real `usePlanningSelection`.
+- [x] **Step 4: Run them:**
 
   ```
   npm --prefix web test -- tests/usePlanningSortable.test.js
   ```
 
-- [ ] **Step 5: Commit:** `feat(web): drag a selection of Planning rows`.
+- [x] **Step 5: Commit:** `feat(web): drag a selection of Planning rows`.
 
 ### Task 5: The count badge and the faded rows
 
@@ -302,10 +302,10 @@ The drag state, the batch placement, the drop and the rows. It ships the whole f
 - Consumes: `usePlanningDrag().isFaded(code: string): boolean`; `usePlanningSelection()` returning `count: ComputedRef<number>`; `usePlanningRowSelect(code, isSelectable).isSelected: ComputedRef<boolean>`.
 - Produces: no new export.
 
-- [ ] **Step 1: The row.** In `PlanningRow.vue`, add `planning-row-faded` to the root `Flex`'s class list while `isFaded(ticket.code)` holds, and render, while `select.isSelected.value` and `count.value > 1`, a `Badge` with `color="primary"`, `variant="solid"`, class `planning-row-count`, `data-planning-row-count`, `aria-hidden="true"` and the count as its text. `.planning-row-count` is `display: none`, positioned `absolute` at `top: -9px; right: -6px` of the row (the row takes `position: relative`), 22 px high, at least 22 px wide, radius 11 px, font size `var(--fs-xs)`, with `box-shadow: 0 0 0 2px var(--surface)`. `.planning-row-faded` takes faded style (a) as the Global constraints give it, with no transition under `prefers-reduced-motion: reduce`. To reach the avatar's root and the status dot, put a `data-` attribute on the child in the row's template, as `PlanningRows.vue` reaches the row through `[data-planning-row]`; never write another component's class, and add no lint suppression. The approved look is in `docs/dev/in-progress/DEV-0089/mockup/styles/mockup.css`, lines 167 to 187 (`body[data-fade="a"]` rules and `.row-count`), with the mockup's class names standing for the row's parts. SortableJS 1.15.7 clones the row for the lifted copy in `_appendGhost` before the `start` event (`node_modules/sortablejs/modular/sortable.esm.js` line 1418), so the badge has to be in the row before the drag starts; it is, since it is rendered whenever the row is selected with another.
-- [ ] **Step 2: The list and the origin.** In `PlanningRows.vue`, drop `opacity: 0.4` from `.planning-rows-origin`, add `.planning-rows-lifted :deep([data-planning-row-count])` showing the badge (`display: inline-flex`), and make `.planning-rows-lifted > [data-planning-row]` 48 px narrower than the list (`width: calc(100% - 48px)`) beside its existing transform. The origin is a clone `usePlanningSortable.showOrigin` makes before Vue redraws, so it takes faded style (a) through the row's own rule: `showOrigin` marks the clone's `[data-planning-row]` element the way the row's faded rule matches (the class or a `data-` attribute that rule also matches), so the style's declarations are written once, in `PlanningRow.vue`.
-- [ ] **Step 3: Check in a real browser** with `make build` and `diskette serve` in the foreground on the demo project from the User Testing Guide: the lifted row's badge, the faded rows and the drop line in all four themes, at 1440 px and at 390 px with touch emulation, with reduced motion on and off; the badge absent from the accessibility tree; the faded text's contrast measured in the browser's tools. Stop the server with Ctrl+C.
-- [ ] **Step 4: Commit:** `feat(web): show the selection count and fade the selected rows during a drag`.
+- [x] **Step 1: The row.** In `PlanningRow.vue`, add `planning-row-faded` to the root `Flex`'s class list while `isFaded(ticket.code)` holds, and render, while `select.isSelected.value` and `count.value > 1`, a `Badge` with `color="primary"`, `variant="solid"`, class `planning-row-count`, `data-planning-row-count`, `aria-hidden="true"` and the count as its text. `.planning-row-count` is `display: none`, positioned `absolute` at `top: -9px; right: -6px` of the row (the row takes `position: relative`), 22 px high, at least 22 px wide, radius 11 px, font size `var(--fs-xs)`, with `box-shadow: 0 0 0 2px var(--surface)`. `.planning-row-faded` takes faded style (a) as the Global constraints give it, with no transition under `prefers-reduced-motion: reduce`. To reach the avatar's root and the status dot, put a `data-` attribute on the child in the row's template, as `PlanningRows.vue` reaches the row through `[data-planning-row]`; never write another component's class, and add no lint suppression. The approved look is in `docs/dev/in-progress/DEV-0089/mockup/styles/mockup.css`, lines 167 to 187 (`body[data-fade="a"]` rules and `.row-count`), with the mockup's class names standing for the row's parts. SortableJS 1.15.7 clones the row for the lifted copy in `_appendGhost` before the `start` event (`node_modules/sortablejs/modular/sortable.esm.js` line 1418), so the badge has to be in the row before the drag starts; it is, since it is rendered whenever the row is selected with another.
+- [x] **Step 2: The list and the origin.** In `PlanningRows.vue`, drop `opacity: 0.4` from `.planning-rows-origin`, add `.planning-rows-lifted :deep([data-planning-row-count])` showing the badge (`display: inline-flex`), and make `.planning-rows-lifted > [data-planning-row]` 48 px narrower than the list (`width: calc(100% - 48px)`) beside its existing transform. The origin is a clone `usePlanningSortable.showOrigin` makes before Vue redraws, so it takes faded style (a) through the row's own rule: `showOrigin` marks the clone's `[data-planning-row]` element the way the row's faded rule matches (the class or a `data-` attribute that rule also matches), so the style's declarations are written once, in `PlanningRow.vue`.
+- [ ] **Step 3: Check in a real browser** with `make build` and `diskette serve` in the foreground on the demo project from the User Testing Guide: the lifted row's badge, the faded rows and the drop line in all four themes, at 1440 px and at 390 px with touch emulation, with reduced motion on and off; the badge absent from the accessibility tree; the faded text's contrast measured in the browser's tools. Stop the server with Ctrl+C. Checked on 2026-12-10 at 1528 px in all four themes, with the one-row drag, the contrast (5.92:1 Imago Light, 5.85:1 Retro Dark) and the badge hidden from the accessibility tree; 390 px, touch and reduced motion are left to the guide rehearsal, since the window resize did not change the viewport.
+- [x] **Step 4: Commit:** `feat(web): show the selection count and fade the selected rows during a drag`.
 
 ### Testing
 
