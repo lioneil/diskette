@@ -1,13 +1,9 @@
 <script setup>
-import Button from '@/components/controls/Button.vue';
-import IconPlus from '@/components/icons/IconPlus.vue';
 import PageHeader from '@/components/shells/PageHeader.vue';
 import PageHeaderTitle from '@/components/shells/PageHeaderTitle.vue';
 import SearchHeader from '@/components/shells/SearchHeader.vue';
+import TicketsNewTicketButton from '@/components/tickets/TicketsNewTicketButton.vue';
 import TicketsToolbar from '@/components/tickets/TicketsToolbar.vue';
-import { useMediaQuery } from '@/composables/useMediaQuery.js';
-import { useMeta } from '@/composables/useMeta.js';
-import { useNewTicketModal } from '@/composables/useNewTicketModal.js';
 import { useTickets } from '@/composables/useTickets.js';
 import { useTicketsView } from '@/composables/useTicketsView.js';
 
@@ -20,9 +16,6 @@ import { useTicketsView } from '@/composables/useTicketsView.js';
 
 const { state } = useTickets();
 const { text } = useTicketsView();
-const { canWrite } = useMeta();
-const { open } = useNewTicketModal();
-const isPhone = useMediaQuery('(max-width: 760px)');
 </script>
 
 <template>
@@ -38,20 +31,7 @@ const isPhone = useMediaQuery('(max-width: 760px)');
       <PageHeaderTitle>Tickets</PageHeaderTitle>
       <template #append>
         <TicketsToolbar />
-        <Button
-          v-if="canWrite && state === 'ready'"
-          color="primary"
-          variant="solid"
-          :size="isPhone ? 'default' : 'small'"
-          :icon="isPhone"
-          aria-label="New ticket"
-          title="New ticket (c)"
-          aria-keyshortcuts="C"
-          @click="open('')"
-        >
-          <IconPlus size="default" />
-          <template v-if="!isPhone">New ticket</template>
-        </Button>
+        <TicketsNewTicketButton />
       </template>
     </SearchHeader>
   </PageHeader>
