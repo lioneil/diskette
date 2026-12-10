@@ -166,7 +166,7 @@ Struck under the Testing effort rule: the `c` key already worked, and its tests 
 
 - [x] **Unit** · N/A: the work adds no composable or helper; its logic is the template's guard, covered by the Feature tests.
 - [x] **Feature** · `web/tests/TicketsMainWindow.test.js` (writer, reader, loading, error and empty states, phone form, name, tooltip, call, focus return) and `web/tests/useShortcutsGo.test.js` (`c` on the Tickets page and its lane). Run `npm --prefix web test`, `npm --prefix web run lint` and `npm --prefix web run build` (a failed build means a broken import) with no warning.
-- [ ] **Verification** · Spec VP-1 to VP-4, tick only after Verified when holds (use the `verification` skill).
+- [x] **Verification** · Spec VP-1 to VP-4, tick only after Verified when holds (use the `verification` skill).
 
 ##### Manual *(covers VP-1, VP-2, VP-3 and VP-4)*
 
