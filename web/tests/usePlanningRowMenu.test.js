@@ -16,7 +16,7 @@ const moves = vi.hoisted(() => ({
   removeRow: vi.fn((code, write) => write()),
 }));
 vi.mock('@/composables/usePlanningRowMoves.js', () => ({ usePlanningRowMoves: () => moves }));
-const batch = vi.hoisted(() => ({ moveTo: vi.fn(), toEdge: vi.fn(), isBusy: { value: false } }));
+const batch = vi.hoisted(() => ({ moveTo: vi.fn(), toEdge: vi.fn() }));
 vi.mock('@/composables/usePlanningBatchMoves.js', () => ({ usePlanningBatchMoves: () => batch }));
 const ask = vi.hoisted(() => vi.fn(async () => true));
 vi.mock('@/composables/useConfirmDialog.js', () => ({ useConfirmDialog: () => ({ ask }) }));
@@ -56,7 +56,8 @@ async function load({ canWrite = true } = {}) {
     ticket('DEV-0005'),
   ];
   const { usePlanningRowMenu } = await import('@/composables/usePlanningRowMenu.js');
-  return usePlanningRowMenu();
+  const { usePlanningRowMenuItems } = await import('@/composables/usePlanningRowMenuItems.js');
+  return { ...usePlanningRowMenu(), ...usePlanningRowMenuItems() };
 }
 
 const keys = (items) => items.map((it) => it.key ?? 'separator');
@@ -190,18 +191,38 @@ describe('the row menu on a selection', () => {
   };
   const hint = 'Sorted by Priority. Sort by planning order to reorder.';
 
-  it('is titled with the count and holds the three moves on a selected row', async () => {
+  it('is titled with the count and holds the moves and the batch edits on a selected row', async () => {
     const { items } = await load();
     await selectRows('DEV-0001', 'DEV-0002', 'DEV-0005');
     const list = items('DEV-0001');
-    expect(list.map((it) => it.key ?? it.label)).toEqual(['3 tickets', 'move-to', 'top', 'bottom']);
+    expect(list.map((it) => it.key ?? (it.separator ? 'separator' : it.label))).toEqual([
+      '3 tickets',
+      'move-to',
+      'top',
+      'bottom',
+      'separator',
+      'priority',
+      'assignee',
+      'separator',
+      'archive',
+      'delete',
+    ]);
     expect(list[0].heading).toBe(true);
     expect(list.map((it) => it.label)).toEqual([
       '3 tickets',
       'Move to sprint',
       'Move to the top',
       'Move to the bottom',
+      undefined,
+      'Priority',
+      'Assignee',
+      undefined,
+      'Archive',
+      'Delete permanently',
     ]);
+    expect(list[5].submenuLabel).toBe('Priority of 3 tickets');
+    expect(list[6].submenuLabel).toBe('Assignee of 3 tickets');
+    expect(list[9]).toMatchObject({ danger: true });
     expect(list[1].submenuLabel).toBe('Move 3 tickets to');
     expect(keys(list[1].submenu)).toEqual([
       'to:SPRINT-0002',
@@ -241,21 +262,19 @@ describe('the row menu on a selection', () => {
     expect(items('DEV-0001')[2].disabled).toBe(false);
   });
 
-  it('disables the three moves while a batch runs', async () => {
+  it('disables the moves and the edits while a batch runs', async () => {
     const { items } = await load();
+    const { usePlanningBatch } = await import('@/composables/usePlanningBatch.js');
+    const { progress } = usePlanningBatch();
     await selectRows('DEV-0001', 'DEV-0002');
-    batch.isBusy.value = true;
-    expect(
+    const disabled = () =>
       items('DEV-0001')
-        .slice(1)
-        .map((it) => it.disabled),
-    ).toEqual([true, true, true]);
-    batch.isBusy.value = false;
-    expect(
-      items('DEV-0001')
-        .slice(1)
-        .map((it) => !!it.disabled),
-    ).toEqual([false, false, false]);
+        .filter((it) => it.key)
+        .map((it) => !!it.disabled);
+    progress.value = { done: 1, total: 3, verb: 'Moving' };
+    expect(disabled()).toEqual([true, true, true, true, true, true, true]);
+    progress.value = null;
+    expect(disabled()).toEqual([false, false, false, false, false, false, false]);
   });
 
   it('gives a viewer no batch items', async () => {
@@ -287,6 +306,13 @@ describe('the row menu on a selection', () => {
       await pickOn('bottom');
       expect(batch.toEdge).toHaveBeenCalledWith('bottom');
       expect(moves.toEdge).not.toHaveBeenCalled();
+    });
+
+    it('deletes only the row an unselected row opened the menu for, not the selection', async () => {
+      await pickOn('delete', 'DEV-0005');
+      await vi.waitFor(() => expect(api.deleteTicket).toHaveBeenCalledTimes(1));
+      expect(api.deleteTicket).toHaveBeenCalledWith('DEV-0005');
+      expect(ask).toHaveBeenCalledWith(expect.objectContaining({ title: 'Delete DEV-0005 permanently?' }));
     });
 
     it('still moves one row from an unselected row', async () => {

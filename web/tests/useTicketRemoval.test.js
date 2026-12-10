@@ -88,6 +88,7 @@ describe('confirming a delete', () => {
       title: 'Delete DEV-0042 permanently?',
       message: "This removes the ticket's folder with its documents and comments.",
       action: 'Delete',
+      actionColor: 'error',
       typed: 'DEV-0042',
     });
     expect(writes.remove).toHaveBeenCalledWith('DEV-0042');
