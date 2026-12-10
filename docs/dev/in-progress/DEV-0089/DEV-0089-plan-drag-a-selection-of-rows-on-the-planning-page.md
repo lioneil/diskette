@@ -22,8 +22,8 @@
 - When a shared signature changes, every caller is updated and checked: `usePlanningGroups.tallyAfter` is called from `web/src/composables/usePlanningDrag.js` (`shownTally`) and `web/src/composables/usePlanningRowMoves.js` (`send`, the `told` line), and tested in `web/tests/usePlanningGroups.test.js`.
 - Testing effort: no test by default. This plan adds unit cases only for the drop's placement and refusal (`usePlanningBatchMoves`), the several-code tally, and the drop index; it updates the existing cases whose expectations change.
 - No em dash or en dash in code, comments, strings or commit messages. US spelling.
-- Visible changes approved (mockup approved 2026-12-10, `docs/dev/in-progress/DEV-0089/mockup/`, faded style (a), badge `primary`): during a drag, every selected row other than the dragged one, and the dragged row's own place in every drag, one row or several, take faded style (a): the row's fill removed (the selected tint too), the title in `--text-dim`, the type glyph, priority mark, status dot and drag handle at `opacity: 0.5`, the avatar's fill at half strength (`color-mix(in srgb, <its fill> 50%, transparent)`) with its initials in `--text-dim`; the code, status text, labels and points stay as they are. The lifted copy of a selected row with others selected shows a solid `primary` `Badge` with the count, 22 px high and at least 22 px wide, radius 11 px, font size `--fs-xs`, at `top: -9px` and `right: -6px` of the lifted row, with a `0 0 0 2px var(--surface)` ring. The lifted row is 48 px narrower than its list (it keeps today's `translate(24px, 12px) rotate(-1.2deg)`), so its right edge is 24 px inside the list's and the badge stays inside the window at 390 px. Any other visible difference is a regression to fix.
-- User-visible strings, exactly: "Moved 3 tickets to SPRINT-0002, now 12 points", "Moved 3 tickets to position 3 in SPRINT-0002", "3 tickets moved to position 2 of 5 in SPRINT-0002", "3 tickets moved to position 2 of 3 shown in SPRINT-0002" (with a filter on), "Moved 2 of 3 tickets. DRG-0006 changed elsewhere.", "Sorted by Priority. Drop the tickets on another group to move them.", and the existing "Moved 3 tickets to the backlog" and "1 done ticket is not listed there.".
+- Visible changes approved (mockup approved 2026-12-10, `docs/dev/in-progress/DEV-0089/mockup/`, faded style (a), badge `primary`): during a drag, every selected row other than the dragged one, and the dragged row's own place in every drag, one row or several, take faded style (a): the row's fill removed (the selected tint too), the title in `--text-dim`, the type glyph, priority mark, status dot and drag handle at `opacity: 0.5`, the avatar's fill at half strength (`color-mix(in srgb, <its fill> 50%, transparent)`) with its initials in `--text-dim`; the code, status text, labels and points stay as they are. The lifted copy of a selected row with others selected shows a solid `primary` `Badge` with the count, 22 px high and at least 22 px wide, radius 11 px, font size `--fs-xs`, at `top: -9px` and `right: -6px` of the lifted row, with a `0 0 0 2px var(--surface)` ring. The lifted row is 48 px narrower than its list (it keeps today's `translate(24px, 12px) rotate(-1.2deg)`), so its right edge is 24 px inside the list's and the badge stays inside the window at 390 px; amended at review on 2026-12-10: it narrows only where the rows use their three-line layout (a list under 560 px) and keeps today's full width wherever a row is one line. The lifted copy shows no checkbox and no selected tint, as the mockup draws it. Any other visible difference is a regression to fix.
+- User-visible strings, exactly: "Moved 3 tickets to SPRINT-0002, now 12 points", "Moved 3 tickets to position 3 in SPRINT-0002", "3 tickets moved to position 2 of 5 in SPRINT-0002", "3 tickets moved to position 2 of 3 shown in SPRINT-0002" (with a filter on), "Moved 2 of 3 tickets. DRG-0006 changed elsewhere.", "Sorted by Priority. Drop the tickets on another group to move them.", the shortcut row "Cancel a drag" (keys Esc) in the Keyboard shortcuts modal's "On the Planning page" group, and the existing "Moved 3 tickets to the backlog" and "1 done ticket is not listed there.".
 - Before hand-off, check each UI task in a real browser: hover, the drag in progress, the dark theme, a Retro theme and 390 px with touch emulation. happy-dom lays nothing out.
 - Any server runs in the foreground and is stopped before the agent finishes.
 - The plan's code is untested until its task's test runs. A wrong snippet is fixed by the task's implementer against the real file.
@@ -60,6 +60,10 @@
 - Modify: `web/src/components/planning/PlanningRows.vue`: `.planning-rows-origin` takes the approved faded style; `.planning-rows-lifted :deep([data-planning-row-count])` shows the badge.
   - Classes: no new class.
   - Tests: none, under Testing effort.
+- Modify (review fixes): `web/src/components/images/Avatar.vue`: a boolean `faded` prop (no factory in `web/src/props/` holds the concept; only Avatar draws it), styled inside Avatar; `web/src/components/feedback/StatusDot.vue`: a `data-status-dot` hook on its root; `web/src/composables/usePlanningRowSelect.js`: returns `count` and `hasOthers` for the badge.
+- Modify (Escape cancel): `web/src/composables/usePlanningSortable.js`: a capture-phase Escape listener on the window for the length of a drag, which ends SortableJS's drag through the drop event it listens for (`node_modules/sortablejs/modular/sortable.esm.js` lines 1313 to 1318: `pointerup`, `mouseup`, `touchend` on the document) and makes `drop` put the rows back and write nothing; `web/src/composables/useShortcutTable.js`: the row `{ keys: ['Esc'], label: 'Cancel a drag', write: true }` in the `planning` group, with no action, as the selection's Esc row has none.
+  - Reuse: the window capture listener of `usePlanningSelectionKeys.js` (`onEscape`), which this one runs ahead of while a drag is in progress, and the put-back already in `drop`.
+  - Tests: none under Testing effort; the User Testing Guide drives it.
 - Layers: the server (`internal/`), the API, the CLI and the MCP tools are unchanged; the drop sends `PATCH /api/v1/tickets/{code}` with `sprint` and `position`, which `useTicketWrites.saveEdit` already sends for the selection bar.
 
 ## Traceability
@@ -73,7 +77,8 @@
 | US-5 | AC-11 | VP-1 | Task 4, `web/tests/usePlanningSortable.test.js` |
 | US-6 | AC-12, AC-13 | VP-5 | Task 3, `web/tests/usePlanningBatchMoves.test.js` |
 | US-7 | AC-9, AC-14, AC-17, AC-19 | VP-1, VP-3, VP-4 | Task 3, Task 4, Task 5 |
-| US-8 | AC-18 | VP-1 | Task 4, User Testing Guide step 13 |
+| US-8 | AC-18 | VP-1 | Task 4, User Testing Guide step 15 |
+| US-11 | AC-22, AC-23, AC-24 | VP-6 | Task 6, User Testing Guide steps 6 and 7 |
 
 ## Phase 1: Mockup
 
@@ -150,7 +155,7 @@ The drag state, the batch placement, the drop and the rows. It ships the whole f
 
   In `usePlanningRowMoves.js` `send`, the `told` line calls `tallyAfter(group, [code], group.code)`.
 - [x] **Step 2: The drag state.** In `usePlanningDrag.js`: `begin(code, from, codes = [code])` sets `{ code, from, to: from, codes }`; `isFaded(code)` is true while `drag.value` holds two or more codes and `code` is one of them; `shownTally(group, rows)` returns `{ text: tallyAfter(group, current.codes, current.to), would: true }` when a drag is in progress and that text differs from `tally(rows)`, else `{ text: tally(rows), would: false }`. Return `isFaded` and update the JSDoc `@returns`.
-- [x] **Step 3: Tests.** In `usePlanningGroups.test.js`, rewrite the cases at lines 166 to 180 to the new arguments with the same expected tallies (a code in the group passes another group's code as `to`; a code outside it passes the group's own code), and add "counts every code: the target gains them and each other group loses its own" with a Backlog code and an active sprint code going to a planned sprint, asserting the three tallies. In `usePlanningDrag.test.js` add "shows the tally after the drop on every group the drag changes", with a two-code drag from two groups, and "fades the codes of a selection drag only", asserting `isFaded` false for a one-code drag.
+- [x] **Step 3: Tests.** In `usePlanningGroups.test.js`, rewrite the cases at lines 166 to 180 to the new arguments with the same expected tallies (a code in the group passes another group's code as `to`; a code outside it passes the group's own code), and add "counts every code: the target gains them and each other group loses its own" with a Backlog code and an active sprint code going to a planned sprint, asserting the three tallies. In `usePlanningDrag.test.js` add "shows the tally after the drop on every group the drag changes", with a two-code drag from two groups. (A case "fades the codes of a selection drag only" was added and then removed at review on 2026-12-10, as outside Testing effort.)
 - [x] **Step 4: Run them:**
 
   ```
@@ -252,7 +257,7 @@ The drag state, the batch placement, the drop and the rows. It ships the whole f
 ### Task 4: Dragging a selection
 
 **Kind:** core (the drop index decides every position)
-**Breaking cases:** a drop line below the first of two selected rows that are both in the target list counts neither (targets an index counted among every row); dragging the only selected row runs the one-row path (targets a selection drag for a selection of one).
+**Breaking cases:** a drop line below the first of two selected rows that are both in the target list counts neither (targets an index counted among every row). (A second case, the only selected row running the one-row path, was dropped at review on 2026-12-10: a selection of one differs from one row only in the sorted note's wording.)
 
 **Files:**
 
@@ -326,6 +331,59 @@ The drag state, the batch placement, the drop and the rows. It ships the whole f
 9. Stop the server, serve the demo with `--host 0.0.0.0 --port 8792`, and open the machine's LAN address on port 8792. Expect no checkbox and no drag.
 10. Cleanup: stop the server with Ctrl+C.
 
+## Phase 3: Review follow-ups
+
+The whole-ticket review's fixes (commit `6a435954`), Escape cancelling a drag, and the lifted copy's width, which the user decided at review on 2026-12-10. It ships with Phase 2.
+
+### Task 6: Escape cancels a drag
+
+**Kind:** peripheral (a key that ends a drag; the drop's writes are unchanged)
+**Breaking cases:** Escape after the drop line has moved into another group (targets a cancel that still writes the line's place); releasing the mouse on the dragged row's own title after Escape (targets the click the release would send, which opens the drawer); Escape during a selection drag (targets the selection's own Escape listener, which clears it).
+
+**Files:**
+
+- Modify: `web/src/composables/usePlanningSortable.js`, `web/src/composables/usePlanningSelectionKeys.js`, `web/src/composables/useShortcutTable.js`
+
+**Interfaces:**
+
+- Consumes: `usePlanningDrag().drag` (`{ code, from, to, codes } | null`, non-null for the length of a drag); SortableJS 1.15.7 ends its drag in `_onDrop`, which it listens for on the document as `pointerup` when its `supportPointer` option is on, else `mouseup` and `touchend` (`node_modules/sortablejs/modular/sortable.esm.js` lines 1313 to 1318).
+- Produces: no new export.
+
+- [ ] **Step 1: Prove the cancel on the pinned SortableJS.** In the browser, during a drag, dispatch the event `_onDrop` listens for on `document` and confirm that `onEnd` runs and that the real mouse release afterward starts and drops nothing. Record which event and how in the report.
+- [ ] **Step 2: Cancel.** In `usePlanningSortable.js`, `onStart` adds a `keydown` listener on `window` in the capture phase, removed in `onEnd` and in `destroy`. On `Escape` (and not `isComposing`) it calls `preventDefault()` and `stopImmediatePropagation()`, marks the drag cancelled, and dispatches the drop event from Step 1 on `document`. `drop` checks the mark first: it removes the origin, puts the dragged node back where Vue rendered it as it does today, calls `end()`, clears the mark and returns with no write and no announcement.
+- [ ] **Step 3: The selection keeps.** `usePlanningSelectionKeys.js` `onEscape` registers on the window's capture phase when the page mounts, so it runs before the drag's listener; it returns early while `usePlanningDrag().drag.value` is not null, leaving Escape to the drag.
+- [ ] **Step 4: The shortcut row.** In `useShortcutTable.js`, the `planning` group gains `{ keys: ['Esc'], label: 'Cancel a drag', write: true }` after the Alt row, with a comment that the drag's own listener handles the key, as the selection's Esc row says.
+- [ ] **Step 5: Check in a real browser** on the demo project: Escape during a selection drag over another group and during a one-row drag; the rows back, no request in the network panel, the selection kept, no drawer opened on the release, including a release on the dragged row's own title; the shortcuts modal (`?`) showing "Cancel a drag".
+- [ ] **Step 6: Commit:** `feat(web): cancel a Planning drag with Escape`.
+
+### Task 7: The lifted copy's width and long comment lines
+
+**Kind:** peripheral (styles and comments)
+**Breaking cases:** a list 580 px wide (targets a narrowing that still turns the lifted copy into three lines over one-line rows); a list 390 px wide (targets a badge clipped by the window).
+
+**Files:**
+
+- Modify: `web/src/components/planning/PlanningRows.vue`, and the files named in Step 2
+
+- [ ] **Step 1: Narrow on phones only.** The row takes its three-line layout from `@container planning-row (width < 560px)` in `PlanningRow.vue`. Apply the lifted copy's `width: calc(100% - 48px)` only while the list's rows are narrower than 560 px, for example by making `.planning-rows` an inline-size container and wrapping the width rule in a container query on it; SortableJS appends the lifted copy inside the list (`fallbackOnBody` is off), so the query sees the list. Check the page at a window where the list is 580 px wide (lifted copy full width and one line, badge inside the window) and at 390 px (narrowed, badge inside the window).
+- [ ] **Step 2: Comment lines.** Wrap the comment lines past 120 columns that this branch wrote: `web/src/composables/usePlanningRowSelect.js` line 25, `web/src/components/images/Avatar.vue` line 19, and `web/src/components/planning/PlanningRow.vue` lines 29 and 30 when `git blame` shows this branch wrote them.
+- [ ] **Step 3: Commit:** `fix(web): narrow the lifted Planning row on phones only`.
+
+### Testing
+
+- [x] **Unit** · N/A: Testing effort adds no test for a key on a drag or a width rule.
+- [x] **Feature** · N/A: the User Testing Guide drives the page.
+- [ ] **Verification** · Spec VP-6, and VP-1 for the widths; tick only after each Verified when holds (use the `verification` skill).
+
+##### Manual *(covers VP-6, and VP-1 for the widths)*
+
+1. Serve the demo as the User Testing Guide's Setup gives it: `make build` in `/storage/development/lioneil/diskette`, `sh /tmp/claude-1000/s/800057509092/scratchpad/drag-demo-seed.sh`, then `/storage/development/lioneil/diskette/diskette serve --port 8791` in `/tmp/claude-1000/s/800057509092/scratchpad/drag-demo`. Open `http://127.0.0.1:8791/planning`.
+2. Tick `DRG-0002`, `DRG-0006` and `DRG-0008`, drag `DRG-0008` over Next, hold, and press Escape. Expect every row back, no faded row, no badge, the bar "3 selected · 9 points" and no request. Release the mouse on `DRG-0008`'s title. Expect no drawer.
+3. Drag the unselected `DRG-0010` over Now, hold, press Escape and release. Expect `DRG-0010` still in the Backlog and no toast.
+4. Press `?`. Expect "Cancel a drag" with Esc under On the Planning page. Close the modal.
+5. At a window where the list is about 580 px wide, drag `DRG-0008` and hold. Expect the lifted copy as wide as the rows, on one line, with its badge inside the window. Press Escape. At 390 px, do the same. Expect it narrower, on three lines, the badge inside the window.
+6. Cleanup: stop the server with Ctrl+C.
+
 ## User Testing Guide
 
 *Needs you: starting the server (Setup step 3).*
@@ -375,23 +433,25 @@ The guide covers dragging a selection of Planning rows on a demo project: the li
 
    Open `http://127.0.0.1:8791/planning` in a window wider than 760 px.
 
-### Walkthrough *(covers VP-1, VP-2, VP-3, VP-4 and VP-5)*
+### Walkthrough *(covers VP-1, VP-2, VP-3, VP-4, VP-5 and VP-6)*
 
 1. Tick the checkboxes of `DRG-0002` (Now), `DRG-0006` and `DRG-0008` (Backlog). Expect the bar "3 selected · 9 points".
 2. Press on the title of `DRG-0008` and drag it slowly over Next, between `DRG-0004` and `DRG-0005`, without letting go. Expect the lifted row with a badge reading 3; `DRG-0002`, `DRG-0006` and the place `DRG-0008` left faded with readable text; the drop line between `DRG-0004` and `DRG-0005`.
 3. Still holding, read the headings. Expect Now "2 tickets, 5 points", Next "5 tickets, 12 points" and Backlog "4 tickets, 19 points", each in its would-be style.
 4. Let go. Expect Next to read `DRG-0004`, `DRG-0002`, `DRG-0006`, `DRG-0008`, `DRG-0005`; the toast "Moved 3 tickets to SPRINT-0002, now 12 points"; focus on `DRG-0008`; the bar still "3 selected · 9 points".
 5. Drag `DRG-0006` below `DRG-0005` in Next and let go. Expect Next to read `DRG-0004`, `DRG-0005`, `DRG-0002`, `DRG-0006`, `DRG-0008` and the toast "Moved 3 tickets to position 3 in SPRINT-0002".
-6. Drag `DRG-0002` and let go at the same place, below `DRG-0005`. Expect no toast and no change.
-7. Drag the unselected `DRG-0009` from the Backlog into Now and let go. Expect it to move alone with no badge during the drag, the toast "Added DRG-0009 to the active sprint SPRINT-0001, now 13 points", and the bar still "3 selected · 9 points".
-8. Choose Priority in the Sort menu. Press on `DRG-0008` in Next and start dragging. Expect the live region, or a screen reader, to read "Sorted by Priority. Drop the tickets on another group to move them.". Let go over the Backlog. Expect the three tickets in the Backlog and the toast "Moved 3 tickets to the backlog".
-9. Drag `DRG-0006` and let go inside the Backlog. Expect no toast and no change.
-10. Choose Planning order in the Sort menu again.
-11. Switch the theme to Imago Dark. Press on `DRG-0008`, now at the bottom of the Backlog, drag it over Next and hold. Expect the badge reading 3 and the faded rows with readable text. Move the pointer back below the last row of the Backlog and let go. Expect no toast and no change. Do the same in Retro Light and in Retro Dark, then switch back to Imago Light.
-12. Turn on reduced motion in the system settings, and drag and return `DRG-0008` the same way. Expect the rows to fade with no transition. Turn reduced motion off.
-13. Resize to 390 px with touch emulation on. Touch and hold `DRG-0008` for a quarter of a second, then drag it over Next and let go. Expect the selection to lift with its badge and move into Next, and no sideways scroll.
-14. Resize back to full width and turn touch emulation off.
-15. Press Escape to clear the selection.
+6. Drag `DRG-0002` over the Backlog and hold, then press Escape. Expect the drag to end with every row where it was, no faded row and no badge, and the bar still "3 selected · 9 points". Release the mouse on `DRG-0002`'s title. Expect no drawer and no toast.
+7. Drag the unselected `DRG-0010` over Now and hold, press Escape, then release. Expect `DRG-0010` still in the Backlog and no toast. Press `?` and expect "Cancel a drag" with Esc under On the Planning page; close the modal.
+8. Drag `DRG-0002` and let go at the same place, below `DRG-0005`. Expect no toast and no change.
+9. Drag the unselected `DRG-0009` from the Backlog into Now and let go. Expect it to move alone with no badge during the drag, the toast "Added DRG-0009 to the active sprint SPRINT-0001, now 13 points", and the bar still "3 selected · 9 points".
+10. Choose Priority in the Sort menu. Press on `DRG-0008` in Next and start dragging. Expect the live region, or a screen reader, to read "Sorted by Priority. Drop the tickets on another group to move them.". Let go over the Backlog. Expect the three tickets in the Backlog and the toast "Moved 3 tickets to the backlog".
+11. Drag `DRG-0006` and let go inside the Backlog. Expect no toast and no change.
+12. Choose Planning order in the Sort menu again.
+13. Switch the theme to Imago Dark. Press on `DRG-0008`, now at the bottom of the Backlog, drag it over Next and hold. Expect the badge reading 3 and the faded rows with readable text. Press Escape, then let go. Expect no toast and no change. Do the same in Retro Light and in Retro Dark, then switch back to Imago Light.
+14. Turn on reduced motion in the system settings, and drag `DRG-0008` over Next, hold, press Escape and let go. Expect the rows to fade with no transition. Turn reduced motion off.
+15. Resize to 390 px with touch emulation on. Touch and hold `DRG-0008` for a quarter of a second, then drag it over Next and let go. Expect the selection to lift with its badge and move into Next, and no sideways scroll.
+16. Resize back to full width and turn touch emulation off.
+17. Press Escape to clear the selection.
 
 ### Checked for you
 

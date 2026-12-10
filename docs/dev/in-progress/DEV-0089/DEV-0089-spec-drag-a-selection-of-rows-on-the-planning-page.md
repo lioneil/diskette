@@ -15,8 +15,9 @@ Settled at the design review on 2026-12-10:
 - **Sorted rows.** While the page sorts by anything but planning order, a drop on another group moves the selection as the bar's Move to sprint does, and a drop on the group that holds every selected ticket makes no request.
 - **Faded rows keep their contrast.** The ticket asks that faded rows keep their text contrast in every theme, and the dragged row's own place fades with `opacity: 0.4` today, which lowers its text below 4.5:1. The mockup proposes a fade that keeps the text at 4.5:1 or more, and the dragged row's place takes the same style, so every selected row looks alike during the drag.
 - **Mockup first.** The lifted row with its badge, the faded rows, the drop line and the tallies are approved in a mockup before the UI is built.
-- **Mockup approved on 2026-12-10** with the recommended choices. The faded style is (a), dim text: the row's fill is removed, the title takes `--text-dim`, the type glyph, priority mark, status dot and drag handle are at half opacity, and the avatar's fill is at half strength with its initials in `--text-dim`; its lowest text contrast is 4.82 (Imago Light), 5.18 (Imago Dark), 4.83 (Retro Light) and 5.18 (Retro Dark). The count badge is a solid `primary` `Badge`, 22 px, at the lifted row's top end corner with a 2 px `--surface` ring. The lifted copy is 48 px narrower than its list, so the badge stays inside the window at 390 px.
-- **Estimate.** 3 points, since DEV-0088 built the batch writes.
+- **Mockup approved on 2026-12-10** with the recommended choices. The faded style is (a), dim text: the row's fill is removed, the title takes `--text-dim`, the type glyph, priority mark, status dot and drag handle are at half opacity, and the avatar's fill is at half strength with its initials in `--text-dim`; its lowest text contrast is 4.82 (Imago Light), 5.18 (Imago Dark), 4.83 (Retro Light) and 5.18 (Retro Dark). The count badge is a solid `primary` `Badge`, 22 px, at the lifted row's top end corner with a 2 px `--surface` ring. The lifted copy is 48 px narrower than its list, so the badge stays inside the window at 390 px; amended at review on 2026-12-10 to narrow only where the rows use their three-line layout (a list under 560 px), and to keep today's full width wherever a row is one line.
+- **Estimate.** 3 points, since DEV-0088 built the batch writes; raised to 5 on 2026-12-10 for the review fixes and Escape cancelling a drag (4 is not on the Fibonacci scale).
+- **Escape cancels a drag.** Decided by the user at review on 2026-12-10: a selection dragged from several groups had no drop that leaves it where it was, and a move has no Undo, so Escape calls off any Planning drag, one row or a selection. SortableJS has no cancel call; the page ends its drag through the drop event SortableJS listens for and skips the writes.
 
 ## User Stories
 
@@ -31,6 +32,8 @@ Settled at the design review on 2026-12-10:
 **US-5. As a writer with a selection**, _I want dragging an unselected row to move that row alone and keep my selection_, **so that** _I can tidy around a selection without losing it_. Where: this ticket.
 
 **US-6. As a writer whose drop is partly refused**, _I want the refused rows put back and named in the toast_, **so that** _I know which tickets to move again_. Where: this ticket.
+
+**US-11. As a writer who changes their mind during a drag**, _I want Escape to call the drag off_, **so that** _no ticket moves_. Where: this ticket.
 
 **US-7. As a screen reader user**, _I want the drop announced with the count and the place_, **so that** _I hear what happened_. Where: this ticket.
 
@@ -63,6 +66,9 @@ Settled at the design review on 2026-12-10:
 - AC-19: The count badge on the lifted row shall be hidden from screen readers. (US-7)
 - AC-20: While the system asks for reduced motion, the Planning page shall fade the selected rows and lift the row with no transition. (US-2)
 - AC-21: While the viewer has no write access, the Planning page shall offer no drag, as it does today. (US-9)
+- AC-22: While a drag of one row or of a selection is in progress, when the writer presses Escape, the Planning page shall cancel the drag, leaving every row where it was before the drag and sending no request. (US-11)
+- AC-23: While a drag is in progress, when the writer presses Escape, the Planning page shall keep the selection as it was. (US-11)
+- AC-24: The Keyboard shortcuts modal shall list Esc as "Cancel a drag" in its "On the Planning page" group. (US-11)
 
 ## Design
 
@@ -122,6 +128,13 @@ A refused write rolls its card back through `saveEdit`, and the batch goes on wi
 - **Expectations:** the drop places the other tickets, puts the changed ticket's row back where it was, and toasts and announces "Moved 2 of 3 tickets. DEV-0042 changed elsewhere."; the viewer's rows cannot be dragged.
 - **Verified when:** the browser shows each expectation, and the unit test for a refusal in the middle of a drop passes.
 
+### VP-6: Cancelling a drag (covers AC-22, AC-23, AC-24)
+
+- **Preconditions:** as VP-1, with three rows selected across two groups.
+- **Expectations:** pressing Escape while dragging a selection, or one unselected row, over another group ends the drag; every row is where it was, the faded rows and the badge are gone, no request is sent, and the selection is unchanged; releasing the mouse afterward opens no ticket and moves nothing. The Keyboard shortcuts modal lists Esc as "Cancel a drag" under On the Planning page.
+- **Verified when:** the browser and its network panel show each expectation, for a selection drag and a one-row drag.
+
 ## Amendments
 
-None yet.
+- 2026-12-10, review: AC-22, AC-23 and AC-24 added, with US-11 and VP-6. A selection dragged from several groups could not be called off, and a move has no Undo; the user chose Escape to cancel any Planning drag.
+- 2026-12-10, review: the Decision on the lifted copy's width changed from "48 px narrower than its list" to "48 px narrower only where the rows use their three-line layout". The narrower copy took the three-line layout while the rows under it were one line, for lists 560 to 607 px wide; the user chose to narrow on phones only.
