@@ -23,7 +23,7 @@ useBoardFilterAnnouncement();
 
 <template>
   <PageHeader wrap>
-    <SearchHeader v-model="text" aria-label="Filter by code or title" shortcut="/" wrap>
+    <SearchHeader v-model="text" aria-label="Filter by code or title" shortcut="/" wrap data-board-search>
       <PageHeaderTitle>Board</PageHeaderTitle>
       <Block tag="span" class="board-toolbar-count" aria-live="polite">{{ count }}</Block>
       <template #append>

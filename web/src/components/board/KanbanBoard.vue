@@ -15,6 +15,7 @@ import { useBoardFilters } from '@/composables/useBoardFilters.js';
 import { useBoardLoad } from '@/composables/useBoardLoad.js';
 import { useBoardScroll } from '@/composables/useBoardScroll.js';
 import { useBoardSelection } from '@/composables/useBoardSelection.js';
+import { useBoardSelectionKeys } from '@/composables/useBoardSelectionKeys.js';
 import { useBoardView } from '@/composables/useBoardView.js';
 import { useCardMoveKeys } from '@/composables/useCardMoveKeys.js';
 import { useTicketRoute } from '@/composables/useTicketRoute.js';
@@ -27,6 +28,7 @@ const { code, close } = useTicketRoute();
 const board = useComponentElement(useTemplateRef('board'));
 const { onKeydown } = useBoardScroll(board);
 const { onMoveKey } = useCardMoveKeys();
+const { onKeydown: onSelectKey } = useBoardSelectionKeys();
 useBoardSelection({ clearOnLeave: true });
 </script>
 
@@ -44,6 +46,7 @@ useBoardSelection({ clearOnLeave: true });
       gap="default"
       aria-label="Board"
       class="kanban-board-columns"
+      @keydown="onSelectKey"
       @keydown.exact="onKeydown"
       @keydown.alt="onMoveKey"
     >
