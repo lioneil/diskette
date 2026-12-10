@@ -46,6 +46,7 @@ export const usePlanningSortable = (list, draggable) => {
     origin = item.cloneNode(true);
     origin.classList.remove('planning-rows-line', 'planning-rows-chosen');
     origin.classList.add('planning-rows-origin');
+    origin.querySelector('[data-planning-row]')?.classList.add('planning-row-faded');
     origin.removeAttribute('data-code');
     origin.removeAttribute('data-column');
     origin.setAttribute('aria-hidden', 'true');

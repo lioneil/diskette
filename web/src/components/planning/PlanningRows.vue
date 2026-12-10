@@ -108,7 +108,6 @@ usePlanningSortable(useComponentElement(rowsList), () => props.draggable);
 }
 
 .planning-rows-origin {
-  opacity: 0.4;
   pointer-events: none;
 }
 
@@ -121,6 +120,11 @@ usePlanningSortable(useComponentElement(rowsList), () => props.draggable);
   box-shadow:
     0 0 0 1px var(--accent),
     var(--shadow-float);
+  width: calc(100% - 48px);
   transform: translate(24px, 12px) rotate(-1.2deg);
+}
+
+.planning-rows-lifted > [data-planning-row] :deep([data-planning-row-count]) {
+  display: inline-flex;
 }
 </style>
