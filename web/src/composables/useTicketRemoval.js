@@ -48,6 +48,7 @@ export const useTicketRemoval = (writes) => {
       title: `Delete ${code} permanently?`,
       message: "This removes the ticket's folder with its documents and comments.",
       action: 'Delete',
+      actionColor: 'error',
       typed: code,
     });
 
