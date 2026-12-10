@@ -181,8 +181,8 @@ Struck under the Testing effort rule: the `c` key already worked, and its tests 
 
 ## User Testing Guide
 
-*Rehearsal pending.*
-*Needs you: nothing.*
+*Rehearsed 2026-12-10: driven once, 7 steps corrected and re-driven.*
+*Needs you: step 2 of The button and the modal and step 2 of A phone width (the browser's own tooltip, checked here only as the button's `title`).*
 
 The guide covers the New ticket button in the Tickets page header: its place, the modal it opens, the keyboard path and focus return, the phone width and the empty board, on a demo project that is already set up.
 
@@ -215,20 +215,25 @@ The demo project has the key `SEL`, three sprints and eleven tickets. Run the Wa
 #### The button and the modal
 
 1. Look at the right end of the page header. Expect: a blue New ticket button with a plus icon after the Show archived switch.
-2. Point at the button without clicking. Expect: the tooltip "New ticket (c)".
-3. Click the button. Expect: the New ticket modal opens, titled "New ticket", with the Lane field on the first lane the board shows.
-4. Click Cancel. Expect: the modal closes and the button has the focus ring.
-5. Click the button, type "Header button check" in the Title field, and click Create. Expect: the drawer opens on the new ticket and the table lists "Header button check".
-6. Press Escape. Expect: the drawer closes and the focus ring is on the new ticket's row.
+2. Point at the button without clicking, and wait a second (needs you: the tooltip is the browser's own). Expect: the tooltip "New ticket (c)".
+3. Click the button. Expect: the New ticket modal opens, titled "New ticket", with the Lane field on "Backlog".
+4. Click Cancel. Expect: the modal closes and the focus is on the New ticket button; no ring shows after a mouse click.
+5. Click the button. Expect: the modal opens.
+6. Type "Header button check" in the Title field and click Create. Expect: the drawer opens on the new ticket, and the table lists "Header button check".
+7. Press Escape. Expect: the drawer closes and the focus ring is on the new ticket's row.
 
 #### The keyboard
 
-1. Press Tab until focus is on the Show archived switch, then press Tab once. Expect: the New ticket button has the focus ring.
-2. Press Enter. Expect: the modal opens.
-3. Press Escape. Expect: the modal closes and the button has the focus ring.
-4. Press Space. Expect: the modal opens again.
-5. Press Escape, then click an empty part of the page header and press `c`. Expect: the same modal, with the same lane.
-6. Press Escape. Expect: the modal closes.
+1. Reload the page.
+2. Press Tab 19 times, until the focus ring is on the Show archived switch. Expect: the ring is on the switch.
+3. Press Tab once more. Expect: the New ticket button has the focus ring.
+4. Press Enter. Expect: the modal opens.
+5. Press Escape. Expect: the modal closes and the button has the focus ring.
+6. Press Space. Expect: the modal opens again.
+7. Press Escape. Expect: the modal closes.
+8. Click an empty part of the page header, such as the space right of the title. Expect: nothing opens.
+9. Press `c`. Expect: the New ticket modal opens, with the Lane field on "Backlog".
+10. Press Escape. Expect: the modal closes.
 
 #### A phone width
 
@@ -240,7 +245,7 @@ The demo project has the key `SEL`, three sprints and eleven tickets. Run the Wa
 
 #### A narrower window
 
-1. Make the window 1200 px wide (the main area is about 968 px). Expect: the title, the magnifier and the New ticket button on the first line, the filter menus on the second, both readable and nothing clipped.
+1. Make the window 1200 px wide (the main area is about 924 px). Expect: the title, the magnifier and the New ticket button on the first line, and the filter menus and the Show archived switch on the second, with nothing in the header clipped and no sideways page scroll.
 
 #### An empty board
 
@@ -263,7 +268,9 @@ The demo project has the key `SEL`, three sprints and eleven tickets. Run the Wa
    ```
 
 4. Open `http://127.0.0.1:7721/tickets`. Expect: "No tickets yet." with one New ticket button in the card, and none in the page header.
-5. Click that button, type "First" and click Create. Expect: the drawer opens, and after you press Escape the header shows its New ticket button.
+5. Click that button. Expect: the New ticket modal opens.
+6. Type "First" in the Title field and click Create. Expect: the drawer opens on the new ticket.
+7. Press Escape. Expect: the drawer closes and the page header shows a New ticket button.
 
 #### From the terminal
 
