@@ -1,10 +1,9 @@
-import { computed, nextTick, ref } from 'vue';
-import { getTicket } from '@/api/tickets.js';
 import { useAnnounce } from '@/composables/useAnnounce.js';
 import { useBoard } from '@/composables/useBoard.js';
 import { useFormat } from '@/composables/useFormat.js';
 import { useLiveUpdates } from '@/composables/useLiveUpdates.js';
 import { useMeta } from '@/composables/useMeta.js';
+import { usePlanningBatch } from '@/composables/usePlanningBatch.js';
 import { usePlanningFilter } from '@/composables/usePlanningFilter.js';
 import { usePlanningGroups } from '@/composables/usePlanningGroups.js';
 import { usePlanningRowMoves } from '@/composables/usePlanningRowMoves.js';
@@ -13,31 +12,6 @@ import { usePlanningSelection } from '@/composables/usePlanningSelection.js';
 import { usePlanningView } from '@/composables/usePlanningView.js';
 import { useTicketWrites } from '@/composables/useTicketWrites.js';
 import { useToast } from '@/composables/useToast.js';
-
-// The three fields another ticket's write changes without this ticket's writer having changed them.
-const NEIGHBOR_FIELDS = new Set(['hash', 'rank', 'updated']);
-
-// Joins the codes a toast names, as "A, B and C".
-const LIST = new Intl.ListFormat('en');
-
-// One batch runs at a time, and the bar and the row menu read the same one.
-/** @type {import('vue').Ref<{ done: number, total: number } | null>} */
-const progress = ref(null);
-const isBusy = computed(() => progress.value !== null);
-
-// Whether two field values are equal, comparing lists by their items.
-const same = (a, b) => {
-  if (Array.isArray(a) && Array.isArray(b)) return a.length === b.length && a.every((v, i) => v === b[i]);
-  return a === b;
-};
-
-// Whether the ticket the server has differs from the card only in the fields a neighbor's write changes. fresh holds
-// the card fields of the server's ticket, each key present, so a field the card lacks reads as undefined and a field the
-// server sets since shows as a difference.
-const isUnchanged = (card, fresh) =>
-  Object.keys(fresh)
-    .filter((k) => !NEIGHBOR_FIELDS.has(k))
-    .every((k) => same(card[k], fresh[k]));
 
 // The points of rows added together, a row without points adding none.
 const points = (rows) => rows.reduce((sum, t) => sum + (t.points ?? 0), 0);
@@ -54,7 +28,7 @@ const points = (rows) => rows.reduce((sum, t) => sum + (t.points ?? 0), 0);
  *   moveTo: (group: { code: string, name?: string, state: string }, focus?: string) => Promise<void>,
  *   toEdge: (edge: 'top' | 'bottom') => Promise<void>,
  *   moveToPlace: (group: { code: string, name?: string, state: string }, index: number, lead: string) => Promise<void>,
- *   progress: import('vue').Ref<{ done: number, total: number } | null>,
+ *   progress: import('vue').Ref<{ done: number, total: number, verb: string } | null>,
  *   isBusy: import('vue').ComputedRef<boolean>,
  * }} The function that moves the selection into a group, with an optional row that takes focus after, the function
  *   that moves each selected ticket to the top or bottom of its part of its group, the function that places the
@@ -64,7 +38,7 @@ const points = (rows) => rows.reduce((sum, t) => sum + (t.points ?? 0), 0);
 export const usePlanningBatchMoves = () => {
   const { tickets, columns } = useBoard();
   const { canWrite } = useMeta();
-  const { saveEdit, toCard } = useTicketWrites();
+  const { saveEdit } = useTicketWrites();
   const { settleConflict, placeText } = usePlanningRowMoves();
   const { selected, isSelected } = usePlanningSelection();
   const { shownCodes } = usePlanningRows();
@@ -72,6 +46,8 @@ export const usePlanningBatchMoves = () => {
   const { canReorder, sort } = usePlanningView();
   const { backlog, rowsFor, groupOf } = usePlanningGroups();
   const { hold, release } = useLiveUpdates();
+  const frame = usePlanningBatch();
+  const { progress, isBusy, advance, write, reasons, restoreFocus } = frame;
   const { toast } = useToast();
   const { announce } = useAnnounce();
   const { count } = useFormat();
@@ -84,29 +60,6 @@ export const usePlanningBatchMoves = () => {
   const nameOf = (group) => (group.code === backlog.code ? 'the backlog' : group.code);
   // Whether the page still shows the row of code, which a filter or a collapse can take away while a batch runs.
   const isShown = (code) => shownCodes('main').includes(code);
-
-  // Writes fields for code with the hash the card holds, and records the result in outcome. A 409 is retried once
-  // with the fresh hash when the ticket differs from the card only where an earlier write of this batch changed it.
-  // Resolves the saved ticket, or null when the server refused.
-  const write = async (code, fields, outcome) => {
-    let result = await saveEdit(code, fields, cardOf(code).hash, '');
-    if (result.conflict) {
-      const fresh = await getTicket(code).catch(() => null);
-      const card = cardOf(code);
-      if (fresh && card && isUnchanged(card, toCard(fresh))) result = await saveEdit(code, fields, fresh.hash, '');
-      if (result.conflict) {
-        await settleConflict(code, { warn: false });
-        outcome.refused.push({ code, conflict: true });
-        return null;
-      }
-    }
-    if (result.error) {
-      outcome.refused.push({ code, message: result.error.message });
-      return null;
-    }
-    outcome.moved.push(code);
-    return result.saved;
-  };
 
   // Puts the done tickets back in the sprints they came from with the hashes their moves gave them.
   const undo = async (home) => {
@@ -127,15 +80,6 @@ export const usePlanningBatchMoves = () => {
     if (restored === 0) return;
     toast('Move undone');
     announce('Move undone');
-  };
-
-  // The reasons a batch gives for the tickets the server refused.
-  const reasons = ({ refused }) => {
-    const conflicts = refused.filter((r) => r.conflict).map((r) => r.code);
-    const message = refused.find((r) => r.message)?.message;
-    return [conflicts.length ? `${LIST.format(conflicts)} changed elsewhere.` : '', message ?? '']
-      .filter(Boolean)
-      .join(' ');
   };
 
   // The sentence that tells how many done tickets sent to the backlog are not listed there, with its leading ". ".
@@ -173,23 +117,6 @@ export const usePlanningBatchMoves = () => {
     return `Moved ${count(done, 'ticket')} to ${nameOf(group)}${total}${leftOut(home)}`;
   };
 
-  // Puts focus on the lead row of a drop, else back on the element that had it, else on the first row of the batch that
-  // is drawn once it has settled, else on the chevron of the group the first ticket is in. A bar button that had focus
-  // is left out when the selection is empty, since the bar is about to leave and takes the focus with it.
-  const restoreFocus = async (before, codes, lead) => {
-    await nextTick();
-    const isLeaving = selected.value.length === 0 && before?.closest('[role="toolbar"]') != null;
-    if (!lead && before?.isConnected && !isLeaving) return before.focus({ preventScroll: true });
-    for (const code of lead ? [lead, ...codes] : codes) {
-      const row = /** @type {HTMLElement | null} */ (document.querySelector(`[data-row="${CSS.escape(code)}"]`));
-      if (row) return row.focus({ preventScroll: true });
-    }
-    const group = groupOf(codes[0]).code;
-    /** @type {HTMLElement | null} */ (
-      document.querySelector(`[data-group="${CSS.escape(group)}"] [data-chevron]`)
-    )?.focus({ preventScroll: true });
-  };
-
   // Whether the ticket goes in the done part of its group, which Done last sets apart.
   const partIsDone = (code) => sort.doneLast && isResolved(cardOf(code)?.column);
 
@@ -218,31 +145,23 @@ export const usePlanningBatchMoves = () => {
     announce(said);
   };
 
-  // The frame of a batch: takes the selection in page order, holds the live reloads while work writes, then reports.
-  const run = async (work, context) => {
-    if (!canWrite.value || isBusy.value || selected.value.length === 0) return;
-    const codes = selected.value.slice();
-    const before = /** @type {HTMLElement | null} */ (document.activeElement);
-    const outcome = { moved: [], stayed: [], refused: [], home: [] };
-    progress.value = { done: 0, total: codes.length };
-    hold();
-    try {
-      await work(codes, outcome);
-    } finally {
-      progress.value = null;
-      release();
-    }
-    const groups = new Set(codes.map((c) => groupOf(c).code)).size;
-    if (context.lead) {
-      if (outcome.moved.length + outcome.refused.length > 0) reportDrop(codes, outcome, context);
-    } else if (outcome.moved.length + outcome.stayed.length + outcome.refused.length > 0) {
-      const text = summary(outcome, { ...context, groups });
-      const action = outcome.home.length > 0 ? { label: 'Undo', run: () => undo(outcome.home) } : undefined;
-      toast(text, outcome.refused.length > 0 ? 'warning' : 'success', { action });
-      announce(text);
-    }
-    await restoreFocus(before, codes, context.lead ?? context.focus);
-  };
+  // Runs a move over the selection in the shared frame, then says the result and puts focus back.
+  const run = (work, context) =>
+    frame.run(work, {
+      verb: 'Moving',
+      report: (codes, outcome) => {
+        const groups = new Set(codes.map((c) => groupOf(c).code)).size;
+        if (context.lead) {
+          if (outcome.moved.length + outcome.refused.length > 0) reportDrop(codes, outcome, context);
+        } else if (outcome.moved.length + outcome.stayed.length + outcome.refused.length > 0) {
+          const text = summary(outcome, { ...context, groups });
+          const action = outcome.home.length > 0 ? { label: 'Undo', run: () => undo(outcome.home) } : undefined;
+          toast(text, outcome.refused.length > 0 ? 'warning' : 'success', { action });
+          announce(text);
+        }
+      },
+      restore: (before, codes) => restoreFocus(before, codes, context.lead ?? context.focus),
+    });
 
   const moveTo = (group, focus) => {
     if (group.state === 'closed') return Promise.resolve();
@@ -254,7 +173,7 @@ export const usePlanningBatchMoves = () => {
         outcome.stayed.push(...codes.filter(isStaying));
         const rest = codes.filter((code) => !isStaying(code));
         for (const [i, code] of rest.entries()) {
-          progress.value = { done: i + 1, total: rest.length };
+          advance(i + 1, rest.length);
           const card = cardOf(code);
           if (!card || !isShown(code)) continue;
           const from = groupOf(code);
@@ -295,7 +214,7 @@ export const usePlanningBatchMoves = () => {
         // The ticket placed last in each part of the group (open, or done under Done last), which the next one follows.
         const last = new Map();
         for (const [i, code] of codes.entries()) {
-          progress.value = { done: i + 1, total: codes.length };
+          advance(i + 1, codes.length);
           const card = cardOf(code);
           if (!card || !isShown(code)) continue;
           const isDone = isResolved(card.column);
@@ -341,7 +260,7 @@ export const usePlanningBatchMoves = () => {
         let started = 0;
         for (const bucket of buckets.values()) {
           for (const [i, code] of bucket.entries()) {
-            progress.value = { done: (started += 1), total: codes.length };
+            advance((started += 1), codes.length);
             if (!isShown(code)) continue;
             // The views are read again for each ticket, since the one before it has moved.
             const group = groupOf(code);
