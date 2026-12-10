@@ -15,7 +15,7 @@
 ## Code grounding
 
 - Create: `internal/cli/logo.go`: the rows, the stripe colors and `func (a *app) logo()`.
-  - Reuse: `terminal` in `internal/cli/table.go` gives color and width and already honours `NO_COLOR` and a pipe; `reset` in `internal/cli/table.go` is the reset code; `a.badged` in `internal/cli/root.go` suppresses the blank line above the next badged block, as `badge` in `internal/cli/badge.go` sets it. No existing unit draws art, so the file is new.
+  - Reuse: `terminal` in `internal/cli/table.go` gives color and width and already honors `NO_COLOR` and a pipe; `reset` in `internal/cli/table.go` is the reset code; `a.badged` in `internal/cli/root.go` suppresses the blank line above the next badged block, as `badge` in `internal/cli/badge.go` sets it. No existing unit draws art, so the file is new.
   - Events and docs: a doc comment on `logo`, `logoWidth` and the 256-color helper.
   - Shared defaults: none change.
   - Tests: none, per Testing effort: the logo is decoration, not logic critical to the business.
@@ -106,7 +106,7 @@ The stripes, top to bottom: `4c994f`, `f9c327`, `e07b29`, `c5424d`, `824983`, `7
 
 ### Walkthrough *(covers VP-1, VP-2)*
 
-1. Run init and expect six striped rows with a floppy at the left, a blank line, then "initialised LG in /tmp/logo-scratch":
+1. Run init and expect six striped rows with a floppy at the left, a blank line, then "initialised LG in docs/dev":
 
    ```
    /tmp/diskette init --key LG

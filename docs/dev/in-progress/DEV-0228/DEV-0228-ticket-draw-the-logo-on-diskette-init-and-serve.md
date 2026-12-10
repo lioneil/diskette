@@ -16,7 +16,7 @@ updated: 2026-12-10T17:14:35+08:00
 
 ### Need / Pain / Gain
 
-`diskette init` prints one line, "initialised DEV in /path" (`initCmd` in `internal/cli/init.go`), and `diskette serve` prints its INFO badges and the Ctrl+C hint (`announce` in `internal/cli/serve.go`). Nothing in either says Diskette. The logo now exists as `docs/assets/img/logo.png` (DEV-0203): a floppy disk with a rainbow label beside the word "diskette" in horizontal rainbow stripes.
+`diskette init` prints one line, "initialised DEV in docs/dev" (`initCmd` in `internal/cli/init.go`), and `diskette serve` prints its INFO badges and the Ctrl+C hint (`announce` in `internal/cli/serve.go`). Nothing in either says Diskette. The logo now exists as `docs/assets/img/logo.png` (DEV-0203): a floppy disk with a rainbow label beside the word "diskette" in horizontal rainbow stripes.
 
 ### Business Value
 

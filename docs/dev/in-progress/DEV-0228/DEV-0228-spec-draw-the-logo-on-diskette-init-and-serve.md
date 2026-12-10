@@ -7,8 +7,9 @@
 - **Block letters with a floppy, 6 rows tall and 48 columns wide.** The user picked candidate (b) from a terminal preview on 2026-12-10, asking for simple ASCII lettering with the rainbow colors. Half-block pixels from `docs/assets/img/logo.png` were rejected as larger and noisier in a terminal.
 - **One stripe color per row.** Green, yellow, orange, red, purple and blue from top to bottom, sampled from the logo. The PNG's lighter green band is dropped to keep six stripes for six rows.
 - **24-bit color when `COLORTERM` is `truecolor` or `24bit`, else the nearest xterm 256 color.** A terminal with fewer colors still gets stripes, at the cost of a slight shift in hue.
-- **The existing `terminal` check decides.** It already honours `NO_COLOR` and a pipe, so the logo adds no flag and no setting. A reported width under 48 hides the logo, and an unknown width (0) shows it.
+- **The existing `terminal` check decides.** `terminal` in `internal/cli/table.go` already honors `NO_COLOR` and a pipe, so the logo adds no flag and no setting. A reported width under 48 hides the logo, and an unknown width (0) shows it.
 - **No test.** The logo is decoration, and the project adds no test for it. The existing CLI tests write to buffers, which `terminal` reports as no color, so their output is unchanged.
+- **Ambiguous width is a known limit.** The box and block characters are East Asian Ambiguous width, so a terminal that draws them double width shows the logo at about 90 columns. There is no fix.
 
 ## User Stories
 
