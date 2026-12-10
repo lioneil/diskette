@@ -49,5 +49,5 @@ Every code review brief, the whole-ticket review and each task review alike, inc
 
 - Every Code grounding check in `CLAUDE.md` holds for every file in the diff, whatever the plan wrote under it.
 - Every lesson in Lessons for agent briefs in `CLAUDE.md` holds.
-- Core logic has tests shown able to fail; wiring a test can observe, such as an event, a slot or a binding, has a test.
+- Every test the diff adds meets Testing effort in `CLAUDE.md`: a bug that regressed and was met twice, tricky UI, logic critical to the business, or a negative path whose handling matters. A test outside those cases is a finding.
 - No ticket codes or process words in source, tests or commit messages; no em or en dashes; US spelling.

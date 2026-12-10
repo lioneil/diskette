@@ -37,6 +37,18 @@ Sprints are one week, with about 45 points committed. 40 hours at 2 points an ho
 
 A design the user started or approved (the decisions, the mockup, the shapes) covers every component, prop, event, composable and focus step needed to build it. Record such a detail in the plan, and in the spec's Amendments when it adds behaviour, and build it without asking again. Ask again only for new scope, a different architecture, or a visible change the approved mockup does not show.
 
+## Testing effort
+
+By default, work adds no test. A test is added when a bug has regressed and has been met twice, and in these cases:
+
+- **Frontend: minimal.** A test case is opened only when the UI is tricky.
+- **Backend: conservative.** A test case is opened only when the logic is critical to the business.
+- **Negative paths:** a test case covers one only when it matters that the case is handled correctly.
+
+## Review phase
+
+The hand-off to the user runs no long test suites and no linters. Review can take several rounds with the user, from small details to large refactors, and each round goes straight back to the user. The full test suites and linters run after the user signs off, before the push, and in the pull request's checks.
+
 ## Lessons for agent briefs
 
 Each line comes from a regression a final review or the user caught. Every implementation brief includes them, and the lessons under Briefs and premises, Tests and Testing guides in `docs/wiki/work/retro-lessons.md`.
@@ -71,7 +83,7 @@ A plan's `## Code grounding` lists every file the work creates or changes, and u
 7. **Storage.** A browser storage key is added to `PREFERENCES` in `web/src/preferences.js`, and restoring it keeps the default for any part it cannot read.
 8. **Icons.** An existing icon in `web/src/components/icons/` is checked first; a new one is a Lucide icon in the format `docs/wiki/coding/vue/icons.md` gives.
 9. **Shared defaults.** When a shared default or signature changes, every caller that spelled out the old value or relied on it.
-10. **Tests.** The existing test file the change extends, or the new one, and whether the task is core or peripheral.
+10. **Tests.** Whether the change needs a test under Testing effort, and when it does, the case it meets and the existing test file it extends, or the new one.
 11. **Layers.** Which of the server (`internal/`), the API, the CLI, the MCP tools and the web board change; for each that does not, the function that already does the job.
 
 ## Feature tickets
