@@ -164,8 +164,9 @@ const fail = (e) => toast(e.message, 'warning');
  *   error }), the function that moves a card to a position in a lane, or with a null position into the column keeping
  *   its rank (the card and the neighbors whose ranks change show at once and go back when the server refuses, said is the
  *   toast on success, the empty string makes none, and the default says where the card went; the card's epic moves to the
- *   column its tickets give and is announced once the server accepts, and goes back when it refuses; with `{ isSilent: true }` a refusal makes no toast and resolves `{ error }`, after the
- *   same rollback), the function that creates a ticket from fields and puts its card at the bottom of its lane (the toast reads message(saved) when the
+ *   column its tickets give and is announced once the server accepts, and goes back when it refuses; with
+ *   `{ isSilent: true }` a refusal makes no toast and resolves `{ error }`, after the same rollback), the function that
+ *   creates a ticket from fields and puts its card at the bottom of its lane (the toast reads message(saved) when the
  *   caller gives one, else Created and the code, and a warning toast replaces it when the server could not reserve the
  *   code on the git remote), the functions that link two tickets,
  *   remove a link the drawer shows (a link the other ticket holds, shown as blocked-by or duplicated-by, is removed from

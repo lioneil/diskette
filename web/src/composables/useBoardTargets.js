@@ -2,6 +2,7 @@ import { useBoard } from '@/composables/useBoard.js';
 import { useBoardView } from '@/composables/useBoardView.js';
 import { useFieldMenus } from '@/composables/useFieldMenus.js';
 
+// The start of the key of each lane item, so a picked key can be told from the menu's other keys.
 const PREFIX = 'lane:';
 
 /**
@@ -16,11 +17,11 @@ const PREFIX = 'lane:';
  */
 export const useBoardTargets = () => {
   const { columns } = useBoard();
-  const { viewColumns, collapsed } = useBoardView();
+  const { openColumns } = useBoardView();
   const { laneItems, radio } = useFieldMenus();
 
   const targets = () => {
-    const shown = new Set(viewColumns.value.filter((c) => !collapsed.has(c.name)).map((c) => c.name));
+    const shown = new Set(openColumns.value.map((c) => c.name));
     return radio(
       laneItems(
         columns.value.filter((c) => shown.has(c.name)),

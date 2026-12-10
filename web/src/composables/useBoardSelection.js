@@ -9,22 +9,21 @@ import { useMultiSelect } from '@/composables/useMultiSelect.js';
 // The selection and the order it follows are shared by every caller, so they are made once, in a scope no component owns.
 /** @type {import('vue').EffectScope | undefined} */
 let scope;
+/** @type {ReturnType<typeof useMultiSelect> | undefined} */
 let state;
+/** @type {import('vue').ComputedRef<string> | undefined} */
 let text;
+/** @type {import('vue').ComputedRef<number> | undefined} */
 let points;
 
 // Makes the selection over the tickets of the open lanes in the order the board shows them, which a viewer who cannot
 // write has none of, and the line that says how many are selected and what they add up to.
 const wire = () => {
-  const { viewColumns, collapsed } = useBoardView();
+  const { openColumns } = useBoardView();
   const { canWrite } = useMeta();
   const { tickets } = useBoard();
   const { count: phrase } = useFormat();
-  state = useMultiSelect(() =>
-    canWrite.value
-      ? viewColumns.value.filter((c) => !collapsed.has(c.name)).flatMap((c) => c.tickets.map((t) => t.code))
-      : [],
-  );
+  state = useMultiSelect(() => (canWrite.value ? openColumns.value.flatMap((c) => c.tickets.map((t) => t.code)) : []));
   points = computed(() => {
     const chosen = new Set(state.selected.value);
     return tickets.value.filter((t) => chosen.has(t.code)).reduce((sum, t) => sum + (t.points ?? 0), 0);
@@ -48,9 +47,8 @@ const wire = () => {
  *   extendTo: (code: string) => void,
  *   selectLane: (column: string) => void,
  *   clear: () => void,
- *   points: import('vue').ComputedRef<number>,
  * }} The selected codes in board order, how many there are, the line that gives the count and the points of the selected
- *   cards, whether the viewer can select, the points, and the functions that change the selection.
+ *   cards, whether the viewer can select, and the functions that change the selection.
  */
 export const useBoardSelection = ({ clearOnLeave = false } = {}) => {
   if (!scope) {
@@ -61,6 +59,7 @@ export const useBoardSelection = ({ clearOnLeave = false } = {}) => {
   const { announce } = useAnnounce();
   const { viewColumns } = useBoardView();
 
+  // Announces how many cards are selected.
   const said = () => announce(`${state.count.value} selected`);
 
   const toggle = (code) => {
@@ -96,6 +95,5 @@ export const useBoardSelection = ({ clearOnLeave = false } = {}) => {
     extendTo,
     selectLane,
     clear,
-    points,
   };
 };

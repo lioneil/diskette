@@ -3,7 +3,8 @@
  * A ticket's card in a lane: the first image in its body as a cover, its type, code, points, title, labels, sprint,
  * counts and assignee, linking to the ticket.
  * It opens the ticket's menu by a right click, the Menu key, Shift+F10 or a long press, and keeps a ring while that
- * menu is open.
+ * menu is open. A writer selects it with a Ctrl, Command or Shift click, or with a tap at a phone width while a card
+ * is selected; a selected card takes the accent fill and says "selected" to a screen reader alone.
  */
 import { computed, useTemplateRef } from 'vue';
 import Badge from '@/components/feedback/Badge.vue';
