@@ -1,14 +1,17 @@
 <script setup>
+import { computed } from 'vue';
 import Button from '@/components/controls/Button.vue';
 import Block from '@/components/containers/Block.vue';
 import { useEnabledClick } from '@/composables/useEnabledClick.js';
+import { useSelectionBarCompact } from '@/composables/useSelectionBarCompact.js';
 import { makeColorProps } from '@/props/makeColorProps.js';
 import { makeDisabledProps } from '@/props/makeDisabledProps.js';
 
 /**
  * A ghost, small button for the selection bar. It names itself with `text`, which also shows beside the icon, and a
  * disabled one keeps its focus and its tooltip. Other attributes such as `aria-haspopup`, `aria-expanded` and `title`
- * pass to the `Button`. Slots: `icon`, before the text, and `trailing`, after it, hidden below 640 px.
+ * pass to the `Button`. Slots: `icon`, before the text, and `trailing`, after it, hidden while the bar's labels are
+ * hidden.
  */
 const props = defineProps({
   ...makeColorProps(),
@@ -24,6 +27,9 @@ const props = defineProps({
  */
 const emit = defineEmits(['click']);
 
+const isCompact = useSelectionBarCompact();
+const isIconOnly = computed(() => props.iconOnly || isCompact.value);
+
 const { onClick } = useEnabledClick(
   () => props.disabled,
   (event) => emit('click', event),
@@ -38,12 +44,17 @@ const { onClick } = useEnabledClick(
     :aria-label="props.text"
     :title="props.text"
     :aria-disabled="props.disabled || undefined"
-    :class="['selection-bar-action', { 'selection-bar-action-icon-only': props.iconOnly }]"
+    :class="[
+      'selection-bar-action',
+      { 'selection-bar-action-icon-only': isIconOnly, 'selection-bar-action-compact': isCompact },
+    ]"
     @click="onClick"
   >
     <slot name="icon" />
-    <Block v-if="!props.iconOnly" tag="span" class="selection-bar-action-text">{{ props.text }}</Block>
-    <Block v-if="$slots.trailing" tag="span" class="selection-bar-action-trailing"><slot name="trailing" /></Block>
+    <Block v-if="!isIconOnly" tag="span" class="selection-bar-action-text">{{ props.text }}</Block>
+    <Block v-if="$slots.trailing && !isCompact" tag="span" class="selection-bar-action-trailing"
+      ><slot name="trailing"
+    /></Block>
   </Button>
 </template>
 
@@ -53,14 +64,8 @@ const { onClick } = useEnabledClick(
   padding: 7px;
 }
 
-@media (max-width: 640px) {
-  .selection-bar-action-text,
-  .selection-bar-action-trailing {
-    display: none;
-  }
-
-  .selection-bar-action:not(.selection-bar-action-icon-only) {
-    padding: 7px 9px;
-  }
+/* While the bar hides its labels every button is as wide as its icon plus the padding of the compact bar */
+.selection-bar-action.selection-bar-action-compact {
+  padding: 7px 9px;
 }
 </style>

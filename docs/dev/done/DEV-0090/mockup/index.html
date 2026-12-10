@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Planning bulk actions mockup</title>
+<link rel="stylesheet" href="styles/imago-tokens.css" />
+<link rel="stylesheet" href="styles/retro-tokens.css" />
+<link rel="stylesheet" href="styles/mockup.css" />
+</head>
+<body data-tint="a">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-chevron-up" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-grip" viewBox="0 0 24 24"><circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/></symbol>
+    <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></symbol>
+    <symbol id="i-timer" viewBox="0 0 24 24"><line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></symbol>
+    <symbol id="i-arrow-up-to-line" viewBox="0 0 24 24"><path d="M5 3h14"/><path d="m18 13-6-6-6 6"/><path d="M12 7v14"/></symbol>
+    <symbol id="i-arrow-down-to-line" viewBox="0 0 24 24"><path d="M12 17V3"/><path d="m6 11 6 6 6-6"/><path d="M19 21H5"/></symbol>
+    <symbol id="i-arrow-up-down" viewBox="0 0 24 24"><path d="m21 16-4 4-4-4"/><path d="M17 20V4"/><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/></symbol>
+    <symbol id="i-list-checks" viewBox="0 0 24 24"><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/></symbol>
+    <symbol id="i-external-link" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+    <symbol id="i-archive" viewBox="0 0 24 24"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></symbol>
+    <symbol id="i-trash-2" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></symbol>
+    <symbol id="i-triangle-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+    <symbol id="i-p-critical" viewBox="0 0 24 24"><path d="m17 11-5-5-5 5M17 18l-5-5-5 5"/></symbol>
+    <symbol id="i-p-high" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></symbol>
+    <symbol id="i-p-medium" viewBox="0 0 24 24"><path d="M5 9h14M5 15h14"/></symbol>
+    <symbol id="i-p-low" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-p-trivial" viewBox="0 0 24 24"><path d="m7 6 5 5 5-5M7 13l5 5 5-5"/></symbol>
+    <symbol id="i-t-feature" viewBox="0 0 24 24"><path d="m12 3 2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></symbol>
+    <symbol id="i-t-task" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-t-bug" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-signal" viewBox="0 0 24 24"><path d="M2 20h.01"/><path d="M7 20v-4"/><path d="M12 20v-8"/><path d="M17 20V8"/><path d="M22 4v16"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+    <symbol id="i-ellipsis" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></symbol>
+    <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  </defs>
+</svg>
+
+<aside class="mock-panel" id="panel" aria-label="Review controls">
+  <button class="mock-panel-toggle" id="panelToggle" type="button" aria-expanded="true" aria-controls="panelBody">
+    Review controls <svg class="i s14" aria-hidden="true"><use href="#i-chevron-up"/></svg>
+  </button>
+  <form class="mock-panel-body" id="panelBody" onsubmit="return false">
+    <fieldset><legend>Theme</legend>
+      <label><input type="radio" name="theme" value="light" checked /> Imago Light</label>
+      <label><input type="radio" name="theme" value="dark" /> Imago Dark</label>
+      <label><input type="radio" name="theme" value="retro-light" /> Retro Light</label>
+      <label><input type="radio" name="theme" value="retro-dark" /> Retro Dark</label></fieldset>
+    <fieldset><legend>Width</legend>
+      <label><input type="radio" name="width" value="full" checked /> Full</label>
+      <label><input type="radio" name="width" value="800" /> 800 px</label>
+      <label><input type="radio" name="width" value="390" /> 390 px</label></fieldset>
+    <fieldset class="scenarios"><legend>Scenario</legend>
+      <button type="button" data-scenario="none">No selection</button>
+      <button type="button" data-scenario="three">3 selected</button>
+      <button type="button" data-scenario="menu">Row menu on selection</button>
+      <button type="button" data-scenario="archive">Archive dialog</button>
+      <button type="button" data-scenario="delete">Delete dialog</button>
+      <button type="button" data-scenario="updating">Updating 2 of 3</button>
+      <button type="button" data-scenario="refused">Partly refused</button></fieldset>
+    <fieldset class="choice"><legend>1. Phone bar</legend>
+      <label><input type="radio" name="phone" value="a" checked /> (a) Fold into More actions</label>
+      <label><input type="radio" name="phone" value="b" /> (b) Every button, tray scrolls</label></fieldset>
+    <fieldset class="choice"><legend>2. Assignee button text</legend>
+      <label><input type="radio" name="assignee" value="a" checked /> (a) Assign to</label>
+      <label><input type="radio" name="assignee" value="b" /> (b) Assignee</label></fieldset>
+    <fieldset class="choice"><legend>3. Dialog list</legend>
+      <label><input type="radio" name="list" value="a" checked /> (a) Ticket list with titles and points</label>
+      <label><input type="radio" name="list" value="b" /> (b) Codes in the message</label></fieldset>
+    <fieldset class="choice"><legend>4. Bar at 800 px</legend>
+      <label><input type="radio" name="narrow" value="a" checked /> (a) Icons only below the width the labelled bar needs</label>
+      <label><input type="radio" name="narrow" value="b" /> (b) Labels stay, tray scrolls</label>
+      <p class="note" id="barNote">The labelled bar needs ... px</p></fieldset>
+    <button type="button" class="copy-choices" id="copyChoices">Copy choices</button>
+  </form>
+</aside>
+
+<div class="frame" id="frame">
+  <header class="appbar">
+    <h1 class="appbar-title">Planning</h1>
+    <label class="search"><svg class="i s16" aria-hidden="true"><use href="#i-search"/></svg><input placeholder="Filter by code or title" aria-label="Filter tickets" /></label>
+    <button class="btn btn-primary" type="button"><svg class="i s16" aria-hidden="true"><use href="#i-plus"/></svg> Plan a sprint</button>
+  </header>
+
+  <main class="page">
+    <ul class="groups" id="groups" aria-label="Sprints and backlog"></ul>
+
+    <section class="mock-notes">
+      <h2>How to try it</h2>
+      <ul>
+        <li>Selection works as in the earlier mockup: the box, Ctrl or Cmd plus click, Shift plus click, X, Shift plus Up or Down, Ctrl or Cmd plus A, Escape. The bar keeps one Tab stop and Left and Right move between its buttons.</li>
+        <li>Pick "3 selected". The bar now has Priority, Assign to and More actions (Archive, Delete permanently). A pick in Priority or Assign to changes the rows, keeps the selection and returns focus to the button.</li>
+        <li>Archive and Delete permanently ask first. Cancel or Escape returns focus to the button or row that opened the dialog. Delete stays disabled until the field reads the ticket count. A confirmed batch counts "Archiving 2 of 3" or "Deleting 2 of 3", then the rows leave, the bar slides away and focus goes to the row below, else the row above, else the group chevron.</li>
+        <li>Right click a selected row, or press the Menu key on it, with 2 or more selected: the menu adds Priority, Assign to, Archive and Delete permanently. At 390 px menus rise as a bottom sheet and a submenu replaces the list, with a back row.</li>
+        <li>"Partly refused" archives the selection and refuses the second ticket: the others leave, the refused row stays selected and a warning toast names it.</li>
+        <li>At Full width the bar sits left of the review panel so the panel stays reachable; the real bar is centered in the window.</li>
+        <li>Choices 1 to 4 in the panel change this page. Choice 4 has a fixed measured width; Copy choices puts the current picks on the clipboard.</li>
+      </ul>
+    </section>
+  </main>
+</div>
+
+<div class="bar-wrap" id="barWrap" data-open="false">
+  <div class="bar" id="bar" role="toolbar" aria-label="Selected tickets" inert>
+    <span class="bar-count" id="barCount" aria-live="polite">0 selected</span>
+    <button class="btn btn-small btn-ghost" type="button" data-bar="all" data-fold aria-label="Select all" title="Select all" tabindex="0">
+      <svg class="i s16 compact-only" aria-hidden="true"><use href="#i-list-checks"/></svg><span class="label">Select all</span>
+    </button>
+    <span class="bar-sep" data-fold aria-hidden="true"></span>
+    <button class="btn btn-small btn-ghost" type="button" data-bar="sprint" data-toggle aria-haspopup="menu" aria-expanded="false" aria-label="Move to sprint" title="Move to sprint" tabindex="-1">
+      <svg class="i s16" aria-hidden="true"><use href="#i-timer"/></svg><span class="label">Move to sprint</span><svg class="i s14 chev" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+    </button>
+    <button class="btn btn-small btn-ghost" type="button" data-bar="top" data-fold aria-label="Move to the top" title="Move to the top" tabindex="-1">
+      <svg class="i s16" aria-hidden="true"><use href="#i-arrow-up-to-line"/></svg><span class="label">Move to the top</span>
+    </button>
+    <button class="btn btn-small btn-ghost" type="button" data-bar="bottom" data-fold aria-label="Move to the bottom" title="Move to the bottom" tabindex="-1">
+      <svg class="i s16" aria-hidden="true"><use href="#i-arrow-down-to-line"/></svg><span class="label">Move to the bottom</span>
+    </button>
+    <span class="bar-sep" data-fold aria-hidden="true"></span>
+    <button class="btn btn-small btn-ghost" type="button" data-bar="prio" data-toggle aria-haspopup="menu" aria-expanded="false" aria-label="Priority" title="Priority" tabindex="-1">
+      <svg class="i s16" aria-hidden="true"><use href="#i-signal"/></svg><span class="label">Priority</span><svg class="i s14 chev" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+    </button>
+    <button class="btn btn-small btn-ghost" type="button" data-bar="who" data-toggle aria-haspopup="menu" aria-expanded="false" data-fold aria-label="Assign to" title="Assign to" tabindex="-1">
+      <svg class="i s16" aria-hidden="true"><use href="#i-user"/></svg><span class="label" id="assignLabel">Assign to</span><svg class="i s14 chev" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+    </button>
+    <button class="btn btn-small btn-ghost btn-icon-only" type="button" data-bar="more" data-toggle aria-haspopup="menu" aria-expanded="false" aria-label="More actions" title="More actions" tabindex="-1">
+      <svg class="i s16" aria-hidden="true"><use href="#i-ellipsis"/></svg>
+    </button>
+    <span class="bar-sep" aria-hidden="true"></span>
+    <button class="btn btn-small btn-ghost btn-icon-only" type="button" data-bar="clear" aria-label="Clear selection" title="Clear selection" tabindex="-1">
+      <svg class="i s16" aria-hidden="true"><use href="#i-x"/></svg>
+    </button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<div class="scrim" id="scrim" hidden></div>
+<div class="dialog-wrap" id="dialogWrap" hidden>
+  <div class="dialog" id="dialog" role="alertdialog" aria-modal="true" aria-labelledby="dlgTitle" aria-describedby="dlgText">
+    <h2 class="dialog-title" id="dlgTitle"></h2>
+    <p class="dialog-text" id="dlgText"></p>
+    <ul class="dialog-list" id="dlgList"></ul>
+    <label class="dialog-field" id="dlgField" for="dlgInput"><span id="dlgFieldLabel"></span><input id="dlgInput" type="text" autocomplete="off" inputmode="numeric" /></label>
+    <div class="dialog-actions"><button class="btn btn-outline" type="button" id="dlgCancel">Cancel</button><button class="btn" type="button" id="dlgOk"></button></div>
+  </div>
+</div>
+<div class="drop-menu" id="menu" role="menu" hidden></div>
+<div class="drop-menu" id="submenu" role="menu" hidden></div>
+
+<script src="mockup.js"></script>
+</body>
+</html>

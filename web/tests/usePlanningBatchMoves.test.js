@@ -219,14 +219,14 @@ describe('a refused write', () => {
       return { ...card(code), ...fields, hash: 'saved' };
     });
     await usePlanningBatchMoves().moveTo(group('SPRINT-0003'));
-    expect(toasts()).toEqual([['Moved 2 of 3 tickets. Sprint SPRINT-0003 is full', 'warning']]);
+    expect(toasts()).toEqual([['Moved 2 of 3 tickets. Sprint SPRINT-0003 is full.', 'warning']]);
   });
 
   it('says the tickets could not move when every write is refused, and keeps every row selected', async () => {
     select('DEV-0001', 'DEV-0002', 'DEV-0007');
     editTicket.mockRejectedValue(refuse(400, 'The server is down'));
     await usePlanningBatchMoves().moveTo(group('SPRINT-0003'));
-    expect(toasts()).toEqual([['Could not move the tickets. The server is down', 'warning']]);
+    expect(toasts()).toEqual([['Could not move the tickets. The server is down.', 'warning']]);
     expect(selected()).toHaveLength(3);
     expect(card('DEV-0001').sprint).toBe('SPRINT-0002');
   });
@@ -244,13 +244,13 @@ describe('progress', () => {
     expect(batch.isBusy.value).toBe(false);
     const done = batch.moveTo(group('SPRINT-0003'));
     await vi.waitFor(() => expect(editTicket).toHaveBeenCalledTimes(1));
-    expect(batch.progress.value).toEqual({ done: 1, total: 3 });
+    expect(batch.progress.value).toEqual({ done: 1, total: 3, verb: 'Moving' });
     expect(batch.isBusy.value).toBe(true);
     await batch.moveTo(group('SPRINT-0003'));
     expect(editTicket).toHaveBeenCalledTimes(1);
     answers[0]();
     await vi.waitFor(() => expect(editTicket).toHaveBeenCalledTimes(2));
-    expect(batch.progress.value).toEqual({ done: 2, total: 3 });
+    expect(batch.progress.value).toEqual({ done: 2, total: 3, verb: 'Moving' });
     answers[1]();
     await vi.waitFor(() => expect(editTicket).toHaveBeenCalledTimes(3));
     answers[2]();
@@ -268,9 +268,9 @@ describe('progress', () => {
     });
     await usePlanningBatchMoves().moveTo(group('SPRINT-0003'));
     expect(seen).toEqual([
-      { done: 1, total: 3 },
-      { done: 2, total: 3 },
-      { done: 3, total: 3 },
+      { done: 1, total: 3, verb: 'Moving' },
+      { done: 2, total: 3, verb: 'Moving' },
+      { done: 3, total: 3, verb: 'Moving' },
     ]);
   });
 });
