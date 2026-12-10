@@ -15,13 +15,11 @@ vi.mock('@/composables/useTicketRoute.js', async () => {
   return { useTicketRoute: () => ({ code: ref(''), close: () => {}, open: () => {} }) };
 });
 
-const batch = vi.hoisted(() => ({ moveTo: vi.fn(), toEdge: vi.fn(), progress: null }));
+const batch = vi.hoisted(() => ({ moveTo: vi.fn(), toEdge: vi.fn() }));
 vi.mock('@/composables/usePlanningBatchMoves.js', async () => {
-  const { computed, ref } = await import('vue');
-  batch.progress = ref(null);
-  const isBusy = computed(() => batch.progress.value !== null);
+  const { usePlanningBatch } = await import('@/composables/usePlanningBatch.js');
   return {
-    usePlanningBatchMoves: () => ({ moveTo: batch.moveTo, toEdge: batch.toEdge, progress: batch.progress, isBusy }),
+    usePlanningBatchMoves: () => ({ moveTo: batch.moveTo, toEdge: batch.toEdge, isBusy: usePlanningBatch().isBusy }),
   };
 });
 
@@ -88,7 +86,11 @@ async function mount({ canWrite = true } = {}) {
   app = createApp({ render: () => h(PlanningMainWindow) });
   app.mount(root);
   await nextTick();
-  modules = { selection: usePlanningSelection(), view: usePlanningView() };
+  modules = {
+    selection: usePlanningSelection(),
+    view: usePlanningView(),
+    batch: (await import('@/composables/usePlanningBatch.js')).usePlanningBatch(),
+  };
 }
 
 const toolbar = () => document.body.querySelector('[role="toolbar"][aria-label="Selected tickets"]');
@@ -108,7 +110,7 @@ afterEach(() => {
   document.body.innerHTML = '';
   batch.moveTo.mockClear();
   batch.toEdge.mockClear();
-  batch.progress.value = null;
+  if (modules) modules.batch.progress.value = null;
 });
 
 describe('PlanningSelectionBar', () => {
@@ -132,7 +134,7 @@ describe('PlanningSelectionBar', () => {
     expect(toolbar().textContent).toContain('2 selected · 8 points');
   });
 
-  it('holds its buttons in order with a vertical divider after Select all and after Move to the bottom', async () => {
+  it('holds its buttons in order with a vertical divider after Select all, after Move to the bottom and before Clear selection', async () => {
     await mount();
     await select('DEV-0001', 'DEV-0002');
     const order = [...toolbar().querySelectorAll('button, hr')].map((el) =>
@@ -145,9 +147,13 @@ describe('PlanningSelectionBar', () => {
       'Move to the top',
       'Move to the bottom',
       '|',
+      'Priority',
+      'Assignee',
+      'More actions',
+      '|',
       'Clear selection',
     ]);
-    expect(toolbar().querySelectorAll('hr[aria-orientation="vertical"]')).toHaveLength(2);
+    expect(toolbar().querySelectorAll('hr[aria-orientation="vertical"]')).toHaveLength(3);
   });
 
   it('selects every selectable row with Select all and then disables it', async () => {
@@ -208,7 +214,7 @@ describe('PlanningSelectionBar', () => {
   it('shows how far a batch is and disables every button while it runs', async () => {
     await mount();
     await select('DEV-0001', 'DEV-0002', 'DEV-0003');
-    batch.progress.value = { done: 2, total: 3 };
+    modules.batch.progress.value = { done: 2, total: 3, verb: 'Moving' };
     await nextTick();
     expect(toolbar().textContent).toContain('Moving 2 of 3');
     for (const b of buttons()) expect(b.getAttribute('aria-disabled')).toBe('true');
