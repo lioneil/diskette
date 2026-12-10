@@ -197,6 +197,7 @@ describe('the Go to and Planning page groups', () => {
       ['Shift', 'N'],
       ['Shift', 'F'],
       ['Alt', '↑', '↓'],
+      ['Esc'],
     ]);
   });
 

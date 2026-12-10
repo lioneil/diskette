@@ -41,6 +41,33 @@ export const usePlanningSortable = (list, draggable) => {
   let sortable = null;
   // The faded copy of the dragged row that keeps its place in the source list, so no list changes height on a drag.
   let origin = null;
+  // Whether Escape ended the drag in progress, which then writes nothing.
+  let canceled = false;
+
+  // SortableJS ends its drag when the pointer is released on the document, so Escape sends it that release.
+  const onEscape = (e) => {
+    if (e.key !== 'Escape' || e.isComposing) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    canceled = true;
+    document.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, cancelable: true }));
+  };
+  // The release that follows a cancel would click the row it ends on, which opens the ticket, so the next click is
+  // swallowed. A new press ends the wait.
+  const swallowClick = () => {
+    const stop = () => {
+      window.removeEventListener('click', swallow, true);
+      window.removeEventListener('pointerdown', stop, true);
+    };
+    const swallow = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      stop();
+    };
+    window.addEventListener('click', swallow, true);
+    window.addEventListener('pointerdown', stop, true);
+  };
+  const stopListening = () => window.removeEventListener('keydown', onEscape, true);
 
   const showOrigin = (item) => {
     origin = item.cloneNode(true);
@@ -64,6 +91,8 @@ export const usePlanningSortable = (list, draggable) => {
   const onStart = (e) => {
     showOrigin(e.item);
     hold();
+    canceled = false;
+    window.addEventListener('keydown', onEscape, true);
     const code = e.item.dataset.code;
     const isSelectionDrag = isSelected(code) && count.value > 1;
     if (isSelectionDrag) begin(code, e.from.dataset.group, selected.value.slice());
@@ -91,6 +120,11 @@ export const usePlanningSortable = (list, draggable) => {
     e.item.remove();
     e.from.insertBefore(e.item, e.from.children[e.oldIndex] ?? null);
     end();
+    if (canceled) {
+      canceled = false;
+      swallowClick();
+      return;
+    }
     if (codes.length > 1) {
       const chosen = new Set(codes);
       // The drop line's place among the rows that stay: the dragged row counts, the other selected rows do not.
@@ -117,6 +151,7 @@ export const usePlanningSortable = (list, draggable) => {
   };
 
   const onEnd = (e) => {
+    stopListening();
     // The writes report their own failures, so a rejection here has nothing more to say.
     drop(e)
       .catch(() => {})
@@ -151,6 +186,7 @@ export const usePlanningSortable = (list, draggable) => {
   // Destroying a Sortable in the middle of its own drag ends that drag without an end event, so the drag state and the
   // hold on the live updates are ended here.
   const destroy = () => {
+    stopListening();
     hideOrigin();
     if (sortable && drag.value?.from === toValue(list)?.dataset.group) {
       end();

@@ -54,6 +54,8 @@ const GROUPS = [
       { keys: ['Shift', 'N'], label: 'New epic', key: 'N', action: 'newEpic', write: true },
       { keys: ['Shift', 'F'], label: 'Search the epics', key: 'F', action: 'searchEpics' },
       { keys: ['Alt', '↑', '↓'], label: 'Move the focused ticket within its group', write: true },
+      // Escape runs with a listener the drag adds on the window, so it has no action here.
+      { keys: ['Esc'], label: 'Cancel a drag', write: true },
     ],
   },
   {
