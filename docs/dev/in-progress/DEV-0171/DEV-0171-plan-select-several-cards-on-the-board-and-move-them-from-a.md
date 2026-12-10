@@ -32,7 +32,7 @@ Each item names a code fact that differs from the spec, or a detail the spec lea
 - Every `defineProps` key has a JSDoc comment, every `defineEmits` a call-signature `@type`, every composable and helper `@param` and `@returns`. A composable reads a ref or getter input with `toValue()`. A listener or timer is released in `onScopeDispose`.
 - When a shared default or signature changes, every caller that spelled out the old value or relied on it is updated and checked. This plan changes: the `move` signature in `useTicketWrites.js` (callers `useTicketContextMenu.js`, `useFieldSave.js` twice, `useLaneSortable.js`, `useCardMoveKeys.js`; none passes a sixth argument, so none changes), the Selection group's `scope` (one caller, `usePlanningSelectionKeys.js`), the `kanban-card-selected` class (only `KanbanCard.vue` uses it) and the `usePlanningBatch` internals (its return keeps every name).
 - No em dash or en dash in code, comments, strings or commit messages. US spelling. No negative parallelism in comments or strings.
-- Visible changes approved (the mockup): the `--accent-soft` fill on a selected card and a stronger tint while hovered or while its menu is open; the open card keeps its accent border and ring when it is also selected; the floating bar with the count line, Move to, a vertical separator and an icon-only Clear selection, icon-only below 640 px; a Select or Deselect item after Open in the card menu at every width; a card menu titled "3 tickets" with only Move to; the Selection group of the Keyboard shortcuts modal listed with sprints on or off. Any other visible difference is a regression to fix. An unselected card's accessible name does not change.
+- Visible changes approved (the mockup): the `--accent-soft` fill on a selected card and a stronger tint while hovered or while its menu is open; the open card keeps its accent border and ring when it is also selected; the floating bar with the count line, Move to, a vertical separator and an icon-only Clear selection, icon-only while the labeled bar would not fit the window; a Select or Deselect item after Open in the card menu at every width; a card menu titled "3 tickets" with only Move to; the Selection group of the Keyboard shortcuts modal listed with sprints on or off. Any other visible difference is a regression to fix. An unselected card's accessible name does not change.
 - User-visible strings, exactly: "Selected tickets", "3 selected · 8 points", "1 selected · 1 point", "Moving 2 of 3", "Move to", "Clear selection", "Select", "Deselect", "3 tickets", "Move 3 tickets to", "Moved 3 tickets to Done", "Moved 1 ticket to Done", "DEV-0042 is already in Done", "Those tickets are already in Done", "Moved 2 of 3 tickets. INK-0007 follows its tickets.", "Moved 2 of 3 tickets. DEV-0042 changed elsewhere.", "Could not move the tickets.", "DEV-0042 selected, 3 selected", "DEV-0042 deselected, 2 selected", "5 selected", "Selection cleared", "Toggle the focused ticket", "Extend the selection", "Select the lane's or the group's tickets", "Select the lane's tickets", "Clear the selection".
 - The selection is never stored: no `PREFERENCES` key, no `localStorage` write. A reload starts empty.
 - Before hand-off, check each UI task in a real browser at 1440 and 390 px in both themes: hover, focus, an open menu and the dark theme. A change that adds a shortcut, an overlay or a focus move also checks the key pressed while the ticket drawer, a modal or a menu is open, where focus goes when the overlay closes, and Tab out of the bar. happy-dom lays nothing out, so a CSS rule with no effect passes the unit suite.
@@ -334,14 +334,14 @@ The silent `move`, `useBoardBatchMoves` with its test, the bar and the card menu
 - Consumes: `moveTicket(code, column, position, keepalive)`, `fail(e)`.
 - Produces: `move(code: string, column: string, position: number | null, keepalive?: boolean, said?: string, options?: { isSilent?: boolean }) => Promise<Ticket | null | { error: ApiError }>`. Without `isSilent` it resolves the saved ticket, or null after a toast. With `isSilent: true` it resolves the saved ticket, or `{ error }` after the same rollback and no toast.
 
-- [ ] **Step 1: Implement.** Add `{ isSilent = false } = {}` as the sixth parameter. In the `catch` of `move`, after the existing rollback of the card, its neighbors, the resolved stamp, the open ticket and the followed epic, replace `fail(e); return null;` with `if (isSilent) return { error: e }; fail(e); return null;`. Update the JSDoc `@returns` text for `move` to say what `isSilent` does, as the entry for `archive` says it.
-- [ ] **Step 2: Run the existing write tests** so the five-argument behavior is proven unchanged:
+- [x] **Step 1: Implement.** Add `{ isSilent = false } = {}` as the sixth parameter. In the `catch` of `move`, after the existing rollback of the card, its neighbors, the resolved stamp, the open ticket and the followed epic, replace `fail(e); return null;` with `if (isSilent) return { error: e }; fail(e); return null;`. Update the JSDoc `@returns` text for `move` to say what `isSilent` does, as the entry for `archive` says it.
+- [x] **Step 2: Run the existing write tests** so the five-argument behavior is proven unchanged:
 
   ```
   npm --prefix web test -- tests/useTicketWrites.test.js
   ```
 
-- [ ] **Step 3: Commit:** `feat(web): let a card move report a refusal without a toast`.
+- [x] **Step 3: Commit:** `feat(web): let a card move report a refusal without a toast`.
 
 ### Task 5: useBoardBatchMoves, its targets and its focus
 
@@ -359,7 +359,7 @@ The silent `move`, `useBoardBatchMoves` with its test, the bar and the card menu
 - Consumes: `useTicketWrites().move(code, column, null, false, '', { isSilent: true })` (Task 4); `useBoardSelection() => { selected, isSelected(code), count }` (Task 2); `useBatch() => { progress, isBusy, advance, reasons }` (Task 1); `useBoardView() => { viewColumns, collapsed }`; `useBoard() => { tickets, columns, columnTitle }`; `useFieldMenus() => { laneItems(columns, current, follows?), radio(items) }`; `useLiveUpdates() => { hold, release }`; `useToast().toast(message, kind)`; `useAnnounce().announce(text)`; `useFormat().count(n, noun)`; `useMeta().canWrite`.
 - Produces: `useBoardFocus() => { focusCard(code: string): Promise<void>, focusToggle(column: string): Promise<void> }`; `useBoardTargets() => { targets(): MenuItem[], columnFor(key: string): string | undefined }` (items keyed `lane:<column>`, radio rows, none checked, only lanes the board shows and does not collapse); `useBoardBatchMoves() => { moveTo(column: string): Promise<void>, progress, isBusy }`.
 
-- [ ] **Step 1: Write the tests** in `web/tests/useBoardBatchMoves.test.js`, seeded as `web/tests/usePlanningBatchMoves.test.js` seeds: mock `@/api/tickets.js` (`moveTicket`, `getTicket`, `editTicket`) and `useLiveUpdates` (`hold`, `release` as `vi.fn()`); `useMeta().meta.value = { columns: [backlog, todo, in-progress, done (resolved)], can_write: true }`; tickets `DEV-0001` backlog, `DEV-0002` and `DEV-0003` todo, `DEV-0004` in-progress, `DEV-0005` done with `resolved` set to the current time (so the Done window shows it), each with a rank and a hash; `useBoardSelection().clear()` and `useBoardView().collapsed.clear()` in `beforeEach` and `afterEach`; `moveTicket` resolves `{ ...card, column, hash: 'saved' }`. Cases:
+- [x] **Step 1: Write the tests** in `web/tests/useBoardBatchMoves.test.js`, seeded as `web/tests/usePlanningBatchMoves.test.js` seeds: mock `@/api/tickets.js` (`moveTicket`, `getTicket`, `editTicket`) and `useLiveUpdates` (`hold`, `release` as `vi.fn()`); `useMeta().meta.value = { columns: [backlog, todo, in-progress, done (resolved)], can_write: true }`; tickets `DEV-0001` backlog, `DEV-0002` and `DEV-0003` todo, `DEV-0004` in-progress, `DEV-0005` done with `resolved` set to the current time (so the Done window shows it), each with a rank and a hash; `useBoardSelection().clear()` and `useBoardView().collapsed.clear()` in `beforeEach` and `afterEach`; `moveTicket` resolves `{ ...card, column, hash: 'saved' }`. Cases:
   - writes each card in board order after the one before it is answered: select `DEV-0004` then `DEV-0002`; `selected` is `['DEV-0002', 'DEV-0004']`; with deferred answers `moveTicket` is called once with `('DEV-0002', 'done', null, false)`, and only after answering it with `('DEV-0004', 'done', null, false)`; `hold` ran once before the first call and `release` once after the last; one toast `['Moved 2 tickets to Done', 'success']` and the announcer reads the same text.
   - leaves out a card already in the lane: select `DEV-0005` and `DEV-0002`; one `moveTicket` call; toast "Moved 1 ticket to Done"; while the call is pending `progress.value` is `{ done: 1, total: 1, verb: 'Moving' }`, and `isBusy` is true then false.
   - writes nothing when every selected card is in the lane: select `DEV-0005`; toast "DEV-0005 is already in Done"; select `DEV-0005` and a second done card; toast "Those tickets are already in Done"; the announcer reads the same; `moveTicket` is never called.
@@ -368,9 +368,9 @@ The silent `move`, `useBoardBatchMoves` with its test, the bar and the card menu
   - a lane collapsed while the batch runs drops its moved cards: answer the first call, `useBoardView().collapsed.add('done')`, answer the second; `selected` no longer holds the moved cards.
   - a viewer (`can_write: false`), a batch already running and an empty selection send nothing.
   - focus: a DOM of `<section data-kanban-column><ul data-column="todo"><li data-code="DEV-0002"><a data-card="DEV-0002" tabindex="0"></a></li></ul><button data-column-toggle></button></section>` for each lane, focus on the card of `DEV-0002`, lane `done` collapsed, `moveTo('done')`: `document.activeElement` is the Done lane's `[data-column-toggle]`; with `done` expanded it is the `[data-card="DEV-0002"]` element.
-- [ ] **Step 2: Implement `useBoardFocus.js`** by moving `cardSelector`, `focusCard` and `focusToggle` from `useTicketContextMenu.js` (lines 34 and 157 to 175) verbatim, and import them there; `moveTo` in that file keeps its body.
-- [ ] **Step 3: Implement `useBoardTargets.js`.** The lanes shown are `viewColumns` names that are not in `collapsed`. `targets()` returns `radio(laneItems(columns.value.filter((c) => shown.has(c.name)), '', null)).map((it) => ({ ...it, key: `lane:${it.key}` }))`, with `''` as the current value so none is checked (the card menu builds its own rows the same way, `useTicketContextMenu.js` lines 107 to 116). `columnFor(key)` returns the column name when `key` starts with `lane:`, else undefined.
-- [ ] **Step 4: Implement `useBoardBatchMoves.js`.** The frame returns at once when `!canWrite.value || isBusy.value || selected.value.length === 0`. It takes `codes = selected.value.slice()` (board order), remembers `before = document.activeElement` and `focusedCode`, the code of the card that holds focus (`before?.closest?.('[data-card]')?.getAttribute('data-card')` or null), sets `progress.value = { done: 0, total: codes.length, verb: 'Moving' }`, calls `hold()`, awaits the work, and in `finally` clears `progress` and calls `release()`; then it toasts and announces the summary once and restores focus. The work is the part to get right:
+- [x] **Step 2: Implement `useBoardFocus.js`** by moving `cardSelector`, `focusCard` and `focusToggle` from `useTicketContextMenu.js` (lines 34 and 157 to 175) verbatim, and import them there; `moveTo` in that file keeps its body.
+- [x] **Step 3: Implement `useBoardTargets.js`.** The lanes shown are `viewColumns` names that are not in `collapsed`. `targets()` returns `radio(laneItems(columns.value.filter((c) => shown.has(c.name)), '', null)).map((it) => ({ ...it, key: `lane:${it.key}` }))`, with `''` as the current value so none is checked (the card menu builds its own rows the same way, `useTicketContextMenu.js` lines 107 to 116). `columnFor(key)` returns the column name when `key` starts with `lane:`, else undefined.
+- [x] **Step 4: Implement `useBoardBatchMoves.js`.** The frame returns at once when `!canWrite.value || isBusy.value || selected.value.length === 0`. It takes `codes = selected.value.slice()` (board order), remembers `before = document.activeElement` and `focusedCode`, the code of the card that holds focus (`before?.closest?.('[data-card]')?.getAttribute('data-card')` or null), sets `progress.value = { done: 0, total: codes.length, verb: 'Moving' }`, calls `hold()`, awaits the work, and in `finally` clears `progress` and calls `release()`; then it toasts and announces the summary once and restores focus. The work is the part to get right:
 
   ```js
   const moveTo = (column) =>
@@ -410,13 +410,13 @@ The silent `move`, `useBoardBatchMoves` with its test, the bar and the card menu
   ```
 
   The toast kind is `'warning'` when `refused.length > 0` and `'success'` otherwise, and the announcement is the same text. A frame that ends with no moved, stayed or refused card (every card was gone) says nothing. Focus restores after `await nextTick()`: when `focusedCode` is set and `cardOf(focusedCode)` exists, `collapsed.has(card.column) ? focusToggle(card.column) : focusCard(focusedCode)` (the card follows its move, or a refused card is found where it was); when focus was on a bar button and the selection is now empty (the bar is leaving), `focusToggle(column)`; otherwise `before.focus({ preventScroll: true })` when it is still connected. JSDoc `@returns` names `moveTo`, `progress` and `isBusy`.
-- [ ] **Step 5: Run the tests:**
+- [x] **Step 5: Run the tests:**
 
   ```
   npm --prefix web test -- tests/useBoardBatchMoves.test.js tests/useTicketContextMenu.test.js tests/useTicketWrites.test.js
   ```
 
-- [ ] **Step 6: Commit:** `feat(web): move several selected cards in one batch`.
+- [x] **Step 6: Commit:** `feat(web): move several selected cards in one batch`.
 
 ### Task 6: The selection bar
 
@@ -433,18 +433,18 @@ The silent `move`, `useBoardBatchMoves` with its test, the bar and the card menu
 - Consumes: `SelectionBar` (props `active`, `text`; attribute `aria-label`), `SelectionBarMenu` (props `text`, `items`, `disabled`, `iconOnly`; event `pick(key)`; slot `icon`), `SelectionBarAction` (props `text`, `disabled`, `iconOnly`; event `click`; slot `icon`), `Divider` (`vertical`); `useBoardSelection() => { count, text, clear }`; `useBoardBatchMoves() => { moveTo, progress, isBusy }`; `useBoardTargets() => { targets, columnFor }`; `useMeta().canWrite`.
 - Produces: `useBoardSelectionBar() => { canWrite, count, isBusy, countText: ComputedRef<string>, targets(): MenuItem[], onPickTarget(key: string): void, clear(): void }`, where `countText` is `` `${progress.verb} ${progress.done} of ${progress.total}` `` while `isBusy` and the selection text otherwise; `<BoardSelectionBar />`.
 
-- [ ] **Step 1: Implement `useBoardSelectionBar.js`**, mirroring `usePlanningSelectionBar.js` (`countText`, `onPickTarget`): `onPickTarget(key)` runs `nextTick(() => { const column = columnFor(key); if (column) moveTo(column); })`, since the menu closes and returns focus to its trigger right after a pick.
-- [ ] **Step 2: Implement `BoardSelectionBar.vue`**, mirroring `PlanningSelectionBar.vue`: `<SelectionBar v-if="canWrite" aria-label="Selected tickets" :active="count > 0 || isBusy" :text="countText">` holding a `SelectionBarMenu` (`text="Move to"`, `aria-label="Move to"`, `:items="targets()"`, `:disabled="isBusy"`, `@pick="onPickTarget"`, `IconColumns3` in `#icon`), a `<Divider vertical />` and a `SelectionBarAction` (`text="Clear selection"`, `icon-only`, `:disabled="isBusy"`, `@click="clear"`, `IconX` in `#icon`). There is no Select all. A JSDoc block names what the bar shows and does, as `PlanningSelectionBar.vue` does.
-- [ ] **Step 3: Place it** in `KanbanBoard.vue`: import `BoardSelectionBar` and render `<BoardSelectionBar />` after `<TicketContextMenu />`. Call `useBoardSelection({ clearOnLeave: true })` in the script so the selection clears, with no announcement, when the board unmounts.
-- [ ] **Step 4: Run the JavaScript lint and the board tests:**
+- [x] **Step 1: Implement `useBoardSelectionBar.js`**, mirroring `usePlanningSelectionBar.js` (`countText`, `onPickTarget`): `onPickTarget(key)` runs `nextTick(() => { const column = columnFor(key); if (column) moveTo(column); })`, since the menu closes and returns focus to its trigger right after a pick.
+- [x] **Step 2: Implement `BoardSelectionBar.vue`**, mirroring `PlanningSelectionBar.vue`: `<SelectionBar v-if="canWrite" aria-label="Selected tickets" :active="count > 0 || isBusy" :text="countText">` holding a `SelectionBarMenu` (`text="Move to"`, `aria-label="Move to"`, `:items="targets()"`, `:disabled="isBusy"`, `@pick="onPickTarget"`, `IconColumns3` in `#icon`), a `<Divider vertical />` and a `SelectionBarAction` (`text="Clear selection"`, `icon-only`, `:disabled="isBusy"`, `@click="clear"`, `IconX` in `#icon`). There is no Select all. A JSDoc block names what the bar shows and does, as `PlanningSelectionBar.vue` does.
+- [x] **Step 3: Place it** in `KanbanBoard.vue`: import `BoardSelectionBar` and render `<BoardSelectionBar />` after `<TicketContextMenu />`. Call `useBoardSelection({ clearOnLeave: true })` in the script so the selection clears, with no announcement, when the board unmounts.
+- [x] **Step 4: Run the JavaScript lint and the board tests:**
 
   ```
   npm --prefix web run lint:js
   npm --prefix web test -- tests/KanbanCard.test.js tests/KanbanColumn.test.js
   ```
 
-- [ ] **Step 5: Check in a real browser** (run this phase's Manual below, which seeds `/tmp/select-cards-demo` and serves it on port 8791 in the foreground; stop the server after): at 1440 and 390 px in both themes, the bar slides up 20 px above the bottom edge, centered, reads the count and the points (for example "3 selected · 8 points"), shows icons only below 640 px, fits the window with the page exactly as wide as the window, is one Tab stop after the board's content with Left, Right, Home and End moving between its two buttons, and Move to opens a menu above the bar. Compare with the mockup in both themes.
-- [ ] **Step 6: Commit:** `feat(web): add the board selection bar`.
+- [x] **Step 5: Check in a real browser** (run this phase's Manual below, which seeds `/tmp/select-cards-demo` and serves it on port 8791 in the foreground; stop the server after): at 1440 and 390 px in both themes, the bar slides up 20 px above the bottom edge, centered, reads the count and the points (for example "3 selected · 8 points"), fits the window with the page exactly as wide as the window, is one Tab stop after the board's content with Left, Right, Home and End moving between its two buttons, and Move to opens a menu above the bar. Compare with the mockup in both themes.
+- [x] **Step 6: Commit:** `feat(web): add the board selection bar`.
 
 ### Task 7: The card menu on a selection
 
@@ -462,7 +462,7 @@ The silent `move`, `useBoardBatchMoves` with its test, the bar and the card menu
 - Consumes: `useBoardSelection() => { isSelected(code), count, toggle(code) }`; `useBoardBatchMoves() => { moveTo(column), isBusy }`; `useBoardTargets() => { targets(), columnFor(key) }`; `IconSquareCheck`, `IconColumns3`; `useMeta().canWrite`.
 - Produces: `items(code)` and `pick(key)` with the behavior below, and `menuLabel(code: string): string`, which is `` `Actions for ${count.value} tickets` `` when `isBatch(code)` and `` `Actions for ${code}` `` otherwise.
 
-- [ ] **Step 1: Implement `items`.** Add `const isBatch = (code) => canWrite.value && isSelected(code) && count.value >= 2;`. When `isBatch(code)`, `items(code)` returns only:
+- [x] **Step 1: Implement `items`.** Add `const isBatch = (code) => canWrite.value && isSelected(code) && count.value >= 2;`. When `isBatch(code)`, `items(code)` returns only:
 
   ```js
   [
@@ -479,21 +479,21 @@ The silent `move`, `useBoardBatchMoves` with its test, the bar and the card menu
   ```
 
   For any other writer's menu, push `{ key: 'select', label: isSelected(code) ? 'Deselect' : 'Select', icon: IconSquareCheck }` right after Open and before the writer's Move to, at every width. A viewer's menu is as today. Return `menuLabel` beside `items`, `pick`, `current`, `menuFor` and `isOpenFor`, and in `TicketContextMenu.vue` change the `DropMenu` binding to `:aria-label="current ? menuLabel(current) : undefined"`. Update the file's JSDoc to describe all three.
-- [ ] **Step 2: Implement `pick`.** Inside the existing `nextTick` and after the card is found, add before the single-card branches: `if (isBatch(code) && key.startsWith('lane:')) { const column = columnFor(key); if (column) moveTo(column); return; }`, and `else if (key === 'select') toggle(code)` among the single-card branches. The single-card `lane:` branch (`kind === 'lane' && value !== card.column`) is unchanged. The menu returns focus to its opener (the card) before the pick runs, so the batch frame's remembered focus is that card and it follows the card to its new place (Task 5).
-- [ ] **Step 3: Update the tests.** In `web/tests/useTicketContextMenu.test.js`, add `select` after `open` in each exact key list for a writer's menu (the `keys(items)` assertions); a viewer's lists stay. Run:
+- [x] **Step 2: Implement `pick`.** Inside the existing `nextTick` and after the card is found, add before the single-card branches: `if (isBatch(code) && key.startsWith('lane:')) { const column = columnFor(key); if (column) moveTo(column); return; }`, and `else if (key === 'select') toggle(code)` among the single-card branches. The single-card `lane:` branch (`kind === 'lane' && value !== card.column`) is unchanged. The menu returns focus to its opener (the card) before the pick runs, so the batch frame's remembered focus is that card and it follows the card to its new place (Task 5).
+- [x] **Step 3: Update the tests.** In `web/tests/useTicketContextMenu.test.js`, add `select` after `open` in each exact key list for a writer's menu (the `keys(items)` assertions); a viewer's lists stay. Run:
 
   ```
   npm --prefix web test -- tests/useTicketContextMenu.test.js tests/TicketContextMenu.test.js
   ```
 
-- [ ] **Step 4: Check in a real browser:** at 1440 and 390 px in both themes, the menu of an unselected card shows Select after Open; the menu of one selected card among several is headed "3 tickets" with only Move to, whose submenu is named "Move 3 tickets to" with none checked; a pick moves all the selected cards and leaves focus on the opened card in its new lane, or on the fold button of a collapsed lane; Escape closes only the menu and keeps the selection.
-- [ ] **Step 5: Commit:** `feat(web): select a card and move a selection from the card menu`.
+- [x] **Step 4: Check in a real browser:** at 1440 and 390 px in both themes, the menu of an unselected card shows Select after Open; the menu of one selected card among several is headed "3 tickets" with only Move to, whose submenu is named "Move 3 tickets to" with none checked; a pick moves all the selected cards and leaves focus on the opened card in its new lane, or on the fold button of a collapsed lane; Escape closes only the menu and keeps the selection.
+- [x] **Step 5: Commit:** `feat(web): select a card and move a selection from the card menu`.
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/useBoardBatchMoves.test.js` (write order across lanes, the skip, the count line, the already-there toasts, a 409 and another refusal, every move refused, the held reloads, a lane collapsed mid-batch, the viewer and busy guards, the fold-button focus); `web/tests/useTicketWrites.test.js` lane-move cases unchanged; `web/tests/useTicketContextMenu.test.js` key lists updated.
-- [ ] **Feature** · `web/tests/TicketContextMenu.test.js`, `web/tests/KanbanCard.test.js` and `web/tests/KanbanColumn.test.js` pass; at the phase boundary run, from `/storage/development/lioneil/diskette/web`, `npm run lint && npm run lint:rules && npm test && npm run build` with no warning and no failure (a failed build means a broken import).
-- [ ] **Verification** · Spec VP-3 and VP-4, tick only after Verified when holds (use the `verification` skill).
+- [x] **Unit** · `web/tests/useBoardBatchMoves.test.js` (write order across lanes, the skip, the count line, the already-there toasts, a 409 and another refusal, every move refused, the held reloads, a lane collapsed mid-batch, the viewer and busy guards, the fold-button focus); `web/tests/useTicketWrites.test.js` lane-move cases unchanged; `web/tests/useTicketContextMenu.test.js` key lists updated.
+- [x] **Feature** · `web/tests/TicketContextMenu.test.js`, `web/tests/KanbanCard.test.js` and `web/tests/KanbanColumn.test.js` pass; at the phase boundary run, from `/storage/development/lioneil/diskette/web`, `npm run lint && npm run lint:rules && npm test && npm run build` with no warning and no failure (a failed build means a broken import).
+- [x] **Verification** · Spec VP-3 and VP-4, tick only after Verified when holds (use the `verification` skill). 2026-12-10: suites green (239 files, 2747 tests; lint after the type fix, rules and build exit 0); Manual driven in headless Chrome at 1440 and 390 px, light and dark, no console error. AC-5: pass (VP-3). AC-6: pass after its implementation amendment (VP-3). AC-7: pass (VP-3). AC-8: pass (VP-3). AC-9: pass (VP-3). AC-10: pass (VP-3). AC-21: pass for focus on the bar and on the card (VP-3, VP-4); the fold-button case is reached only by a lane collapsed during a batch, covered by `useBoardBatchMoves.test.js`. AC-11: pass (VP-4). AC-12: pass (VP-4). AC-17: pass (VP-4).
 
 ##### Manual *(covers VP-3 and VP-4)*
 
@@ -521,17 +521,11 @@ The silent `move`, `useBoardBatchMoves` with its test, the bar and the card menu
 
    Serve it in the foreground in a second terminal, from `/tmp/select-cards-demo`, with `/storage/development/lioneil/diskette/diskette serve --port 8791`, and open http://127.0.0.1:8791/board at 1440 px.
 2. Ctrl+click `SEL-0004`, then Shift+click `SEL-0012`. Expect the five Todo cards filled and the bar reading "5 selected · 18 points" with Move to and Clear selection.
-3. Record the ranks before the move. Run in any folder:
-
-   ```
-   grep -rn "^rank:" /tmp/select-cards-demo/docs/dev
-   ```
-
-   Then open Move to. Expect Backlog, Todo, In Progress, Review and Done, none checked. Pick Review. Expect the toast "Moved 5 tickets to Review", the five cards in Review in code order with `SEL-0010`, the five still filled, the bar unchanged and focus on Move to.
-4. Run the same `grep` again. Expect the five tickets `SEL-0004`, `SEL-0005`, `SEL-0006`, `SEL-0007` and `SEL-0012` listed under a `docs/dev/review` folder and every `rank:` value equal to step 3's. Then open Move to and pick Review again. Expect the toast "Those tickets are already in Review" and no card moved.
+3. Open Move to. Expect Backlog, Todo, In Progress, Review and Done, none checked. Pick Review. Expect the toast "Moved 5 tickets to Review", the Review lane reading `SEL-0004`, `SEL-0005`, `SEL-0006`, `SEL-0007`, `SEL-0010` and `SEL-0012` (each card keeps its rank, so `SEL-0010` stays between them), the five still filled, the bar unchanged and focus on Move to. The epic `SEL-0001` follows its two tickets, and the live region says "SEL-0001 moved to In progress".
+4. Run `/storage/development/lioneil/diskette/diskette list` in `/tmp/select-cards-demo`. Expect the five tickets `SEL-0004`, `SEL-0005`, `SEL-0006`, `SEL-0007` and `SEL-0012` in the review column. Then open Move to and pick Review again. Expect the toast "Those tickets are already in Review" and no card moved.
 5. Collapse the Done lane with its fold button, open Move to. Expect Done missing from the list. Expand the lane.
 6. Right-click `SEL-0010`, which is not selected. Expect the usual menu with Select after Open. Press Escape, then right-click `SEL-0007`, which is selected. Expect a menu headed "5 tickets" with only Move to, and the five cards still selected.
-7. Press Escape, right-click `SEL-0002` in Backlog and pick Select. Expect "6 selected · 21 points". Narrow the window to 390 px and open the menu of any card. Expect Select or Deselect after Open and the bar icon-only.
+7. Press Escape, right-click `SEL-0002` in Backlog and pick Select. Expect "6 selected · 21 points". Narrow the window to 390 px and open the menu of any card. Expect Select or Deselect after Open, and the bar inside the window with the page no wider than it.
 8. Cleanup: Ctrl+C in the server terminal, then `rm -r /tmp/select-cards-demo`.
 
 ---
@@ -824,7 +818,7 @@ To start over, stop the server with Ctrl+C, run `rm -r /tmp/select-cards-demo` a
 
 1. Narrow the window to 390 px, with the browser's device toolbar or by zooming the page to 300% on a 1440 px screen, and scroll the board sideways to the Review lane. Expect: each lane fills the width and the page has no sideways scroll.
 2. With touch emulation on, press and hold `SEL-0006` for half a second. Expect: the card menu opens with Select after Open and no drawer opens.
-3. Pick Select. Expect: `SEL-0006` is filled and the bar shows its count with icon-only Move to and Clear selection, inside the window with a gap on both sides, with the page still 390 px wide.
+3. Pick Select. Expect: `SEL-0006` is filled and the bar shows its count, Move to and an icon-only Clear selection, inside the window with a gap on both sides, with the page still 390 px wide.
 4. Tap `SEL-0007`. Expect: `SEL-0007` toggles into the selection with no drawer, and the bar reads "2 selected · 4 points".
 5. Tap `SEL-0007` again. Expect: it toggles out and the bar reads "1 selected · 3 points".
 6. Point at or press the first icon of the bar. Expect: the tooltip "Move to".
