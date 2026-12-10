@@ -798,33 +798,35 @@ To start over, stop the server with Ctrl+C, run `rm -r /tmp/select-cards-demo` a
 
 1. Click the card `SEL-0004` in Review, then press Escape. Expect: the drawer opens and closes, with a focus ring on `SEL-0004`.
 2. Press X. Expect: `SEL-0004` is filled and the bar reads "1 selected · 2 points".
-3. Press Shift+Down. Expect: `SEL-0005` is added, focus moves to it and the bar reads "2 selected · 10 points".
-4. Press Shift+Down twice more. Expect: `SEL-0006` then `SEL-0007` are added and the bar reads "4 selected · 14 points".
-5. Press Shift+Down again. Expect: nothing changes and focus stays on `SEL-0007`, the last card of Review.
-6. Press Shift+Up. Expect: `SEL-0007` is removed, focus moves to `SEL-0006` and the bar reads "3 selected · 13 points".
-7. Press Escape. Expect: the selection clears and the bar slides away.
-8. Press Ctrl+A (Command+A on a Mac) with focus on `SEL-0006`. Expect: the four Review cards are filled, no card in another lane is, and the bar reads "4 selected · 14 points".
-9. Press X on `SEL-0006`. Expect: `SEL-0006` loses its fill and the bar reads "3 selected · 11 points".
-10. Press `/` and type `SEL-0004`. Expect: only `SEL-0004` shows, `SEL-0005` and `SEL-0007` leave the selection and the bar reads "1 selected · 2 points".
-11. Press Ctrl+A (Command+A) in the filter field. Expect: the field's text is highlighted and the bar still reads "1 selected · 2 points".
-12. Press Escape. Expect: the selection clears and the field keeps `SEL-0004`.
-13. Press Escape again. Expect: the filter clears and every card returns.
-14. Click `SEL-0004`, then press Escape and X. Expect: the drawer opens and closes, and the bar reads "1 selected · 2 points".
-15. Click `SEL-0004` again. Expect: the drawer opens with `SEL-0004` filled.
-16. Click the ticket title in the drawer. Expect: it becomes an editable field.
-17. Press Escape. Expect: the edit is cancelled, the drawer stays open and the bar still reads "1 selected · 2 points".
-18. Press Escape. Expect: the drawer closes and `SEL-0004` stays selected.
-19. Press Escape. Expect: the selection clears.
+3. Click Clear selection in the bar, then press X. Expect: the bar slides away with focus back on `SEL-0004`, and X fills it again, with the bar reading "1 selected · 2 points".
+4. Press Shift+Down. Expect: `SEL-0005` is added, focus moves to it and the bar reads "2 selected · 10 points".
+5. Press Shift+Down twice more. Expect: `SEL-0006` then `SEL-0007` are added and the bar reads "4 selected · 14 points".
+6. Press Shift+Down again. Expect: nothing changes and focus stays on `SEL-0007`, the last card of Review.
+7. Press Shift+Up. Expect: `SEL-0007` is removed, focus moves to `SEL-0006` and the bar reads "3 selected · 13 points".
+8. Press Escape. Expect: the selection clears and the bar slides away.
+9. Press Ctrl+A (Command+A on a Mac) with focus on `SEL-0006`. Expect: the four Review cards are filled, no card in another lane is, and the bar reads "4 selected · 14 points".
+10. Press X on `SEL-0006`. Expect: `SEL-0006` loses its fill and the bar reads "3 selected · 11 points".
+11. Press `/` and type `SEL-0004`. Expect: only `SEL-0004` shows, `SEL-0005` and `SEL-0007` leave the selection and the bar reads "1 selected · 2 points".
+12. Press Ctrl+A (Command+A) in the filter field. Expect: the field's text is highlighted and the bar still reads "1 selected · 2 points".
+13. Press Escape. Expect: the selection clears and the field keeps `SEL-0004`.
+14. Press Escape again. Expect: the filter clears and every card returns.
+15. Click `SEL-0004`, then press Escape and X. Expect: the drawer opens and closes, and the bar reads "1 selected · 2 points".
+16. Click `SEL-0004` again. Expect: the drawer opens with `SEL-0004` filled.
+17. Click the ticket title in the drawer. Expect: it becomes an editable field.
+18. Press Escape. Expect: the edit is cancelled, the drawer stays open and the bar still reads "1 selected · 2 points".
+19. Press Escape. Expect: the selection clears and the drawer stays open. Cancelling the edit leaves focus on the page, outside the drawer, so the board takes this Escape first.
+20. Press Escape. Expect: the drawer closes.
 
 #### On a phone width
 
 1. Narrow the window to 390 px, with the browser's device toolbar or by zooming the page to 300% on a 1440 px screen, and scroll the board sideways to the Review lane. Expect: each lane fills the width and the page has no sideways scroll.
 2. With touch emulation on, press and hold `SEL-0006` for half a second. Expect: the card menu opens with Select after Open and no drawer opens.
 3. Pick Select. Expect: `SEL-0006` is filled and the bar shows its count, Move to and an icon-only Clear selection, inside the window with a gap on both sides, with the page still 390 px wide.
-4. Tap `SEL-0007`. Expect: `SEL-0007` toggles into the selection with no drawer, and the bar reads "2 selected · 4 points".
-5. Tap `SEL-0007` again. Expect: it toggles out and the bar reads "1 selected · 3 points".
-6. Point at or press the first icon of the bar. Expect: the tooltip "Move to".
-7. Tap the X icon. Expect: the bar slides away. Tap `SEL-0006`. Expect: the drawer opens, since nothing is selected. Close it and restore the window width.
+4. Scroll the Review lane down to its end. Expect: its New ticket button shows whole above the bar.
+5. Tap `SEL-0007`. Expect: `SEL-0007` toggles into the selection with no drawer, and the bar reads "2 selected · 4 points".
+6. Tap `SEL-0007` again. Expect: it toggles out and the bar reads "1 selected · 3 points".
+7. Point at or press the first icon of the bar. Expect: the tooltip "Move to".
+8. Tap the X icon. Expect: the bar slides away. Tap `SEL-0006`. Expect: the drawer opens, since nothing is selected. Close it and restore the window width.
 
 #### A refused move
 
