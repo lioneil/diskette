@@ -441,7 +441,7 @@ The bar's Priority, Assignee and More actions, the phone fold, the label hiding 
 
   Given `fit`, it measures and provides the ref; called with none, it injects the ref the enclosing `SelectionBar` provided, or a ref that stays `false` when there is none, as `useModal` returns the enclosing modal's state.
 
-- [ ] **Step 1: The composable.** In `useSelectionBarCompact.js` follow `useModal.js` for the `Symbol` key and the provide and inject form, and `useChipFit.js` for the observer (`typeof ResizeObserver !== 'undefined'` guard, `observe` on the strip, released with `onScopeDispose`). The fit, run on mount, on a strip resize and when `watched()` changes (the tray appearing counts, so watch the tray ref too):
+- [x] **Step 1: The composable.** In `useSelectionBarCompact.js` follow `useModal.js` for the `Symbol` key and the provide and inject form, and `useChipFit.js` for the observer (`typeof ResizeObserver !== 'undefined'` guard, `observe` on the strip, released with `onScopeDispose`). The fit, run on mount, on a strip resize and when `watched()` changes (the tray appearing counts, so watch the tray ref too):
 
   ```js
   // Labels show while measuring, so the width read is the labelled one. The tray's scrollWidth is its content width
@@ -464,17 +464,17 @@ The bar's Priority, Assignee and More actions, the phone fold, the label hiding 
   ```
 
   The reset and the second pass happen in microtasks before the browser paints, so no frame shows the labels while the bar is compact. A resize of the tray itself never starts a fit; only the strip's width does, so turning labels on and off cannot loop. The phone fold changes the buttons only at 760 px, a window resize, which resizes the strip.
-- [ ] **Step 2: `SelectionBar.vue`.** Give the root `Flex` a `ref="strip"`, read it with `useComponentElement(strip)` as the tray is read, and call `useSelectionBarCompact({ strip: stripElement, tray: trayElement, watched: () => [props.text, props.active] })`. Store `defineProps` in `props`. Add to the doc comment that every action shows its icon alone while the labelled bar would overflow.
-- [ ] **Step 3: `SelectionBarAction.vue`.** Call `useSelectionBarCompact()` with no argument. A computed `isIconOnly` is `props.iconOnly || compact.value`. The `selection-bar-action-icon-only` class and the `v-if` on the text use `isIconOnly`, and the trailing slot's `v-if` is `$slots.trailing && !compact`. Delete the `@media (max-width: 640px)` block. The `title` and `aria-label` stay `props.text`, so a hidden label is still the button's tooltip and its accessible name. Update the doc comment: the `trailing` slot is "hidden while the bar's labels are hidden".
-- [ ] **Step 4: Run the existing tests:**
+- [x] **Step 2: `SelectionBar.vue`.** Give the root `Flex` a `ref="strip"`, read it with `useComponentElement(strip)` as the tray is read, and call `useSelectionBarCompact({ strip: stripElement, tray: trayElement, watched: () => [props.text, props.active] })`. Store `defineProps` in `props`. Add to the doc comment that every action shows its icon alone while the labelled bar would overflow.
+- [x] **Step 3: `SelectionBarAction.vue`.** Call `useSelectionBarCompact()` with no argument. A computed `isIconOnly` is `props.iconOnly || compact.value`. The `selection-bar-action-icon-only` class and the `v-if` on the text use `isIconOnly`, and the trailing slot's `v-if` is `$slots.trailing && !compact`. Delete the `@media (max-width: 640px)` block. The `title` and `aria-label` stay `props.text`, so a hidden label is still the button's tooltip and its accessible name. Update the doc comment: the `trailing` slot is "hidden while the bar's labels are hidden".
+- [x] **Step 4: Run the existing tests:**
 
   ```
   npm --prefix web test -- tests/SelectionBar.test.js tests/SelectionBarAction.test.js
   ```
 
   Expect every case to pass.
-- [ ] **Step 5: Check in a real browser** on the demo project from the User Testing Guide (`make build`, then `diskette serve` in the foreground, stopped with Ctrl+C): with three rows selected, drag the window from 1440 px down to 390 px and read the bar's width where the labels switch, in the light and dark themes; confirm no sideways page scroll and no scrollbar inside the tray at any width, and that the switch width moves when the count text grows ("Updating 2 of 3" is shorter than "3 selected · 16 points", so check the longer one).
-- [ ] **Step 6: Commit:** `feat(web): hide selection bar labels while the bar would overflow`.
+- [x] **Step 5: Check in a real browser** on the demo project from the User Testing Guide (`make build`, then `diskette serve` in the foreground, stopped with Ctrl+C): with three rows selected, drag the window from 1440 px down to 390 px and read the bar's width where the labels switch, in the light and dark themes; confirm no sideways page scroll and no scrollbar inside the tray at any width, and that the switch width moves when the count text grows ("Updating 2 of 3" is shorter than "3 selected · 16 points", so check the longer one).
+- [x] **Step 6: Commit:** `feat(web): hide selection bar labels while the bar would overflow`.
 
 ### Task 6: The bar's buttons, menus and fold
 
@@ -502,7 +502,7 @@ The bar's Priority, Assignee and More actions, the phone fold, the label hiding 
   onPickMore: (key: string) => void
   ```
 
-- [ ] **Step 1: The composable.** In `usePlanningSelectionBar.js`:
+- [x] **Step 1: The composable.** In `usePlanningSelectionBar.js`:
   - `countText` reads `` `${progress.value.verb} ${progress.value.done} of ${progress.value.total}` `` while `isBusy`, and `progress` and `isBusy` come from `usePlanningBatch()`.
   - `isPhone = useMediaQuery('(max-width: 760px)')`, as `web/src/components/board/SortControl.vue` line 43 does.
   - `priorityLabel` and `assigneeLabel` are `` `Priority of ${count.value} tickets` `` and `` `Assignee of ${count.value} tickets` ``.
@@ -510,20 +510,20 @@ The bar's Priority, Assignee and More actions, the phone fold, the label hiding 
   - `moreItems()` lists, while `isPhone` holds, Select all (key `select-all`, icon `IconListChecks`, disabled when `allSelected`), Move to the top (`top`, `IconArrowUpToLine`, disabled when `!canReorder`, `hint: topTitle`), Move to the bottom (`bottom`, `IconArrowDownToLine`, same), Assignee (`assignee`, `IconUser`, `submenu: assigneeItems()`, `submenuLabel: assigneeLabel`), then `{ separator: true }`; and always Archive (`archive`, `IconArchive`) and Delete permanently (`delete`, `IconTrash2`, `danger: true`). Mirror the item shape of `batchItems` in `usePlanningRowMenu.js`.
   - `onPickMore(key)` runs a tick after the menu closes: `select-all` calls `selectAll()`, `top` and `bottom` call `toEdge(key)`, `archive` calls `archive()`, `delete` calls `remove()`, and a key starting `assignee:` calls `setField('assignee', value)`. The menu closing returns focus to More actions first, so a dialog's opener is that button.
   - Update the JSDoc `@returns`.
-- [ ] **Step 2: The markup.** In `PlanningSelectionBar.vue`, after the Move to the bottom button, in this order: a vertical `Divider`; a Priority `DropMenu` (`:items="priorityItems()"`, `role="menuitem"`, `:keep-open="false"`, `:aria-label="priorityLabel"`, `@pick="onPickField"`) whose `#trigger` slot is a `SelectionBarAction` with `text="Priority"`, `aria-haspopup="menu"`, `:aria-expanded="open"`, `:disabled="isBusy"`, `IconSignal` in `#icon` and `IconChevronDown` in `#trailing`, as the Move to sprint trigger is written; an Assignee `DropMenu` the same with `IconUser`, `text="Assignee"`, `:items="assigneeItems()"`, `:aria-label="assigneeLabel"`; a More actions `DropMenu` (`:items="moreItems()"`, `aria-label="More actions"`, `@pick="onPickMore"`) whose trigger is a `SelectionBarAction` with `text="More actions"`, `icon-only`, `IconEllipsis` and the same aria props; a vertical `Divider`; then Clear selection as today. While `isPhone` holds, leave out the Select all button with its divider, Move to the top, Move to the bottom, the Assignee menu, and the divider before Priority, with `v-if="!isPhone"` on each, so the phone bar reads Move to sprint, Priority, More actions, a divider and Clear selection, as the approved mockup draws it. Update the component's doc comment to list the new buttons and the fold.
-- [ ] **Step 3: Update `web/tests/PlanningSelectionBar.test.js`.** The existing cases keep their meaning:
+- [x] **Step 2: The markup.** In `PlanningSelectionBar.vue`, after the Move to the bottom button, in this order: a vertical `Divider`; a Priority `DropMenu` (`:items="priorityItems()"`, `role="menuitem"`, `:keep-open="false"`, `:aria-label="priorityLabel"`, `@pick="onPickField"`) whose `#trigger` slot is a `SelectionBarAction` with `text="Priority"`, `aria-haspopup="menu"`, `:aria-expanded="open"`, `:disabled="isBusy"`, `IconSignal` in `#icon` and `IconChevronDown` in `#trailing`, as the Move to sprint trigger is written; an Assignee `DropMenu` the same with `IconUser`, `text="Assignee"`, `:items="assigneeItems()"`, `:aria-label="assigneeLabel"`; a More actions `DropMenu` (`:items="moreItems()"`, `aria-label="More actions"`, `@pick="onPickMore"`) whose trigger is a `SelectionBarAction` with `text="More actions"`, `icon-only`, `IconEllipsis` and the same aria props; a vertical `Divider`; then Clear selection as today. While `isPhone` holds, leave out the Select all button with its divider, Move to the top, Move to the bottom, the Assignee menu, and the divider before Priority, with `v-if="!isPhone"` on each, so the phone bar reads Move to sprint, Priority, More actions, a divider and Clear selection, as the approved mockup draws it. Update the component's doc comment to list the new buttons and the fold.
+- [x] **Step 3: Update `web/tests/PlanningSelectionBar.test.js`.** The existing cases keep their meaning:
   - Replace the `progress` and `isBusy` of the `usePlanningBatchMoves.js` mock with nothing (the mock keeps `moveTo` and `toEdge`); in `mount()` read the real frame (`modules.batch = (await import('@/composables/usePlanningBatch.js')).usePlanningBatch()`), and in the running-batch case and `afterEach` set `modules.batch.progress.value` to `{ done: 2, total: 3, verb: 'Moving' }` and `null`.
   - The button order case expects `Select all`, `|`, `Move to sprint`, `Move to the top`, `Move to the bottom`, `|`, `Priority`, `Assignee`, `More actions`, `|`, `Clear selection`, and three vertical dividers.
   - The running-batch case still expects "Moving 2 of 3" and every button `aria-disabled`.
-- [ ] **Step 4: Run it:**
+- [x] **Step 4: Run it:**
 
   ```
   npm --prefix web test -- tests/PlanningSelectionBar.test.js tests/SelectionBar.test.js tests/SelectionBarAction.test.js
   ```
 
   Expect every case to pass.
-- [ ] **Step 5: Check in a real browser** on the demo project: the buttons in order at 1440 px with labels; the Priority and Assignee menus with the check only for a shared value; More actions listing Archive and Delete permanently in the danger color; the same at 800 px (icons only, text as tooltips), at 390 px (the folded bar and the bottom sheet with Assignee as a submenu), in both themes and a Retro theme; hover, focus, Left and Right across the bar, Escape from a menu returning focus to its button. Stop the server with Ctrl+C.
-- [ ] **Step 6: Commit:** `feat(web): add Priority, Assignee and More actions to the Planning selection bar`.
+- [x] **Step 5: Check in a real browser** on the demo project: the buttons in order at 1440 px with labels; the Priority and Assignee menus with the check only for a shared value; More actions listing Archive and Delete permanently in the danger color; the same at 800 px (icons only, text as tooltips), at 390 px (the folded bar and the bottom sheet with Assignee as a submenu), in both themes and a Retro theme; hover, focus, Left and Right across the bar, Escape from a menu returning focus to its button. Stop the server with Ctrl+C.
+- [x] **Step 6: Commit:** `feat(web): add Priority, Assignee and More actions to the Planning selection bar`.
 
 ### Task 7: The row menu of a selected row
 
@@ -540,23 +540,23 @@ The bar's Priority, Assignee and More actions, the phone fold, the label hiding 
 - Consumes: `usePlanningBatchEdits()` (`setField`, `archive`, `remove`, `priorityItems`, `assigneeItems`); `usePlanningBatch().isBusy`.
 - Produces: no new export; `items(code)` and `pick(key)` change for a batch.
 
-- [ ] **Step 1: `batchItems`.** After the three moves add `{ separator: true }`, a Priority item (`key: 'priority'`, `label: 'Priority'`, `icon: IconSignal`, `submenu: priorityItems()`, `submenuLabel: \`Priority of ${count.value} tickets\``, `disabled: isBusy.value`), an Assignee item the same with `IconUser` and `assigneeItems()`, `{ separator: true }`, Archive (`key: 'archive'`, `icon: IconArchive`, `disabled: isBusy.value`) and Delete permanently (`key: 'delete'`, `icon: IconTrash2`, `danger: true`, `disabled: isBusy.value`). `isBusy` comes from `usePlanningBatch()`; the file's `usePlanningBatchMoves` import keeps `moveTo` and `toEdge`.
-- [ ] **Step 2: `pick`.** Inside the `nextTick` callback, before the existing branches, route for a batch: `key === 'archive'` calls the batch `archive()`, `key === 'delete'` calls `remove()`, and a key starting `priority:` or `assignee:` calls `setField(field, value)` with `value` being everything after the first colon. Each is guarded by `isBatch(code)`, as `top`, `bottom` and `to:` are, so an unselected row keeps `removeRow(code, () => confirmArchive(code))`. Update the doc comment to list the selection menu's items.
-- [ ] **Step 3: Update `web/tests/usePlanningRowMenu.test.js`.** The batch menu case (line 193) expects the keys `3 tickets`, `move-to`, `top`, `bottom`, then the separator, `priority`, `assignee`, the separator, `archive`, `delete`, and the labels in the same order. The busy case (line 244) sets the frame's progress (`usePlanningBatch().progress.value = { done: 1, total: 3, verb: 'Moving' }`, then `null`) in place of `batch.isBusy.value`, and expects the new items disabled too. The viewer case still expects no batch items.
-- [ ] **Step 4: Run it:**
+- [x] **Step 1: `batchItems`.** After the three moves add `{ separator: true }`, a Priority item (`key: 'priority'`, `label: 'Priority'`, `icon: IconSignal`, `submenu: priorityItems()`, `submenuLabel: \`Priority of ${count.value} tickets\``, `disabled: isBusy.value`), an Assignee item the same with `IconUser` and `assigneeItems()`, `{ separator: true }`, Archive (`key: 'archive'`, `icon: IconArchive`, `disabled: isBusy.value`) and Delete permanently (`key: 'delete'`, `icon: IconTrash2`, `danger: true`, `disabled: isBusy.value`). `isBusy` comes from `usePlanningBatch()`; the file's `usePlanningBatchMoves` import keeps `moveTo` and `toEdge`.
+- [x] **Step 2: `pick`.** Inside the `nextTick` callback, before the existing branches, route for a batch: `key === 'archive'` calls the batch `archive()`, `key === 'delete'` calls `remove()`, and a key starting `priority:` or `assignee:` calls `setField(field, value)` with `value` being everything after the first colon. Each is guarded by `isBatch(code)`, as `top`, `bottom` and `to:` are, so an unselected row keeps `removeRow(code, () => confirmArchive(code))`. Update the doc comment to list the selection menu's items.
+- [x] **Step 3: Update `web/tests/usePlanningRowMenu.test.js`.** The batch menu case (line 193) expects the keys `3 tickets`, `move-to`, `top`, `bottom`, then the separator, `priority`, `assignee`, the separator, `archive`, `delete`, and the labels in the same order. The busy case (line 244) sets the frame's progress (`usePlanningBatch().progress.value = { done: 1, total: 3, verb: 'Moving' }`, then `null`) in place of `batch.isBusy.value`, and expects the new items disabled too. The viewer case still expects no batch items.
+- [x] **Step 4: Run it:**
 
   ```
   npm --prefix web test -- tests/usePlanningRowMenu.test.js tests/usePlanningBatchEdits.test.js
   ```
 
   Expect every case to pass.
-- [ ] **Step 5: Check in a real browser** on the demo project: the right click, the Menu key and Shift+F10 on a selected row open the menu titled with the count, with the items in order, the submenu names "Priority of 3 tickets" and "Assignee of 3 tickets", Archive and Delete permanently in the danger color; the same menu on an unselected row is the one-row menu. Stop the server with Ctrl+C.
-- [ ] **Step 6: Commit:** `feat(web): offer the batch edits and removals in the selected row menu`.
+- [x] **Step 5: Check in a real browser** on the demo project: the right click, the Menu key and Shift+F10 on a selected row open the menu titled with the count, with the items in order, the submenu names "Priority of 3 tickets" and "Assignee of 3 tickets", Archive and Delete permanently in the danger color; the same menu on an unselected row is the one-row menu. Stop the server with Ctrl+C.
+- [x] **Step 6: Commit:** `feat(web): offer the batch edits and removals in the selected row menu`.
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/usePlanningBatchEdits.test.js`, `web/tests/usePlanningBatchMoves.test.js`, and the updated `web/tests/PlanningSelectionBar.test.js` and `web/tests/usePlanningRowMenu.test.js`.
-- [ ] **Feature** · N/A: Testing effort adds no component test; the User Testing Guide drives the page.
+- [x] **Unit** · `web/tests/usePlanningBatchEdits.test.js`, `web/tests/usePlanningBatchMoves.test.js`, and the updated `web/tests/PlanningSelectionBar.test.js` and `web/tests/usePlanningRowMenu.test.js`.
+- [x] **Feature** · N/A: Testing effort adds no component test; the User Testing Guide drives the page.
 - [ ] **Verification** · Spec VP-1 to VP-6; tick only after each Verified when holds (use the `verification` skill):
   - VP-1: AC-1, AC-2, AC-3, AC-4, AC-5, AC-26
   - VP-2: AC-7, AC-8, AC-9, AC-10, AC-11, AC-17, AC-18, AC-22, AC-24
