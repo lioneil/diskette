@@ -164,10 +164,19 @@ describe('the Planning groups', () => {
 
   it('works out the tally a group would show with a ticket added or removed', () => {
     const { active, planned, backlog, tallyAfter } = usePlanningGroups();
-    expect(tallyAfter(planned.value[1], 'DEV-0014')).toBe('1 ticket, 4 points');
-    expect(tallyAfter(planned.value[1], 'DEV-0011')).toBe('1 ticket, 0 points');
-    expect(tallyAfter(active.value, 'DEV-0010')).toBe('1 ticket, 3 points');
-    expect(tallyAfter(backlog, 'DEV-0013')).toBe('1 ticket, 4 points');
+    expect(tallyAfter(planned.value[1], ['DEV-0014'], planned.value[1].code)).toBe('1 ticket, 4 points');
+    expect(tallyAfter(planned.value[1], ['DEV-0011'], planned.value[1].code)).toBe('1 ticket, 0 points');
+    expect(tallyAfter(active.value, ['DEV-0010'], backlog.code)).toBe('1 ticket, 3 points');
+    expect(tallyAfter(backlog, ['DEV-0013'], planned.value[0].code)).toBe('1 ticket, 4 points');
+  });
+
+  it('counts every code: the target gains them and each other group loses its own', () => {
+    const { active, planned, backlog, tallyAfter } = usePlanningGroups();
+    const codes = ['DEV-0014', 'DEV-0010'];
+    const to = planned.value[0].code;
+    expect(tallyAfter(planned.value[0], codes, to)).toBe('3 tickets, 9 points');
+    expect(tallyAfter(active.value, codes, to)).toBe('1 ticket, 3 points');
+    expect(tallyAfter(backlog, codes, to)).toBe('1 ticket, 1 point');
   });
 
   it('leaves a done ticket out of the Backlog tally, which does not list it, and into a sprint tally', () => {
@@ -176,8 +185,8 @@ describe('the Planning groups', () => {
       ticket('DEV-0099', { sprint: 'SPRINT-0002', column: 'done', points: 6 }),
     ];
     const { planned, backlog, rowsFor, tally, tallyAfter } = usePlanningGroups();
-    expect(tallyAfter(backlog, 'DEV-0099')).toBe(tally(rowsFor(backlog)));
-    expect(tallyAfter(planned.value[0], 'DEV-0099')).toBe('2 tickets, 6 points');
+    expect(tallyAfter(backlog, ['DEV-0099'], backlog.code)).toBe(tally(rowsFor(backlog)));
+    expect(tallyAfter(planned.value[0], ['DEV-0099'], planned.value[0].code)).toBe('2 tickets, 6 points');
   });
 
   it('tallies tickets and points, and counts a ticket without points as none', () => {

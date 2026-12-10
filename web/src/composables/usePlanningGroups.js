@@ -27,12 +27,12 @@ const BACKLOG = Object.freeze({ code: 'backlog', name: 'Backlog', state: 'backlo
  *   completion: (code: string) => { open: object[], points: number, target: object | null },
  *   groupOf: (code: string) => object,
  *   groupsInOrder: () => object[],
- *   tallyAfter: (group: { code: string }, code: string) => string,
+ *   tallyAfter: (group: { code: string }, codes: string[], to: string) => string,
  * }} The active sprint, the planned sprints by code, the closed sprints newest first, whether no sprint is active or
  *   planned, whether any sprint exists, the backlog group, a group's rows, a tally such as "3 tickets, 10 points",
  *   what completing a sprint moves and where, the codes of a column's tickets on the whole board, the group a ticket
- *   is in, the groups a ticket can move between in page order, and the tally a group would show with a ticket added
- *   to it or taken out of it.
+ *   is in, the groups a ticket can move between in page order, and the tally a group would show once the tickets with
+ *   the given codes have moved to the group with the code `to`.
  */
 export const usePlanningGroups = () => {
   const { tickets, ordered, columns } = useBoard();
@@ -83,14 +83,17 @@ export const usePlanningGroups = () => {
   const groupsInOrder = () =>
     hasSprints.value ? [...(active.value ? [active.value] : []), ...planned.value, BACKLOG] : [];
 
-  // The group's rows with the ticket taken out when it is one of them, or put in when it is not. The Backlog lists open
-  // tickets only, so a done ticket is not put in it.
-  const tallyAfter = (group, code) => {
+  // The tally of a group once codes have gone to the group whose code is to: the target lists its rows and every one of
+  // the codes it lacks (the Backlog only the open ones), and any other group its rows without the codes.
+  const tallyAfter = (group, codes, to) => {
     const rows = rowsFor(group);
-    if (rows.some((t) => t.code === code)) return tally(rows.filter((t) => t.code !== code));
-    const ticket = tickets.value.find((t) => t.code === code);
-    const listed = ticket && (group.code !== BACKLOG.code || isOpen(ticket));
-    return tally(listed ? [...rows, ticket] : rows);
+    const moving = new Set(codes);
+    if (group.code !== to) return tally(rows.filter((t) => !moving.has(t.code)));
+    const listed = new Set(rows.map((t) => t.code));
+    const joining = tickets.value.filter(
+      (t) => moving.has(t.code) && !listed.has(t.code) && (group.code !== BACKLOG.code || isOpen(t)),
+    );
+    return tally([...rows, ...joining]);
   };
 
   return {

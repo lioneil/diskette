@@ -137,7 +137,12 @@ describe('the Sortable options of a group list', () => {
     const { options } = mount(list);
     options.onStart({ item: list.children[0], from: list });
     expect(live.hold).toHaveBeenCalled();
-    expect(usePlanningDrag().drag.value).toEqual({ code: 'DEV-0001', from: 'SPRINT-0002', to: 'SPRINT-0002' });
+    expect(usePlanningDrag().drag.value).toEqual({
+      code: 'DEV-0001',
+      from: 'SPRINT-0002',
+      to: 'SPRINT-0002',
+      codes: ['DEV-0001'],
+    });
   });
 });
 

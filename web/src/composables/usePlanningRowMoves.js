@@ -142,7 +142,7 @@ export const usePlanningRowMoves = () => {
     const said = doneToBacklog ? DONE_TOAST(code) : toastFor(card, from, group);
     const told = doneToBacklog
       ? `${code} moved to the backlog. Done tickets are not listed there. Undo is in the notification.`
-      : `${code} moved to ${nameOf(group)}, which now has ${tallyAfter(group, code).replace(', ', ' and ')}`;
+      : `${code} moved to ${nameOf(group)}, which now has ${tallyAfter(group, [code], group.code).replace(', ', ' and ')}`;
     const leaving = selectorAfterLeaving(code, from);
     let movedHash = null;
     const undo = doneToBacklog ? { label: 'Undo', run: () => moveBack(code, from, movedHash) } : undefined;
