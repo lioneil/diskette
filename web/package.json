@@ -34,7 +34,7 @@
     "mermaid": "12.3.0",
     "sortablejs": "1.15.7",
     "vue": "3.5.44",
-    "vue-router": "5.4.0"
+    "vue-router": "5.6.1"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
