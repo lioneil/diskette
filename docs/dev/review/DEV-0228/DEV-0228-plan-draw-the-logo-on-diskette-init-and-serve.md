@@ -1,6 +1,6 @@
 # Draw the logo on diskette init and serve
 
-**Goal:** `diskette init` and `diskette serve` draw a striped block-letter logo above their output on a wide color terminal.
+**Goal:** `diskette init` and `diskette serve` draw the word "diskette" in FIGlet's standard font, colored row by row, above their output on a wide color terminal.
 
 **Architecture:** One new file, `internal/cli/logo.go`, holds the drawing, the colors and `func (a *app) logo()`. `initCmd` and `announce` call it. It mirrors `writeBadge` and `info` in `internal/cli/badge.go` in its use of `terminal` and `a.badged`.
 
@@ -8,13 +8,13 @@
 
 ## Global constraints
 
-- The logo draws only when `terminal(a.stdout)` reports color, never with `--json`, and never when the reported width is under 48 and not 0.
+- The logo draws only when `terminal(a.stdout)` reports color, never with `--json`, and never when the reported width is under 34 and not 0.
 - No test is added; the CLI tests write to buffers, which `terminal` reports as no color.
 - No change to the server, the API, MCP or the web board.
 
 ## Code grounding
 
-- Create: `internal/cli/logo.go`: the rows, the stripe colors and `func (a *app) logo()`.
+- Create: `internal/cli/logo.go`: the five rows of the word, the six colors and `func (a *app) logo()`.
   - Reuse: `terminal` in `internal/cli/table.go` gives color and width and already honors `NO_COLOR` and a pipe; `reset` in `internal/cli/table.go` is the reset code; `a.badged` in `internal/cli/root.go` suppresses the blank line above the next badged block, as `badge` in `internal/cli/badge.go` sets it. No existing unit draws art, so the file is new.
   - Events and docs: a doc comment on `logo`, `logoWidth` and the 256-color helper.
   - Shared defaults: none change.
@@ -52,22 +52,19 @@ One slice: the drawing and its two call sites. It is tested by running the comma
 - Consumes: `terminal(w io.Writer) (bool, int)`, the constant `reset`, and the field `a.badged bool`
 - Produces: `func (a *app) logo()`
 
-The whole logo as it appears: 48 columns by 6 rows, with the floppy at the left, two blank columns, then the word `diskette` with one blank column between letters. The letters are 5 columns wide except `i` (1) and `t` (3), every letter is 6 rows tall, and the lowercase body is 4 rows. Each row below is exactly 48 columns once its trailing spaces are counted:
+The whole logo as it appears: the word `diskette` in FIGlet's standard font, 5 rows by 34 columns, ASCII only, with no floppy. FIGlet rendered it once and the rows are pasted into `internal/cli/logo.go`, so there is no runtime dependency. The third row holds a backtick, which a Go raw string cannot hold, so that row splices it in as a quoted string. The rows:
 
 ```
-┌─▄▄──┐      █ █       █            █   █
-│ ▀▀  │      █         █            █   █
-│▀▀▀▀▀│   ████ █  ████ █  █   ███  ███ ███  ███
-│▀▀▀▀▀│  █   █ █ █     ███   █████  █   █  █████
-│▀▀▀▀▀│  █   █ █     █ █ █   █      █   █  █
-└─────┘   ████ █ ████  █  █   ████   █   █  ████
+     _ _     _        _   _
+  __| (_)___| | _____| |_| |_ ___
+ / _` | / __| |/ / _ \ __| __/ _ \
+| (_| | \__ \   <  __/ |_| ||  __/
+ \__,_|_|___/_|\_\___|\__|\__\___|
 ```
 
-The floppy is 7 columns: row 0 is `┌─▄▄──┐`, row 1 is `│ ▀▀  │`, rows 2 to 4 are `│`, five `▀`, `│`, and row 5 is `└─────┘`. Its outline takes the terminal's own color. On rows 2 to 4 the five `▀` take the foreground of stripe 2i and the background of stripe 2i+1 (rows 2, 3 and 4 use stripe pairs 0 and 1, 2 and 3, 4 and 5), so the label shows all six stripes. The word on row r takes the foreground of stripe r.
+The colors, top to bottom: `4c994f`, `f9c327`, `e07b29`, `c5424d`, `824983`, `705393`. Row r of the word takes the foreground of color index r*(6-1)/(5-1), so the five rows are green `4c994f`, yellow `f9c327`, orange `e07b29`, red `c5424d` and violet `705393`. The first and last colors always open and close the word, and `824983` is left out at five rows.
 
-The stripes, top to bottom: `4c994f`, `f9c327`, `e07b29`, `c5424d`, `824983`, `705393`.
-
-- [x] **Step 1: Create `internal/cli/logo.go`.** Declare `logoWidth = 48`, the six stripe colors as `[3]int` values, the six rows of the word as strings with the floppy's outline rows, and the label rows built from the stripe pairs. Write `func (a *app) logo()`: return when `a.json`; call `terminal(a.stdout)` and return when it reports no color or a width above 0 and below `logoWidth`; pick 24-bit codes (`\x1b[38;2;R;G;Bm`, `\x1b[48;2;R;G;Bm`) when `COLORTERM` is `truecolor` or `24bit` and 256-color codes (`\x1b[38;5;Nm`, `\x1b[48;5;Nm`) otherwise; write the six rows, each ending in `reset`, then one blank line, and set `a.badged = true`. The 256-color helper picks the nearest of the 6x6x6 cube (levels 0, 95, 135, 175, 215, 255, index 16 + 36r + 6g + b) and the 24 grays (8 + 10i, index 232 + i) by squared distance.
+- [x] **Step 1: Create `internal/cli/logo.go`.** Declare `logoWidth = 34`, the six colors as `[3]int` values in `logoColors`, and the five rows of the word in `logoWord`, with the third row splicing in its backtick as a quoted string. Write `func (a *app) logo()`: return when `a.json`; call `terminal(a.stdout)` and return when it reports no color or a width above 0 and below `logoWidth`; pick 24-bit codes (`\x1b[38;2;R;G;Bm`) when `COLORTERM` is `truecolor` or `24bit` and 256-color codes (`\x1b[38;5;Nm`) otherwise; write the five rows, each colored by the rule above and ending in `reset`, then one blank line, and set `a.badged = true`. The 256-color helper picks the nearest of the 6x6x6 cube (levels 0, 95, 135, 175, 215, 255, index 16 + 36r + 6g + b) and the 24 grays (8 + 10i, index 232 + i) by squared distance.
 - [x] **Step 2: Call it from `initCmd`.** In `internal/cli/init.go`, add `a.logo()` between the `a.json` branch and the "initialised" `fmt.Fprintf`.
 - [x] **Step 3: Call it from `announce`.** In `internal/cli/serve.go`, add `a.logo()` as the first line of `announce`, before `a.info("serving " ...)`.
 - [x] **Step 4: Check the build and the CLI tests.** `go build ./...` and `go test ./internal/cli/` both pass, which also shows the buffer-backed output is unchanged.
@@ -83,18 +80,18 @@ The stripes, top to bottom: `4c994f`, `f9c327`, `e07b29`, `c5424d`, `824983`, `7
   - AC-3: pass (VP-1)
   - AC-4: pass (VP-2)
   - AC-5: pass (VP-2)
-  - AC-6: pass (VP-2), widths 40 and 47 draw no logo, 48 and an unknown width of 0 draw it
+  - AC-6: pass (VP-2), evidence from a pseudo terminal with the built binary: `stty cols 33` with `COLORTERM` unset draws no logo; `stty cols 34` draws 5 rows in 256-color codes (`38;5;N`); `stty cols 0` draws 5 rows in 256-color codes; `COLORTERM=truecolor` draws rows in `38;2;R;G;B` codes (76;153;79, 249;195;39, 224;123;41, 197;66;77, 112;83;147), then a blank line, then "initialised LG in docs/dev"
   - AC-7: pass (VP-2)
 
 ##### Manual *(covers VP-1, VP-2)*
 
-1. Run the User Testing Guide's Walkthrough in a terminal at least 48 columns wide and read each expected result.
+1. Run the User Testing Guide's Walkthrough in a terminal at least 34 columns wide and read each expected result.
 
 ## User Testing Guide
 
 *Rehearsed 2026-12-10: driven once, 3 steps corrected and re-driven.*
 
-*Needs you: a real terminal with color, and resizing it to 40 columns for step 9 and back afterward, or nothing else.*
+*Needs you: a real terminal with color, and resizing it to 30 columns for step 9 and back afterward, or nothing else.*
 
 ### Setup
 
@@ -113,7 +110,7 @@ The stripes, top to bottom: `4c994f`, `f9c327`, `e07b29`, `c5424d`, `824983`, `7
 
 ### Walkthrough *(covers VP-1, VP-2)*
 
-1. Run init and expect six striped rows with a floppy at the left, a blank line, then "initialised LG in docs/dev":
+1. Run init and expect five colored rows spelling "diskette", 34 columns wide, a blank line, then "initialised LG in docs/dev":
 
    ```
    /tmp/diskette init --key LG
@@ -125,13 +122,13 @@ The stripes, top to bottom: `4c994f`, `f9c327`, `e07b29`, `c5424d`, `824983`, `7
    /tmp/diskette serve
    ```
 
-3. Run serve in 24-bit color and expect the same drawing with smooth stripes, then stop it:
+3. Run serve in 24-bit color and expect the same drawing in smooth colors, then stop it:
 
    ```
    COLORTERM=truecolor /tmp/diskette serve
    ```
 
-4. Run serve with the variable unset and expect the same drawing in 256 colors, with stripes close to the first run, then stop it:
+4. Run serve with the variable unset and expect the same drawing in 256 colors, with colors close to the first run, then stop it:
 
    ```
    env -u COLORTERM /tmp/diskette serve
@@ -162,7 +159,7 @@ The stripes, top to bottom: `4c994f`, `f9c327`, `e07b29`, `c5424d`, `824983`, `7
    /tmp/diskette init --key LG
    ```
 
-9. Narrow the terminal to 40 columns, run serve and expect no logo, then stop it. Widen it again afterward:
+9. Narrow the terminal to 30 columns, run serve and expect no logo, then stop it. Widen it again afterward:
 
    ```
    /tmp/diskette serve

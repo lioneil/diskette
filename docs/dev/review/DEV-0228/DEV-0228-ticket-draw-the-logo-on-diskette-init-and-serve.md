@@ -46,7 +46,7 @@ The logo is decoration drawn above the existing lines, which keep their wording,
 
 #### Components and styling
 
-The design decides how the logo is drawn, from a terminal preview of the candidates that the user picks from before the build. The colors are the logo's stripes.
+The design decides how the logo is drawn, from a terminal preview of the candidates that the user picks from before the build. The colors are the logo's colors, one per row.
 
 #### Responsive layout
 
@@ -87,4 +87,4 @@ None: no `--help` text, README or wiki page quotes the output of `init` or `serv
 - Source: the user's request in chat on 2026-12-10.
 - Design: a terminal preview of the candidate drawings, picked by the user before the build.
 - Related: DEV-0203 (the logo).
-- Open questions: none. The logo is drawn as block letters with a floppy, striped in the logo's colors (the user picked candidate (b) from the terminal preview on 2026-12-10).
+- Open questions: none. The logo is the word "diskette" in FIGlet's standard font, 5 rows by 34 columns, one of the logo's colors per row and no floppy. The user first picked block letters with a floppy on 2026-12-10, found them rough in review, and chose the standard font from a terminal preview of FIGlet fonts.
