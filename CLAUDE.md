@@ -83,7 +83,7 @@ A plan's `## Code grounding` lists every file the work creates or changes, and u
 7. **Storage.** A browser storage key is added to `PREFERENCES` in `web/src/preferences.js`, and restoring it keeps the default for any part it cannot read.
 8. **Icons.** An existing icon in `web/src/components/icons/` is checked first; a new one is a Lucide icon in the format `docs/wiki/coding/vue/icons.md` gives.
 9. **Shared defaults.** When a shared default or signature changes, every caller that spelled out the old value or relied on it.
-10. **Tests.** The existing test file the change extends, or the new one, and whether the task is core or peripheral.
+10. **Tests.** Whether the change needs a test under Testing effort, and when it does, the case it meets and the existing test file it extends, or the new one.
 11. **Layers.** Which of the server (`internal/`), the API, the CLI, the MCP tools and the web board change; for each that does not, the function that already does the job.
 
 ## Feature tickets
