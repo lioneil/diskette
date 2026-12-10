@@ -4,10 +4,11 @@ type: feature
 priority: Low
 reporter: lioneil
 labels: [cli]
-points: 2
+points: 3
 sprint: SPRINT-0008
 created: 2026-12-10T16:52:55+08:00
-updated: 2026-12-10T17:27:17+08:00
+updated: 2026-12-10T20:37:17+08:00
+resolved: 2026-12-10T20:37:17+08:00
 ---
 
 ### Goal
