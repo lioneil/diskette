@@ -15,6 +15,7 @@ Settled at the design review on 2026-12-10:
 - **Sorted rows.** While the page sorts by anything but planning order, a drop on another group moves the selection as the bar's Move to sprint does, and a drop on the group that holds every selected ticket makes no request.
 - **Faded rows keep their contrast.** The ticket asks that faded rows keep their text contrast in every theme, and the dragged row's own place fades with `opacity: 0.4` today, which lowers its text below 4.5:1. The mockup proposes a fade that keeps the text at 4.5:1 or more, and the dragged row's place takes the same style, so every selected row looks alike during the drag.
 - **Mockup first.** The lifted row with its badge, the faded rows, the drop line and the tallies are approved in a mockup before the UI is built.
+- **Mockup approved on 2026-12-10** with the recommended choices. The faded style is (a), dim text: the row's fill is removed, the title takes `--text-dim`, the type glyph, priority mark, status dot and drag handle are at half opacity, and the avatar's fill is at half strength with its initials in `--text-dim`; its lowest text contrast is 4.82 (Imago Light), 5.18 (Imago Dark), 4.83 (Retro Light) and 5.18 (Retro Dark). The count badge is a solid `primary` `Badge`, 22 px, at the lifted row's top end corner with a 2 px `--surface` ring. The lifted copy is 48 px narrower than its list, so the badge stays inside the window at 390 px.
 - **Estimate.** 3 points, since DEV-0088 built the batch writes.
 
 ## User Stories
