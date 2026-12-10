@@ -1,6 +1,10 @@
 // @vitest-environment happy-dom
-import { createApp, h, nextTick } from 'vue';
+import { createApp, h, nextTick, render } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import IconMonitor from '@/components/icons/IconMonitor.vue';
+import IconMoon from '@/components/icons/IconMoon.vue';
+import IconSave from '@/components/icons/IconSave.vue';
+import IconSun from '@/components/icons/IconSun.vue';
 
 let app;
 let root;
@@ -126,62 +130,83 @@ describe('SettingsModal Epics card and copy', () => {
     expect(projectLine()).toBe('A, key A');
   });
 
-  it('names the theme buttons by the Theme title', async () => {
+  const themeButton = () => document.querySelector('.select-button-button');
+  const themeRows = () => [...document.querySelectorAll('[role="menuitemradio"]')];
+  const iconMarkup = (icon) => {
+    const host = document.createElement('div');
+    render(h(icon), host);
+    const markup = host.querySelector('svg').innerHTML;
+    render(null, host);
+    return markup;
+  };
+  const openMenu = async () => {
+    themeButton().click();
+    await new Promise((resolve) => setTimeout(resolve));
+  };
+
+  it('names the theme dropdown by the Theme title and its value', async () => {
     await mount();
-    const group = document.querySelector('[role="group"][aria-labelledby]');
-    const title = document.getElementById(group.getAttribute('aria-labelledby'));
+    const names = themeButton().getAttribute('aria-labelledby').split(' ');
+    const title = document.getElementById(names[0]);
     expect(title.classList.contains('card-header')).toBe(true);
     expect(title.textContent).toBe('Theme');
+    expect(document.getElementById(names[1])).toBe(themeButton());
+    expect(document.querySelectorAll('.control-label')).toHaveLength(0);
   });
 
-  it('holds all five theme buttons in the one labelled group', async () => {
+  it('offers the five themes in order, each with its icon', async () => {
     await mount();
-    const groups = document.querySelectorAll('[role="group"][aria-labelledby]');
-    expect(groups).toHaveLength(1);
-    expect(groups[0].querySelectorAll('button')).toHaveLength(5);
+    await openMenu();
+    expect(themeRows().map(text)).toEqual(['System', 'Light', 'Dark', 'Retro Light', 'Retro Dark']);
+    expect(themeRows().map((row) => row.querySelector('svg').innerHTML)).toEqual(
+      [IconMonitor, IconSun, IconMoon, IconSave, IconSave].map(iconMarkup),
+    );
   });
 
-  const themeButtons = () => [...document.querySelectorAll('.button-group button')];
-  const buttonNamed = (label) => themeButtons().find((b) => text(b) === label);
-
-  it('offers five theme buttons in order', async () => {
-    await mount();
-    expect(themeButtons().map(text)).toEqual(['System', 'Light', 'Dark', 'Retro Light', 'Retro Dark']);
-  });
-
-  it('marks the saved retro theme as pressed', async () => {
+  it('shows the saved retro theme in the closed button and checks it in the menu', async () => {
     localStorage.setItem('diskette.theme', 'retro-dark');
     await mount();
-    const pressed = [...document.querySelectorAll('.button-group button[aria-pressed="true"]')].map(text);
-    expect(pressed).toEqual(['Retro Dark']);
+    expect(text(themeButton())).toBe('Retro Dark');
+    expect(themeButton().querySelector('svg').innerHTML).toBe(iconMarkup(IconSave));
+    await openMenu();
+    const checked = themeRows().filter((row) => row.getAttribute('aria-checked') === 'true');
+    expect(checked.map(text)).toEqual(['Retro Dark']);
   });
 
-  it('saves and applies a retro choice from its button', async () => {
+  it('saves and applies a retro choice from the menu', async () => {
     await mount();
-    buttonNamed('Retro Light').click();
+    await openMenu();
+    themeRows()
+      .find((row) => text(row) === 'Retro Light')
+      .click();
     await nextTick();
     expect(localStorage.getItem('diskette.theme')).toBe('retro-light');
     expect(document.documentElement.dataset.theme).toBe('retro-light');
+    expect(text(themeButton())).toBe('Retro Light');
   });
 
-  it('returns to the system choice from its button', async () => {
+  it('applies a theme the arrow keys step to', async () => {
     await mount();
-    buttonNamed('Retro Light').click();
+    themeButton().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
     await nextTick();
-    buttonNamed('System').click();
+    expect(localStorage.getItem('diskette.theme')).toBe('light');
+    expect(document.documentElement.dataset.theme).toBe('light');
+  });
+
+  it('returns to the system choice from the menu', async () => {
+    await mount();
+    await openMenu();
+    themeRows()
+      .find((row) => text(row) === 'Retro Light')
+      .click();
+    await nextTick();
+    await openMenu();
+    themeRows()
+      .find((row) => text(row) === 'System')
+      .click();
     await nextTick();
     expect(localStorage.getItem('diskette.theme')).toBeNull();
     expect(document.documentElement.dataset.theme).toBeUndefined();
-  });
-
-  it('lays the theme buttons out in a row of three and a row of two', async () => {
-    await mount();
-    const rows = [...document.querySelectorAll('.button-group')];
-    expect(rows.map((row) => [...row.querySelectorAll('button')].map(text))).toEqual([
-      ['System', 'Light', 'Dark'],
-      ['Retro Light', 'Retro Dark'],
-    ]);
-    expect(rows.every((row) => row.classList.contains('button-group-grow'))).toBe(true);
   });
 
   it('turns epics on and off from the switch', async () => {
