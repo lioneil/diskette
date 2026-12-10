@@ -83,20 +83,20 @@ The button, its phone form and the two pin tests. It ships alone: the modal, the
 - Consumes: `useMeta().canWrite: ComputedRef<boolean>`, `useTickets().state: ComputedRef<'loading' | 'error' | 'empty' | 'ready'>`, `useNewTicketModal().open: (name: string, preset?: object) => void`, `useMediaQuery(query): Ref<boolean>`.
 - Produces: no new export. The header renders `button[aria-label="New ticket"]`, `title="New ticket (c)"`, `aria-keyshortcuts="C"`, with the `button-icon` class at 760 px and narrower.
 
-- [ ] **Step 1: Write the failing tests** in `web/tests/TicketsMainWindow.test.js`. Extend `mount` with a `phone` option that makes `window.matchMedia` answer `matches: phone` for `(max-width: 760px)`, and reset `newTicket` in `afterEach` with `newTicket.mockReset()`. A helper `headerButton = () => root.querySelector('.page-header button[aria-label="New ticket"]')`. The tests, in a `describe('the New ticket button in the header')`:
+- [x] **Step 1: Write the failing tests** in `web/tests/TicketsMainWindow.test.js`. Extend `mount` with a `phone` option that makes `window.matchMedia` answer `matches: phone` for `(max-width: 760px)`, and reset `newTicket` in `afterEach` with `newTicket.mockReset()`. A helper `headerButton = () => root.querySelector('.page-header button[aria-label="New ticket"]')`. The tests, in a `describe('the New ticket button in the header')`:
   - `shows New ticket in the header for a writer, after the filter toolbar`: `ready` with one ticket; the button exists, its trimmed text is `New ticket`, `root.querySelector('.tickets-toolbar').compareDocumentPosition(button)` has `Node.DOCUMENT_POSITION_FOLLOWING`, `title` is `New ticket (c)`, `aria-keyshortcuts` is `C`; clicking it calls `newTicket` once with `''`.
   - `leaves the header button out for a reader`: `canWrite: false`, `ready`; `headerButton()` is `null`.
   - `leaves the header button out while loading, on an error and when empty`: for each of `loading`, `error`, `empty` (unmount between, as the existing loop does) the header has no `button[aria-label="New ticket"]`; for `empty` as a writer the page holds exactly one button whose trimmed text is `New ticket`, inside `.empty-state`.
   - `shows an icon with the same name at phone width`: `phone: true`, `ready`; the button's trimmed text is `''`, its `aria-label` is `New ticket` and its class list has `button-icon`; at `phone: false` the class list has no `button-icon`.
   - `returns focus to the button when the modal closes`: `newTicket.mockImplementation(() => overlay.open('new-ticket'))` with `overlay = (await import('@/composables/useOverlay.js')).useOverlay()` imported after `mount`; `button.focus()`, `button.click()`, expect `overlay.active.value` to be `'new-ticket'`, move focus to `document.body`, call `overlay.close()`, `await nextTick()`, expect `document.activeElement` to be the button.
-- [ ] **Step 2: Run it, watch it fail:**
+- [x] **Step 2: Run it, watch it fail:**
 
   ```
   npm --prefix web test -- tests/TicketsMainWindow.test.js
   ```
 
   The four new tests that look for the button fail on `null` (the header has none); the focus test fails at `button.focus()` on `null`. The existing tests still pass.
-- [ ] **Step 3: Implement** in `TicketsHeader.vue`. Import `Button`, `IconPlus`, `useMediaQuery`, `useMeta` and `useNewTicketModal`; read `const { canWrite } = useMeta();`, `const { open } = useNewTicketModal();` and `const isPhone = useMediaQuery('(max-width: 760px)');`. In the `append` slot, after `<TicketsToolbar />`:
+- [x] **Step 3: Implement** in `TicketsHeader.vue`. Import `Button`, `IconPlus`, `useMediaQuery`, `useMeta` and `useNewTicketModal`; read `const { canWrite } = useMeta();`, `const { open } = useNewTicketModal();` and `const isPhone = useMediaQuery('(max-width: 760px)');`. In the `append` slot, after `<TicketsToolbar />`:
 
   ```vue
   <Button
@@ -116,15 +116,15 @@ The button, its phone form and the two pin tests. It ships alone: the modal, the
   ```
 
   Update the component's JSDoc: the header now also ends with a New ticket button that shows to a writer while the page is ready and is an icon button at 760 px and narrower. Mirror the empty state's button and `SearchHeaderButton.vue`. Add no class. Then compare the button with its neighbors in a real browser (Step 4b).
-- [ ] **Step 4: Run it, watch it pass:**
+- [x] **Step 4: Run it, watch it pass:**
 
   ```
   npm --prefix web test -- tests/TicketsMainWindow.test.js
   ```
 
   Then break each guard in turn, run the file, watch the matching test fail, and restore the line: drop `canWrite &&` (the reader test), drop `state === 'ready'` (the loading, error and empty test), drop `:icon="isPhone"` or the `v-if` on the text (the phone test), and change `open('')` to `open('todo')` (the click test); for the focus test, focus another element instead of the button before the click, so the button is not the opener, watch the test fail, and restore the line.
-- [ ] **Step 4b: Check it in a real browser.** Build the web app and the binary, serve the demo project, and check at 1440 px, 1200 px, 1100 px, 1060 px, 900 px, 760 px and 390 px, in the light and dark themes: the button's height against the Filter and sort button, Clear and Show archived, hover, the focus ring, the open modal, Tab order (the button last), Enter and Space, Escape back to the button, and the key `c`. If the first line breaks at or above 1060 px, raise the container threshold in `TicketsToolbar.vue` and `TicketsMainWindow.vue` together (Resolved question 5). If the button's height differs from its neighbors, change the `size` prop, never CSS.
-- [ ] **Step 5: Commit:** `feat(web): add a New ticket button to the Tickets header`.
+- [x] **Step 4b: Check it in a real browser.** Build the web app and the binary, serve the demo project, and check at 1440 px, 1200 px, 1100 px, 1060 px, 900 px, 760 px and 390 px, in the light and dark themes: the button's height against the Filter and sort button, Clear and Show archived, hover, the focus ring, the open modal, Tab order (the button last), Enter and Space, Escape back to the button, and the key `c`. If the first line breaks at or above 1060 px, raise the container threshold in `TicketsToolbar.vue` and `TicketsMainWindow.vue` together (Resolved question 5). If the button's height differs from its neighbors, change the `size` prop, never CSS.
+- [x] **Step 5: Commit:** `feat(web): add a New ticket button to the Tickets header`.
 
 ### Task 2: The shortcut on the Tickets page
 
@@ -140,27 +140,27 @@ The button, its phone form and the two pin tests. It ships alone: the modal, the
 - Consumes: `mount({ path })` of that file, which mounts `useShortcuts` on a route path and returns the overlay and `meta`; `press('c')`.
 - Produces: no code.
 
-- [ ] **Step 1: Write the tests** in a `describe('C on the Tickets page')` beside the existing `single keys on the board while a popover is open` block (same `afterEach` that unmounts and clears the body): `opens New ticket with C on the Tickets page`: `const overlay = await mount({ path: '/tickets' })`, `press('c')`, expect `overlay.active.value` to be `'new-ticket'`. `opens it in the first shown lane`: after `mount({ path: '/tickets' })` set `overlay.meta.value = { ...overlay.meta.value, columns: [{ name: 'idea', hidden: true }, { name: 'todo' }] }`, `press('c')`, then `(await import('@/composables/useNewTicketModal.js')).useNewTicketModal().column.value` is `'todo'`.
-- [ ] **Step 2: Run it, show it can fail.** The tests pass at once, since the behavior exists. Show each can fail: in `web/src/composables/useShortcuts.js` add `if (view.value === 'tickets') return false;` as the first line of `actions.newTicket`, run:
+- [x] **Step 1: Write the tests** in a `describe('C on the Tickets page')` beside the existing `single keys on the board while a popover is open` block (same `afterEach` that unmounts and clears the body): `opens New ticket with C on the Tickets page`: `const overlay = await mount({ path: '/tickets' })`, `press('c')`, expect `overlay.active.value` to be `'new-ticket'`. `opens it in the first shown lane`: after `mount({ path: '/tickets' })` set `overlay.meta.value = { ...overlay.meta.value, columns: [{ name: 'idea', hidden: true }, { name: 'todo' }] }`, `press('c')`, then `(await import('@/composables/useNewTicketModal.js')).useNewTicketModal().column.value` is `'todo'`.
+- [x] **Step 2: Run it, show it can fail.** The tests pass at once, since the behavior exists. Show each can fail: in `web/src/composables/useShortcuts.js` add `if (view.value === 'tickets') return false;` as the first line of `actions.newTicket`, run:
 
   ```
   npm --prefix web test -- tests/useShortcutsGo.test.js
   ```
 
   watch both fail, and restore the file. Then change `newTicketLane`'s fallback to `columns.value[0]?.name`, watch the lane test fail, and restore.
-- [ ] **Step 3: Implement.** Nothing: the key already runs on the page.
-- [ ] **Step 4: Run it, watch it pass:**
+- [x] **Step 3: Implement.** Nothing: the key already runs on the page.
+- [x] **Step 4: Run it, watch it pass:**
 
   ```
   npm --prefix web test -- tests/useShortcutsGo.test.js
   ```
 
-- [ ] **Step 5: Commit:** `test(web): pin the c key on the Tickets page`.
+- [x] **Step 5: Commit:** `test(web): pin the c key on the Tickets page`.
 
 ### Testing
 
-- [ ] **Unit** · N/A: the work adds no composable or helper; its logic is the template's guard, covered by the Feature tests.
-- [ ] **Feature** · `web/tests/TicketsMainWindow.test.js` (writer, reader, loading, error and empty states, phone form, name, tooltip, call, focus return) and `web/tests/useShortcutsGo.test.js` (`c` on the Tickets page and its lane). Run `npm --prefix web test`, `npm --prefix web run lint` and `npm --prefix web run build` (a failed build means a broken import) with no warning.
+- [x] **Unit** · N/A: the work adds no composable or helper; its logic is the template's guard, covered by the Feature tests.
+- [x] **Feature** · `web/tests/TicketsMainWindow.test.js` (writer, reader, loading, error and empty states, phone form, name, tooltip, call, focus return) and `web/tests/useShortcutsGo.test.js` (`c` on the Tickets page and its lane). Run `npm --prefix web test`, `npm --prefix web run lint` and `npm --prefix web run build` (a failed build means a broken import) with no warning.
 - [ ] **Verification** · Spec VP-1 to VP-4, tick only after Verified when holds (use the `verification` skill).
 
 ##### Manual *(covers VP-1, VP-2, VP-3 and VP-4)*
