@@ -47,7 +47,7 @@ The dropdown is named by the card's Theme title and reads the current theme; the
 
 #### Components and styling
 
-Approved in the mockup (`mockup/index.html` in this folder, Chrome: Canvas, Layout: Top bar). Retro Light: the main window takes very light warm neutrals (`--bg` `#f7f5f0`, `--surface-2` `#f3f0ea`, `--hover` `#ece8df`, `--border` `#e7e3d9`, `--border-strong` `#d3cdc1`); the top bar and the page header sit on `--bg`, so white (`--surface`) is left for cards, panels, the search field, inputs and menus; the sidebar is a slightly deeper warm tint (`#f2efe8`) with its own border, hover and selected-row colors. Retro Dark: today's graphite neutrals with the top bar and page header on `--bg` and the sidebar one shade apart (`#191919`). Both: the accent is the logo's violet (`#705393`, `#ab92d9` in dark); success, warning, error and info come from the green, orange, red and plum stripes; labels draw on all seven stripes; lane dots and priority icons take stripe colors; the sprint progress bar fills with the violet primary. The layout, shapes and type are the same in all five themes. Light and Dark are unchanged.
+Approved in the mockup (`mockup/snapshots/*-canvas.html` in this folder, the Canvas option with the top bar). Retro Light: the main window takes very light warm neutrals (`--bg` `#f7f5f0`, `--surface-2` `#f3f0ea`, `--hover` `#ece8df`, `--border` `#e7e3d9`, `--border-strong` `#d3cdc1`); the top bar and the page header sit on `--bg`, so white (`--surface`) is left for cards, panels, the search field, inputs and menus; the sidebar is a slightly deeper warm tint (`#f2efe8`) with its own border, hover and selected-row colors. Retro Dark: today's graphite neutrals with the top bar and page header on `--bg` and the sidebar one shade apart (`#191919`). Both: the accent is the logo's violet (`#705393`, `#ab92d9` in dark); success, warning, error and info come from the green, orange, red and plum stripes; labels draw on all seven stripes; lane dots and priority icons take stripe colors; the sprint progress bar fills with the violet primary. The layout, shapes and type are the same in all five themes. Light and Dark are unchanged.
 
 #### Responsive layout
 
@@ -87,6 +87,6 @@ The README's Features section mentions the retro themes in one line, and the `im
 ### Additional information
 
 - Source: chat with the user, 2026-12-09.
-- Design: `mockup/index.html` in this folder (Chrome: Canvas, Layout: Top bar), approved 2026-12-09.
+- Design: `mockup/snapshots/` in this folder, the approved Canvas option with the top bar: Board, Planning and Ticket at 1440 px and 390 px in light and dark, and `palette.html` with the token values and their contrast ratios, approved 2026-12-09. The rejected variants were removed once the themes shipped.
 - Related: none.
 - Open questions: none.
