@@ -574,7 +574,33 @@ The bar's Priority, Assignee and More actions, the phone fold, the label hiding 
 
 - [x] **Unit** · `web/tests/usePlanningBatchEdits.test.js`, `web/tests/usePlanningBatchMoves.test.js`, and the updated `web/tests/PlanningSelectionBar.test.js` and `web/tests/usePlanningRowMenu.test.js`.
 - [x] **Feature** · N/A: Testing effort adds no component test; the User Testing Guide drives the page.
-- [ ] **Verification** · Spec VP-1 to VP-6; tick only after each Verified when holds (use the `verification` skill):
+- [x] **Verification** · Spec VP-1 to VP-6; tick only after each Verified when holds (use the `verification` skill): Driven on 2026-12-10 by the User Testing Guide rehearsal, after the review fixes; suite 238 files, 2735 passed, lint 0.
+  - AC-1: pass (VP-1)
+  - AC-2: pass (VP-1)
+  - AC-3: pass (VP-1)
+  - AC-4: pass (VP-1)
+  - AC-5: pass (VP-1)
+  - AC-6: pass (VP-5)
+  - AC-7: pass (VP-2)
+  - AC-8: pass (VP-2)
+  - AC-9: pass (VP-2)
+  - AC-10: pass (VP-2)
+  - AC-11: pass (VP-2)
+  - AC-12: pass (VP-3)
+  - AC-13: pass (VP-3)
+  - AC-14: pass (VP-3)
+  - AC-15: pass (VP-3)
+  - AC-16: pass (VP-3)
+  - AC-17: pass (VP-2)
+  - AC-18: pass (VP-2)
+  - AC-19: pass (VP-4)
+  - AC-20: pass (VP-4)
+  - AC-21: pass (VP-4)
+  - AC-22: pass (VP-2)
+  - AC-23: pass (VP-3)
+  - AC-24: pass (VP-2); the sentence is in the live region, and the user checks it is heard once
+  - AC-25: pass (VP-6), by the viewer cases in `web/tests/PlanningSelectionBar.test.js` and `web/tests/usePlanningRowMenu.test.js` and `TestOnlyThisMachineWritesUntilWritesAreAllowed`, whose refusal `writing` in `internal/httpserver/server.go` applies to every PATCH and DELETE; a second device shows it to the user
+  - AC-26: pass (VP-1)
   - VP-1: AC-1, AC-2, AC-3, AC-4, AC-5, AC-26
   - VP-2: AC-7, AC-8, AC-9, AC-10, AC-11, AC-17, AC-18, AC-22, AC-24
   - VP-3: AC-12, AC-13, AC-14, AC-15, AC-16, AC-17, AC-23, AC-24
