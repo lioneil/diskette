@@ -872,9 +872,11 @@ States to check in a real browser (Phase 2 Manual): hover on a label chip's clos
 
 ## Phase 3: Settings and documentation
 
-This slice adds the two buttons to Settings so a user can choose the retro themes, lays the theme buttons out in a row of three and a row of two, names the themes in the Appearance text, and documents the themes in the README. It tests on its own: the dialog's tests and the browser.
+This slice adds the two retro themes to a Theme dropdown in Settings, with an icon on each item, names the themes in the Appearance text, and documents the themes in the README. It tests on its own: the dialog's tests and the browser.
 
 ### Task 7: Five theme buttons in Settings
+
+Task 9 replaces the buttons and their rows below with one dropdown; this record shows how they were built.
 
 **Kind:** peripheral (UI wiring; the unit tests observe the buttons and the storage)
 **Breaking cases:** the pressed state must follow a saved retro value on open (targets a `theme === t.key` comparison against an old list); the five buttons at 390 px must keep their rows of three and two, and at 320 px wrap, with no button past the dialog's right edge (targets a row that cannot shrink or wrap).
@@ -952,26 +954,45 @@ States to check in a real browser (Phase 3 Manual): hover on each theme button, 
 
 Covered by: Spec VP-8, read directly.
 
+### Task 9: the Theme card becomes a dropdown
+
+**Kind:** peripheral (UI wiring; the unit tests observe the menu, the button and the storage)
+**Breaking cases:** the arrows on the closed button must apply the theme as a pick does (targets a missing `@step` handler); the button's accessible name must keep the Theme title (targets `SelectField` replacing a caller's `aria-labelledby`).
+
+**Files:**
+
+- Modify: `web/src/components/settings/SettingsModal.vue`, `web/src/components/controls/SelectField.vue`, `web/src/components/controls/SelectButton.vue`, `web/src/components/controls/ButtonGroup.vue`
+- Create: `web/src/composables/useThemeItems.js`
+- Modify: `web/tests/SettingsModal.test.js`, `web/tests/SelectField.test.js`; delete `web/tests/ButtonGroup.test.js`
+
+- [x] **Step 1: Write the tests.** `SettingsModal.test.js` replaces the button cases with the dropdown's: its name from the Theme title and its own value, the five themes in order with their icons, the saved `retro-dark` shown and checked, a pick saving `retro-light`, an arrow step applying `light`, and System removing the key. `SelectField.test.js` gains a case for a caller's `aria-labelledby` and one for `autofocus`.
+- [x] **Step 2: Build.** `useThemeItems` lists the themes as menu items with the active one checked and names the current one, because a function in a component script fails `local/no-littering`. `SettingsModal` renders one `SelectField` (`name="Theme"`, `hide-details`, `autofocus`, `@pick` and `@step` calling `setTheme`, the current icon in the `prepend` slot), named by the card title and the field's own id. `SelectButton` and `SelectField` take an `autofocus` prop that puts `v-autofocus` on the inner button, since a directive on a component lands on its root; `SelectField` keeps a caller's `aria-labelledby` when it has no label.
+- [x] **Step 3: Remove what nothing uses.** The two `ButtonGroup` rows, `themeRows`, the theme button class and its media rule leave `SettingsModal.vue`; `ButtonGroup.vue` returns to its form before `wrap`, and its test file, which only covered `wrap`, is deleted. `makeWrapProps` stays for `Flex`, `PageHeader` and `SearchHeader`.
+- [x] **Step 4: Show a test can fail.** Removing `@step="setTheme"` failed `applies a theme the arrow keys step to`; restored.
+- [x] **Step 5: Browser check.** At 1440 px and 390 px in Light and Retro Light, and the open menu in Dark and Retro Dark: the menu shows five icons with the checked item and nothing is clipped, focus starts on the dropdown with a ring, Enter opens the menu, Escape closes it with focus back on the dropdown, and the arrows change the theme behind the dialog.
+
+Covered by: `web/tests/SettingsModal.test.js` and `web/tests/SelectField.test.js` for the menu, the name, the arrows and the storage, and the Phase 3 Manual for the layout.
+
 ### Testing
 
-- [x] **Unit** · `web/tests/SettingsModal.test.js` (five buttons in order, the saved retro theme pressed, a retro choice saved and applied, System removing it, the one labelled group, the rows of three and two, the Appearance text) and `web/tests/ButtonGroup.test.js` (the wrap class). Run `npm --prefix web test` and `npm --prefix web run lint`.
+- [x] **Unit** · `web/tests/SettingsModal.test.js` (the dropdown named by the Theme title, the five themes in order with their icons, the saved retro theme shown and checked, a retro choice saved and applied, an arrow step applied, System removing it, the Appearance text). Run `npm --prefix web test` and `npm --prefix web run lint`.
 - [x] **Feature** · N/A: no route, API or CLI behaviour changes.
 - [x] **Verification** · Spec VP-1, VP-7 and VP-8, once their Verified when lines hold; use the `verification` skill.
 
 ##### Manual *(covers VP-1, VP-7, VP-8)*
 
 1. From the repository root, start the board with hot reload in the foreground: `make dev`, and open http://localhost:5173 at 1440 px wide.
-2. Click the gear button in the top bar to open Settings, and expect Appearance first with the text `Choose the board's colors. System follows your computer's light or dark setting. Retro Light and Retro Dark take their colors from the diskette logo.` and five buttons in two rows: System, Light and Dark, then Retro Light and Retro Dark.
-3. Click Retro Light, and expect the board to change at once and the button to read as pressed; run `localStorage.getItem('diskette.theme')` in the console and expect `retro-light`.
-4. Reload, and expect Retro Light from the first paint (no flash of the Light look) and the Retro Light button pressed when Settings opens.
-5. Click Retro Dark, and expect `retro-dark` in storage and the graphite look with violet accents.
-6. Click System with the computer set to light, and expect the Light look and `localStorage.getItem('diskette.theme')` to be `null`; set the computer to dark and expect the Dark look.
-7. Click Dark, open the command palette with Ctrl+P, type `>Theme: light` (a command needs the `>` prefix), press Enter, and expect the Light look.
-7a. Click Retro Dark, open the command palette with Ctrl+P, type `>Theme: light`, press Enter, and expect the Light look.
-8. Press Escape to close Settings, reopen it with the gear button in the top bar, and expect focus on the pressed theme button (a visible ring, violet in the retro themes).
-9. Click Light, close Settings and reopen it so focus starts on Light. Press Tab once to move to Dark, Enter, and expect that theme to apply and focus to stay on that button; press Shift+Tab, then Space, and expect Light to apply and focus to stay on that button. Tab from Retro Dark leaves the group.
-10. Resize the window to 390 px wide, open Settings, and expect the buttons in two rows of three and two, each at least 40 px tall, with no button past the dialog's right edge (run `[...document.querySelectorAll('.settings-modal-theme-button')].every((b) => b.getBoundingClientRect().right <= document.querySelector('[role=dialog]').getBoundingClientRect().right)` and expect `true`; the dialog's own `scrollWidth` reads 4 px over its `clientWidth`, the focus room the modal body extends past its edge, which the dialog clips). At 320 px the rows wrap, with the same check `true`.
-11. At 390 px click Retro Dark and expect the dialog to stay in place and the buttons to keep their rows.
+2. Click the gear button in the top bar to open Settings, and expect Appearance first with the text `Choose the board's colors. System follows your computer's light or dark setting. Retro Light and Retro Dark take their colors from the diskette logo.` and a Theme dropdown reading System with its icon.
+3. Open the dropdown and choose Retro Light, and expect the board to change at once, the dropdown to read Retro Light and the menu to check it; run `localStorage.getItem('diskette.theme')` in the console and expect `retro-light`.
+4. Reload, and expect Retro Light from the first paint (no flash of the Light look) and the dropdown reading Retro Light when Settings opens.
+5. Choose Retro Dark from the dropdown, and expect `retro-dark` in storage and the graphite look with violet accents.
+6. Choose System from the dropdown with the computer set to light, and expect the Light look and `localStorage.getItem('diskette.theme')` to be `null`; set the computer to dark and expect the Dark look.
+7. Choose Dark from the dropdown, open the command palette with Ctrl+P, type `>Theme: light` (a command needs the `>` prefix), press Enter, and expect the Light look.
+7a. Choose Retro Dark from the dropdown, open the command palette with Ctrl+P, type `>Theme: light`, press Enter, and expect the Light look.
+8. Press Escape to close Settings, reopen it with the gear button in the top bar, and expect focus on the Theme dropdown (a visible ring, violet in the retro themes).
+9. With focus on the dropdown, press the Down arrow and expect the next theme to apply at once with focus staying on the dropdown; press Up and expect the previous one. Press Enter or Space and expect the menu to open with the current theme checked; press Down then Enter and expect the next theme to apply and the menu to close; reopen it and press Escape, and expect the menu to close, Settings to stay open and focus on the dropdown.
+10. Resize the window to 390 px wide, open Settings, and expect the dropdown to fit the dialog, with its menu as a sheet from the bottom, nothing past the dialog's right edge (the dialog's own `scrollWidth` reads 4 px over its `clientWidth`, the focus room the modal body extends past its edge, which the dialog clips). At 320 px expect the same.
+11. At 390 px choose Retro Dark and expect the dialog to stay in place and the dropdown to read Retro Dark.
 12. Open the README and expect the Features list to carry the line `Themes. The board follows your computer's light or dark setting, or you pick Light or Dark, or Retro Light or Retro Dark, whose colors come from the diskette logo.`
 13. Open `web/src/styles/imago-tokens.css` and expect its header to say the retro themes are in `retro-tokens.css`.
 14. Cleanup: pick System in Settings, stop `make dev` with Ctrl+C.
@@ -1022,12 +1043,12 @@ Covered by: Spec VP-8, read directly.
 ### Walkthrough *(covers VP-1, VP-2, VP-3, VP-4, VP-5, VP-6, VP-7, VP-8)*
 
 1. Open http://localhost:7720 in a browser window about 1440 px wide, with the computer set to light (needs you). Expect the Board page.
-2. Open Settings with the gear button in the top bar, and expect five theme buttons in two rows: System, Light and Dark, then Retro Light and Retro Dark, with System selected.
-3. Click Light, then close Settings with its close button.
+2. Open Settings with the gear button in the top bar, and expect a Theme dropdown reading System, with the monitor icon, and focus on it.
+3. Open the dropdown, choose Light, then close Settings with its close button.
 4. Look at the Board page and expect a light grey page under a white top bar, a white sidebar and a white page header, a grey Search diskette field, and a blue selected Board row in the sidebar.
 5. Look at the labels on the cards and expect `editor` blue, `bug` red, `models` green and `ux` slate blue. The labels on the other tickets are on the Planning page, in a later step.
-6. Open Settings, click Dark, and close Settings. Expect a graphite page under a top bar, sidebar and page header one shade lighter, a blue accent on the Board row, and the same four labels in dark tints: `editor` blue, `bug` orange-red, `models` green, `ux` slate.
-7. Open Settings, click Retro Light, and close Settings. Expect the page, the top bar and the page header on one very light warm paper tone, the Search diskette field and the cards white, the sidebar a slightly deeper warm tint, and a violet Board row in the sidebar.
+6. Open Settings, choose Dark from the Theme dropdown, and close Settings. Expect a graphite page under a top bar, sidebar and page header one shade lighter, a blue accent on the Board row, and the same four labels in dark tints: `editor` blue, `bug` orange-red, `models` green, `ux` slate.
+7. Open Settings, choose Retro Light from the Theme dropdown, and close Settings. Expect the page, the top bar and the page header on one very light warm paper tone, the Search diskette field and the cards white, the sidebar a slightly deeper warm tint, and a violet Board row in the sidebar.
 8. Look at the lane headers on the Board and expect a dot before each name: Backlog grey, Todo violet, In progress yellow, Review orange, Done green. The Done lane is partly past the right edge at 1440 px, and its dot shows.
 9. Look at the two cards in Backlog and expect the priority icon red for Critical and orange for High, each name in plain dark text.
 10. Open Planning in the sidebar and look at the priority icons on the tickets `SEL-0002`, `SEL-0003`, `SEL-0006`, `SEL-0007` and `SEL-0008`. Expect red for Critical, orange for High, yellow for Medium, green for Low and violet for Trivial.
@@ -1036,11 +1057,11 @@ Covered by: Spec VP-8, read directly.
 13. Move the pointer over the Tickets row in the sidebar and expect a slightly deeper warm hover.
 14. Click the Tickets row and expect a warm selected row with a violet icon and a violet name.
 15. Click the Board row, reload the page, and press Tab three times. Expect a violet focus ring around the Search diskette field in the top bar.
-16. Open Settings, click Retro Dark, and close Settings. Expect a graphite page with the top bar and page header on the same darkest tone, the Search diskette field and the cards one shade lighter, the sidebar one shade lighter than the page, and a lavender violet accent.
+16. Open Settings, choose Retro Dark from the Theme dropdown, and close Settings. Expect a graphite page with the top bar and page header on the same darkest tone, the Search diskette field and the cards one shade lighter, the sidebar one shade lighter than the page, and a lavender violet accent.
 17. Look at the Board in Retro Dark and expect the five lane dots grey, violet, yellow, orange and green, the Critical icon red and the High icon orange, and the four labels in lighter tints: `editor` violet, `bug` pink, `models` green, `ux` plum.
 18. Open Planning and expect the progress bar filled in lavender violet, and the labels and priority icons in the same lighter colors.
 19. Click Board, then click the `SEL-0002` card, and expect a ticket drawer with a three-box diagram, Start, Build and Ship, readable on the dark ground.
-20. With the drawer still open, open Settings, click Retro Light, and close Settings with Escape. Expect the same diagram readable on the light ground.
+20. With the drawer still open, open Settings, choose Retro Light from the Theme dropdown, and close Settings with Escape. Expect the same diagram readable on the light ground.
 21. Reload the page and expect Retro Light from the first paint, with no flash of another look.
 22. Open the developer console, run the line below, and reload:
 
@@ -1049,24 +1070,25 @@ Covered by: Spec VP-8, read directly.
     ```
 
     Expect the page to follow the computer's setting: the Light look with the computer set to light.
-23. Open Settings and expect System selected. Click System, and expect the Light look.
+23. Open Settings and expect the Theme dropdown reading System. Choose System from it, and expect the Light look.
 24. Set the computer to dark (needs you) and expect the Dark look, a graphite page with a blue accent and never a retro theme. Set the computer back to light afterwards.
-25. Click Light, press Escape to close Settings, and open Settings again. Expect focus on the Light button.
-26. Press Tab and expect focus on the Dark button, with the theme still Light.
-27. Press Enter and expect the Dark look, with focus staying on the Dark button.
-28. Press Tab and expect focus on the Retro Light button.
-29. Press Space and expect the Retro Light look, with focus staying on the Retro Light button.
-30. Press Tab and expect focus on the Retro Dark button.
-31. Press Tab again and expect focus to leave the theme buttons for the Show epics on the board switch. Do not press Space there.
-32. Close Settings with Escape and narrow the window to 390 px wide.
-33. Open Settings and expect all five theme buttons visible, System, Light and Dark in the first row and Retro Light and Retro Dark in the second, with no button past the dialog's right edge.
-34. Click Light and close Settings with Escape. Click the sidebar toggle at the top left and expect a white bottom sheet, then press Escape to close it.
-35. Open Settings, click Dark, and close Settings with Escape. Open the sidebar and expect a graphite bottom sheet one shade lighter than the page, then press Escape to close it.
-36. Open Settings, click Retro Light, and close Settings with Escape. Open the sidebar and expect a bottom sheet in a warm paper tint, then press Escape to close it.
-37. Open Settings, click Retro Dark, and close Settings with Escape. Open the sidebar and expect a bottom sheet one shade lighter than the page, then press Escape to close it.
-38. At 390 px, open the Board, Planning and Tickets pages in turn and expect no sideways scroll of the page itself. The Board's lanes scroll sideways inside the board, and that is fine.
-39. Open the command palette with Ctrl+P, type `>Theme: light`, press Enter, and expect the Light look.
-40. Open the README at the repository root and expect a Features line, Themes, that names Retro Light and Retro Dark.
+25. Choose Light from the Theme dropdown, press Escape to close Settings, and open Settings again. Expect focus on the Theme dropdown, reading Light, with a visible focus ring.
+26. Press the Down arrow and expect the Dark look at once, the dropdown reading Dark, and focus staying on the dropdown.
+27. Press the Down arrow again and expect the Retro Light look, the dropdown reading Retro Light, and focus staying on the dropdown.
+28. Press Enter and expect the menu to open under the dropdown with System, Light, Dark, Retro Light and Retro Dark, each with an icon, and a check on Retro Light.
+29. Press the Down arrow and expect focus to move to Retro Dark in the menu.
+30. Press Enter and expect the menu to close and the Retro Dark look.
+31. Press Enter to open the menu again.
+32. Press Escape and expect the menu to close, Settings to stay open, and focus to return to the Theme dropdown.
+33. Press Escape again to close Settings, and narrow the window to 390 px wide.
+34. Open Settings and expect the Theme dropdown to fit the dialog, with no sideways scroll, and a click on it to open the menu as a sheet from the bottom with all five themes.
+35. Choose Light from the menu and close Settings with Escape. Click the sidebar toggle at the top left and expect a white bottom sheet, then press Escape to close it.
+36. Open Settings, choose Dark from the Theme dropdown, and close Settings with Escape. Open the sidebar and expect a graphite bottom sheet one shade lighter than the page, then press Escape to close it.
+37. Open Settings, choose Retro Light from the Theme dropdown, and close Settings with Escape. Open the sidebar and expect a bottom sheet in a warm paper tint, then press Escape to close it.
+38. Open Settings, choose Retro Dark from the Theme dropdown, and close Settings with Escape. Open the sidebar and expect a bottom sheet one shade lighter than the page, then press Escape to close it.
+39. At 390 px, open the Board, Planning and Tickets pages in turn and expect no sideways scroll of the page itself. The Board's lanes scroll sideways inside the board, and that is fine.
+40. Open the command palette with Ctrl+P, type `>Theme: light`, press Enter, and expect the Light look.
+41. Open the README at the repository root and expect a Features line, Themes, that names Retro Light and Retro Dark.
 
 ### Cleanup
 

@@ -15,7 +15,7 @@ The board gets two more themes beside Light and Dark: Retro Light and Retro Dark
 - **The retro tokens go in a new file, `web/src/styles/retro-tokens.css`.** `imago-tokens.css` is a copy of Gesso v13 that is replaced on update, so values this project owns do not belong in it. The new file loads after it, which also puts the retro blocks after Gesso's system-dark block, so a retro theme beats the computer's dark setting at equal specificity. It is added to the Stylelint ignore list for the reason `imago-tokens.css` is there: a token file is the one place a hex value is written. The header of `imago-tokens.css` gains one sentence that says the logo's values are in the new file.
 - **One stored value per theme.** The choice is kept under the existing `diskette.theme` key (`PREFERENCES.theme`) with the values `retro-light` and `retro-dark` beside `light` and `dark`; System removes the key. The page head applies a saved retro value before the first paint. An unknown value falls back to System.
 - **Anything that asks whether the theme is dark treats Retro Dark as dark.** The only reader is `dark()` in `web/src/composables/useMarkdown.js`, which picks the diagram palette. No CSS outside `imago-tokens.css` selects on `data-theme` or `prefers-color-scheme`.
-- **Five buttons wrap at 390 px.** `ButtonGroup` gains a `wrap` prop, and the theme buttons keep their equal share of a row on a wide screen and break onto a second row on a phone. Both retro buttons use one new Lucide icon, `save`, a floppy disk, since the logo is a diskette and the label names the theme.
+- **One dropdown holds the five themes.** The Theme card is a dropdown whose menu lists the five themes with their icons, so it fits at 390 px with no wrapping. Both retro items use one new Lucide icon, `save`, a floppy disk, since the logo is a diskette and the label names the theme.
 - **Out of scope.** The full-height sidebar, the striped progress bar, the disk mark, fonts, outlines or other shape changes, a theme shortcut, and a theme command in search. The three theme commands in `useCommands.js` stay as they are.
 
 ## User Stories
@@ -34,9 +34,9 @@ The board gets two more themes beside Light and Dark: Retro Light and Retro Dark
 
 **US-7. As a Retro Dark user reading a diagram in a document**, _I want the diagram drawn for a dark ground_, **so that** _its text stays readable_. Where: this ticket (`useMarkdown.js`).
 
-**US-8. As a phone user**, _I want the five theme buttons to fit the Settings dialog at 390 px_, **so that** _I can pick a theme without sideways scrolling_. Where: this ticket (`ButtonGroup.vue`, `SettingsModal.vue`).
+**US-8. As a phone user**, _I want the theme dropdown to fit the Settings dialog at 390 px_, **so that** _I can pick a theme without sideways scrolling_. Where: this ticket (`SettingsModal.vue`, `SelectField.vue`).
 
-**US-9. As a keyboard user**, _I want to reach and press the five theme buttons with Tab, Enter and Space, with focus starting on the active one_, **so that** _I never need a mouse to change the theme_. Where: this ticket (`SettingsModal.vue`; the autofocus on the active button exists in the same file).
+**US-9. As a keyboard user**, _I want to reach the theme dropdown with Tab, step it with the arrows and open it with Enter or Space, with focus starting on it_, **so that** _I never need a mouse to change the theme_. Where: this ticket (`SettingsModal.vue`, `SelectField.vue`, `SelectButton.vue`).
 
 **US-10. As a user who changes theme from the command palette**, _I want Theme: light, Theme: dark and Theme: follow the system to keep working from a retro theme_, **so that** _the palette still gets me back to a plain theme_. Where: exists: `web/src/composables/useCommands.js`, function `pickTheme`.
 
@@ -44,8 +44,8 @@ The board gets two more themes beside Light and Dark: Retro Light and Retro Dark
 
 ## Acceptance Criteria
 
-- AC-1: When the user opens Settings > Appearance, the Theme row shall offer five buttons labelled System, Light, Dark, Retro Light and Retro Dark, in that order, and the Appearance text shall name the retro themes. (US-1)
-- AC-2: When the user presses a theme button, the board shall apply that theme at once, mark its button pressed, and save the choice under `diskette.theme` as `light`, `dark`, `retro-light` or `retro-dark`, or remove the key for System. (US-1)
+- AC-1: When the user opens Settings > Appearance, the Theme card shall hold one dropdown whose menu lists System, Light, Dark, Retro Light and Retro Dark with their icons, in that order, and the Appearance text shall name the retro themes. (US-1)
+- AC-2: When the user picks a theme from the dropdown, or steps to it with the arrows on the closed dropdown, the board shall apply that theme at once, show it in the dropdown and check it in the menu, and save the choice under `diskette.theme` as `light`, `dark`, `retro-light` or `retro-dark`, or remove the key for System. (US-1)
 - AC-3: While the choice is System, the board shall follow the computer's setting with Light or Dark and shall never show a retro theme. (US-1)
 - AC-4: When the page loads with a saved `retro-light` or `retro-dark` value, the page head shall set the theme before the first paint, and when the saved value is anything else the board shall follow System. (US-2)
 - AC-5: While Light or Dark is in use, every color on the board, including the label colors, the lane dots, the priority icons and names, the sprint bar, the bars, the search trigger, the outline buttons and the sidebar, shall be the color it is today. (US-3)
@@ -56,8 +56,8 @@ The board gets two more themes beside Light and Dark: Retro Light and Retro Dark
 - AC-10: While either retro theme is in use, the lane dots shall be backlog grey, todo violet, in progress yellow, review orange and done green; the priority icons shall be critical red, high orange, medium yellow, low green and trivial violet; the priority name next to an icon shall use `--text`; and the sprint progress bar shall fill with `--primary`. (US-6)
 - AC-11: In both retro themes, text, dim text, the accent and the five contextual colors shall reach 4.5:1 on `--surface`, `--bg`, `--surface-2` and `--hover`; each label color shall reach 4.5:1 on its own fill; the priority icon and lane dot colors shall reach 3:1 on the same four surfaces; and the sidebar's text and dim text shall reach 4.5:1 on the sidebar and its hover row and the accent 4.5:1 on its selected row. (US-4, US-5, US-6)
 - AC-12: While Retro Dark is in use, a diagram in a rendered document shall be drawn with the dark palette, and while Retro Light is in use with the light palette, whatever the computer's setting. (US-7)
-- AC-13: In every theme the layout shall be the same, and at 390 px the Settings dialog shall show all five theme buttons with no sideways scroll. (US-8)
-- AC-14: When the user tabs to the theme buttons, they shall be reached in order and pressed with Enter or Space, and when Settings opens the active theme's button shall have focus. (US-9)
+- AC-13: In every theme the layout shall be the same, and at 390 px the Settings dialog shall show the theme dropdown and its menu with no sideways scroll. (US-8)
+- AC-14: When Settings opens, the theme dropdown shall have focus; the arrows shall step and apply the themes, Enter or Space shall open the menu, and Escape shall close it with focus back on the dropdown. (US-9)
 - AC-15: While a retro theme is in use, Theme: follow the system, Theme: light and Theme: dark in the command palette shall switch to that theme. (US-10)
 - AC-16: The README's Features section shall mention the retro themes in one line, and the header of `imago-tokens.css` shall say the logo's values are in `retro-tokens.css`. (US-11)
 
@@ -89,15 +89,15 @@ The board gets two more themes beside Light and Dark: Retro Light and Retro Dark
 
 ### Settings
 
-`ButtonGroup` takes `wrap`. `SettingsModal.vue` lists five themes, passes `grow` and `wrap`, and its Appearance text reads: "Choose the board's colors. System follows your computer's light or dark setting. Retro Light and Retro Dark take their colors from the diskette logo."
+`SettingsModal.vue` lists five themes in one `SelectField`, and its Appearance text reads: "Choose the board's colors. System follows your computer's light or dark setting. Retro Light and Retro Dark take their colors from the diskette logo."
 
 ## Verification Plan
 
 ### VP-1: Five choices, saved and applied (covers AC-1, AC-2, AC-3, AC-4, AC-15)
 
 - **Preconditions:** the board is open in a browser with nothing saved under `diskette.theme`, and the computer's setting is known.
-- **Expectations:** Settings offers the five buttons; each one applies at once and is saved; a reload keeps a retro choice from the first paint; an unknown saved value falls back to System; System follows the computer and never shows a retro theme; the palette's three theme commands still switch from a retro theme.
-- **Verified when:** the stored value after each button is `light`, `dark`, `retro-light` or `retro-dark` (none for System), `data-theme` on the root matches before the app script runs on a reload, a saved `retro-sepia` leaves no `data-theme`, and System on a computer set to dark gives the Dark colors.
+- **Expectations:** Settings offers the five themes in one dropdown; each one applies at once and is saved; a reload keeps a retro choice from the first paint; an unknown saved value falls back to System; System follows the computer and never shows a retro theme; the palette's three theme commands still switch from a retro theme.
+- **Verified when:** the stored value after each pick is `light`, `dark`, `retro-light` or `retro-dark` (none for System), `data-theme` on the root matches before the app script runs on a reload, a saved `retro-sepia` leaves no `data-theme`, and System on a computer set to dark gives the Dark colors.
 
 ### VP-2: Light and Dark are unchanged (covers AC-5)
 
@@ -132,8 +132,8 @@ The board gets two more themes beside Light and Dark: Retro Light and Retro Dark
 ### VP-7: Settings at 390 px and by keyboard (covers AC-13, AC-14)
 
 - **Preconditions:** Settings is open at 390 px and at 1440 px.
-- **Expectations:** all five buttons are visible, on one row at 1440 px and wrapped at 390 px, with no sideways scroll; Tab reaches them in order, Enter and Space press them, and focus starts on the active one.
-- **Verified when:** the dialog has no horizontal scroll at 390 px, and each key press changes the theme and keeps focus on that button.
+- **Expectations:** the dropdown shows the active theme's icon and label at 1440 px and 390 px, and its open menu lists the five themes with the active one checked, with no sideways scroll; focus starts on the dropdown, the arrows step and apply the themes, Enter or Space opens the menu, and Escape closes it.
+- **Verified when:** the dialog has no horizontal scroll at 390 px, each arrow press changes the theme and keeps focus on the dropdown, and Escape returns focus to it.
 
 ### VP-8: Documentation (covers AC-16)
 
@@ -147,5 +147,5 @@ The checklist lives in the ticket, in `DEV-0223-ticket-restyle-the-board-s-color
 
 ## Amendments
 
-- The `wrap` prop that `ButtonGroup` gains comes from a new `web/src/props/makeWrapProps.js`, which `Flex` also spreads in place of its hand-written `wrap` key, because two components share the concept; behaviour of `Flex` is unchanged.
-- The Theme row is laid out 3 + 2: System, Light and Dark on the first row, Retro Light and Retro Dark on the second (chosen by the user on 2026-12-09). It is two `ButtonGroup` rows, each `grow wrap`, inside one `Flex` column that carries `role="group"` and the Theme title's `aria-labelledby`; at 320 px a row wraps.
+- A new `web/src/props/makeWrapProps.js` holds the `wrap` prop, which `Flex`, `PageHeader` and `SearchHeader` spread in place of their hand-written `wrap` keys, because the components share the concept; behaviour of `Flex` is unchanged.
+- 2026-12-10: the Theme card is one dropdown with icons in place of the five buttons, chosen by the user (this replaces the 3 + 2 button rows chosen on 2026-12-09). It is a `SelectField` named Theme by the card title and its own value; the closed button shows the active theme's icon and label, the arrows on it step and apply the themes so the board previews behind the dialog, and picking an item applies it. `SelectField` and `SelectButton` gain an `autofocus` prop so focus starts on the button, and `SelectField` keeps a caller's `aria-labelledby` when it has no label. `ButtonGroup` returns to its original form, without `wrap`.
