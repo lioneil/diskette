@@ -6,7 +6,7 @@ reporter: lioneil
 labels: [web]
 points: 2
 created: 2026-12-10T08:50:58+08:00
-updated: 2026-12-10T08:50:58+08:00
+updated: 2026-12-10T08:52:24+08:00
 ---
 
 ### Goal
