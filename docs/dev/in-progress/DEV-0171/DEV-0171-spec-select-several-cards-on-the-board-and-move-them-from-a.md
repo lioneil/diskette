@@ -59,7 +59,7 @@ Settled at the design review on 2026-12-10:
 - AC-8: When the user picks a lane from Move to, the board shall move each selected card that is not already in that lane, in board order, each sent after the one before it is answered and with no position, and toast "Moved 3 tickets to Done" ("Moved 1 ticket to Done") using the lane's title. (US-3)
 - AC-9: When every selected card is already in the picked lane, the board shall send no request and toast "DEV-0042 is already in Done" for one card or "Those tickets are already in Done" for several. (US-3)
 - AC-10: While a batch runs, every button of the bar shall be disabled, the card menu's Move to shall be disabled, the selection shall not change by a click or a key, and live reloads shall wait until the batch ends. (US-2, US-3)
-- AC-11: When the card menu opens on a selected card while two or more cards are selected, it shall be titled "3 tickets" and offer only Move to, a submenu named "Move 3 tickets to" with none checked, whose pick acts as the bar's Move to does. (US-4)
+- AC-11: When the card menu opens on a selected card while two or more cards are selected, it shall be titled "3 tickets", be named "Actions for 3 tickets" and offer only Move to, a submenu named "Move 3 tickets to" with none checked, whose pick acts as the bar's Move to does. (US-4)
 - AC-12: When the card menu opens on an unselected card, it shall act on that card alone as today and leave the selection as it is. (US-4)
 - AC-13: When a card has focus, X shall toggle it. (US-5)
 - AC-14: When a card has focus, Shift+Up and Shift+Down shall move focus to the card above or below in the same lane without wrapping and make the selection the cards selected before the anchor was set plus the range from the anchor to that card, toggling the focused card first when it is not selected. (US-5)
@@ -138,7 +138,7 @@ The toast is a warning when any card is refused and a success otherwise. Moved c
 
 ### Card menu
 
-In `useTicketContextMenu.js`, a writer's single-card menu gets Select (an unselected card) or Deselect (a selected card) after Open, at every width, with Lucide icon `square-check`. `web/src/components/icons/` has no `IconSquareCheck.vue`, so the work adds it in the format `docs/wiki/coding/vue/icons.md` gives. A pick toggles the card through `useBoardSelection`. Opened on a selected card while two or more cards are selected, `items(code)` returns a heading "3 tickets" and Move to (a submenu of the shown lanes with none checked, `submenuLabel` "Move 3 tickets to"), disabled while a batch runs, and `pick` sends a `lane:` key to `useBoardBatchMoves`. Opened on an unselected card, the menu is today's and leaves the selection as it is. A viewer's menu is as today. `TicketContextMenu.vue` draws the heading as `PlanningRowMenu.vue` draws its "3 tickets" title.
+In `useTicketContextMenu.js`, a writer's single-card menu gets Select (an unselected card) or Deselect (a selected card) after Open, at every width, with the existing `IconSquareCheck.vue` (the Lucide `square-check`, which `TypeGlyph.vue` already imports). A pick toggles the card through `useBoardSelection`. Opened on a selected card while two or more cards are selected, `items(code)` returns a heading "3 tickets" and Move to (a submenu of the shown lanes with none checked, `submenuLabel` "Move 3 tickets to"), disabled while a batch runs, and `pick` sends a `lane:` key to `useBoardBatchMoves`. Opened on an unselected card, the menu is today's and leaves the selection as it is. A viewer's menu is as today. The heading is a `{ heading: true }` item, which `DropMenu.vue` draws as it draws the Planning row menu's "3 tickets" title, and `TicketContextMenu.vue` names the menu "Actions for 3 tickets" in place of "Actions for DEV-0042" while it acts on the selection.
 
 ### Live updates
 
@@ -200,4 +200,4 @@ The repo adds tests only for tricky UI or business-critical logic. One unit test
 
 ## Amendments
 
-None yet.
+- 2026-12-10, planning: AC-11 changed from "it shall be titled "3 tickets" and offer only Move to" to "it shall be titled "3 tickets", be named "Actions for 3 tickets" and offer only Move to". The menu kept the name of the card it opened on while it acts on the whole selection.
