@@ -7,7 +7,7 @@ labels: [cli]
 points: 2
 sprint: SPRINT-0008
 created: 2026-12-10T16:52:55+08:00
-updated: 2026-12-10T17:14:35+08:00
+updated: 2026-12-10T17:27:17+08:00
 ---
 
 ### Goal

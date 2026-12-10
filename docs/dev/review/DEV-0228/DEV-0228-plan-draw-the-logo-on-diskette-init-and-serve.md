@@ -67,17 +67,24 @@ The floppy is 7 columns: row 0 is `┌─▄▄──┐`, row 1 is `│ ▀▀ 
 
 The stripes, top to bottom: `4c994f`, `f9c327`, `e07b29`, `c5424d`, `824983`, `705393`.
 
-- [ ] **Step 1: Create `internal/cli/logo.go`.** Declare `logoWidth = 48`, the six stripe colors as `[3]int` values, the six rows of the word as strings with the floppy's outline rows, and the label rows built from the stripe pairs. Write `func (a *app) logo()`: return when `a.json`; call `terminal(a.stdout)` and return when it reports no color or a width above 0 and below `logoWidth`; pick 24-bit codes (`\x1b[38;2;R;G;Bm`, `\x1b[48;2;R;G;Bm`) when `COLORTERM` is `truecolor` or `24bit` and 256-color codes (`\x1b[38;5;Nm`, `\x1b[48;5;Nm`) otherwise; write the six rows, each ending in `reset`, then one blank line, and set `a.badged = true`. The 256-color helper picks the nearest of the 6x6x6 cube (levels 0, 95, 135, 175, 215, 255, index 16 + 36r + 6g + b) and the 24 grays (8 + 10i, index 232 + i) by squared distance.
-- [ ] **Step 2: Call it from `initCmd`.** In `internal/cli/init.go`, add `a.logo()` between the `a.json` branch and the "initialised" `fmt.Fprintf`.
-- [ ] **Step 3: Call it from `announce`.** In `internal/cli/serve.go`, add `a.logo()` as the first line of `announce`, before `a.info("serving " ...)`.
-- [ ] **Step 4: Check the build and the CLI tests.** `go build ./...` and `go test ./internal/cli/` both pass, which also shows the buffer-backed output is unchanged.
-- [ ] **Step 5: Commit.** `feat(cli): draw the logo on init and serve`
+- [x] **Step 1: Create `internal/cli/logo.go`.** Declare `logoWidth = 48`, the six stripe colors as `[3]int` values, the six rows of the word as strings with the floppy's outline rows, and the label rows built from the stripe pairs. Write `func (a *app) logo()`: return when `a.json`; call `terminal(a.stdout)` and return when it reports no color or a width above 0 and below `logoWidth`; pick 24-bit codes (`\x1b[38;2;R;G;Bm`, `\x1b[48;2;R;G;Bm`) when `COLORTERM` is `truecolor` or `24bit` and 256-color codes (`\x1b[38;5;Nm`, `\x1b[48;5;Nm`) otherwise; write the six rows, each ending in `reset`, then one blank line, and set `a.badged = true`. The 256-color helper picks the nearest of the 6x6x6 cube (levels 0, 95, 135, 175, 215, 255, index 16 + 36r + 6g + b) and the 24 grays (8 + 10i, index 232 + i) by squared distance.
+- [x] **Step 2: Call it from `initCmd`.** In `internal/cli/init.go`, add `a.logo()` between the `a.json` branch and the "initialised" `fmt.Fprintf`.
+- [x] **Step 3: Call it from `announce`.** In `internal/cli/serve.go`, add `a.logo()` as the first line of `announce`, before `a.info("serving " ...)`.
+- [x] **Step 4: Check the build and the CLI tests.** `go build ./...` and `go test ./internal/cli/` both pass, which also shows the buffer-backed output is unchanged.
+- [x] **Step 5: Commit.** `feat(cli): draw the logo on init and serve`
 
 ### Testing
 
-- [ ] **Unit** · N/A: the logo is decoration, and the CLI tests write to buffers that `terminal` reports as no color.
-- [ ] **Feature** · `go test ./internal/cli/` passes with no edit to any test, showing the output without a terminal is unchanged.
-- [ ] **Verification** · VP-1 and VP-2, by the User Testing Guide below.
+- [x] **Unit** · N/A: the logo is decoration, and the CLI tests write to buffers that `terminal` reports as no color.
+- [x] **Feature** · `go test ./internal/cli/` passes with no edit to any test, showing the output without a terminal is unchanged (2026-12-10: `go test -count=1 ./internal/cli/` ok after the review fixes).
+- [x] **Verification** · VP-1 and VP-2, by the User Testing Guide below, driven on a pseudo-terminal on 2026-12-10:
+  - AC-1: pass (VP-1)
+  - AC-2: pass (VP-1)
+  - AC-3: pass (VP-1)
+  - AC-4: pass (VP-2)
+  - AC-5: pass (VP-2)
+  - AC-6: pass (VP-2), widths 40 and 47 draw no logo, 48 and an unknown width of 0 draw it
+  - AC-7: pass (VP-2)
 
 ##### Manual *(covers VP-1, VP-2)*
 
