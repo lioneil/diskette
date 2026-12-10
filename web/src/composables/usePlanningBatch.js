@@ -1,5 +1,6 @@
-import { computed, nextTick, ref } from 'vue';
+import { nextTick } from 'vue';
 import { getTicket } from '@/api/tickets.js';
+import { useBatch } from '@/composables/useBatch.js';
 import { useBoard } from '@/composables/useBoard.js';
 import { useLiveUpdates } from '@/composables/useLiveUpdates.js';
 import { useMeta } from '@/composables/useMeta.js';
@@ -10,14 +11,6 @@ import { useTicketWrites } from '@/composables/useTicketWrites.js';
 
 // The three fields another ticket's write changes without this ticket's writer having changed them.
 const NEIGHBOR_FIELDS = new Set(['hash', 'rank', 'updated']);
-
-// Joins the codes a toast names, as "A, B and C".
-const LIST = new Intl.ListFormat('en');
-
-// One batch runs at a time, and the bar and the row menu read the same one.
-/** @type {import('vue').Ref<{ done: number, total: number, verb: string } | null>} */
-const progress = ref(null);
-const isBusy = computed(() => progress.value !== null);
 
 // The selector of the row drawn for a ticket code, and of the chevron of a group.
 const rowSelector = (code) => `[data-row="${CSS.escape(code)}"]`;
@@ -36,12 +29,6 @@ const isUnchanged = (card, fresh) =>
   Object.keys(fresh)
     .filter((k) => !NEIGHBOR_FIELDS.has(k))
     .every((k) => same(card[k], fresh[k]));
-
-// A server message as a sentence: its first letter capitalized and a full stop added when it has none.
-const sentence = (text) => {
-  const trimmed = text.trim();
-  return `${trimmed.charAt(0).toUpperCase()}${trimmed.slice(1)}${/[.!?]$/.test(trimmed) ? '' : '.'}`;
-};
 
 /**
  * The frame every batch of the Planning page runs in: one busy state, the live reloads held while the writes go out,
@@ -81,6 +68,7 @@ export const usePlanningBatch = () => {
   const { selected } = usePlanningSelection();
   const { groupOf } = usePlanningGroups();
   const { hold, release } = useLiveUpdates();
+  const { progress, isBusy, advance, reasons } = useBatch();
 
   // The card of the ticket code, or undefined when the board no longer has it.
   const cardOf = (code) => tickets.value.find((t) => t.code === code);
@@ -101,11 +89,6 @@ export const usePlanningBatch = () => {
     }
     report(codes, outcome);
     await (restore ? restore(before, codes) : restoreFocus(before, codes));
-  };
-
-  // Moves the count of the running batch on, keeping its verb.
-  const advance = (done, total) => {
-    progress.value = { ...progress.value, done, total };
   };
 
   // Writes fields for code with the hash the card holds, and records the result in outcome. A 409 is retried once
@@ -129,15 +112,6 @@ export const usePlanningBatch = () => {
     }
     outcome.moved.push(code);
     return result.saved;
-  };
-
-  // The reasons a batch gives for the tickets the server refused.
-  const reasons = ({ refused }) => {
-    const conflicts = refused.filter((r) => r.conflict).map((r) => r.code);
-    const message = refused.find((r) => r.message)?.message;
-    return [conflicts.length ? `${LIST.format(conflicts)} changed elsewhere.` : '', message ? sentence(message) : '']
-      .filter(Boolean)
-      .join(' ');
   };
 
   // Puts focus on the lead row of a drop, else back on the element that had it, else on the first row of the batch that
