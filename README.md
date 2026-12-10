@@ -58,30 +58,6 @@
       <sub>Tickets: every ticket in one table, with filters and sortable columns.</sub>
     </td>
   </tr>
-  <tr>
-    <td width="50%">
-      <a href="docs/assets/img/screenshots/search.png"><img src="docs/assets/img/screenshots/search.png" alt="The search dialog with results for a query" width="100%"></a>
-      <br>
-      <sub>Search: press Ctrl+P and type to find a ticket by its code or title.</sub>
-    </td>
-    <td width="50%">
-      <a href="docs/assets/img/screenshots/settings.png"><img src="docs/assets/img/screenshots/settings.png" alt="The Settings dialog" width="100%"></a>
-      <br>
-      <sub>Settings: pick the light, dark or system theme, and switch sprints and epics on the board on or off.</sub>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%">
-      <a href="docs/assets/img/screenshots/board-dark.png"><img src="docs/assets/img/screenshots/board-dark.png" alt="The board in the dark theme" width="100%"></a>
-      <br>
-      <sub>The board in the dark theme.</sub>
-    </td>
-    <td width="50%">
-      <a href="docs/assets/img/screenshots/board-mobile.png"><img src="docs/assets/img/screenshots/board-mobile.png" alt="The board on a phone" width="40%"></a>
-      <br>
-      <sub>The board on a phone, with the lanes side by side to swipe through.</sub>
-    </td>
-  </tr>
 </table>
 
 ## Getting started
