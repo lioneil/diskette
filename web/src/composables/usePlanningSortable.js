@@ -44,28 +44,37 @@ export const usePlanningSortable = (list, draggable) => {
   // Whether Escape ended the drag in progress, which then writes nothing.
   let canceled = false;
 
-  // SortableJS ends its drag when the pointer is released on the document, so Escape sends it that release.
+  // SortableJS ends its drag when the pointer is released on the document, so Escape sends it the release it listens
+  // for: a pointer event, or a mouse event where its pointer support is off, as in desktop Safari.
   const onEscape = (e) => {
     if (e.key !== 'Escape' || e.isComposing) return;
     e.preventDefault();
     e.stopImmediatePropagation();
     canceled = true;
-    document.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, cancelable: true }));
+    const init = { bubbles: true, cancelable: true };
+    document.dispatchEvent(
+      sortable?.options.supportPointer ? new PointerEvent('pointerup', init) : new MouseEvent('mouseup', init),
+    );
   };
-  // The release that follows a cancel would click the row it ends on, which opens the ticket, so the next click is
-  // swallowed. A new press ends the wait.
+  // The release that follows a cancel would click the row it ends on, which opens the ticket, so the click after the
+  // next release is swallowed, after SortableJS's own click guard has had its turn. A new press also ends the wait.
   const swallowClick = () => {
     const stop = () => {
-      window.removeEventListener('click', swallow, true);
+      document.removeEventListener('click', swallow, true);
       window.removeEventListener('pointerdown', stop, true);
+      window.removeEventListener('pointerup', disarm, true);
+      window.removeEventListener('mouseup', disarm, true);
     };
     const swallow = (e) => {
       e.preventDefault();
       e.stopPropagation();
       stop();
     };
-    window.addEventListener('click', swallow, true);
+    const disarm = () => setTimeout(stop);
+    document.addEventListener('click', swallow, true);
     window.addEventListener('pointerdown', stop, true);
+    window.addEventListener('pointerup', disarm, true);
+    window.addEventListener('mouseup', disarm, true);
   };
   const stopListening = () => window.removeEventListener('keydown', onEscape, true);
 
