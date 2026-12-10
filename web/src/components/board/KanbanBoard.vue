@@ -1,6 +1,7 @@
 <script setup>
 import { useTemplateRef } from 'vue';
 import FadeTransition from '@/components/animations/FadeTransition.vue';
+import BoardSelectionBar from '@/components/board/BoardSelectionBar.vue';
 import BoardToolbar from '@/components/board/BoardToolbar.vue';
 import Banner from '@/components/feedback/Banner.vue';
 import Button from '@/components/controls/Button.vue';
@@ -13,6 +14,7 @@ import { useComponentElement } from '@/composables/useComponentElement.js';
 import { useBoardFilters } from '@/composables/useBoardFilters.js';
 import { useBoardLoad } from '@/composables/useBoardLoad.js';
 import { useBoardScroll } from '@/composables/useBoardScroll.js';
+import { useBoardSelection } from '@/composables/useBoardSelection.js';
 import { useBoardView } from '@/composables/useBoardView.js';
 import { useCardMoveKeys } from '@/composables/useCardMoveKeys.js';
 import { useTicketRoute } from '@/composables/useTicketRoute.js';
@@ -25,6 +27,7 @@ const { code, close } = useTicketRoute();
 const board = useComponentElement(useTemplateRef('board'));
 const { onKeydown } = useBoardScroll(board);
 const { onMoveKey } = useCardMoveKeys();
+useBoardSelection({ clearOnLeave: true });
 </script>
 
 <template>
@@ -55,6 +58,7 @@ const { onMoveKey } = useCardMoveKeys();
     </Flex>
   </Flex>
   <TicketContextMenu />
+  <BoardSelectionBar />
   <Teleport to="#overlays" defer>
     <Scrim v-if="code" clear @close="close" />
     <FadeTransition>
