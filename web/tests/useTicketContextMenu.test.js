@@ -83,6 +83,7 @@ describe('the ticket menu items', () => {
     const list = menu.items('ABC-0002');
     expect(keys(list)).toEqual([
       'open',
+      'select',
       'move-to',
       'top',
       'bottom',
@@ -98,6 +99,7 @@ describe('the ticket menu items', () => {
     const icons = list.filter((it) => it.key).map((it) => it.icon.__file.split('/').pop());
     expect(icons).toEqual([
       'IconExternalLink.vue',
+      'IconSquareCheck.vue',
       'IconColumns3.vue',
       'IconArrowUpDown.vue',
       'IconArrowUpDown.vue',
@@ -110,6 +112,7 @@ describe('the ticket menu items', () => {
     ]);
     expect(list.filter((it) => it.key).map((it) => it.label)).toEqual([
       'Open',
+      'Select',
       'Move to',
       'Move to the top of its lane',
       'Move to the bottom of its lane',
@@ -124,6 +127,27 @@ describe('the ticket menu items', () => {
     expect(find(list, 'move-to').submenuLabel).toBe('Move ABC-0002 to');
     expect(find(list, 'priority').submenuLabel).toBe('Priority of ABC-0002');
     expect(find(list, 'assignee').submenuLabel).toBe('Assign ABC-0002 to');
+  });
+
+  it('names the menu for one card and for a selection', async () => {
+    const { menu } = await load();
+    const { useBoardSelection } = await import('@/composables/useBoardSelection.js');
+    expect(menu.menuLabel('ABC-0001')).toBe('Actions for ABC-0001');
+    const selection = useBoardSelection();
+    ['ABC-0001', 'ABC-0002', 'ABC-0003'].forEach((code) => selection.toggle(code));
+    expect(menu.menuLabel('ABC-0001')).toBe('Actions for 3 tickets');
+  });
+
+  it('lists a heading and only Move to on one of several selected cards', async () => {
+    const { menu } = await load();
+    const { useBoardSelection } = await import('@/composables/useBoardSelection.js');
+    const selection = useBoardSelection();
+    ['ABC-0001', 'ABC-0002', 'ABC-0003'].forEach((code) => selection.toggle(code));
+    const list = menu.items('ABC-0002');
+    expect(list[0]).toMatchObject({ heading: true, label: '3 tickets' });
+    expect(keys(list.slice(1))).toEqual(['move-to']);
+    expect(find(list, 'move-to').submenuLabel).toBe('Move 3 tickets to');
+    expect(menu.items('ABC-0002').length).toBe(2);
   });
 
   it('lists only Open and the copies for a viewer', async () => {

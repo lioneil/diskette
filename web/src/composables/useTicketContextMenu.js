@@ -6,13 +6,17 @@ import IconCopy from '@/components/icons/IconCopy.vue';
 import IconExternalLink from '@/components/icons/IconExternalLink.vue';
 import IconLink from '@/components/icons/IconLink.vue';
 import IconSignal from '@/components/icons/IconSignal.vue';
+import IconSquareCheck from '@/components/icons/IconSquareCheck.vue';
 import IconTrash2 from '@/components/icons/IconTrash2.vue';
 import IconUser from '@/components/icons/IconUser.vue';
 import { useBoard } from '@/composables/useBoard.js';
 import { useBoardEpics } from '@/composables/useBoardEpics.js';
+import { useBoardBatchMoves } from '@/composables/useBoardBatchMoves.js';
 import { useBoardFocus } from '@/composables/useBoardFocus.js';
+import { useBoardSelection } from '@/composables/useBoardSelection.js';
 import { useBoardSprint } from '@/composables/useBoardSprint.js';
 import { useBoardSort } from '@/composables/useBoardSort.js';
+import { useBoardTargets } from '@/composables/useBoardTargets.js';
 import { useBoardView } from '@/composables/useBoardView.js';
 import { useClipboard } from '@/composables/useClipboard.js';
 import { useEpicProgress } from '@/composables/useEpicProgress.js';
@@ -34,8 +38,9 @@ let scope;
 /**
  * The one menu of a kanban card, opened by a right click, the Menu key, Shift+F10 or a long press on a card. A writer
  * gets Open, Move to (a submenu of the shown lanes), the top and bottom of the card's lane, Priority and Assign to
- * (submenus), Copy link, Copy file path, and Archive and Delete permanently, which ask first. A reader gets Open and
- * the two copies. A pick of the value a ticket already has sends no request. After a move the card has focus in its new
+ * (submenus), Copy link, Copy file path, and Archive and Delete permanently, which ask first, and Select or Deselect
+ * after Open. On one of two or more selected cards a writer gets a menu titled with the count and only Move to, which
+ * moves the whole selection. A reader gets Open and the two copies. A pick of the value a ticket already has sends no request. After a move the card has focus in its new
  * place, or the lane's fold button when that lane is collapsed; after an archive or a delete the next card in the lane
  * has it, else the previous, else the lane's fold button. The menu closes when its ticket is deleted or is in a lane
  * the board hides, and when a ticket opens in the drawer.
@@ -48,8 +53,10 @@ let scope;
  *   current: import('vue').Ref<string>,
  *   menuFor: (code: string) => { show: (el: HTMLElement, opener?: HTMLElement, at?: { x: number, y: number } | null) => void },
  *   isOpenFor: (code: string) => boolean,
+ *   menuLabel: (code: string) => string,
  * }} The `DropMenu` items for a ticket (none for a code the board lacks), the handler for a picked key, the code the
- *   menu is for, the way a card opens the menu, and whether the menu is open for a code.
+ *   menu is for, the way a card opens the menu, whether the menu is open for a code, and the accessible name of
+ *   the menu for a code.
  */
 export const useTicketContextMenu = (menu = null) => {
   const { tickets, ordered, columns, isHidden } = useBoard();
@@ -66,6 +73,9 @@ export const useTicketContextMenu = (menu = null) => {
   const { confirmArchive, confirmDelete } = useTicketRemoval(writes);
   const { copyTicketLink, copyPath } = useClipboard();
   const { open, code: routeCode } = useTicketRoute();
+  const { isSelected, count, toggle } = useBoardSelection();
+  const { moveTo: moveSelectionTo, isBusy } = useBoardBatchMoves();
+  const { targets, columnFor } = useBoardTargets();
 
   const cardOf = (code) => tickets.value.find((t) => t.code === code);
 
@@ -77,13 +87,30 @@ export const useTicketContextMenu = (menu = null) => {
   // How many other tickets are in a lane, hidden epics included, which is the space a move's position is read in.
   const othersInLane = (code, column) => ordered.value.filter((t) => t.column === column && t.code !== code).length;
 
+  // Whether the menu acts on the whole selection: a writer opened it on one of two or more selected cards.
+  const isBatch = (code) => canWrite.value && isSelected(code) && count.value >= 2;
+
+  const batchItems = () => [
+    { heading: true, label: `${count.value} tickets` },
+    {
+      key: 'move-to',
+      label: 'Move to',
+      icon: IconColumns3,
+      submenu: targets(),
+      submenuLabel: `Move ${count.value} tickets to`,
+      disabled: isBusy.value,
+    },
+  ];
+
   /** The `DropMenu` items for a ticket, none for a code the board lacks. */
   const items = (code) => {
     const card = cardOf(code);
     if (!card) return [];
+    if (isBatch(code)) return batchItems();
     /** @type {import('@/composables/useDropMenu.js').MenuItem[]} */
     const list = [{ key: 'open', label: 'Open', icon: IconExternalLink }];
     if (canWrite.value) {
+      list.push({ key: 'select', label: isSelected(code) ? 'Deselect' : 'Select', icon: IconSquareCheck });
       const lane = laneOf(card.column);
       const sorted = sort.field !== 'manual';
       const hint = `Sorted by ${sortLabel.value}. Sort by ${orderName.value.toLowerCase()} to reorder.`;
@@ -196,7 +223,13 @@ export const useTicketContextMenu = (menu = null) => {
       if (!card) return;
       const [kind, ...rest] = key.split(':');
       const value = rest.join(':');
+      if (isBatch(code) && key.startsWith('lane:')) {
+        const column = columnFor(key);
+        if (column) moveSelectionTo(column);
+        return;
+      }
       if (key === 'open') open(code);
+      else if (key === 'select') toggle(code);
       else if (key === 'copy-link') copyTicketLink(code);
       else if (key === 'copy-path') copyPath(card.path);
       else if (key === 'archive') removeCard(code, confirmArchive);
@@ -247,5 +280,8 @@ export const useTicketContextMenu = (menu = null) => {
   /** The opener a card calls to show the menu for its own ticket. */
   const menuFor = (code) => ({ show: (el, opener, at) => showFor(code, el, opener, at) });
 
-  return { items, pick, current, menuFor, isOpenFor };
+  /** The accessible name of the menu: the count for a menu on the selection, else the ticket's code. */
+  const menuLabel = (code) => (isBatch(code) ? `Actions for ${count.value} tickets` : `Actions for ${code}`);
+
+  return { items, pick, current, menuFor, isOpenFor, menuLabel };
 };
