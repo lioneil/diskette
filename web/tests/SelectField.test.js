@@ -2,6 +2,7 @@
 import { createApp, h, nextTick } from 'vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import SelectField from '@/components/controls/SelectField.vue';
+import autofocus from '@/directives/autofocus.js';
 
 let app;
 const host = document.createElement('div');
@@ -13,6 +14,7 @@ const items = [
 // Renders the control with the props and slots into the host, and returns its root element.
 function mount(props, slots) {
   app = createApp({ render: () => h(SelectField, { items, label: 'Type', value: 'Task', ...props }, slots) });
+  app.directive('autofocus', autofocus);
   document.body.append(host);
   app.mount(host);
   return host.firstElementChild;
@@ -59,6 +61,19 @@ describe('SelectField', () => {
     expect(button.id).toBe('type-value');
     expect(button.getAttribute('aria-labelledby')).toBe(`${label.id} type-value`);
     expect(label.getAttribute('for')).toBe('type-value');
+  });
+
+  it("keeps a caller's aria-labelledby when it has no label", () => {
+    const el = mount({ label: '', 'aria-labelledby': 'title type-value', id: 'type-value' });
+    expect(el.querySelector('button').getAttribute('aria-labelledby')).toBe('title type-value');
+  });
+
+  it('focuses the button on mount with autofocus', () => {
+    const focus = vi.fn();
+    const spy = vi.spyOn(HTMLElement.prototype, 'focus').mockImplementation(focus);
+    mount({ autofocus: true });
+    expect(focus).toHaveBeenCalledTimes(1);
+    spy.mockRestore();
   });
 
   it('draws the value and the prepend slot in the button', () => {

@@ -1,8 +1,10 @@
 <script setup>
 import { makeLayoutProps } from '@/props/makeLayoutProps.js';
+import { makeWrapProps } from '@/props/makeWrapProps.js';
 
 const props = defineProps({
   ...makeLayoutProps(),
+  ...makeWrapProps(),
   /** The main axis. */
   direction: { type: /** @type {import('vue').PropType<'row' | 'column'>} */ (String), default: 'row' },
   /** How children line up on the cross axis. */
@@ -17,8 +19,6 @@ const props = defineProps({
     ),
     default: 'start',
   },
-  /** Whether children wrap onto new lines. */
-  wrap: { type: Boolean, default: false },
   /** Whether the container flows inline with surrounding content instead of filling the line. */
   inline: { type: Boolean, default: false },
 });

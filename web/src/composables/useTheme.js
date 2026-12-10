@@ -1,32 +1,42 @@
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { PREFERENCES } from '@/preferences.js';
 
 const KEY = PREFERENCES.theme;
 const OLD_KEY = PREFERENCES.oldTheme;
+const THEMES = ['light', 'dark', 'retro-light', 'retro-dark'];
 
+/**
+ * Reads the saved theme, moving a value from the old key to the current one.
+ *
+ * @returns {'system' | 'light' | 'dark' | 'retro-light' | 'retro-dark'} The saved theme, or system for any value it cannot read.
+ */
 const stored = () => {
   try {
-    let t = localStorage.getItem(KEY);
-    if (t !== 'light' && t !== 'dark') {
-      t = localStorage.getItem(OLD_KEY);
-      if (t === 'light' || t === 'dark') {
-        localStorage.setItem(KEY, t);
-        localStorage.removeItem(OLD_KEY);
-      }
+    const saved = localStorage.getItem(KEY);
+    if (THEMES.includes(saved)) return /** @type {'light' | 'dark' | 'retro-light' | 'retro-dark'} */ (saved);
+    // The old key only ever held light or dark.
+    const old = localStorage.getItem(OLD_KEY);
+    if (old === 'light' || old === 'dark') {
+      localStorage.setItem(KEY, old);
+      localStorage.removeItem(OLD_KEY);
+      return old;
     }
-    return t === 'light' || t === 'dark' ? t : 'system';
+    return 'system';
   } catch {
     return 'system';
   }
 };
 
-// system, light or dark. The page head applies a saved choice before the first paint; this keeps
-// the attribute and the saved value in step afterwards.
+// system, light, dark, retro-light or retro-dark. The page head applies a saved choice before the first paint; this
+// keeps the attribute and the saved value in step afterwards.
+/** @type {import('vue').Ref<'system' | 'light' | 'dark' | 'retro-light' | 'retro-dark'>} */
 const theme = ref(stored());
+
+const isRetro = computed(() => theme.value === 'retro-light' || theme.value === 'retro-dark');
 
 const apply = (t) => {
   const root = document.documentElement;
-  if (t === 'light' || t === 'dark') root.dataset.theme = t;
+  if (THEMES.includes(t)) root.dataset.theme = t;
   else delete root.dataset.theme;
 };
 
@@ -44,15 +54,16 @@ const setTheme = (t) => {
 apply(theme.value);
 
 /**
- * Provides the theme, system, light or dark. The page head applies a saved choice before the first paint; this keeps
- * the attribute and the saved value in step afterwards.
+ * Provides the theme: system, light, dark, retro-light or retro-dark. The page head applies a saved choice before the
+ * first paint; this keeps the attribute and the saved value in step afterwards.
  *
  * @returns {{
- *   theme: import('vue').Ref<string>,
- *   setTheme: (t: 'system' | 'light' | 'dark') => void,
- * }} The theme in use, and the function that sets it, applies it to the page and saves it (system removes the saved
- *   choice).
+ *   theme: import('vue').Ref<'system' | 'light' | 'dark' | 'retro-light' | 'retro-dark'>,
+ *   setTheme: (t: 'system' | 'light' | 'dark' | 'retro-light' | 'retro-dark') => void,
+ *   isRetro: import('vue').ComputedRef<boolean>,
+ * }} The theme in use, the function that sets it, applies it to the page and saves it (system removes the saved
+ *   choice), and whether a retro theme is in use.
  */
 export const useTheme = () => {
-  return { theme, setTheme };
+  return { theme, setTheme, isRetro };
 };

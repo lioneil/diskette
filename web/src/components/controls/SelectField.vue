@@ -39,6 +39,8 @@ const props = defineProps({
   inline: { type: Boolean, default: false },
   /** The button's size, `small` or `default`. */
   size: { type: /** @type {import('vue').PropType<'small' | 'default'>} */ (String), default: 'default' },
+  /** Whether the button takes focus when it mounts. */
+  autofocus: { type: Boolean, default: false },
 });
 /**
  * Events the field sends to the parent.
@@ -87,9 +89,10 @@ const { describedBy, showsHint } = useDescribedBy({ hintId, hasHint, errorId, is
           :expanded="open"
           :value="props.value"
           :size="props.size"
+          :autofocus="props.autofocus"
           :disabled="props.disabled"
           :invalid="isInvalid"
-          :aria-labelledby="props.label ? `${controlId}-label ${controlId}` : undefined"
+          :aria-labelledby="props.label ? `${controlId}-label ${controlId}` : elementAttrs['aria-labelledby']"
           :aria-invalid="isInvalid ? 'true' : undefined"
           :aria-describedby="describedBy"
           @click="toggle"

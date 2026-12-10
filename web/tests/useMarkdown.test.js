@@ -77,6 +77,34 @@ describe('useMarkdown', () => {
     expect(mermaid.initialize.mock.lastCall[0].darkMode).toBe(true);
   });
 
+  it('draws diagrams for a dark ground under retro-dark', async () => {
+    useTheme().setTheme('retro-dark');
+    await render(DIAGRAM);
+    await vi.waitFor(() => expect(mermaid.render).toHaveBeenCalled());
+    expect(mermaid.initialize.mock.lastCall[0].darkMode).toBe(true);
+  });
+
+  it('draws diagrams for a light ground under retro-light on a computer set to dark', async () => {
+    const real = window.matchMedia;
+    window.matchMedia = () => ({ matches: true, addEventListener() {}, removeEventListener() {} });
+    try {
+      useTheme().setTheme('retro-light');
+      await render(DIAGRAM);
+      await vi.waitFor(() => expect(mermaid.render).toHaveBeenCalled());
+      expect(mermaid.initialize.mock.lastCall[0].darkMode).toBe(false);
+    } finally {
+      window.matchMedia = real;
+    }
+  });
+
+  it('redraws the diagrams when the theme changes to retro-dark', async () => {
+    await render(DIAGRAM);
+    await vi.waitFor(() => expect(mermaid.render).toHaveBeenCalledTimes(1));
+    useTheme().setTheme('retro-dark');
+    await vi.waitFor(() => expect(mermaid.render).toHaveBeenCalledTimes(2));
+    expect(mermaid.initialize.mock.lastCall[0].darkMode).toBe(true);
+  });
+
   it('resolves a named colour token to a concrete colour before theming', async () => {
     document.documentElement.style.setProperty('--text', 'red');
     // happy-dom does not resolve named colours, so a probe's computed color is stood in for the browser's.

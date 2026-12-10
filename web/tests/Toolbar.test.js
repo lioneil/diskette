@@ -29,4 +29,8 @@ describe('Toolbar', () => {
     expect(el.classList.contains('sheet-bg-color-sidebar')).toBe(true);
     expect(el.getAttribute('data-color')).toBe('primary');
   });
+
+  it('passes the chrome fill to its sheet', () => {
+    expect(mount({ bgColor: 'chrome' }).classList.contains('sheet-bg-color-chrome')).toBe(true);
+  });
 });

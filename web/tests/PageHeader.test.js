@@ -40,6 +40,10 @@ describe('PageHeader', () => {
     expect(render({ title: 'Planning', width: 'container' }).classList.contains('page-header-container')).toBe(true);
   });
 
+  it('draws on the chrome fill', () => {
+    expect(render({ title: 'Board' }).classList.contains('sheet-bg-color-chrome')).toBe(true);
+  });
+
   it('adds the sticky class when sticky', () => {
     expect(render({ title: 'Planning', sticky: true }).classList.contains('page-header-sticky')).toBe(true);
   });

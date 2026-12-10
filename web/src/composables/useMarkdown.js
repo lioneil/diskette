@@ -32,7 +32,7 @@ const slug = (text) => {
 
 const dark = () => {
   const set = document.documentElement.dataset.theme;
-  return set ? set === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+  return set ? set === 'dark' || set === 'retro-dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
 };
 
 // The board's color tokens as they resolve now. A custom property keeps the text it was written with, so each one is

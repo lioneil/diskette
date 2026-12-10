@@ -24,7 +24,7 @@ const isPhone = useMediaQuery('(max-width: 760px)');
   >
     <Sheet
       tag="span"
-      bg-color="bg"
+      bg-color="field"
       border
       border-color="strong"
       rounded="control"

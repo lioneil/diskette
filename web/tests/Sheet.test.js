@@ -26,6 +26,14 @@ describe('Sheet', () => {
     expect(mount({ bgColor: 'primary-soft' }).classList.contains('sheet-bg-color-primary-soft')).toBe(true);
   });
 
+  it('gives a chrome sheet its class', () => {
+    expect(mount({ bgColor: 'chrome' }).classList.contains('sheet-bg-color-chrome')).toBe(true);
+  });
+
+  it('gives a field sheet its class', () => {
+    expect(mount({ bgColor: 'field' }).classList.contains('sheet-bg-color-field')).toBe(true);
+  });
+
   it('sets the color attribute and the variant class', () => {
     const el = mount({ color: 'warning', variant: 'soft' });
     expect(el.getAttribute('data-color')).toBe('warning');

@@ -8,12 +8,8 @@ import DescriptionTerm from '@/components/containers/DescriptionTerm.vue';
 import Modal from '@/components/containers/Modal.vue';
 import Flex from '@/components/containers/Flex.vue';
 import ModalBody from '@/components/containers/ModalBody.vue';
-import Button from '@/components/controls/Button.vue';
-import ButtonGroup from '@/components/controls/ButtonGroup.vue';
+import SelectField from '@/components/controls/SelectField.vue';
 import Switch from '@/components/controls/Switch.vue';
-import IconMonitor from '@/components/icons/IconMonitor.vue';
-import IconMoon from '@/components/icons/IconMoon.vue';
-import IconSun from '@/components/icons/IconSun.vue';
 import SettingsCard from '@/components/settings/SettingsCard.vue';
 import SettingsProjectSection from '@/components/settings/SettingsProjectSection.vue';
 import SettingsSection from '@/components/settings/SettingsSection.vue';
@@ -22,19 +18,14 @@ import { useMeta } from '@/composables/useMeta.js';
 import { useSprintsSetting } from '@/composables/useSprintsSetting.js';
 import { useSettingsModal } from '@/composables/useSettingsModal.js';
 import { useTheme } from '@/composables/useTheme.js';
+import { useThemeItems } from '@/composables/useThemeItems.js';
 
 const { meta } = useMeta();
-const { theme, setTheme } = useTheme();
+const { setTheme } = useTheme();
+const { items: themeItems, current } = useThemeItems();
 const { isOpen, close, address, keysLine } = useSettingsModal();
 const { isUsingSprints } = useSprintsSetting();
 const { isShowingEpics } = useBoardEpics();
-
-/** @type {{ key: 'system' | 'light' | 'dark', label: string, icon: import('vue').Component }[]} */
-const themes = [
-  { key: 'system', label: 'System', icon: IconMonitor },
-  { key: 'light', label: 'Light', icon: IconSun },
-  { key: 'dark', label: 'Dark', icon: IconMoon },
-];
 const me = computed(() => meta.value?.me);
 </script>
 
@@ -52,22 +43,22 @@ const me = computed(() => meta.value?.me);
           <Flex direction="column">
             <SettingsSection
               title="Appearance"
-              text="Choose the board's colors. System follows your computer's light or dark setting."
+              text="Choose the board's colors. System follows your computer's light or dark setting. Retro Light and Retro Dark take their colors from the diskette logo."
             >
               <SettingsCard v-slot="{ titleId }" title="Theme">
-                <ButtonGroup grow gap="small" :aria-labelledby="titleId">
-                  <Button
-                    v-for="t in themes"
-                    :key="t.key"
-                    v-autofocus="theme === t.key"
-                    depressed
-                    class="settings-modal-theme-button"
-                    :active="theme === t.key"
-                    @click="setTheme(t.key)"
-                  >
-                    <component :is="t.icon" size="default" /> {{ t.label }}
-                  </Button>
-                </ButtonGroup>
+                <SelectField
+                  id="settings-modal-theme"
+                  name="Theme"
+                  autofocus
+                  hide-details
+                  :aria-labelledby="`${titleId} settings-modal-theme`"
+                  :items="themeItems"
+                  :value="current.label"
+                  @pick="setTheme"
+                  @step="setTheme"
+                >
+                  <template #prepend><component :is="current.icon" size="default" /></template>
+                </SelectField>
               </SettingsCard>
             </SettingsSection>
             <SettingsSection title="Board" text="Choose which tickets the lanes show.">
@@ -127,11 +118,5 @@ const me = computed(() => meta.value?.me);
   font-family: var(--font-mono);
   font-size: 0.92em;
   overflow-wrap: anywhere;
-}
-
-@media (max-width: 760px) {
-  .settings-modal-theme-button {
-    min-height: 40px;
-  }
 }
 </style>

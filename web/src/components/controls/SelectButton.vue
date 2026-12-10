@@ -23,6 +23,8 @@ const props = defineProps({
   size: { type: /** @type {import('vue').PropType<'small' | 'default'>} */ (String), default: 'default' },
   /** Whether the value is invalid: the field shows its error look. */
   invalid: { type: Boolean, default: false },
+  /** Whether the button takes focus when it mounts. */
+  autofocus: { type: Boolean, default: false },
 });
 defineOptions({ inheritAttrs: false });
 const { rootAttrs, elementAttrs } = useSplitAttrs();
@@ -36,6 +38,7 @@ const { rootAttrs, elementAttrs } = useSplitAttrs();
     :invalid="props.invalid"
   >
     <Button
+      v-autofocus="props.autofocus"
       unstyled
       v-bind="elementAttrs"
       class="select-button-button"

@@ -47,20 +47,22 @@ const { icon, tone } = usePriorityMark(() => props.level);
 .priority-mark-label {
   font-size: var(--fs-xs);
   font-weight: 600;
+  /* The token is `currentcolor` in Light and Dark, so the name takes the icon's tone, and `--text` in the retro themes */
+  color: var(--priority-label);
 }
 .priority-mark-critical {
-  color: var(--error);
+  color: var(--priority-critical);
 }
 .priority-mark-high {
-  color: var(--warning);
+  color: var(--priority-high);
 }
 .priority-mark-medium {
-  color: var(--success);
+  color: var(--priority-medium);
 }
 .priority-mark-low {
-  color: var(--info);
+  color: var(--priority-low);
 }
 .priority-mark-trivial {
-  color: var(--secondary);
+  color: var(--priority-trivial);
 }
 </style>

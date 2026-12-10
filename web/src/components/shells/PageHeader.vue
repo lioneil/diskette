@@ -1,6 +1,7 @@
 <script setup>
 import Flex from '@/components/containers/Flex.vue';
 import Toolbar from '@/components/containers/Toolbar.vue';
+import { makeWrapProps } from '@/props/makeWrapProps.js';
 import PageHeaderTitle from './PageHeaderTitle.vue';
 
 /**
@@ -13,15 +14,14 @@ const props = defineProps({
   width: { type: String, default: 'full' },
   /** Keeps the bar at the top of its scroller. */
   sticky: { type: Boolean, default: false },
-  /** Lets the title and the tools wrap onto further lines when the row is too narrow. */
-  wrap: { type: Boolean, default: false },
+  ...makeWrapProps(),
 });
 </script>
 
 <template>
   <Toolbar
     tag="header"
-    bg-color="surface"
+    bg-color="chrome"
     density="default"
     :class="['page-header', { 'page-header-container': width === 'container', 'page-header-sticky': sticky }]"
   >

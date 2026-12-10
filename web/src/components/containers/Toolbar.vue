@@ -16,9 +16,12 @@ const props = defineProps({
   ...makeColorProps(),
   ...makeVariantProps({ variant: 'solid' }),
   ...makeTagProps({ tag: 'header' }),
-  /** The fill of a solid bar of the `default` color, from Sheet's neutral surfaces. A bar with a contextual color ignores it. */
+  /**
+   * The fill of a solid bar of the `default` color, from Sheet's neutral surfaces. A bar with a contextual color ignores
+   * it. `chrome` is the fill of the app bar and the page headers.
+   */
   bgColor: {
-    type: /** @type {import('vue').PropType<'surface' | 'surface-2' | 'bg' | 'sidebar'>} */ (String),
+    type: /** @type {import('vue').PropType<'surface' | 'surface-2' | 'bg' | 'sidebar' | 'chrome'>} */ (String),
     default: 'surface',
   },
   /** The size of the bar: `compact` is 48px tall, `default` is at least 55px tall with wider padding. */

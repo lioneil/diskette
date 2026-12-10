@@ -43,6 +43,11 @@ describe('AppBar', () => {
     expect(row.lastElementChild.querySelector('.probe-append')).not.toBeNull();
   });
 
+  it('draws on the chrome fill', async () => {
+    const header = await mount({ default: () => h('i') });
+    expect(header.classList.contains('sheet-bg-color-chrome')).toBe(true);
+  });
+
   it('draws no side and no domain trigger when the slots are empty', async () => {
     const header = await mount();
     expect(header.querySelector('.toolbar-prepend, .toolbar-append')).toBeNull();

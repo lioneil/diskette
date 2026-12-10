@@ -1,7 +1,7 @@
 // Every key the board keeps in this browser's storage. The page head script in index.html spells the theme keys
 // itself, because it runs before the app loads.
 export const PREFERENCES = Object.freeze({
-  // light or dark; absent means the system theme
+  // system (absent), light, dark, retro-light or retro-dark
   theme: 'diskette.theme',
   // where an earlier version kept the theme, read once and moved to theme
   oldTheme: 'dk-theme',

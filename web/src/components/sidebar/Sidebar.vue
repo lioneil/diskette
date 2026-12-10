@@ -89,6 +89,10 @@ const me = computed(() => meta.value?.me);
 
 <style scoped>
 .sidebar {
+  /* The sidebar's rows, divider and footer read these three names, so a theme gives the sidebar its own */
+  --border: var(--sidebar-border);
+  --hover: var(--sidebar-hover);
+  --accent-soft: var(--sidebar-active);
   flex-shrink: 0;
   width: 232px;
   padding: 14px 8px 10px;
