@@ -590,20 +590,20 @@ The bar's Priority, Assignee and More actions, the phone fold, the label hiding 
 
 ## User Testing Guide
 
-*Not yet rehearsed.*
-*Needs you: starting the server (Setup step 3), and the viewer check in Checked for you, which needs a second device.*
+*Rehearsed 2026-12-10: driven once, 3 steps corrected and re-driven.*
+*Needs you: starting the server (Setup step 3), hearing the toasts announced once with a real screen reader (steps 3, 5, 11, 12, 14 and 15), and the viewer check in Checked for you, which needs a second device.*
 
 The guide covers setting the priority or assignee of several Planning rows, archiving and deleting them, the refusals, the keyboard path, the phone bar and the label hiding, on a demo project. It runs with a real mouse; steps that change the window width use the browser's responsive mode.
 
 ### Setup
 
-1. Build the app. Run in `/storage/development/lioneil/diskette`:
+1. Already run for you. Build the app. Run in `/storage/development/lioneil/diskette`:
 
    ```
    make build
    ```
 
-2. Make the demo project. The script is saved at `/tmp/claude-1000/s/800057509092/scratchpad/edit-demo-seed.sh`; run it with `sh` to make the demo at `/tmp/claude-1000/s/800057509092/scratchpad/edit-demo` from scratch each time. It writes this:
+2. Already run for you. Make the demo project. The script is saved at `/tmp/claude-1000/s/800057509092/scratchpad/edit-demo-seed.sh`; run it with `sh` to make the demo at `/tmp/claude-1000/s/800057509092/scratchpad/edit-demo` from scratch each time. It writes this:
 
    ```
    #!/bin/sh
@@ -644,7 +644,7 @@ The guide covers setting the priority or assignee of several Planning rows, arch
 
 ### Walkthrough *(covers VP-1, VP-2, VP-3, VP-4, VP-5 and VP-6)*
 
-1. Tick the checkboxes of `PLN-0006`, `PLN-0007` and `PLN-0009` in the Backlog. Expect the bar "3 selected · 16 points" with, in order, Select all, Move to sprint, Move to the top, Move to the bottom, a divider, Priority, Assignee, More actions (icon only), a divider and Clear selection, each with its label except More actions and Clear selection.
+1. Tick the checkboxes of `PLN-0006`, `PLN-0007` and `PLN-0009` in the Backlog. Expect the bar "3 selected · 16 points" with, in order, Select all, a divider, Move to sprint, Move to the top, Move to the bottom, a divider, Priority, Assignee, More actions (icon only), a divider and Clear selection, each with its label except More actions and Clear selection.
 2. Make the window 1200 px wide. Expect every label still shown. Make it 800 px wide. Expect every button as its icon alone, no sideways page scroll and no scrollbar in the bar, and a tooltip with its name on hover, for example "Priority". Make it 1440 px wide again.
 3. Open Priority. Expect Critical, High, Medium, Low and Trivial, each with its priority mark and no item checked, since the three tickets have Medium, High and Low, and the menu named "Priority of 3 tickets" (read it from the accessibility tree). Pick High. Expect two PATCH requests in the Network tab, for `PLN-0006` then `PLN-0009`, and none for `PLN-0007`, which has High; the bar's count reading "Updating 1 of 2" while they run; the toast "Set priority High on 2 tickets"; the three tickets still selected; and focus back on the Priority button.
 4. Open Priority again. Expect High checked, with focus on Critical: the menu opens on its first row even when another value is checked. Pick High. Expect no request and the toast "Those tickets already have priority High".
@@ -659,7 +659,7 @@ The guide covers setting the priority or assignee of several Planning rows, arch
 
    then open Priority in the bar and pick Critical. Expect the toast, as a warning, "Set priority Critical on 2 of 3 tickets. PLN-0007 changed elsewhere.", `PLN-0007` showing its new title, and all three tickets still selected. Unblock the events.
 9. Make the window 390 px wide with touch emulation. Expect the bar to read, as icons, Move to sprint, Priority, More actions, a divider and Clear selection, with no sideways page scroll. Open More actions. Expect a bottom sheet listing Select all, Move to the top, Move to the bottom, Assignee, a separator, Archive and Delete permanently. Open Assignee in the sheet, expect the sheet to show the choices under a back row, and pick maria. Expect the toast "Assigned 3 tickets to maria". Make the window 1440 px wide and turn touch emulation off.
-10. Switch the theme to Dark, then to Retro Dark. In each, open More actions and choose Archive. Expect the dialog "Archive 3 tickets?" with the message "They move to the archived column, hidden from the board.", the three tickets listed with code, title and points (`PLN-0006` "Backlog three" 3, `PLN-0007` "Changed from the terminal" 5, `PLN-0009` "Backlog eight" 8), and Cancel focused. Press Escape. Expect no request, focus on More actions and the selection kept. Switch back to Light.
+10. Open Settings (the gear in the header), set Theme to Dark and close it, then do the same with Retro Dark. The selection stays. In each, open More actions and choose Archive. Expect the dialog "Archive 3 tickets?" with the message "They move to the archived column, hidden from the board.", the three tickets listed with code, title and points (`PLN-0006` "Backlog three" 3, `PLN-0007` "Changed from the terminal" 5, `PLN-0009` "Backlog eight" 8), and Cancel focused. Press Escape. Expect no request, focus on More actions and the selection kept. Switch back to Light.
 11. Press Clear selection. Tick `PLN-0005`, `PLN-0008` and `PLN-0010`. Open More actions, choose Archive, and press Cancel. Expect no request and the selection kept. Choose Archive again and press Archive. Expect three DELETE requests in the order `PLN-0005`, `PLN-0008`, `PLN-0010`, the count "Archiving 2 of 3" while they run, the three rows gone and out of the selection, the bar gone, the toast "Archived 3 tickets", the Next heading reading "1 ticket, 2 points" and the Backlog heading "5 tickets, 26 points", and focus on the row `PLN-0011`, the row below the last archived one.
 12. A refusal of a removal. Block `*/api/v1/events*`, run this in the demo folder:
 
@@ -667,7 +667,7 @@ The guide covers setting the priority or assignee of several Planning rows, arch
     /storage/development/lioneil/diskette/diskette delete PLN-0009 --hard --yes
     ```
 
-    then tick `PLN-0006`, `PLN-0007` and `PLN-0009`, and archive them from More actions. Expect `PLN-0006` and `PLN-0007` gone, `PLN-0009` still listed and selected, focus on `PLN-0008`, the row below the last archived one, and the toast, as a warning, "Archived 2 of 3 tickets. No ticket PLN-0009.". Unblock the events and reload the page if `PLN-0009` is still listed.
+    then tick `PLN-0006`, `PLN-0007` and `PLN-0009`, and archive them from More actions. Expect `PLN-0006` and `PLN-0007` gone, `PLN-0009` still listed and selected, focus on `PLN-0009`, the row below the last archived one (`PLN-0008` went in the step before), and the toast, as a warning, "Archived 2 of 3 tickets. No ticket PLN-0009.". Unblock the events and reload the page if `PLN-0009` is still listed.
 13. Tick `PLN-0011` and `PLN-0012`, the only two rows left in the Backlog. Open More actions and choose Delete permanently. Expect "Delete 2 tickets permanently?" with the message "This removes their folders with their documents and comments.", the two tickets listed, the field "Type 2 to confirm" focused, and the Delete button disabled. Press Escape and expect no request and focus on More actions. Choose Delete permanently again, type 1 and expect Delete still disabled, type 2 instead and expect Delete enabled, then press it. Expect two DELETE requests ending `?hard=1`, the toast "Deleted 2 tickets", and focus on the Backlog's chevron, since no row is left in the group.
 14. The keyboard. Tick `PLN-0002` and `PLN-0004`. Press Tab until focus reaches the bar, then Right until Priority has focus. Press Enter, then Down to High, then Enter. Expect the toast "Set priority High on 2 tickets" and focus on Priority. Press Left until Move to sprint has focus, then Right to More actions and Enter; press Escape. Expect focus back on More actions.
 15. From the keyboard, move focus to the row `PLN-0004` and press Shift+F10. Expect the menu titled "2 tickets". Choose Archive and confirm. Expect two DELETE requests, the toast "Archived 2 tickets", and focus on the row `PLN-0001`. `PLN-0004`, the last archived row, has no row below it in Next, so focus goes to the nearest unselected row above the first archived row: `PLN-0002` is in Now, and the row above it is `PLN-0001`. Read the live region, or a screen reader, at steps 3, 5, 11, 12 and 14. Expect each toast's sentence announced once.
