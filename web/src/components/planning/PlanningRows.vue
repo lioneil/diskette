@@ -113,6 +113,7 @@ usePlanningSortable(useComponentElement(rowsList), () => props.draggable);
 
 .planning-rows-lifted {
   pointer-events: none;
+  container: planning-rows-lifted / inline-size;
 }
 
 .planning-rows-lifted > [data-planning-row] {
@@ -120,8 +121,14 @@ usePlanningSortable(useComponentElement(rowsList), () => props.draggable);
   box-shadow:
     0 0 0 1px var(--accent),
     var(--shadow-float);
-  width: calc(100% - 48px);
   transform: translate(24px, 12px) rotate(-1.2deg);
+}
+
+/* Rows narrower than 560px take three lines, and the lifted copy is 48px narrower there so its badge stays in view */
+@container planning-rows-lifted (width < 560px) {
+  .planning-rows-lifted > [data-planning-row] {
+    width: calc(100% - 48px);
+  }
 }
 
 /* The lifted copy shows its row with no checkbox */

@@ -16,7 +16,7 @@ const props = defineProps({
   size: { type: /** @type {import('vue').PropType<'small' | 'default' | 'large'>} */ (String), default: 'default' },
   /** Draws a ring in the surface color around the avatar, so it separates from the avatar beside it. */
   ring: { type: Boolean, default: true },
-  /** Draws the avatar at half strength, its fill halved and its initials in the dim text color, for a row being moved. */
+  /** Draws the avatar at half strength, its fill halved and its initials dimmed, for a row being moved. */
   faded: { type: Boolean, default: false },
 });
 
