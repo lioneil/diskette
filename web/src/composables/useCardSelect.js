@@ -9,19 +9,19 @@ const PHONE = '(max-width: 760px)';
 /**
  * What a card does with a click for the board's selection: a Ctrl or Command click toggles the card, a Shift click
  * extends the selection to it, and at a phone width a tap toggles it while any card is selected. A viewer who cannot
- * write keeps every click as the browser's own link click. A click while a batch runs changes nothing. The long press
- * stays in force for everyone.
+ * write keeps every click as the browser's own link click. A click while a batch runs changes nothing. A click that a key
+ * made, such as Enter on a focused card, is no tap and opens the ticket at every width. The long press stays in force
+ * for everyone.
  *
  * @param {import('vue').MaybeRefOrGetter<string>} code - The code of the ticket the card shows.
- * @param {(point: { x: number, y: number }) => void} onPress - What a long press does, called with the point it started at.
+ * @param {(point: { x: number, y: number }) => void} onPress - What a long press does, called with the point it
+ *   started at.
  * @returns {{
  *   isSelected: import('vue').ComputedRef<boolean>,
- *   isSelecting: import('vue').ComputedRef<boolean>,
- *   isBusy: import('vue').ComputedRef<boolean>,
  *   onMousedown: (e: MouseEvent) => void,
  *   pressAttrs: Record<string, (e: Event) => void>,
- * }} Whether the card is selected, whether any card is, whether a batch runs, the mousedown handler that keeps a Shift
- *   press from starting a text range, and the long press handlers with the click handler that applies the selection rules.
+ * }} Whether the card is selected, the mousedown handler that keeps a Shift press from starting a text range, and the
+ *   long press handlers with the click handler that applies the selection rules.
  */
 export const useCardSelect = (code, onPress) => {
   const { isSelected: isCodeSelected, count, canSelect, toggle, extendTo } = useBoardSelection();
@@ -34,7 +34,8 @@ export const useCardSelect = (code, onPress) => {
     longPress.onClickCapture(e);
     if (e.defaultPrevented || !canSelect.value) return;
     const isModified = e.ctrlKey || e.metaKey || e.shiftKey;
-    const isTap = !isModified && count.value > 0 && window.matchMedia(PHONE).matches;
+    // A click a pointer made has a detail of 1 or more; Enter on a focused link makes one with none.
+    const isTap = !isModified && e.detail > 0 && count.value > 0 && window.matchMedia(PHONE).matches;
     if (!isModified && !isTap) return;
     e.preventDefault();
     if (isBusy.value) return;
@@ -48,8 +49,6 @@ export const useCardSelect = (code, onPress) => {
 
   return {
     isSelected: computed(() => isCodeSelected(toValue(code))),
-    isSelecting: computed(() => count.value > 0),
-    isBusy,
     onMousedown,
     pressAttrs: { ...longPress, onClickCapture },
   };
