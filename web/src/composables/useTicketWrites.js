@@ -150,8 +150,8 @@ const fail = (e) => toast(e.message, 'warning');
  *   link: (code: string, kind: string, target: string) => Promise<boolean>,
  *   unlink: (code: string, shownLink: import('@/api/tickets.js').Link) => Promise<boolean>,
  *   addDoc: (code: string, kind: string) => Promise<import('@/api/tickets.js').DocFile | null>,
- *   archive: (code: string) => Promise<boolean>,
- *   remove: (code: string) => Promise<boolean>,
+ *   archive: (code: string, options?: { silent?: boolean }) => Promise<boolean | { error?: import('@/api/client.js').ApiError }>,
+ *   remove: (code: string, options?: { silent?: boolean }) => Promise<boolean | { error?: import('@/api/client.js').ApiError }>,
  *   isOwn: (code: string, hash: string) => Promise<boolean>,
  *   toCard: (ticket: import('@/api/tickets.js').Ticket) => Partial<import('@/api/tickets.js').Ticket>,
  * }} The function that shows fields on the card and on the open ticket without saving them (showing the values the
@@ -171,7 +171,8 @@ const fail = (e) => toast(e.message, 'warning');
  *   remove a link the drawer shows (a link the other ticket holds, shown as blocked-by or duplicated-by, is removed from
  *   that ticket's file) and add a document of a
  *   kind (each resolves whether it succeeded, or the document), the functions that archive and delete a ticket and
- *   resolve whether it was done, and the function that resolves whether the event for a code carrying a hash is the
+ *   resolve whether it was done (with `{ silent: true }` they make no toast and resolve `{}`, or `{ error }` when the
+ *   server refused), and the function that resolves whether the event for a code carrying a hash is the
  *   echo of this board's own write, once the write on that code settles, and the function that reduces a ticket to the
  *   fields a card holds.
  */
@@ -400,25 +401,29 @@ export const useTicketWrites = (open = null) => {
     return doc;
   };
 
-  const archive = async (code) => {
+  const archive = async (code, { silent = false } = {}) => {
     try {
       await run(code, () => archiveTicket(code));
       tickets.value = tickets.value.filter((t) => t.code !== code);
+      if (silent) return {};
       toast(`Archived ${code}`);
       return true;
     } catch (e) {
+      if (silent) return { error: e };
       fail(e);
       return false;
     }
   };
 
-  const remove = async (code) => {
+  const remove = async (code, { silent = false } = {}) => {
     try {
       await run(code, () => deleteTicket(code));
       tickets.value = tickets.value.filter((t) => t.code !== code);
+      if (silent) return {};
       toast(`Deleted ${code}`);
       return true;
     } catch (e) {
+      if (silent) return { error: e };
       fail(e);
       return false;
     }
