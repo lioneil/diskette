@@ -60,12 +60,29 @@
   - Events and docs: the `@returns` list names both.
   - Tests: covered by `web/tests/usePlanningBatchEdits.test.js`; the existing `web/tests/useTicketRemoval.test.js` passes unchanged.
   - Layers: web only.
-- Create: `web/src/composables/usePlanningBatchEdits.js`: `setField`, `archive` and `remove` on the frame, and the selection's `priorityItems()` and `assigneeItems()`.
+- Create: `web/src/composables/usePlanningBatchEdits.js`: `setField`, `archive` and `remove` on the frame.
   - Reuse: `usePlanningBatch`, `useTicketWrites`, `useTicketRemoval`, `useFieldMenus` (`priorityItems`, `assigneeItems`), `usePlanningFilter.shownRowsFor`, `usePlanningGroups.groupOf`; the structure of `moveTo` in `usePlanningBatchMoves.js` (the unchanged tickets counted first, then the rest written with `advance`) and the selector logic of `selectorAfterLeaving` and `removeRow` in `web/src/composables/usePlanningRowMoves.js`. `radio` is copied as a one-line helper, since it is private to `useTicketContextMenu.js` and exporting it would change that file.
   - Events and docs: `@param` and `@returns` on each function.
   - Composable state: none of its own; the frame's module-level state is shared.
   - Shared defaults: none.
   - Tests: `web/tests/usePlanningBatchEdits.test.js`, core.
+  - Layers: web only.
+- Create: `web/src/composables/usePlanningBatchItems.js`: the Priority and Assignee submenu items of the selection, read by `usePlanningSelectionBar.js` and `usePlanningRowMenuItems.js`.
+  - Reuse: `useFieldMenus` (`priorityItems`, `assigneeItems`, `radio`) and the frame's `cardOf`.
+  - Events and docs: `@returns` on the composable.
+  - Tests: covered through `web/tests/usePlanningRowMenu.test.js`; peripheral.
+  - Layers: web only.
+- Create: `web/src/composables/usePlanningRowMenuItems.js`: the items and the pick handler of the row menu, split from `usePlanningRowMenu.js` so a row builds only what it opens the menu with.
+  - Reuse: the code of `items`, `pick` and `batchItems` from `usePlanningRowMenu.js`, moved as it is.
+  - Events and docs: `@param` and `@returns`.
+  - Tests: `web/tests/usePlanningRowMenu.test.js`, which loads both composables; peripheral.
+  - Layers: web only.
+- Create: `web/src/components/containers/SelectionBarMenu.vue`: a selection bar button with the menu it opens, which the Move to sprint, Priority, Assignee and More actions pairs of `PlanningSelectionBar.vue` use.
+  - Props: `disabled` from `makeDisabledProps`, `items`, `itemTitle` and `itemValue` from `makeItemsProps`, passed through to `DropMenu`; `text` and `iconOnly` as `SelectionBarAction.vue` declares them.
+  - Reuse: `DropMenu`, `SelectionBarAction`, `IconChevronDown`.
+  - Classes: none; it draws no markup of its own.
+  - Events and docs: a `defineEmits` call signature for `pick`, a JSDoc comment on every prop.
+  - Tests: none; checked in a real browser.
   - Layers: web only.
 - Create: `web/tests/usePlanningBatchEdits.test.js`: the write order and fields of a priority batch, a conflict, an archive with a refusal, a cancelled delete, the silent mode.
   - Reuse: the setup of `web/tests/usePlanningBatchMoves.test.js` (`seed`, `select`, the mocks of `@/api/tickets.js` and `useLiveUpdates`).
@@ -81,7 +98,7 @@
   - Classes: none new.
   - Events and docs: the doc comment names the label hiding.
   - Tests: `web/tests/SelectionBar.test.js` passes unchanged; the test file has no `ResizeObserver` and the composable guards for that.
-- Modify: `web/src/components/controls/SelectionBarAction.vue`: hides its text and trailing slot while the bar is compact; the 640 px media rule goes.
+- Modify: `web/src/components/controls/SelectionBarAction.vue`: hides its text and trailing slot while the bar is compact and pads every button 7px 9px through the `selection-bar-action-compact` class, as the mockup's compact bar does; the 640 px media rule goes.
   - Props: unchanged; `makeColorProps` and `makeDisabledProps` as today, and its own `text` and `iconOnly`.
   - Classes: `selection-bar-action-icon-only` is reused for the compact padding; the `@media (max-width: 640px)` block is removed.
   - Events and docs: the doc comment drops "hidden below 640 px".
@@ -629,8 +646,8 @@ The guide covers setting the priority or assignee of several Planning rows, arch
 
 1. Tick the checkboxes of `PLN-0006`, `PLN-0007` and `PLN-0009` in the Backlog. Expect the bar "3 selected · 16 points" with, in order, Select all, Move to sprint, Move to the top, Move to the bottom, a divider, Priority, Assignee, More actions (icon only), a divider and Clear selection, each with its label except More actions and Clear selection.
 2. Make the window 1200 px wide. Expect every label still shown. Make it 800 px wide. Expect every button as its icon alone, no sideways page scroll and no scrollbar in the bar, and a tooltip with its name on hover, for example "Priority". Make it 1440 px wide again.
-3. Open Priority. Expect Critical, High, Medium, Low and Trivial with no item checked, since the three tickets have Medium, High and Low, and the menu named "Priority of 3 tickets" (read it from the accessibility tree). Pick High. Expect two PATCH requests in the Network tab, for `PLN-0006` then `PLN-0009`, and none for `PLN-0007`, which has High; the bar's count reading "Updating 1 of 2" while they run; the toast "Set priority High on 2 tickets"; the three tickets still selected; and focus back on the Priority button.
-4. Open Priority again. Expect High checked. Pick High. Expect no request and the toast "Those tickets already have priority High".
+3. Open Priority. Expect Critical, High, Medium, Low and Trivial, each with its priority mark and no item checked, since the three tickets have Medium, High and Low, and the menu named "Priority of 3 tickets" (read it from the accessibility tree). Pick High. Expect two PATCH requests in the Network tab, for `PLN-0006` then `PLN-0009`, and none for `PLN-0007`, which has High; the bar's count reading "Updating 1 of 2" while they run; the toast "Set priority High on 2 tickets"; the three tickets still selected; and focus back on the Priority button.
+4. Open Priority again. Expect High checked, with focus on Critical: the menu opens on its first row even when another value is checked. Pick High. Expect no request and the toast "Those tickets already have priority High".
 5. Open Assignee. Expect lioneil, maria and Unassigned with none checked, and the menu named "Assignee of 3 tickets". Pick lioneil. Expect two requests, for `PLN-0006` and `PLN-0007`, and the toast "Assigned 2 tickets to lioneil". Open Assignee again and expect lioneil checked. Pick Unassigned. Expect three requests and the toast "Unassigned 3 tickets". Open Assignee, expect Unassigned checked, and pick it. Expect no request and the toast "Those tickets are already unassigned".
 6. Open More actions. Expect Archive and Delete permanently, the latter in the danger color. Press Escape. Expect the menu closed and focus on More actions.
 7. Right click `PLN-0007`. Expect the menu titled "3 tickets" with Move to sprint, Move to the top and Move to the bottom, a separator, Priority and Assignee, a separator, Archive and Delete permanently in the danger color. Open Priority and pick Low. Expect three requests and the toast "Set priority Low on 3 tickets". Right click again, open Priority, and expect Low checked.
@@ -647,10 +664,10 @@ The guide covers setting the priority or assignee of several Planning rows, arch
 12. A refusal of a removal. Block `*/api/v1/events*`, run this in the demo folder:
 
     ```
-    /storage/development/lioneil/diskette/diskette delete PLN-0009 --hard
+    /storage/development/lioneil/diskette/diskette delete PLN-0009 --hard --yes
     ```
 
-    then tick `PLN-0006`, `PLN-0007` and `PLN-0009`, and archive them from More actions. Expect `PLN-0006` and `PLN-0007` gone, `PLN-0009` still listed and selected, and the toast, as a warning, "Archived 2 of 3 tickets. No ticket PLN-0009.". Unblock the events and reload the page if `PLN-0009` is still listed.
+    then tick `PLN-0006`, `PLN-0007` and `PLN-0009`, and archive them from More actions. Expect `PLN-0006` and `PLN-0007` gone, `PLN-0009` still listed and selected, focus on `PLN-0008`, the row below the last archived one, and the toast, as a warning, "Archived 2 of 3 tickets. No ticket PLN-0009.". Unblock the events and reload the page if `PLN-0009` is still listed.
 13. Tick `PLN-0011` and `PLN-0012`, the only two rows left in the Backlog. Open More actions and choose Delete permanently. Expect "Delete 2 tickets permanently?" with the message "This removes their folders with their documents and comments.", the two tickets listed, the field "Type 2 to confirm" focused, and the Delete button disabled. Press Escape and expect no request and focus on More actions. Choose Delete permanently again, type 1 and expect Delete still disabled, type 2 instead and expect Delete enabled, then press it. Expect two DELETE requests ending `?hard=1`, the toast "Deleted 2 tickets", and focus on the Backlog's chevron, since no row is left in the group.
 14. The keyboard. Tick `PLN-0002` and `PLN-0004`. Press Tab until focus reaches the bar, then Right until Priority has focus. Press Enter, then Down to High, then Enter. Expect the toast "Set priority High on 2 tickets" and focus on Priority. Press Left until Move to sprint has focus, then Right to More actions and Enter; press Escape. Expect focus back on More actions.
 15. From the keyboard, move focus to the row `PLN-0004` and press Shift+F10. Expect the menu titled "2 tickets". Choose Archive and confirm. Expect two DELETE requests, the toast "Archived 2 tickets", and focus on the row `PLN-0001`. `PLN-0004`, the last archived row, has no row below it in Next, so focus goes to the nearest unselected row above the first archived row: `PLN-0002` is in Now, and the row above it is `PLN-0001`. Read the live region, or a screen reader, at steps 3, 5, 11, 12 and 14. Expect each toast's sentence announced once.
