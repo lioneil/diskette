@@ -77,7 +77,7 @@
 | US-5 | AC-11 | VP-1 | Task 4, `web/tests/usePlanningSortable.test.js` |
 | US-6 | AC-12, AC-13 | VP-5 | Task 3, `web/tests/usePlanningBatchMoves.test.js` |
 | US-7 | AC-9, AC-14, AC-17, AC-19 | VP-1, VP-3, VP-4 | Task 3, Task 4, Task 5 |
-| US-8 | AC-18 | VP-1 | Task 4, User Testing Guide step 15 |
+| US-8 | AC-18 | VP-1 | Task 4, User Testing Guide step 14 |
 | US-11 | AC-22, AC-23, AC-24 | VP-6 | Task 6, User Testing Guide steps 6 and 7 |
 
 ## Phase 1: Mockup
@@ -309,14 +309,35 @@ The drag state, the batch placement, the drop and the rows. It ships the whole f
 
 - [x] **Step 1: The row.** In `PlanningRow.vue`, add `planning-row-faded` to the root `Flex`'s class list while `isFaded(ticket.code)` holds, and render, while `select.isSelected.value` and `count.value > 1`, a `Badge` with `color="primary"`, `variant="solid"`, class `planning-row-count`, `data-planning-row-count`, `aria-hidden="true"` and the count as its text. `.planning-row-count` is `display: none`, positioned `absolute` at `top: -9px; right: -6px` of the row (the row takes `position: relative`), 22 px high, at least 22 px wide, radius 11 px, font size `var(--fs-xs)`, with `box-shadow: 0 0 0 2px var(--surface)`. `.planning-row-faded` takes faded style (a) as the Global constraints give it, with no transition under `prefers-reduced-motion: reduce`. To reach the avatar's root and the status dot, put a `data-` attribute on the child in the row's template, as `PlanningRows.vue` reaches the row through `[data-planning-row]`; never write another component's class, and add no lint suppression. The approved look is in `docs/dev/in-progress/DEV-0089/mockup/styles/mockup.css`, lines 167 to 187 (`body[data-fade="a"]` rules and `.row-count`), with the mockup's class names standing for the row's parts. SortableJS 1.15.7 clones the row for the lifted copy in `_appendGhost` before the `start` event (`node_modules/sortablejs/modular/sortable.esm.js` line 1418), so the badge has to be in the row before the drag starts; it is, since it is rendered whenever the row is selected with another.
 - [x] **Step 2: The list and the origin.** In `PlanningRows.vue`, drop `opacity: 0.4` from `.planning-rows-origin`, add `.planning-rows-lifted :deep([data-planning-row-count])` showing the badge (`display: inline-flex`), and make `.planning-rows-lifted > [data-planning-row]` 48 px narrower than the list (`width: calc(100% - 48px)`) beside its existing transform. The origin is a clone `usePlanningSortable.showOrigin` makes before Vue redraws, so it takes faded style (a) through the row's own rule: `showOrigin` marks the clone's `[data-planning-row]` element the way the row's faded rule matches (the class or a `data-` attribute that rule also matches), so the style's declarations are written once, in `PlanningRow.vue`.
-- [ ] **Step 3: Check in a real browser** with `make build` and `diskette serve` in the foreground on the demo project from the User Testing Guide: the lifted row's badge, the faded rows and the drop line in all four themes, at 1440 px and at 390 px with touch emulation, with reduced motion on and off; the badge absent from the accessibility tree; the faded text's contrast measured in the browser's tools. Stop the server with Ctrl+C. Checked on 2026-12-10 at 1528 px in all four themes, with the one-row drag, the contrast (5.92:1 Imago Light, 5.85:1 Retro Dark) and the badge hidden from the accessibility tree; 390 px, touch and reduced motion are left to the guide rehearsal, since the window resize did not change the viewport.
+- [x] **Step 3: Check in a real browser** with `make build` and `diskette serve` in the foreground on the demo project from the User Testing Guide: the lifted row's badge, the faded rows and the drop line in all four themes, at 1440 px and at 390 px with touch emulation, with reduced motion on and off; the badge absent from the accessibility tree; the faded text's contrast measured in the browser's tools. Stop the server with Ctrl+C. Checked on 2026-12-10 at 1528 px in all four themes, with the one-row drag, the contrast (5.92:1 Imago Light, 5.85:1 Retro Dark) and the badge hidden from the accessibility tree; 390 px, touch and reduced motion were checked in the guide rehearsal on 2026-12-10, in a frame 390 px wide with touch pointer events, and the fade has no transition to remove.
 - [x] **Step 4: Commit:** `feat(web): show the selection count and fade the selected rows during a drag`.
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/usePlanningGroups.test.js`, `web/tests/usePlanningDrag.test.js`, `web/tests/usePlanningBatchMoves.test.js`, `web/tests/usePlanningSortable.test.js`: the several-code tallies, the drop's write order and fields, the unchanged drop, a refusal in the middle, the drop index.
+- [x] **Unit** · `web/tests/usePlanningGroups.test.js`, `web/tests/usePlanningDrag.test.js`, `web/tests/usePlanningBatchMoves.test.js`, `web/tests/usePlanningSortable.test.js`: the several-code tallies, the drop's write order and fields, the unchanged drop, a refusal in the middle, the drop index.
 - [x] **Feature** · N/A: Testing effort adds no component test; the User Testing Guide drives the page.
-- [ ] **Verification** · Spec VP-1, VP-2, VP-3, VP-4 and VP-5; tick only after each Verified when holds (use the `verification` skill).
+- [x] **Verification** · Spec VP-1, VP-2, VP-3, VP-4 and VP-5; tick only after each Verified when holds (use the `verification` skill). Verified on 2026-12-10 through the guide rehearsal and its re-drives, with the requests logged from the page, and the four unit test files (102 passed):
+  - AC-1: pass (VP-1)
+  - AC-2: pass (VP-1)
+  - AC-3: pass (VP-1)
+  - AC-4: pass (VP-1)
+  - AC-5: pass (VP-2)
+  - AC-6: pass (VP-3)
+  - AC-7: pass (VP-3)
+  - AC-8: pass (VP-3)
+  - AC-9: pass (VP-3)
+  - AC-10: pass (VP-3)
+  - AC-11: pass (VP-1)
+  - AC-12: pass (VP-5)
+  - AC-13: pass (VP-5)
+  - AC-14: pass (VP-3)
+  - AC-15: pass (VP-3)
+  - AC-16: pass (VP-4)
+  - AC-17: pass (VP-4)
+  - AC-18: pass (VP-1), with touch pointer events sent from script
+  - AC-19: pass (VP-1)
+  - AC-20: pass (VP-1)
+  - AC-21: pass (VP-5), by the unit tests "follows write access" and "is disabled from the start for a reader"; a viewer in the browser needs a second device, since the server lets its own machine write
 
 ##### Manual *(covers VP-1, VP-2, VP-3, VP-4 and VP-5)*
 
@@ -373,7 +394,10 @@ The whole-ticket review's fixes (commit `6a435954`), Escape cancelling a drag, a
 
 - [x] **Unit** · N/A: Testing effort adds no test for a key on a drag or a width rule.
 - [x] **Feature** · N/A: the User Testing Guide drives the page.
-- [ ] **Verification** · Spec VP-6, and VP-1 for the widths; tick only after each Verified when holds (use the `verification` skill).
+- [x] **Verification** · Spec VP-6, and VP-1 for the widths; tick only after each Verified when holds (use the `verification` skill). Verified on 2026-12-10 in the guide rehearsal, with the requests logged from the page: no write after Escape on a selection drag or a one-row drag; the lifted row 654 px with the width rule and without it in a 720 px frame, and 48 px under the rows in a 390 px frame:
+  - AC-22: pass (VP-6)
+  - AC-23: pass (VP-6)
+  - AC-24: pass (VP-6)
 
 ##### Manual *(covers VP-6, and VP-1 for the widths)*
 
@@ -386,19 +410,22 @@ The whole-ticket review's fixes (commit `6a435954`), Escape cancelling a drag, a
 
 ## User Testing Guide
 
+*Rehearsed 2026-12-10: driven once, 5 steps corrected and re-driven.*
 *Needs you: starting the server (Setup step 3).*
+
+The rehearsal drove every drag with pointer events sent from script, in a frame of a set width, since the browser it used could not hold a mouse button or resize its window; your run is the first with a real mouse.
 
 The guide covers dragging a selection of Planning rows on a demo project: the lift, the tallies, the drop into another group and within a group, a drop that changes nothing, a one-row drag beside a selection, sorted rows, a phone width and a viewer.
 
 ### Setup
 
-1. Build the binary from the branch head. Run in `/storage/development/lioneil/diskette`:
+1. Already run on 2026-12-10 at the branch head. To build again, run in `/storage/development/lioneil/diskette`:
 
    ```
    make build
    ```
 
-2. Save this script as `/tmp/claude-1000/s/800057509092/scratchpad/drag-demo-seed.sh` and run it. It makes the demo project at `/tmp/claude-1000/s/800057509092/scratchpad/drag-demo` from scratch each time:
+2. Already run on 2026-12-10: the script is saved at `/tmp/claude-1000/s/800057509092/scratchpad/drag-demo-seed.sh` and the demo is seeded. Run it again with `sh` to start over. It makes the demo project at `/tmp/claude-1000/s/800057509092/scratchpad/drag-demo` from scratch each time:
 
    ```
    #!/bin/sh
@@ -441,24 +468,24 @@ The guide covers dragging a selection of Planning rows on a demo project: the li
 4. Let go. Expect Next to read `DRG-0004`, `DRG-0002`, `DRG-0006`, `DRG-0008`, `DRG-0005`; the toast "Moved 3 tickets to SPRINT-0002, now 12 points"; focus on `DRG-0008`; the bar still "3 selected · 9 points".
 5. Drag `DRG-0006` below `DRG-0005` in Next and let go. Expect Next to read `DRG-0004`, `DRG-0005`, `DRG-0002`, `DRG-0006`, `DRG-0008` and the toast "Moved 3 tickets to position 3 in SPRINT-0002".
 6. Drag `DRG-0002` over the Backlog and hold, then press Escape. Expect the drag to end with every row where it was, no faded row and no badge, and the bar still "3 selected · 9 points". Release the mouse on `DRG-0002`'s title. Expect no drawer and no toast.
-7. Drag the unselected `DRG-0010` over Now and hold, press Escape, then release. Expect `DRG-0010` still in the Backlog and no toast. Press `?` and expect "Cancel a drag" with Esc under On the Planning page; close the modal.
-8. Drag `DRG-0002` and let go at the same place, below `DRG-0005`. Expect no toast and no change.
+7. Drag the unselected `DRG-0010` over Now and hold, press Escape, then release. Expect `DRG-0010` still in the Backlog and no toast. Open Keyboard shortcuts from the header and expect "Cancel a drag" with Esc under On the Planning page; close the modal.
+8. Press on `DRG-0002`, move it a few pixels without leaving its row, and let go. Expect no toast and no change.
 9. Drag the unselected `DRG-0009` from the Backlog into Now and let go. Expect it to move alone with no badge during the drag, the toast "Added DRG-0009 to the active sprint SPRINT-0001, now 13 points", and the bar still "3 selected · 9 points".
 10. Choose Priority in the Sort menu. Press on `DRG-0008` in Next and start dragging. Expect the live region, or a screen reader, to read "Sorted by Priority. Drop the tickets on another group to move them.". Let go over the Backlog. Expect the three tickets in the Backlog and the toast "Moved 3 tickets to the backlog".
 11. Drag `DRG-0006` and let go inside the Backlog. Expect no toast and no change.
 12. Choose Planning order in the Sort menu again.
-13. Switch the theme to Imago Dark. Press on `DRG-0008`, now at the bottom of the Backlog, drag it over Next and hold. Expect the badge reading 3 and the faded rows with readable text. Press Escape, then let go. Expect no toast and no change. Do the same in Retro Light and in Retro Dark, then switch back to Imago Light.
-14. Turn on reduced motion in the system settings, and drag `DRG-0008` over Next, hold, press Escape and let go. Expect the rows to fade with no transition. Turn reduced motion off.
-15. Resize to 390 px with touch emulation on. Touch and hold `DRG-0008` for a quarter of a second, then drag it over Next and let go. Expect the selection to lift with its badge and move into Next, and no sideways scroll.
-16. Resize back to full width and turn touch emulation off.
-17. Press Escape to clear the selection.
+13. Switch the theme to Dark. Press on `DRG-0008`, now at the bottom of the Backlog, drag it over Next and hold. Expect the badge reading 3 and the faded rows with readable text. Press Escape, then let go. Expect no toast and no change. Do the same in Retro Light and in Retro Dark, then switch back to Light.
+14. Resize to 390 px with touch emulation on. Touch and hold `DRG-0008` for a quarter of a second, then drag it over Next and let go; a touch held still for half a second ticks or unticks the row in place of a drag. Expect the selection to lift with its badge and move into Next, and no sideways scroll.
+15. Resize back to full width and turn touch emulation off.
+16. Press Escape to clear the selection.
 
 ### Checked for you
 
-The rehearsal drives these two cases, which need a blocked request or a second device, and writes what it saw under each:
+The rehearsal drove or read these, since they need a blocked request, a second device or a system setting:
 
-- A refusal in the middle of a drop: with `*/api/v1/events*` blocked so the page cannot hear the change, `DRG-0002`, `DRG-0006` and `DRG-0008` selected, `diskette edit DRG-0006 --title "Changed from the terminal"` run in the demo folder, and the selection dropped into Next. Expected: `DRG-0002` and `DRG-0008` in Next, `DRG-0006` back in the Backlog with its new title, the toast "Moved 2 of 3 tickets. DRG-0006 changed elsewhere." and all three still selected.
-- A viewer: the demo served with `--host 0.0.0.0 --port 8792` and opened at the machine's LAN address. Expected: no checkbox and no drag on any row.
+- A refusal in the middle of a drop: with the page's live updates stopped so it cannot hear the change, `DRG-0002`, `DRG-0006` and `DRG-0008` selected, `diskette edit DRG-0006 --title "Changed from the terminal"` run in the demo folder, and the selection dropped into Next. Seen on 2026-12-10: `DRG-0002` and `DRG-0008` in Next, `DRG-0006` back in the Backlog with its new title, the toast "Moved 2 of 3 tickets. DRG-0006 changed elsewhere." and all three still selected.
+- A viewer: the server lets every request from its own machine write (`canWrite` in `internal/httpserver/server.go`), so a viewer needs a second device. The drag's `disabled` option, `!canWrite.value || isBusy.value`, is unchanged by this work, and the unit tests "follows write access" and "is disabled from the start for a reader" in `web/tests/usePlanningSortable.test.js` cover it.
+- Reduced motion: the faded rows change with no transition (0 s), so they look the same with reduced motion on or off; the board's reduced-motion rule also cuts every transition to 1 ms.
 
 ### Cleanup
 
