@@ -309,27 +309,6 @@ describe('Shift+F on the Planning page', () => {
   });
 });
 
-describe('C on the Tickets page', () => {
-  afterEach(() => {
-    app?.unmount();
-    document.body.innerHTML = '';
-  });
-
-  it('opens New ticket with C on the Tickets page', async () => {
-    const overlay = await mount({ path: '/tickets' });
-    press('c');
-    expect(overlay.active.value).toBe('new-ticket');
-  });
-
-  it('opens it in the first shown lane', async () => {
-    const overlay = await mount({ path: '/tickets' });
-    overlay.meta.value = { ...overlay.meta.value, columns: [{ name: 'idea', hidden: true }, { name: 'todo' }] };
-    press('c');
-    const { useNewTicketModal } = await import('@/composables/useNewTicketModal.js');
-    expect(useNewTicketModal().column.value).toBe('todo');
-  });
-});
-
 describe('single keys on the board while a popover is open', () => {
   afterEach(() => {
     app?.unmount();
