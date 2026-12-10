@@ -4,10 +4,11 @@ type: feature
 priority: Low
 reporter: lioneil
 labels: [cli]
-points: 2
+points: 3
 sprint: SPRINT-0008
 created: 2026-12-10T16:52:55+08:00
-updated: 2026-12-10T16:52:55+08:00
+updated: 2026-12-10T20:37:17+08:00
+resolved: 2026-12-10T20:37:17+08:00
 ---
 
 ### Goal
@@ -16,7 +17,7 @@ updated: 2026-12-10T16:52:55+08:00
 
 ### Need / Pain / Gain
 
-`diskette init` prints one line, "initialised DEV in /path" (`initCmd` in `internal/cli/init.go`), and `diskette serve` prints its INFO badges and the Ctrl+C hint (`announce` in `internal/cli/serve.go`). Nothing in either says Diskette. The logo now exists as `docs/assets/img/logo.png` (DEV-0203): a floppy disk with a rainbow label beside the word "diskette" in horizontal rainbow stripes.
+`diskette init` prints one line, "initialised DEV in docs/dev" (`initCmd` in `internal/cli/init.go`), and `diskette serve` prints its INFO badges and the Ctrl+C hint (`announce` in `internal/cli/serve.go`). Nothing in either says Diskette. The logo now exists as `docs/assets/img/logo.png` (DEV-0203): a floppy disk with a rainbow label beside the word "diskette" in horizontal rainbow stripes.
 
 ### Business Value
 
@@ -46,7 +47,7 @@ The logo is decoration drawn above the existing lines, which keep their wording,
 
 #### Components and styling
 
-The design decides how the logo is drawn, from a terminal preview of the candidates that the user picks from before the build. The colors are the logo's stripes.
+The design decides how the logo is drawn, from a terminal preview of the candidates that the user picks from before the build. The colors are the logo's colors, one per row.
 
 #### Responsive layout
 
@@ -87,4 +88,4 @@ None: no `--help` text, README or wiki page quotes the output of `init` or `serv
 - Source: the user's request in chat on 2026-12-10.
 - Design: a terminal preview of the candidate drawings, picked by the user before the build.
 - Related: DEV-0203 (the logo).
-- Open questions: how the logo is drawn, as colored half-block pixels from `docs/assets/img/logo.png` or as block letters striped in the logo's colors; the preview settles it.
+- Open questions: none. The logo is the word "diskette" in FIGlet's standard font, 5 rows by 34 columns, one of the logo's colors per row and no floppy. The user first picked block letters with a floppy on 2026-12-10, found them rough in review, and chose the standard font from a terminal preview of FIGlet fonts.

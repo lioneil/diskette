@@ -23,7 +23,7 @@ type app struct {
 	stdin  io.Reader
 	stdout io.Writer
 	stderr io.Writer
-	// badged is true once a badged block reached a terminal, so the next block needs no blank line above it.
+	// badged is true once a badged block or the logo reached a terminal, so the next block needs no blank line above it.
 	badged bool
 }
 
