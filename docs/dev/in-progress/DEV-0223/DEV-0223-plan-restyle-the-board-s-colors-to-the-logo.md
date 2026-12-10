@@ -999,7 +999,7 @@ Covered by: `web/tests/SettingsModal.test.js` and `web/tests/SelectField.test.js
 
 ## User Testing Guide
 
-*Rehearsed 2026-12-09: driven once, 14 steps corrected and re-driven.*
+*Rehearsed 2026-12-10: driven once, 23 steps corrected and re-driven; the Settings steps re-driven after the theme dropdown.*
 *Needs you: steps 1 and 24 (the computer's light and dark setting).*
 
 ### Setup
@@ -1042,13 +1042,15 @@ Covered by: `web/tests/SettingsModal.test.js` and `web/tests/SelectField.test.js
 
 ### Walkthrough *(covers VP-1, VP-2, VP-3, VP-4, VP-5, VP-6, VP-7, VP-8)*
 
+A step that says "switch to" a theme means: open Settings with the gear button, choose that theme in the Theme dropdown's menu (the menu closes and the dropdown reads the theme), then close Settings with its close button, or with Escape when the step says so.
+
 1. Open http://localhost:7720 in a browser window about 1440 px wide, with the computer set to light (needs you). Expect the Board page.
 2. Open Settings with the gear button in the top bar, and expect a Theme dropdown reading System, with the monitor icon, and focus on it.
-3. Open the dropdown, choose Light, then close Settings with its close button.
+3. Switch to Light.
 4. Look at the Board page and expect a light grey page under a white top bar, a white sidebar and a white page header, a grey Search diskette field, and a blue selected Board row in the sidebar.
 5. Look at the labels on the cards and expect `editor` blue, `bug` red, `models` green and `ux` slate blue. The labels on the other tickets are on the Planning page, in a later step.
-6. Open Settings, choose Dark from the Theme dropdown, and close Settings. Expect a graphite page under a top bar, sidebar and page header one shade lighter, a blue accent on the Board row, and the same four labels in dark tints: `editor` blue, `bug` orange-red, `models` green, `ux` slate.
-7. Open Settings, choose Retro Light from the Theme dropdown, and close Settings. Expect the page, the top bar and the page header on one very light warm paper tone, the Search diskette field and the cards white, the sidebar a slightly deeper warm tint, and a violet Board row in the sidebar.
+6. Switch to Dark. Expect a graphite page under a top bar, sidebar and page header one shade lighter, a blue accent on the Board row, and the same four labels in dark tints: `editor` blue, `bug` orange-red, `models` green, `ux` slate.
+7. Switch to Retro Light. Expect the page, the top bar and the page header on one very light warm paper tone, the Search diskette field and the cards white, the sidebar a slightly deeper warm tint, and a violet Board row in the sidebar.
 8. Look at the lane headers on the Board and expect a dot before each name: Backlog grey, Todo violet, In progress yellow, Review orange, Done green. The Done lane is partly past the right edge at 1440 px, and its dot shows.
 9. Look at the two cards in Backlog and expect the priority icon red for Critical and orange for High, each name in plain dark text.
 10. Open Planning in the sidebar and look at the priority icons on the tickets `SEL-0002`, `SEL-0003`, `SEL-0006`, `SEL-0007` and `SEL-0008`. Expect red for Critical, orange for High, yellow for Medium, green for Low and violet for Trivial.
@@ -1057,11 +1059,11 @@ Covered by: `web/tests/SettingsModal.test.js` and `web/tests/SelectField.test.js
 13. Move the pointer over the Tickets row in the sidebar and expect a slightly deeper warm hover.
 14. Click the Tickets row and expect a warm selected row with a violet icon and a violet name.
 15. Click the Board row, reload the page, and press Tab three times. Expect a violet focus ring around the Search diskette field in the top bar.
-16. Open Settings, choose Retro Dark from the Theme dropdown, and close Settings. Expect a graphite page with the top bar and page header on the same darkest tone, the Search diskette field and the cards one shade lighter, the sidebar one shade lighter than the page, and a lavender violet accent.
+16. Switch to Retro Dark. Expect a graphite page with the top bar and page header on the same darkest tone, the Search diskette field and the cards one shade lighter, the sidebar one shade lighter than the page, and a lavender violet accent.
 17. Look at the Board in Retro Dark and expect the five lane dots grey, violet, yellow, orange and green, the Critical icon red and the High icon orange, and the four labels in lighter tints: `editor` violet, `bug` pink, `models` green, `ux` plum.
 18. Open Planning and expect the progress bar filled in lavender violet, and the labels and priority icons in the same lighter colors.
 19. Click Board, then click the `SEL-0002` card, and expect a ticket drawer with a three-box diagram, Start, Build and Ship, readable on the dark ground.
-20. With the drawer still open, open Settings, choose Retro Light from the Theme dropdown, and close Settings with Escape. Expect the same diagram readable on the light ground.
+20. With the drawer still open, switch to Retro Light, closing Settings with Escape. Expect the same diagram readable on the light ground.
 21. Reload the page and expect Retro Light from the first paint, with no flash of another look.
 22. Open the developer console, run the line below, and reload:
 
@@ -1070,25 +1072,33 @@ Covered by: `web/tests/SettingsModal.test.js` and `web/tests/SelectField.test.js
     ```
 
     Expect the page to follow the computer's setting: the Light look with the computer set to light.
-23. Open Settings and expect the Theme dropdown reading System. Choose System from it, and expect the Light look.
-24. Set the computer to dark (needs you) and expect the Dark look, a graphite page with a blue accent and never a retro theme. Set the computer back to light afterwards.
-25. Choose Light from the Theme dropdown, press Escape to close Settings, and open Settings again. Expect focus on the Theme dropdown, reading Light, with a visible focus ring.
-26. Press the Down arrow and expect the Dark look at once, the dropdown reading Dark, and focus staying on the dropdown.
-27. Press the Down arrow again and expect the Retro Light look, the dropdown reading Retro Light, and focus staying on the dropdown.
-28. Press Enter and expect the menu to open under the dropdown with System, Light, Dark, Retro Light and Retro Dark, each with an icon, and a check on Retro Light.
-29. Press the Down arrow and expect focus to move to Retro Dark in the menu.
-30. Press Enter and expect the menu to close and the Retro Dark look.
-31. Press Enter to open the menu again.
-32. Press Escape and expect the menu to close, Settings to stay open, and focus to return to the Theme dropdown.
-33. Press Escape again to close Settings, and narrow the window to 390 px wide.
-34. Open Settings and expect the Theme dropdown to fit the dialog, with no sideways scroll, and a click on it to open the menu as a sheet from the bottom with all five themes.
-35. Choose Light from the menu and close Settings with Escape. Click the sidebar toggle at the top left and expect a white bottom sheet, then press Escape to close it.
-36. Open Settings, choose Dark from the Theme dropdown, and close Settings with Escape. Open the sidebar and expect a graphite bottom sheet one shade lighter than the page, then press Escape to close it.
-37. Open Settings, choose Retro Light from the Theme dropdown, and close Settings with Escape. Open the sidebar and expect a bottom sheet in a warm paper tint, then press Escape to close it.
-38. Open Settings, choose Retro Dark from the Theme dropdown, and close Settings with Escape. Open the sidebar and expect a bottom sheet one shade lighter than the page, then press Escape to close it.
-39. At 390 px, open the Board, Planning and Tickets pages in turn and expect no sideways scroll of the page itself. The Board's lanes scroll sideways inside the board, and that is fine.
-40. Open the command palette with Ctrl+P, type `>Theme: light`, press Enter, and expect the Light look.
-41. Open the README at the repository root and expect a Features line, Themes, that names Retro Light and Retro Dark.
+23. Open Settings and expect the Theme dropdown reading System.
+24. Set the computer to dark (needs you) and expect the Dark look, a graphite page with a blue accent and never a retro theme, with the dropdown still reading System. Set the computer back to light afterwards.
+25. Choose Light from the Theme dropdown and expect the menu to close, the dropdown to read Light and focus to stay on the dropdown.
+26. Press Escape and expect Settings to close.
+27. Open Settings and expect focus on the Theme dropdown, reading Light, with a visible blue focus ring.
+28. Press the Down arrow and expect the Dark look at once, the dropdown reading Dark, and focus staying on the dropdown.
+29. Press the Down arrow again and expect the Retro Light look, the dropdown reading Retro Light, and focus staying on the dropdown.
+30. Press Enter and expect the menu to open under the dropdown with System, Light, Dark, Retro Light and Retro Dark, each with an icon, a check on Retro Light, and focus on Retro Light.
+31. Press the Down arrow and expect focus to move to Retro Dark in the menu.
+32. Press Enter and expect the menu to close, the Retro Dark look, and focus back on the Theme dropdown, reading Retro Dark.
+33. Press Enter and expect the menu to open again, with a check on Retro Dark.
+34. Press Escape and expect the menu to close, Settings to stay open, and focus to stay on the Theme dropdown.
+35. Press Escape again and expect Settings to close.
+36. Narrow the window to 390 px wide.
+37. Open Settings and expect the Theme dropdown to fit the dialog, with no sideways scroll.
+38. Click the Theme dropdown and expect the menu to open as a sheet from the bottom with all five themes.
+39. Choose Light in the open menu and expect the menu to close and the Light look, then close Settings with Escape.
+40. Click the sidebar toggle at the top left and expect a white bottom sheet, then press Escape to close it.
+41. Switch to Dark, closing Settings with Escape.
+42. Open the sidebar and expect a graphite bottom sheet one shade lighter than the page, then press Escape to close it.
+43. Switch to Retro Light, closing Settings with Escape.
+44. Open the sidebar and expect a bottom sheet in a warm paper tint, then press Escape to close it.
+45. Switch to Retro Dark, closing Settings with Escape.
+46. Open the sidebar and expect a bottom sheet one shade lighter than the page, then press Escape to close it.
+47. At 390 px, open the Board, Planning and Tickets pages in turn and expect no sideways scroll of the page itself. The Board's lanes scroll sideways inside the board, and that is fine.
+48. Open the command palette with Ctrl+P, type `>Theme: light`, press Enter, and expect the Light look.
+49. Open the README at the repository root and expect a Features line, Themes, that names Retro Light and Retro Dark.
 
 ### Cleanup
 
