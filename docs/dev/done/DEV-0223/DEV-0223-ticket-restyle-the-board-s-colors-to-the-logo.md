@@ -4,8 +4,9 @@ type: feature
 priority: Medium
 reporter: lioneil
 created: 2026-12-09T21:09:16+08:00
-updated: 2026-12-10T08:44:47+08:00
+updated: 2026-12-10T08:45:31+08:00
 points: 8
+resolved: 2026-12-10T08:45:31+08:00
 ---
 
 Two new themes, Retro Light and Retro Dark, take their colors from the diskette logo (`docs/assets/img/logo.png`), beside the existing Light and Dark, which keep their names and their look. Requested by the user on 2026-12-09, who said the logo "does not look like the web UI"; the look was settled over six mockup rounds.
