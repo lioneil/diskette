@@ -314,7 +314,7 @@ The drag state, the batch placement, the drop and the rows. It ships the whole f
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/usePlanningGroups.test.js`, `web/tests/usePlanningDrag.test.js`, `web/tests/usePlanningBatchMoves.test.js`, `web/tests/usePlanningSortable.test.js`: the several-code tallies, the fade state, the drop's write order and fields, the unchanged drop, a refusal in the middle, the drop index.
+- [ ] **Unit** · `web/tests/usePlanningGroups.test.js`, `web/tests/usePlanningDrag.test.js`, `web/tests/usePlanningBatchMoves.test.js`, `web/tests/usePlanningSortable.test.js`: the several-code tallies, the drop's write order and fields, the unchanged drop, a refusal in the middle, the drop index.
 - [x] **Feature** · N/A: Testing effort adds no component test; the User Testing Guide drives the page.
 - [ ] **Verification** · Spec VP-1, VP-2, VP-3, VP-4 and VP-5; tick only after each Verified when holds (use the `verification` skill).
 
@@ -349,12 +349,12 @@ The whole-ticket review's fixes (commit `6a435954`), Escape cancelling a drag, a
 - Consumes: `usePlanningDrag().drag` (`{ code, from, to, codes } | null`, non-null for the length of a drag); SortableJS 1.15.7 ends its drag in `_onDrop`, which it listens for on the document as `pointerup` when its `supportPointer` option is on, else `mouseup` and `touchend` (`node_modules/sortablejs/modular/sortable.esm.js` lines 1313 to 1318).
 - Produces: no new export.
 
-- [ ] **Step 1: Prove the cancel on the pinned SortableJS.** In the browser, during a drag, dispatch the event `_onDrop` listens for on `document` and confirm that `onEnd` runs and that the real mouse release afterward starts and drops nothing. Record which event and how in the report.
-- [ ] **Step 2: Cancel.** In `usePlanningSortable.js`, `onStart` adds a `keydown` listener on `window` in the capture phase, removed in `onEnd` and in `destroy`. On `Escape` (and not `isComposing`) it calls `preventDefault()` and `stopImmediatePropagation()`, marks the drag cancelled, and dispatches the drop event from Step 1 on `document`. `drop` checks the mark first: it removes the origin, puts the dragged node back where Vue rendered it as it does today, calls `end()`, clears the mark and returns with no write and no announcement.
-- [ ] **Step 3: The selection keeps.** `usePlanningSelectionKeys.js` `onEscape` registers on the window's capture phase when the page mounts, so it runs before the drag's listener; it returns early while `usePlanningDrag().drag.value` is not null, leaving Escape to the drag.
-- [ ] **Step 4: The shortcut row.** In `useShortcutTable.js`, the `planning` group gains `{ keys: ['Esc'], label: 'Cancel a drag', write: true }` after the Alt row, with a comment that the drag's own listener handles the key, as the selection's Esc row says.
-- [ ] **Step 5: Check in a real browser** on the demo project: Escape during a selection drag over another group and during a one-row drag; the rows back, no request in the network panel, the selection kept, no drawer opened on the release, including a release on the dragged row's own title; the shortcuts modal (`?`) showing "Cancel a drag".
-- [ ] **Step 6: Commit:** `feat(web): cancel a Planning drag with Escape`.
+- [x] **Step 1: Prove the cancel on the pinned SortableJS.** In the browser, during a drag, dispatch the event `_onDrop` listens for on `document` and confirm that `onEnd` runs and that the real mouse release afterward starts and drops nothing. Record which event and how in the report.
+- [x] **Step 2: Cancel.** In `usePlanningSortable.js`, `onStart` adds a `keydown` listener on `window` in the capture phase, removed in `onEnd` and in `destroy`. On `Escape` (and not `isComposing`) it calls `preventDefault()` and `stopImmediatePropagation()`, marks the drag cancelled, and dispatches the drop event from Step 1 on `document`. `drop` checks the mark first: it removes the origin, puts the dragged node back where Vue rendered it as it does today, calls `end()`, clears the mark and returns with no write and no announcement. Built with a one-shot click swallow after a cancel, since a release on the dragged row's own title would open the drawer; the release event follows the instance's `supportPointer` option (`pointerup`, else `mouseup`), and the swallow runs after SortableJS's own click guard and is disarmed on the tick after the next release.
+- [x] **Step 3: The selection keeps.** `usePlanningSelectionKeys.js` `onEscape` registers on the window's capture phase when the page mounts, so it runs before the drag's listener; it returns early while `usePlanningDrag().drag.value` is not null, leaving Escape to the drag.
+- [x] **Step 4: The shortcut row.** In `useShortcutTable.js`, the `planning` group gains `{ keys: ['Esc'], label: 'Cancel a drag', write: true }` after the Alt row, with a comment that the drag's own listener handles the key, as the selection's Esc row says.
+- [x] **Step 5: Check in a real browser** on the demo project: Escape during a selection drag over another group and during a one-row drag; the rows back, no request in the network panel, the selection kept, no drawer opened on the release, including a release on the dragged row's own title; the shortcuts modal (`?`) showing "Cancel a drag".
+- [x] **Step 6: Commit:** `feat(web): cancel a Planning drag with Escape`.
 
 ### Task 7: The lifted copy's width and long comment lines
 
@@ -365,9 +365,9 @@ The whole-ticket review's fixes (commit `6a435954`), Escape cancelling a drag, a
 
 - Modify: `web/src/components/planning/PlanningRows.vue`, and the files named in Step 2
 
-- [ ] **Step 1: Narrow on phones only.** The row takes its three-line layout from `@container planning-row (width < 560px)` in `PlanningRow.vue`. Apply the lifted copy's `width: calc(100% - 48px)` only while the list's rows are narrower than 560 px, for example by making `.planning-rows` an inline-size container and wrapping the width rule in a container query on it; SortableJS appends the lifted copy inside the list (`fallbackOnBody` is off), so the query sees the list. Check the page at a window where the list is 580 px wide (lifted copy full width and one line, badge inside the window) and at 390 px (narrowed, badge inside the window).
-- [ ] **Step 2: Comment lines.** Wrap the comment lines past 120 columns that this branch wrote: `web/src/composables/usePlanningRowSelect.js` line 25, `web/src/components/images/Avatar.vue` line 19, and `web/src/components/planning/PlanningRow.vue` lines 29 and 30 when `git blame` shows this branch wrote them.
-- [ ] **Step 3: Commit:** `fix(web): narrow the lifted Planning row on phones only`.
+- [x] **Step 1: Narrow on phones only.** The row takes its three-line layout from `@container planning-row (width < 560px)` in `PlanningRow.vue`. Apply the lifted copy's `width: calc(100% - 48px)` only while the list's rows are narrower than 560 px, for example by making `.planning-rows` an inline-size container and wrapping the width rule in a container query on it; SortableJS appends the lifted copy inside the list (`fallbackOnBody` is off), so the query sees the list. Built with the query on the lifted copy itself (`.planning-rows-lifted` is the container, its row the target): SortableJS gives the lifted copy the row's width, 16 px under the list's content width, so a query on the list disagreed with the row's own three-line switch. Check the page at a window where the list is 580 px wide (lifted copy full width and one line, badge inside the window) and at 390 px (narrowed, badge inside the window).
+- [x] **Step 2: Comment lines.** (`PlanningRow.vue` lines 29 and 30 are on `main`, so they stay.) Wrap the comment lines past 120 columns that this branch wrote: `web/src/composables/usePlanningRowSelect.js` line 25, `web/src/components/images/Avatar.vue` line 19, and `web/src/components/planning/PlanningRow.vue` lines 29 and 30 when `git blame` shows this branch wrote them.
+- [x] **Step 3: Commit:** `fix(web): narrow the lifted Planning row on phones only`.
 
 ### Testing
 
