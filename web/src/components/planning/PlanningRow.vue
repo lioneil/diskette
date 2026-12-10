@@ -23,7 +23,6 @@ import { useFormat } from '@/composables/useFormat.js';
 import { usePlanningDrag } from '@/composables/usePlanningDrag.js';
 import { usePlanningRowMenu } from '@/composables/usePlanningRowMenu.js';
 import { usePlanningRowSelect } from '@/composables/usePlanningRowSelect.js';
-import { usePlanningSelection } from '@/composables/usePlanningSelection.js';
 
 /**
  * One ticket in a Planning group: its type, code, title, labels, column, priority, assignee and points, as a row button
@@ -51,7 +50,7 @@ const select = usePlanningRowSelect(
   () => props.selectable,
 );
 const { isFaded } = usePlanningDrag();
-const { count: selectedCount } = usePlanningSelection();
+const isRowFaded = computed(() => isFaded(props.ticket.code));
 const { cap, count, listed } = useFormat();
 const { name } = useAvatar(() => props.ticket.assignee);
 const { toggleFor, menuFor, isOpenFor } = usePlanningRowMenu();
@@ -82,26 +81,26 @@ const hiddenLabelsLabel = computed(() => listed(hiddenLabels.value, 'label'));
     align="center"
     gap="x-small"
     data-planning-row
+    :data-planning-row-faded="isRowFaded || undefined"
     :class="[
       'planning-row',
       {
         'planning-row-open': isOpenFor(ticket.code),
         'planning-row-selected': select.isSelected.value,
         'planning-row-selecting': select.isSelecting.value,
-        'planning-row-faded': isFaded(ticket.code),
       },
     ]"
     v-bind="select.pressAttrs.value"
     @contextmenu="onContextmenu"
   >
     <Badge
-      v-if="select.isSelected.value && selectedCount > 1"
+      v-if="select.hasOthers.value"
       color="primary"
       variant="solid"
       class="planning-row-count"
       data-planning-row-count
       aria-hidden="true"
-      >{{ selectedCount }}</Badge
+      >{{ select.count.value }}</Badge
     >
     <Checkbox
       v-if="selectable"
@@ -157,8 +156,8 @@ const hiddenLabelsLabel = computed(() => listed(hiddenLabels.value, 'label'));
           <VisuallyHidden>{{ ticket.priority }} priority</VisuallyHidden>
         </Flex>
         <Flex tag="span" inline gap="none" class="planning-row-assignee">
-          <Avatar v-if="ticket.assignee" :handle="ticket.assignee" aria-hidden="true" data-planning-row-avatar />
-          <Avatar v-else nobody aria-hidden="true" data-planning-row-avatar />
+          <Avatar v-if="ticket.assignee" :handle="ticket.assignee" :faded="isRowFaded" aria-hidden="true" />
+          <Avatar v-else nobody :faded="isRowFaded" aria-hidden="true" />
           <VisuallyHidden v-if="ticket.assignee">assigned to {{ name }}</VisuallyHidden>
           <VisuallyHidden v-else>unassigned</VisuallyHidden>
         </Flex>
@@ -197,7 +196,7 @@ const hiddenLabelsLabel = computed(() => listed(hiddenLabels.value, 'label'));
   z-index: 2;
   min-width: 22px;
   height: 22px;
-  border-radius: 11px;
+  border-radius: var(--radius-pill);
   font-size: var(--fs-xs);
   box-shadow: 0 0 0 2px var(--surface);
 }
@@ -349,32 +348,23 @@ const hiddenLabelsLabel = computed(() => listed(hiddenLabels.value, 'label'));
 }
 
 /* A row in a dragged selection, and the place the dragged row left, lose their fill and dim their text and marks */
-.planning-row.planning-row-faded,
-.planning-row.planning-row-faded:hover,
-.planning-row.planning-row-faded.planning-row-open,
-.planning-row.planning-row-faded.planning-row-selected,
-.planning-row.planning-row-faded.planning-row-selected:hover {
+.planning-row[data-planning-row-faded],
+.planning-row[data-planning-row-faded]:hover,
+.planning-row[data-planning-row-faded].planning-row-open,
+.planning-row[data-planning-row-faded].planning-row-selected,
+.planning-row[data-planning-row-faded].planning-row-selected:hover {
   background: transparent;
 }
 
-.planning-row-faded .planning-row-title {
+[data-planning-row-faded] .planning-row-title {
   color: var(--text-dim);
 }
 
-.planning-row-faded .planning-row-glyph,
-.planning-row-faded .planning-row-priority,
-.planning-row-faded .planning-row-button .planning-row-handle,
-.planning-row-faded .planning-row-status :deep([aria-hidden='true']) {
+[data-planning-row-faded] .planning-row-glyph,
+[data-planning-row-faded] .planning-row-priority,
+[data-planning-row-faded] .planning-row-button .planning-row-handle,
+[data-planning-row-faded] .planning-row-status :deep([data-status-dot]) {
   opacity: 0.5;
-}
-
-.planning-row-faded .planning-row-assignee [data-planning-row-avatar] {
-  background: color-mix(in srgb, var(--sheet-bg-color) 50%, transparent);
-  color: var(--text-dim);
-}
-
-.planning-row-faded .planning-row-assignee [data-planning-row-avatar]:not([data-color='default']) {
-  background: color-mix(in srgb, var(--color-tint) 50%, transparent);
 }
 
 /* The tint a row shows for a second after it was moved to a new place */
@@ -386,13 +376,6 @@ const hiddenLabelsLabel = computed(() => listed(hiddenLabels.value, 'label'));
 @keyframes planning-row-arrive {
   from {
     background: var(--accent-soft);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .planning-row-faded,
-  .planning-row-faded * {
-    transition: none;
   }
 }
 

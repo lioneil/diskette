@@ -3,6 +3,7 @@ import { usePlanningGroups } from '@/composables/usePlanningGroups.js';
 
 // The drag in progress, shared by every group of the page: the lifted ticket, every ticket going with it, and the codes
 // of the group it came from and the group it is over.
+/** @type {import('vue').Ref<{ code: string, from: string, to: string, codes: string[] } | null>} */
 const drag = ref(null);
 
 /**
@@ -17,8 +18,8 @@ const drag = ref(null);
  *   isFaded: (code: string) => boolean,
  *   shownTally: (group: { code: string }, rows: object[]) => { text: string, would: boolean },
  * }} The drag, or null when none is in progress; start a drag of a ticket, with the codes that go with it, out of a
- *   group; move it over a group; end it; whether a row is faded because it goes with a selection drag; and the tally a group's heading shows, with
- *   whether it is the tally after the drop.
+ *   group; move it over a group; end it; whether a row is faded because it goes with a selection drag; and the tally a
+ *   group's heading shows, with whether it is the tally after the drop.
  */
 export const usePlanningDrag = () => {
   const { tally, tallyAfter } = usePlanningGroups();
@@ -35,6 +36,7 @@ export const usePlanningDrag = () => {
     drag.value = null;
   };
 
+  // Whether a row is faded because it goes with a drag of a selection.
   const isFaded = (code) => drag.value !== null && drag.value.codes.length > 1 && drag.value.codes.includes(code);
 
   const shownTally = (group, rows) => {

@@ -51,15 +51,15 @@ const points = (rows) => rows.reduce((sum, t) => sum + (t.points ?? 0), 0);
  * viewer without write access, a batch already running or an empty selection makes no request.
  *
  * @returns {{
- *   moveTo: (group: { code: string, name?: string, state: string }) => Promise<void>,
+ *   moveTo: (group: { code: string, name?: string, state: string }, focus?: string) => Promise<void>,
  *   toEdge: (edge: 'top' | 'bottom') => Promise<void>,
  *   moveToPlace: (group: { code: string, name?: string, state: string }, index: number, lead: string) => Promise<void>,
  *   progress: import('vue').Ref<{ done: number, total: number } | null>,
  *   isBusy: import('vue').ComputedRef<boolean>,
- * }} The function that moves the selection into a group, the function that moves each selected ticket to the top or
- *   bottom of its part of its group, the function that places the selection at a 0-based index among the rows shown in
- *   a group, with the row that was dragged taking focus after, how many tickets of the batch have been started (null when none runs), and whether
- *   a batch is running.
+ * }} The function that moves the selection into a group, with an optional row that takes focus after, the function
+ *   that moves each selected ticket to the top or bottom of its part of its group, the function that places the
+ *   selection at a 0-based index among the rows shown in a group, with the row that was dragged taking focus after, how
+ *   many tickets of the batch have been started (null when none runs), and whether a batch is running.
  */
 export const usePlanningBatchMoves = () => {
   const { tickets, columns } = useBoard();
@@ -164,22 +164,22 @@ export const usePlanningBatchMoves = () => {
     }
     const done = moved.length + (edge || lead ? stayed.length : 0);
     if (refused.length > 0) {
-      const lead =
+      const opening =
         moved.length === 0 ? 'Could not move the tickets.' : `Moved ${done} of ${done + refused.length} tickets.`;
-      return `${lead} ${reasons(outcome)}`.trim();
+      return `${opening} ${reasons(outcome)}`.trim();
     }
     if (edge) return `Moved ${count(done, 'ticket')} to the ${edge} of ${groupOfTickets(done)}`;
     const total = group.code === backlog.code ? '' : `, now ${count(points(rowsFor(group)), 'point')}`;
     return `Moved ${count(done, 'ticket')} to ${nameOf(group)}${total}${leftOut(home)}`;
   };
 
-  // Puts focus back on the element that had it, or on the lead row of a drop, or on the first row of the batch that is drawn once it has settled, or on
-  // the chevron of the group the first ticket is in. A bar button that had focus is left out when the selection is empty,
-  // since the bar is about to leave and takes the focus with it.
+  // Puts focus on the lead row of a drop, else back on the element that had it, else on the first row of the batch that
+  // is drawn once it has settled, else on the chevron of the group the first ticket is in. A bar button that had focus
+  // is left out when the selection is empty, since the bar is about to leave and takes the focus with it.
   const restoreFocus = async (before, codes, lead) => {
     await nextTick();
     const isLeaving = selected.value.length === 0 && before?.closest('[role="toolbar"]') != null;
-    if (before?.isConnected && !isLeaving) return before.focus({ preventScroll: true });
+    if (!lead && before?.isConnected && !isLeaving) return before.focus({ preventScroll: true });
     for (const code of lead ? [lead, ...codes] : codes) {
       const row = /** @type {HTMLElement | null} */ (document.querySelector(`[data-row="${CSS.escape(code)}"]`));
       if (row) return row.focus({ preventScroll: true });
@@ -190,23 +190,27 @@ export const usePlanningBatchMoves = () => {
     )?.focus({ preventScroll: true });
   };
 
-  // The toast and announcement of a selection dropped at a place. A refusal gives the usual summary; otherwise the toast
-  // says where the tickets went and the announcement says where the first one stands, or gives the toast's text when
-  // no ticket is listed in the group.
+  // Whether the ticket goes in the done part of its group, which Done last sets apart.
+  const partIsDone = (code) => sort.doneLast && isResolved(cardOf(code)?.column);
+
+  // Reports a selection dropped at a place: a refusal gives the usual summary, else the toast says where they went.
   const reportDrop = (codes, outcome, context) => {
-    const { group, within } = context;
+    const { group, isWithin, isDropInDone } = context;
     const { moved, stayed, refused, home } = outcome;
     const placed = moved.length + stayed.length;
-    const inGroup = codes.filter((code) => groupOf(code).code === group.code);
+    const listed = new Set(rowsFor(group).map((t) => t.code));
+    const inGroup = codes.filter((code) => listed.has(code));
+    // The first ticket placed at the drop line is the first one of the part the line is in.
+    const atLine = inGroup.find((code) => partIsDone(code) === isDropInDone) ?? inGroup[0];
     let text = summary(outcome, { ...context, groups: 0 });
     let said = text;
     if (refused.length === 0) {
-      if (within) {
+      if (isWithin) {
         const at = rowsFor(group).findIndex((t) => t.code === inGroup[0]);
         text = `Moved ${count(placed, 'ticket')} to position ${at + 1} in ${nameOf(group)}`;
       }
       said = inGroup.length
-        ? `${count(placed - home.length, 'ticket')} moved to ${placeText(inGroup[0], group)}${leftOut(home)}`
+        ? `${count(placed - home.length, 'ticket')} moved to ${placeText(atLine, group)}${leftOut(home)}`
         : text;
     }
     const action = home.length > 0 ? { label: 'Undo', run: () => undo(home) } : undefined;
@@ -237,10 +241,10 @@ export const usePlanningBatchMoves = () => {
       toast(text, outcome.refused.length > 0 ? 'warning' : 'success', { action });
       announce(text);
     }
-    await restoreFocus(before, codes, context.lead);
+    await restoreFocus(before, codes, context.lead ?? context.focus);
   };
 
-  const moveTo = (group) => {
+  const moveTo = (group, focus) => {
     if (group.state === 'closed') return Promise.resolve();
     return run(
       async (codes, outcome) => {
@@ -261,22 +265,27 @@ export const usePlanningBatchMoves = () => {
           if (saved && isDone) outcome.home.push({ code, from, hash: saved.hash });
         }
       },
-      { group },
+      { group, focus },
     );
   };
 
+  // Places the selection at index among the rows shown in group, each ticket after the one before it.
   const moveToPlace = (group, index, lead) => {
     if (group.state === 'closed' || !canReorder.value) return Promise.resolve();
     // Whether every selected ticket is already in the group, read before the writes. A drop that asks for the order the
     // group already shows sends nothing, since placing each ticket after the one before it would write tickets that
     // end where they began.
-    const within = selected.value.every((code) => groupOf(code).code === group.code);
-    if (within) {
+    const isWithin = selected.value.every((code) => groupOf(code).code === group.code);
+    if (isWithin) {
       const shown = shownRowsFor(group).map((t) => t.code);
       const rest = shown.filter((code) => !isSelected(code));
       const wanted = [...rest.slice(0, index), ...selected.value, ...rest.slice(index)];
       if (wanted.every((code, i) => code === shown[i])) return Promise.resolve();
     }
+    // Whether the drop line is below every open row left in the group, so the line is in the done part under Done last.
+    const isDropInDone =
+      sort.doneLast &&
+      index > shownRowsFor(group).filter((t) => !selected.value.includes(t.code) && !isResolved(t.column)).length;
     return run(
       async (codes, outcome) => {
         const isToBacklog = group.code === backlog.code;
@@ -296,23 +305,23 @@ export const usePlanningBatchMoves = () => {
             if (saved) outcome.home.push({ code, from, hash: saved.hash });
             continue;
           }
-          const part = sort.doneLast && isDone;
+          const isDonePart = sort.doneLast && isDone;
           // The group's rows are read again for each ticket, since the write before it previewed its move.
           const whole = rowsFor(group).filter((t) => t.code !== code);
-          const after = whole.findIndex((t) => t.code === last.get(part));
+          const after = whole.findIndex((t) => t.code === last.get(isDonePart));
           const position = after >= 0 ? after + 1 : placeAmong(code, group, others, index);
           const isInGroup = groupOf(code).code === group.code;
           if (isInGroup && (position === null || rowsFor(group).findIndex((t) => t.code === code) === position)) {
             outcome.stayed.push(code);
-            last.set(part, code);
+            last.set(isDonePart, code);
             continue;
           }
           const fields = isInGroup ? { position } : { sprint: isToBacklog ? '' : group.code };
           if (!isInGroup && position !== null) fields.position = position;
-          if (await write(code, fields, outcome)) last.set(part, code);
+          if (await write(code, fields, outcome)) last.set(isDonePart, code);
         }
       },
-      { group, lead, within },
+      { group, lead, isWithin, isDropInDone },
     );
   };
 

@@ -177,25 +177,18 @@ describe('dragging a selection', () => {
   });
 
   it('counts the drop index among the unselected rows', async () => {
-    const from = listOf('SPRINT-0002', ['DEV-0001', 'DEV-0002', 'DEV-0003']);
-    const to = listOf('SPRINT-0003', ['DEV-0005', 'DEV-0006']);
-    const { options } = mount(from);
+    const list = listOf('SPRINT-0002', ['DEV-0001', 'DEV-0002', 'DEV-0003', 'DEV-0005']);
+    const { options } = mount(list);
     selectTwo();
-    options.onStart({ item: from.children[0], from, oldIndex: 0 });
-    // Two selected rows of the target list sit above the dropped node.
-    const extra = ['DEV-0001', 'DEV-0003'].map((c) => {
-      const li = document.createElement('li');
-      li.dataset.code = c;
-      return li;
-    });
-    const item = from.children[1];
-    to.prepend(...extra);
-    to.insertBefore(item, to.children[3]);
-    options.onEnd({ item, from, to, oldIndex: 0, newIndex: 3 });
+    options.onStart({ item: list.children[0], from: list, oldIndex: 0 });
+    // The selected DEV-0003 is above the drop line, so it is not counted.
+    const item = list.children[1];
+    list.insertBefore(item, list.children[4]);
+    options.onEnd({ item, from: list, to: list, oldIndex: 1, newIndex: 3 });
     await settle();
     expect(batch.moveToPlace).toHaveBeenCalledTimes(1);
     const [group, index, lead] = batch.moveToPlace.mock.calls[0];
-    expect([group.code, index, lead]).toEqual(['SPRINT-0003', 1, 'DEV-0001']);
+    expect([group.code, index, lead]).toEqual(['SPRINT-0002', 1, 'DEV-0001']);
     expect(moves.moveToGroup).not.toHaveBeenCalled();
   });
 });

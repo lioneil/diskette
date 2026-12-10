@@ -427,6 +427,8 @@ describe('dropping the selection at a place', () => {
     expect(editTicket).toHaveBeenCalledTimes(2);
     for (const [, fields] of editTicket.mock.calls) expect(Object.keys(fields)).toEqual(['position']);
     expect(toasts()).toEqual([['Moved 2 tickets to position 3 in the backlog', 'success']]);
+    const { rowsFor, backlog } = usePlanningGroups();
+    expect(rowsFor(backlog).map((t) => t.code)).toEqual(['DEV-0007', 'DEV-0015', 'DEV-0006', 'DEV-0014']);
   });
 
   it('sends nothing when the drop leaves every ticket in place', async () => {

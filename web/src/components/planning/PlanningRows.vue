@@ -124,6 +124,11 @@ usePlanningSortable(useComponentElement(rowsList), () => props.draggable);
   transform: translate(24px, 12px) rotate(-1.2deg);
 }
 
+/* The lifted copy shows its row with no checkbox */
+.planning-rows-lifted > [data-planning-row] :deep([data-select]) {
+  opacity: 0;
+}
+
 .planning-rows-lifted > [data-planning-row] :deep([data-planning-row-count]) {
   display: inline-flex;
 }

@@ -16,6 +16,8 @@ const props = defineProps({
   size: { type: /** @type {import('vue').PropType<'small' | 'default' | 'large'>} */ (String), default: 'default' },
   /** Draws a ring in the surface color around the avatar, so it separates from the avatar beside it. */
   ring: { type: Boolean, default: true },
+  /** Draws the avatar at half strength, its fill halved and its initials in the dim text color, for a row being moved. */
+  faded: { type: Boolean, default: false },
 });
 
 const { name, agent, initials } = useAvatar(() => props.handle);
@@ -35,6 +37,8 @@ const iconSize = computed(() => ({ small: 'x-small', default: 'small', large: 'l
     :variant="color === 'warning' ? 'soft' : 'solid'"
     rounded="pill"
     :title="placeholder ? 'Unassigned' : name"
+    data-avatar
+    :data-faded="props.faded || undefined"
     :class="[
       'avatar',
       `avatar-${props.size}`,
@@ -73,6 +77,16 @@ const iconSize = computed(() => ({ small: 'x-small', default: 'small', large: 'l
 }
 .avatar.avatar-agent {
   color: var(--color-label);
+}
+.avatar[data-faded] {
+  background: color-mix(in srgb, var(--primary-soft) 50%, transparent);
+  color: var(--text-dim);
+}
+.avatar[data-faded].avatar-nobody {
+  background: color-mix(in srgb, var(--surface-2) 50%, transparent);
+}
+.avatar[data-faded].avatar-agent {
+  background: color-mix(in srgb, var(--color-tint) 50%, transparent);
 }
 .avatar-small {
   width: 16px;

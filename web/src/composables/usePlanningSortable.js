@@ -21,8 +21,8 @@ const stillMotion = () => globalThis.matchMedia?.('(prefers-reduced-motion: redu
  * into any open or planned sprint or the Backlog. SortableJS moves the row in the page while it is dragged, shown as
  * the drop line; on the drop the row is put back where Vue rendered it and the move is made through the ticket writes,
  * which render it in its new place. The line goes to any place in a group, whatever the columns of its rows. Live
- * reloads wait while a row is dragged and until its move is answered. No row can be dragged while a batch moves the
- * selection.
+ * reloads wait while a row is dragged and until its move is answered. Dragging a selected row while others are selected
+ * moves the whole selection. No row can be dragged while a batch moves the selection.
  *
  * @param {import('vue').MaybeRefOrGetter<HTMLElement | null>} list - The group's list element.
  * @param {import('vue').MaybeRefOrGetter<boolean>} draggable - Whether the group takes drags.
@@ -39,14 +39,15 @@ export const usePlanningSortable = (list, draggable) => {
   const { isBusy, moveToPlace, moveTo } = usePlanningBatchMoves();
   const { selected, count, isSelected } = usePlanningSelection();
   let sortable = null;
-  // The faded copy of the dragged row that keeps its place in the source list, so no list changes height when a drag starts.
+  // The faded copy of the dragged row that keeps its place in the source list, so no list changes height on a drag.
   let origin = null;
 
   const showOrigin = (item) => {
     origin = item.cloneNode(true);
     origin.classList.remove('planning-rows-line', 'planning-rows-chosen');
     origin.classList.add('planning-rows-origin');
-    origin.querySelector('[data-planning-row]')?.classList.add('planning-row-faded');
+    origin.querySelector('[data-planning-row]')?.setAttribute('data-planning-row-faded', '');
+    origin.querySelectorAll('[data-avatar]').forEach((el) => el.setAttribute('data-faded', ''));
     origin.removeAttribute('data-code');
     origin.removeAttribute('data-column');
     origin.setAttribute('aria-hidden', 'true');
@@ -64,11 +65,13 @@ export const usePlanningSortable = (list, draggable) => {
     showOrigin(e.item);
     hold();
     const code = e.item.dataset.code;
-    const several = isSelected(code) && count.value > 1;
-    if (several) begin(code, e.from.dataset.group, selected.value.slice());
+    const isSelectionDrag = isSelected(code) && count.value > 1;
+    if (isSelectionDrag) begin(code, e.from.dataset.group, selected.value.slice());
     else begin(code, e.from.dataset.group);
     if (!canReorder.value) {
-      const what = several ? 'the tickets on another group to move them' : 'the ticket on another group to move it';
+      const what = isSelectionDrag
+        ? 'the tickets on another group to move them'
+        : 'the ticket on another group to move it';
       announce(`Sorted by ${sortName.value}. Drop ${what}.`);
     }
   };
@@ -90,13 +93,13 @@ export const usePlanningSortable = (list, draggable) => {
     end();
     if (codes.length > 1) {
       const chosen = new Set(codes);
-      // The drop line's place among the rows that stay where they are: the dragged row counts, the other selected rows do not.
+      // The drop line's place among the rows that stay: the dragged row counts, the other selected rows do not.
       const index = rows.filter((el) => el === e.item || !chosen.has(el.dataset.code)).indexOf(e.item);
       const group = groupsInOrder().find((g) => g.code === e.to.dataset.group);
       if (!group) return;
       if (canReorder.value) return moveToPlace(group, index, code);
       if (codes.every((c) => groupOf(c).code === group.code)) return;
-      return moveTo(group);
+      return moveTo(group, code);
     }
     if (e.from === e.to) {
       if (!canReorder.value) return;
