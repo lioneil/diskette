@@ -183,7 +183,7 @@ The shared frame, the silent removals, the confirmations and the batch edits, wi
 
   `verb` is one of `Moving`, `Updating`, `Archiving`, `Deleting`. `work(codes, outcome)` is the batch's writes; `outcome` is `{ moved: string[], stayed: string[], refused: { code, conflict?, message? }[], home: object[] }`, which `run` makes. `report(codes, outcome)` runs after the live reloads are released and says the result. `restore(before, codes)` replaces the default `restoreFocus(before, codes)`.
 
-- [ ] **Step 1: Create the frame.** In `usePlanningBatch.js` move from `usePlanningBatchMoves.js` the constants `NEIGHBOR_FIELDS` and `LIST`, the functions `same` and `isUnchanged`, the module-level `progress` and `isBusy`, `cardOf`, `write`, `reasons` and `restoreFocus`, unchanged except as the next steps say. `run` is the frame of the old `run`:
+- [x] **Step 1: Create the frame.** In `usePlanningBatch.js` move from `usePlanningBatchMoves.js` the constants `NEIGHBOR_FIELDS` and `LIST`, the functions `same` and `isUnchanged`, the module-level `progress` and `isBusy`, `cardOf`, `write`, `reasons` and `restoreFocus`, unchanged except as the next steps say. `run` is the frame of the old `run`:
 
   ```js
   const run = async (work, { verb, report, restore }) => {
@@ -228,7 +228,7 @@ The shared frame, the silent removals, the confirmations and the batch edits, wi
   ```
 
   `restoreFocus` keeps its three arguments and its body. The `usePlanningBatch` composable reads `useBoard`, `useMeta`, `useTicketWrites`, `usePlanningRowMoves`, `usePlanningSelection`, `usePlanningGroups` and `useLiveUpdates` as `usePlanningBatchMoves` reads them today. Write the JSDoc `@returns` for every returned member, with the verbs listed.
-- [ ] **Step 2: Move the moves onto it.** In `usePlanningBatchMoves.js` delete what Step 1 moved, import `usePlanningBatch`, and:
+- [x] **Step 2: Move the moves onto it.** In `usePlanningBatchMoves.js` delete what Step 1 moved, import `usePlanningBatch`, and:
   - Each `progress.value = { done: ..., total: ... }` in `moveTo`, `moveToPlace` and `toEdge` becomes `advance(done, total)` with the same two numbers.
   - The local `run(work, context)` becomes a wrapper that keeps the old signature for its three callers, so their bodies do not change:
 
@@ -246,15 +246,15 @@ The shared frame, the silent removals, the confirmations and the batch edits, wi
     The report body is the code that followed the `finally` block of the old `run`: the `groups` count, the `context.lead` branch calling `reportDrop`, else the `summary` toast with Undo, and the announcement.
   - `summary` and `reportDrop` read `reasons` from the frame; `undo` reads `isBusy` from the frame.
   - The returned object is `{ moveTo, moveToPlace, toEdge, progress, isBusy }` with `progress` and `isBusy` re-exported from the frame, so every caller is unchanged. Update the `@returns` of `progress` to `{ done, total, verb } | null`.
-- [ ] **Step 3: Update the two expectations.** In `web/tests/usePlanningBatchMoves.test.js` the case at line 222 expects `'Moved 2 of 3 tickets. Sprint SPRINT-0003 is full.'` and the case at line 229 expects `'Could not move the tickets. The server is down.'`. Every other expectation stays.
-- [ ] **Step 4: Run it:**
+- [x] **Step 3: Update the two expectations.** In `web/tests/usePlanningBatchMoves.test.js` the case at line 222 expects `'Moved 2 of 3 tickets. Sprint SPRINT-0003 is full.'` and the case at line 229 expects `'Could not move the tickets. The server is down.'`. Every other expectation stays.
+- [x] **Step 4: Run it:**
 
   ```
   npm --prefix web test -- tests/usePlanningBatchMoves.test.js tests/usePlanningRowMoves.test.js tests/usePlanningSortable.test.js
   ```
 
   Expect every case to pass.
-- [ ] **Step 5: Commit:** `refactor(web): share one batch frame between Planning moves and edits`.
+- [x] **Step 5: Commit:** `refactor(web): share one batch frame between Planning moves and edits`.
 
 ### Task 3: Silent archive and delete, and the batch confirmations
 
@@ -280,8 +280,8 @@ The shared frame, the silent removals, the confirmations and the batch edits, wi
 
   The signature is a second optional argument, an options object, the smallest that keeps every caller: `useTicketRemoval.js` passes one argument and reads a boolean. With `{ silent: true }` the function makes no toast and resolves `{}` on success and `{ error }` on failure, the shape `saveEdit` resolves (`{ saved }`, `{ error }`), so the batch can name the reason. Without it the function toasts and resolves a boolean as it does now.
 
-- [ ] **Step 1: The silent mode.** In `useTicketWrites.js`, `archive` and `remove` take `{ silent = false } = {}`. On success each still removes the card from `tickets` and makes its toast only when `!silent`; on failure each calls `fail(e)` only when `!silent`. Return `true` or `false` when not silent, `{}` or `{ error: e }` when silent. Update the JSDoc `@returns` entry of both.
-- [ ] **Step 2: The confirmations.** In `useTicketRemoval.js` add, beside `confirmArchive` and `confirmDelete`, and list them in `@returns`:
+- [x] **Step 1: The silent mode.** In `useTicketWrites.js`, `archive` and `remove` take `{ silent = false } = {}`. On success each still removes the card from `tickets` and makes its toast only when `!silent`; on failure each calls `fail(e)` only when `!silent`. Return `true` or `false` when not silent, `{}` or `{ error: e }` when silent. Update the JSDoc `@returns` entry of both.
+- [x] **Step 2: The confirmations.** In `useTicketRemoval.js` add, beside `confirmArchive` and `confirmDelete`, and list them in `@returns`:
 
   ```js
   const PLAIN_ARCHIVE_ALL_MESSAGE = 'They move to the archived column, hidden from the board.';
@@ -305,14 +305,14 @@ The shared frame, the silent removals, the confirmations and the batch edits, wi
   ```
 
   With one card, each asks the one-ticket question instead: lift the `ask` call of `confirmArchive` into `askArchive(code)` and that of `confirmDelete` into `askDelete(code)`, have `confirmArchive` and `confirmDelete` call them as before, and have `confirmArchiveAll` and `confirmDeleteAll` return `askArchive(cards[0].code)` or `askDelete(cards[0].code)` when `cards.length === 1`, so one selected ticket reads "Archive PLN-0004?" or "Delete PLN-0004 permanently?" with the code typed. `count` is `useFormat().count`, which `usePlanningBatchMoves.js` already uses for "3 tickets". Each resolves whether the user confirmed; the write is the batch's. The `items` are `{ code, title, points }` as `ConfirmDialogItems` draws them.
-- [ ] **Step 3: Run the existing tests:**
+- [x] **Step 3: Run the existing tests:**
 
   ```
   npm --prefix web test -- tests/useTicketRemoval.test.js tests/useTicketWrites.test.js
   ```
 
   Expect every case to pass.
-- [ ] **Step 4: Commit:** `feat(web): add a silent mode to archive and delete and the batch confirmations`.
+- [x] **Step 4: Commit:** `feat(web): add a silent mode to archive and delete and the batch confirmations`.
 
 ### Task 4: The batch edits
 
@@ -339,7 +339,7 @@ The shared frame, the silent removals, the confirmations and the batch edits, wi
 
   `priorityItems()` and `assigneeItems()` list the items of the two submenus for the current selection, each as a radio row with its key prefixed `priority:` or `assignee:` (an empty assignee is `assignee:`), checked only for the value every selected ticket shares.
 
-- [ ] **Step 1: `setField`.** Mirror `moveTo` in `usePlanningBatchMoves.js`. Through `frame.run` with the verb `Updating`: the codes whose card already has the value (`(card[field] ?? '') === value`, so an absent assignee equals `''`) go to `outcome.stayed` with no write and are left out of the count, and each remaining code is written in page order with `advance(i + 1, rest.length)` and `write(code, { [field]: value }, outcome)`, which sends the card's hash, retries a 409 once and records a refusal. A code whose card has gone from `tickets` is skipped. The report toasts and announces one sentence, with kind `warning` when any ticket is refused, else `success`, and nothing when `moved`, `stayed` and `refused` are all empty:
+- [x] **Step 1: `setField`.** Mirror `moveTo` in `usePlanningBatchMoves.js`. Through `frame.run` with the verb `Updating`: the codes whose card already has the value (`(card[field] ?? '') === value`, so an absent assignee equals `''`) go to `outcome.stayed` with no write and are left out of the count, and each remaining code is written in page order with `advance(i + 1, rest.length)` and `write(code, { [field]: value }, outcome)`, which sends the card's hash, retries a 409 once and records a refusal. A code whose card has gone from `tickets` is skipped. The report toasts and announces one sentence, with kind `warning` when any ticket is refused, else `success`, and nothing when `moved`, `stayed` and `refused` are all empty:
 
   ```js
   // n is the tickets written, total those written or refused, value the picked value ('' clears the assignee).
@@ -362,7 +362,7 @@ The shared frame, the silent removals, the confirmations and the batch edits, wi
   ```
 
   `count` is `useFormat().count`. The restore is the frame's default `restoreFocus(before, codes)`, which returns focus to the button or row that opened the menu, and the selection is untouched, so the same tickets stay selected.
-- [ ] **Step 2: `archive` and `remove`.** One shared function `removeAll(verb, confirm, write, words)` where `words` holds `done` ("Archived", "Deleted") and `fail` ("archive", "delete"). It returns early with no ask when `!canWrite.value`, `isBusy.value` or nothing is selected. Then:
+- [x] **Step 2: `archive` and `remove`.** One shared function `removeAll(verb, confirm, write, words)` where `words` holds `done` ("Archived", "Deleted") and `fail` ("archive", "delete"). It returns early with no ask when `!canWrite.value`, `isBusy.value` or nothing is selected. Then:
   1. Read the selected codes and their cards, in page order, as `{ code, title, points }`.
   2. Choose the focus target before any write, mirroring `selectorAfterLeaving` and `removeRow` in `usePlanningRowMoves.js` for several rows: for the last selected row, the next shown row of its group (from `shownRowsFor(groupOf(code))`) that is not selected; else, for the first selected row, the nearest earlier shown row of its group that is not selected; else the chevron of the first selected row's group. A row is `[data-row="CODE"]` (escape the code with `CSS.escape`) and a chevron is `[data-group="CODE"] [data-chevron]`.
   3. `if (!(await confirm(cards))) return;` A cancel sends nothing and keeps the selection; `useOverlay` gives focus back to the element that opened the dialog (`useOverlay.js`, the `close` that focuses the opener), so a cancel needs no focus code.
@@ -371,7 +371,7 @@ The shared frame, the silent removals, the confirmations and the batch edits, wi
   6. The restore, passed to `run`: `await nextTick()`, then focus `document.querySelector(target) ?? document.querySelector(chevron)` with `{ preventScroll: true }`, so a neighbor that left meanwhile falls back to the chevron.
 
   `archive` calls `removeAll` with `confirmArchiveAll` and `(code, options) => writes.archive(code, options)`, `remove` with `confirmDeleteAll` and `writes.remove`. A removal that succeeds takes the card out of `tickets`, which takes its code out of the selection (see Code grounding); a refused ticket stays on the page and selected.
-- [ ] **Step 3: The items.** Add `priorityItems()` and `assigneeItems()`:
+- [x] **Step 3: The items.** Add `priorityItems()` and `assigneeItems()`:
 
   ```js
   // Marks each item of a submenu as a radio row.
@@ -390,27 +390,27 @@ The shared frame, the silent removals, the confirmations and the batch edits, wi
   ```
 
   Mirror `useTicketContextMenu.js` (`radio` at line 34, the `priority:` and `assignee:` keys at lines 129 and 136). `cardOf` finds the card in `useBoard().tickets`.
-- [ ] **Step 4: The tests.** In `web/tests/usePlanningBatchEdits.test.js`, set up as `web/tests/usePlanningBatchMoves.test.js` does (`seed()` with Backlog `DEV-0006` Medium, `DEV-0007` High, `DEV-0014` Low with assignee `lioneil`, `DEV-0015`; the same `select`, `selected`, `toasts` and `refuse` helpers; the mock of `@/api/tickets.js` with `editTicket`, `getTicket`, `moveTicket`, `archiveTicket` and `deleteTicket`; the hoisted `useLiveUpdates` mock), plus a hoisted mock of `@/composables/useConfirmDialog.js` whose `ask` is a `vi.fn()` resolving `true` by default. Cases:
+- [x] **Step 4: The tests.** In `web/tests/usePlanningBatchEdits.test.js`, set up as `web/tests/usePlanningBatchMoves.test.js` does (`seed()` with Backlog `DEV-0006` Medium, `DEV-0007` High, `DEV-0014` Low with assignee `lioneil`, `DEV-0015`; the same `select`, `selected`, `toasts` and `refuse` helpers; the mock of `@/api/tickets.js` with `editTicket`, `getTicket`, `moveTicket`, `archiveTicket` and `deleteTicket`; the hoisted `useLiveUpdates` mock), plus a hoisted mock of `@/composables/useConfirmDialog.js` whose `ask` is a `vi.fn()` resolving `true` by default. Cases:
   - "writes a priority to each ticket that has another one, in page order": select `DEV-0014`, `DEV-0007`, `DEV-0006`; `setField('priority', 'High')`; `editTicket` called twice, with `('DEV-0006', { priority: 'High' }, 'DEV-0006-h')` then `('DEV-0014', { priority: 'High' }, 'DEV-0014-h')`; one toast `Set priority High on 2 tickets`; while the first write is pending `progress.value` equals `{ done: 1, total: 2, verb: 'Updating' }`.
   - "skips tickets that already have the value without a request": select two tickets with no assignee; `setField('assignee', '')`; `editTicket` not called; the toast `Those tickets are already unassigned`.
   - "keeps a ticket changed elsewhere selected and names it": the write of `DEV-0007` answers 409 and `getTicket` returns a different title; the other two are written; the toast `Set priority Low on 2 of 3 tickets. DEV-0007 changed elsewhere.` with kind `warning`; `selected()` still holds all three.
   - "archives each ticket in page order with one toast, and keeps a refused ticket selected": `archiveTicket('DEV-0014')` rejects with `refuse(404, 'no ticket DEV-0014')`; `archiveTicket` called for `DEV-0006`, `DEV-0007`, `DEV-0014` in that order; `toasts()` equals `[['Archived 2 of 3 tickets. No ticket DEV-0014.', 'warning']]`; `selected()` equals `['DEV-0014']`; the two archived cards are gone from the board.
   - "sends nothing when the user cancels a delete": `ask` resolves `false`; `remove()`; `deleteTicket` not called; no toast; `selected()` unchanged; `ask` was called with the title `Delete 3 tickets permanently?`, `typed: '3'` and three `items` of `{ code, title, points }`.
   - "deletes with one toast and no toast per ticket": `ask` resolves `true`; `remove()`; `deleteTicket` called for each code in page order; `toasts()` equals `[['Deleted 3 tickets', 'success']]`.
-- [ ] **Step 5: Run it:**
+- [x] **Step 5: Run it:**
 
   ```
   npm --prefix web test -- tests/usePlanningBatchEdits.test.js tests/usePlanningBatchMoves.test.js tests/useTicketRemoval.test.js tests/useTicketWrites.test.js
   ```
 
   Expect every case to pass.
-- [ ] **Step 6: Commit:** `feat(web): set priority, assign, archive or delete the selected Planning rows`.
+- [x] **Step 6: Commit:** `feat(web): set priority, assign, archive or delete the selected Planning rows`.
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/usePlanningBatchEdits.test.js` (the write order and fields, the skipped ticket, the conflict, the archive with a refusal, the cancelled delete, the silent mode) and `web/tests/usePlanningBatchMoves.test.js` (the lifted frame, with the two reasons that end in a full stop).
-- [ ] **Feature** · N/A: Testing effort adds no component test; Phase 3's guide drives the page.
-- [ ] **Verification** · The unit tests of Tasks 2 to 4 pass; the spec's VP-2, VP-3 and VP-4 are proven in Phase 3 once the UI calls the edits, so this phase ticks no VP.
+- [x] **Unit** · `web/tests/usePlanningBatchEdits.test.js` (the write order and fields, the skipped ticket, the conflict, the archive with a refusal, the cancelled delete, the silent mode) and `web/tests/usePlanningBatchMoves.test.js` (the lifted frame, with the two reasons that end in a full stop).
+- [x] **Feature** · N/A: Testing effort adds no component test; Phase 3's guide drives the page.
+- [x] **Verification** · The unit tests of Tasks 2 to 4 pass (2026-12-10: `npm --prefix web test`, 238 files, 2735 passed); the spec's VP-2, VP-3 and VP-4 are proven in Phase 3 once the UI calls the edits, so this phase ticks no VP.
 
 ##### Manual *(covers no VP: the UI calls the edits in Phase 3)*
 
