@@ -129,25 +129,32 @@ describe('the ticket menu items', () => {
     expect(find(list, 'assignee').submenuLabel).toBe('Assign ABC-0002 to');
   });
 
-  it('names the menu for one card and for a selection', async () => {
-    const { menu } = await load();
+  it('offers the selection menu only on one of several selected cards, and locks both menus while a batch runs', async () => {
+    const { menu } = await load({
+      tickets: ['ABC-0001', 'ABC-0002', 'ABC-0003', 'ABC-0004'].map((code) => ticket(code)),
+    });
     const { useBoardSelection } = await import('@/composables/useBoardSelection.js');
-    expect(menu.menuLabel('ABC-0001')).toBe('Actions for ABC-0001');
+    const { useBatch } = await import('@/composables/useBatch.js');
     const selection = useBoardSelection();
     ['ABC-0001', 'ABC-0002', 'ABC-0003'].forEach((code) => selection.toggle(code));
-    expect(menu.menuLabel('ABC-0001')).toBe('Actions for 3 tickets');
-  });
+    const unselected = menu.items('ABC-0004');
+    expect(find(unselected, 'select').label).toBe('Select');
+    expect(unselected.some((it) => it.heading)).toBe(false);
+    expect(menu.menuLabel('ABC-0004')).toBe('Actions for ABC-0004');
+    expect(menu.items('ABC-0002')[0]).toMatchObject({ heading: true, label: '3 tickets' });
+    expect(menu.menuLabel('ABC-0002')).toBe('Actions for 3 tickets');
 
-  it('lists a heading and only Move to on one of several selected cards', async () => {
-    const { menu } = await load();
-    const { useBoardSelection } = await import('@/composables/useBoardSelection.js');
-    const selection = useBoardSelection();
-    ['ABC-0001', 'ABC-0002', 'ABC-0003'].forEach((code) => selection.toggle(code));
-    const list = menu.items('ABC-0002');
-    expect(list[0]).toMatchObject({ heading: true, label: '3 tickets' });
-    expect(keys(list.slice(1))).toEqual(['move-to']);
-    expect(find(list, 'move-to').submenuLabel).toBe('Move 3 tickets to');
-    expect(menu.items('ABC-0002').length).toBe(2);
+    selection.clear();
+    selection.toggle('ABC-0002');
+    const only = menu.items('ABC-0002');
+    expect(find(only, 'select').label).toBe('Deselect');
+    expect(only.some((it) => it.heading)).toBe(false);
+
+    useBatch().progress.value = { done: 0, total: 1, verb: 'Moving' };
+    const busy = menu.items('ABC-0002');
+    expect(find(busy, 'select').disabled).toBe(true);
+    expect(find(busy, 'move-to').disabled).toBe(true);
+    useBatch().progress.value = null;
   });
 
   it('lists only Open and the copies for a viewer', async () => {

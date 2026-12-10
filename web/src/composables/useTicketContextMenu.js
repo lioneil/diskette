@@ -16,7 +16,7 @@ import { useBoardFocus } from '@/composables/useBoardFocus.js';
 import { useBoardSelection } from '@/composables/useBoardSelection.js';
 import { useBoardSprint } from '@/composables/useBoardSprint.js';
 import { useBoardSort } from '@/composables/useBoardSort.js';
-import { useBoardTargets } from '@/composables/useBoardTargets.js';
+import { useBoardSelectionMenu } from '@/composables/useBoardSelectionMenu.js';
 import { useBoardView } from '@/composables/useBoardView.js';
 import { useClipboard } from '@/composables/useClipboard.js';
 import { useEpicProgress } from '@/composables/useEpicProgress.js';
@@ -40,13 +40,17 @@ let scope;
  * gets Open, Move to (a submenu of the shown lanes), the top and bottom of the card's lane, Priority and Assign to
  * (submenus), Copy link, Copy file path, and Archive and Delete permanently, which ask first, and Select or Deselect
  * after Open. On one of two or more selected cards a writer gets a menu titled with the count and only Move to, which
- * moves the whole selection. A reader gets Open and the two copies. A pick of the value a ticket already has sends no request. After a move the card has focus in its new
+ * moves the whole selection. A reader gets Open and the two copies. A pick of the value a ticket already has sends no
+ * request. While a batch runs, Select, Deselect and Move to are disabled. After a move the card has focus in its new
  * place, or the lane's fold button when that lane is collapsed; after an archive or a delete the next card in the lane
  * has it, else the previous, else the lane's fold button. The menu closes when its ticket is deleted or is in a lane
  * the board hides, and when a ticket opens in the drawer.
  *
- * @param {import('vue').Ref<{ show: (el: globalThis.HTMLElement, from?: globalThis.HTMLElement, at?: { x: number, y: number } | null) => Promise<void>, open: boolean, hide: () => void } | null> | null} [menu] - The ref of the `DropMenu`, given by
- *   the component that holds the menu so cards can open it.
+ * @param {import('vue').Ref<{
+ *   show: (el: globalThis.HTMLElement, from?: globalThis.HTMLElement, at?: { x: number, y: number } | null) => Promise<void>,
+ *   open: boolean,
+ *   hide: () => void,
+ * } | null> | null} [menu] - The ref of the `DropMenu`, given by the component that holds the menu so cards can open it.
  * @returns {{
  *   items: (code: string) => object[],
  *   pick: (key: string) => void,
@@ -73,9 +77,9 @@ export const useTicketContextMenu = (menu = null) => {
   const { confirmArchive, confirmDelete } = useTicketRemoval(writes);
   const { copyTicketLink, copyPath } = useClipboard();
   const { open, code: routeCode } = useTicketRoute();
-  const { isSelected, count, toggle } = useBoardSelection();
-  const { moveTo: moveSelectionTo, isBusy } = useBoardBatchMoves();
-  const { targets, columnFor } = useBoardTargets();
+  const { isSelected, toggle } = useBoardSelection();
+  const { isBusy } = useBoardBatchMoves();
+  const selectionMenu = useBoardSelectionMenu();
 
   const cardOf = (code) => tickets.value.find((t) => t.code === code);
 
@@ -87,30 +91,20 @@ export const useTicketContextMenu = (menu = null) => {
   // How many other tickets are in a lane, hidden epics included, which is the space a move's position is read in.
   const othersInLane = (code, column) => ordered.value.filter((t) => t.column === column && t.code !== code).length;
 
-  // Whether the menu acts on the whole selection: a writer opened it on one of two or more selected cards.
-  const isBatch = (code) => canWrite.value && isSelected(code) && count.value >= 2;
-
-  const batchItems = () => [
-    { heading: true, label: `${count.value} tickets` },
-    {
-      key: 'move-to',
-      label: 'Move to',
-      icon: IconColumns3,
-      submenu: targets(),
-      submenuLabel: `Move ${count.value} tickets to`,
-      disabled: isBusy.value,
-    },
-  ];
-
   /** The `DropMenu` items for a ticket, none for a code the board lacks. */
   const items = (code) => {
     const card = cardOf(code);
     if (!card) return [];
-    if (isBatch(code)) return batchItems();
+    if (selectionMenu.isBatch(code)) return selectionMenu.items();
     /** @type {import('@/composables/useDropMenu.js').MenuItem[]} */
     const list = [{ key: 'open', label: 'Open', icon: IconExternalLink }];
     if (canWrite.value) {
-      list.push({ key: 'select', label: isSelected(code) ? 'Deselect' : 'Select', icon: IconSquareCheck });
+      list.push({
+        key: 'select',
+        label: isSelected(code) ? 'Deselect' : 'Select',
+        icon: IconSquareCheck,
+        disabled: isBusy.value,
+      });
       const lane = laneOf(card.column);
       const sorted = sort.field !== 'manual';
       const hint = `Sorted by ${sortLabel.value}. Sort by ${orderName.value.toLowerCase()} to reorder.`;
@@ -130,6 +124,7 @@ export const useTicketContextMenu = (menu = null) => {
             key: `lane:${it.key}`,
           })),
           submenuLabel: `Move ${code} to`,
+          disabled: isBusy.value,
         },
         {
           key: 'top',
@@ -223,14 +218,11 @@ export const useTicketContextMenu = (menu = null) => {
       if (!card) return;
       const [kind, ...rest] = key.split(':');
       const value = rest.join(':');
-      if (isBatch(code) && key.startsWith('lane:')) {
-        const column = columnFor(key);
-        if (column) moveSelectionTo(column);
-        return;
-      }
+      if (selectionMenu.pick(code, key)) return;
       if (key === 'open') open(code);
-      else if (key === 'select') toggle(code);
-      else if (key === 'copy-link') copyTicketLink(code);
+      else if (key === 'select') {
+        if (!isBusy.value) toggle(code);
+      } else if (key === 'copy-link') copyTicketLink(code);
       else if (key === 'copy-path') copyPath(card.path);
       else if (key === 'archive') removeCard(code, confirmArchive);
       else if (key === 'delete') removeCard(code, confirmDelete);
@@ -281,7 +273,7 @@ export const useTicketContextMenu = (menu = null) => {
   const menuFor = (code) => ({ show: (el, opener, at) => showFor(code, el, opener, at) });
 
   /** The accessible name of the menu: the count for a menu on the selection, else the ticket's code. */
-  const menuLabel = (code) => (isBatch(code) ? `Actions for ${count.value} tickets` : `Actions for ${code}`);
+  const menuLabel = (code) => selectionMenu.menuLabel(code) ?? `Actions for ${code}`;
 
   return { items, pick, current, menuFor, isOpenFor, menuLabel };
 };
