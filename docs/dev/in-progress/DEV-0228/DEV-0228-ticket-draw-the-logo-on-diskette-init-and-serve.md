@@ -7,7 +7,7 @@ labels: [cli]
 points: 2
 sprint: SPRINT-0008
 created: 2026-12-10T16:52:55+08:00
-updated: 2026-12-10T16:52:55+08:00
+updated: 2026-12-10T17:14:35+08:00
 ---
 
 ### Goal
@@ -87,4 +87,4 @@ None: no `--help` text, README or wiki page quotes the output of `init` or `serv
 - Source: the user's request in chat on 2026-12-10.
 - Design: a terminal preview of the candidate drawings, picked by the user before the build.
 - Related: DEV-0203 (the logo).
-- Open questions: how the logo is drawn, as colored half-block pixels from `docs/assets/img/logo.png` or as block letters striped in the logo's colors; the preview settles it.
+- Open questions: none. The logo is drawn as block letters with a floppy, striped in the logo's colors (the user picked candidate (b) from the terminal preview on 2026-12-10).
