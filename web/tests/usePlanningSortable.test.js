@@ -4,8 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useAnnounce } from '@/composables/useAnnounce.js';
 import { useBoard } from '@/composables/useBoard.js';
 import { useMeta } from '@/composables/useMeta.js';
-import { usePlanningBatchMoves } from '@/composables/usePlanningBatchMoves.js';
 import { usePlanningDrag } from '@/composables/usePlanningDrag.js';
+import { usePlanningSelection } from '@/composables/usePlanningSelection.js';
 import { usePlanningView } from '@/composables/usePlanningView.js';
 import { usePlanningSortable } from '@/composables/usePlanningSortable.js';
 import { useSprints } from '@/composables/useSprints.js';
@@ -22,6 +22,12 @@ vi.mock('sortablejs', () => ({
 }));
 const moves = { moveToGroup: vi.fn(), reorder: vi.fn() };
 vi.mock('@/composables/usePlanningRowMoves.js', () => ({ usePlanningRowMoves: () => moves }));
+const batch = vi.hoisted(() => ({ moveToPlace: vi.fn(), moveTo: vi.fn(), isBusy: null }));
+vi.mock('@/composables/usePlanningBatchMoves.js', async () => {
+  const { ref: make } = await import('vue');
+  batch.isBusy = make(false);
+  return { usePlanningBatchMoves: () => batch };
+});
 const live = { hold: vi.fn(), release: vi.fn() };
 vi.mock('@/composables/useLiveUpdates.js', () => ({ useLiveUpdates: () => live }));
 
@@ -83,6 +89,8 @@ beforeEach(() => {
   usePlanningView().sort.field = 'planning';
   usePlanningView().sort.direction = 'asc';
   usePlanningDrag().end();
+  batch.isBusy.value = false;
+  usePlanningSelection().clear();
 });
 afterEach(() => {
   app?.unmount();
@@ -113,11 +121,10 @@ describe('the Sortable options of a group list', () => {
 
   it('is disabled while a batch moves the selection, and enabled after', async () => {
     const instance = mount(listOf('SPRINT-0002', ['DEV-0001']));
-    const { progress } = usePlanningBatchMoves();
-    progress.value = { done: 1, total: 2 };
+    batch.isBusy.value = true;
     await nextTick();
     expect(instance.option).toHaveBeenLastCalledWith('disabled', true);
-    progress.value = null;
+    batch.isBusy.value = false;
     await nextTick();
     expect(instance.option).toHaveBeenLastCalledWith('disabled', false);
   });
@@ -143,6 +150,53 @@ describe('the Sortable options of a group list', () => {
       to: 'SPRINT-0002',
       codes: ['DEV-0001'],
     });
+  });
+});
+
+describe('dragging a selection', () => {
+  const selectTwo = () => {
+    const { toggle } = usePlanningSelection();
+    toggle('DEV-0001');
+    toggle('DEV-0003');
+  };
+
+  it('starts a selection drag from a selected row of a selection of two', () => {
+    const list = listOf('SPRINT-0002', ['DEV-0001', 'DEV-0002', 'DEV-0003']);
+    const { options } = mount(list);
+    selectTwo();
+    options.onStart({ item: list.children[2], from: list });
+    expect(usePlanningDrag().drag.value.codes).toEqual(['DEV-0001', 'DEV-0003']);
+  });
+
+  it('drags one code for an unselected row', () => {
+    const list = listOf('SPRINT-0002', ['DEV-0001', 'DEV-0002', 'DEV-0003']);
+    const { options } = mount(list);
+    selectTwo();
+    options.onStart({ item: list.children[1], from: list });
+    expect(usePlanningDrag().drag.value.codes).toEqual(['DEV-0002']);
+  });
+
+  it('counts the drop index among the unselected rows', async () => {
+    const from = listOf('SPRINT-0002', ['DEV-0001', 'DEV-0002', 'DEV-0003']);
+    const to = listOf('SPRINT-0003', ['DEV-0005', 'DEV-0006']);
+    const { options } = mount(from);
+    selectTwo();
+    options.onStart({ item: from.children[0], from, oldIndex: 0 });
+    // Two selected rows of the target list sit above the dropped node.
+    const extra = ['DEV-0001', 'DEV-0003'].map((c) => {
+      const li = document.createElement('li');
+      li.dataset.code = c;
+      return li;
+    });
+    const item = from.children[1];
+    to.prepend(...extra);
+    to.insertBefore(item, to.children[3]);
+    options.onEnd({ item, from, to, oldIndex: 0, newIndex: 3 });
+    await settle();
+    expect(batch.moveToPlace).toHaveBeenCalledTimes(1);
+    const [group, index, lead] = batch.moveToPlace.mock.calls[0];
+    expect([group.code, index, lead]).toEqual(['SPRINT-0003', 1, 'DEV-0001']);
+    expect(moves.moveToGroup).not.toHaveBeenCalled();
   });
 });
 

@@ -8,6 +8,7 @@ import { usePlanningDrag } from '@/composables/usePlanningDrag.js';
 import { usePlanningFilter } from '@/composables/usePlanningFilter.js';
 import { usePlanningGroups } from '@/composables/usePlanningGroups.js';
 import { usePlanningRowMoves } from '@/composables/usePlanningRowMoves.js';
+import { usePlanningSelection } from '@/composables/usePlanningSelection.js';
 import { usePlanningView } from '@/composables/usePlanningView.js';
 
 // The rows of a list. SortableJS puts a copy of the lifted row in the source list while it is dragged; it is no row.
@@ -35,7 +36,8 @@ export const usePlanningSortable = (list, draggable) => {
   const { announce } = useAnnounce();
   const { drag, begin, over, end } = usePlanningDrag();
   const { hold, release } = useLiveUpdates();
-  const { isBusy } = usePlanningBatchMoves();
+  const { isBusy, moveToPlace, moveTo } = usePlanningBatchMoves();
+  const { selected, count, isSelected } = usePlanningSelection();
   let sortable = null;
   // The faded copy of the dragged row that keeps its place in the source list, so no list changes height when a drag starts.
   let origin = null;
@@ -60,8 +62,14 @@ export const usePlanningSortable = (list, draggable) => {
   const onStart = (e) => {
     showOrigin(e.item);
     hold();
-    begin(e.item.dataset.code, e.from.dataset.group);
-    if (!canReorder.value) announce(`Sorted by ${sortName.value}. Drop the ticket on another group to move it.`);
+    const code = e.item.dataset.code;
+    const several = isSelected(code) && count.value > 1;
+    if (several) begin(code, e.from.dataset.group, selected.value.slice());
+    else begin(code, e.from.dataset.group);
+    if (!canReorder.value) {
+      const what = several ? 'the tickets on another group to move them' : 'the ticket on another group to move it';
+      announce(`Sorted by ${sortName.value}. Drop ${what}.`);
+    }
   };
 
   // Every place in a group takes the drop line. The target group is reported for the drag state.
@@ -75,9 +83,20 @@ export const usePlanningSortable = (list, draggable) => {
     const rows = rowsOf(e.to);
     const position = rows.indexOf(e.item);
     const code = e.item.dataset.code;
+    const codes = drag.value?.codes ?? [];
     e.item.remove();
     e.from.insertBefore(e.item, e.from.children[e.oldIndex] ?? null);
     end();
+    if (codes.length > 1) {
+      const chosen = new Set(codes);
+      // The drop line's place among the rows that stay where they are: the dragged row counts, the other selected rows do not.
+      const index = rows.filter((el) => el === e.item || !chosen.has(el.dataset.code)).indexOf(e.item);
+      const group = groupsInOrder().find((g) => g.code === e.to.dataset.group);
+      if (!group) return;
+      if (canReorder.value) return moveToPlace(group, index, code);
+      if (codes.every((c) => groupOf(c).code === group.code)) return;
+      return moveTo(group);
+    }
     if (e.from === e.to) {
       if (!canReorder.value) return;
       const group = groupOf(code);
