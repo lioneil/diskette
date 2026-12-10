@@ -12,6 +12,7 @@ import TicketContextMenu from '@/components/ticket/TicketContextMenu.vue';
 import Scrim from '@/components/containers/Scrim.vue';
 import { useComponentElement } from '@/composables/useComponentElement.js';
 import { useBoardFilters } from '@/composables/useBoardFilters.js';
+import { useBatch } from '@/composables/useBatch.js';
 import { useBoardLoad } from '@/composables/useBoardLoad.js';
 import { useBoardScroll } from '@/composables/useBoardScroll.js';
 import { useBoardSelection } from '@/composables/useBoardSelection.js';
@@ -29,7 +30,8 @@ const board = useComponentElement(useTemplateRef('board'));
 const { onKeydown } = useBoardScroll(board);
 const { onMoveKey } = useCardMoveKeys();
 const { onKeydown: onSelectKey } = useBoardSelectionKeys();
-useBoardSelection({ clearOnLeave: true });
+const { count } = useBoardSelection({ clearOnLeave: true });
+const { isBusy } = useBatch();
 </script>
 
 <template>
@@ -45,7 +47,7 @@ useBoardSelection({ clearOnLeave: true });
       align="start"
       gap="default"
       aria-label="Board"
-      class="kanban-board-columns"
+      :class="['kanban-board-columns', { 'kanban-board-columns-selecting': count > 0 || isBusy }]"
       @keydown="onSelectKey"
       @keydown.exact="onKeydown"
       @keydown.alt="onMoveKey"
@@ -93,5 +95,11 @@ useBoardSelection({ clearOnLeave: true });
     padding: 12px 0;
     scroll-snap-type: x mandatory;
   }
+}
+
+/* While cards are selected or a batch runs the selection bar floats over the board's foot, so the lanes end above it:
+   the bar's offset (20 px), its height (about 50 px) and a margin */
+.kanban-board-columns.kanban-board-columns-selecting {
+  padding-bottom: calc(var(--space-16) + var(--space-5) + env(safe-area-inset-bottom));
 }
 </style>
