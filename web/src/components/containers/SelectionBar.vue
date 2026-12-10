@@ -1,19 +1,21 @@
 <script setup>
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import SlideYReverseTransition from '@/components/animations/SlideYReverseTransition.vue';
 import Block from '@/components/containers/Block.vue';
 import Flex from '@/components/containers/Flex.vue';
 import Sheet from '@/components/containers/Sheet.vue';
 import { useComponentElement } from '@/composables/useComponentElement.js';
+import { useSelectionBarCompact } from '@/composables/useSelectionBarCompact.js';
 import { useSplitAttrs } from '@/composables/useSplitAttrs.js';
 import { useToolbarNavigation } from '@/composables/useToolbarNavigation.js';
 
 /**
  * A floating toolbar at the bottom of the page that shows while something is selected. It teleports to the body, draws
  * the count as plain text, and holds its actions in a roving Tab stop. Name it with `aria-label`: `class` and `style`
- * go to the strip that centers the tray, and every other attribute to the tray. The default slot holds the actions.
+ * go to the strip that centers the tray, and every other attribute to the tray. The default slot holds the actions,
+ * and every action shows its icon alone while the labelled bar would overflow the window.
  */
-defineProps({
+const props = defineProps({
   /** Whether the tray shows. */
   active: { type: Boolean, default: false },
   /** The count the tray draws. */
@@ -24,13 +26,20 @@ defineOptions({ inheritAttrs: false });
 
 const { rootAttrs, elementAttrs } = useSplitAttrs();
 
+const strip = ref(null);
 const tray = ref(null);
-const { onKeydown, onFocusin } = useToolbarNavigation(useComponentElement(tray));
+const trayElement = useComponentElement(tray);
+useSelectionBarCompact({
+  strip: useComponentElement(strip),
+  tray: trayElement,
+  watched: computed(() => [props.text, props.active]),
+});
+const { onKeydown, onFocusin } = useToolbarNavigation(trayElement);
 </script>
 
 <template>
   <Teleport to="body">
-    <Flex class="selection-bar" justify="center" gap="none" v-bind="rootAttrs">
+    <Flex ref="strip" class="selection-bar" justify="center" gap="none" v-bind="rootAttrs">
       <SlideYReverseTransition>
         <Sheet
           v-if="active"
