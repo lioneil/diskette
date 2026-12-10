@@ -194,7 +194,7 @@ The repo adds tests only for tricky UI or business-critical logic. One unit test
 
 ### VP-6: Announcements and read-only (covers AC-24, AC-25)
 
-- **Preconditions:** as VP-1, plus a reader through the LAN address.
+- **Preconditions:** as VP-1, plus a reader: another device opening the board through the serving machine's LAN address, with the server on `--host 0.0.0.0` and no `--allow-writes`.
 - **Expectations:** the live region announces each change in the AC-24 wording and each batch's toast text; the reader sees no tint, bar or Select item, and the selection keys and the modifier clicks do nothing new.
 - **Verified when:** the announcer's text matches after each action, and the reader's page has no toolbar element and a Ctrl click on a card does what the browser does with a link.
 

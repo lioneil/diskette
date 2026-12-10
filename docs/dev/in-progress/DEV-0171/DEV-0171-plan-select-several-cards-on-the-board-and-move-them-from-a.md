@@ -549,17 +549,17 @@ The Selection group becomes one group for both pages, and the board gains X, Shi
 - Consumes: `visibleGroups(canWrite: boolean, isUsingSprints?: boolean)`, `findRow(scope: string, e: KeyboardEvent)`.
 - Produces: the group `{ scope: 'selection', title: 'Selection', rows }` with no group-level `sprint`; rows `X` ("Toggle the focused ticket", action `toggle`), `Shift ↑ ↓` ("Extend the selection", action `extend`), `Mod A` (label "Select the lane's or the group's tickets", `offLabel` "Select the lane's tickets", action `group`) and `Esc` ("Clear the selection"); every row `write: true`.
 
-- [ ] **Step 1: Edit the table.** Change `scope: 'planning-selection'` to `scope: 'selection'`; delete the group's `sprint: true` line; change the Mod+A row's `label` to `Select the lane's or the group's tickets` and add `offLabel: "Select the lane's tickets"`; change the Esc row's comment to "Escape runs with a capture listener on the board and on the Planning page, so it has no action here." In `usePlanningSelectionKeys.js` change `findRow('planning-selection', e)` to `findRow('selection', e)`.
-- [ ] **Step 2: Update and extend the tests.**
+- [x] **Step 1: Edit the table.** Change `scope: 'planning-selection'` to `scope: 'selection'`; delete the group's `sprint: true` line; change the Mod+A row's `label` to `Select the lane's or the group's tickets` and add `offLabel: "Select the lane's tickets"`; change the Esc row's comment to "Escape runs with a capture listener on the board and on the Planning page, so it has no action here." In `usePlanningSelectionKeys.js` change `findRow('planning-selection', e)` to `findRow('selection', e)`.
+- [x] **Step 2: Update and extend the tests.**
   - `useShortcutTable.test.js`: replace every `findRow('planning-selection', ...)` with `findRow('selection', ...)` (the "finds the selection row a key runs" case); in "leaves out the sprint rows while sprints are off" the titles become `['On the board', 'Go to', 'Selection', 'In the ticket drawer']`, with the drawer group at index 3; in "lists the Selection group for a writer with sprints, and for no one else" the third label is "Select the lane's or the group's tickets", and the last assertion becomes: `visibleGroups(true, false)` lists `Selection`, its Mod+A row labelled "Select the lane's tickets", while `visibleGroups(false, false)` and `visibleGroups(false)` do not list it. Keep the other index-based group assertions that sprints-on keeps unchanged.
   - `ShortcutsModal.test.js`: the case "lists the Selection group for a writer while sprints are on and not while they are off" becomes two assertions: with sprints on the text holds "Select the lane's or the group's tickets"; with sprints off it holds "Select the lane's tickets" and "Toggle the focused ticket".
-- [ ] **Step 3: Run:**
+- [x] **Step 3: Run:**
 
   ```
   npm --prefix web test -- tests/useShortcutTable.test.js tests/ShortcutsModal.test.js tests/usePlanningSelectionKeys.test.js
   ```
 
-- [ ] **Step 4: Commit:** `feat(web): list the Selection shortcuts for the board and Planning`.
+- [x] **Step 4: Commit:** `feat(web): list the Selection shortcuts for the board and Planning`.
 
 ### Task 9: Selection keys and Escape
 
@@ -576,7 +576,7 @@ The Selection group becomes one group for both pages, and the board gains X, Shi
 - Consumes: `useBoardSelection() => { canSelect, count, isSelected(code), toggle(code), extendTo(code), selectLane(column), clear() }`; `useBatch().isBusy`; `useShortcutTable() => { findRow(scope, e), isTyping(el) }` (the `selection` rows of Task 8); `useOverlay().isAnyOpen`.
 - Produces: `useBoardSelectionKeys() => { onKeydown(e: KeyboardEvent): void }`; a `data-board-search` attribute on the board's filter `SearchHeader`.
 
-- [ ] **Step 1: Implement `onKeydown`**, shaped as `usePlanningSelectionKeys.js` `onKeydown`. The existing `useBoardScroll` handler runs under `@keydown.exact` and returns when Shift, Ctrl or Meta is held (`useBoardScroll.js` line 83), so Shift+Arrow and Mod+A reach this handler with no conflict, and X has no handler elsewhere:
+- [x] **Step 1: Implement `onKeydown`**, shaped as `usePlanningSelectionKeys.js` `onKeydown`. The existing `useBoardScroll` handler runs under `@keydown.exact` and returns when Shift, Ctrl or Meta is held (`useBoardScroll.js` line 83), so Shift+Arrow and Mod+A reach this handler with no conflict, and X has no handler elsewhere:
 
   ```js
   const onKeydown = (e) => {
@@ -600,7 +600,7 @@ The Selection group becomes one group for both pages, and the board gains X, Shi
   ```
 
   Because the handler takes a key only while focus is on a card, a text field keeps Mod+A.
-- [ ] **Step 2: Implement `onEscape`**, a capture-phase listener on the window, added in `onMounted` and removed in `onScopeDispose`, so it runs before the board's filter and the drawer. It leaves the key alone while a dialog, a menu or a popover is open, while a batch runs, in the drawer, and in a text field other than the filter field:
+- [x] **Step 2: Implement `onEscape`**, a capture-phase listener on the window, added in `onMounted` and removed in `onScopeDispose`, so it runs before the board's filter and the drawer. It leaves the key alone while a dialog, a menu or a popover is open, while a batch runs, in the drawer, and in a text field other than the filter field:
 
   ```js
   const isFieldKey = (target) => {
@@ -618,22 +618,22 @@ The Selection group becomes one group for both pages, and the board gains X, Shi
   ```
 
   JSDoc `@returns` names `onKeydown`.
-- [ ] **Step 3: Wire it.** In `BoardToolbar.vue` add `data-board-search` to the `SearchHeader` (line 26), as `PlanningHeader.vue` line 48 sets `data-planning-search`. In `KanbanBoard.vue` call `const { onKeydown: onSelectKey } = useBoardSelectionKeys();` and add `@keydown="onSelectKey"` to the columns `Flex` beside `@keydown.exact="onKeydown"` and `@keydown.alt="onMoveKey"`, as `PlanningMainWindow.vue` binds `onSelectKey` (line 76).
-- [ ] **Step 4: Run the JavaScript lint and the board tests:**
+- [x] **Step 3: Wire it.** In `BoardToolbar.vue` add `data-board-search` to the `SearchHeader` (line 26), as `PlanningHeader.vue` line 48 sets `data-planning-search`. In `KanbanBoard.vue` call `const { onKeydown: onSelectKey } = useBoardSelectionKeys();` and add `@keydown="onSelectKey"` to the columns `Flex` beside `@keydown.exact="onKeydown"` and `@keydown.alt="onMoveKey"`, as `PlanningMainWindow.vue` binds `onSelectKey` (line 76).
+- [x] **Step 4: Run the JavaScript lint and the board tests:**
 
   ```
   npm --prefix web run lint:js
   npm --prefix web test -- tests/BoardToolbar.test.js tests/useBoardScroll.test.js tests/KanbanCard.test.js
   ```
 
-- [ ] **Step 5: Check in a real browser** (run this phase's Manual below, which seeds `/tmp/select-cards-demo` and serves it on port 8791 in the foreground; stop the server after): at 1440 px in both themes, X toggles the focused card, Shift+Down and Shift+Up extend and shrink the run and move focus, the last card of a lane adds nothing, Mod+A selects the lane's cards only, and Escape clears the selection while no menu is open. Also check Escape and X pressed while the ticket drawer, a card menu and the Keyboard shortcuts modal are open, where focus goes when each closes, and Tab out of the bar.
-- [ ] **Step 6: Commit:** `feat(web): select cards with the keyboard`.
+- [x] **Step 5: Check in a real browser** (run this phase's Manual below, which seeds `/tmp/select-cards-demo` and serves it on port 8791 in the foreground; stop the server after): at 1440 px in both themes, X toggles the focused card, Shift+Down and Shift+Up extend and shrink the run and move focus, the last card of a lane adds nothing, Mod+A selects the lane's cards only, and Escape clears the selection while no menu is open. Also check Escape and X pressed while the ticket drawer, a card menu and the Keyboard shortcuts modal are open, where focus goes when each closes, and Tab out of the bar.
+- [x] **Step 6: Commit:** `feat(web): select cards with the keyboard`.
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/useShortcutTable.test.js` (the shared group with sprints on and off, the Mod+A label, the viewer's list, `findRow('selection', ...)`); `web/tests/usePlanningSelectionKeys.test.js` passes unchanged.
-- [ ] **Feature** · `web/tests/ShortcutsModal.test.js` (the group listed with sprints off), `web/tests/BoardToolbar.test.js` and `web/tests/useBoardScroll.test.js` pass; at the phase boundary run, from `/storage/development/lioneil/diskette/web`, `npm run lint && npm run lint:rules && npm test && npm run build` with no warning and no failure.
-- [ ] **Verification** · Spec VP-2, VP-5 and VP-6, tick only after Verified when holds (use the `verification` skill). VP-1, VP-3 and VP-4 are ticked in their own phases.
+- [x] **Unit** · `web/tests/useShortcutTable.test.js` (the shared group with sprints on and off, the Mod+A label, the viewer's list, `findRow('selection', ...)`); `web/tests/usePlanningSelectionKeys.test.js` passes unchanged.
+- [x] **Feature** · `web/tests/ShortcutsModal.test.js` (the group listed with sprints off), `web/tests/BoardToolbar.test.js` and `web/tests/useBoardScroll.test.js` pass; at the phase boundary run, from `/storage/development/lioneil/diskette/web`, `npm run lint && npm run lint:rules && npm test && npm run build` with no warning and no failure.
+- [x] **Verification** · Spec VP-2, VP-5 and VP-6, tick only after Verified when holds (use the `verification` skill). VP-1, VP-3 and VP-4 are ticked in their own phases. 2026-12-10: suites green at 085ece7 (239 files, 2747 tests; lint, rules and build exit 0); Manual driven in headless Chrome at 1440 px, no console error beyond the expected 422 and offline lines; four Manual steps corrected. AC-13: pass (VP-2). AC-14: pass (VP-2). AC-15: pass (VP-2). AC-16: pass (VP-2). AC-26: pass (VP-2). AC-19: pass (VP-5). AC-20: pass (VP-5). AC-22: pass (VP-5). AC-23: pass (VP-5). AC-24: pass (VP-6). AC-25: pass (VP-6), the reader driven through a proxy from another source address.
 
 ##### Manual *(covers VP-2, VP-5 and VP-6)*
 
@@ -657,26 +657,28 @@ The Selection group becomes one group for both pages, and the board gains X, Shi
    $D new "Review three points" --points 3 --column review
    $D new "Done four points" --points 4 --column done
    $D new "Todo four points" --points 4 --column todo
+   git add -A
+   git commit -q -m seed
    ```
 
-   Serve it in the foreground in a second terminal, from `/tmp/select-cards-demo`, with `/storage/development/lioneil/diskette/diskette serve --http --port 8791`, and open http://127.0.0.1:8791/board at 1440 px.
+   Serve it in the foreground in a second terminal, from `/tmp/select-cards-demo`, with `/storage/development/lioneil/diskette/diskette serve --host 0.0.0.0 --port 8791`, and open http://127.0.0.1:8791/board at 1440 px.
 2. Click `SEL-0004`, press Escape, then X. Expect the drawer to open then close, focus on `SEL-0004`, and "1 selected · 2 points".
-3. Press Shift+Down three times. Expect `SEL-0005`, `SEL-0006` and `SEL-0007` added with focus following, "4 selected · 14 points". Press Shift+Down again. Expect no change. Press Shift+Up. Expect `SEL-0007` removed and focus on `SEL-0006`.
-4. Press Ctrl+A with focus on `SEL-0006`. Expect the five Todo cards selected and none in another lane, "5 selected · 18 points".
+3. Press Shift+Down four times. Expect `SEL-0005`, `SEL-0006`, `SEL-0007` and `SEL-0012` added with focus following, "5 selected · 18 points". Press Shift+Down again. Expect no change. Press Shift+Up. Expect `SEL-0012` removed, focus on `SEL-0007` and "4 selected · 14 points".
+4. Press Ctrl+A with focus on `SEL-0007`. Expect the five Todo cards selected and none in another lane, "5 selected · 18 points".
 5. Press Escape. Expect the selection cleared. Select `SEL-0004` with X, press `/` and type `SEL-0007`. Expect only `SEL-0007` shown, `SEL-0004` gone from the selection and the bar slid away. Select `SEL-0007` with X, press Ctrl+A in the filter field. Expect the field's text highlighted and the selection unchanged. Press Escape twice. Expect the selection cleared first and the filter cleared second.
 6. Open the card menu of a selected card and press Escape. Expect only the menu closed. Open the drawer on a card with a selection, click the ticket title to edit it, press Escape. Expect the edit cancelled, the drawer open and the selection kept.
-7. Press `?`. Expect the Selection group with its four rows. In Settings (Ctrl+,) turn the Sprints switch off and press `?` again. Expect the Selection group with "Select the lane's tickets". Turn Sprints back on.
+7. Press `?`. Expect the Selection group with its four rows. In Settings (Ctrl+,) turn Use sprints off and press `?` again. Expect the Selection group with "Select the lane's tickets". Turn Use sprints back on.
 8. Open Settings and switch on Show epics on the board. Ctrl+click `SEL-0001` and `SEL-0009`, open Move to and pick Done. Expect the toast "Moved 1 of 2 tickets. SEL-0001 follows its tickets.", `SEL-0009` in Done, `SEL-0001` back where it was and both still selected. Check that the epic's file did not change:
 
    ```
    git -C /tmp/select-cards-demo status --short
    ```
 
-   Expect `SEL-0009`'s ticket listed as changed and no change to the epic's ticket.
+   Expect `SEL-0009`'s old file listed as deleted (`D`) and its folder under `docs/dev/done/` as new (`??`), and no line for the epic `SEL-0001`.
 9. Ctrl+click `SEL-0009` to deselect it, then pick Move to, Done with only `SEL-0001` selected. Expect "Could not move the tickets. SEL-0001 follows its tickets.". Stop the server with Ctrl+C, select `SEL-0002` and `SEL-0003`, pick Move to, Todo. Expect "Could not move the tickets. Cannot reach the server." and both still selected. Start the server again.
 10. Select `SEL-0002` and `SEL-0003`. In a terminal run `/storage/development/lioneil/diskette/diskette edit SEL-0003 --title "Changed from the terminal"` in `/tmp/select-cards-demo`. Expect the new title on the card, still selected. Run `/storage/development/lioneil/diskette/diskette move SEL-0002 archived`. Expect `SEL-0002` gone from the board and the count to read "1 selected · 5 points". Collapse the Backlog lane. Expect the bar to slide away. Reload the page. Expect no selection.
 11. In the browser console run `document.querySelector('p[aria-live="polite"]').textContent` after each action: Ctrl+click `SEL-0006` reads "SEL-0006 selected, 1 selected"; Ctrl+click it again reads "SEL-0006 deselected, 0 selected"; Ctrl+click `SEL-0004` then Shift+click `SEL-0006` reads "3 selected"; Escape reads "Selection cleared".
-12. From the machine's LAN address (the first address `hostname -I` prints) open the board as a reader: Ctrl+click a card, press X, Shift+Down and Ctrl+A on a focused card. Expect no tint, no bar, no Select item in the card menu and Ctrl+click opening the ticket's link in a new tab.
+12. From a second computer on the same network, open `http://` followed by this machine's LAN address (the first address `hostname -I` prints) and `:8791/board`. The serving machine always writes, from its LAN address too, so only another device is a reader. As that reader: Ctrl+click a card, press X, Shift+Down and Ctrl+A on a focused card. Expect no tint, no bar, no Select item in the card menu and Ctrl+click opening the ticket's link in a new tab.
 13. Cleanup: Ctrl+C in the server terminal, then `rm -r /tmp/select-cards-demo`.
 
 ---
@@ -684,7 +686,7 @@ The Selection group becomes one group for both pages, and the board gains X, Shi
 ## User Testing Guide
 
 *Not yet rehearsed.*
-*Needs you: Setup step 3 (start `diskette serve` in the foreground), "On a phone width" step 2 (a long press needs touch emulation in the browser's device toolbar), "A reader" step 1 (your machine's LAN address) and "A refused move" step 8 (stop and restart the server).*
+*Needs you: Setup step 3 (start `diskette serve` in the foreground), "On a phone width" step 2 (a long press needs touch emulation in the browser's device toolbar), "A reader" step 1 (a second computer on your network) and "A refused move" step 8 (stop and restart the server).*
 
 The guide covers selecting cards with the pointer and the keyboard, the bar, Move to, the card menu, a phone width, refused moves, live changes, the announcements, a reader and the shortcuts list, on a demo project the agent sets up before you start.
 
@@ -735,10 +737,10 @@ The guide covers selecting cards with the pointer and the keyboard, the bar, Mov
    | `SEL-0010` | Review three points | 3 | Review |
    | `SEL-0011` | Done four points | 4 | Done |
 
-3. Start the server in the foreground in a terminal of its own. It listens on every interface, so the LAN address reaches it as a reader. Run in `/tmp/select-cards-demo`:
+3. Start the server in the foreground in a terminal of its own. It listens on every interface, so a second computer on your network can open it as a reader, while only this machine can change tickets. Run in `/tmp/select-cards-demo`:
 
    ```
-   /storage/development/lioneil/diskette/diskette serve --http --port 8791
+   /storage/development/lioneil/diskette/diskette serve --host 0.0.0.0 --port 8791
    ```
 
 4. Open http://127.0.0.1:8791/board in a window wider than 760 px, such as a maximized one, and keep it there until the phone width steps. The Walkthrough runs in order on one project: each section starts from what the one before it left. "Click a card" means its title text. Toasts show at the top center and the selection bar floats at the bottom center.
@@ -870,7 +872,7 @@ To start over, stop the server with Ctrl+C, run `rm -r /tmp/select-cards-demo` a
 
 #### A reader
 
-1. Find your machine's LAN address: the first address `hostname -I` prints. Open `http://` followed by that address and `:8791/board` in a browser. This is a reader, since the server lets only its own machine write.
+1. Find this machine's LAN address: the first address `hostname -I` prints. On a second computer on the same network, open `http://` followed by that address and `:8791/board` in a browser. This is a reader: the server lets only the machine serving the board write, from its LAN address too.
 2. Ctrl+click a card. Expect: the ticket opens in a new browser tab, as a link does, and the card is not filled.
 3. Check the page. Expect: no selection bar.
 4. Click a card to focus it and press X, Shift+Down and Ctrl+A. Expect: nothing is selected.
@@ -880,8 +882,8 @@ To start over, stop the server with Ctrl+C, run `rm -r /tmp/select-cards-demo` a
 #### Keyboard shortcuts list
 
 1. In the writer window press `?`. Expect: the Keyboard shortcuts modal has a Selection group with four rows: Toggle the focused ticket (X), Extend the selection (Shift with Up or Down), Select the lane's or the group's tickets (Ctrl+A, Command+A on a Mac) and Clear the selection (Esc).
-2. Press Escape, open Settings with Ctrl+,, open the Project section and switch the Sprints switch off, then close Settings and press `?`. Expect: the Selection group is still listed and its third row reads "Select the lane's tickets".
-3. Press Escape, switch Sprints back on in Settings and close it.
+2. Press Escape, open Settings with Ctrl+,, open the Project section and switch Use sprints off, then close Settings and press `?`. Expect: the Selection group is still listed and its third row reads "Select the lane's tickets".
+3. Press Escape, switch Use sprints back on in Settings and close it.
 
 #### Sibling work
 
