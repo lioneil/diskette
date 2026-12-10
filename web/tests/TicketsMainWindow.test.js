@@ -62,11 +62,11 @@ const ticket = (code, extra = {}) => ({
 });
 
 // Mounts a fresh page with the board's modules freshly loaded.
-async function mount({ canWrite = true, list = [], code = '', sprints } = {}) {
+async function mount({ canWrite = true, list = [], code = '', sprints, phone = false } = {}) {
   vi.resetModules();
   localStorage.clear();
   window.matchMedia = (query) => ({
-    matches: false,
+    matches: phone && query === '(max-width: 760px)',
     media: query,
     addEventListener: () => {},
     removeEventListener: () => {},
@@ -104,9 +104,11 @@ async function mount({ canWrite = true, list = [], code = '', sprints } = {}) {
 const buttonNamed = (name) => [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === name);
 const headerText = () => [...root.querySelectorAll('thead th')].map((th) => th.textContent).join(' ');
 const bodyRows = () => [...root.querySelectorAll('tbody > tr')];
+const headerButton = () => root.querySelector('.page-header button[aria-label="New ticket"]');
 
 describe('TicketsMainWindow', () => {
   afterEach(() => {
+    newTicket.mockReset();
     app?.unmount();
     root?.remove();
     main?.remove();
@@ -270,6 +272,77 @@ describe('TicketsMainWindow', () => {
       main.remove();
       overlays.remove();
     }
+  });
+
+  describe('the New ticket button in the header', () => {
+    it('shows New ticket in the header for a writer, after the filter toolbar', async () => {
+      tickets.state = 'ready';
+      await mount({ list: [ticket('T-1')] });
+      const button = headerButton();
+      expect(button).not.toBeNull();
+      expect(button.textContent.trim()).toBe('New ticket');
+      expect(root.querySelector('.tickets-toolbar').compareDocumentPosition(button)).toBe(
+        Node.DOCUMENT_POSITION_FOLLOWING,
+      );
+      expect(button.getAttribute('title')).toBe('New ticket (c)');
+      expect(button.getAttribute('aria-keyshortcuts')).toBe('C');
+      button.click();
+      expect(newTicket).toHaveBeenCalledTimes(1);
+      expect(newTicket).toHaveBeenCalledWith('');
+    });
+
+    it('leaves the header button out for a reader', async () => {
+      tickets.state = 'ready';
+      await mount({ canWrite: false, list: [ticket('T-1')] });
+      expect(headerButton()).toBeNull();
+    });
+
+    it('leaves the header button out while loading, on an error and when empty', async () => {
+      for (const state of ['loading', 'error', 'empty']) {
+        tickets.state = state;
+        await mount();
+        expect(headerButton(), state).toBeNull();
+        if (state === 'empty') {
+          const buttons = [...root.querySelectorAll('button')].filter((b) => b.textContent.trim() === 'New ticket');
+          expect(buttons).toHaveLength(1);
+          expect(buttons[0].closest('.empty-state')).not.toBeNull();
+        }
+        app.unmount();
+        root.remove();
+        main.remove();
+        overlays.remove();
+      }
+    });
+
+    it('shows an icon with the same name at phone width', async () => {
+      tickets.state = 'ready';
+      await mount({ list: [ticket('T-1')], phone: true });
+      const button = headerButton();
+      expect(button.textContent.trim()).toBe('');
+      expect(button.getAttribute('aria-label')).toBe('New ticket');
+      expect(button.classList.contains('button-icon')).toBe(true);
+      app.unmount();
+      root.remove();
+      main.remove();
+      overlays.remove();
+      await mount({ list: [ticket('T-1')], phone: false });
+      expect(headerButton().classList.contains('button-icon')).toBe(false);
+    });
+
+    it('returns focus to the button when the modal closes', async () => {
+      tickets.state = 'ready';
+      await mount({ list: [ticket('T-1')] });
+      const overlay = (await import('@/composables/useOverlay.js')).useOverlay();
+      newTicket.mockImplementation(() => overlay.open('new-ticket'));
+      const button = headerButton();
+      button.focus();
+      button.click();
+      expect(overlay.active.value).toBe('new-ticket');
+      document.body.focus();
+      overlay.close();
+      await nextTick();
+      expect(document.activeElement).toBe(button);
+    });
   });
 
   describe('the header and the table', () => {

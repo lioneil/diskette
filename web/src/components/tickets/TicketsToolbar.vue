@@ -92,7 +92,7 @@ const isPhone = useMediaQuery('(max-width: 760px)');
 
 /* When the main area is narrow the tools take a second line, pushed right; the title, the count and the magnifier keep
    the first. The Filter and sort button, which has no toolbar role, stays on the first line. */
-@container main (width < 1060px) {
+@container main (width < 1100px) {
   .tickets-toolbar[role='toolbar'] {
     order: 3;
     flex: 1 1 100%;

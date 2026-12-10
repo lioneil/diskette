@@ -102,7 +102,7 @@ useTicketsDrawerFocus(table);
   min-height: 0;
   overflow-x: hidden;
   overflow-y: auto;
-  /* The header's measured height, one line from 1060 px; the rules below set the others */
+  /* The header's measured height, one line from 1100 px; the rules below set the others */
   --tickets-main-window-header: 55px;
   --data-table-sticky-top: var(--tickets-main-window-header);
   scroll-padding-top: var(--tickets-main-window-header);
@@ -140,8 +140,8 @@ useTicketsDrawerFocus(table);
   font-size: 0.92em;
 }
 
-/* The header is one line from 1060 px, two lines under it. Open, the search field is one line. */
-@container main (width < 1060px) {
+/* The header is one line from 1100 px, two lines under it. Open, the search field is one line. */
+@container main (width < 1100px) {
   .tickets-main-window {
     --tickets-main-window-header: 95px;
   }
