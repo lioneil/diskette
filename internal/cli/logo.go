@@ -2,6 +2,7 @@ package cli
 
 import (
 	"fmt"
+	"io"
 	"os"
 	"strings"
 )
@@ -41,37 +42,41 @@ func (a *app) logo() {
 	if !color || (width > 0 && width < logoWidth) {
 		return
 	}
-	truecolor := os.Getenv("COLORTERM") == "truecolor" || os.Getenv("COLORTERM") == "24bit"
-	fg := func(c [3]int) string {
+	colorterm := os.Getenv("COLORTERM")
+	truecolor := colorterm == "truecolor" || colorterm == "24bit"
+	code := func(base int, c [3]int) string {
 		if truecolor {
-			return fmt.Sprintf("\x1b[38;2;%d;%d;%dm", c[0], c[1], c[2])
+			return fmt.Sprintf("\x1b[%d;2;%d;%d;%dm", base, c[0], c[1], c[2])
 		}
-		return fmt.Sprintf("\x1b[38;5;%dm", nearestXterm(c))
+		return fmt.Sprintf("\x1b[%d;5;%dm", base, nearestXterm(c))
 	}
-	bg := func(c [3]int) string {
-		if truecolor {
-			return fmt.Sprintf("\x1b[48;2;%d;%d;%dm", c[0], c[1], c[2])
-		}
-		return fmt.Sprintf("\x1b[48;5;%dm", nearestXterm(c))
-	}
+	fg := func(c [3]int) string { return code(38, c) }
+	bg := func(c [3]int) string { return code(48, c) }
 	var b strings.Builder
-	for r := 0; r < 6; r++ {
-		if r >= 2 && r <= 4 {
-			i := r - 2
-			b.WriteString("│" + fg(logoStripes[2*i]) + bg(logoStripes[2*i+1]) + "▀▀▀▀▀" + reset + "│")
-		} else {
-			b.WriteString(logoFloppy[r])
+	for r, word := range logoWord {
+		outline, ok := logoFloppy[r]
+		if !ok {
+			outline = "│" + fg(logoStripes[2*(r-2)]) + bg(logoStripes[2*(r-2)+1]) + "▀▀▀▀▀" + reset + "│"
 		}
-		b.WriteString(fg(logoStripes[r]) + logoWord[r] + reset + "\n")
+		b.WriteString(outline + fg(logoStripes[r]) + word + reset + "\n")
 	}
-	fmt.Fprintln(a.stdout, strings.TrimSuffix(b.String(), "\n"))
-	fmt.Fprintln(a.stdout)
+	b.WriteString("\n")
+	_, _ = io.WriteString(a.stdout, b.String())
 	a.badged = true
 }
 
 // nearestXterm returns the index in the 256-color palette closest to c, from the 6x6x6 cube and the 24 grays.
 func nearestXterm(c [3]int) int {
 	levels := [6]int{0, 95, 135, 175, 215, 255}
+	abs := func(v int) int {
+		if v < 0 {
+			return -v
+		}
+		return v
+	}
+	sqDist := func(a, b [3]int) int {
+		return (a[0]-b[0])*(a[0]-b[0]) + (a[1]-b[1])*(a[1]-b[1]) + (a[2]-b[2])*(a[2]-b[2])
+	}
 	near := func(v int) int {
 		best := 0
 		for i, l := range levels {
@@ -92,15 +97,4 @@ func nearestXterm(c [3]int) int {
 		}
 	}
 	return best
-}
-
-func sqDist(a, b [3]int) int {
-	return (a[0]-b[0])*(a[0]-b[0]) + (a[1]-b[1])*(a[1]-b[1]) + (a[2]-b[2])*(a[2]-b[2])
-}
-
-func abs(v int) int {
-	if v < 0 {
-		return -v
-	}
-	return v
 }
