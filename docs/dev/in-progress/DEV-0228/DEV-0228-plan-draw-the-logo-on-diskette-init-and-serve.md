@@ -85,19 +85,19 @@ The stripes, top to bottom: `4c994f`, `f9c327`, `e07b29`, `c5424d`, `824983`, `7
 
 ## User Testing Guide
 
-*Not yet rehearsed.*
+*Rehearsed 2026-12-10: driven once, 3 steps corrected and re-driven.*
 
-*Needs you: a real terminal with color, and resizing it for step 9, or nothing else.*
+*Needs you: a real terminal with color, and resizing it to 40 columns for step 9 and back afterward, or nothing else.*
 
 ### Setup
 
-1. Build the binary:
+1. Already run for you. Build the binary. Run in /tmp/claude-1000/s/800057509092/scratchpad/diskette-DEV-0228:
 
    ```
    go build -o /tmp/diskette ./cmd/diskette
    ```
 
-2. Make a scratch folder:
+2. Already run for you. Make a scratch folder:
 
    ```
    mkdir /tmp/logo-scratch
@@ -130,7 +130,7 @@ The stripes, top to bottom: `4c994f`, `f9c327`, `e07b29`, `c5424d`, `824983`, `7
    env -u COLORTERM /tmp/diskette serve
    ```
 
-5. Run serve with color off and expect the INFO line and no logo, then stop it:
+5. Run serve with color off and expect the plain "serving" lines with no INFO badge and no logo, then stop it:
 
    ```
    NO_COLOR=1 /tmp/diskette serve
@@ -142,7 +142,7 @@ The stripes, top to bottom: `4c994f`, `f9c327`, `e07b29`, `c5424d`, `824983`, `7
    /tmp/diskette serve | cat
    ```
 
-7. Remake the scratch folder and run init with `--json`, expecting a single JSON line and no logo:
+7. Remove the scratch folder's `.diskette` folder and run init with `--json`, expecting a single JSON line and no logo:
 
    ```
    rm -r /tmp/logo-scratch/.diskette
