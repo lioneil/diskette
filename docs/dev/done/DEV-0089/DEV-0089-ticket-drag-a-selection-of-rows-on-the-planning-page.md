@@ -4,12 +4,13 @@ type: feature
 priority: Medium
 reporter: lioneil
 labels: [web]
-points: 3
+points: 5
 parent: DEV-0017
 created: 2026-11-02T22:09:01+08:00
-updated: 2026-12-08T09:19:40+08:00
+updated: 2026-12-10T13:42:10+08:00
 rank: 21350
 sprint: SPRINT-0008
+resolved: 2026-12-10T13:42:10+08:00
 ---
 
 A writer drags a selection of rows on the Planning page and drops them together into a sprint, the Backlog, or a place in a group. Follows DEV-0088, which adds the selection.
@@ -34,6 +35,7 @@ As a writer planning a sprint, I want to drag my selected rows together so I can
 4. [ ] Dragging the grip of an unselected row drags that row alone and leaves the selection as it was.
 5. [ ] A partly refused drop puts the refused rows back and toasts as a partly refused move from the selection bar does: "Moved 2 of 3 tickets. DEV-0042 changed elsewhere."
 6. [ ] **Given** no write access, **then** no grip shows, as today.
+7. [ ] **Given** a drag in progress, **when** the user presses Escape, **then** the drag is cancelled: every row stays where it was, nothing is written and the selection is kept.
 
 ### Feature checklist
 
@@ -43,7 +45,7 @@ N/A: no option.
 
 #### Keyboard shortcut
 
-None new: the keyboard moves a selection through the selection bar and the row menu that DEV-0088 adds.
+Escape cancels a drag in progress, one row or a selection, and puts the rows back with no write; the Keyboard shortcuts modal lists it as "Cancel a drag" under On the Planning page. Added at review on 2026-12-10. Otherwise the keyboard moves a selection through the selection bar and the row menu that DEV-0088 adds.
 
 #### Context menu entry
 

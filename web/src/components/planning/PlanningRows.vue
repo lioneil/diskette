@@ -108,12 +108,12 @@ usePlanningSortable(useComponentElement(rowsList), () => props.draggable);
 }
 
 .planning-rows-origin {
-  opacity: 0.4;
   pointer-events: none;
 }
 
 .planning-rows-lifted {
   pointer-events: none;
+  container: planning-rows-lifted / inline-size;
 }
 
 .planning-rows-lifted > [data-planning-row] {
@@ -122,5 +122,21 @@ usePlanningSortable(useComponentElement(rowsList), () => props.draggable);
     0 0 0 1px var(--accent),
     var(--shadow-float);
   transform: translate(24px, 12px) rotate(-1.2deg);
+}
+
+/* Rows narrower than 560px take three lines, and the lifted copy is 48px narrower there so its badge stays in view */
+@container planning-rows-lifted (width < 560px) {
+  .planning-rows-lifted > [data-planning-row] {
+    width: calc(100% - 48px);
+  }
+}
+
+/* The lifted copy shows its row with no checkbox */
+.planning-rows-lifted > [data-planning-row] :deep([data-select]) {
+  opacity: 0;
+}
+
+.planning-rows-lifted > [data-planning-row] :deep([data-planning-row-count]) {
+  display: inline-flex;
 }
 </style>

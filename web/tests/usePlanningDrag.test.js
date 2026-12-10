@@ -55,6 +55,21 @@ describe('the tally a heading shows while a ticket is dragged', () => {
     });
   });
 
+  it('shows the tally after the drop on every group the drag changes', () => {
+    const { begin, over, shownTally } = usePlanningDrag();
+    begin('DEV-0001', 'SPRINT-0002', ['DEV-0001', 'DEV-0007']);
+    over('SPRINT-0003');
+    expect(shownTally({ code: 'SPRINT-0002' }, rows('SPRINT-0002'))).toEqual({
+      text: '1 ticket, 3 points',
+      would: true,
+    });
+    expect(shownTally({ code: 'SPRINT-0003' }, rows('SPRINT-0003'))).toEqual({
+      text: '3 tickets, 8 points',
+      would: true,
+    });
+    expect(shownTally({ code: 'backlog' }, rows('backlog'))).toEqual({ text: '1 ticket, 0 points', would: true });
+  });
+
   it('leaves a group the drag does not involve as it was', () => {
     const { begin, over, shownTally } = usePlanningDrag();
     begin('DEV-0001', 'SPRINT-0002');

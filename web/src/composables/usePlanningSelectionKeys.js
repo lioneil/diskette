@@ -2,6 +2,7 @@ import { onMounted, onScopeDispose } from 'vue';
 import { useEpicsSheetState } from '@/composables/useEpicsSheetState.js';
 import { useOverlay } from '@/composables/useOverlay.js';
 import { usePlanningBatchMoves } from '@/composables/usePlanningBatchMoves.js';
+import { usePlanningDrag } from '@/composables/usePlanningDrag.js';
 import { usePlanningGroups } from '@/composables/usePlanningGroups.js';
 import { usePlanningRows } from '@/composables/usePlanningRows.js';
 import { usePlanningSelection } from '@/composables/usePlanningSelection.js';
@@ -12,7 +13,8 @@ import { useShortcutTable } from '@/composables/useShortcutTable.js';
  * row and moves focus there, and Mod+A selects the rows of its group. Escape clears the selection from a listener on
  * the window in the capture phase, so it runs before the drawer, the filter field and the page's other Escape
  * handlers; it leaves the key alone while a dialog, the Epics sheet or a menu is open, so Escape closes that first, and
- * in the ticket drawer and in a text field other than the filter field, which use the key themselves. The page binds
+ * in the ticket drawer and in a text field other than the filter field, which use the key themselves, and while a row
+ * is dragged, when Escape cancels the drag and the selection stays. The page binds
  * `onKeydown` on its rows' container, and the Escape listener is added while the page is mounted.
  *
  * @returns {{ onKeydown: (e: KeyboardEvent) => void }} The root's key handler.
@@ -25,6 +27,7 @@ export const usePlanningSelectionKeys = () => {
   const { isAnyOpen } = useOverlay();
   const { sheetOpen } = useEpicsSheetState();
   const { isBusy } = usePlanningBatchMoves();
+  const { drag } = usePlanningDrag();
 
   const onKeydown = (e) => {
     if (isBusy.value) return;
@@ -54,7 +57,7 @@ export const usePlanningSelectionKeys = () => {
 
   // A menu, a dialog or the Epics sheet is closed by this Escape before the selection is, and a field keeps its own.
   const onEscape = (e) => {
-    if (e.key !== 'Escape' || e.isComposing || count.value === 0 || isBusy.value) return;
+    if (e.key !== 'Escape' || e.isComposing || count.value === 0 || isBusy.value || drag.value) return;
     if (isAnyOpen.value || sheetOpen.value || document.querySelector('[data-popover]') || isFieldKey(e.target)) return;
     e.preventDefault();
     e.stopPropagation();

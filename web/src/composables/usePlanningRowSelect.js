@@ -15,14 +15,16 @@ import { useTicketRoute } from '@/composables/useTicketRoute.js';
  * @returns {{
  *   isSelected: import('vue').ComputedRef<boolean>,
  *   isSelecting: import('vue').ComputedRef<boolean>,
+ *   count: import('vue').ComputedRef<number>,
+ *   hasOthers: import('vue').ComputedRef<boolean>,
  *   isBusy: import('vue').ComputedRef<boolean>,
  *   onClick: (e: MouseEvent) => void,
  *   onMousedown: (e: MouseEvent) => void,
  *   onCheckboxClick: (e: MouseEvent) => void,
  *   pressAttrs: import('vue').ComputedRef<Record<string, (e: Event) => void>>,
- * }} Whether the row is selected, whether any row is, whether a batch is moving the selection (the checkbox is disabled
- *   meanwhile), the row's click and mousedown handlers, the checkbox's click handler, and the long press handlers to
- *   bind on the row when it is selectable.
+ * }} Whether the row is selected, whether any row is, how many rows are selected, whether the row is selected with
+ *   others, whether a batch is moving the selection (the checkbox is disabled meanwhile), the row's click and mousedown
+ *   handlers, the checkbox's click handler, and the long press handlers to bind on the row when it is selectable.
  */
 export const usePlanningRowSelect = (code, isSelectable) => {
   const { isSelected, count, toggle, extendTo } = usePlanningSelection();
@@ -58,6 +60,8 @@ export const usePlanningRowSelect = (code, isSelectable) => {
   return {
     isSelected: computed(() => isSelected(toValue(code))),
     isSelecting: computed(() => count.value > 0),
+    count,
+    hasOthers: computed(() => isSelected(toValue(code)) && count.value > 1),
     isBusy,
     onClick,
     onMousedown,

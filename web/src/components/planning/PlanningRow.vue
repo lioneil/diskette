@@ -20,6 +20,7 @@ import { useChipFit } from '@/composables/useChipFit.js';
 import { useComponentElement } from '@/composables/useComponentElement.js';
 import { useContextMenu } from '@/composables/useContextMenu.js';
 import { useFormat } from '@/composables/useFormat.js';
+import { usePlanningDrag } from '@/composables/usePlanningDrag.js';
 import { usePlanningRowMenu } from '@/composables/usePlanningRowMenu.js';
 import { usePlanningRowSelect } from '@/composables/usePlanningRowSelect.js';
 
@@ -28,7 +29,8 @@ import { usePlanningRowSelect } from '@/composables/usePlanningRowSelect.js';
  * that opens the ticket in the drawer, with an actions button beside it. The actions button, a right click, the Menu key
  * and Shift+F10 open the row menu. The drag handle shows on hover and focus that the row can be dragged; the drag itself
  * is handled by the list the row is in. The row keeps to one line: the title ends in an ellipsis when it does not fit,
- * and at most three labels show, only as many as fit whole, then a count of the rest.
+ * and at most three labels show, only as many as fit whole, then a count of the rest. While a selection is dragged, the
+ * rows in it fade in place, and the lifted copy of a selected row shows a badge with how many rows go with it.
  */
 const props = defineProps({
   /** The ticket: `code`, `title`, `type`, `labels`, `column`, `priority`, `assignee` and `points`. */
@@ -47,6 +49,8 @@ const select = usePlanningRowSelect(
   () => props.ticket.code,
   () => props.selectable,
 );
+const { isFaded } = usePlanningDrag();
+const isRowFaded = computed(() => isFaded(props.ticket.code));
 const { cap, count, listed } = useFormat();
 const { name } = useAvatar(() => props.ticket.assignee);
 const { toggleFor, menuFor, isOpenFor } = usePlanningRowMenu();
@@ -77,6 +81,7 @@ const hiddenLabelsLabel = computed(() => listed(hiddenLabels.value, 'label'));
     align="center"
     gap="x-small"
     data-planning-row
+    :data-planning-row-faded="isRowFaded || undefined"
     :class="[
       'planning-row',
       {
@@ -88,6 +93,15 @@ const hiddenLabelsLabel = computed(() => listed(hiddenLabels.value, 'label'));
     v-bind="select.pressAttrs.value"
     @contextmenu="onContextmenu"
   >
+    <Badge
+      v-if="select.hasOthers.value"
+      color="primary"
+      variant="solid"
+      class="planning-row-count"
+      data-planning-row-count
+      aria-hidden="true"
+      >{{ select.count.value }}</Badge
+    >
     <Checkbox
       v-if="selectable"
       class="planning-row-select"
@@ -142,8 +156,8 @@ const hiddenLabelsLabel = computed(() => listed(hiddenLabels.value, 'label'));
           <VisuallyHidden>{{ ticket.priority }} priority</VisuallyHidden>
         </Flex>
         <Flex tag="span" inline gap="none" class="planning-row-assignee">
-          <Avatar v-if="ticket.assignee" :handle="ticket.assignee" aria-hidden="true" />
-          <Avatar v-else nobody aria-hidden="true" />
+          <Avatar v-if="ticket.assignee" :handle="ticket.assignee" :faded="isRowFaded" aria-hidden="true" />
+          <Avatar v-else nobody :faded="isRowFaded" aria-hidden="true" />
           <VisuallyHidden v-if="ticket.assignee">assigned to {{ name }}</VisuallyHidden>
           <VisuallyHidden v-else>unassigned</VisuallyHidden>
         </Flex>
@@ -168,8 +182,23 @@ const hiddenLabelsLabel = computed(() => listed(hiddenLabels.value, 'label'));
 
 <style scoped>
 .planning-row {
+  position: relative;
   container: planning-row / inline-size;
   border-radius: var(--radius-sm);
+}
+
+/* The count badge shows only on the lifted copy of a selected row, which its list turns on */
+.planning-row > .planning-row-count {
+  display: none;
+  position: absolute;
+  top: -9px;
+  right: -6px;
+  z-index: 2;
+  min-width: 22px;
+  height: 22px;
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-xs);
+  box-shadow: 0 0 0 2px var(--surface);
 }
 
 .planning-row:hover,
@@ -316,6 +345,26 @@ const hiddenLabelsLabel = computed(() => listed(hiddenLabels.value, 'label'));
 .planning-row-points {
   grid-area: points;
   justify-self: end;
+}
+
+/* A row in a dragged selection, and the place the dragged row left, lose their fill and dim their text and marks */
+.planning-row[data-planning-row-faded],
+.planning-row[data-planning-row-faded]:hover,
+.planning-row[data-planning-row-faded].planning-row-open,
+.planning-row[data-planning-row-faded].planning-row-selected,
+.planning-row[data-planning-row-faded].planning-row-selected:hover {
+  background: transparent;
+}
+
+[data-planning-row-faded] .planning-row-title {
+  color: var(--text-dim);
+}
+
+[data-planning-row-faded] .planning-row-glyph,
+[data-planning-row-faded] .planning-row-priority,
+[data-planning-row-faded] .planning-row-button .planning-row-handle,
+[data-planning-row-faded] .planning-row-status :deep([data-status-dot]) {
+  opacity: 0.5;
 }
 
 /* The tint a row shows for a second after it was moved to a new place */

@@ -409,6 +409,50 @@ describe('moving the selection to the top or bottom of its groups', () => {
   });
 });
 
+describe('dropping the selection at a place', () => {
+  it('places tickets from two groups together in page order', async () => {
+    select('DEV-0001', 'DEV-0006', 'DEV-0007');
+    await usePlanningBatchMoves().moveToPlace(group('SPRINT-0003'), 1, 'DEV-0007');
+    expect(editTicket).toHaveBeenCalledTimes(3);
+    expect(editTicket).toHaveBeenNthCalledWith(1, 'DEV-0001', { sprint: 'SPRINT-0003', position: 1 }, 'DEV-0001-h');
+    expect(editTicket).toHaveBeenNthCalledWith(2, 'DEV-0006', { sprint: 'SPRINT-0003', position: 2 }, 'DEV-0006-h');
+    expect(editTicket).toHaveBeenNthCalledWith(3, 'DEV-0007', { sprint: 'SPRINT-0003', position: 3 }, 'DEV-0007-h');
+    expect(toasts()).toEqual([['Moved 3 tickets to SPRINT-0003, now 12 points', 'success']]);
+    expect(useAnnounce().message.value).toBe('3 tickets moved to position 2 of 5 in SPRINT-0003');
+  });
+
+  it('reorders tickets within their group', async () => {
+    select('DEV-0006', 'DEV-0014');
+    await usePlanningBatchMoves().moveToPlace(usePlanningGroups().backlog, 2, 'DEV-0006');
+    expect(editTicket).toHaveBeenCalledTimes(2);
+    for (const [, fields] of editTicket.mock.calls) expect(Object.keys(fields)).toEqual(['position']);
+    expect(toasts()).toEqual([['Moved 2 tickets to position 3 in the backlog', 'success']]);
+    const { rowsFor, backlog } = usePlanningGroups();
+    expect(rowsFor(backlog).map((t) => t.code)).toEqual(['DEV-0007', 'DEV-0015', 'DEV-0006', 'DEV-0014']);
+  });
+
+  it('sends nothing when the drop leaves every ticket in place', async () => {
+    select('DEV-0006', 'DEV-0007');
+    await usePlanningBatchMoves().moveToPlace(usePlanningGroups().backlog, 0, 'DEV-0006');
+    expect(editTicket).not.toHaveBeenCalled();
+    expect(toasts()).toEqual([]);
+  });
+
+  it('places the next ticket after the last one placed when a write between them is refused', async () => {
+    select('DEV-0001', 'DEV-0006', 'DEV-0007');
+    editTicket.mockImplementation(async (code, fields) => {
+      if (code === 'DEV-0006') throw refuse(409, 'stale');
+      return { ...card(code), ...fields, hash: 'saved' };
+    });
+    getTicket.mockImplementation(async (code) => ({ ...card(code), title: 'Changed elsewhere' }));
+    await usePlanningBatchMoves().moveToPlace(group('SPRINT-0003'), 1, 'DEV-0007');
+    expect(editTicket).toHaveBeenCalledTimes(3);
+    expect(editTicket).toHaveBeenNthCalledWith(3, 'DEV-0007', { sprint: 'SPRINT-0003', position: 2 }, 'DEV-0007-h');
+    expect(toasts()).toEqual([['Moved 2 of 3 tickets. DEV-0006 changed elsewhere.', 'warning']]);
+    expect(selected()).toHaveLength(3);
+  });
+});
+
 describe('focus', () => {
   const row = (code) => {
     const el = document.createElement('button');

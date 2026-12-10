@@ -7,7 +7,12 @@ const props = defineProps({
 </script>
 
 <template>
-  <span class="status-dot" aria-hidden="true" :style="{ '--status-dot-color': props.bgColor || undefined }" />
+  <span
+    class="status-dot"
+    data-status-dot
+    aria-hidden="true"
+    :style="{ '--status-dot-color': props.bgColor || undefined }"
+  />
 </template>
 
 <style scoped>

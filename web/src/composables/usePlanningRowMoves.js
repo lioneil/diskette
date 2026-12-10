@@ -34,12 +34,14 @@ const queued = new Map();
  *   toEdge: (code: string, edge: 'top' | 'bottom') => Promise<void>,
  *   removeRow: (code: string, write: () => Promise<boolean>) => Promise<void>,
  *   settleConflict: (code: string, options?: { warn?: boolean }) => Promise<void>,
+ *   placeText: (code: string, group: object) => string,
  * }} The handler of Alt with Up or Down on a row, which moves the ticket one place or into the neighboring group; move
  *   a ticket to a group, optionally to a 0-based position there; move it to a 0-based position in its own group, with
  *   the toast text it is given (both take `{ animate: true }` to show where the row went); move it to the first or
  *   last place of its group; and run a write that removes a ticket, then focus the row that was below it, else the
  *   row above, else the group's chevron, or the row itself when the write did not remove it; and show a ticket as the
- *   server has it after a conflict, with a warning unless `{ warn: false }`.
+ *   server has it after a conflict, with a warning unless `{ warn: false }`; and tell where a ticket stands in a group,
+ *   as "position 2 of 5 in SPRINT-0003".
  */
 export const usePlanningRowMoves = () => {
   const { tickets, columns } = useBoard();
@@ -142,7 +144,7 @@ export const usePlanningRowMoves = () => {
     const said = doneToBacklog ? DONE_TOAST(code) : toastFor(card, from, group);
     const told = doneToBacklog
       ? `${code} moved to the backlog. Done tickets are not listed there. Undo is in the notification.`
-      : `${code} moved to ${nameOf(group)}, which now has ${tallyAfter(group, code).replace(', ', ' and ')}`;
+      : `${code} moved to ${nameOf(group)}, which now has ${tallyAfter(group, [code], group.code).replace(', ', ' and ')}`;
     const leaving = selectorAfterLeaving(code, from);
     let movedHash = null;
     const undo = doneToBacklog ? { label: 'Undo', run: () => moveBack(code, from, movedHash) } : undefined;
@@ -272,5 +274,5 @@ export const usePlanningRowMoves = () => {
     });
   };
 
-  return { onMoveKey, moveToGroup, reorder, toEdge, removeRow, settleConflict };
+  return { onMoveKey, moveToGroup, reorder, toEdge, removeRow, settleConflict, placeText };
 };
