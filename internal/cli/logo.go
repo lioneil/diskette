@@ -8,10 +8,10 @@ import (
 )
 
 // logoWidth is the width of the logo in columns.
-const logoWidth = 48
+const logoWidth = 34
 
-// logoStripes are the six stripes of the floppy label, top to bottom.
-var logoStripes = [6][3]int{
+// logoColors are the six rainbow colors of the logo, top to bottom.
+var logoColors = [6][3]int{
 	{0x4c, 0x99, 0x4f},
 	{0xf9, 0xc3, 0x27},
 	{0xe0, 0x7b, 0x29},
@@ -20,18 +20,14 @@ var logoStripes = [6][3]int{
 	{0x70, 0x53, 0x93},
 }
 
-// logoWord holds the word "diskette" on each row, after the floppy.
-var logoWord = [6]string{
-	"      █ █       █            █   █",
-	"      █         █            █   █",
-	"   ████ █  ████ █  █   ███  ███ ███  ███",
-	"  █   █ █ █     ███   █████  █   █  █████",
-	"  █   █ █     █ █ █   █      █   █  █",
-	"   ████ █ ████  █  █   ████   █   █  ████",
+// logoWord holds the word "diskette" in FIGlet's standard font, its rows taking the colors from the first to the last.
+var logoWord = []string{
+	`     _ _     _        _   _`,
+	`  __| (_)___| | _____| |_| |_ ___`,
+	` / _` + "`" + ` | / __| |/ / _ \ __| __/ _ \`,
+	`| (_| | \__ \   <  __/ |_| ||  __/`,
+	` \__,_|_|___/_|\_\___|\__|\__\___|`,
 }
-
-// logoFloppy holds the floppy outline on the rows that have no label.
-var logoFloppy = map[int]string{0: "┌─▄▄──┐", 1: "│ ▀▀  │", 5: "└─────┘"}
 
 // logo draws the rainbow logo above the output of a command, on a terminal that takes color and is wide enough.
 func (a *app) logo() {
@@ -44,21 +40,15 @@ func (a *app) logo() {
 	}
 	colorterm := os.Getenv("COLORTERM")
 	truecolor := colorterm == "truecolor" || colorterm == "24bit"
-	code := func(base int, c [3]int) string {
+	fg := func(c [3]int) string {
 		if truecolor {
-			return fmt.Sprintf("\x1b[%d;2;%d;%d;%dm", base, c[0], c[1], c[2])
+			return fmt.Sprintf("\x1b[38;2;%d;%d;%dm", c[0], c[1], c[2])
 		}
-		return fmt.Sprintf("\x1b[%d;5;%dm", base, nearestXterm(c))
+		return fmt.Sprintf("\x1b[38;5;%dm", nearestXterm(c))
 	}
-	fg := func(c [3]int) string { return code(38, c) }
-	bg := func(c [3]int) string { return code(48, c) }
 	var b strings.Builder
 	for r, word := range logoWord {
-		outline, ok := logoFloppy[r]
-		if !ok {
-			outline = "│" + fg(logoStripes[2*(r-2)]) + bg(logoStripes[2*(r-2)+1]) + "▀▀▀▀▀" + reset + "│"
-		}
-		b.WriteString(outline + fg(logoStripes[r]) + word + reset + "\n")
+		b.WriteString(fg(logoColors[r*(len(logoColors)-1)/(len(logoWord)-1)]) + word + reset + "\n")
 	}
 	b.WriteString("\n")
 	_, _ = io.WriteString(a.stdout, b.String())
