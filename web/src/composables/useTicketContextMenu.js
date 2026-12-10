@@ -10,6 +10,7 @@ import IconTrash2 from '@/components/icons/IconTrash2.vue';
 import IconUser from '@/components/icons/IconUser.vue';
 import { useBoard } from '@/composables/useBoard.js';
 import { useBoardEpics } from '@/composables/useBoardEpics.js';
+import { useBoardFocus } from '@/composables/useBoardFocus.js';
 import { useBoardSprint } from '@/composables/useBoardSprint.js';
 import { useBoardSort } from '@/composables/useBoardSort.js';
 import { useBoardView } from '@/composables/useBoardView.js';
@@ -29,9 +30,6 @@ const current = ref('');
 // The two watchers that close the menu are shared by every caller, so they run once, in a scope no component owns.
 /** @type {import('vue').EffectScope | undefined} */
 let scope;
-
-/** The selector of the card drawn for a ticket code. */
-const cardSelector = (code) => `[data-card="${CSS.escape(code)}"]`;
 
 /**
  * The one menu of a kanban card, opened by a right click, the Menu key, Shift+F10 or a long press on a card. A writer
@@ -56,6 +54,7 @@ const cardSelector = (code) => `[data-card="${CSS.escape(code)}"]`;
 export const useTicketContextMenu = (menu = null) => {
   const { tickets, ordered, columns, isHidden } = useBoard();
   const { isOnBoard } = useBoardEpics();
+  const { cardSelector, focusCard, focusToggle } = useBoardFocus();
   const { isInScope } = useBoardSprint();
   const { canWrite, meta } = useMeta();
   const { sortLabel, orderName } = useBoardSort();
@@ -151,26 +150,6 @@ export const useTicketContextMenu = (menu = null) => {
       );
     }
     return list;
-  };
-
-  // Focuses the card where it now is once the board has drawn it there.
-  const focusCard = async (code) => {
-    await nextTick();
-    /** @type {HTMLElement | null} */
-    const el = document.querySelector(cardSelector(code));
-    el?.focus({ preventScroll: true });
-    el?.scrollIntoView({ block: 'nearest' });
-  };
-
-  // Focuses the fold button of a lane, which stands in for a card the lane does not draw while it is collapsed.
-  const focusToggle = async (column) => {
-    await nextTick();
-    /** @type {HTMLElement | null} */
-    const el = document
-      .querySelector(`[data-column="${CSS.escape(column)}"]`)
-      ?.closest('[data-kanban-column]')
-      ?.querySelector('[data-column-toggle]');
-    el?.focus({ preventScroll: true });
   };
 
   /** Moves a card and focuses it where the move shows it, as soon as the board has drawn it there. */
