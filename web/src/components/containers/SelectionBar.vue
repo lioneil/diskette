@@ -36,7 +36,7 @@ useSelectionBarCompact({
   tray: trayElement,
   watched: computed(() => [props.text, props.active]),
 });
-const { onKeydown, onFocusin } = useToolbarNavigation(trayElement);
+const { onKeydown, onFocusin, onFocusout } = useToolbarNavigation(trayElement);
 </script>
 
 <template>
@@ -55,6 +55,7 @@ const { onKeydown, onFocusin } = useToolbarNavigation(trayElement);
           v-bind="elementAttrs"
           @keydown="onKeydown"
           @focusin="onFocusin"
+          @focusout="onFocusout"
         >
           <Flex class="selection-bar-actions" align="center" gap="x-small">
             <Block class="selection-bar-count" tag="span">{{ text }}</Block>
