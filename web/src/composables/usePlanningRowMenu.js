@@ -5,13 +5,17 @@ import IconArrowUpDown from '@/components/icons/IconArrowUpDown.vue';
 import IconArrowUpToLine from '@/components/icons/IconArrowUpToLine.vue';
 import IconExternalLink from '@/components/icons/IconExternalLink.vue';
 import IconLink from '@/components/icons/IconLink.vue';
+import IconSignal from '@/components/icons/IconSignal.vue';
 import IconTimer from '@/components/icons/IconTimer.vue';
 import IconTrash2 from '@/components/icons/IconTrash2.vue';
+import IconUser from '@/components/icons/IconUser.vue';
 import { useBoard } from '@/composables/useBoard.js';
 import { useClipboard } from '@/composables/useClipboard.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { usePlanningFilter } from '@/composables/usePlanningFilter.js';
 import { usePlanningGroups } from '@/composables/usePlanningGroups.js';
+import { usePlanningBatch } from '@/composables/usePlanningBatch.js';
+import { usePlanningBatchEdits } from '@/composables/usePlanningBatchEdits.js';
 import { usePlanningBatchMoves } from '@/composables/usePlanningBatchMoves.js';
 import { usePlanningRowMoves } from '@/composables/usePlanningRowMoves.js';
 import { usePlanningSelection } from '@/composables/usePlanningSelection.js';
@@ -30,7 +34,8 @@ const current = ref('');
  * gets Open, Move to sprint (a submenu of the groups), moves to the top and bottom of the ticket's group, Copy
  * link, and Archive and Delete permanently, which ask first. A reader, and any row of a closed sprint, gets Open and
  * Copy link. On one of two or more selected rows a writer gets a menu titled with the count that moves the whole
- * selection: Move to sprint, Move to the top and Move to the bottom.
+ * selection: Move to sprint, Move to the top, Move to the bottom, Priority and Assignee (submenus of radio rows),
+ * Archive and Delete permanently, the last two asking once for the whole selection.
  *
  * @param {import('vue').Ref<{ show: (el: globalThis.HTMLElement, from?: globalThis.HTMLElement, at?: { x: number, y: number } | null) => Promise<void>, open: boolean } | null> | null} [menu] - The ref of the `DropMenu`, given by
  *   the component that holds the menu so rows can open it.
@@ -56,7 +61,9 @@ export const usePlanningRowMenu = (menu = null) => {
   const { moveToGroup, toEdge, removeRow } = usePlanningRowMoves();
   const { targets, groupFor } = usePlanningTargets();
   const { count, isSelected } = usePlanningSelection();
-  const { moveTo, toEdge: batchToEdge, isBusy } = usePlanningBatchMoves();
+  const { moveTo, toEdge: batchToEdge } = usePlanningBatchMoves();
+  const { isBusy } = usePlanningBatch();
+  const { setField, archive, remove, priorityItems, assigneeItems } = usePlanningBatchEdits();
   const { confirmArchive, confirmDelete } = useTicketRemoval(useTicketWrites());
   const { copyTicketLink } = useClipboard();
   const { open } = useTicketRoute();
@@ -85,6 +92,26 @@ export const usePlanningRowMenu = (menu = null) => {
         disabled: isSorted || isBusy.value,
         hint,
       },
+      { separator: true },
+      {
+        key: 'priority',
+        label: 'Priority',
+        icon: IconSignal,
+        submenu: priorityItems(),
+        submenuLabel: `Priority of ${count.value} tickets`,
+        disabled: isBusy.value,
+      },
+      {
+        key: 'assignee',
+        label: 'Assignee',
+        icon: IconUser,
+        submenu: assigneeItems(),
+        submenuLabel: `Assignee of ${count.value} tickets`,
+        disabled: isBusy.value,
+      },
+      { separator: true },
+      { key: 'archive', label: 'Archive', icon: IconArchive, disabled: isBusy.value },
+      { key: 'delete', label: 'Delete permanently', icon: IconTrash2, danger: true, disabled: isBusy.value },
     ];
   };
 
@@ -148,6 +175,11 @@ export const usePlanningRowMenu = (menu = null) => {
       else if (isBatch(code) && key.startsWith('to:')) {
         const group = groupFor(key);
         if (group) moveTo(group);
+      } else if (isBatch(code) && key === 'archive') archive();
+      else if (isBatch(code) && key === 'delete') remove();
+      else if (isBatch(code) && (key.startsWith('priority:') || key.startsWith('assignee:'))) {
+        const [field, ...rest] = key.split(':');
+        setField(field, rest.join(':'));
       } else if (key === 'open') open(code);
       else if (key === 'copy-link') copyTicketLink(code);
       else if (key === 'top' || key === 'bottom') toEdge(code, key);
