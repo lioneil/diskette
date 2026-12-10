@@ -119,9 +119,9 @@ describe('the shortcut table', () => {
 
   it('leaves out the sprint rows while sprints are off', () => {
     const groups = visibleGroups(true, false);
-    expect(groups.map((g) => g.title)).toEqual(['On the board', 'Go to', 'In the ticket drawer']);
+    expect(groups.map((g) => g.title)).toEqual(['On the board', 'Go to', 'Selection', 'In the ticket drawer']);
     expect(groups[1].rows.map((r) => r.label)).toEqual(['Open Tickets', 'Open the board']);
-    expect(groups[2].rows.map((r) => r.label)).not.toContain('Change the sprint');
+    expect(groups[3].rows.map((r) => r.label)).not.toContain('Change the sprint');
   });
 
   it('keeps every row with sprints on or no second argument', () => {
@@ -237,30 +237,37 @@ describe('the Go to and Planning page groups', () => {
   });
 
   it('finds the selection row a key runs', () => {
-    expect(findRow('planning-selection', key('x'))?.action).toBe('toggle');
-    expect(findRow('planning-selection', key('X', { shiftKey: true }))).toBeUndefined();
-    expect(findRow('planning-selection', key('ArrowDown', { shiftKey: true }))?.action).toBe('extend');
-    expect(findRow('planning-selection', key('ArrowUp', { shiftKey: true }))?.action).toBe('extend');
-    expect(findRow('planning-selection', key('ArrowDown'))).toBeUndefined();
-    expect(findRow('planning-selection', key('ArrowDown', { shiftKey: true, altKey: true }))).toBeUndefined();
-    expect(findRow('planning-selection', key('ArrowDown', { shiftKey: true, ctrlKey: true }))).toBeUndefined();
-    expect(findRow('planning-selection', key('a', { ctrlKey: true }))?.action).toBe('group');
-    expect(findRow('planning-selection', key('a', { metaKey: true }))?.action).toBe('group');
-    expect(findRow('planning-selection', key('a'))).toBeUndefined();
-    expect(findRow('planning-selection', key('Escape'))).toBeUndefined();
+    expect(findRow('selection', key('x'))?.action).toBe('toggle');
+    expect(findRow('selection', key('X', { shiftKey: true }))).toBeUndefined();
+    expect(findRow('selection', key('ArrowDown', { shiftKey: true }))?.action).toBe('extend');
+    expect(findRow('selection', key('ArrowUp', { shiftKey: true }))?.action).toBe('extend');
+    expect(findRow('selection', key('ArrowDown'))).toBeUndefined();
+    expect(findRow('selection', key('ArrowDown', { shiftKey: true, altKey: true }))).toBeUndefined();
+    expect(findRow('selection', key('ArrowDown', { shiftKey: true, ctrlKey: true }))).toBeUndefined();
+    expect(findRow('selection', key('a', { ctrlKey: true }))?.action).toBe('group');
+    expect(findRow('selection', key('a', { metaKey: true }))?.action).toBe('group');
+    expect(findRow('selection', key('a'))).toBeUndefined();
+    expect(findRow('selection', key('Escape'))).toBeUndefined();
   });
 
-  it('lists the Selection group for a writer with sprints, and for no one else', () => {
+  it('lists the Selection group for a writer with sprints on or off, and for no one else', () => {
     const group = visibleGroups(true).find((g) => g.title === 'Selection');
     expect(group.rows.map((r) => r.label)).toEqual([
       'Toggle the focused ticket',
       'Extend the selection',
-      "Select the group's tickets",
+      "Select the lane's or the group's tickets",
       'Clear the selection',
     ]);
     expect(group.rows.map((r) => r.keys)).toEqual([['X'], ['Shift', '↑', '↓'], ['Mod', 'A'], ['Esc']]);
     expect(visibleGroups(false).map((g) => g.title)).not.toContain('Selection');
-    expect(visibleGroups(true, false).map((g) => g.title)).not.toContain('Selection');
+    const offGroup = visibleGroups(true, false).find((g) => g.title === 'Selection');
+    expect(offGroup.rows.map((r) => r.label)).toEqual([
+      'Toggle the focused ticket',
+      'Extend the selection',
+      "Select the lane's tickets",
+      'Clear the selection',
+    ]);
+    expect(visibleGroups(false, false).map((g) => g.title)).not.toContain('Selection');
   });
 
   it('leaves only the search row of the Planning page group for a viewer without write access', () => {

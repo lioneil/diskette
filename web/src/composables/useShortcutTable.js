@@ -59,9 +59,8 @@ const GROUPS = [
     ],
   },
   {
-    scope: 'planning-selection',
+    scope: 'selection',
     title: 'Selection',
-    sprint: true,
     rows: [
       { keys: ['X'], label: 'Toggle the focused ticket', key: 'x', action: 'toggle', write: true },
       {
@@ -72,8 +71,16 @@ const GROUPS = [
         action: 'extend',
         write: true,
       },
-      { keys: ['Mod', 'A'], label: "Select the group's tickets", key: 'a', mod: true, action: 'group', write: true },
-      // Escape runs with a capture listener on the Planning page, so it has no action here.
+      {
+        keys: ['Mod', 'A'],
+        label: "Select the lane's or the group's tickets",
+        offLabel: "Select the lane's tickets",
+        key: 'a',
+        mod: true,
+        action: 'group',
+        write: true,
+      },
+      // Escape runs with a capture listener on the board and on the Planning page, so it has no action here.
       { keys: ['Esc'], label: 'Clear the selection', write: true },
     ],
   },
