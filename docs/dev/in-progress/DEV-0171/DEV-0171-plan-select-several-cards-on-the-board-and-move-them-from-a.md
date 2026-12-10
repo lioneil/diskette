@@ -685,8 +685,8 @@ The Selection group becomes one group for both pages, and the board gains X, Shi
 
 ## User Testing Guide
 
-*Not yet rehearsed.*
-*Needs you: Setup step 3 (start `diskette serve` in the foreground), "On a phone width" step 2 (a long press needs touch emulation in the browser's device toolbar), "A reader" step 1 (a second computer on your network) and "A refused move" step 8 (stop and restart the server).*
+*Rehearsed 2026-12-11: driven once, 10 steps corrected and re-driven.*
+*Needs you: Setup step 3 (start `diskette serve` in the foreground) and "A reader" step 1 (a second computer on your network).*
 
 The guide covers selecting cards with the pointer and the keyboard, the bar, Move to, the card menu, a phone width, refused moves, live changes, the announcements, a reader and the shortcuts list, on a demo project the agent sets up before you start.
 
@@ -732,8 +732,8 @@ The guide covers selecting cards with the pointer and the keyboard, the bar, Mov
    | `SEL-0006` | Todo three points | 3 | Todo |
    | `SEL-0007` | Todo one point | 1 | Todo |
    | `SEL-0012` | Todo four points | 4 | Todo |
-   | `SEL-0008` | Progress five points | 5 | In Progress |
-   | `SEL-0009` | Progress two points | 2 | In Progress |
+   | `SEL-0008` | Progress five points | 5 | In progress |
+   | `SEL-0009` | Progress two points | 2 | In progress |
    | `SEL-0010` | Review three points | 3 | Review |
    | `SEL-0011` | Done four points | 4 | Done |
 
@@ -754,8 +754,8 @@ To start over, stop the server with Ctrl+C, run `rm -r /tmp/select-cards-demo` a
 1. Click the card `SEL-0004`. Expect: the drawer opens on `SEL-0004` and no selection bar shows.
 2. Press Escape. Expect: the drawer closes and focus is on the `SEL-0004` card.
 3. Ctrl+click the card `SEL-0006` (Command+click on a Mac). Expect: the card has a soft accent fill, the bar slides up reading "1 selected · 3 points", the drawer stays closed and no browser tab opens.
-4. Ctrl+click `SEL-0009` in In Progress. Expect: "2 selected · 5 points".
-5. Shift+click `SEL-0004`. Expect: `SEL-0004`, `SEL-0005`, `SEL-0006`, `SEL-0007`, `SEL-0012`, `SEL-0008` and `SEL-0009` are filled, across Todo and In Progress, "7 selected · 25 points", the drawer stays closed and no text on the page is highlighted.
+4. Ctrl+click `SEL-0009` in In progress. Expect: "2 selected · 5 points".
+5. Shift+click `SEL-0004`. Expect: `SEL-0004`, `SEL-0005`, `SEL-0006`, `SEL-0007`, `SEL-0012`, `SEL-0008` and `SEL-0009` are filled, across Todo and In progress, "7 selected · 25 points", the drawer stays closed and no text on the page is highlighted.
 6. Shift+click `SEL-0007`. Expect: `SEL-0006`, `SEL-0007`, `SEL-0012`, `SEL-0008` and `SEL-0009` stay filled, `SEL-0004` and `SEL-0005` lose their fill, and the bar reads "5 selected · 15 points".
 7. Click Clear selection, the X at the right end of the bar. Expect: no card is filled and the bar slides away.
 8. Ctrl+click `SEL-0007`. Expect: the bar reads "1 selected · 1 point".
@@ -769,14 +769,14 @@ To start over, stop the server with Ctrl+C, run `rm -r /tmp/select-cards-demo` a
 #### Moving to a lane
 
 1. Ctrl+click `SEL-0004`, then Shift+click `SEL-0012`. Expect: the five Todo cards are filled and the bar reads "5 selected · 18 points".
-2. Click Move to in the bar. Expect: a menu above the bar lists Backlog, Todo, In Progress, Review and Done, none checked.
+2. Click Move to in the bar. Expect: a menu above the bar lists Backlog, Todo, In progress, Review and Done, none checked.
 3. Press Escape, collapse the Done lane with its fold button, and open Move to again. Expect: Done is missing from the list. Close the menu and expand the lane.
 4. Open Move to and pick Review. Expect: the toast "Moved 5 tickets to Review", the five cards in Review in code order with `SEL-0010`, the five still filled and the bar still reading "5 selected · 18 points". The count line briefly reads "Moving N of 5" with every bar button dimmed; the writes may be too quick to read, and a throttled network in the browser's developer tools slows them.
 5. Check where focus is. Expect: on Move to in the bar.
 6. Open Move to and pick Review again. Expect: the toast "Those tickets are already in Review".
 7. Ctrl+click `SEL-0004`, `SEL-0005`, `SEL-0006` and `SEL-0012` to deselect them. Expect: the bar reads "1 selected · 1 point".
 8. Open Move to and pick Review. Expect: the toast "SEL-0007 is already in Review".
-9. Ctrl+click `SEL-0008` in In Progress, then open Move to and pick Review. Expect: the toast "Moved 1 ticket to Review", `SEL-0008` in Review and `SEL-0007` unmoved.
+9. Ctrl+click `SEL-0008` in In progress, then open Move to and pick Review. Expect: the toast "Moved 1 ticket to Review", `SEL-0008` in Review and `SEL-0007` unmoved.
 10. Click Clear selection, then Ctrl+click `SEL-0004`. Press Tab repeatedly until focus reaches the bar. Expect: focus reaches Move to once, after the last lane's New ticket button.
 11. Press Right, End, then Home. Expect: focus moves to Clear selection, stays on it, then returns to Move to. Press Tab. Expect: focus leaves the bar.
 12. Click Clear selection. Expect: the bar slides away.
@@ -788,7 +788,7 @@ To start over, stop the server with Ctrl+C, run `rm -r /tmp/select-cards-demo` a
 3. Ctrl+click `SEL-0012` and `SEL-0008`. Expect: the bar reads "3 selected · 12 points".
 4. Right-click `SEL-0012`. Expect: a menu headed "3 tickets" with Move to as its only item. In the browser's accessibility panel the menu's name reads "Actions for 3 tickets".
 5. Open Move to in that menu. Expect: a submenu named "Move 3 tickets to" with none checked.
-6. Pick Todo. Expect: the toast "Moved 3 tickets to Todo", the three cards in Todo in code order, the three still filled and a focus ring on `SEL-0012` in Todo.
+6. Pick Todo. Expect: the toast "Moved 3 tickets to Todo", the three cards in Todo in code order, the three still filled and focus on `SEL-0012` in Todo, drawn as a focus ring when you picked Todo with the keyboard (Shift+F10, then the arrows and Enter) and not drawn after a mouse pick.
 7. Right-click `SEL-0002` in Backlog, which is not selected. Expect: the usual menu with Select after Open, and the bar still reading "3 selected · 12 points".
 8. Press Escape. Expect: the menu closes and the three cards stay filled.
 9. Click Clear selection, Ctrl+click `SEL-0010`, then right-click `SEL-0010`. Expect: the menu offers Deselect after Open and has no "1 tickets" heading.
@@ -819,13 +819,13 @@ To start over, stop the server with Ctrl+C, run `rm -r /tmp/select-cards-demo` a
 
 #### On a phone width
 
-1. Narrow the window to 390 px, with the browser's device toolbar or by zooming the page to 300% on a 1440 px screen, and scroll the board sideways to the Review lane. Expect: each lane fills the width and the page has no sideways scroll.
-2. With touch emulation on, press and hold `SEL-0006` for half a second. Expect: the card menu opens with Select after Open and no drawer opens.
+1. Narrow the window to 390 px, with the browser's device toolbar or by zooming the page to 300% on a 1440 px screen, and scroll the board sideways to the Review lane. Expect: each lane is about 300 px wide with the next lane showing at the edge, and the page has no sideways scroll.
+2. With touch emulation on, press and hold `SEL-0006` for 600 ms. Expect: the card menu opens with Select after Open and no drawer opens.
 3. Pick Select. Expect: `SEL-0006` is filled and the bar shows its count, Move to and an icon-only Clear selection, inside the window with a gap on both sides, with the page still 390 px wide.
-4. Scroll the Review lane down to its end. Expect: its New ticket button shows whole above the bar.
+4. Look at the end of the Review lane, scrolling it if it needs scrolling. Expect: its New ticket button shows whole above the bar.
 5. Tap `SEL-0007`. Expect: `SEL-0007` toggles into the selection with no drawer, and the bar reads "2 selected · 4 points".
 6. Tap `SEL-0007` again. Expect: it toggles out and the bar reads "1 selected · 3 points".
-7. Point at or press the first icon of the bar. Expect: the tooltip "Move to".
+7. Point at Move to in the bar. Expect: the tooltip "Move to".
 8. Tap the X icon. Expect: the bar slides away. Tap `SEL-0006`. Expect: the drawer opens, since nothing is selected. Close it and restore the window width.
 
 #### A refused move
