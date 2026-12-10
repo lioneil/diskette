@@ -1,26 +1,27 @@
 <script setup>
-import DropMenu from '@/components/containers/DropMenu.vue';
 import SelectionBar from '@/components/containers/SelectionBar.vue';
+import SelectionBarMenu from '@/components/containers/SelectionBarMenu.vue';
 import SelectionBarAction from '@/components/controls/SelectionBarAction.vue';
 import Divider from '@/components/display/Divider.vue';
 import IconArrowDownToLine from '@/components/icons/IconArrowDownToLine.vue';
 import IconArrowUpToLine from '@/components/icons/IconArrowUpToLine.vue';
-import IconChevronDown from '@/components/icons/IconChevronDown.vue';
 import IconEllipsis from '@/components/icons/IconEllipsis.vue';
 import IconListChecks from '@/components/icons/IconListChecks.vue';
 import IconSignal from '@/components/icons/IconSignal.vue';
 import IconTimer from '@/components/icons/IconTimer.vue';
 import IconUser from '@/components/icons/IconUser.vue';
 import IconX from '@/components/icons/IconX.vue';
+import PriorityMark from '@/components/ticket/PriorityMark.vue';
 import { usePlanningSelectionBar } from '@/composables/usePlanningSelectionBar.js';
 
 /**
  * The floating bar of the Planning page, shown to a writer while rows are selected or a batch moves them: the count
  * and the points, Select all, Move to sprint (a menu of the groups), Move to the top, Move to the bottom, Priority and
- * Assignee (menus that set the field of every selected ticket), More actions (Archive and Delete permanently) and Clear
- * selection. At 760 px or narrower the bar keeps Move to sprint, Priority, More actions and Clear selection, and More
- * actions also holds Select all, the two edge moves and Assignee. During a batch the count shows how far it is and every button is disabled. The two edge buttons are
- * disabled, with the reason as their tooltip, while the page is not sorted by planning order.
+ * Assignee (menus that set the field of every selected ticket), More actions (Archive and Delete permanently) and
+ * Clear selection. At 760 px or narrower the bar keeps Move to sprint, Priority, More actions and Clear selection, and
+ * More actions also holds Select all, the two edge moves and Assignee. During a batch the count shows how far it is
+ * and every button is disabled. The two edge buttons are disabled, with the reason as their tooltip, while the page is
+ * not sorted by planning order.
  */
 
 const {
@@ -54,20 +55,15 @@ const {
       <template #icon><IconListChecks size="default" /></template>
     </SelectionBarAction>
     <Divider v-if="!isPhone" vertical />
-    <DropMenu :items="targets()" role="menuitem" :keep-open="false" aria-label="Move to sprint" @pick="onPickTarget">
-      <template #trigger="{ open, toggle: openMenu }">
-        <SelectionBarAction
-          text="Move to sprint"
-          aria-haspopup="menu"
-          :aria-expanded="open"
-          :disabled="isBusy"
-          @click="openMenu"
-        >
-          <template #icon><IconTimer size="default" /></template>
-          <template #trailing><IconChevronDown size="small" /></template>
-        </SelectionBarAction>
-      </template>
-    </DropMenu>
+    <SelectionBarMenu
+      text="Move to sprint"
+      aria-label="Move to sprint"
+      :items="targets()"
+      :disabled="isBusy"
+      @pick="onPickTarget"
+    >
+      <template #icon><IconTimer size="default" /></template>
+    </SelectionBarMenu>
     <SelectionBarAction
       v-if="!isPhone"
       text="Move to the top"
@@ -87,61 +83,36 @@ const {
       <template #icon><IconArrowDownToLine size="default" /></template>
     </SelectionBarAction>
     <Divider v-if="!isPhone" vertical />
-    <DropMenu
-      :items="priorityItems()"
-      role="menuitem"
-      :keep-open="false"
+    <SelectionBarMenu
+      text="Priority"
       :aria-label="priorityLabel"
+      :items="priorityItems()"
+      :disabled="isBusy"
       @pick="onPickField"
     >
-      <template #trigger="{ open, toggle: openMenu }">
-        <SelectionBarAction
-          text="Priority"
-          aria-haspopup="menu"
-          :aria-expanded="open"
-          :disabled="isBusy"
-          @click="openMenu"
-        >
-          <template #icon><IconSignal size="default" /></template>
-          <template #trailing><IconChevronDown size="small" /></template>
-        </SelectionBarAction>
-      </template>
-    </DropMenu>
-    <DropMenu
+      <template #icon><IconSignal size="default" /></template>
+      <template #priority="{ item }"><PriorityMark :level="item.prio" /></template>
+    </SelectionBarMenu>
+    <SelectionBarMenu
       v-if="!isPhone"
-      :items="assigneeItems()"
-      role="menuitem"
-      :keep-open="false"
+      text="Assignee"
       :aria-label="assigneeLabel"
+      :items="assigneeItems()"
+      :disabled="isBusy"
       @pick="onPickField"
     >
-      <template #trigger="{ open, toggle: openMenu }">
-        <SelectionBarAction
-          text="Assignee"
-          aria-haspopup="menu"
-          :aria-expanded="open"
-          :disabled="isBusy"
-          @click="openMenu"
-        >
-          <template #icon><IconUser size="default" /></template>
-          <template #trailing><IconChevronDown size="small" /></template>
-        </SelectionBarAction>
-      </template>
-    </DropMenu>
-    <DropMenu :items="moreItems()" role="menuitem" :keep-open="false" aria-label="More actions" @pick="onPickMore">
-      <template #trigger="{ open, toggle: openMenu }">
-        <SelectionBarAction
-          text="More actions"
-          icon-only
-          aria-haspopup="menu"
-          :aria-expanded="open"
-          :disabled="isBusy"
-          @click="openMenu"
-        >
-          <template #icon><IconEllipsis size="default" /></template>
-        </SelectionBarAction>
-      </template>
-    </DropMenu>
+      <template #icon><IconUser size="default" /></template>
+    </SelectionBarMenu>
+    <SelectionBarMenu
+      text="More actions"
+      icon-only
+      aria-label="More actions"
+      :items="moreItems()"
+      :disabled="isBusy"
+      @pick="onPickMore"
+    >
+      <template #icon><IconEllipsis size="default" /></template>
+    </SelectionBarMenu>
     <Divider vertical />
     <SelectionBarAction text="Clear selection" icon-only :disabled="isBusy" @click="clear">
       <template #icon><IconX size="default" /></template>

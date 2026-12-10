@@ -30,9 +30,6 @@ const current = ref('');
 /** @type {import('vue').EffectScope | undefined} */
 let scope;
 
-/** Marks each item of a submenu as a radio row. */
-const radio = (items) => items.map((it) => ({ ...it, role: 'menuitemradio' }));
-
 /** The selector of the card drawn for a ticket code. */
 const cardSelector = (code) => `[data-card="${CSS.escape(code)}"]`;
 
@@ -64,7 +61,7 @@ export const useTicketContextMenu = (menu = null) => {
   const { sortLabel, orderName } = useBoardSort();
   const { sort, collapsed } = useBoardView();
   const { columnOf } = useEpicProgress();
-  const { laneItems, priorityItems, assigneeItems } = useFieldMenus();
+  const { laneItems, priorityItems, assigneeItems, radio } = useFieldMenus();
   const { said } = useFieldSaid();
   const writes = useTicketWrites();
   const { confirmArchive, confirmDelete } = useTicketRemoval(writes);

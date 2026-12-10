@@ -34,6 +34,7 @@ export const useTicketRemoval = (writes) => {
     return total === 1 ? 'Its ticket keeps it as its epic.' : `Its ${total} tickets keep it as their epic.`;
   };
 
+  // Asks whether to archive one ticket, with the epic note when it has tickets.
   const askArchive = (code) =>
     ask({
       title: `Archive ${code}?`,
@@ -41,6 +42,7 @@ export const useTicketRemoval = (writes) => {
       action: 'Archive',
     });
 
+  // Asks for the ticket's code to be typed before deleting it permanently.
   const askDelete = (code) =>
     ask({
       title: `Delete ${code} permanently?`,
@@ -75,6 +77,7 @@ export const useTicketRemoval = (writes) => {
       title: `Delete ${count(cards.length, 'ticket')} permanently?`,
       message: 'This removes their folders with their documents and comments.',
       action: 'Delete',
+      actionColor: 'error',
       typed: String(cards.length),
       items: cards,
     });

@@ -10,8 +10,8 @@ import { makeDisabledProps } from '@/props/makeDisabledProps.js';
 /**
  * A ghost, small button for the selection bar. It names itself with `text`, which also shows beside the icon, and a
  * disabled one keeps its focus and its tooltip. Other attributes such as `aria-haspopup`, `aria-expanded` and `title`
- * pass to the `Button`. Slots: `icon`, before the text, and `trailing`, after it,
- * hidden while the bar's labels are hidden.
+ * pass to the `Button`. Slots: `icon`, before the text, and `trailing`, after it, hidden while the bar's labels are
+ * hidden.
  */
 const props = defineProps({
   ...makeColorProps(),
@@ -27,8 +27,8 @@ const props = defineProps({
  */
 const emit = defineEmits(['click']);
 
-const compact = useSelectionBarCompact();
-const isIconOnly = computed(() => props.iconOnly || compact.value);
+const isCompact = useSelectionBarCompact();
+const isIconOnly = computed(() => props.iconOnly || isCompact.value);
 
 const { onClick } = useEnabledClick(
   () => props.disabled,
@@ -44,12 +44,15 @@ const { onClick } = useEnabledClick(
     :aria-label="props.text"
     :title="props.text"
     :aria-disabled="props.disabled || undefined"
-    :class="['selection-bar-action', { 'selection-bar-action-icon-only': isIconOnly }]"
+    :class="[
+      'selection-bar-action',
+      { 'selection-bar-action-icon-only': isIconOnly, 'selection-bar-action-compact': isCompact },
+    ]"
     @click="onClick"
   >
     <slot name="icon" />
     <Block v-if="!isIconOnly" tag="span" class="selection-bar-action-text">{{ props.text }}</Block>
-    <Block v-if="$slots.trailing && !compact" tag="span" class="selection-bar-action-trailing"
+    <Block v-if="$slots.trailing && !isCompact" tag="span" class="selection-bar-action-trailing"
       ><slot name="trailing"
     /></Block>
   </Button>
@@ -59,5 +62,10 @@ const { onClick } = useEnabledClick(
 /* Two of this component's own classes outrank the Button's single size class, which sets the padding */
 .selection-bar-action.selection-bar-action-icon-only {
   padding: 7px;
+}
+
+/* While the bar hides its labels every button is as wide as its icon plus the padding of the compact bar */
+.selection-bar-action.selection-bar-action-compact {
+  padding: 7px 9px;
 }
 </style>

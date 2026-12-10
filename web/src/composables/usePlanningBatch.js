@@ -19,6 +19,10 @@ const LIST = new Intl.ListFormat('en');
 const progress = ref(null);
 const isBusy = computed(() => progress.value !== null);
 
+// The selector of the row drawn for a ticket code, and of the chevron of a group.
+const rowSelector = (code) => `[data-row="${CSS.escape(code)}"]`;
+const chevronSelector = (group) => `[data-group="${CSS.escape(group.code)}"] [data-chevron]`;
+
 // Whether two field values are equal, comparing lists by their items.
 const same = (a, b) => {
   if (Array.isArray(a) && Array.isArray(b)) return a.length === b.length && a.every((v, i) => v === b[i]);
@@ -26,8 +30,8 @@ const same = (a, b) => {
 };
 
 // Whether the ticket the server has differs from the card only in the fields a neighbor's write changes. fresh holds
-// the card fields of the server's ticket, each key present, so a field the card lacks reads as undefined and a field the
-// server sets since shows as a difference.
+// the card fields of the server's ticket, each key present, so a field the card lacks reads as undefined and a field
+// the server sets since shows as a difference.
 const isUnchanged = (card, fresh) =>
   Object.keys(fresh)
     .filter((k) => !NEIGHBOR_FIELDS.has(k))
@@ -41,7 +45,8 @@ const sentence = (text) => {
 
 /**
  * The frame every batch of the Planning page runs in: one busy state, the live reloads held while the writes go out,
- * the write of one ticket with its retry on a neighbor's change, the reasons of the refused tickets and the focus after.
+ * the write of one ticket with its retry on a neighbor's change, the reasons of the refused tickets and the focus
+ * after.
  * The state is shared, so a move and an edit never run together.
  *
  * @returns {{
@@ -59,10 +64,14 @@ const sentence = (text) => {
  *   write: (code: string, fields: object, outcome: object) => Promise<object | null>,
  *   reasons: (outcome: { refused: { code: string, conflict?: boolean, message?: string }[] }) => string,
  *   restoreFocus: (before: HTMLElement | null, codes: string[], lead?: string) => Promise<void>,
- * }} How far the running batch is, with its verb (null when none runs), whether a batch is running, the function that runs
- *   a batch over the selection and reports it, the function that moves the count of the running batch on, the function
- *   that writes fields for one ticket and records the result, the sentence that gives the reasons for the refused
- *   tickets, and the function that puts focus back after a batch.
+ *   cardOf: (code: string) => object | undefined,
+ *   rowSelector: (code: string) => string,
+ *   chevronSelector: (group: { code: string }) => string,
+ * }} How far the running batch is, with its verb (null when none runs), whether a batch is running, the function that
+ *   runs a batch over the selection and reports it, the function that moves the count of the running batch on, the
+ *   function that writes fields for one ticket and records the result, the sentence that gives the reasons for the
+ *   refused tickets, the function that puts focus back after a batch, the lookup of a ticket's card (undefined when the
+ *   board no longer has it), and the selectors of the row drawn for a ticket code and of a group's chevron.
  */
 export const usePlanningBatch = () => {
   const { tickets } = useBoard();
@@ -139,14 +148,13 @@ export const usePlanningBatch = () => {
     const isLeaving = selected.value.length === 0 && before?.closest('[role="toolbar"]') != null;
     if (!lead && before?.isConnected && !isLeaving) return before.focus({ preventScroll: true });
     for (const code of lead ? [lead, ...codes] : codes) {
-      const row = /** @type {HTMLElement | null} */ (document.querySelector(`[data-row="${CSS.escape(code)}"]`));
+      const row = /** @type {HTMLElement | null} */ (document.querySelector(rowSelector(code)));
       if (row) return row.focus({ preventScroll: true });
     }
-    const group = groupOf(codes[0]).code;
-    /** @type {HTMLElement | null} */ (
-      document.querySelector(`[data-group="${CSS.escape(group)}"] [data-chevron]`)
-    )?.focus({ preventScroll: true });
+    /** @type {HTMLElement | null} */ (document.querySelector(chevronSelector(groupOf(codes[0]))))?.focus({
+      preventScroll: true,
+    });
   };
 
-  return { progress, isBusy, run, advance, write, reasons, restoreFocus };
+  return { progress, isBusy, run, advance, write, reasons, restoreFocus, cardOf, rowSelector, chevronSelector };
 };

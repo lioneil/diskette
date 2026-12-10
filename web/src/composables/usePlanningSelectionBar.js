@@ -9,6 +9,7 @@ import { useMediaQuery } from '@/composables/useMediaQuery.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { usePlanningBatch } from '@/composables/usePlanningBatch.js';
 import { usePlanningBatchEdits } from '@/composables/usePlanningBatchEdits.js';
+import { usePlanningBatchItems } from '@/composables/usePlanningBatchItems.js';
 import { usePlanningBatchMoves } from '@/composables/usePlanningBatchMoves.js';
 import { usePlanningRows } from '@/composables/usePlanningRows.js';
 import { usePlanningSelection } from '@/composables/usePlanningSelection.js';
@@ -18,8 +19,9 @@ import { usePlanningView } from '@/composables/usePlanningView.js';
 /**
  * What the Planning selection bar shows and does: whether the viewer can write, the count and whether a batch runs,
  * whether every shown row is selected, the count line, the tooltip of the two edge buttons, the items of the Move to
- * sprint menu with the handler of a picked one, the Priority, Assignee and More actions menus with the handlers of their
- * picks, whether the page is narrow enough to fold some buttons into More actions, and the actions of the buttons.
+ * sprint menu with the handler of a picked one, the Priority, Assignee and More actions menus with the handlers of
+ * their picks, whether the page is narrow enough to fold some buttons into More actions, and the actions of the
+ * buttons.
  *
  * @returns {{
  *   canWrite: import('vue').ComputedRef<boolean>,
@@ -46,17 +48,18 @@ import { usePlanningView } from '@/composables/usePlanningView.js';
  * }} Whether the viewer can write, how many rows are selected, whether a batch is running, whether the rows may be
  *   reordered, whether every selectable row is selected, the count line (how far a batch is while one runs), the
  *   tooltips of Move to the top and Move to the bottom (the reason while the rows are sorted), the items of the Move to
- *   sprint menu, the handler of a key of that menu, whether the viewport is 760 px or narrower, the items and names of the
- *   Priority, Assignee and More actions menus (More actions also holds Select all, the two edge moves and Assignee while
- *   the viewport is narrow), the handlers of their keys, and the functions that select all rows, clear the selection and move
- *   the selection to an edge of its groups.
+ *   sprint menu, the handler of a key of that menu, whether the viewport is 760 px or narrower, the items and names of
+ *   the Priority, Assignee and More actions menus (More actions also holds Select all, the two edge moves and Assignee
+ *   while the viewport is narrow), the handlers of their keys, and the functions that select all rows, clear the
+ *   selection and move the selection to an edge of its groups.
  */
 export const usePlanningSelectionBar = () => {
   const { canWrite } = useMeta();
   const { count, text, selectAll, clear } = usePlanningSelection();
   const { moveTo, toEdge } = usePlanningBatchMoves();
   const { progress, isBusy } = usePlanningBatch();
-  const { setField, archive, remove, priorityItems, assigneeItems } = usePlanningBatchEdits();
+  const { setField, archive, remove } = usePlanningBatchEdits();
+  const { priorityItems, assigneeItems } = usePlanningBatchItems();
   const isPhone = useMediaQuery('(max-width: 760px)');
   const { targets, groupFor } = usePlanningTargets();
   const { shownCodes } = usePlanningRows();

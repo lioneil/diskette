@@ -16,7 +16,7 @@ const moves = vi.hoisted(() => ({
   removeRow: vi.fn((code, write) => write()),
 }));
 vi.mock('@/composables/usePlanningRowMoves.js', () => ({ usePlanningRowMoves: () => moves }));
-const batch = vi.hoisted(() => ({ moveTo: vi.fn(), toEdge: vi.fn(), isBusy: { value: false } }));
+const batch = vi.hoisted(() => ({ moveTo: vi.fn(), toEdge: vi.fn() }));
 vi.mock('@/composables/usePlanningBatchMoves.js', () => ({ usePlanningBatchMoves: () => batch }));
 const ask = vi.hoisted(() => vi.fn(async () => true));
 vi.mock('@/composables/useConfirmDialog.js', () => ({ useConfirmDialog: () => ({ ask }) }));
@@ -56,7 +56,8 @@ async function load({ canWrite = true } = {}) {
     ticket('DEV-0005'),
   ];
   const { usePlanningRowMenu } = await import('@/composables/usePlanningRowMenu.js');
-  return usePlanningRowMenu();
+  const { usePlanningRowMenuItems } = await import('@/composables/usePlanningRowMenuItems.js');
+  return { ...usePlanningRowMenu(), ...usePlanningRowMenuItems() };
 }
 
 const keys = (items) => items.map((it) => it.key ?? 'separator');
@@ -305,6 +306,13 @@ describe('the row menu on a selection', () => {
       await pickOn('bottom');
       expect(batch.toEdge).toHaveBeenCalledWith('bottom');
       expect(moves.toEdge).not.toHaveBeenCalled();
+    });
+
+    it('deletes only the row an unselected row opened the menu for, not the selection', async () => {
+      await pickOn('delete', 'DEV-0005');
+      await vi.waitFor(() => expect(api.deleteTicket).toHaveBeenCalledTimes(1));
+      expect(api.deleteTicket).toHaveBeenCalledWith('DEV-0005');
+      expect(ask).toHaveBeenCalledWith(expect.objectContaining({ title: 'Delete DEV-0005 permanently?' }));
     });
 
     it('still moves one row from an unselected row', async () => {

@@ -36,7 +36,7 @@ const points = (rows) => rows.reduce((sum, t) => sum + (t.points ?? 0), 0);
  *   many tickets of the batch have been started (null when none runs), and whether a batch is running.
  */
 export const usePlanningBatchMoves = () => {
-  const { tickets, columns } = useBoard();
+  const { columns } = useBoard();
   const { canWrite } = useMeta();
   const { saveEdit } = useTicketWrites();
   const { settleConflict, placeText } = usePlanningRowMoves();
@@ -47,13 +47,11 @@ export const usePlanningBatchMoves = () => {
   const { backlog, rowsFor, groupOf } = usePlanningGroups();
   const { hold, release } = useLiveUpdates();
   const frame = usePlanningBatch();
-  const { progress, isBusy, advance, write, reasons, restoreFocus } = frame;
+  const { progress, isBusy, advance, write, reasons, restoreFocus, cardOf } = frame;
   const { toast } = useToast();
   const { announce } = useAnnounce();
   const { count } = useFormat();
 
-  // The card of the ticket code, or undefined when the board no longer has it.
-  const cardOf = (code) => tickets.value.find((t) => t.code === code);
   // Whether the column named column is one the project marks resolved.
   const isResolved = (column) => columns.value.find((c) => c.name === column)?.resolved === true;
   // How a toast names a group: the backlog by its name, a sprint by its code.

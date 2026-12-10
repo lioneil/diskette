@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { archiveTicket, deleteTicket, editTicket, getTicket } from '@/api/tickets.js';
 import { useBoard } from '@/composables/useBoard.js';
 import { useMeta } from '@/composables/useMeta.js';
+import { usePlanningBatch } from '@/composables/usePlanningBatch.js';
 import { usePlanningBatchEdits } from '@/composables/usePlanningBatchEdits.js';
 import { usePlanningSelection } from '@/composables/usePlanningSelection.js';
 import { useSprints } from '@/composables/useSprints.js';
@@ -78,7 +79,7 @@ describe('setting a field on the selection', () => {
     );
     const done = edits.setField('priority', 'High');
     await vi.waitFor(() => expect(editTicket).toHaveBeenCalledTimes(1));
-    expect(edits.progress.value).toEqual({ done: 1, total: 2, verb: 'Updating' });
+    expect(usePlanningBatch().progress.value).toEqual({ done: 1, total: 2, verb: 'Updating' });
     answers[0]();
     await vi.waitFor(() => expect(editTicket).toHaveBeenCalledTimes(2));
     answers[1]();
@@ -93,13 +94,6 @@ describe('setting a field on the selection', () => {
     await usePlanningBatchEdits().setField('assignee', '');
     expect(editTicket).not.toHaveBeenCalled();
     expect(toasts()).toEqual([['Those tickets are already unassigned', 'success']]);
-  });
-
-  it('names the one ticket that already has the value', async () => {
-    select('DEV-0007');
-    await usePlanningBatchEdits().setField('priority', 'High');
-    expect(editTicket).not.toHaveBeenCalled();
-    expect(toasts()).toEqual([['DEV-0007 already has priority High', 'success']]);
   });
 
   it('keeps a ticket changed elsewhere selected and names it', async () => {

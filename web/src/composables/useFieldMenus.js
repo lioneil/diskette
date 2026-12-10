@@ -8,6 +8,9 @@ const FOLLOWS_HINT = 'Follows its tickets';
 // Marks the item whose key is current as the chosen one.
 const mark = (items, current) => items.map((it) => ({ ...it, checked: it.key === current }));
 
+// Marks each item of a submenu as a radio row.
+const radio = (items) => items.map((it) => ({ ...it, role: 'menuitemradio' }));
+
 /**
  * Provides the menus a ticket's type, priority, lane, assignee, sprint and epic are picked from, the same in the New
  * ticket modal and in the drawer. Each takes the value chosen now; the empty choice, Unassigned, No sprint or No epic,
@@ -15,13 +18,15 @@ const mark = (items, current) => items.map((it) => ({ ...it, checked: it.key ===
  *
  * @returns {{
  *   mark: (items: import('@/composables/useDropMenu.js').MenuItem[], current: string) => import('@/composables/useDropMenu.js').MenuItem[],
+ *   radio: (items: import('@/composables/useDropMenu.js').MenuItem[]) => import('@/composables/useDropMenu.js').MenuItem[],
  *   typeItems: (current: string) => import('@/composables/useDropMenu.js').MenuItem[],
  *   priorityItems: (current: string) => import('@/composables/useDropMenu.js').MenuItem[],
  *   laneItems: (columns: import('@/api/meta.js').Column[], current: string, follows?: string | null) => import('@/composables/useDropMenu.js').MenuItem[],
  *   assigneeItems: (team: import('@/api/meta.js').Member[], current: string) => import('@/composables/useDropMenu.js').MenuItem[],
  *   sprintItems: (sprints: import('@/api/sprints.js').Sprint[], current: string) => import('@/composables/useDropMenu.js').MenuItem[],
  *   epicItems: (tickets: import('@/api/tickets.js').Ticket[], current: string, except?: string) => import('@/composables/useDropMenu.js').MenuItem[],
- * }} The function that marks the item whose key is current as the chosen one, and the functions that list the items
+ * }} The function that marks the item whose key is current as the chosen one, the function that makes each item of a
+ *   submenu a radio row, and the functions that list the items
  *   of the type, priority, lane (a hidden column takes no new tickets, and each lane carries its status dot, and a third argument, follows, disables every lane but that one with the hint
  *   Follows its tickets), assignee
  *   (a member without a handle cannot be assigned) and sprint (only a planned or an active sprint takes tickets) menus,
@@ -92,5 +97,5 @@ export const useFieldMenus = () => {
       current,
     );
 
-  return { mark, typeItems, priorityItems, laneItems, assigneeItems, sprintItems, epicItems };
+  return { mark, radio, typeItems, priorityItems, laneItems, assigneeItems, sprintItems, epicItems };
 };
