@@ -27,7 +27,7 @@ A recognizable identity for the people who want it, at no cost to the people who
 
 #### Settings entry
 
-The Theme row in Settings > Appearance offers five choices: System, Light, Dark, Retro Light, Retro Dark. System follows the computer's setting with Light or Dark, as today. The choice is saved in browser storage under the existing `diskette.theme` key (`PREFERENCES.theme`), with the values `retro-light` and `retro-dark` added; the page head applies a saved retro choice before the first paint, as it does for light and dark; an unreadable value falls back to System. The Appearance section's text names the retro themes.
+The Theme card in Settings > Appearance is one dropdown with an icon for each of five choices: System, Light, Dark, Retro Light, Retro Dark. System follows the computer's setting with Light or Dark, as today. The choice is saved in browser storage under the existing `diskette.theme` key (`PREFERENCES.theme`), with the values `retro-light` and `retro-dark` added; the page head applies a saved retro choice before the first paint, as it does for light and dark; an unreadable value falls back to System. The Appearance section's text names the retro themes.
 
 #### Keyboard shortcut
 
@@ -39,11 +39,11 @@ N/A: the theme is not an action on a card, a lane or the drawer.
 
 #### Keyboard navigation
 
-The five theme buttons are reached and pressed as the three are today (Tab, Enter, Space), and the active one keeps its autofocus when Settings opens. The focus ring in the retro themes takes the logo's violet.
+The Theme dropdown takes focus when Settings opens. The arrow keys on the closed dropdown step through the themes and apply each one; Enter or Space opens the menu, the arrows and Enter pick, and Escape closes it, with focus back on the dropdown. The focus ring in the retro themes takes the logo's violet.
 
 #### Accessibility
 
-Each theme button keeps its visible label and pressed state. In both retro themes, text and the five contextual colors reach 4.5:1 on every surface (`--surface`, `--bg`, `--surface-2`, `--hover`), each of the seven label colors reaches 4.5:1 on its own fill, and priority icons and lane dots reach 3:1; `tests/priorityContrast.test.js` extends to both retro themes. Color never carries meaning alone.
+The dropdown is named by the card's Theme title and reads the current theme; the menu marks the current theme as checked, and a screen reader hears "Theme" before each value the arrows step to. In both retro themes, text and the five contextual colors reach 4.5:1 on every surface (`--surface`, `--bg`, `--surface-2`, `--hover`), each of the seven label colors reaches 4.5:1 on its own fill, and priority icons and lane dots reach 3:1; `tests/priorityContrast.test.js` extends to both retro themes. Color never carries meaning alone.
 
 #### Components and styling
 
@@ -51,7 +51,7 @@ Approved in the mockup (`mockup/index.html` in this folder, Chrome: Canvas, Layo
 
 #### Responsive layout
 
-The same at 1440 px and 390 px as today, with no sideways scroll; the five theme buttons wrap or fit in the Settings modal at 390 px.
+The same at 1440 px and 390 px as today, with no sideways scroll; the Theme dropdown fills the card's width in the Settings modal at 390 px.
 
 #### Read-only board
 
