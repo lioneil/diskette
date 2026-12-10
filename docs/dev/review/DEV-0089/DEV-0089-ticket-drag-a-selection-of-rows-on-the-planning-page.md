@@ -7,7 +7,7 @@ labels: [web]
 points: 5
 parent: DEV-0017
 created: 2026-11-02T22:09:01+08:00
-updated: 2026-12-10T12:15:38+08:00
+updated: 2026-12-10T12:52:45+08:00
 rank: 21350
 sprint: SPRINT-0008
 ---
