@@ -53,7 +53,7 @@ The ICO lists `16x16`, `32x32` and `48x48`, and the PNG `180x180 srgb` with no a
 
 ## Tray icons
 
-The tray icon is the floppy disk reduced to its striped label. Each size is drawn by hand on the pixel grid as one SVG path with `fill-rule="evenodd"` and `shape-rendering="crispEdges"`, with whole-number coordinates and no curves: the body from a 1 or 2 px margin, its top right corner cut in one pixel steps, the shutter hole at the top left of center with the slot a solid bar on its left, and the label window in the lower half with 1 px stripes inset 1 px from its side. The stripe count grows with the size: 2 at 16 px, 3 at 20, 22 and 24 px, 5 at 32 px and 7 at 48 px.
+The tray icon is the floppy disk in one color, with a striped label. Each size is drawn by hand on the pixel grid as one SVG path with `fill-rule="evenodd"` and `shape-rendering="crispEdges"`, with whole-number coordinates and no curves: the body from a 1 or 2 px margin, its top right corner cut in one pixel steps, the shutter hole at the top left of center with the slot a solid bar on its left, and the label window in the lower half with 1 px stripes inset 1 px from its sides, 2 px at 32 px. The stripe count grows with the size: 2 at 16 px, 3 at 20, 22 and 24 px, 5 at 32 px and 7 at 48 px.
 
 The masters are `assets/tray/source/tray-16.svg`, `tray-20.svg`, `tray-22.svg`, `tray-24.svg`, `tray-32.svg` and `tray-48.svg`, drawn in black. Every tray file is rendered from them, so a change edits the drawing and never a PNG.
 
@@ -85,6 +85,26 @@ convert frame-16.png frame-20.png frame-24.png frame-32.png tray-dark.ico
 ```
 identify assets/tray/*.png assets/tray/*.ico
 ```
+
+The list is:
+
+```
+assets/tray/tray-22.png PNG 22x22
+assets/tray/tray-24.png PNG 24x24
+assets/tray/tray-48.png PNG 48x48
+assets/tray/trayTemplate@2x.png PNG 32x32
+assets/tray/trayTemplate.png PNG 16x16
+assets/tray/tray-dark.ico[0] ICO 16x16
+assets/tray/tray-dark.ico[1] ICO 20x20
+assets/tray/tray-dark.ico[2] ICO 24x24
+assets/tray/tray-dark.ico[3] ICO 32x32
+assets/tray/tray-light.ico[0] ICO 16x16
+assets/tray/tray-light.ico[1] ICO 20x20
+assets/tray/tray-light.ico[2] ICO 24x24
+assets/tray/tray-light.ico[3] ICO 32x32
+```
+
+Each line carries more detail after the size, such as the bit depth and the byte count.
 
 ## App icons
 
