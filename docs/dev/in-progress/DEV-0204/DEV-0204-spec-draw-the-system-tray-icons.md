@@ -43,7 +43,7 @@ The first three were picked on the check page in this ticket's `mockup/` folder 
 - AC-5: `assets/app/` shall hold `diskette.svg` and `diskette-48.png`, `diskette-128.png` and `diskette-256.png`: the light mark with the line as drawn, over the cream disk body, transparent outside the disk. (US-4)
 - AC-6: When the user runs `make install`, the Makefile shall build the release binary and install it as `$(DESTDIR)$(BINDIR)/diskette` with mode 755, creating the folder when it is missing, with `PREFIX` defaulting to `$(HOME)/.local` and `BINDIR` to `$(PREFIX)/bin`. (US-5, US-6, US-7)
 - AC-7: When `make install` has installed the binary, it shall print `Installed` and the path, and if `BINDIR` is not on the PATH, it shall also print that the folder is not on the PATH and how to add it, and exit 0. (US-5)
-- AC-8: When the user runs `make uninstall`, the Makefile shall remove `$(DESTDIR)$(BINDIR)/diskette`, print `Removed` and the path, and remove nothing else. (US-8)
+- AC-8: When the user runs `make uninstall`, the Makefile shall remove `$(DESTDIR)$(BINDIR)/diskette` and print `Removed` and the path, or print `No diskette in` and the folder when the file is not there, and remove nothing else. (US-8)
 - AC-9: The README's Getting started section shall install with `make install`, and show the `BINDIR` override, the system-wide copy with `sudo install` and `make uninstall`. (US-5, US-6, US-8)
 - AC-10: The check page in this ticket's folder shall show the committed files of `assets/tray/` on light and dark macOS menu bars and Windows taskbars, the Ubuntu top bar and a dark KDE panel at 1x and 2x, and those of `assets/app/` on a light and a dark launcher. (US-1, US-2, US-3, US-4)
 
@@ -51,7 +51,7 @@ The first three were picked on the check page in this ticket's `mockup/` folder 
 
 ### Tray drawings
 
-Each size is one SVG path with `fill-rule="evenodd"` and `shape-rendering="crispEdges"` on a view box of that size, as the drafts in `mockup/drafts/` are: the body from a 1 or 2 px margin, its top right corner cut in one pixel steps, the shutter hole at the top left of center with the slot a solid bar on its left, and the label window in the lower half with 1 px stripes inset 1 px from its sides, 1 px apart. The drafts at 16, 24 and 32 px are the picks and are kept as drawn: 2 stripes at 16 px, 3 at 24 px and 5 at 32 px. The 20, 22 and 48 px drawings follow the same proportions.
+Each size is one SVG path with `fill-rule="evenodd"` and `shape-rendering="crispEdges"` on a view box of that size, as the drafts in `mockup/drafts/` are: the body from a 1 or 2 px margin, its top right corner cut in one pixel steps, the shutter hole at the top left of center with the slot a solid bar on its left, and the label window in the lower half with 1 px stripes inset 1 px from its sides (2 px at 32 px), 1 px apart. The drafts at 16, 24 and 32 px are the picks and are kept as drawn: 2 stripes at 16 px, 3 at 24 px and 5 at 32 px. The 20, 22 and 48 px drawings follow the same proportions.
 
 | File | Sizes | Color |
 |---|---|---|
@@ -84,7 +84,7 @@ uninstall:
   export PATH="/home/me/.local/bin:$PATH"
 ```
 
-`uninstall` runs `rm -f` on the one file and prints `Removed /home/me/.local/bin/diskette`. Both are added to `.PHONY`. The README shows:
+`uninstall` removes the one file and prints `Removed /home/me/.local/bin/diskette`, or `No diskette in /home/me/.local/bin` when the file is not there. Both targets drop a trailing slash from the folder before using it. Both are added to `.PHONY`. The README shows:
 
 ```
 make install
@@ -129,4 +129,5 @@ No new test, under the project's testing effort: the change adds image files and
 
 ## Amendments
 
+- 2026-12-12, review: AC-8 changed from "remove `$(DESTDIR)$(BINDIR)/diskette`, print `Removed` and the path, and remove nothing else" to also print `No diskette in` and the folder when the file is not there. The whole-ticket review found `Removed` printed for a folder with no binary, which hides a forgotten `BINDIR`.
 - 2026-12-12, implementation: AC-10 changed from "the Ubuntu top bar and KDE panels" to "the Ubuntu top bar and a dark KDE panel". The Linux files are cream for dark panels, as the Decisions say, so a light KDE panel shows nothing the user picks between.
