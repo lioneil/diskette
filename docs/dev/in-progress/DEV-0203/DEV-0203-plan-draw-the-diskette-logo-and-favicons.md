@@ -77,7 +77,7 @@ The brand folder and the three tab files. This slice ships on its own: the tab s
 - Consumes: the three originals, untracked in `docs/assets/branding/` on the branch `feature/DEV-0203-diskette-logo-and-favicons`.
 - Produces: the four SVGs that Task 2 and Task 3 copy path data from.
 
-- [ ] **Step 1: Move the originals.** From the repository root:
+- [x] **Step 1: Move the originals.** From the repository root:
 
   ```
   mkdir docs/assets/branding/source
@@ -87,16 +87,16 @@ The brand folder and the three tab files. This slice ships on its own: the tab s
 
   Record the three hashes in the task report; they must not change.
 
-- [ ] **Step 2: Clean-up common to all four files.** Starting from a copy of the original, apply each edit:
+- [x] **Step 2: Clean-up common to all four files.** Starting from a copy of the original, apply each edit:
   - Remove the `<?xml ...?>` declaration and the `<!DOCTYPE ...>`.
   - Remove the root attributes `xmlns:serif="http://www.serif.com/"`, `xmlns:xlink="http://www.w3.org/1999/xlink"` and `xml:space="preserve"`.
   - Replace `width="100%" height="100%"` with the view box's size: `width="164" height="164"` for the mark (`viewBox="0 0 164 164"`) and `width="792" height="208"` for the wordmark (`viewBox="0 0 792 208"`).
   - Remove the `<clipPath id="_clip1">...</clipPath>` element and change `<g clip-path="url(#_clip1)">` to `<g>`.
   - Give the three outline paths in that group (the shutter slot, the disk body, the shutter) an explicit fill. Two of them have only `style="fill-rule:nonzero;"` and draw black by default; the body has `style="fill:#020202;fill-rule:nonzero;"`. Each becomes `style="fill:<outline color>;fill-rule:nonzero;"`.
 
-- [ ] **Step 3: Write the two marks** from `source/logo.alt.svg` with Step 2's edits: `diskette-mark-light.svg` with the outline color `#020202`, and `diskette-mark-dark.svg` with `#f2e9cf`. Nothing else changes; the seven `<rect>` bands keep their fills.
+- [x] **Step 3: Write the two marks** from `source/logo.alt.svg` with Step 2's edits: `diskette-mark-light.svg` with the outline color `#020202`, and `diskette-mark-dark.svg` with `#f2e9cf`. Nothing else changes; the seven `<rect>` bands keep their fills.
 
-- [ ] **Step 4: Write the light wordmark** from `source/wordmark.svg` with Step 2's edits and the outline color `#020202`. Then:
+- [x] **Step 4: Write the light wordmark** from `source/wordmark.svg` with Step 2's edits and the outline color `#020202`. Then:
   - Rename the letters' clip path id `_clip2` to `wordmark-letters`, in the `<clipPath>` and in `clip-path="url(#...)"`.
   - Add the letter edge: inside `<g transform="matrix(2.14655,0,0,2.14655,-700.784,-320.517)">`, right after `</clipPath>`, insert a path with the same `d` as the clip path's `<path>`, so it is painted before the clipped bands and only its outer half shows:
 
@@ -106,13 +106,13 @@ The brand folder and the three tab files. This slice ships on its own: the tab s
 
   The four cream patches (`style="fill:#f2e9cf;"`) and the seven bands stay as they are.
 
-- [ ] **Step 5: Write the dark wordmark** as a copy of `diskette-wordmark-light.svg` with two cream edges painted under the ink:
+- [x] **Step 5: Write the dark wordmark** as a copy of `diskette-wordmark-light.svg` with two cream edges painted under the ink:
   - In the outline group, before the three ink paths, insert the same three paths again with `style="fill:#f2e9cf;stroke:#f2e9cf;stroke-width:8;stroke-linejoin:round;"`.
   - In the letters' transform group, before the letter edge path from Step 4, insert the clip path's `d` again with `style="fill:none;stroke:#f2e9cf;stroke-width:9;stroke-linejoin:round;"`.
 
-- [ ] **Step 6: Write the review page** `docs/dev/in-progress/DEV-0203/mockup/files.html`: a plain HTML page with two panels side by side, one on `#ffffff` and one on `#0d1117`. The white panel shows `diskette-mark-light.svg` at 160 px tall and `diskette-wordmark-light.svg` at 96 px tall; the dark panel shows the two dark files at the same sizes. Each `<img>` uses a relative path such as `../../../../assets/branding/diskette-mark-light.svg` and has an `alt` naming the file.
+- [x] **Step 6: Write the review page** `docs/dev/in-progress/DEV-0203/mockup/files.html`: a plain HTML page with two panels side by side, one on `#ffffff` and one on `#0d1117`. The white panel shows `diskette-mark-light.svg` at 160 px tall and `diskette-wordmark-light.svg` at 96 px tall; the dark panel shows the two dark files at the same sizes. Each `<img>` uses a relative path such as `../../../../assets/branding/diskette-mark-light.svg` and has an `alt` naming the file.
 
-- [ ] **Step 7: Check the files.**
+- [x] **Step 7: Check the files.**
 
   ```
   sha256sum docs/assets/branding/source/*.svg
@@ -127,7 +127,7 @@ The brand folder and the three tab files. This slice ships on its own: the tab s
 
   Expect the four files to match the mockup's README and mark previews: ink outline on white, cream outline on dark, a black edge on every letter, and on the dark wordmark a cream edge where the disk outline and the letter tops leave the patch.
 
-- [ ] **Step 8: Commit.**
+- [x] **Step 8: Commit.**
 
   ```
   git add docs/assets/branding docs/dev/in-progress/DEV-0203/mockup/files.html
@@ -149,7 +149,7 @@ The brand folder and the three tab files. This slice ships on its own: the tab s
 - Consumes: `docs/assets/branding/diskette-mark-light.svg` from Task 1: `viewBox="0 0 164 164"`, seven `<rect>` bands, three outline paths with `style="fill:#020202;fill-rule:nonzero;"`.
 - Produces: `/favicon.svg`, `/favicon.ico`, `/apple-touch-icon.png` at the root of the web build.
 
-- [ ] **Step 1: Write `web/public/favicon.svg`** from `diskette-mark-light.svg`. The three outline paths drop the `fill` from their `style` (they keep `style="fill-rule:nonzero;"`) and take `class="ink"`, and a `<style>` element is the root's first child:
+- [x] **Step 1: Write `web/public/favicon.svg`** from `diskette-mark-light.svg`. The three outline paths drop the `fill` from their `style` (they keep `style="fill-rule:nonzero;"`) and take `class="ink"`, and a `<style>` element is the root's first child:
 
   ```
   <style>
@@ -160,7 +160,7 @@ The brand folder and the three tab files. This slice ships on its own: the tab s
   </style>
   ```
 
-- [ ] **Step 2: Render the ICO frames** in a scratch folder outside the repository. For each size N in 16, 32 and 48, write `frame-N.html`:
+- [x] **Step 2: Render the ICO frames** in a scratch folder outside the repository. For each size N in 16, 32 and 48, write `frame-N.html`:
 
   ```
   <!doctype html>
@@ -187,7 +187,7 @@ The brand folder and the three tab files. This slice ships on its own: the tab s
   convert frame-16.png frame-32.png frame-48.png web/public/favicon.ico
   ```
 
-- [ ] **Step 3: Render the touch icon** the same way from `touch.html`, whose body holds a 180 px square:
+- [x] **Step 3: Render the touch icon** the same way from `touch.html`, whose body holds a 180 px square:
 
   ```
   <svg width="180" height="180" viewBox="0 0 180 180">
@@ -203,7 +203,7 @@ The brand folder and the three tab files. This slice ships on its own: the tab s
   convert shot-180.png -crop 180x180+0+0 +repage -background "#f2e9cf" -alpha remove -alpha off web/public/apple-touch-icon.png
   ```
 
-- [ ] **Step 4: Check the rasters.**
+- [x] **Step 4: Check the rasters.**
 
   ```
   identify web/public/favicon.ico
@@ -212,7 +212,7 @@ The brand folder and the three tab files. This slice ships on its own: the tab s
 
   Expect three ICO frames, `16x16`, `32x32` and `48x48`, and `180x180 srgb` with no alpha channel. Open each frame and the PNG enlarged (`convert web/public/favicon.ico[0] -filter point -resize 800% /tmp/ico16.png`) and compare with sections 2 and 5 of the mockup, `docs/dev/in-progress/DEV-0203/mockup/index.html`, with the picks Line weight +5 and Cream disk body.
 
-- [ ] **Step 5: Link the icons** in `web/index.html`, after the `<link rel="preload" ... eb-garamond ...>` line, in this order, with the file's existing self-closing style:
+- [x] **Step 5: Link the icons** in `web/index.html`, after the `<link rel="preload" ... eb-garamond ...>` line, in this order, with the file's existing self-closing style:
 
   ```
   <link rel="icon" href="/favicon.ico" sizes="32x32" />
@@ -220,7 +220,7 @@ The brand folder and the three tab files. This slice ships on its own: the tab s
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   ```
 
-- [ ] **Step 6: Commit.**
+- [x] **Step 6: Commit.**
 
   ```
   git add web/public/favicon.svg web/public/favicon.ico web/public/apple-touch-icon.png web/index.html
@@ -231,7 +231,18 @@ The brand folder and the three tab files. This slice ships on its own: the tab s
 
 - [x] **Unit** · N/A: static files; no logic.
 - [x] **Feature** · N/A: the server change is none, and `internal/httpserver/assets_test.go` already covers serving a root file (`/favicon.svg`).
-- [ ] **Verification** · Spec VP-1 and VP-2: tick only after each Verified when holds (use the `verification` skill).
+- [x] **Verification** · Spec VP-1 and VP-2, 2026-12-11: `make build`, a scratch project served on port 7731, headless Chrome renders and `identify`.
+  - AC-1: pass (VP-1): four files, `width`/`height` equal to the view box, no `_clip1`, DOCTYPE, `serif` or `100%`.
+  - AC-2: pass (VP-1): `source/` sizes 6214, 6331 and 15003 bytes, as delivered.
+  - AC-3: pass (VP-1): dark mark outline cream on `#0d1117`.
+  - AC-4: pass (VP-1): dark wordmark shows the cream edge where the disk and letter tops leave the patch.
+  - AC-5: pass (VP-1): every letter has the ink edge in both wordmarks.
+  - AC-6: pass (VP-2): `favicon.svg` outline pixel `#020202` in the light scheme.
+  - AC-7: pass (VP-2): the same pixel `#f2e9cf` with Chrome forced dark; the real tab is User Testing Guide step 2.
+  - AC-8: pass (VP-2): `/favicon.ico` 200 `image/vnd.microsoft.icon`, frames 16, 32 and 48 px with the cream body.
+  - AC-9: pass (VP-2): `/apple-touch-icon.png` 200 `image/png`, 180x180, opaque.
+  - AC-10: pass (VP-2): `/board` links the ICO, the SVG and the touch icon in that order.
+  - AC-16: pass for the brand files (VP-1): ink 20.7:1 on white and 17.1:1 on the patch, cream 15.6:1 on `#0d1117`.
 
 ##### Manual *(covers VP-1, VP-2)*
 
