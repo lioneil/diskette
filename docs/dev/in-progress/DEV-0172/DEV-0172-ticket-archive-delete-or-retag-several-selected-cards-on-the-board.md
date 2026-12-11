@@ -4,12 +4,13 @@ type: feature
 priority: Medium
 reporter: lioneil
 labels: [web]
-points: 3
+points: 5
 created: 2026-11-17T21:34:35+08:00
-updated: 2026-12-08T09:19:40+08:00
+updated: 2026-12-11T14:27:13+08:00
 links: {relates: [DEV-0090]}
 sprint: SPRINT-0008
 rank: 21376
+assignee: lioneil
 ---
 
 ### Goal
@@ -36,7 +37,7 @@ None new. No key archives or deletes a selection, to keep removals deliberate; t
 
 #### Context menu entry
 
-DEV-0037's menu opened on a selected card adds, after Move to and a separator, Priority and Assign to as submenus with the drawer's choices, then a separator, Archive and Delete permanently in the danger color, all acting on the selection.
+DEV-0037's menu opened on a selected card adds, after Move to and a separator, Priority and Assign to as submenus with the drawer's choices, then a separator, Archive, and Delete permanently in the danger color, all acting on the selection.
 
 #### Keyboard navigation
 
@@ -48,11 +49,11 @@ The items are `menuitem`s named as labeled. The dialogs reuse the drawer's confi
 
 #### Components and styling
 
-The selection toolbar from DEV-0171 adds Priority, Assign to and a More actions menu holding Archive and Delete permanently, as DEV-0090 adds them to the Planning page's bar. The pickers are the drawer's; the dialogs are DEV-0090's. A mockup of the added buttons and the dialogs is approved before the build.
+The selection toolbar from DEV-0171 adds Priority, Assign to and a More actions menu holding Archive and Delete permanently, as DEV-0090 adds them to the Planning page's bar. The pickers are the drawer's; the dialogs are DEV-0090's. The mockup of the added buttons and the dialogs was approved on 2026-12-11.
 
 #### Responsive layout
 
-At 390 px the toolbar keeps Move to and Clear selection, and More actions holds Priority, Assign to, Archive and Delete permanently. No sideways scroll.
+At 760 px and narrower the toolbar keeps Move to, Priority, More actions and Clear selection, and More actions holds Assign to, Archive and Delete permanently, as the Planning page's bar folds. No sideways scroll.
 
 #### Read-only board
 
@@ -86,7 +87,7 @@ None: no help text, README or wiki page changes.
 ### Additional information
 
 - Source: the user's request in chat on 2026-11-17.
-- Design: a mockup of the toolbar's added buttons and the two dialogs, approved before the build.
+- Design: the mockup in `mockup/index.html` beside this ticket, approved on 2026-12-11 with the Planning bar's fold at phone width.
 - Related: DEV-0171 (blocks this ticket: it adds the selection and the toolbar), DEV-0090 (the same actions on the Planning page), DEV-0037 (the card's context menu).
 - Where: the selection toolbar from DEV-0171, `web/src/composables/useTicketActions.js` (Archive, Delete), `web/src/composables/useTicketWrites.js`.
 - Open questions: none.
