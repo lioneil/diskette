@@ -1,6 +1,6 @@
 import { nextTick } from 'vue';
 import { useAnnounce } from '@/composables/useAnnounce.js';
-import { useFormat } from '@/composables/useFormat.js';
+import { useBatch } from '@/composables/useBatch.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { usePlanningBatch } from '@/composables/usePlanningBatch.js';
 import { usePlanningFilter } from '@/composables/usePlanningFilter.js';
@@ -34,34 +34,15 @@ export const usePlanningBatchEdits = () => {
   const { shownRowsFor } = usePlanningFilter();
   const { groupOf } = usePlanningGroups();
   const frame = usePlanningBatch();
-  const { isBusy, advance, write, reasons, cardOf, rowSelector, chevronSelector } = frame;
+  const { isBusy, advance, write, cardOf, rowSelector, chevronSelector } = frame;
+  const { editSentence, removalSentence } = useBatch();
   const { toast } = useToast();
   const { announce } = useAnnounce();
-  const { count } = useFormat();
 
   // Says a result in a toast and an announcement, as a warning when a ticket was refused.
   const say = (text, refused) => {
     toast(text, refused.length > 0 ? 'warning' : 'success');
     announce(text);
-  };
-
-  // The sentence of an edit: value is the picked value, '' clearing the assignee, and one is the code of the ticket
-  // when only one was selected, which the sentence names as the move batches do.
-  const sentence = ({ field, value, one, moved, refused, outcome }) => {
-    if (moved.length === 0 && refused.length === 0) {
-      if (field === 'priority') {
-        return one ? `${one} already has priority ${value}` : `Those tickets already have priority ${value}`;
-      }
-      if (one) return value ? `${one} is already assigned to ${value}` : `${one} is already unassigned`;
-      return value ? `Those tickets are already assigned to ${value}` : 'Those tickets are already unassigned';
-    }
-    if (moved.length === 0) return `Could not update ${one ?? 'the tickets'}. ${reasons(outcome)}`.trim();
-    const total = moved.length + refused.length;
-    let of = one ?? count(moved.length, 'ticket');
-    if (refused.length > 0) of = `${moved.length} of ${total} tickets`;
-    let text = `Set priority ${value} on ${of}`;
-    if (field === 'assignee') text = value ? `Assigned ${of} to ${value}` : `Unassigned ${of}`;
-    return refused.length > 0 ? `${text}. ${reasons(outcome)}` : text;
   };
 
   const setField = (field, value) =>
@@ -85,7 +66,7 @@ export const usePlanningBatchEdits = () => {
         report: (codes, outcome) => {
           const { moved, stayed, refused } = outcome;
           if (moved.length + stayed.length + refused.length === 0) return;
-          say(sentence({ field, value, one: codes.length === 1 ? codes[0] : null, moved, refused, outcome }), refused);
+          say(editSentence({ field, value, one: codes.length === 1 ? codes[0] : null, outcome }), refused);
         },
       },
     );
@@ -143,11 +124,7 @@ export const usePlanningBatchEdits = () => {
           removed = moved;
           if (moved.length + refused.length === 0) return;
           const one = all.length === 1 ? all[0] : null;
-          let text = `${words.done} ${one ?? count(moved.length, 'ticket')}`;
-          if (moved.length === 0) text = `Could not ${words.fail} ${one ?? 'the tickets'}. ${reasons(outcome)}`;
-          else if (refused.length > 0) {
-            text = `${words.done} ${moved.length} of ${moved.length + refused.length} tickets. ${reasons(outcome)}`;
-          }
+          const text = removalSentence({ ...words, one, outcome });
           say(text, refused);
         },
         restore: async (before) => {

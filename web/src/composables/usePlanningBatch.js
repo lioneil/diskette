@@ -1,34 +1,16 @@
 import { nextTick } from 'vue';
-import { getTicket } from '@/api/tickets.js';
 import { useBatch } from '@/composables/useBatch.js';
+import { useBatchWrite } from '@/composables/useBatchWrite.js';
 import { useBoard } from '@/composables/useBoard.js';
 import { useLiveUpdates } from '@/composables/useLiveUpdates.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { usePlanningGroups } from '@/composables/usePlanningGroups.js';
 import { usePlanningRowMoves } from '@/composables/usePlanningRowMoves.js';
 import { usePlanningSelection } from '@/composables/usePlanningSelection.js';
-import { useTicketWrites } from '@/composables/useTicketWrites.js';
-
-// The three fields another ticket's write changes without this ticket's writer having changed them.
-const NEIGHBOR_FIELDS = new Set(['hash', 'rank', 'updated']);
 
 // The selector of the row drawn for a ticket code, and of the chevron of a group.
 const rowSelector = (code) => `[data-row="${CSS.escape(code)}"]`;
 const chevronSelector = (group) => `[data-group="${CSS.escape(group.code)}"] [data-chevron]`;
-
-// Whether two field values are equal, comparing lists by their items.
-const same = (a, b) => {
-  if (Array.isArray(a) && Array.isArray(b)) return a.length === b.length && a.every((v, i) => v === b[i]);
-  return a === b;
-};
-
-// Whether the ticket the server has differs from the card only in the fields a neighbor's write changes. fresh holds
-// the card fields of the server's ticket, each key present, so a field the card lacks reads as undefined and a field
-// the server sets since shows as a difference.
-const isUnchanged = (card, fresh) =>
-  Object.keys(fresh)
-    .filter((k) => !NEIGHBOR_FIELDS.has(k))
-    .every((k) => same(card[k], fresh[k]));
 
 /**
  * The frame every batch of the Planning page runs in: one busy state, the live reloads held while the writes go out,
@@ -63,11 +45,11 @@ const isUnchanged = (card, fresh) =>
 export const usePlanningBatch = () => {
   const { tickets } = useBoard();
   const { canWrite } = useMeta();
-  const { saveEdit, toCard } = useTicketWrites();
   const { settleConflict } = usePlanningRowMoves();
   const { selected } = usePlanningSelection();
   const { groupOf } = usePlanningGroups();
   const { hold, release } = useLiveUpdates();
+  const batchWrite = useBatchWrite();
   const { progress, isBusy, advance, reasons } = useBatch();
 
   // The card of the ticket code, or undefined when the board no longer has it.
@@ -91,28 +73,10 @@ export const usePlanningBatch = () => {
     await (restore ? restore(before, codes) : restoreFocus(before, codes));
   };
 
-  // Writes fields for code with the hash the card holds, and records the result in outcome. A 409 is retried once
-  // with the fresh hash when the ticket differs from the card only where an earlier write of this batch changed it.
-  // Resolves the saved ticket, or null when the server refused.
-  const write = async (code, fields, outcome) => {
-    let result = await saveEdit(code, fields, cardOf(code).hash, '');
-    if (result.conflict) {
-      const fresh = await getTicket(code).catch(() => null);
-      const card = cardOf(code);
-      if (fresh && card && isUnchanged(card, toCard(fresh))) result = await saveEdit(code, fields, fresh.hash, '');
-      if (result.conflict) {
-        await settleConflict(code, { warn: false });
-        outcome.refused.push({ code, conflict: true });
-        return null;
-      }
-    }
-    if (result.error) {
-      outcome.refused.push({ code, message: result.error.message });
-      return null;
-    }
-    outcome.moved.push(code);
-    return result.saved;
-  };
+  // Writes fields for code with the hash the card holds, and records the result in outcome, with the one retry of
+  // useBatchWrite. Resolves the saved ticket, or null when the server refused.
+  const write = (code, fields, outcome) =>
+    batchWrite.write(code, fields, outcome, { cardOf, onConflict: (c) => settleConflict(c, { warn: false }) });
 
   // Puts focus on the lead row of a drop, else back on the element that had it, else on the first row of the batch that
   // is drawn once it has settled, else on the chevron of the group the first ticket is in. A bar button that had focus
