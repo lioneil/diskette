@@ -51,9 +51,9 @@
 | US-1 | AC-6, AC-7, AC-10 | VP-2 | Task 2; User Testing Guide steps 1 and 2 |
 | US-2 | AC-8, AC-10 | VP-2 | Task 2; User Testing Guide step 3 |
 | US-3 | AC-9, AC-10 | VP-2 | Task 2; User Testing Guide step 4 |
-| US-4 | AC-11, AC-12, AC-13, AC-16, AC-17 | VP-3 | Tasks 3 and 4; User Testing Guide steps 5 to 9 |
-| US-5 | AC-14, AC-15 | VP-3 | Tasks 3 and 4; User Testing Guide step 10 |
-| US-6 | AC-1, AC-2, AC-3, AC-4, AC-5, AC-16 | VP-1 | Task 1; User Testing Guide step 11 (the README itself is DEV-0084's) |
+| US-4 | AC-11, AC-12, AC-13, AC-16, AC-17 | VP-3 | Tasks 3 and 4; User Testing Guide steps 5 to 13 |
+| US-5 | AC-14, AC-15 | VP-3 | Tasks 3 and 4; User Testing Guide step 14 |
+| US-6 | AC-1, AC-2, AC-3, AC-4, AC-5, AC-16 | VP-1 | Task 1; User Testing Guide step 15 (the README itself is DEV-0084's) |
 
 Confidence notes: the text edits mirror the transformations the mockup generator applied to the same three files on 2026-12-11, and the mockup rendered them correctly in Chrome. Untested: rendering a 16 px frame with `--window-size=200,200` and cropping it, and ImageMagick 6 writing a three frame ICO from PNGs; both are checked by Task 2's own `identify` step.
 
@@ -434,14 +434,14 @@ The whole-ticket review found `BrandMark.vue` breaking the coding guide (`docs/w
 
 ## User Testing Guide
 
-*Rehearsal pending.*
-*Needs you: Setup step 3 (start the board), and Walkthrough steps 2 and 8 (switch your system's color scheme).*
+*Rehearsed 2026-12-11: driven once, 5 steps corrected and re-driven.*
+*Needs you: Setup step 3 (start the board), and Walkthrough steps 1, 2, 10 and 11 (the real tab icon and your system's color scheme).*
 
 ### Setup
 
-1. Built `./diskette` with the web build, `make build`, after the last commit (done by the agent).
+1. Built `./diskette` with the web build, `make build`, after the last code commit (done by the agent).
 2. The demo project in `.dev/demo` is seeded: its name is Select and its key SEL (done by the agent; `scripts/dev-seed.sh .dev/demo ./diskette` seeds it again).
-3. Start the board in the foreground, and leave it running for the walkthrough:
+3. Start the board in the foreground in your own terminal, and leave it running for the walkthrough:
 
    ```
    cd .dev/demo
@@ -451,16 +451,20 @@ The whole-ticket review found `BrandMark.vue` breaking the coding guide (`docs/w
 ### Walkthrough *(covers VP-1, VP-2, VP-3)*
 
 1. With your system in light mode, open http://127.0.0.1:7720/board in Chrome. Expect the tab to show the floppy with a black outline and the rainbow label.
-2. Switch your system to dark mode. Expect the tab's outline to turn cream within a few seconds, with no reload.
+2. Switch your system to dark mode. Expect the tab's outline to turn cream. If the tab still shows black, reload the tab or switch away and back once, and say so in your notes.
 3. Open http://127.0.0.1:7720/favicon.ico in a new tab. Expect the floppy with a cream body and a black outline.
 4. Open http://127.0.0.1:7720/apple-touch-icon.png. Expect the floppy on a cream square with no transparent corners.
-5. Back on the board tab, open Settings from the gear button in the app bar and pick Theme: Light. Expect the floppy before the project name Select, as tall as the name, with a black outline.
-6. Pick Dark. Expect the outline to turn cream.
-7. Pick Retro Light, then Retro Dark. Expect black, then cream.
-8. Pick System. Expect cream while your system is dark; switch your system to light and expect black.
-9. Narrow the window to 390 px wide. Expect the project name and the floppy to be hidden; widen it again.
-10. In DevTools, open the Accessibility pane on the project name link. Expect the name `Select board, key SEL` and no node for the floppy.
-11. Open `/storage/development/lioneil/diskette/docs/dev/in-progress/DEV-0203/mockup/files.html` in the browser. Expect the mark and the wordmark on white and on GitHub's dark gray, as the mockup showed them: a black edge on every letter, and on the dark wordmark a cream edge where the disk and the letter tops leave the patch.
+5. Back on the board tab, open Settings from the gear button in the app bar.
+6. Open the Theme dropdown and pick Light. Expect the floppy before the project name Select in the app bar, about the height of the name, with a black outline. The app bar is dimmed behind the dialog.
+7. Pick Dark. Expect the outline to turn cream.
+8. Pick Retro Light. Expect a black outline.
+9. Pick Retro Dark. Expect a cream outline.
+10. Pick System while your system is dark. Expect a cream outline.
+11. Switch your system to light. Expect a black outline.
+12. Close Settings, then in DevTools device mode set the width to 390 px. Expect the project name and the floppy to be hidden.
+13. Set the width back to full. Expect the floppy and the name again.
+14. In DevTools, select the project name link in the Elements panel and open the Accessibility pane. Expect the name `Select board, key SEL` and no node for the floppy.
+15. Open `file:///storage/development/lioneil/diskette/docs/dev/in-progress/DEV-0203/mockup/files.html` in the browser. Expect the mark and the wordmark on white and on GitHub's dark gray `#0d1117`: a black edge on every letter, and on the dark wordmark a cream edge where the disk and the letter tops leave the patch, with the rainbow filling the label window.
 
 ### Cleanup
 
