@@ -1,4 +1,5 @@
 <script setup>
+import BrandMark from '@/components/brand/BrandMark.vue';
 import Flex from '@/components/containers/Flex.vue';
 import TicketKeyBadge from '@/components/feedback/TicketKeyBadge.vue';
 import { useMeta } from '@/composables/useMeta.js';
@@ -14,6 +15,7 @@ const { meta } = useMeta();
 <template>
   <router-link v-if="meta" class="brand" to="/board" :aria-label="`${meta.name} board, key ${meta.key}`">
     <Flex tag="span" align="center" gap="small">
+      <BrandMark />
       <strong class="brand-name">{{ meta.name }}</strong>
       <TicketKeyBadge :text="meta.key" />
     </Flex>
