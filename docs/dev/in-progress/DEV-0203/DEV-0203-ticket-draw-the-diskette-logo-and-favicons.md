@@ -5,10 +5,10 @@ priority: Medium
 assignee: lioneil
 reporter: lioneil
 labels: [web]
-points: 2
+points: 3
 parent: DEV-0069
 created: 2026-11-26T19:44:39+08:00
-updated: 2026-12-08T09:19:40+08:00
+updated: 2026-12-11T11:02:19+08:00
 sprint: SPRINT-0008
 rank: 19750
 links: {relates: [DEV-0204]}
@@ -28,11 +28,11 @@ The project gets a recognisable identity for the public launch: the tab, the app
 
 ### Acceptance Criteria
 
-1. [ ] The mark is designed outside the repository, in parallel with the sprint, and arrives approved as SVG: the mark alone and the mark with the word Diskette, each in a light and a dark version. This ticket's 2 points are the integration.
-2. [ ] The four SVG files are in a new `assets/brand/` folder at the repository root, where the README and DEV-0069's About page read them.
+1. [ ] The mark arrives approved as SVG from outside the repository, the mark alone and the mark with the word Diskette. The dark versions are made from it in this ticket by recoloring the outline, and the user approves the set in the ticket's mockup.
+2. [ ] The four SVG files, the mark and the wordmark each in a light and a dark version, are in `docs/assets/branding/`, where the README and DEV-0069's About page read them, with the user's original files unchanged in its `source/` folder.
 3. [ ] The tab icon is `/favicon.svg`, whose colors follow `prefers-color-scheme` inside the file so it reads on light and dark tab strips, with `/favicon.ico` (16, 32 and 48 px) for browsers without SVG icons and `/apple-touch-icon.png` (180 px). The three files are in `web/public/`, and `web/index.html` links all three.
 4. [ ] The app bar's brand shows the mark before the project name, at the height of the name's text, in the theme's colors. The brand link's accessible name is unchanged, and the mark is decorative (`aria-hidden="true"`).
-5. [ ] Every mark keeps a contrast of at least 3:1 against the app bar and the README's background in both themes.
+5. [ ] Every mark's outline keeps a contrast of at least 3:1 against the app bar and the README's background in both themes, and every letter of the wordmark has an edge in the outline color, so each of its color bands reads against the edge.
 
 ### Feature checklist
 
@@ -98,6 +98,6 @@ DEV-0084's README rewrite shows the wordmark at its top, light or dark with GitH
 ### Additional information
 
 - Source: the user's list on 2026-11-26 of what must ship before going public: bulk operations, Diskette branding (logos, favicons, system tray icons) and the Settings revamp.
-- Design: the mark is designed and approved outside the repository; the user checks the app bar with it in both themes before the commit.
+- Design: the mark is designed and approved outside the repository. The dark versions, the line weight at small sizes, the favicon.ico drawing and the letter edge were chosen in the mockup in this ticket's `mockup/` folder on 2026-12-11; the user checks the app bar with the mark in both themes before the commit.
 - Related: DEV-0069 (epic), DEV-0084 (README), DEV-0189 (going public).
 - Open questions: none.
