@@ -356,7 +356,7 @@ The whole-ticket review found `BrandMark.vue` breaking the coding guide (`docs/w
 - Consumes: `--brand-ink` (`#020202` light, `#f2e9cf` dark, already in `imago-tokens.css` and `retro-tokens.css`); the seven band `<rect>` geometries and the three outline path `d` values in `web/src/components/brand/BrandMark.vue`.
 - Produces: `IllustrationDiskette`, a template-only component; the tokens `--brand-band-1` to `--brand-band-7`.
 
-- [ ] **Step 1: Add the band tokens** to the light `:root` block of `imago-tokens.css`, right after `--brand-ink`, each with the file's `ext:` marker on the first line of the group:
+- [x] **Step 1: Add the band tokens** to the light `:root` block of `imago-tokens.css`, right after `--brand-ink`, each with the file's `ext:` marker on the first line of the group:
 
   ```
   --brand-band-1: #4c994f; /* ext: the Diskette mark's label bands, top to bottom, the same in every theme */
@@ -370,7 +370,7 @@ The whole-ticket review found `BrandMark.vue` breaking the coding guide (`docs/w
 
   No dark block or retro block sets them.
 
-- [ ] **Step 2: Write `IllustrationDiskette.vue`**, mirroring `web/src/components/illustrations/IllustrationPlug.vue`: no `<script>`; a source comment above the template, `<!-- The Diskette mark, drawn for the project; the source is docs/assets/branding/source/logo.alt.svg -->`; one `<svg viewBox="0 0 164 164" aria-hidden="true">` root with no class, no size and no `focusable`. Inside it, the seven `<rect>` bands of `BrandMark.vue` with their geometry, each with `fill="var(--brand-band-N)"`, N from 1 (top, `y="81.761"`) to 7 (bottom), then the three outline paths with their `d` and these attributes:
+- [x] **Step 2: Write `IllustrationDiskette.vue`**, mirroring `web/src/components/illustrations/IllustrationPlug.vue`: no `<script>`; a source comment above the template, `<!-- The Diskette mark, drawn for the project; the source is docs/assets/branding/source/logo.alt.svg -->`; one `<svg viewBox="0 0 164 164" aria-hidden="true">` root with no class, no size and no `focusable`. Inside it, the seven `<rect>` bands of `BrandMark.vue` with their geometry, each with `fill="var(--brand-band-N)"`, N from 1 (top, `y="81.761"`) to 7 (bottom), then the three outline paths with their `d` and these attributes:
 
   ```
   fill="var(--illustration-ink, currentColor)"
@@ -379,7 +379,7 @@ The whole-ticket review found `BrandMark.vue` breaking the coding guide (`docs/w
   stroke-linejoin="round"
   ```
 
-- [ ] **Step 3: Use it in `Brand.vue`** and delete `BrandMark.vue`. Replace the `BrandMark` import with `import IllustrationDiskette from '@/components/illustrations/IllustrationDiskette.vue';` and `<BrandMark />` with `<IllustrationDiskette class="brand-mark" />`. Add the scoped class after `.brand`:
+- [x] **Step 3: Use it in `Brand.vue`** and delete `BrandMark.vue`. Replace the `BrandMark` import with `import IllustrationDiskette from '@/components/illustrations/IllustrationDiskette.vue';` and `<BrandMark />` with `<IllustrationDiskette class="brand-mark" />`. Add the scoped class after `.brand`:
 
   ```
   .brand-mark {
@@ -391,7 +391,7 @@ The whole-ticket review found `BrandMark.vue` breaking the coding guide (`docs/w
 
   Update the component's comment to start "The Diskette mark, the project's name and its ticket key as a link to the board." and keep its sentence about loading and phone width. `git rm web/src/components/brand/BrandMark.vue`.
 
-- [ ] **Step 4: Lint the touched files:**
+- [x] **Step 4: Lint the touched files:**
 
   ```
   cd web
@@ -402,15 +402,22 @@ The whole-ticket review found `BrandMark.vue` breaking the coding guide (`docs/w
 
   Expect no findings. Fix the markup, never a suppression.
 
-- [ ] **Step 5: Check it in a real browser.** In Light, Dark, Retro Light and Retro Dark, and System and Retro Light on a dark system, the mark is 22 px before the project name with the seven bands, an ink outline on the light themes and a cream outline on the dark ones; at 390 px the brand is hidden; the `svg` is absent from the accessibility tree and the link's name is unchanged. Stop every server started.
+- [x] **Step 5: Check it in a real browser.** In Light, Dark, Retro Light and Retro Dark, and System and Retro Light on a dark system, the mark is 22 px before the project name with the seven bands, an ink outline on the light themes and a cream outline on the dark ones; at 390 px the brand is hidden; the `svg` is absent from the accessibility tree and the link's name is unchanged. Stop every server started.
 
-- [ ] **Step 6: Commit:** `refactor(web): draw the app bar mark as an illustration`
+- [x] **Step 6: Commit:** `refactor(web): draw the app bar mark as an illustration`
 
 ### Testing
 
 - [x] **Unit** · N/A: a decorative component with no logic, under Testing effort.
 - [x] **Feature** · N/A: no behavior beyond rendering, which the browser check covers.
-- [ ] **Verification** · Spec VP-3: tick only after its Verified when holds (use the `verification` skill).
+- [x] **Verification** · Spec VP-3, 2026-12-11: `make build` at `db481391`, `./diskette serve --port 7733` on `.dev/demo`, headless Chrome driven over CDP with the theme in `diskette.theme` and `prefers-color-scheme` emulated.
+  - AC-11: pass (VP-3): the link's first child is the `svg`, 22 by 22 px, seven bands, stroke 5px.
+  - AC-12: pass (VP-3): outline `rgb(2, 2, 2)` on Light, Retro Light, System on a light scheme, and Retro Light on a dark scheme.
+  - AC-13: pass (VP-3): outline `rgb(242, 233, 207)` on Dark, Retro Dark and System on a dark scheme.
+  - AC-14: pass (VP-3): `aria-hidden="true"`, no image node in the accessibility tree.
+  - AC-15: pass (VP-3): accessibility name `Select board, key SEL`, as before.
+  - AC-16: pass (VP-3): outline against the bar 20.7:1 (white), 13.9:1 (`#1d1d1d`), 19.0:1 (`#f7f5f0`), 15.2:1 (`#141414`).
+  - AC-17: pass (VP-3): at 390 px the brand link has `display: none`.
 
 ##### Manual *(covers VP-3)*
 
@@ -421,7 +428,7 @@ The whole-ticket review found `BrandMark.vue` breaking the coding guide (`docs/w
 5. Pick Retro Light. Expect an ink outline.
 6. Pick Retro Dark. Expect a cream outline.
 7. Switch the system to dark mode and pick System. Expect a cream outline. Pick Retro Light. Expect an ink outline.
-8. In DevTools, open the Accessibility pane on the brand link. Expect the name `<project name> board, key <key>` as before and no node for the mark.
+8. In DevTools, open the Accessibility pane on the brand link. Expect the name `Select board, key SEL` as before and no node for the mark.
 9. Narrow the window to 390 px. Expect the brand and the mark to be hidden.
 10. Cleanup: pick your usual theme, switch the system back, stop `make dev` with Ctrl+C.
 
@@ -433,7 +440,7 @@ The whole-ticket review found `BrandMark.vue` breaking the coding guide (`docs/w
 ### Setup
 
 1. Built `./diskette` with the web build, `make build`, after the last commit (done by the agent).
-2. The demo project in `.dev/demo` is seeded (done by the agent; `scripts/dev-seed.sh .dev/demo ./diskette` seeds it again).
+2. The demo project in `.dev/demo` is seeded: its name is Select and its key SEL (done by the agent; `scripts/dev-seed.sh .dev/demo ./diskette` seeds it again).
 3. Start the board in the foreground, and leave it running for the walkthrough:
 
    ```
@@ -447,12 +454,12 @@ The whole-ticket review found `BrandMark.vue` breaking the coding guide (`docs/w
 2. Switch your system to dark mode. Expect the tab's outline to turn cream within a few seconds, with no reload.
 3. Open http://127.0.0.1:7720/favicon.ico in a new tab. Expect the floppy with a cream body and a black outline.
 4. Open http://127.0.0.1:7720/apple-touch-icon.png. Expect the floppy on a cream square with no transparent corners.
-5. Back on the board tab, open Settings from the gear button in the app bar and pick Theme: Light. Expect the floppy before the project name, as tall as the name, with a black outline.
+5. Back on the board tab, open Settings from the gear button in the app bar and pick Theme: Light. Expect the floppy before the project name Select, as tall as the name, with a black outline.
 6. Pick Dark. Expect the outline to turn cream.
 7. Pick Retro Light, then Retro Dark. Expect black, then cream.
 8. Pick System. Expect cream while your system is dark; switch your system to light and expect black.
 9. Narrow the window to 390 px wide. Expect the project name and the floppy to be hidden; widen it again.
-10. In DevTools, open the Accessibility pane on the project name link. Expect the name `<project name> board, key <key>` and no node for the floppy.
+10. In DevTools, open the Accessibility pane on the project name link. Expect the name `Select board, key SEL` and no node for the floppy.
 11. Open `/storage/development/lioneil/diskette/docs/dev/in-progress/DEV-0203/mockup/files.html` in the browser. Expect the mark and the wordmark on white and on GitHub's dark gray, as the mockup showed them: a black edge on every letter, and on the dark wordmark a cream edge where the disk and the letter tops leave the patch.
 
 ### Cleanup
