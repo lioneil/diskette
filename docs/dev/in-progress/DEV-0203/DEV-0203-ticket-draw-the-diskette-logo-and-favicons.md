@@ -8,7 +8,7 @@ labels: [web]
 points: 3
 parent: DEV-0069
 created: 2026-11-26T19:44:39+08:00
-updated: 2026-12-11T11:02:19+08:00
+updated: 2026-12-11T12:33:42+08:00
 sprint: SPRINT-0008
 rank: 19750
 links: {relates: [DEV-0204]}
@@ -58,7 +58,7 @@ The mark in the app bar is decorative, so the brand link keeps its name, the pro
 
 #### Components and styling
 
-New: `BrandMark.vue` in `components/brand/`, the approved mark as an inline SVG whose colors come from the theme's tokens, used by `Brand.vue`. Reused: `Brand.vue`, `Flex`, `TicketKeyBadge`. The user sees the app bar with the mark in both themes before it is committed.
+New: `IllustrationDiskette.vue` in `components/illustrations/`, the approved mark as a template-only illustration whose colors come from tokens, sized and inked by `Brand.vue`. Reused: `Brand.vue`, `Flex`, `TicketKeyBadge`. The user sees the app bar with the mark in both themes before it is committed.
 
 #### Responsive layout
 

@@ -34,7 +34,7 @@
   - Classes: `brand-mark` on the root and `brand-mark-outline` on the three outline paths. `grep -rn "brand-mark" web/src` finds nothing today.
   - Events and docs: no emits and no props. A block comment in `<script setup>` says what it draws, as `Brand.vue` has.
   - Icons: checked `web/src/components/icons/`; no floppy with a rainbow label exists. `IconSave.vue` is the Lucide save icon the retro theme items use, a different drawing.
-  - Tests: none, under Testing effort (UI with no tricky behaviour).
+  - Tests: none, under Testing effort (UI with no tricky behavior).
   - Layers: web board only.
 - Modify: `web/src/components/brand/Brand.vue`: render `<BrandMark />` first inside the `Flex`, before `<strong class="brand-name">`.
   - Reuse: the existing `Flex tag="span" align="center" gap="small"` holds the mark, the name and `TicketKeyBadge`; no new container.
@@ -51,8 +51,8 @@
 | US-1 | AC-6, AC-7, AC-10 | VP-2 | Task 2; User Testing Guide steps 1 and 2 |
 | US-2 | AC-8, AC-10 | VP-2 | Task 2; User Testing Guide step 3 |
 | US-3 | AC-9, AC-10 | VP-2 | Task 2; User Testing Guide step 4 |
-| US-4 | AC-11, AC-12, AC-13, AC-16, AC-17 | VP-3 | Task 3; User Testing Guide steps 5 to 9 |
-| US-5 | AC-14, AC-15 | VP-3 | Task 3; User Testing Guide step 10 |
+| US-4 | AC-11, AC-12, AC-13, AC-16, AC-17 | VP-3 | Tasks 3 and 4; User Testing Guide steps 5 to 9 |
+| US-5 | AC-14, AC-15 | VP-3 | Tasks 3 and 4; User Testing Guide step 10 |
 | US-6 | AC-1, AC-2, AC-3, AC-4, AC-5, AC-16 | VP-1 | Task 1; User Testing Guide step 11 (the README itself is DEV-0084's) |
 
 Confidence notes: the text edits mirror the transformations the mockup generator applied to the same three files on 2026-12-11, and the mockup rendered them correctly in Chrome. Untested: rendering a 16 px frame with `--window-size=200,200` and cropping it, and ImageMagick 6 writing a three frame ICO from PNGs; both are checked by Task 2's own `identify` step.
@@ -107,7 +107,7 @@ The brand folder and the three tab files. This slice ships on its own: the tab s
   The four cream patches (`style="fill:#f2e9cf;"`) and the seven bands stay as they are.
 
 - [x] **Step 5: Write the dark wordmark** as a copy of `diskette-wordmark-light.svg` with two cream edges painted under the ink:
-  - In the outline group, before the three ink paths, insert the same three paths again with `style="fill:#f2e9cf;stroke:#f2e9cf;stroke-width:8;stroke-linejoin:round;"`.
+  - Immediately before the band `<g>` (after the three cream patches that precede it), insert the same three outline paths again with `style="fill:#f2e9cf;stroke:#f2e9cf;stroke-width:8;stroke-linejoin:round;"`, so the bands cover the edge inside the label window.
   - In the letters' transform group, before the letter edge path from Step 4, insert the clip path's `d` again with `style="fill:none;stroke:#f2e9cf;stroke-width:9;stroke-linejoin:round;"`.
 
 - [x] **Step 6: Write the review page** `docs/dev/in-progress/DEV-0203/mockup/files.html`: a plain HTML page with two panels side by side, one on `#ffffff` and one on `#0d1117`. The white panel shows `diskette-mark-light.svg` at 160 px tall and `diskette-wordmark-light.svg` at 96 px tall; the dark panel shows the two dark files at the same sizes. Each `<img>` uses a relative path such as `../../../../assets/branding/diskette-mark-light.svg` and has an `alt` naming the file.
@@ -289,7 +289,7 @@ The mark before the project name in the app bar, in the theme's brand colors. It
 - Consumes: `docs/assets/branding/diskette-mark-light.svg` from Task 1 (its seven `<rect>` bands and three outline path `d` values); the `useMeta()` composable's `meta` ref in `Brand.vue` (`{ name, key }`), unchanged.
 - Produces: `BrandMark`, a component with no props and no emits; the token `--brand-ink`.
 
-- [ ] **Step 1: Add the token** `--brand-ink` to the five blocks, each beside the block's `--heading`:
+- [x] **Step 1: Add the token** `--brand-ink` to the five blocks, each beside the block's `--heading`:
   - `imago-tokens.css` light `:root` (line 22): `--brand-ink: #020202;`
   - `imago-tokens.css` `@media (prefers-color-scheme: dark)` `:root:not([data-theme="light"])` (line 163): `--brand-ink: #f2e9cf;`
   - `imago-tokens.css` `:root[data-theme="dark"]` (line 185): `--brand-ink: #f2e9cf;`
@@ -298,7 +298,7 @@ The mark before the project name in the app bar, in the theme's brand colors. It
 
   Lines 163 and 185 put several tokens on one line; add the token on that line, or a new line in the same block, following the block's style.
 
-- [ ] **Step 2: Write `BrandMark.vue`.** A `<script setup>` with only a block comment: "The Diskette mark, the floppy disk with the rainbow label, drawn before the project's name in the app bar. Its outline takes the theme's brand ink; the bands keep their colors." The template is one `<svg class="brand-mark" viewBox="0 0 164 164" aria-hidden="true" focusable="false">` holding the seven `<rect>` bands of `diskette-mark-light.svg` with their `x`, `y`, `width`, `height` and a `fill` attribute per band, then the three outline paths with `class="brand-mark-outline"` and their `d`, with no style. Scoped styles:
+- [x] **Step 2: Write `BrandMark.vue`.** A `<script setup>` with only a block comment: "The Diskette mark, the floppy disk with the rainbow label, drawn before the project's name in the app bar. Its outline takes the theme's brand ink; the bands keep their colors." The template is one `<svg class="brand-mark" viewBox="0 0 164 164" aria-hidden="true" focusable="false">` holding the seven `<rect>` bands of `diskette-mark-light.svg` with their `x`, `y`, `width`, `height` and a `fill` attribute per band, then the three outline paths with `class="brand-mark-outline"` and their `d`, with no style. Scoped styles:
 
   ```
   .brand-mark {
@@ -315,9 +315,9 @@ The mark before the project name in the app bar, in the theme's brand colors. It
   }
   ```
 
-- [ ] **Step 3: Place it** in `Brand.vue`: import `BrandMark from '@/components/brand/BrandMark.vue'` with the other imports, and render `<BrandMark />` as the first child of the `Flex`, before `<strong class="brand-name">`. The `router-link`'s `aria-label`, the `v-if="meta"` and the `@media (max-width: 760px)` rule stay as they are.
+- [x] **Step 3: Place it** in `Brand.vue`: import `BrandMark from '@/components/brand/BrandMark.vue'` with the other imports, and render `<BrandMark />` as the first child of the `Flex`, before `<strong class="brand-name">`. The `router-link`'s `aria-label`, the `v-if="meta"` and the `@media (max-width: 760px)` rule stay as they are.
 
-- [ ] **Step 4: Lint the touched files only** (the full suites run after sign-off):
+- [x] **Step 4: Lint the touched files only** (the full suites run after sign-off):
 
   ```
   cd web
@@ -328,19 +328,88 @@ The mark before the project name in the app bar, in the theme's brand colors. It
 
   Expect no output from eslint and stylelint, and `All matched files use Prettier code style!`. Fix the markup, never a suppression.
 
-- [ ] **Step 5: Check it in a real browser.** Run `make dev` in the foreground and open http://localhost:5173/board. In Settings, under Theme, pick each of Light, Dark, Retro Light and Retro Dark, and with the system in dark mode pick System and then Retro Light. Expect the mark 22 px tall before the project name, an ink outline on Light, Retro Light and Retro Light on a dark system, and a cream outline on Dark, Retro Dark and System on a dark system. Hover and focus the brand link: the mark takes no hover or focus style of its own and the focus ring wraps the whole link. Narrow the window to 390 px: the brand and its mark are hidden. In DevTools, the brand link's accessible name is unchanged and the `svg` is absent from the accessibility tree. Stop `make dev` with Ctrl+C.
+- [x] **Step 5: Check it in a real browser.** Run `make dev` in the foreground and open http://localhost:5173/board. In Settings, under Theme, pick each of Light, Dark, Retro Light and Retro Dark, and with the system in dark mode pick System and then Retro Light. Expect the mark 22 px tall before the project name, an ink outline on Light, Retro Light and Retro Light on a dark system, and a cream outline on Dark, Retro Dark and System on a dark system. Hover and focus the brand link: the mark takes no hover or focus style of its own and the focus ring wraps the whole link. Narrow the window to 390 px: the brand and its mark are hidden. In DevTools, the brand link's accessible name is unchanged and the `svg` is absent from the accessibility tree. Stop `make dev` with Ctrl+C.
 
-- [ ] **Step 6: Commit.**
+- [x] **Step 6: Commit.**
 
   ```
   git add web/src/components/brand web/src/styles/imago-tokens.css web/src/styles/retro-tokens.css
   git commit -m "feat(web): show the Diskette mark in the app bar"
   ```
 
+### Task 4: The mark as an illustration
+
+**Kind:** peripheral (moving a decorative component and adding tokens)
+**Breaking cases:** Retro Light on a dark system: the outline is still ink (targets `--illustration-ink` falling back to `currentColor`, the brand link's navy or pale blue, when `Brand.vue`'s class does not set it); the bands keep their seven colors in Dark (targets a band token defined only in a light block).
+
+The whole-ticket review found `BrandMark.vue` breaking the coding guide (`docs/wiki/coding/vue/icons.md`, Illustrations: drawn artwork is a template-only component in `components/illustrations/`, colored and sized by the component that shows it; `docs/wiki/coding/vue/styling.md`, Tokens only: colors come from custom properties). The user chose the move on 2026-12-11.
+
+**Files:**
+
+- Create: `web/src/components/illustrations/IllustrationDiskette.vue`
+- Delete: `web/src/components/brand/BrandMark.vue`
+- Modify: `web/src/components/brand/Brand.vue`
+- Modify: `web/src/styles/imago-tokens.css`
+
+**Interfaces:**
+
+- Consumes: `--brand-ink` (`#020202` light, `#f2e9cf` dark, already in `imago-tokens.css` and `retro-tokens.css`); the seven band `<rect>` geometries and the three outline path `d` values in `web/src/components/brand/BrandMark.vue`.
+- Produces: `IllustrationDiskette`, a template-only component; the tokens `--brand-band-1` to `--brand-band-7`.
+
+- [ ] **Step 1: Add the band tokens** to the light `:root` block of `imago-tokens.css`, right after `--brand-ink`, each with the file's `ext:` marker on the first line of the group:
+
+  ```
+  --brand-band-1: #4c994f; /* ext: the Diskette mark's label bands, top to bottom, the same in every theme */
+  --brand-band-2: #87bc46;
+  --brand-band-3: #f9c327;
+  --brand-band-4: #e07b29;
+  --brand-band-5: #c5424d;
+  --brand-band-6: #824983;
+  --brand-band-7: #705393;
+  ```
+
+  No dark block or retro block sets them.
+
+- [ ] **Step 2: Write `IllustrationDiskette.vue`**, mirroring `web/src/components/illustrations/IllustrationPlug.vue`: no `<script>`; a source comment above the template, `<!-- The Diskette mark, drawn for the project; the source is docs/assets/branding/source/logo.alt.svg -->`; one `<svg viewBox="0 0 164 164" aria-hidden="true">` root with no class, no size and no `focusable`. Inside it, the seven `<rect>` bands of `BrandMark.vue` with their geometry, each with `fill="var(--brand-band-N)"`, N from 1 (top, `y="81.761"`) to 7 (bottom), then the three outline paths with their `d` and these attributes:
+
+  ```
+  fill="var(--illustration-ink, currentColor)"
+  stroke="var(--illustration-ink, currentColor)"
+  stroke-width="5"
+  stroke-linejoin="round"
+  ```
+
+- [ ] **Step 3: Use it in `Brand.vue`** and delete `BrandMark.vue`. Replace the `BrandMark` import with `import IllustrationDiskette from '@/components/illustrations/IllustrationDiskette.vue';` and `<BrandMark />` with `<IllustrationDiskette class="brand-mark" />`. Add the scoped class after `.brand`:
+
+  ```
+  .brand-mark {
+    width: 22px;
+    height: 22px;
+    --illustration-ink: var(--brand-ink);
+  }
+  ```
+
+  Update the component's comment to start "The Diskette mark, the project's name and its ticket key as a link to the board." and keep its sentence about loading and phone width. `git rm web/src/components/brand/BrandMark.vue`.
+
+- [ ] **Step 4: Lint the touched files:**
+
+  ```
+  cd web
+  npx eslint src/components/brand src/components/illustrations
+  npx stylelint "src/components/brand/*.vue" "src/components/illustrations/IllustrationDiskette.vue" src/styles/imago-tokens.css
+  npx prettier --check src/components/brand src/components/illustrations src/styles
+  ```
+
+  Expect no findings. Fix the markup, never a suppression.
+
+- [ ] **Step 5: Check it in a real browser.** In Light, Dark, Retro Light and Retro Dark, and System and Retro Light on a dark system, the mark is 22 px before the project name with the seven bands, an ink outline on the light themes and a cream outline on the dark ones; at 390 px the brand is hidden; the `svg` is absent from the accessibility tree and the link's name is unchanged. Stop every server started.
+
+- [ ] **Step 6: Commit:** `refactor(web): draw the app bar mark as an illustration`
+
 ### Testing
 
 - [x] **Unit** · N/A: a decorative component with no logic, under Testing effort.
-- [x] **Feature** · N/A: no behaviour beyond rendering, which the browser check covers.
+- [x] **Feature** · N/A: no behavior beyond rendering, which the browser check covers.
 - [ ] **Verification** · Spec VP-3: tick only after its Verified when holds (use the `verification` skill).
 
 ##### Manual *(covers VP-3)*

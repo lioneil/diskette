@@ -11,6 +11,7 @@ All but the last were picked in the mockup in this ticket's `mockup/` folder on 
 - **`favicon.ico` draws a cream disk body** behind the outline, so its single drawing reads on a light and a dark tab strip. The ink outline alone was rejected because it disappears on a dark strip, and a cream edge around the outline was rejected as busier at 16 px.
 - **The app bar uses the plain mark**, `logo.alt.svg`. The sticker mark with the tilted patch was rejected: at 22 px the patch reads as a beige smear, and on a dark bar it needs an extra edge.
 - **The app bar mark takes the brand's colors**, ink on the light themes and cream on the dark ones, through a new `--brand-ink` token. The project name's color, navy or pale blue, was rejected.
+- **The app bar mark is an illustration**, `IllustrationDiskette.vue` in `components/illustrations/`, where the coding guide files drawn artwork: template only, sized and inked by the component that shows it. The user chose it after the whole-ticket review over `BrandMark.vue` in `components/brand/`, the ticket's first name for it. Its seven band colors are brand tokens, `--brand-band-1` to `--brand-band-7`, beside the guide's ink: the mark's rainbow has seven fixed colors where the guide's illustrations have two tones.
 - **The wordmark is the sticker**, with the user's cream patches. The plain wordmark was rejected.
 - **Every letter of the wordmark has an ink edge**, as heavy as the disk line, so each color band reads against it. Exempting the word as a logotype was rejected. The edge is a stroke of 5 units in the letters' own drawing, painted behind the letters so only its outer half shows.
 - **The touch icon's background is cream.** White was rejected.
@@ -30,7 +31,7 @@ All but the last were picked in the mockup in this ticket's `mockup/` folder on 
 
 **US-5. As a screen reader user**, _I want the brand link's name unchanged and the mark skipped_, **so that** _the app bar announces what it did before_. Where: this ticket.
 
-**US-6. As a visitor to the repository**, _I want the wordmark at the top of the README, light or dark with GitHub's theme_, **so that** _I recognise the project_. Where: the files in this ticket; the README places them in DEV-0084.
+**US-6. As a visitor to the repository**, _I want the wordmark at the top of the README, light or dark with GitHub's theme_, **so that** _I recognize the project_. Where: the files in this ticket; the README places them in DEV-0084.
 
 ## Acceptance Criteria
 
@@ -85,11 +86,11 @@ The server needs no change: `asset` in `internal/httpserver/assets.go` serves an
 
 ### App bar mark
 
-`BrandMark.vue` in `web/src/components/brand/` is the light mark as inline SVG with no props: the seven color bands with their fixed fills, and the three outline paths with `fill`, `stroke` and a 5 unit `stroke-width` from `var(--brand-ink)`. Its root `<svg>` has the class `brand-mark`, the view box `0 0 164 164`, `aria-hidden="true"` and `focusable="false"`, and its height is 22 px with the width following the view box. It uses no ids.
+`IllustrationDiskette.vue` in `web/src/components/illustrations/` is the light mark as a template-only component, as `IllustrationPlug.vue` is: a source comment above the template, and one `<svg viewBox="0 0 164 164" aria-hidden="true">` root holding the seven bands, each with `fill="var(--brand-band-N)"` from 1 at the top to 7 at the bottom, and the three outline paths with `fill` and `stroke` from `var(--illustration-ink, currentColor)`, `stroke-width="5"` and `stroke-linejoin="round"`. It uses no ids and declares no size.
 
-`Brand.vue` renders `BrandMark` first inside its `Flex`, before the name and `TicketKeyBadge`. The link's `aria-label` and the 760 px rule that hides the brand are unchanged.
+`Brand.vue` renders `<IllustrationDiskette class="brand-mark" />` first inside its `Flex`, before the name and `TicketKeyBadge`. Its scoped class `brand-mark` sets `width: 22px`, `height: 22px` and `--illustration-ink: var(--brand-ink)`. The link's `aria-label` and the 760 px rule that hides the brand are unchanged.
 
-The token `--brand-ink` is `#020202` in the light `:root` block of `imago-tokens.css` and `#f2e9cf` in its dark blocks (the `prefers-color-scheme: dark` block and `[data-theme="dark"]`). `retro-tokens.css` sets it again in the `retro-light` block (`#020202`) and the `retro-dark` block (`#f2e9cf`), because the system dark block also matches a retro light page on a dark system.
+The token `--brand-ink` is `#020202` in the light `:root` block of `imago-tokens.css` and `#f2e9cf` in its dark blocks (the `prefers-color-scheme: dark` block and `[data-theme="dark"]`). `retro-tokens.css` sets it again in the `retro-light` block (`#020202`) and the `retro-dark` block (`#f2e9cf`), because the system dark block also matches a retro light page on a dark system. The band tokens `--brand-band-1` to `--brand-band-7` are `#4c994f`, `#87bc46`, `#f9c327`, `#e07b29`, `#c5424d`, `#824983` and `#705393`, once in the light `:root` block, the same in every theme. Each token added to `imago-tokens.css` carries the file's `/* ext: ... */` marker for a project addition.
 
 ### Testing
 
@@ -117,4 +118,4 @@ No new test, under the project's testing effort: the change adds no business log
 
 ## Amendments
 
-None yet.
+- 2026-12-11, review: Design changed, no criterion changed. The app bar mark moved from `BrandMark.vue` in `components/brand/` to `IllustrationDiskette.vue` in `components/illustrations/`, its size and ink set by `Brand.vue` and its band colors from the new tokens `--brand-band-1` to `--brand-band-7`. The whole-ticket review found the component breaking the coding guide's illustration and tokens rules, and the user chose the move.
