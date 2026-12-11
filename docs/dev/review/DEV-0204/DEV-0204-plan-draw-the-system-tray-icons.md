@@ -314,7 +314,7 @@ Confidence notes: the drafts at 16, 24 and 32 px rendered crisp in the check pag
 
 ### Walkthrough *(covers VP-1, VP-2)*
 
-1. Open `/storage/development/lioneil/diskette/docs/dev/in-progress/DEV-0204/check.html` in your browser.
+1. Open `/storage/development/lioneil/diskette/docs/dev/review/DEV-0204/check.html` in your browser.
 2. In the macOS row, expect the striped disk in black on the light menu bar and in white on the dark one, at 1x and 2x.
 3. In the Pixel views, expect the 16 and 32 px drawings with crisp square pixels, two stripes at 16 px and five at 32 px.
 4. In the Pixel views, look at the 20, 22 and 48 px drawings, which you have not seen before. Expect three stripes at 20 and 22 px and seven at 48 px, the shutter hole and the label window with the same left edge, and a weight that steps up evenly from 16 to 24 px.
