@@ -131,7 +131,7 @@ By the project's testing effort, the new batch logic, which the user cannot watc
 
 ### VP-1: Bar buttons and widths (covers AC-1, AC-2, AC-3, AC-4, AC-5, AC-28)
 
-- **Preconditions:** a writer on the board of a project with a team, three cards selected across two lanes; a desktop browser at 1440 px and 900 px, and a 390 px viewport; the light and dark themes.
+- **Preconditions:** a writer on the board of a project with a team, three cards selected across two lanes; a desktop browser at 1440 px, 700 px and 500 px, and a 390 px viewport; the light and dark themes.
 - **Expectations:** at 1440 px the bar shows the buttons in the order of AC-1 with their labels, and More actions lists Archive and Delete permanently, the latter in the danger color. Where the labels do not fit, every button shows its icon alone with its text as its tooltip. At 390 px the bar keeps Move to, Priority, More actions and Clear selection as icons, and More actions opens as a bottom sheet listing the items of AC-4. There is no sideways page scroll at any width with a menu or dialog open.
 - **Verified when:** each expectation is seen in a real browser in both themes.
 
@@ -167,4 +167,4 @@ By the project's testing effort, the new batch logic, which the user cannot watc
 
 ## Amendments
 
-None yet.
+- 2026-12-11, implementation: VP-1 Preconditions changed from "1440 px and 900 px" to "1440 px, 700 px and 500 px". The board's bar with its labels is 637 px wide, so it fits at 900 px and its labels show; folded at 760 px and narrower it is 504 px wide, so the labels hide below about 528 px. The criterion (AC-3) is unchanged.
