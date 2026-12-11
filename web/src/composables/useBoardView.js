@@ -121,6 +121,9 @@ const viewColumns = computed(() => {
 // The collapsed lanes, by column name. They are kept in this browser, per project folder.
 const collapsed = reactive(new Set());
 
+// The lanes the board shows and does not collapse.
+const openColumns = computed(() => viewColumns.value.filter((c) => !collapsed.has(c.name)));
+
 const { meta } = useMeta();
 let lanesRestored = false;
 
@@ -202,6 +205,7 @@ const isolateColumn = (name) => {
  *   filtering: import('vue').ComputedRef<boolean>,
  *   viewColumns: import('vue').ComputedRef<{ name: string, tickets: import('@/api/tickets.js').Ticket[], total: number, hidden: number }[]>,
  *   collapsed: Set<string>,
+ *   openColumns: import('vue').ComputedRef<{ name: string, tickets: import('@/api/tickets.js').Ticket[], total: number, hidden: number }[]>,
  *   toggleColumn: (name: string) => void,
  *   isolated: (name: string) => boolean,
  *   isolateColumn: (name: string) => void,
@@ -212,7 +216,7 @@ const isolateColumn = (name) => {
  * }} The filter text, the values chosen in each filter menu, the sort (its field is one of SORT_FIELDS), whether the
  *   board is filtering, the shown lanes (epics left out while the board hides them, and tickets outside the active sprint while one scopes the board) each with the tickets it lists, its
  *   total and how many a Done window hides, the names of the collapsed lanes (kept in this browser, per project
- *   folder), the function that collapses or opens a lane, whether a lane is the one left open, the function that
+ *   folder), the shown lanes that are not collapsed, the function that collapses or opens a lane, whether a lane is the one left open, the function that
  *   collapses every lane but one (or opens them all again when it is already the only one open), the filters with
  *   nothing chosen, the filter value that selects tickets with no assignee, the rank of each priority
  *   name, and the sort fields.
@@ -229,6 +233,7 @@ export const useBoardView = () => {
     filtering,
     viewColumns,
     collapsed,
+    openColumns,
     toggleColumn,
     isolated,
     isolateColumn,

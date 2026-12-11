@@ -1,6 +1,7 @@
 <script setup>
 import { useTemplateRef } from 'vue';
 import FadeTransition from '@/components/animations/FadeTransition.vue';
+import BoardSelectionBar from '@/components/board/BoardSelectionBar.vue';
 import BoardToolbar from '@/components/board/BoardToolbar.vue';
 import Banner from '@/components/feedback/Banner.vue';
 import Button from '@/components/controls/Button.vue';
@@ -11,8 +12,11 @@ import TicketContextMenu from '@/components/ticket/TicketContextMenu.vue';
 import Scrim from '@/components/containers/Scrim.vue';
 import { useComponentElement } from '@/composables/useComponentElement.js';
 import { useBoardFilters } from '@/composables/useBoardFilters.js';
+import { useBatch } from '@/composables/useBatch.js';
 import { useBoardLoad } from '@/composables/useBoardLoad.js';
 import { useBoardScroll } from '@/composables/useBoardScroll.js';
+import { useBoardSelection } from '@/composables/useBoardSelection.js';
+import { useBoardSelectionKeys } from '@/composables/useBoardSelectionKeys.js';
 import { useBoardView } from '@/composables/useBoardView.js';
 import { useCardMoveKeys } from '@/composables/useCardMoveKeys.js';
 import { useTicketRoute } from '@/composables/useTicketRoute.js';
@@ -25,6 +29,9 @@ const { code, close } = useTicketRoute();
 const board = useComponentElement(useTemplateRef('board'));
 const { onKeydown } = useBoardScroll(board);
 const { onMoveKey } = useCardMoveKeys();
+const { onKeydown: onSelectKey } = useBoardSelectionKeys();
+const { count } = useBoardSelection({ clearOnLeave: true });
+const { isBusy } = useBatch();
 </script>
 
 <template>
@@ -40,7 +47,8 @@ const { onMoveKey } = useCardMoveKeys();
       align="start"
       gap="default"
       aria-label="Board"
-      class="kanban-board-columns"
+      :class="['kanban-board-columns', { 'kanban-board-columns-selecting': count > 0 || isBusy }]"
+      @keydown="onSelectKey"
       @keydown.exact="onKeydown"
       @keydown.alt="onMoveKey"
     >
@@ -55,6 +63,7 @@ const { onMoveKey } = useCardMoveKeys();
     </Flex>
   </Flex>
   <TicketContextMenu />
+  <BoardSelectionBar />
   <Teleport to="#overlays" defer>
     <Scrim v-if="code" clear @close="close" />
     <FadeTransition>
@@ -86,5 +95,11 @@ const { onMoveKey } = useCardMoveKeys();
     padding: 12px 0;
     scroll-snap-type: x mandatory;
   }
+}
+
+/* While cards are selected or a batch runs the selection bar floats over the board's foot, so the lanes end above it:
+   the bar's offset (20 px), its height (about 50 px) and a margin */
+.kanban-board-columns.kanban-board-columns-selecting {
+  padding-bottom: calc(var(--space-16) + var(--space-5) + env(safe-area-inset-bottom));
 }
 </style>

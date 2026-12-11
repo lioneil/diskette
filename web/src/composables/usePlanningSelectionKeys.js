@@ -35,7 +35,7 @@ export const usePlanningSelectionKeys = () => {
       e.target.closest?.('[data-planning-row]')?.querySelector('[data-row]') ?? null
     );
     if (!row || row.dataset.list !== 'main' || e.altKey || !canSelect.value) return;
-    const hit = findRow('planning-selection', e);
+    const hit = findRow('selection', e);
     if (!hit) return;
     const code = row.dataset.row;
     e.preventDefault();

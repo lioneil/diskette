@@ -5,18 +5,23 @@ const isDisabled = (button) => button.disabled || button.getAttribute('aria-disa
 
 /**
  * Provides the roving Tab stop of a toolbar and its Left, Right, Home and End keys. One enabled button holds
- * `tabindex="0"` and the others `-1`; the stop moves to the next enabled button when its own button is disabled.
+ * `tabindex="0"` and the others `-1`; the stop moves to the next enabled button when its own button is disabled. When
+ * the toolbar goes away while it has focus, focus returns to the element it came from, if that is still on the page.
  *
  * @param {import('vue').MaybeRefOrGetter<HTMLElement | undefined>} toolbar - The toolbar element.
  * @returns {{
  *   onKeydown: (e: globalThis.KeyboardEvent) => void,
  *   onFocusin: (e: globalThis.FocusEvent) => void,
- * }} The keydown handler for the arrow, Home and End keys, and the focusin handler that moves the Tab stop to the
- *   focused button.
+ *   onFocusout: (e: globalThis.FocusEvent) => void,
+ * }} The keydown handler for the arrow, Home and End keys, the focusin handler that moves the Tab stop to the focused
+ *   button and remembers where focus came from, and the focusout handler that notes focus has left the toolbar.
  */
 export const useToolbarNavigation = (toolbar) => {
   let stop = null;
   let observer = null;
+  // The element that had focus before it entered the toolbar, and whether the toolbar has it now.
+  let origin = null;
+  let hasFocus = false;
 
   // The toolbar's buttons in document order.
   const buttons = () => [...(toValue(toolbar)?.querySelectorAll('button') ?? [])];
@@ -43,10 +48,15 @@ export const useToolbarNavigation = (toolbar) => {
 
   watch(
     () => toValue(toolbar),
-    (el) => {
+    (el, previous) => {
       observer?.disconnect();
       observer = null;
-      if (!el) return;
+      if (!el) {
+        if (hasFocus && origin?.isConnected && !previous?.contains(origin)) origin.focus({ preventScroll: true });
+        hasFocus = false;
+        origin = null;
+        return;
+      }
       sync();
       observer = new MutationObserver(sync);
       observer.observe(el, {
@@ -75,11 +85,17 @@ export const useToolbarNavigation = (toolbar) => {
   };
 
   const onFocusin = (e) => {
+    if (!toValue(toolbar)?.contains(e.relatedTarget)) origin = e.relatedTarget;
+    hasFocus = true;
     const button = e.target.closest?.('button');
     if (!button || isDisabled(button)) return;
     stop = button;
     sync();
   };
 
-  return { onKeydown, onFocusin };
+  const onFocusout = (e) => {
+    if (!toValue(toolbar)?.contains(e.relatedTarget)) hasFocus = false;
+  };
+
+  return { onKeydown, onFocusin, onFocusout };
 };

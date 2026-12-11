@@ -10,14 +10,14 @@ import { useTicketContextMenu } from '@/composables/useTicketContextMenu.js';
  */
 
 const menu = useTemplateRef('menu');
-const { items, pick, current } = useTicketContextMenu(menu);
+const { items, pick, current, menuLabel } = useTicketContextMenu(menu);
 </script>
 
 <template>
   <DropMenu
     ref="menu"
     :items="items(current)"
-    :aria-label="current ? `Actions for ${current}` : undefined"
+    :aria-label="current ? menuLabel(current) : undefined"
     role="menuitem"
     :keep-open="false"
     @pick="pick"

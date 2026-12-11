@@ -145,7 +145,7 @@ const fail = (e) => toast(e.message, 'warning');
  *   preview: (code: string, fields: object) => void,
  *   setFields: (code: string, fields: object, said: string, keepalive?: boolean) => Promise<import('@/api/tickets.js').Ticket | null>,
  *   saveEdit: (code: string, fields: object, hash: string, said: string, action?: { label: string, run: () => void }) => Promise<{ saved?: import('@/api/tickets.js').Ticket, conflict?: import('@/api/client.js').ApiError, error?: import('@/api/client.js').ApiError }>,
- *   move: (code: string, column: string, position: number | null, keepalive?: boolean, said?: string) => Promise<import('@/api/tickets.js').Ticket | null>,
+ *   move: (code: string, column: string, position: number | null, keepalive?: boolean, said?: string, options?: { isSilent?: boolean }) => Promise<import('@/api/tickets.js').Ticket | null | { error?: import('@/api/client.js').ApiError }>,
  *   create: (fields: object, message?: (saved: import('@/api/tickets.js').Ticket) => string) => Promise<import('@/api/tickets.js').Ticket | null>,
  *   link: (code: string, kind: string, target: string) => Promise<boolean>,
  *   unlink: (code: string, shownLink: import('@/api/tickets.js').Link) => Promise<boolean>,
@@ -164,7 +164,8 @@ const fail = (e) => toast(e.message, 'warning');
  *   error }), the function that moves a card to a position in a lane, or with a null position into the column keeping
  *   its rank (the card and the neighbors whose ranks change show at once and go back when the server refuses, said is the
  *   toast on success, the empty string makes none, and the default says where the card went; the card's epic moves to the
- *   column its tickets give and is announced once the server accepts, and goes back when it refuses), the function that
+ *   column its tickets give and is announced once the server accepts, and goes back when it refuses; with
+ *   `{ isSilent: true }` a refusal makes no toast and resolves `{ error }`, after the same rollback), the function that
  *   creates a ticket from fields and puts its card at the bottom of its lane (the toast reads message(saved) when the
  *   caller gives one, else Created and the code, and a warning toast replaces it when the server could not reserve the
  *   code on the git remote), the functions that link two tickets,
@@ -298,8 +299,9 @@ export const useTicketWrites = (open = null) => {
 
   // Moves the card code to position in column's lane, or with a null position into the column with the rank it has. The
   // card and the neighbors whose ranks change show at once, and go back when the server refuses. said is the toast on
-  // success: the empty string makes none, and the default says where the card went.
-  const move = async (code, column, position, keepalive = false, said = undefined) => {
+  // success: the empty string makes none, and the default says where the card went. With isSilent a refusal makes no
+  // toast and resolves { error }, after the same rollback.
+  const move = async (code, column, position, keepalive = false, said = undefined, { isSilent = false } = {}) => {
     const card = tickets.value.find((t) => t.code === code);
     if (!card) return null;
     const from = { column: card.column };
@@ -332,6 +334,7 @@ export const useTicketWrites = (open = null) => {
       });
       if (shown) patchOpen(code, shown);
       if (epic) restoreEpic(epic);
+      if (isSilent) return { error: e };
       fail(e);
       return null;
     }
