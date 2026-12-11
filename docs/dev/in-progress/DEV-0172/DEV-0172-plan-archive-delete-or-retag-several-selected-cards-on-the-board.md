@@ -94,6 +94,11 @@
   - Icons: `IconSignal`, `IconUser`, `IconArchive`, `IconTrash2`.
   - Tests: `web/tests/useTicketContextMenu.test.js` runs unchanged; peripheral.
 - Modify: `web/src/composables/useTicketContextMenu.js`: the docblock sentence about the selection menu names the new items; no code changes, since `pick` already hands every key to `selectionMenu.pick` first.
+- Create: `web/src/composables/useBatchEdits.js`: the edit and removal batches both pages run, given the page's parts (added at the whole-ticket review).
+  - Reuse: `setField`, `say`, `removeAll`, `archive`, `remove` and the focus search of `usePlanningBatchEdits.js` and `useBoardBatchEdits.js`, which were the same code; each page keeps its own frame, selection, write, place snapshot and focus.
+  - Events and docs: `@param` for each part it takes and `@returns`; the focus search is a private pure helper above the composable.
+  - Composable state: none.
+  - Tests: `web/tests/usePlanningBatchEdits.test.js` and `web/tests/useBoardBatchEdits.test.js`; core.
 - Test: `web/tests/useBoardBatchEdits.test.js`: the edit batch across lanes with a skip and a conflict, and the archive batch with a refusal and the focus after it.
 
 Layers for the whole ticket: the server (`internal/`), the API, the CLI and the MCP tools do not change; the batches send `PATCH /api/v1/tickets/{code}` and `DELETE /api/v1/tickets/{code}` (with `?hard=1`), one per ticket, which `editTicket`, `archiveTicket` and `deleteTicket` in `web/src/api/tickets.js` already send.
@@ -322,6 +327,42 @@ Covered by: User Testing Guide steps 1 to 4 and 7.
 - [ ] **Step 4: Commit.** `feat(web): bulk priority, assign, archive and delete in the card menu of a selection`
 
 Covered by: User Testing Guide steps 5 and 14.
+
+### Task 6: Review fixes
+
+**Kind:** core (the shared batches and the focus after an edit the filters hide)
+**Breaking cases:** with the board filtered to unassigned cards, assigning the selection to maria hides every edited card and the bar leaves, and focus goes to the fold button of the first card's lane (targets focus falling to the page body); archiving `DEV-0003` and `DEV-0004` focuses `DEV-0002`, and archiving `DEV-0001` and `DEV-0004` focuses the Backlog fold button (targets the two fallbacks of the removal focus)
+
+**Files:**
+
+- Create: `web/src/composables/useBatchEdits.js`
+- Modify: `web/src/composables/usePlanningBatchEdits.js`, `web/src/composables/useBoardBatchEdits.js`, `web/src/composables/useBoardBatch.js`, `web/src/composables/useBatchItems.js`, `web/src/composables/usePlanningSelectionBar.js`, `web/src/composables/usePlanningRowMenuItems.js`, `web/src/composables/useBoardSelectionBar.js`, `web/src/composables/useBoardSelectionMenu.js`, `web/src/components/board/BoardSelectionBar.vue`, `web/src/composables/useTicketContextMenu.js`, `web/src/composables/useBatch.js`, `web/src/composables/useTicketRemoval.js`
+- Test: `web/tests/useBoardBatchEdits.test.js`
+
+**Interfaces:**
+
+- Produces:
+
+  ```
+  useBatchEdits({ frame, selected, write, skip, placeOf, focusCode, focusPlace }) => { setField, archive, remove }
+    frame: { run, cardOf, advance, isBusy }   the page's batch frame
+    selected: Ref<string[]>                   the page's selection, in its order
+    write: (code, fields, outcome) => Promise<object | null>
+    skip?: (code) => boolean                  a ticket the page stopped showing during an edit batch
+    placeOf: (code) => { place, codes: string[] }   where a ticket is drawn, and the codes drawn there
+    focusCode: (code) => void | Promise<void>
+    focusPlace: (place) => void | Promise<void>
+  useBatchItems(selected, cardOf) adds:
+    removalItems: ({ disabled }?) => MenuItem[]   Archive, then Delete permanently in the danger color
+    pickOf: (key) => { field, value } | null      a `priority:` or `assignee:` key split on its first colon
+  ```
+
+- [ ] **Step 1: Share the edit and removal batches.** Create `useBatchEdits.js` from the body both edit composables hold today: `say`, `setField` (the skip of a ticket that has the value, the loop with `advance`, `skip(code)` when given, the report through `editSentence`), `removeAll` (the guard, the cards for the confirmation, the place snapshot through `placeOf`, the opener, the loop through `erase(code, { isSilent: true })`, the report through `removalSentence`, the restore), `archive` and `remove`. The focus search is a pure helper above the composable that returns the kept code after the last removed code in its place, else the kept code before the first removed code in its place, else null; the restore calls `focusCode` with it, or `focusPlace` with the first removed code's place when it is null, or the opener when nothing was removed. `usePlanningBatchEdits` passes its frame, `usePlanningSelection().selected`, `frame.write`, a place of the group and its shown rows, and focus through `rowSelector` and `chevronSelector`. `useBoardBatchEdits` passes its frame, the board selection, the shared write with its `cardOf` and `onConflict`, `skip` as a code `isSelected` no longer holds, a place of the lane and its drawn codes from `openColumns`, `focusCard` and `focusToggle`.
+- [ ] **Step 2: Keep focus when the filters hide an edit.** The board frame's default restore in `useBoardBatch.js` follows `restoreFocus` in `usePlanningBatch.js`: after a tick, focus the element that had it when it is still connected and the bar is not leaving (the bar is leaving when the selection is empty and that element is inside `[role="toolbar"]`); else focus the first code of the batch whose card is drawn (`focusCard`); else `focusToggle` of the lane of the batch's first card.
+- [ ] **Step 3: Share the menu rows and the pick split.** `useBatchItems` gains `removalItems` and `pickOf`. `usePlanningSelectionBar.js`, `usePlanningRowMenuItems.js`, `useBoardSelectionBar.js` and `useBoardSelectionMenu.js` build their Archive and Delete permanently rows with `removalItems` and split their `priority:` and `assignee:` keys with `pickOf`. The labels of each page stay as they are.
+- [ ] **Step 4: The bar's small fixes.** In `BoardSelectionBar.vue` the divider after Move to takes `v-if="!isPhone"`, as the approved mockup hides it at 760 px and narrower. In `useBoardSelectionBar.js` the two menu names count with `useFormat().count`: "Priority of 1 ticket" and "Assign 1 ticket to" for one card, "Priority of 3 tickets" and "Assign 3 tickets to" for three. Rewrap the comment lines past 120 columns in `useTicketContextMenu.js` (the selection menu sentences) and `useBatch.js`. The docblock of `useTicketRemoval` names every caller: the drawer, the board card menu, the Epics menu, the Planning row menu and both pages' batches.
+- [ ] **Step 5: The tests.** In `web/tests/useBoardBatchEdits.test.js`, the `archiveTicket` mocks stop removing cards from `useBoard().tickets`, which `useTicketWrites().archive` does itself, so the check that archived cards are off the board can fail. Add `archiving DEV-0003 and DEV-0004 focuses DEV-0002, the card above the first` and `archiving DEV-0001 and DEV-0004 focuses the Backlog fold button`, and `an edit the filters hide puts focus on the fold button of the first card's lane`, with the board filtered to unassigned cards, `DEV-0002` and `DEV-0003` selected and the Assign to pick `maria` started from a bar button.
+- [ ] **Step 6: Run and commit.** Run in `/storage/development/lioneil/diskette/web`: `npm test`, `npm run lint`, `npm run lint:rules`. Commit as `refactor(web): share the edit and removal batches of both pages` for Steps 1 and 3 and `fix(web): keep focus and the phone bar right after a board batch` for Steps 2, 4 and 5.
 
 ### Testing
 
