@@ -158,8 +158,8 @@ The board gains `setField`, `archive` and `remove` on its selection, with the Pl
     selected: MaybeRefOrGetter<string[]>
   ```
 
-- [ ] **Step 1: Move the write.** Create `useBatchWrite.js` with `NEIGHBOR_FIELDS`, `same` and `isUnchanged` above `useBatchWrite`, moved from `usePlanningBatch.js` as they are. `write` keeps the body of `usePlanningBatch().write`, in this order: `saveEdit` with `cardOf(code).hash` and `''`; on `result.conflict`, `getTicket(code)` caught to `null`, and one more `saveEdit` with `fresh.hash` when `fresh`, `cardOf(code)` and `isUnchanged(card, toCard(fresh))` all hold; if still `result.conflict`, `await onConflict(code, fresh)`, push `{ code, conflict: true }` and return `null`; on `result.error`, push `{ code, message: result.error.message }` and return `null`; else push `code` to `outcome.moved` and return `result.saved`. In `usePlanningBatch.js`, `write(code, fields, outcome)` calls it with `{ cardOf, onConflict: (c) => settleConflict(c, { warn: false }) }`, and the three helpers and the `getTicket` import leave the file.
-- [ ] **Step 2: Move the sentences.** In `useBatch.js`, add `editSentence({ field, value, one, outcome })` with the body of `sentence` in `usePlanningBatchEdits.js` (it reads `moved` and `refused` from `outcome`), and `removalSentence({ done, fail, one, outcome })` with the text `removeAll`'s `report` builds today:
+- [x] **Step 1: Move the write.** Create `useBatchWrite.js` with `NEIGHBOR_FIELDS`, `same` and `isUnchanged` above `useBatchWrite`, moved from `usePlanningBatch.js` as they are. `write` keeps the body of `usePlanningBatch().write`, in this order: `saveEdit` with `cardOf(code).hash` and `''`; on `result.conflict`, `getTicket(code)` caught to `null`, and one more `saveEdit` with `fresh.hash` when `fresh`, `cardOf(code)` and `isUnchanged(card, toCard(fresh))` all hold; if still `result.conflict`, `await onConflict(code, fresh)`, push `{ code, conflict: true }` and return `null`; on `result.error`, push `{ code, message: result.error.message }` and return `null`; else push `code` to `outcome.moved` and return `result.saved`. In `usePlanningBatch.js`, `write(code, fields, outcome)` calls it with `{ cardOf, onConflict: (c) => settleConflict(c, { warn: false }) }`, and the three helpers and the `getTicket` import leave the file.
+- [x] **Step 2: Move the sentences.** In `useBatch.js`, add `editSentence({ field, value, one, outcome })` with the body of `sentence` in `usePlanningBatchEdits.js` (it reads `moved` and `refused` from `outcome`), and `removalSentence({ done, fail, one, outcome })` with the text `removeAll`'s `report` builds today:
 
   ```
   let text = `${done} ${one ?? count(moved.length, 'ticket')}`;
@@ -168,15 +168,15 @@ The board gains `setField`, `archive` and `remove` on its selection, with the Pl
   ```
 
   `usePlanningBatchEdits.js` calls both and drops its `sentence`; its `say`, its guards and its `report` conditions stay.
-- [ ] **Step 3: Move the items.** Create `useBatchItems(selected, cardOf)` with `prefixed` above it and `shared(field)` reading `toValue(selected)`, from `usePlanningBatchItems.js`; the team comes from `useMeta().meta.value?.team ?? []`. `usePlanningBatchItems` returns `useBatchItems(usePlanningSelection().selected, usePlanningBatch().cardOf)`.
-- [ ] **Step 4: Run the Planning tests.** Run in `/storage/development/lioneil/diskette/web`:
+- [x] **Step 3: Move the items.** Create `useBatchItems(selected, cardOf)` with `prefixed` above it and `shared(field)` reading `toValue(selected)`, from `usePlanningBatchItems.js`; the team comes from `useMeta().meta.value?.team ?? []`. `usePlanningBatchItems` returns `useBatchItems(usePlanningSelection().selected, usePlanningBatch().cardOf)`.
+- [x] **Step 4: Run the Planning tests.** Run in `/storage/development/lioneil/diskette/web`:
 
   ```
   npx vitest run tests/usePlanningBatchEdits.test.js tests/usePlanningBatchMoves.test.js tests/usePlanningRowMenu.test.js tests/PlanningSelectionBar.test.js
   ```
 
   Expect every case to pass unchanged.
-- [ ] **Step 5: Commit.** `refactor(web): share the batch write, sentences and selection items`
+- [x] **Step 5: Commit.** `refactor(web): share the batch write, sentences and selection items`
 
 ### Task 2: The board's batch frame
 
@@ -205,16 +205,16 @@ The board gains `setField`, `archive` and `remove` on its selection, with the Pl
     restore?: (before: HTMLElement | null, codes: string[]) => Promise<void>
   ```
 
-- [ ] **Step 1: Lift the frame.** `run` keeps the body of `useBoardBatchMoves`'s `run`: the guard (`canWrite`, `!isBusy`, a selection), `codes = selected.value.slice()`, `before = document.activeElement`, `progress.value = { done: 0, total: codes.length, verb }`, `hold()`, `await work(codes, outcome)` in a `try` with `progress.value = null` and `release()` in its `finally`, then `report(codes, outcome)`, then `await restore(before, codes)` when given, else a tick and `before.focus({ preventScroll: true })` when `before` is still connected.
-- [ ] **Step 2: Put the moves on it.** In `useBoardBatchMoves.js`, `moveTo(column)` reads `focusedCode` from `document.activeElement?.closest?.('[data-card]')` before calling `run`, then calls `run(work, { verb: 'Moving', report, restore: (before) => restoreFocus(before, focusedCode, column) })`. Its `report` toasts and announces `summary(outcome, columnTitle(column))` when the outcome holds any code, as today. Its `cardOf` and `run` leave the file.
-- [ ] **Step 3: Run the board tests.** Run in `/storage/development/lioneil/diskette/web`:
+- [x] **Step 1: Lift the frame.** `run` keeps the body of `useBoardBatchMoves`'s `run`: the guard (`canWrite`, `!isBusy`, a selection), `codes = selected.value.slice()`, `before = document.activeElement`, `progress.value = { done: 0, total: codes.length, verb }`, `hold()`, `await work(codes, outcome)` in a `try` with `progress.value = null` and `release()` in its `finally`, then `report(codes, outcome)`, then `await restore(before, codes)` when given, else a tick and `before.focus({ preventScroll: true })` when `before` is still connected.
+- [x] **Step 2: Put the moves on it.** In `useBoardBatchMoves.js`, `moveTo(column)` reads `focusedCode` from `document.activeElement?.closest?.('[data-card]')` before calling `run`, then calls `run(work, { verb: 'Moving', report, restore: (before) => restoreFocus(before, focusedCode, column) })`. Its `report` toasts and announces `summary(outcome, columnTitle(column))` when the outcome holds any code, as today. Its `cardOf` and `run` leave the file.
+- [x] **Step 3: Run the board tests.** Run in `/storage/development/lioneil/diskette/web`:
 
   ```
   npx vitest run tests/useBoardBatchMoves.test.js tests/useTicketContextMenu.test.js
   ```
 
   Expect every case to pass unchanged.
-- [ ] **Step 4: Commit.** `refactor(web): lift the board batch frame out of the moves`
+- [x] **Step 4: Commit.** `refactor(web): lift the board batch frame out of the moves`
 
 ### Task 3: Edit, archive and delete the board's selection
 
@@ -231,30 +231,30 @@ The board gains `setField`, `archive` and `remove` on its selection, with the Pl
 - Consumes: `useBoardBatch() => { run, cardOf, advance, isBusy, reasons }` with `run(work, { verb, report, restore })`; `useBatch().editSentence({ field, value, one, outcome })` and `removalSentence({ done, fail, one, outcome })`; `useBatchWrite().write(code, fields, outcome, { cardOf, onConflict })`; `useTicketWrites() => { archive(code, { isSilent }), remove(code, { isSilent }), preview(code, fields), toCard(ticket) }`, where a silent archive or remove resolves `{}` or `{ error }`; `useTicketRemoval(writes) => { confirmArchiveAll(cards), confirmDeleteAll(cards) }` taking `{ code, title, points }[]` and resolving whether the user confirmed; `useBoardSelection() => { selected, isSelected }`; `useBoardView() => { openColumns }`, each `{ name, tickets }` in board order; `useBoardFocus() => { focusCard(code), focusToggle(column) }`; `useToast().toast(text, kind)`; `useAnnounce().announce(text)`; `useMeta() => { canWrite }`.
 - Produces: `useBoardBatchEdits() => { setField: (field: 'priority' | 'assignee', value: string) => Promise<void>, archive: () => Promise<void>, remove: () => Promise<void> }`.
 
-- [ ] **Step 1: Write the tests.** Model the file on `web/tests/useBoardBatchMoves.test.js` (its `seed`, `ticket`, `select`, `toasts` helpers and the `useLiveUpdates` mock) and mock `useConfirmDialog` as `web/tests/usePlanningBatchEdits.test.js` does, with `editTicket`, `getTicket`, `archiveTicket` and `deleteTicket` mocked from `@/api/tickets.js`. The seed has `DEV-0001` in backlog, `DEV-0002` and `DEV-0003` in todo (in that order), `DEV-0004` in in-progress with priority High, and `DEV-0005` and `DEV-0006` in done. Cases:
+- [x] **Step 1: Write the tests.** Model the file on `web/tests/useBoardBatchMoves.test.js` (its `seed`, `ticket`, `select`, `toasts` helpers and the `useLiveUpdates` mock) and mock `useConfirmDialog` as `web/tests/usePlanningBatchEdits.test.js` does, with `editTicket`, `getTicket`, `archiveTicket` and `deleteTicket` mocked from `@/api/tickets.js`. The seed has `DEV-0001` in backlog, `DEV-0002` and `DEV-0003` in todo (in that order), `DEV-0004` in in-progress with priority High, and `DEV-0005` and `DEV-0006` in done. Cases:
   - `writes a priority in board order across lanes and skips a card that has it`: select `DEV-0004`, `DEV-0002`, `DEV-0001`; `setField('priority', 'High')`; expect `editTicket` called for `DEV-0001` then `DEV-0002` with `{ priority: 'High' }` and the cards' hashes, never for `DEV-0004`, and the toast `['Set priority High on 2 tickets', 'success']`.
   - `keeps a card changed elsewhere selected, shows its new values and names it`: `editTicket` rejects `DEV-0002` with status 409, `getTicket` answers `DEV-0002` with the title `Changed elsewhere`; select `DEV-0001`, `DEV-0002`, `DEV-0003`; `setField('priority', 'Low')`; expect the toast `['Set priority Low on 2 of 3 tickets. DEV-0002 changed elsewhere.', 'warning']`, `DEV-0002` still selected, and its card's title `Changed elsewhere`.
   - `archives in board order, keeps a refused card selected and focuses the card below the last archived one`: draw the lanes as the move test's focus block does, with `DEV-0002` and `DEV-0003` drawn in todo; `archiveTicket` rejects `DEV-0005` with the message `no ticket DEV-0005`; select `DEV-0001`, `DEV-0002`, `DEV-0005`; `archive()`; expect `archiveTicket` called for `DEV-0001`, `DEV-0002`, `DEV-0005` in that order, the toast `['Archived 2 of 3 tickets. No ticket DEV-0005.', 'warning']`, `DEV-0005` still selected, `DEV-0001` and `DEV-0002` off the board, and focus on `[data-card="DEV-0003"]`. The last archived card in board order is `DEV-0002`, and `DEV-0003` is below it in todo.
   - `sends nothing and keeps the selection when the user cancels`: the confirm resolves false; select `DEV-0002`, `DEV-0003`; `remove()`; expect no `deleteTicket` call, both still selected, and the confirm asked with `typed: '2'`.
-- [ ] **Step 2: Implement.** `useBoardBatchEdits.js` mirrors `usePlanningBatchEdits.js`:
+- [x] **Step 2: Implement.** `useBoardBatchEdits.js` mirrors `usePlanningBatchEdits.js`:
   - `say(text, refused)` toasts as a warning when any ticket was refused, else as a success, and announces the same text.
   - `setField(field, value)` runs the frame with the verb `Updating`. Inside, a card whose `(card[field] ?? '') === value` goes to `outcome.stayed` with no write and no step of `progress`; for the rest, `advance(i + 1, rest.length)`, skip a code that `cardOf` no longer finds or that `isSelected` no longer holds (a filter or a collapse hid it during the batch, as `moveTo` skips it), and `write(code, { [field]: value }, outcome, { cardOf, onConflict })`. `onConflict(code, fresh)` calls `preview(code, toCard(fresh))` when `fresh` is not null. `report` says `editSentence(...)` when the outcome holds any code, with `one` set to the code when one ticket is selected.
   - `archive()` and `remove()` share one `removeAll(verb, confirm, erase, words)`, which returns at once when the viewer cannot write, a batch runs or nothing is selected. It snapshots the selected cards as `{ code, title, points }`, and for each code its lane name and the codes drawn in that lane (`openColumns` by `card.column`), and the opener (`document.activeElement`), then awaits `confirm(cards)` and returns when it is false. The work calls `erase(code, { isSilent: true })` per code in board order with `advance`, skipping a code `cardOf` no longer finds, and records `{ code, message: result.error.message }` for an error and the code in `moved` otherwise. `report` says `removalSentence({ ...words, one, outcome })` when any code was moved or refused. `restore` waits a tick and focuses, from the snapshots, the first code after the last removed code in its lane that was not removed (`focusCard`), else the nearest code before the first removed code in its lane that was not removed (`focusCard`), else `focusToggle` of that first lane; with nothing removed, the opener when still connected, else `before`.
   - `archive` passes `'Archiving'`, `confirmArchiveAll`, `writes.archive` and `{ done: 'Archived', fail: 'archive' }`; `remove` passes `'Deleting'`, `confirmDeleteAll`, `writes.remove` and `{ done: 'Deleted', fail: 'delete' }`.
-- [ ] **Step 3: Run the tests.** Run in `/storage/development/lioneil/diskette/web`:
+- [x] **Step 3: Run the tests.** Run in `/storage/development/lioneil/diskette/web`:
 
   ```
   npx vitest run tests/useBoardBatchEdits.test.js tests/useBoardBatchMoves.test.js
   ```
 
   Expect every case to pass. Then break the focus fallback (make `restore` skip the card below) and run the archive case again to see it fail, and restore the line.
-- [ ] **Step 4: Commit.** `feat(web): edit, archive and delete the board's selected cards`
+- [x] **Step 4: Commit.** `feat(web): edit, archive and delete the board's selected cards`
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/useBoardBatchEdits.test.js`: the priority batch across lanes with a skip, the conflict kept selected and refreshed, the archive with a refusal and the focus below, the cancelled delete. The Planning and board tests named in Global constraints pass unchanged.
+- [x] **Unit** · `web/tests/useBoardBatchEdits.test.js`: the priority batch across lanes with a skip, the conflict kept selected and refreshed, the archive with a refusal and the focus below, the cancelled delete. The Planning and board tests named in Global constraints pass unchanged.
 - [x] **Feature** · N/A: the web board has no feature-level suite; the Phase 2 Manual drives the batches in a real browser.
-- [ ] **Verification** · Run the full web suite, lint and build from `/storage/development/lioneil/diskette/web`, with no failure and no warning:
+- [x] **Verification** · Run the full web suite, lint and build from `/storage/development/lioneil/diskette/web`, with no failure and no warning:
 
   ```
   npm test
@@ -263,7 +263,7 @@ The board gains `setField`, `archive` and `remove` on its selection, with the Pl
   npm run build
   ```
 
-  The spec's VP items are proved in Phase 2, where the UI reaches these batches.
+  The spec's VP items are proved in Phase 2, where the UI reaches these batches. 2026-12-11: 240 files and 2750 tests passed, lint, lint:rules (260 passed) and build exit 0 (142 KB gzipped).
 
 ##### Manual *(covers no VP: the UI calls the batches in Phase 2)*
 
