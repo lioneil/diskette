@@ -62,10 +62,7 @@ beforeEach(() => {
   confirm.ask.mockResolvedValue(true);
   editTicket.mockImplementation(async (code, fields) => ({ ...card(code), ...fields, hash: 'saved' }));
   getTicket.mockImplementation(async (code) => ({ ...card(code) }));
-  archiveTicket.mockImplementation(async (code) => {
-    useBoard().tickets.value = useBoard().tickets.value.filter((t) => t.code !== code);
-    return {};
-  });
+  archiveTicket.mockResolvedValue({});
   deleteTicket.mockResolvedValue({});
 });
 
@@ -103,9 +100,10 @@ describe('editing the selected cards', () => {
   });
 });
 
-describe('removing the selected cards', () => {
-  const draw = () => {
-    document.body.innerHTML = columns
+const draw = () => {
+  document.body.innerHTML =
+    '<div role="toolbar"><button id="bar-button"></button></div>' +
+    columns
       .map(
         (c) =>
           `<section data-kanban-column><ul data-column="${c.name}">${useBoard()
@@ -114,13 +112,13 @@ describe('removing the selected cards', () => {
             .join('')}</ul><button data-column-toggle></button></section>`,
       )
       .join('');
-  };
+};
 
+describe('removing the selected cards', () => {
   it('archives in board order, keeps a refused card selected and focuses the card below the last archived one', async () => {
     draw();
     archiveTicket.mockImplementation(async (code) => {
       if (code === 'DEV-0005') throw refuse(404, 'no ticket DEV-0005');
-      useBoard().tickets.value = useBoard().tickets.value.filter((t) => t.code !== code);
       document.querySelector(`[data-card="${code}"]`)?.remove();
       return {};
     });
@@ -134,6 +132,30 @@ describe('removing the selected cards', () => {
     expect(document.activeElement).toBe(document.querySelector('[data-card="DEV-0003"]'));
   });
 
+  // Archives each code and takes its card off the drawn board, as the board does once the ticket is gone.
+  const archiveAndErase = () =>
+    archiveTicket.mockImplementation(async (code) => {
+      document.querySelector(`[data-card="${code}"]`)?.remove();
+      return {};
+    });
+
+  it('focuses the card above the first archived one when none below the last stays', async () => {
+    draw();
+    archiveAndErase();
+    select('DEV-0003', 'DEV-0004');
+    await useBoardBatchEdits().archive();
+    expect(document.activeElement).toBe(document.querySelector('[data-card="DEV-0002"]'));
+  });
+
+  it('focuses the fold button of the lane when no card stays near the archived ones', async () => {
+    draw();
+    archiveAndErase();
+    select('DEV-0001', 'DEV-0004');
+    await useBoardBatchEdits().archive();
+    const backlog = document.querySelector('[data-column="backlog"]').closest('[data-kanban-column]');
+    expect(document.activeElement).toBe(backlog.querySelector('[data-column-toggle]'));
+  });
+
   it('sends nothing and keeps the selection when the user cancels', async () => {
     confirm.ask.mockResolvedValue(false);
     select('DEV-0002', 'DEV-0003');
@@ -141,5 +163,24 @@ describe('removing the selected cards', () => {
     expect(deleteTicket).not.toHaveBeenCalled();
     expect(selected()).toEqual(['DEV-0002', 'DEV-0003']);
     expect(confirm.ask).toHaveBeenCalledWith(expect.objectContaining({ typed: '2' }));
+  });
+});
+
+describe('an edit the filters hide', () => {
+  it("puts focus on the fold button of the first card's lane", async () => {
+    draw();
+    const { filters, NONE } = useBoardView();
+    filters.assignee = [NONE];
+    editTicket.mockImplementation(async (code, fields) => {
+      document.querySelector(`[data-card="${code}"]`)?.remove();
+      return { ...card(code), ...fields, hash: 'saved' };
+    });
+    select('DEV-0002', 'DEV-0003');
+    const bar = /** @type {HTMLElement} */ (document.querySelector('#bar-button'));
+    bar.focus();
+    await useBoardBatchEdits().setField('assignee', 'maria');
+    filters.assignee = [];
+    const todo = document.querySelector('[data-column="todo"]').closest('[data-kanban-column]');
+    expect(document.activeElement).toBe(todo.querySelector('[data-column-toggle]'));
   });
 });

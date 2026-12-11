@@ -38,8 +38,8 @@ const sentence = (text) => {
  *   }) => string,
  * }} The count of the running batch with its verb (null when none runs), whether a batch is running, the function
  *   that moves the count on while keeping the verb, and the function that gives the reasons for the refused tickets
- *   of an outcome as one sentence, the sentence that says the result of a priority or assignee edit, and the sentence that
- *   says the result of an archive or a delete.
+ *   of an outcome as one sentence, the sentence that says the result of a priority or assignee edit, and the sentence
+ *   that says the result of an archive or a delete.
  */
 export const useBatch = () => {
   const { count } = useFormat();

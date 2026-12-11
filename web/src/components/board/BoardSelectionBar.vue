@@ -43,7 +43,7 @@ const {
     <SelectionBarMenu text="Move to" aria-label="Move to" :items="targets()" :disabled="isBusy" @pick="onPickTarget">
       <template #icon><IconColumns3 size="default" /></template>
     </SelectionBarMenu>
-    <Divider vertical />
+    <Divider v-if="!isPhone" vertical />
     <SelectionBarMenu
       text="Priority"
       :aria-label="priorityLabel"
