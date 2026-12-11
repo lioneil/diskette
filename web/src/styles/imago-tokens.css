@@ -21,6 +21,13 @@
   --text-dim: #646464;
   --heading: #1b2b52;
   --brand-ink: #020202; /* ext: the outline of the Diskette mark; cream in the dark blocks */
+  --brand-band-1: #4c994f; /* ext: the Diskette mark's label bands, top to bottom, the same in every theme */
+  --brand-band-2: #87bc46;
+  --brand-band-3: #f9c327;
+  --brand-band-4: #e07b29;
+  --brand-band-5: #c5424d;
+  --brand-band-6: #824983;
+  --brand-band-7: #705393;
 
   /* Brand accent: used as text AND as fill */
   --accent: #1848cc;
