@@ -63,9 +63,15 @@ Add Diskette's system tray icons and app icons, drawn from the approved mark, in
 
   ```
   make install
-  make install BINDIR=~/.diskette
-  sudo make install PREFIX=/usr/local
+  make install BINDIR="$HOME/.diskette"
   make uninstall
+  ```
+
+- For every user of the machine, the binary is built as the user and copied with `sudo`, so no build runs as root:
+
+  ```
+  make release
+  sudo install -m 755 diskette /usr/local/bin/diskette
   ```
 
 - `make install` prints a hint naming the folder when `BINDIR` is not on PATH, as on macOS, where `~/.local/bin` is not on it by default. `make uninstall` removes the binary it installed.
