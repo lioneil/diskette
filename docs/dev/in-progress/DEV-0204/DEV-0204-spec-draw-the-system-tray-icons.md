@@ -45,7 +45,7 @@ The first three were picked on the check page in this ticket's `mockup/` folder 
 - AC-7: When `make install` has installed the binary, it shall print `Installed` and the path, and if `BINDIR` is not on the PATH, it shall also print that the folder is not on the PATH and how to add it, and exit 0. (US-5)
 - AC-8: When the user runs `make uninstall`, the Makefile shall remove `$(DESTDIR)$(BINDIR)/diskette`, print `Removed` and the path, and remove nothing else. (US-8)
 - AC-9: The README's Getting started section shall install with `make install`, and show the `BINDIR` override, the system-wide copy with `sudo install` and `make uninstall`. (US-5, US-6, US-8)
-- AC-10: The check page in this ticket's folder shall show the committed files of `assets/tray/` on light and dark macOS menu bars, Windows taskbars, the Ubuntu top bar and KDE panels at 1x and 2x, and those of `assets/app/` on a light and a dark launcher. (US-1, US-2, US-3, US-4)
+- AC-10: The check page in this ticket's folder shall show the committed files of `assets/tray/` on light and dark macOS menu bars and Windows taskbars, the Ubuntu top bar and a dark KDE panel at 1x and 2x, and those of `assets/app/` on a light and a dark launcher. (US-1, US-2, US-3, US-4)
 
 ## Design
 
@@ -129,4 +129,4 @@ No new test, under the project's testing effort: the change adds image files and
 
 ## Amendments
 
-None yet.
+- 2026-12-12, implementation: AC-10 changed from "the Ubuntu top bar and KDE panels" to "the Ubuntu top bar and a dark KDE panel". The Linux files are cream for dark panels, as the Decisions say, so a light KDE panel shows nothing the user picks between.

@@ -58,10 +58,10 @@ Confidence notes: the drafts at 16, 24 and 32 px rendered crisp in the check pag
 - Create: `assets/tray/source/tray-16.svg`, `tray-20.svg`, `tray-22.svg`, `tray-24.svg`, `tray-32.svg`, `tray-48.svg`
 - Create: `assets/tray/trayTemplate.png`, `trayTemplate@2x.png`, `tray-light.ico`, `tray-dark.ico`, `tray.svg`, `tray-22.png`, `tray-24.png`, `tray-48.png`
 
-- [ ] **Step 1: Masters.** Copy the 16, 24 and 32 px drafts to `assets/tray/source/tray-16.svg`, `tray-24.svg` and `tray-32.svg` unchanged. Draw `tray-20.svg`, `tray-22.svg` and `tray-48.svg` in the same form: one `<path fill="#000000" fill-rule="evenodd">` on a view box of the size, `shape-rendering="crispEdges"`, whole-number coordinates only, the body with a 1 or 2 px margin and the top right corner cut in one pixel steps, the shutter hole with its solid slot, and the label window with 1 px stripes inset 1 px from its sides, 1 px apart, as many as fit (3 at 20 and 22 px, 7 at 48 px, one per band). At 48 px the outline and the slot may be 2 or 3 px wide, in proportion to the 32 px drawing.
-- [ ] **Step 2: Render.** For each size and color, render the master with the fill recolored, at 1x on a transparent background, and crop, with the `google-chrome --headless=new ... --default-background-color=00000000` and `convert ... -crop` commands of `docs/wiki/brand.md`. Then threshold the alpha (`-channel A -threshold 50% +channel`), so every pixel is fully opaque or fully transparent, and set every transparent pixel's color to 0 (`-background black -alpha background`).
-- [ ] **Step 3: Pack.** `trayTemplate.png` (16, black), `trayTemplate@2x.png` (32, black), `tray-22.png`, `tray-24.png`, `tray-48.png` (cream); `tray-light.ico` from the 16, 20, 24 and 32 px renders in ink and `tray-dark.ico` from the same in cream, with `convert f16.png f20.png f24.png f32.png out.ico`. `tray.svg` is `source/tray-16.svg` with the fill set to `#f2e9cf`.
-- [ ] **Step 4: Check.**
+- [x] **Step 1: Masters.** Copy the 16, 24 and 32 px drafts to `assets/tray/source/tray-16.svg`, `tray-24.svg` and `tray-32.svg` unchanged. Draw `tray-20.svg`, `tray-22.svg` and `tray-48.svg` in the same form: one `<path fill="#000000" fill-rule="evenodd">` on a view box of the size, `shape-rendering="crispEdges"`, whole-number coordinates only, the body with a 1 or 2 px margin and the top right corner cut in one pixel steps, the shutter hole with its solid slot, and the label window with 1 px stripes inset 1 px from its sides, 1 px apart, as many as fit (3 at 20 and 22 px, 7 at 48 px, one per band). At 48 px the outline and the slot may be 2 or 3 px wide, in proportion to the 32 px drawing.
+- [x] **Step 2: Render.** For each size and color, render the master with the fill recolored, at 1x on a transparent background, and crop, with the `google-chrome --headless=new ... --default-background-color=00000000` and `convert ... -crop` commands of `docs/wiki/brand.md`. Then threshold the alpha (`-channel A -threshold 50% +channel`), so every pixel is fully opaque or fully transparent, and set every transparent pixel's color to 0 (`-background black -alpha background`).
+- [x] **Step 3: Pack.** `trayTemplate.png` (16, black), `trayTemplate@2x.png` (32, black), `tray-22.png`, `tray-24.png`, `tray-48.png` (cream); `tray-light.ico` from the 16, 20, 24 and 32 px renders in ink and `tray-dark.ico` from the same in cream, with `convert f16.png f20.png f24.png f32.png out.ico`. `tray.svg` is `source/tray-16.svg` with the fill set to `#f2e9cf`.
+- [x] **Step 4: Check.**
 
   ```
   identify assets/tray/*.png assets/tray/*.ico
@@ -70,7 +70,7 @@ Confidence notes: the drafts at 16, 24 and 32 px rendered crisp in the check pag
   ```
 
   Expect 16x16 and 32x32 templates, four frames of 16, 20, 24 and 32 in each ICO, the Linux PNGs at 22, 24 and 48, a maximum of 0 in each template channel, and in the histograms only the glyph color and fully transparent pixels.
-- [ ] **Step 5: Commit:** `feat: add the tray icons`.
+- [x] **Step 5: Commit:** `feat: add the tray icons`.
 
 ### Task 2: App icons
 
@@ -80,9 +80,9 @@ Confidence notes: the drafts at 16, 24 and 32 px rendered crisp in the check pag
 **Files:**
 - Create: `assets/app/diskette.svg`, `diskette-48.png`, `diskette-128.png`, `diskette-256.png`
 
-- [ ] **Step 1:** Copy `mockup/drafts/app-cream.svg` to `assets/app/diskette.svg` and the renders `app-cream-48.png`, `app-cream-128.png` and `app-cream-256.png` to `diskette-48.png`, `diskette-128.png` and `diskette-256.png`. Check the SVG has `width="164" height="164"` and its view box; re-render a PNG with the brand.md commands only if it fails the check below.
-- [ ] **Step 2: Check:** `identify assets/app/*.png` lists 48x48, 128x128 and 256x256 with alpha; `convert assets/app/diskette-256.png -format "%[fx:p{0,0}.a]" info:` prints 0.
-- [ ] **Step 3: Commit:** `feat: add the app icons`.
+- [x] **Step 1:** Copy `mockup/drafts/app-cream.svg` to `assets/app/diskette.svg` and the renders `app-cream-48.png`, `app-cream-128.png` and `app-cream-256.png` to `diskette-48.png`, `diskette-128.png` and `diskette-256.png`. Check the SVG has `width="164" height="164"` and its view box; re-render a PNG with the brand.md commands only if it fails the check below.
+- [x] **Step 2: Check:** `identify assets/app/*.png` lists 48x48, 128x128 and 256x256 with alpha; `convert assets/app/diskette-256.png -format "%[fx:p{0,0}.a]" info:` prints 0.
+- [x] **Step 3: Commit:** `feat: add the app icons`.
 
 ### Task 3: Check page
 
@@ -92,15 +92,21 @@ Confidence notes: the drafts at 16, 24 and 32 px rendered crisp in the check pag
 **Files:**
 - Create: `docs/dev/in-progress/DEV-0204/check.html`
 
-- [ ] **Step 1:** Build the page from `mockup/index.html`'s layout and strips, showing only the committed files through relative paths (`../../../../assets/tray/...`, `../../../../assets/app/...`): the templates on the light macOS bar and tinted white on the dark one, at 1x (`trayTemplate.png` at 16 CSS px) and 2x (`trayTemplate@2x.png` at 16 CSS px); `tray-light.ico` on the light Windows taskbar and `tray-dark.ico` on the dark one, at 16 and 24 CSS px; `tray.svg`, `tray-22.png` and `tray-24.png` on the Ubuntu top bar `#1d1d1d` and the dark KDE panel `#2a2e32`; `tray-48.png` and the masters magnified 8 times with `image-rendering: pixelated`; the app icons at 48, 128 and 256 px on a light launcher `#fafafa` and the dark app grid `#2c2c2c`. Title "Diskette tray and app icons"; no choice controls.
-- [ ] **Step 2:** Render it with headless Chrome at 1440 px wide and look at the screenshot: every image loads (no broken image), nothing overlaps.
-- [ ] **Step 3: Commit:** `docs: add the DEV-0204 icon check page` (a docs-only commit may name the code).
+- [x] **Step 1:** Build the page from `mockup/index.html`'s layout and strips, showing only the committed files through relative paths (`../../../../assets/tray/...`, `../../../../assets/app/...`): the templates on the light macOS bar and tinted white on the dark one, at 1x (`trayTemplate.png` at 16 CSS px) and 2x (`trayTemplate@2x.png` at 16 CSS px); `tray-light.ico` on the light Windows taskbar and `tray-dark.ico` on the dark one, at 16 and 24 CSS px; `tray.svg`, `tray-22.png` and `tray-24.png` on the Ubuntu top bar `#1d1d1d` and the dark KDE panel `#2a2e32`; `tray-48.png` and the masters magnified 8 times with `image-rendering: pixelated`; the app icons at 48, 128 and 256 px on a light launcher `#fafafa` and the dark app grid `#2c2c2c`. Title "Diskette tray and app icons"; no choice controls.
+- [x] **Step 2:** Render it with headless Chrome at 1440 px wide and look at the screenshot: every image loads (no broken image), nothing overlaps.
+- [x] **Step 3: Commit:** `docs: add the DEV-0204 icon check page` (a docs-only commit may name the code).
 
 ### Testing
 
-- [ ] **Unit** · N/A: image files, no logic (CLAUDE.md, Testing effort).
-- [ ] **Feature** · N/A: nothing runs the icons yet.
-- [ ] **Verification** · Spec VP-1, the user's confirmation excepted, which is the User Testing Guide's.
+- [x] **Unit** · N/A: image files, no logic (CLAUDE.md, Testing effort).
+- [x] **Feature** · N/A: nothing runs the icons yet.
+- [x] **Verification** · Spec VP-1, the user's confirmation excepted, which is the User Testing Guide's. Run 2026-12-12 on c782c63a: `identify` lists every size and frame; template channel maxima `0 0 0` for both; `tray-dark.ico` holds only `#F2E9CF` and fully transparent pixels; no fraction in the masters; `check.html` at 1440 px shows every file on every bar.
+  - AC-1: pass (VP-1)
+  - AC-2: pass (VP-1)
+  - AC-3: pass (VP-1)
+  - AC-4: pass (VP-1)
+  - AC-5: pass (VP-1)
+  - AC-10: pass (VP-1), pending the user's confirmation on the check page
 
 ##### Manual *(covers VP-1)*
 
@@ -117,7 +123,7 @@ Confidence notes: the drafts at 16, 24 and 32 px rendered crisp in the check pag
    convert assets/tray/trayTemplate@2x.png -channel RGB -separate -format "%[fx:maxima]\n" info:
    ```
 
-4. Run `grep -o 'd="[^"]*"' assets/tray/source/*.svg | grep -c '\.'` and expect `0`: no coordinate has a fraction.
+4. Run `grep -ho 'd="[^"]*"' assets/tray/source/*.svg | grep -c '\.'` and expect `0`: no coordinate has a fraction.
 5. Render `docs/dev/in-progress/DEV-0204/check.html` at 1440 px with headless Chrome and expect every strip to show its icon.
 
 ## Phase 2: make install and the docs
