@@ -7,9 +7,10 @@ const PLAIN_ARCHIVE_MESSAGE = 'It moves to the archived column, hidden from the 
 const PLAIN_ARCHIVE_ALL_MESSAGE = 'They move to the archived column, hidden from the board.';
 
 /**
- * The confirmations before a ticket is archived or deleted, shared by the drawer and the Planning row menu. Each asks
- * first, runs the write on a yes and resolves whether the ticket is gone. The archive confirmation of an epic with
- * tickets says they keep it as their epic, counting them as the Epics card does, with the hidden columns left out.
+ * The confirmations before a ticket is archived or deleted, used by the drawer, the board card menu, the Epics menu, the
+ * Planning row menu and the selection batches of both pages. Each asks first, runs the write on a yes and resolves
+ * whether the ticket is gone. The archive confirmation of an epic with tickets says they keep it as their epic,
+ * counting them as the Epics card does, with the hidden columns left out.
  *
  * @param {{ archive: (code: string) => Promise<boolean | object>, remove: (code: string) => Promise<boolean | object> }} writes - The
  *   ticket write store from `useTicketWrites`.

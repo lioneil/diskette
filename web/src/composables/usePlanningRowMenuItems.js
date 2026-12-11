@@ -1,5 +1,4 @@
 import { nextTick } from 'vue';
-import IconArchive from '@/components/icons/IconArchive.vue';
 import IconArrowDownToLine from '@/components/icons/IconArrowDownToLine.vue';
 import IconArrowUpDown from '@/components/icons/IconArrowUpDown.vue';
 import IconArrowUpToLine from '@/components/icons/IconArrowUpToLine.vue';
@@ -7,7 +6,6 @@ import IconExternalLink from '@/components/icons/IconExternalLink.vue';
 import IconLink from '@/components/icons/IconLink.vue';
 import IconSignal from '@/components/icons/IconSignal.vue';
 import IconTimer from '@/components/icons/IconTimer.vue';
-import IconTrash2 from '@/components/icons/IconTrash2.vue';
 import IconUser from '@/components/icons/IconUser.vue';
 import { useBoard } from '@/composables/useBoard.js';
 import { useClipboard } from '@/composables/useClipboard.js';
@@ -56,7 +54,7 @@ export const usePlanningRowMenuItems = (menu = null) => {
   const { moveTo, toEdge: batchToEdge } = usePlanningBatchMoves();
   const { isBusy } = usePlanningBatch();
   const { setField, archive, remove } = usePlanningBatchEdits();
-  const { priorityItems, assigneeItems } = usePlanningBatchItems();
+  const { priorityItems, assigneeItems, removalItems, pickOf } = usePlanningBatchItems();
   const { confirmArchive, confirmDelete } = useTicketRemoval(useTicketWrites());
   const { copyTicketLink } = useClipboard();
   const { open } = useTicketRoute();
@@ -104,8 +102,7 @@ export const usePlanningRowMenuItems = (menu = null) => {
         disabled: isBusy.value,
       },
       { separator: true },
-      { key: 'archive', label: 'Archive', icon: IconArchive, disabled: isBusy.value },
-      { key: 'delete', label: 'Delete permanently', icon: IconTrash2, danger: true, disabled: isBusy.value },
+      ...removalItems({ disabled: isBusy.value }),
     ];
   };
 
@@ -151,11 +148,7 @@ export const usePlanningRowMenuItems = (menu = null) => {
     }
     list.push({ key: 'copy-link', label: 'Copy link', icon: IconLink });
     if (card && canWrite.value && from.state !== 'closed') {
-      list.push(
-        { separator: true },
-        { key: 'archive', label: 'Archive', icon: IconArchive },
-        { key: 'delete', label: 'Delete permanently', icon: IconTrash2, danger: true },
-      );
+      list.push({ separator: true }, ...removalItems());
     }
     return list;
   };
@@ -171,9 +164,9 @@ export const usePlanningRowMenuItems = (menu = null) => {
         if (group) moveTo(group);
       } else if (isBatch(code) && key === 'archive') archive();
       else if (isBatch(code) && key === 'delete') remove();
-      else if (isBatch(code) && (key.startsWith('priority:') || key.startsWith('assignee:'))) {
-        const [field, ...rest] = key.split(':');
-        setField(field, rest.join(':'));
+      else if (isBatch(code) && pickOf(key)) {
+        const { field, value } = pickOf(key);
+        setField(field, value);
       } else if (key === 'open') open(code);
       else if (key === 'copy-link') copyTicketLink(code);
       else if (key === 'top' || key === 'bottom') toEdge(code, key);
