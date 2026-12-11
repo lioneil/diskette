@@ -7,6 +7,8 @@ Diskette's mark is a hand-drawn floppy disk with a seven-band rainbow label; the
 - `docs/assets/branding/source/`: the originals, byte for byte as delivered: `logo.alt.svg` (the plain mark), `logo.svg` (the mark on a tilted patch, unused so far) and `wordmark.svg`.
 - `docs/assets/branding/`: `diskette-mark-light.svg`, `diskette-mark-dark.svg`, `diskette-wordmark-light.svg` and `diskette-wordmark-dark.svg`, for a light or a dark background.
 - `web/public/`: `favicon.svg`, `favicon.ico` and `apple-touch-icon.png`, linked from `web/index.html`.
+- `assets/tray/`: the tray icons, and `source/` with the hand-drawn master of each size.
+- `assets/app/`: the app icons, `diskette.svg` and its PNG renders.
 - `web/src/components/illustrations/IllustrationDiskette.vue`: the mark in the app bar, shown by `Brand.vue`.
 
 ## Colors
@@ -48,3 +50,48 @@ identify -format "%wx%h %[channels]\n" web/public/apple-touch-icon.png
 ```
 
 The ICO lists `16x16`, `32x32` and `48x48`, and the PNG `180x180 srgb` with no alpha.
+
+## Tray icons
+
+The tray icon is the floppy disk reduced to its striped label. Each size is drawn by hand on the pixel grid as one SVG path with `fill-rule="evenodd"` and `shape-rendering="crispEdges"`, with whole-number coordinates and no curves: the body from a 1 or 2 px margin, its top right corner cut in one pixel steps, the shutter hole at the top left of center with the slot a solid bar on its left, and the label window in the lower half with 1 px stripes inset 1 px from its side. The stripe count grows with the size: 2 at 16 px, 3 at 20, 22 and 24 px, 5 at 32 px and 7 at 48 px.
+
+The masters are `assets/tray/source/tray-16.svg`, `tray-20.svg`, `tray-22.svg`, `tray-24.svg`, `tray-32.svg` and `tray-48.svg`, drawn in black. Every tray file is rendered from them, so a change edits the drawing and never a PNG.
+
+| File | Sizes | Color |
+|---|---|---|
+| `trayTemplate.png`, `trayTemplate@2x.png` | 16, 32 | black `#000000` with alpha |
+| `tray-light.ico` | 16, 20, 24, 32 | ink `#020202` |
+| `tray-dark.ico` | 16, 20, 24, 32 | cream `#f2e9cf` |
+| `tray.svg` | 16 px view box | cream `#f2e9cf` |
+| `tray-22.png`, `tray-24.png`, `tray-48.png` | 22, 24, 48 | cream `#f2e9cf` |
+
+The macOS templates are black with alpha only, so macOS tints them for the menu bar. The Linux files are cream because the Ubuntu top bar is dark.
+
+Render each size as for the favicons, with the master's fill set to the color the file takes, then crop. Snap every pixel to fully opaque or fully transparent, so no gray edge remains:
+
+```
+google-chrome --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=1 --default-background-color=00000000 --window-size=200,200 --screenshot=shot-16.png file:///path/to/frame-16.html
+convert shot-16.png -crop 16x16+0+0 +repage -channel A -threshold 50% +channel -background black -alpha background frame-16.png
+```
+
+Pack the ICO frames:
+
+```
+convert frame-16.png frame-20.png frame-24.png frame-32.png tray-dark.ico
+```
+
+`tray.svg` is `tray-16.svg` with its fill set to cream. Check the result:
+
+```
+identify assets/tray/*.png assets/tray/*.ico
+```
+
+## App icons
+
+The app icon is the light mark over a cream disk, the polygon `10,8 117,8 153,46 157,148 150,155 10,153 7,150` in the mark's 164 unit view box, with the area outside the disk transparent. The files are `assets/app/diskette.svg` and its renders `diskette-48.png`, `diskette-128.png` and `diskette-256.png`. They are rendered from the SVG as the touch icon is, with headless Chrome at 1x and a crop, and keep alpha.
+
+Check the result:
+
+```
+identify -format "%f %wx%h %[channels]\n" assets/app/*.png
+```
