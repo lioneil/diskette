@@ -137,7 +137,7 @@ Confidence notes: the drafts at 16, 24 and 32 px rendered crisp in the check pag
 - Modify: `Makefile`
 - Modify: `README.md`
 
-- [ ] **Step 1: Variables.** Below `API_PORT ?= 7710` and its comment, add, each with a one-line comment above it in the file's style:
+- [x] **Step 1: Variables.** Below `API_PORT ?= 7710` and its comment, add, each with a one-line comment above it in the file's style:
 
   ```
   # Where make install puts the binary; set either on the command line.
@@ -146,7 +146,7 @@ Confidence notes: the drafts at 16, 24 and 32 px rendered crisp in the check pag
   ```
 
   Add `install uninstall` to the `.PHONY` line.
-- [ ] **Step 2: Targets,** after `release`:
+- [x] **Step 2: Targets,** after `release`:
 
   ```
   # Builds the release binary and installs it in BINDIR, under DESTDIR when it is set.
@@ -162,9 +162,9 @@ Confidence notes: the drafts at 16, 24 and 32 px rendered crisp in the check pag
   ```
 
   The `printf` keeps `$PATH` literal in the printed hint (`$$PATH` inside single quotes reaches the shell as `$PATH` and `printf` prints it as text).
-- [ ] **Step 3: README.** Replace "That builds the web board and embeds it in `./diskette`. Put the binary on your `PATH`, then make a project." and the `make build` block before it with: `make install` in a block; one sentence saying it builds the web board, embeds it in the binary and installs it in `~/.local/bin`, which Ubuntu puts on the PATH, and prints how to add the folder when it is not on the PATH; a sentence and block for another folder, `make install BINDIR="$HOME/.diskette"`; a sentence and block for every user of the machine, `make release` then `sudo install -m 755 diskette /usr/local/bin/diskette`; a sentence and block for `make uninstall`, with the same `BINDIR` when one was given; then "Then make a project." leading to the existing `diskette init` paragraph. Keep the sentence before the block naming Go 1.26 and Node.js.
-- [ ] **Step 4: Run** each command of the Manual below into scratch folders under `/tmp/claude-1000/s/263099521534/scratchpad/install/`, never the real `~/.local/bin` or `~/.diskette`.
-- [ ] **Step 5: Commit:** `feat: add make install and make uninstall`.
+- [x] **Step 3: README.** Replace "That builds the web board and embeds it in `./diskette`. Put the binary on your `PATH`, then make a project." and the `make build` block before it with: `make install` in a block; one sentence saying it builds the web board, embeds it in the binary and installs it in `~/.local/bin`, which Ubuntu puts on the PATH, and prints how to add the folder when it is not on the PATH; a sentence and block for another folder, `make install BINDIR="$HOME/.diskette"`; a sentence and block for every user of the machine, `make release` then `sudo install -m 755 diskette /usr/local/bin/diskette`; a sentence and block for `make uninstall`, with the same `BINDIR` when one was given; then "Then make a project." leading to the existing `diskette init` paragraph. Keep the sentence before the block naming Go 1.26 and Node.js.
+- [x] **Step 4: Run** each command of the Manual below into scratch folders under `/tmp/claude-1000/s/263099521534/scratchpad/install/`, never the real `~/.local/bin` or `~/.diskette`.
+- [x] **Step 5: Commit:** `feat: add make install and make uninstall`.
 
 ### Task 5: Brand wiki
 
@@ -174,14 +174,18 @@ Confidence notes: the drafts at 16, 24 and 32 px rendered crisp in the check pag
 **Files:**
 - Modify: `docs/wiki/brand.md`
 
-- [ ] **Step 1:** In "Where the files are", add `assets/tray/` (the tray icons and their `source/` masters) and `assets/app/` (the app icons). After "Rendering the ICO and the touch icon", add "Tray icons": the striped label drawing, hand-drawn per size on the pixel grid, the table of files, sizes and colors from the spec's Design, that the Linux files are cream for the Ubuntu top bar, and the render, threshold and pack commands Task 1 used. Then "App icons": the mark on the cream disk, the four files, and that they are rendered as the touch icon is. Keep the page's style: one paragraph per line, commands in fenced blocks.
-- [ ] **Step 2: Commit:** `docs: describe the tray and app icons`.
+- [x] **Step 1:** In "Where the files are", add `assets/tray/` (the tray icons and their `source/` masters) and `assets/app/` (the app icons). After "Rendering the ICO and the touch icon", add "Tray icons": the striped label drawing, hand-drawn per size on the pixel grid, the table of files, sizes and colors from the spec's Design, that the Linux files are cream for the Ubuntu top bar, and the render, threshold and pack commands Task 1 used. Then "App icons": the mark on the cream disk, the four files, and that they are rendered as the touch icon is. Keep the page's style: one paragraph per line, commands in fenced blocks.
+- [x] **Step 2: Commit:** `docs: describe the tray and app icons`.
 
 ### Testing
 
-- [ ] **Unit** · N/A: Makefile targets and docs (CLAUDE.md, Testing effort).
-- [ ] **Feature** · N/A: the Manual runs the targets.
-- [ ] **Verification** · Spec VP-2.
+- [x] **Unit** · N/A: Makefile targets and docs (CLAUDE.md, Testing effort).
+- [x] **Feature** · N/A: the Manual runs the targets.
+- [x] **Verification** · Spec VP-2. Run 2026-12-12 on 4aa1c2b3: `make -n install` shows the copy to `/home/lioneil/.local/bin/diskette`; `make install BINDIR=` a scratch folder off the PATH installs a working binary with mode 755 and prints the hint with its `export` line; with the folder on the PATH and a trailing slash, no hint; `make uninstall` prints `Removed` and leaves the folder; the README's Getting started section shows `make install`, the `BINDIR` example, the `sudo install` copy and `make uninstall`. The `DESTDIR` staging ran in the implementer's Manual (`stage/usr/bin/diskette`).
+  - AC-6: pass (VP-2)
+  - AC-7: pass (VP-2)
+  - AC-8: pass (VP-2)
+  - AC-9: pass (VP-2)
 
 ##### Manual *(covers VP-2)*
 
