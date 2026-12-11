@@ -368,7 +368,36 @@ Covered by: User Testing Guide steps 5 and 14.
 
 - [x] **Unit** · N/A: Phase 1's `web/tests/useBoardBatchEdits.test.js` covers the logic; these tasks wire it to the bar and the menu.
 - [x] **Feature** · N/A: the web board has no feature-level suite.
-- [ ] **Verification** · Spec VP-1 to VP-6. Run the full web suite, lint, the lint rules and the build from `/storage/development/lioneil/diskette/web` with no failure and no warning, then drive the Manual below in headless Chrome at 1440 px and 390 px, light and dark; tick only after Verified when holds for every VP (use the `verification` skill).
+- [x] **Verification** · Spec VP-1 to VP-6. Run the full web suite, lint, the lint rules and the build from `/storage/development/lioneil/diskette/web` with no failure and no warning, then drive the Manual below in headless Chrome at 1440 px and 390 px, light and dark; tick only after Verified when holds for every VP (use the `verification` skill).
+  - 2026-12-11: suite on af0ec71e, 240 files and 2753 tests passed (controller run); lint, lint:rules and the build exit 0 in the fix run on af0ec71e, to run again after sign-off. The guide was driven in headless Chrome at 1440, 700, 500 and 390 px, light, dark and Retro Dark, 19 steps, 3 corrected and re-driven, no defect. VP-6 was driven from a second LAN address.
+  - AC-1: pass (VP-1)
+  - AC-2: pass (VP-1)
+  - AC-3: pass (VP-1)
+  - AC-4: pass (VP-1)
+  - AC-5: pass (VP-1)
+  - AC-6: pass (VP-5)
+  - AC-7: pass (VP-2)
+  - AC-8: pass (VP-2, VP-5)
+  - AC-9: pass (VP-2)
+  - AC-10: pass (VP-2)
+  - AC-11: pass (VP-2)
+  - AC-12: pass (VP-3)
+  - AC-13: pass (VP-3)
+  - AC-14: pass (VP-3)
+  - AC-15: pass (VP-3)
+  - AC-16: pass (VP-3, VP-5)
+  - AC-17: pass (VP-2, VP-3)
+  - AC-18: pass (VP-2)
+  - AC-19: pass (VP-4)
+  - AC-20: pass (VP-4)
+  - AC-21: pass (VP-4)
+  - AC-22: pass (VP-2, VP-5)
+  - AC-23: pass (VP-3, VP-5)
+  - AC-24: pass (VP-2, VP-3, VP-5)
+  - AC-25: pass (VP-5)
+  - AC-26: pass (VP-2, VP-3)
+  - AC-27: pass (VP-6)
+  - AC-28: pass (VP-1)
 
 ##### Manual *(covers VP-1, VP-2, VP-3, VP-4, VP-5 and VP-6)*
 
@@ -384,7 +413,8 @@ Covered by: User Testing Guide steps 5 and 14.
 
 ## User Testing Guide
 
-*Needs you: starting the server (Setup step 3), and the viewer check in Checked for you, which needs a second device.*
+*Rehearsed 2026-12-11: driven once, 3 steps corrected and re-driven.*
+*Needs you: starting the server (Setup step 3).*
 
 The guide covers setting the priority and assignee of several cards, archiving and deleting them, the refusals, the card menu, the keyboard path, the phone bar and the live updates, on a demo project. It runs with a real mouse; steps that change the window width use the browser's responsive mode.
 
@@ -441,7 +471,7 @@ The guide covers setting the priority and assignee of several cards, archiving a
 4. Open Assign to. Expect lioneil, maria and Unassigned with none checked. Pick maria. Expect three PATCH requests in the order `BRD-0001`, `BRD-0005`, `BRD-0006`, the count reading "Updating 2 of 3" while they run, and the toast "Assigned 3 tickets to maria". Open Assign to and pick Unassigned. Expect "Unassigned 3 tickets". Pick Unassigned again. Expect no request and "Those tickets are already unassigned".
 5. An edit the filter hides. Open Assignee in the page header and pick Unassigned. Expect `BRD-0001`, `BRD-0005` and `BRD-0006` still shown and selected. Open Assign to on the bar and pick maria. Expect "Assigned 3 tickets to maria", the three cards gone from view, the bar gone, and focus on the Backlog lane's fold button. Press Clear in the page header. Expect the three cards back and unselected. Ctrl+click `BRD-0001`, `BRD-0005` and `BRD-0006` again.
 6. Right click `BRD-0005`. Expect the menu titled "3 tickets" with Move to, a separator, Priority and Assign to, a separator, Archive and Delete permanently, the last in the danger color. Open Priority and pick High. Expect three requests, the toast "Set priority High on 3 tickets", and focus on `BRD-0005`.
-7. A refusal. In the Network tab block requests matching `*/api/v1/events*`, then run in `/tmp/claude-1000/s/263099521534/scratchpad/board-demo`:
+7. A refusal. In the Network tab block requests matching `*/api/v1/events*`, reload the page so the open live connection drops, and Ctrl+click `BRD-0001`, `BRD-0005` and `BRD-0006` again. Then run in `/tmp/claude-1000/s/263099521534/scratchpad/board-demo`:
 
    ```
    /storage/development/lioneil/diskette/diskette edit BRD-0006 --title "Changed from the terminal"
@@ -451,7 +481,7 @@ The guide covers setting the priority and assignee of several cards, archiving a
 8. Make the window 390 px wide with touch emulation. Expect the bar to show, as icons, Move to, Priority, More actions, a divider and Clear selection, with no sideways page scroll. Open More actions. Expect a bottom sheet with Assign to, a separator, Archive and Delete permanently. Open Assign to in the sheet and pick lioneil. Expect "Assigned 3 tickets to lioneil". Make the window 1440 px wide and turn touch emulation off.
 9. Open Settings, set Theme to Dark, then to Retro Dark. In each, open More actions and choose Archive. Expect the dialog "Archive 3 tickets?" with "They move to the archived column, hidden from the board.", the three cards listed with code, title and points, and Cancel focused. Press Escape. Expect no request, focus on More actions and the selection kept. Set Theme back to Light.
 10. Press Clear selection. Select `BRD-0001` and `BRD-0002` in Backlog and `BRD-0005` in Todo. Open More actions, choose Archive and press Archive. Expect three DELETE requests in the order `BRD-0001`, `BRD-0002`, `BRD-0005`, "Archiving 2 of 3" while they run, the three cards gone, the bar gone, the toast "Archived 3 tickets", Backlog counting 1 and Todo 3, and focus on `BRD-0006`, the card below `BRD-0005`.
-11. A refused removal. Block `*/api/v1/events*` again, then run in the demo folder:
+11. A refused removal. Block `*/api/v1/events*` again, reload the page so the open live connection drops, then run in the demo folder:
 
     ```
     /storage/development/lioneil/diskette/diskette delete BRD-0007 --hard --yes
@@ -460,7 +490,7 @@ The guide covers setting the priority and assignee of several cards, archiving a
     Select `BRD-0006` and `BRD-0007` in Todo and `BRD-0009` in In Progress, and archive them from More actions. Expect `BRD-0006` and `BRD-0009` gone, `BRD-0007` still shown and selected, the toast, as a warning, "Archived 2 of 3 tickets. No ticket BRD-0007.", and focus on `BRD-0004`: `BRD-0009` has no card below it, so focus goes to the card above `BRD-0006`. Unblock the events and reload the page; `BRD-0007` is gone.
 12. Select `BRD-0011` and `BRD-0012` in Done. Open More actions and choose Delete permanently. Expect "Delete 2 tickets permanently?" with "This removes their folders with their documents and comments.", the two cards listed, "Type 2 to confirm" focused and Delete disabled. Type 1 and expect Delete still disabled; type 2 instead and expect it enabled, then press it. Expect two DELETE requests ending `?hard=1`, the toast "Deleted 2 tickets", and focus on the Done lane's fold button, since the lane is empty.
 13. One card. Select only `BRD-0010` in Review. Open Priority and pick Trivial. Expect "Set priority Trivial on BRD-0010". Open More actions and choose Archive. Expect "Archive BRD-0010?" with "It moves to the archived column, hidden from the board." and no list. Press Archive. Expect "Archived BRD-0010" and focus on the Review lane's fold button.
-14. The keyboard. Focus `BRD-0003` and press X, then focus `BRD-0004` and press X. Press Tab until focus reaches the bar, then Right until Priority has focus. Press Enter, then Enter on Critical. Expect "Set priority Critical on 2 tickets" and focus on Priority. Press Left to Move to, then Right to More actions, Enter, and Escape. Expect focus back on More actions.
+14. The keyboard. Focus `BRD-0003` and press X, then focus `BRD-0004` and press X. Press Tab until focus reaches the bar, then Right until Priority has focus. Press Enter, then Enter on Critical. Expect "Set priority Critical on 2 tickets" and focus on Priority. Press Left to Move to, then Right until More actions has focus, then Enter, and Escape. Expect focus back on More actions.
 15. Focus `BRD-0004` and press Shift+F10. Expect the menu titled "2 tickets". Choose Archive and confirm with the keyboard. Expect "Archived 2 tickets" and focus on the Backlog lane's fold button: `BRD-0004` has no card below it in Todo and `BRD-0003` has none above it in Backlog. Read the live region, or a screen reader, at steps 3, 4, 10 and 15, and expect each toast's sentence announced once.
 16. Live updates. Select `BRD-0008` in In Progress, then run in the demo folder:
 
@@ -478,7 +508,7 @@ The guide covers setting the priority and assignee of several cards, archiving a
 
 ### Checked for you
 
-- A viewer: the server lets every request from its own machine write (`canWrite` in `internal/httpserver/server.go`), so a viewer needs a second device. `BoardSelectionBar.vue` renders only `v-if="canWrite"` and `isBatch` in `useBoardSelectionMenu.js` needs it. The check that needs you: serve the demo with `--host 0.0.0.0 --port 8796`, open the machine's LAN address on port 8796 from another device, and expect no selection, no bar and no selection menu; a `DELETE` sent to the server from it is answered 403.
+- A viewer, checked 2026-12-11: the server lets a request write only from the address it was reached on (`canWrite` in `internal/httpserver/server.go`), so the board was reached from this machine's second LAN address, 192.168.1.42, at 192.168.1.63:8796. The meta reported `can_write` false, a PATCH and a DELETE of `BRD-0005` were answered 403, Ctrl+click on two cards drew no bar, and the card menu held only Open, Copy link and Copy file path. To repeat it, serve the demo with `--host 0.0.0.0 --port 8796` and open the machine's LAN address on port 8796 from another device.
 
 ### Cleanup
 
