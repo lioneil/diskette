@@ -26,4 +26,4 @@ Give Diskette a recognizable identity and the pages that explain it: a logo and 
 The user wants the logo, the favicons and the tray icons in place before the repository goes public (DEV-0189); the rest of the scope is not yet tickets.
 
 1. DEV-0203: Draw the Diskette logo and favicons (2, integration; the mark is designed outside the repository)
-2. DEV-0204: Draw the system tray icons (2, integration; the icons are drawn outside the repository)
+2. DEV-0204: Draw the tray icons and add make install (3; the tray icons are drawn from the mark)
