@@ -35,11 +35,11 @@ release: web
 
 # Builds the release binary and installs it in BINDIR, under DESTDIR when it is set.
 install: release
-	@install -d "$(DESTDIR)$(BINDIR)"
-	@install -m 755 diskette "$(DESTDIR)$(BINDIR)/diskette"
-	@echo "Installed $(DESTDIR)$(BINDIR)/diskette"
-	@case ":$$PATH:" in *":$(patsubst %/,%,$(BINDIR)):"*) ;; *) printf '%s is not on your PATH. Add it in your shell profile:\n  export PATH="%s:$$PATH"\n' "$(patsubst %/,%,$(BINDIR))" "$(patsubst %/,%,$(BINDIR))" ;; esac
+	@dir="$(DESTDIR)$(BINDIR)"; dir="$${dir%/}"; bin="$(BINDIR)"; bin="$${bin%/}"; \
+	install -d "$$dir" && install -m 755 diskette "$$dir/diskette" && echo "Installed $$dir/diskette" && \
+	case ":$$PATH:" in *":$$bin:"*|*":$$bin/:"*) ;; *) printf '%s is not on your PATH. Add it in your shell profile:\n  export PATH="%s:$$PATH"\n' "$$bin" "$$bin" ;; esac
 
+# Removes the binary from BINDIR, under DESTDIR when it is set.
 uninstall:
-	@rm -f "$(DESTDIR)$(BINDIR)/diskette"
-	@echo "Removed $(DESTDIR)$(BINDIR)/diskette"
+	@dir="$(DESTDIR)$(BINDIR)"; dir="$${dir%/}"; \
+	if [ -e "$$dir/diskette" ]; then rm -f "$$dir/diskette" && echo "Removed $$dir/diskette"; else echo "No diskette in $$dir"; fi
