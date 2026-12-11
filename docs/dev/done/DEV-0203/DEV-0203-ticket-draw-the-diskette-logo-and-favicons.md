@@ -8,10 +8,11 @@ labels: [web]
 points: 3
 parent: DEV-0069
 created: 2026-11-26T19:44:39+08:00
-updated: 2026-12-11T12:46:39+08:00
+updated: 2026-12-11T13:01:05+08:00
 sprint: SPRINT-0008
 rank: 19750
 links: {relates: [DEV-0204]}
+resolved: 2026-12-11T13:01:05+08:00
 ---
 
 ### Goal
@@ -28,11 +29,11 @@ The project gets a recognisable identity for the public launch: the tab, the app
 
 ### Acceptance Criteria
 
-1. [ ] The mark arrives approved as SVG from outside the repository, the mark alone and the mark with the word Diskette. The dark versions are made from it in this ticket by recoloring the outline, and the user approves the set in the ticket's mockup.
-2. [ ] The four SVG files, the mark and the wordmark each in a light and a dark version, are in `docs/assets/branding/`, where the README and DEV-0069's About page read them, with the user's original files unchanged in its `source/` folder.
-3. [ ] The tab icon is `/favicon.svg`, whose colors follow `prefers-color-scheme` inside the file so it reads on light and dark tab strips, with `/favicon.ico` (16, 32 and 48 px) for browsers without SVG icons and `/apple-touch-icon.png` (180 px). The three files are in `web/public/`, and `web/index.html` links all three.
-4. [ ] The app bar's brand shows the mark before the project name, at the height of the name's text, in the theme's colors. The brand link's accessible name is unchanged, and the mark is decorative (`aria-hidden="true"`).
-5. [ ] Every mark's outline keeps a contrast of at least 3:1 against the app bar and the README's background in both themes, and every letter of the wordmark has an edge in the outline color, so each of its color bands reads against the edge.
+1. [x] The mark arrives approved as SVG from outside the repository, the mark alone and the mark with the word Diskette. The dark versions are made from it in this ticket by recoloring the outline, and the user approves the set in the ticket's mockup.
+2. [x] The four SVG files, the mark and the wordmark each in a light and a dark version, are in `docs/assets/branding/`, where the README and DEV-0069's About page read them, with the user's original files unchanged in its `source/` folder.
+3. [x] The tab icon is `/favicon.svg`, whose colors follow `prefers-color-scheme` inside the file so it reads on light and dark tab strips, with `/favicon.ico` (16, 32 and 48 px) for browsers without SVG icons and `/apple-touch-icon.png` (180 px). The three files are in `web/public/`, and `web/index.html` links all three.
+4. [x] The app bar's brand shows the mark before the project name, at the height of the name's text, in the theme's colors. The brand link's accessible name is unchanged, and the mark is decorative (`aria-hidden="true"`).
+5. [x] Every mark's outline keeps a contrast of at least 3:1 against the app bar and the README's background in both themes, and every letter of the wordmark has an edge in the outline color, so each of its color bands reads against the edge.
 
 ### Feature checklist
 
