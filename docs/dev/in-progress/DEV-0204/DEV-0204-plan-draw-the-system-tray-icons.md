@@ -248,13 +248,13 @@ Confidence notes: the drafts at 16, 24 and 32 px rendered crisp in the check pag
 2. Print the default target without installing (overriding `HOME` would also move Go's and npm's caches for the build):
 
    ```
-   make -n install | grep 'install -m'
+   make -n install | grep -o '^dir="[^"]*"'
    ```
 
-3. Expect the copy line of the recipe in the output:
+3. Expect the folder the recipe installs in:
 
    ```
-   install -m 755 diskette "$dir/diskette"
+   dir="/home/lioneil/.local/bin"
    ```
 
 4. Install into a scratch folder that is not on the PATH, and expect `Installed` with the path, then the PATH hint with its `export` line:
@@ -325,13 +325,13 @@ Confidence notes: the drafts at 16, 24 and 32 px rendered crisp in the check pag
 9. In a terminal in the repository, print where `make install` puts the binary by default, without installing:
 
    ```
-   make -n install | grep 'install -m'
+   make -n install | grep -o '^dir="[^"]*"'
    ```
 
-   Expect the copy line of the recipe:
+   Expect the folder in your home:
 
    ```
-   install -m 755 diskette "$dir/diskette"
+   dir="/home/lioneil/.local/bin"
    ```
 
 10. Install into a folder of your choice that is not on your PATH. Each install builds the release binary first, which takes about a minute:
