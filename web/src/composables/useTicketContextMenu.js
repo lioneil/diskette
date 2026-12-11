@@ -39,9 +39,9 @@ let scope;
  * The one menu of a kanban card, opened by a right click, the Menu key, Shift+F10 or a long press on a card. A writer
  * gets Open, Move to (a submenu of the shown lanes), the top and bottom of the card's lane, Priority and Assign to
  * (submenus), Copy link, Copy file path, and Archive and Delete permanently, which ask first, and Select or Deselect
- * after Open. On one of two or more selected cards a writer gets a menu titled with the count and only Move to, which
- * moves the whole selection. A reader gets Open and the two copies. A pick of the value a ticket already has sends no
- * request. While a batch runs, Select, Deselect and Move to are disabled. After a move the card has focus in its new
+ * after Open. On one of two or more selected cards a writer gets a menu titled with the count, Move to, Priority,
+ * Assign to, Archive and Delete permanently, which act on the whole selection. A reader gets Open and the two copies. A pick of the value a ticket already has sends no
+ * request. While a batch runs, Select, Deselect, Move to and the selection's items are disabled. After a move the card has focus in its new
  * place, or the lane's fold button when that lane is collapsed; after an archive or a delete the next card in the lane
  * has it, else the previous, else the lane's fold button. The menu closes when its ticket is deleted or is in a lane
  * the board hides, and when a ticket opens in the drawer.
