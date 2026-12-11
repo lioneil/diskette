@@ -1,9 +1,12 @@
-.PHONY: web web-lint build release hooks dev
+.PHONY: web web-lint build release install uninstall hooks dev
 
 # The project the dev servers serve. A missing project is seeded with demo tickets.
 DIR ?= $(CURDIR)/.dev/demo
 # The port of the dev API, clear of a board served on diskette's default 7700.
 API_PORT ?= 7710
+# Where make install puts the binary; set either on the command line.
+PREFIX ?= $(HOME)/.local
+BINDIR ?= $(PREFIX)/bin
 
 web:
 	cd web && npm ci && npm run build
@@ -29,3 +32,14 @@ hooks:
 # A release leaves out debug info and local paths. Panics still print function names and line numbers.
 release: web
 	go build -trimpath -ldflags "-s -w" -o diskette ./cmd/diskette
+
+# Builds the release binary and installs it in BINDIR, under DESTDIR when it is set.
+install: release
+	@install -d "$(DESTDIR)$(BINDIR)"
+	@install -m 755 diskette "$(DESTDIR)$(BINDIR)/diskette"
+	@echo "Installed $(DESTDIR)$(BINDIR)/diskette"
+	@case ":$$PATH:" in *":$(patsubst %/,%,$(BINDIR)):"*) ;; *) printf '%s is not on your PATH. Add it in your shell profile:\n  export PATH="%s:$$PATH"\n' "$(patsubst %/,%,$(BINDIR))" "$(patsubst %/,%,$(BINDIR))" ;; esac
+
+uninstall:
+	@rm -f "$(DESTDIR)$(BINDIR)/diskette"
+	@echo "Removed $(DESTDIR)$(BINDIR)/diskette"
