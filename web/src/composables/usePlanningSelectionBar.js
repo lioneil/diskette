@@ -1,9 +1,7 @@
 import { computed, nextTick } from 'vue';
-import IconArchive from '@/components/icons/IconArchive.vue';
 import IconArrowDownToLine from '@/components/icons/IconArrowDownToLine.vue';
 import IconArrowUpToLine from '@/components/icons/IconArrowUpToLine.vue';
 import IconListChecks from '@/components/icons/IconListChecks.vue';
-import IconTrash2 from '@/components/icons/IconTrash2.vue';
 import IconUser from '@/components/icons/IconUser.vue';
 import { useMediaQuery } from '@/composables/useMediaQuery.js';
 import { useMeta } from '@/composables/useMeta.js';
@@ -59,7 +57,7 @@ export const usePlanningSelectionBar = () => {
   const { moveTo, toEdge } = usePlanningBatchMoves();
   const { progress, isBusy } = usePlanningBatch();
   const { setField, archive, remove } = usePlanningBatchEdits();
-  const { priorityItems, assigneeItems } = usePlanningBatchItems();
+  const { priorityItems, assigneeItems, removalItems, pickOf } = usePlanningBatchItems();
   const isPhone = useMediaQuery('(max-width: 760px)');
   const { targets, groupFor } = usePlanningTargets();
   const { shownCodes } = usePlanningRows();
@@ -84,8 +82,8 @@ export const usePlanningSelectionBar = () => {
 
   // The picks of the Priority and Assignee menus are keyed `field:value`, and an empty value clears the field.
   const onPickField = (key) => {
-    const [field, ...rest] = key.split(':');
-    nextTick(() => setField(field, rest.join(':')));
+    const pick = pickOf(key);
+    if (pick) nextTick(() => setField(pick.field, pick.value));
   };
 
   // While the viewport is narrow the menu also holds the buttons the bar folds away.
@@ -117,8 +115,7 @@ export const usePlanningSelectionBar = () => {
           { separator: true },
         ]
       : []),
-    { key: 'archive', label: 'Archive', icon: IconArchive },
-    { key: 'delete', label: 'Delete permanently', icon: IconTrash2, danger: true },
+    ...removalItems(),
   ];
 
   // The menu closes and returns focus to More actions first, so a dialog a pick opens returns focus there.

@@ -10,7 +10,10 @@ import { usePlanningSelection } from '@/composables/usePlanningSelection.js';
  * @returns {{
  *   priorityItems: () => import('@/composables/useDropMenu.js').MenuItem[],
  *   assigneeItems: () => import('@/composables/useDropMenu.js').MenuItem[],
- * }} The functions that list the items of the Priority and the Assignee menus for the selection.
+ *   removalItems: (options?: { disabled?: boolean }) => import('@/composables/useDropMenu.js').MenuItem[],
+ *   pickOf: (key: string) => { field: 'priority' | 'assignee', value: string } | null,
+ * }} The functions that list the items of the Priority and the Assignee menus for the selection, the Archive and
+ *   Delete permanently rows, and the split of a pick key into its field and value.
  */
 export const usePlanningBatchItems = () => {
   const { selected } = usePlanningSelection();

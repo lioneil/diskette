@@ -1,6 +1,4 @@
 import { computed, nextTick } from 'vue';
-import IconArchive from '@/components/icons/IconArchive.vue';
-import IconTrash2 from '@/components/icons/IconTrash2.vue';
 import IconUser from '@/components/icons/IconUser.vue';
 import { useBatchItems } from '@/composables/useBatchItems.js';
 import { useBoardBatch } from '@/composables/useBoardBatch.js';
@@ -8,6 +6,7 @@ import { useBoardBatchEdits } from '@/composables/useBoardBatchEdits.js';
 import { useBoardBatchMoves } from '@/composables/useBoardBatchMoves.js';
 import { useBoardSelection } from '@/composables/useBoardSelection.js';
 import { useBoardTargets } from '@/composables/useBoardTargets.js';
+import { useFormat } from '@/composables/useFormat.js';
 import { useMediaQuery } from '@/composables/useMediaQuery.js';
 import { useMeta } from '@/composables/useMeta.js';
 
@@ -44,7 +43,8 @@ export const useBoardSelectionBar = () => {
   const { moveTo, progress, isBusy } = useBoardBatchMoves();
   const { targets, columnFor } = useBoardTargets();
   const { setField, archive, remove } = useBoardBatchEdits();
-  const { priorityItems, assigneeItems } = useBatchItems(selected, useBoardBatch().cardOf);
+  const { priorityItems, assigneeItems, removalItems, pickOf } = useBatchItems(selected, useBoardBatch().cardOf);
+  const { count: counted } = useFormat();
   const isPhone = useMediaQuery('(max-width: 760px)');
 
   const countText = computed(() =>
@@ -59,13 +59,13 @@ export const useBoardSelectionBar = () => {
     });
   };
 
-  const priorityLabel = computed(() => `Priority of ${count.value} tickets`);
-  const assigneeLabel = computed(() => `Assign ${count.value} tickets to`);
+  const priorityLabel = computed(() => `Priority of ${counted(count.value, 'ticket')}`);
+  const assigneeLabel = computed(() => `Assign ${counted(count.value, 'ticket')} to`);
 
   // The picks of the Priority and Assign to menus are keyed `field:value`, and an empty value clears the field.
   const onPickField = (key) => {
-    const [field, ...rest] = key.split(':');
-    nextTick(() => setField(field, rest.join(':')));
+    const pick = pickOf(key);
+    if (pick) nextTick(() => setField(pick.field, pick.value));
   };
 
   // While the viewport is narrow the menu also holds Assign to, which the bar folds away.
@@ -82,8 +82,7 @@ export const useBoardSelectionBar = () => {
           { separator: true },
         ]
       : []),
-    { key: 'archive', label: 'Archive', icon: IconArchive },
-    { key: 'delete', label: 'Delete permanently', icon: IconTrash2, danger: true },
+    ...removalItems(),
   ];
 
   // The menu closes and returns focus to More actions first, so a dialog a pick opens returns focus there.

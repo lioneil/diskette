@@ -1,4 +1,6 @@
 import { toValue } from 'vue';
+import IconArchive from '@/components/icons/IconArchive.vue';
+import IconTrash2 from '@/components/icons/IconTrash2.vue';
 import { useFieldMenus } from '@/composables/useFieldMenus.js';
 import { useMeta } from '@/composables/useMeta.js';
 
@@ -15,7 +17,11 @@ const prefixed = (kind) => (it) => ({ ...it, key: `${kind}:${it.key}` });
  * @returns {{
  *   priorityItems: () => import('@/composables/useDropMenu.js').MenuItem[],
  *   assigneeItems: () => import('@/composables/useDropMenu.js').MenuItem[],
- * }} The functions that list the items of the Priority and the Assign to menus for the selection.
+ *   removalItems: (options?: { disabled?: boolean }) => import('@/composables/useDropMenu.js').MenuItem[],
+ *   pickOf: (key: string) => { field: 'priority' | 'assignee', value: string } | null,
+ * }} The functions that list the items of the Priority and the Assign to menus for the selection, the Archive and
+ *   Delete permanently rows (disabled while a batch runs), and the split of a `priority:` or `assignee:` key into its
+ *   field and value (null for any other key).
  */
 export const useBatchItems = (selected, cardOf) => {
   const { meta } = useMeta();
@@ -31,5 +37,16 @@ export const useBatchItems = (selected, cardOf) => {
   const assigneeItems = () =>
     fieldMenus.radio(fieldMenus.assigneeItems(meta.value?.team ?? [], shared('assignee'))).map(prefixed('assignee'));
 
-  return { priorityItems, assigneeItems };
+  const removalItems = ({ disabled = false } = {}) => [
+    { key: 'archive', label: 'Archive', icon: IconArchive, disabled },
+    { key: 'delete', label: 'Delete permanently', icon: IconTrash2, danger: true, disabled },
+  ];
+
+  // Splits a key at its first colon, so a value that holds one stays whole.
+  const pickOf = (key) => {
+    const [field, ...rest] = key.split(':');
+    return field === 'priority' || field === 'assignee' ? { field, value: rest.join(':') } : null;
+  };
+
+  return { priorityItems, assigneeItems, removalItems, pickOf };
 };

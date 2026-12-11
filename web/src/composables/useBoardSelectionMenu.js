@@ -1,7 +1,5 @@
-import IconArchive from '@/components/icons/IconArchive.vue';
 import IconColumns3 from '@/components/icons/IconColumns3.vue';
 import IconSignal from '@/components/icons/IconSignal.vue';
-import IconTrash2 from '@/components/icons/IconTrash2.vue';
 import IconUser from '@/components/icons/IconUser.vue';
 import { useBatchItems } from '@/composables/useBatchItems.js';
 import { useBoardBatch } from '@/composables/useBoardBatch.js';
@@ -31,7 +29,7 @@ export const useBoardSelectionMenu = () => {
   const { moveTo, isBusy } = useBoardBatchMoves();
   const { targets, columnFor } = useBoardTargets();
   const { setField, archive, remove } = useBoardBatchEdits();
-  const { priorityItems, assigneeItems } = useBatchItems(selected, useBoardBatch().cardOf);
+  const { priorityItems, assigneeItems, removalItems, pickOf } = useBatchItems(selected, useBoardBatch().cardOf);
 
   const isBatch = (code) => canWrite.value && isSelected(code) && count.value >= 2;
 
@@ -63,8 +61,7 @@ export const useBoardSelectionMenu = () => {
       disabled: isBusy.value,
     },
     { separator: true },
-    { key: 'archive', label: 'Archive', icon: IconArchive, disabled: isBusy.value },
-    { key: 'delete', label: 'Delete permanently', icon: IconTrash2, danger: true, disabled: isBusy.value },
+    ...removalItems({ disabled: isBusy.value }),
   ];
 
   const pick = (code, key) => {
@@ -75,8 +72,8 @@ export const useBoardSelectionMenu = () => {
     } else if (key === 'archive') archive();
     else if (key === 'delete') remove();
     else {
-      const [field, ...rest] = key.split(':');
-      if (field === 'priority' || field === 'assignee') setField(field, rest.join(':'));
+      const pick = pickOf(key);
+      if (pick) setField(pick.field, pick.value);
     }
     return true;
   };
