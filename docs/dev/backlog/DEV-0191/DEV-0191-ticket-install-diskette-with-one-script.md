@@ -8,8 +8,9 @@ labels: [v1]
 points: 5
 parent: DEV-0173
 created: 2026-11-26T19:20:46+08:00
-updated: 2026-11-26T19:45:03+08:00
+updated: 2026-12-13T23:24:43+08:00
 rank: 24549
+sprint: SPRINT-0009
 ---
 
 ### Goal
