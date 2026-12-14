@@ -198,7 +198,7 @@ Replace TOKEN with the printed token, and use the address `serve` prints when it
 
 Each ticket is a folder named by its code, inside the folder of its column in `docs/dev/`. The folder holds the ticket's markdown file and its documents: `diskette doc DEV-0001 spec` adds a spec beside it. Moving a ticket moves its folder, so git shows the move in the same commit as the code.
 
-This is a project after `init`, with one ticket that has a spec, a `whoami` and one sprint:
+This is a project after `init`, `whoami`, one ticket with a spec, and one sprint:
 
 ```
 .diskette/
