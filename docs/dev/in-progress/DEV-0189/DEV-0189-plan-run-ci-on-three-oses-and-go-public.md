@@ -49,21 +49,23 @@ Nothing in this phase changes code. It ends with the user making the repository 
 **Kind:** peripheral (a one-off check)
 **Breaking cases:** a key committed and deleted in a later commit (targets a scan of the working tree only; the scan must cover every commit); a test fixture that looks like a token (targets a false positive reported as a leak)
 
-- [ ] **Step 1: Install gitleaks into the scratchpad**, outside the repository:
+- [x] **Step 1: Install gitleaks into the scratchpad**, outside the repository:
 
   ```
   GOBIN=/tmp/claude-1000/s/558495406674/scratchpad/bin go install github.com/zricethezav/gitleaks/v8@latest
   ```
 
-- [ ] **Step 2: Scan every commit** (789 on `main` at planning time), with the report in the scratchpad:
+- [x] **Step 2: Scan every commit** (789 on `main` at planning time), with the report in the scratchpad:
 
   ```
   /tmp/claude-1000/s/558495406674/scratchpad/bin/gitleaks git --log-opts="--all" --report-path /tmp/claude-1000/s/558495406674/scratchpad/gitleaks.json /storage/development/lioneil/diskette
   ```
 
-- [ ] **Step 3: Read the result.** No findings: record the gitleaks version, the commit count and "no leaks found" for the pull request. Findings: list each with its commit, file, line and rule, judge each as a real secret or a false positive with the reason, and stop for the user.
+- [x] **Step 3: Read the result.** No findings: record the gitleaks version, the commit count and "no leaks found" for the pull request. Findings: list each with its commit, file, line and rule, judge each as a real secret or a false positive with the reason, and stop for the user.
 
 Covered by: the scan's output, quoted in the pull request.
+
+Result, 2026-12-15: gitleaks 8 (built from `@latest`) scanned 798 commits of `--all` (800 non-merge commits; one, `11e5569b`, changes only PNG files) and reported no leaks.
 
 ### Task 2: Record the third-party licenses
 
