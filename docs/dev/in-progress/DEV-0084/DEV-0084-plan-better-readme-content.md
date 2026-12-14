@@ -53,11 +53,11 @@ One slice: the README edit and its fresh-clone rehearsal, which proves the ticke
 
 - Modify: `README.md`
 
-- [ ] **Step 1: Header.** Keep the logo, badges and bold tagline. After the tagline's second sentence, add one sentence saying who Diskette is for: developers and teams who keep their work in git, and the AI agents working in the same repository.
+- [x] **Step 1: Header.** Keep the logo, badges and bold tagline. After the tagline's second sentence, add one sentence saying who Diskette is for: developers and teams who keep their work in git, and the AI agents working in the same repository.
 
-- [ ] **Step 2: Nav line.** List the sections in their new order: Features · Screenshots · Getting started · AI agents · How tickets are stored · Commands · Configuration · Teams · Planned · Contributing · Why Go · License. Each link's anchor matches GitHub's slug of its heading (`#connect-an-ai-agent`, `#how-tickets-are-stored`).
+- [x] **Step 2: Nav line.** List the sections in their new order: Features · Screenshots · Getting started · AI agents · How tickets are stored · Commands · Configuration · Teams · Planned · Contributing · Why Go · License. Each link's anchor matches GitHub's slug of its heading (`#connect-an-ai-agent`, `#how-tickets-are-stored`).
 
-- [ ] **Step 3: Getting started.** Order: prerequisites, install, first project, uninstall.
+- [x] **Step 3: Getting started.** Order: prerequisites, install, first project, uninstall.
   - Prerequisites sentence: git, make, Go 1.26 and Node.js 22 (the version in `.nvmrc`) with npm. Keep "Diskette has no published release yet, so build it from source."
   - Install block, before the existing `make install` paragraph:
 
@@ -86,7 +86,7 @@ One slice: the README edit and its fresh-clone rehearsal, which proves the ticke
   - Replace "Every command lists its flags with `--help`." with nothing here; the Commands section (Step 6) says it.
   - Keep the uninstall paragraph and both uninstall blocks at the end of the section.
 
-- [ ] **Step 4: Connect an AI agent**, a new section after Getting started.
+- [x] **Step 4: Connect an AI agent**, a new section after Getting started.
   - The agent acts as a team handle, and `diskette mcp` refuses a handle missing from the team. Add it once per project:
 
     ```bash
@@ -123,7 +123,7 @@ One slice: the README edit and its fresh-clone rehearsal, which proves the ticke
     with one sentence saying TOKEN is the printed token, and that `serve` reads the team when it starts, so it is restarted after a `team add`.
   - Then the "Or simply ask your AI agent!" paragraph, as written today.
 
-- [ ] **Step 5: How tickets are stored**, a new section after Connect an AI agent.
+- [x] **Step 5: How tickets are stored**, a new section after Connect an AI agent.
   - One paragraph: each ticket is a folder named by its code under its column's folder in `docs/dev/`, holding the ticket's markdown file and its documents (`diskette doc DEV-0001 spec` adds a spec beside it). Moving a ticket moves its folder, so git shows the move in the same commit as the code.
   - A tree, from a project after `init`, `new` and a sprint, one entry per line with a short comment:
 
@@ -164,7 +164,7 @@ One slice: the README edit and its fresh-clone rehearsal, which proves the ticke
 
   - One sentence: the files can be edited by hand, `diskette check` reports a problem in them, and `diskette reindex` rebuilds the local index from them.
 
-- [ ] **Step 6: Commands**, a new section after How tickets are stored. A two-column table, Command and What it does, one row per command of `./diskette --help`, grouped in this order: `init`, `import`; `new`, `show`, `list`, `find`, `edit`, `move`, `comment`, `link`, `unlink`, `doc`, `delete`, `renumber`; `sprint`, `team`, `whoami`; `serve`, `mcp`; `check`, `doctor`, `reindex`. Each description is the command's help line, shortened where it runs long. After the table, the two lines that find the rest:
+- [x] **Step 6: Commands**, a new section after How tickets are stored. A two-column table, Command and What it does, one row per command of `./diskette --help`, grouped in this order: `init`, `import`; `new`, `show`, `list`, `find`, `edit`, `move`, `comment`, `link`, `unlink`, `doc`, `delete`, `renumber`; `sprint`, `team`, `whoami`; `serve`, `mcp`; `check`, `doctor`, `reindex`. Each description is the command's help line, shortened where it runs long. After the table, the two lines that find the rest:
 
   ```bash
   diskette --help
@@ -173,7 +173,7 @@ One slice: the README edit and its fresh-clone rehearsal, which proves the ticke
 
   with one sentence: every command lists its flags with `--help`, and `--json` prints any command's answer as JSON.
 
-- [ ] **Step 7: Planned**, a new section after Teams. One sentence that these are planned and not in the binary yet, then a list:
+- [x] **Step 7: Planned**, a new section after Teams. One sentence that these are planned and not in the binary yet, then a list:
   - Release builds for Linux, macOS and Windows, and a one-line install script.
   - Writing and editing comments from the board (today the board shows them, and `diskette comment` and the MCP tools write them).
   - A wiki of linked pages beside the tickets, with history and search.
@@ -182,7 +182,7 @@ One slice: the README edit and its fresh-clone rehearsal, which proves the ticke
   - `diskette update`, which updates the binary in place.
   - Later: an AI chat on the board with your own API key.
 
-- [ ] **Step 8: Contributing.** Rename the Development heading to Contributing and keep its content. Add, in this order with the existing blocks:
+- [x] **Step 8: Contributing.** Rename the Development heading to Contributing and keep its content. Add, in this order with the existing blocks:
   - before the web tests, the install of the web dependencies, which the web tests and the pre-push hook need (`make install` already ran it):
 
     ```bash
@@ -205,11 +205,11 @@ One slice: the README edit and its fresh-clone rehearsal, which proves the ticke
 
   - a closing paragraph: pull requests follow `.github/pull_request_template.md`, and commit subjects follow Conventional Commits.
 
-- [ ] **Step 9: Why Go**, a new section after Contributing, before License. Restore the paragraph from `git show cd39dbd1:README.md`, its numbers checked against `docs/wiki/go-static-binary-spike.md` and corrected where they differ, with its link to `docs/wiki/go-static-binary-spike.md`.
+- [x] **Step 9: Why Go**, a new section after Contributing, before License. Restore the paragraph from `git show cd39dbd1:README.md`, its numbers checked against `docs/wiki/go-static-binary-spike.md` and corrected where they differ, with its link to `docs/wiki/go-static-binary-spike.md`.
 
-- [ ] **Step 10: Prose pass.** Reread every string in `README.md`, the kept sections included, against the Global constraints above (the `prose` skill's tells, no em dash, no negative parallelism, no dead spatial metaphor). One sentence shape per role: each command block is introduced by a sentence saying what to do.
+- [x] **Step 10: Prose pass.** Reread every string in `README.md`, the kept sections included, against the Global constraints above (the `prose` skill's tells, no em dash, no negative parallelism, no dead spatial metaphor). One sentence shape per role: each command block is introduced by a sentence saying what to do.
 
-- [ ] **Step 11: Commit.** `git add README.md`, then:
+- [x] **Step 11: Commit.** `git add README.md`, then:
 
   ```
   git commit -m "docs: rewrite the README for a newcomer"
@@ -223,14 +223,14 @@ One slice: the README edit and its fresh-clone rehearsal, which proves the ticke
 
 ##### Manual *(covers the ticket's Done when)*
 
-Run in a scratch home so nothing touches the real `~/.local/bin`, `~/.claude.json` or the source repository. `S` is a new empty folder in the scratchpad.
+Run in a scratch home so nothing touches the real `~/.local/bin`, the Claude Code config or the source repository. `CLAUDE_CONFIG_DIR` is set in this shell and overrides `HOME` for Claude Code, so both are pointed at the scratch home. `S` is a new empty folder in the scratchpad.
 
 1. Make the scratch home and point the caches at the real ones, so the build downloads nothing twice:
 
    ```
    mkdir -p "$S/home" "$S/work"
    export GOMODCACHE="$(go env GOMODCACHE)" GOCACHE="$(go env GOCACHE)" npm_config_cache="$(npm config get cache)"
-   export HOME="$S/home"
+   export HOME="$S/home" CLAUDE_CONFIG_DIR="$S/home/.claude"
    cd "$S/work"
    ```
 
