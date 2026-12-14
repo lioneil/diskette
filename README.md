@@ -11,13 +11,13 @@
 ![MCP](https://img.shields.io/badge/MCP-server-705393)
 ![Local first](https://img.shields.io/badge/local--first-markdown%20in%20git-4C994F)
 
-<p><strong>A local-first issue tracker that keeps its tickets as markdown files in your git repo.</strong> Sprints, a kanban board, a backlog, a CLI and an MCP server for AI agents, in one binary. It is for developers and teams who keep their work in git, and for the AI agents working in the same repository.</p>
+<p><strong>A local-first issue tracker that keeps its tickets as markdown files in your git repo.</strong> It gives developers who manage their work in Git a kanban board, sprints, and a backlog, while its CLI and MCP server let AI agents work alongside them using the same tickets.</p>
 
 </div>
 
 <div align="center">
 
-[Features](#features) · [Screenshots](#screenshots) · [Getting started](#getting-started) · [Connect an AI agent](#connect-an-ai-agent) · [How tickets are stored](#how-tickets-are-stored) · [Commands](#commands) · [Configuration](#configuration) · [Teams](#teams) · [Planned](#planned) · [Contributing](#contributing) · [Why Go](#why-go) · [License](#license)
+[Features](#features) · [Screenshots](#screenshots) · [Getting started](#getting-started) · [Connect an AI agent](#connect-an-ai-agent) · [How tickets are stored](#how-tickets-are-stored) · [Commands](#commands) · [Configuration](#configuration) · [For Single Developer](#for-single-developer) · [For Teams](#for-teams) · [Planned](#planned) · [Development](#development) · [License](#license)
 
 </div>
 
@@ -127,7 +127,7 @@ It prints the new code and the path of the ticket's file:
 DEV-0001	docs/dev/backlog/DEV-0001/DEV-0001-ticket-show-the-sprint-goal-on-the-board.md
 ```
 
-In a repository with a remote, `new` reserves the code on the remote first, as [Teams](#teams) describes.
+In a repository with a remote, `new` reserves the code on the remote first, as [For Teams](#for-teams) describes.
 
 List the tickets:
 
@@ -301,7 +301,18 @@ While sprints are off, the web board hides its sprint UI: the Planning page with
 
 On the web board, with a sprint active, the board shows only that sprint's tickets and its Done column shows every ticket done in the sprint. With no active sprint, the board shows every ticket, its Done column shows the last 14 days, and Show all done at its foot shows the rest.
 
-## Teams
+## For Single Developer
+
+Working alone, `diskette init` is all the setup a project needs. Without a git remote, diskette numbers tickets from `.diskette/sequence` alone. With a remote, each new ticket reserves its code there first, and setting `sequence.remote` to `off` in `.diskette/config.yml` skips that.
+
+To be the reporter of your tickets and the author of your comments, add yourself to the team once and act as that handle:
+
+```bash
+diskette team add ada --name "Ada Lovelace"
+diskette whoami ada
+```
+
+## For Teams
 
 In a git repository with a remote, diskette reserves each new ticket code on the remote before it writes the ticket, so two clones never give out the same code, whichever branch each is on. The counter is a hidden ref, `refs/diskette/sequence`, which a plain `git fetch` leaves alone. Diskette picks the current branch's upstream remote, then `origin`, then the only remote. `sequence.remote` in `.diskette/config.yml` names another remote, or `off` turns reservation off.
 
@@ -325,9 +336,7 @@ These features are planned and are not in the binary yet:
 - `diskette update`, which updates the binary in place.
 - Later: an AI chat on the board with your own API key.
 
----
-
-## Contributing
+## Development
 
 Diskette is written in Go. The web board is a Vue 3 single-page app in `web/`, built with Vite and embedded in the binary. Run the Go tests:
 
@@ -385,14 +394,6 @@ make build
 Run `make hooks` once per clone to lint before every push.
 
 Pull requests follow `.github/pull_request_template.md`, and commit subjects follow Conventional Commits.
-
----
-
-## Why Go
-
-Diskette was prototyped twice, as a Laravel app packaged with FrankenPHP and as a Go program, and both were measured on the same GitHub-hosted runners. The Go binary was about 12 MB against 124 to 144 MB, and listed tickets in 4 to 92 ms against 156 to 210 ms. The numbers are in [the Go spike results](docs/wiki/go-static-binary-spike.md).
-
----
 
 ## License
 
