@@ -6,7 +6,7 @@ reporter: lioneil
 labels: [docs, v1]
 parent: DEV-0173
 created: 2026-11-02T21:40:08+08:00
-updated: 2026-12-13T23:24:46+08:00
+updated: 2026-12-15T05:58:30+08:00
 points: 3
 rank: 24261
 sprint: SPRINT-0009
