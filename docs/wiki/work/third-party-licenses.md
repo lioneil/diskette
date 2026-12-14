@@ -1,6 +1,6 @@
 # Third-party licenses
 
-Diskette is licensed GPL-3.0-only. It accepts third-party code under MIT, BSD-2-Clause, BSD-3-Clause, ISC, Apache-2.0, 0BSD, MPL-2.0, CC0-1.0, Unlicense, BlueOak-1.0.0, Python-2.0 and OFL-1.1, or under a dual license that offers one of them. A license outside that list is a conflict to settle before a dependency is added.
+Diskette is licensed GPL-3.0-only. It accepts third-party code under MIT, BSD-2-Clause, BSD-3-Clause, ISC, Apache-2.0, 0BSD, MPL-2.0, CC0-1.0, Unlicense, BlueOak-1.0.0, Python-2.0 and OFL-1.1, or under a dual license that offers one of them. A license outside that list is a conflict to settle before a dependency is added; the ones in the tree today are settled under Licenses outside the list.
 
 This page lists every Go module in `go list -m all` (49), every package in `web/package-lock.json` (626), the bundled font and the icons. Ships reads `yes` for a Go module with a package in the binary's build (`go list -deps ./cmd/diskette` on Linux, macOS and Windows) and `test only` for the rest of the module graph. For an npm package it reads `yes` in the production tree of the lockfile and `build only` for an entry the lockfile marks as `dev`. The font files are embedded in the built web board.
 
@@ -25,6 +25,13 @@ This page lists every Go module in `go list -m all` (49), every package in `web/
 | Python-2.0 | 1 |
 | Unlicense | 1 |
 | WTFPL | 1 |
+
+## Licenses outside the list
+
+- `elkjs` 0.12.1 ships, as the layout engine of the Mermaid diagrams. It is dual-licensed EPL-2.0 OR GPL-3.0-or-later, and Diskette takes it under GPL-3.0-or-later, which a GPL-3.0-only work may include.
+- MIT-0 (three `@csstools` packages) is the MIT license without its notice condition. The packages are build only.
+- WTFPL (`@cspell/dict-django`) is a permissive license. The package is build only.
+- CC BY-SA 4.0 (`@cspell/dict-en-common-misspellings`) and CC-BY-3.0 (`spdx-exceptions`) cover data that the spell checker and the lint tools read during the build. Neither is in the built web board or the binary.
 
 ## Go modules
 
