@@ -65,10 +65,23 @@
 Diskette has no published release yet, so build it from source. It needs Go 1.26 and Node.js (the version in `.nvmrc`). Run in the repository folder:
 
 ```bash
-make build
+make install
 ```
 
-That builds the web board and embeds it in `./diskette`. Put the binary on your `PATH`, then make a project. Run in the folder of the repository that will hold the tickets:
+That builds the web board, embeds it in the binary and installs it in `~/.local/bin`. Ubuntu adds that folder to your `PATH` at login once it exists, so after the first install a new login finds `diskette`. On other systems, and until that login, the command prints how to add the folder when it is not on your `PATH`. To install in another folder, set `BINDIR`:
+
+```bash
+make install BINDIR="$HOME/.diskette"
+```
+
+To install for every user of the machine, build the release binary and copy it as root:
+
+```bash
+make release
+sudo install -m 755 diskette /usr/local/bin/diskette
+```
+
+Then make a project. Run in the folder of the repository that will hold the tickets:
 
 ```bash
 diskette init --key DEV
@@ -95,6 +108,18 @@ claude mcp add diskette -- diskette mcp --as claude
 **Or simply ask your AI agent!** Tell it to set diskette up, and start using it today!
 
 Every command lists its flags with `--help`.
+
+To remove the binary, run `make uninstall`, with the same `BINDIR` when you gave one. When the folder holds no `diskette`, the command says so:
+
+```bash
+make uninstall
+```
+
+To remove the copy for every user of the machine:
+
+```bash
+sudo rm /usr/local/bin/diskette
+```
 
 ## Configuration
 

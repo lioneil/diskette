@@ -7,10 +7,11 @@ reporter: lioneil
 points: 3
 parent: DEV-0069
 created: 2026-11-26T19:44:39+08:00
-updated: 2026-12-13T23:24:43+08:00
+updated: 2026-12-14T15:40:25+08:00
 rank: 21402
 links: {blocks: [DEV-0230]}
 sprint: SPRINT-0009
+resolved: 2026-12-14T15:40:25+08:00
 ---
 
 ### Summary
@@ -63,9 +64,15 @@ Add Diskette's system tray icons and app icons, drawn from the approved mark, in
 
   ```
   make install
-  make install BINDIR=~/.diskette
-  sudo make install PREFIX=/usr/local
+  make install BINDIR="$HOME/.diskette"
   make uninstall
+  ```
+
+- For every user of the machine, the binary is built as the user and copied with `sudo`, so no build runs as root:
+
+  ```
+  make release
+  sudo install -m 755 diskette /usr/local/bin/diskette
   ```
 
 - `make install` prints a hint naming the folder when `BINDIR` is not on PATH, as on macOS, where `~/.local/bin` is not on it by default. `make uninstall` removes the binary it installed.
@@ -74,9 +81,9 @@ Add Diskette's system tray icons and app icons, drawn from the approved mark, in
 
 ### Done when
 
-- [ ] The user confirms the tray icons and app icons on the check page.
-- [ ] `assets/tray/` holds the macOS, Windows and Linux files listed above, each at the sizes listed, and `assets/app/` holds the app icons.
-- [ ] Each tray icon is readable at 16 px on a light and a dark menu bar or taskbar, checked on the check page at 1x and 2x.
-- [ ] The macOS template images hold only black and alpha, so the menu bar tints them in both themes.
-- [ ] `make install` puts a working `diskette` in `~/.local/bin`, `BINDIR` and `PREFIX` move it, `DESTDIR` stages it, and `make uninstall` removes it.
-- [ ] The README's Getting started section uses `make install`.
+- [x] The user confirms the tray icons and app icons on the check page.
+- [x] `assets/tray/` holds the macOS, Windows and Linux files listed above, each at the sizes listed, and `assets/app/` holds the app icons.
+- [x] Each tray icon is readable at 16 px on a light and a dark menu bar or taskbar, checked on the check page at 1x and 2x.
+- [x] The macOS template images hold only black and alpha, so the menu bar tints them in both themes.
+- [x] `make install` puts a working `diskette` in `~/.local/bin`, `BINDIR` and `PREFIX` move it, `DESTDIR` stages it, and `make uninstall` removes it.
+- [x] The README's Getting started section uses `make install`.
