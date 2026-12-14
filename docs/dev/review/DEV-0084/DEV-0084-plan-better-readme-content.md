@@ -249,7 +249,8 @@ Run in a scratch home so nothing touches the real `~/.local/bin`, the Claude Cod
 
 ## User Testing Guide
 
-*Needs you: steps 2 and 3, reading the rendered README.*
+*Rehearsed 2026-12-15: driven once, 0 steps corrected and re-driven.*
+*Needs you: Walkthrough steps 1 to 3, opening the private page in a signed-in browser, clicking the nav links and reading Getting started rendered.*
 
 ### Setup
 
