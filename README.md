@@ -17,14 +17,14 @@
 
 <div align="center">
 
-[Features](#features) · [Screenshots](#screenshots) · [Getting started](#getting-started) · [AI agents](#connect-an-ai-agent) · [How tickets are stored](#how-tickets-are-stored) · [Commands](#commands) · [Configuration](#configuration) · [Teams](#teams) · [Planned](#planned) · [Contributing](#contributing) · [Why Go](#why-go) · [License](#license)
+[Features](#features) · [Screenshots](#screenshots) · [Getting started](#getting-started) · [Connect an AI agent](#connect-an-ai-agent) · [How tickets are stored](#how-tickets-are-stored) · [Commands](#commands) · [Configuration](#configuration) · [Teams](#teams) · [Planned](#planned) · [Contributing](#contributing) · [Why Go](#why-go) · [License](#license)
 
 </div>
 
 ## Features
 
 - **Tickets are files.** Each ticket is a markdown file with its specs, plans and documents in its own folder, so a ticket is reviewed, branched and merged with the code it describes.
-- **A web board in the binary.** `diskette serve` opens a kanban Board, a Planning page for sprints and the backlog, and a Tickets page with filters and sorting. Changes from the CLI, an agent or another browser appear live.
+- **A web board in the binary.** `diskette serve` opens a kanban Board, a Planning page for sprints and the backlog, and a Tickets page with filters and sorting. The Planning page's Epics card shows each epic's progress, and an Epic filter narrows the Board, Tickets and Planning pages to one epic. Changes from the CLI, an agent or another browser appear live.
 - **Themes.** The board follows your computer's light or dark setting, or you pick Light or Dark, or Retro Light or Retro Dark, whose colors come from the diskette logo.
 - **Sprints.** Plan, start and complete sprints from the CLI or the Planning page, and select several tickets to move them together. Projects that do not use sprints turn them off.
 - **A CLI for everything.** `new`, `edit`, `move`, `link`, `comment`, `list`, `show` and `sprint` cover the board from a terminal, and `--json` gives every command a machine-readable answer.
@@ -83,11 +83,17 @@ make release
 sudo install -m 755 diskette /usr/local/bin/diskette
 ```
 
-Then make a project. Run in the folder of the repository that will hold the tickets:
+Then make a project in a new repository, outside the clone:
 
 ```bash
+cd ..
+mkdir my-project
+cd my-project
+git init
 diskette init --key DEV
 ```
+
+To add Diskette to an existing repository, run `diskette init --key DEV` in its folder.
 
 File a ticket:
 
@@ -101,11 +107,15 @@ It prints the new code and the path of the ticket's file:
 DEV-0001	docs/dev/backlog/DEV-0001/DEV-0001-ticket-show-the-sprint-goal-on-the-board.md
 ```
 
+In a repository with a remote, `new` reserves the code on the remote first, as [Teams](#teams) describes.
+
 List the tickets:
 
 ```bash
 diskette list
 ```
+
+It prints one row per ticket:
 
 ```
 ID        P  STATUS   ASSIGNEE  TITLE
@@ -118,13 +128,15 @@ Open the web board in your browser:
 diskette serve --open
 ```
 
-The board opens at the address `serve` prints, `http://127.0.0.1:7700` unless that port is taken, and Ctrl+C stops it.
+The board opens at the address `serve` prints, `http://localhost:7700` unless that port is taken, and Ctrl+C stops it.
 
-To remove the binary, run `make uninstall`, with the same `BINDIR` when you gave one. When the folder holds no `diskette`, the command says so:
+To remove the binary, run this, with the same `BINDIR` when you gave one:
 
 ```bash
 make uninstall
 ```
+
+When the folder holds no `diskette`, the command says so.
 
 To remove the copy for every user of the machine:
 
@@ -146,7 +158,7 @@ Register the server with Claude Code, run in the project folder:
 claude mcp add diskette -- diskette mcp --as claude
 ```
 
-Other clients that start the server in the project folder read the same `mcpServers` shape. This is the `.mcp.json` that `claude mcp add --scope project diskette -- diskette mcp --as claude` writes:
+Many clients that start the server in the project folder read the same `mcpServers` shape. Running the same `claude mcp add` with the `--scope project` flag writes this `.mcp.json`:
 
 ```json
 {
@@ -165,14 +177,20 @@ Other clients that start the server in the project folder read the same `mcpServ
 }
 ```
 
-`diskette mcp` finds the project from the folder it starts in, so a client that starts servers elsewhere, such as Claude Desktop, connects over HTTP instead. While `diskette serve` runs, `/mcp` serves the same tools to an agent that sends the handle's token. Print the token, then register the server:
+An agent that cannot start `diskette mcp` in the project folder, or one on another machine, connects over HTTP to a running `diskette serve`, whose `/mcp` serves the same tools to an agent that sends the handle's token. If you registered the stdio server in this project, remove it first, since the two share the name:
+
+```bash
+claude mcp remove diskette
+```
+
+Print the token, then register the HTTP server with Claude Code in its place:
 
 ```bash
 diskette mcp token claude
-claude mcp add --transport http diskette http://127.0.0.1:7700/mcp --header "Authorization: Bearer TOKEN"
+claude mcp add --transport http diskette http://localhost:7700/mcp --header "Authorization: Bearer TOKEN"
 ```
 
-Replace TOKEN with the printed token. `serve` reads the team when it starts, so restart it after a `team add`.
+Replace TOKEN with the printed token, and use the address `serve` prints when it is not port 7700. `serve` reads the team when it starts, so restart it after a `team add`.
 
 **Or simply ask your AI agent!** Tell it to set diskette up, and start using it today!
 
@@ -180,26 +198,30 @@ Replace TOKEN with the printed token. `serve` reads the team when it starts, so 
 
 Each ticket is a folder named by its code, inside the folder of its column in `docs/dev/`. The folder holds the ticket's markdown file and its documents: `diskette doc DEV-0001 spec` adds a spec beside it. Moving a ticket moves its folder, so git shows the move in the same commit as the code.
 
+This is a project after `init`, with one ticket that has a spec, a `whoami` and one sprint:
+
 ```
 .diskette/
   config.yml        shared settings, in git
   sequence          the last code of each key, in git
   team.yml          the people and agents, in git
-  local.yml         this clone's handle, ignored by git
+  local.yml         this clone's handle, written by diskette whoami, ignored by git
   state.sqlite      a local index, ignored by git
 docs/dev/
-  backlog/
-    DEV-0001/
-      DEV-0001-ticket-show-the-sprint-goal-on-the-board.md
-      DEV-0001-spec-show-the-sprint-goal-on-the-board.md
+  backlog/                a folder for each column
+    DEV-0001/             one folder for each ticket
+      DEV-0001-ticket-show-the-sprint-goal-on-the-board.md    the ticket
+      DEV-0001-spec-show-the-sprint-goal-on-the-board.md      its spec
   todo/
   in-progress/
   review/
   done/
   archived/
   sprints/
-    SPRINT-0001-first-sprint.md
+    SPRINT-0001-first-sprint.md    written by diskette sprint new
 ```
+
+`init` also writes `.gitattributes` at the repository root, for the merge driver of `.diskette/sequence`, and a line in the root `.gitignore` that keeps progress notes out of git.
 
 A ticket file starts with front matter, followed by a markdown body:
 
@@ -215,7 +237,7 @@ updated: 2026-12-15T06:02:48+08:00
 ### Goal
 ```
 
-You can edit the files by hand. `diskette check` reports a problem in them, and `diskette reindex` rebuilds the local index from them.
+You can edit the files by hand. Every command picks up a hand edit. `diskette check` reports a problem in the files, and `diskette reindex` rebuilds the local index if it is ever damaged.
 
 ## Commands
 
@@ -244,7 +266,7 @@ You can edit the files by hand. `diskette check` reports a problem in them, and 
 | `doctor` | Find problems in the ticket files, and repair the ones with one right answer with `--fix` |
 | `reindex` | Rebuild the index from the ticket files |
 
-Every command lists its flags with `--help`, and `--json` prints any command's answer as JSON:
+Every command lists its flags with `--help`:
 
 ```bash
 diskette --help
@@ -279,7 +301,7 @@ These features are planned and are not in the binary yet:
 - Writing and editing comments from the board (today the board shows them, and `diskette comment` and the MCP tools write them).
 - A wiki of linked pages beside the tickets, with history and search.
 - A burndown chart for the active sprint and a report of committed and completed points.
-- Each epic's progress on the board, with a filter to one epic.
+- An Epics page that lists each epic with its tickets, and a `parent=` term for `diskette list`.
 - `diskette update`, which updates the binary in place.
 - Later: an AI chat on the board with your own API key.
 
