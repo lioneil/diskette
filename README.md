@@ -17,7 +17,7 @@
 
 <div align="center">
 
-[Features](#features) · [Screenshots](#screenshots) · [Getting started](#getting-started) · [Connect an AI agent](#connect-an-ai-agent) · [How tickets are stored](#how-tickets-are-stored) · [Commands](#commands) · [Configuration](#configuration) · [For Single Developer](#for-single-developer) · [For Teams](#for-teams) · [Planned](#planned) · [Development](#development) · [License](#license)
+[Features](#features) · [Screenshots](#screenshots) · [Installation](#installation) · [Usage](#usage) · [Connect an AI agent](#connect-an-ai-agent) · [How tickets are stored](#how-tickets-are-stored) · [Commands](#commands) · [Configuration](#configuration) · [For Single Developer](#for-single-developer) · [For Teams](#for-teams) · [Planned](#planned) · [Development](#development) · [License](#license)
 
 </div>
 
@@ -31,7 +31,7 @@
 - **An MCP server for AI agents.** `diskette mcp` serves the tickets to an agent on stdin and stdout, and `diskette serve` offers the same tools over HTTP.
 - **Built for teams.** Ticket codes are reserved on the git remote, so two clones never give out the same code, and `diskette doctor --fix` repairs what a merge leaves behind.
 
-## Screenshots
+### Screenshots
 
 <table>
   <tr>
@@ -80,7 +80,7 @@
   </tr>
 </table>
 
-## Getting started
+## Installation
 
 Diskette has no published release yet, so build it from source. It needs git, make, Go 1.26 and Node.js 22 (the version in `.nvmrc`) with npm. Clone the repository and install:
 
@@ -103,17 +103,33 @@ make release
 sudo install -m 755 diskette /usr/local/bin/diskette
 ```
 
-Then make a project in a new repository, outside the clone:
+To remove the binary, run this, with the same `BINDIR` when you gave one:
 
 ```bash
-cd ..
-mkdir my-project
-cd my-project
-git init
-diskette init --key DEV
+make uninstall
 ```
 
-To add Diskette to an existing repository, run `diskette init --key DEV` in its folder.
+When the folder holds no `diskette`, the command says so.
+
+To remove the copy for every user of the machine:
+
+```bash
+sudo rm /usr/local/bin/diskette
+```
+
+## Usage
+
+On a new or existing project:
+
+```bash
+diskette init
+```
+
+You may specify the default key for the project:
+
+```bash
+diskette init --key DEV
+```
 
 File a ticket:
 
@@ -148,21 +164,7 @@ Open the web board in your browser:
 diskette serve --open
 ```
 
-The board opens at the address `serve` prints, `http://localhost:7700` unless that port is taken, and Ctrl+C stops it.
-
-To remove the binary, run this, with the same `BINDIR` when you gave one:
-
-```bash
-make uninstall
-```
-
-When the folder holds no `diskette`, the command says so.
-
-To remove the copy for every user of the machine:
-
-```bash
-sudo rm /usr/local/bin/diskette
-```
+The board opens at the address `serve` prints, `http://localhost:7700` unless that port is taken.
 
 ## Connect an AI agent
 
