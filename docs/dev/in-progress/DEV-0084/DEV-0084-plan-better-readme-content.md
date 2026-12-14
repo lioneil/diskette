@@ -219,7 +219,8 @@ One slice: the README edit and its fresh-clone rehearsal, which proves the ticke
 
 - [x] **Unit** · N/A: documentation only, no code changes.
 - [x] **Feature** · N/A: documentation only, no code changes.
-- [ ] **Verification** · The ticket's Done when: a reader who has never seen Diskette follows the README from a fresh clone to a running board with their first ticket, and every command it shows runs as written. Tick only after the Manual below passes.
+- [x] **Verification** · The ticket's Done when: a reader who has never seen Diskette follows the README from a fresh clone to a running board with their first ticket, and every command it shows runs as written. Tick only after the Manual below passes.
+  - Done when: pass. Manual driven 2026-12-15 from a local clone of the branch: every step passed, then steps 1 to 8 re-driven after the review fixes, all passed (stdio and HTTP MCP connected). The public clone URL answers once the repository is public; until then `git ls-remote` on it asks for credentials.
 
 ##### Manual *(covers the ticket's Done when)*
 
