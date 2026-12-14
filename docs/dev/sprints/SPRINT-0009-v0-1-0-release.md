@@ -1,8 +1,16 @@
 ---
 name: v0.1.0 release
-state: planned
+state: active
 start: 2026-12-14
 end: 2026-12-20
+committed:
+  - {code: DEV-0024, points: 3}
+  - {code: DEV-0068, points: 3}
+  - {code: DEV-0084, points: 3}
+  - {code: DEV-0189, points: 5}
+  - {code: DEV-0190, points: 5}
+  - {code: DEV-0191, points: 5}
+  - {code: DEV-0204, points: 3}
 ---
 
 ## Goal
