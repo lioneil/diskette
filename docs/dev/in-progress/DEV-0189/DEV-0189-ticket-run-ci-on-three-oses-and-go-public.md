@@ -8,7 +8,7 @@ labels: [v1]
 points: 5
 parent: DEV-0173
 created: 2026-11-26T19:20:46+08:00
-updated: 2026-12-13T23:24:43+08:00
+updated: 2026-12-15T07:32:58+08:00
 links: {blocks: [DEV-0190]}
 rank: 24366
 sprint: SPRINT-0009
@@ -52,7 +52,9 @@ License the code, run CI on Linux, macOS and Windows for every push and pull req
   ```
 
 - Dependabot: `dependabot-merge.yml` calls `ci.yml` through `workflow_call` and then runs `gh pr merge`. With CI also on `pull_request`, that call would run the suite twice on each Dependabot pull request, so the `ci` job is dropped and `merge` waits for the required checks with `gh pr merge --auto`.
-- Order of the public flip: land the license, the workflow and the README (DEV-0084) first, push a branch and watch all four checks pass on the three systems, apply the ruleset (`gh api repos/lioneil/diskette/rulesets`, using `.github/rulesets/main.json`), then change the visibility in the repository settings. The flip is the last step and the user does it, since it needs their go-ahead and an admin token.
+- Order of the public flip, changed by the user on 2026-12-15: run the secret scan and the third-party check first, and the user then makes the repository public. The three-system CI work follows on the public repository, where Actions minutes are free (a private repository bills macOS at 10x and Windows at 2x), and the ruleset is applied once the four checks pass. Rulesets cannot be read or applied on the free plan while the repository is private (`gh api repos/lioneil/diskette/rulesets` answers 403). The flip and the ruleset need the user's go-ahead and an admin token.
+- README badges, added by the user on 2026-12-15: a status badge for `ci.yml` on `main` joins the badge row, and the `local-first | markdown in git` badge is removed.
+- Auto-merge is off in the repository settings (`allow_auto_merge` is false), and `gh pr merge --auto` in `dependabot-merge.yml` needs it on: turning it on needs the user's go-ahead.
 
 ### Done when
 
@@ -64,3 +66,4 @@ License the code, run CI on Linux, macOS and Windows for every push and pull req
 - [ ] `.github/rulesets/main.json` holds the `required_status_checks` rule above, the ruleset is applied, and a pull request with a failing check shows the merge button blocked.
 - [ ] A Dependabot patch pull request still merges on its own after the checks pass (watched once, or shown on the next Dependabot run).
 - [ ] The repository's visibility is Public, and a signed-out browser opens `https://github.com/lioneil/diskette` and reads the README and the `LICENSE`.
+- [ ] The README's badge row shows the `ci.yml` status for `main`, and the `local-first | markdown in git` badge is gone.

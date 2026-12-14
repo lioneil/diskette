@@ -1,0 +1,288 @@
+# Run CI on three OSes and go public
+
+**Goal:** Clear the history and the dependencies for a public repository, make it public, then run CI on Linux, macOS and Windows for every push and pull request, require those checks on `main`, and show the CI status in the README.
+
+**Architecture:** Two phases split by the visibility flip, which the user does. Phase 1, on the private repository, scans the history for secrets and records every third-party license in a wiki page; nothing in it changes code. Phase 2, on the public repository where Actions minutes are free, splits `ci.yml` into a `web` job and a three-system `test` matrix, moves the Dependabot merge onto the required checks, adds the CI badge, fixes whatever macOS and Windows expose, and applies the ruleset once the four checks pass.
+
+**Tech stack:** GitHub Actions (`actions/checkout@v7`, `actions/setup-node@v7`, `actions/setup-go@v7`, `actions/upload-artifact`, `actions/download-artifact`), `actionlint` (in `~/go/bin`), gitleaks v8 installed into the scratchpad, `gh` as the account `lioneil`, Go 1.26, Node 22.
+
+## Global constraints
+
+- The user makes the repository public, applies or approves the ruleset, and approves turning on auto-merge. Each of those steps stops and asks; none is run without the user's go-ahead in the session.
+- A secret-scan finding stops the work before the flip: report it with the commit, file and rule, and wait for the user's decision (rotate, rewrite history, or accept a false positive).
+- No test is added except where an existing test needs a fix for macOS or Windows (CLAUDE.md, Testing effort). A test that cannot run on an OS is skipped with `t.Skip` and a one-line reason, and a ticket is filed for it.
+- `LICENSE` is already the unmodified GPL-3.0-only text, and the README's License section names it (commit `82155e39`). It is not changed.
+- Job names are exactly `web`, `test (ubuntu-latest)`, `test (macos-latest)` and `test (windows-latest)`, since the ruleset's required contexts match them by name.
+- No ticket code, phase or task label in a workflow, a source file, the README or a commit message touching them. Commits are a Conventional Commits subject only, imperative, with no trailer and no attribution of any kind.
+- No em dash or en dash. No negative parallelism. No dead spatial metaphor in a file. US spelling. Never hard-wrap Markdown.
+
+## Code grounding
+
+- Create: `docs/wiki/work/third-party-licenses.md`: every Go module, every npm package, the font and the icon sources, with each license and whether it ships in the binary.
+  - Reuse: `go list -m all` (50 lines, the main module included) and each module's license file in the module cache (`go env GOMODCACHE`); `web/package-lock.json`, whose `packages` entries carry `license` and `dev` (626 packages, 272 without `dev`); the font `@fontsource-variable/eb-garamond` 5.3.0, served as `web/public/fonts/eb-garamond-latin-wght-normal.woff2`; the icon components in `web/src/components/icons/`, each starting with a source comment such as `<!-- Lucide "archive", https://lucide.dev/icons/archive -->`.
+  - Tests: none, documentation.
+  - Layers: none; documentation only.
+- Modify: `.github/workflows/ci.yml`: the triggers, a `concurrency` block, and the one `test` job split into `web` and a `test` matrix.
+  - Reuse: today's steps in `ci.yml`, kept in their order and wording, split between the two jobs. `web/embed.go` embeds `//go:embed all:dist`, so each `test` job downloads `web/dist`.
+  - Tests: the workflow runs are the test.
+  - Layers: none of the Go or web code changes for the workflow itself.
+- Modify: `.github/workflows/dependabot-merge.yml`: the `ci` job removed, and `merge` waiting on the required checks with `--auto`.
+  - Reuse: today's `metadata` job and the update-type condition, moved onto `merge`.
+  - Tests: the next Dependabot patch pull request.
+  - Layers: none.
+- Modify: `.github/rulesets/main.json`: a `required_status_checks` rule appended to `rules`.
+  - Reuse: the rule shape the ticket gives.
+  - Tests: a throwaway pull request with a failing check.
+  - Layers: none.
+- Modify: `README.md`: the badge row under the logo.
+  - Reuse: the existing shields.io badges; the CI badge is GitHub's own workflow badge.
+  - Tests: none, documentation.
+  - Layers: none.
+- Modify, only as the runs require: Go tests or code that fail on macOS or Windows, each found from the run's log and fixed in its own commit.
+
+## Phase 1: Clear the repository to go public
+
+Nothing in this phase changes code. It ends with the user making the repository public.
+
+### Task 1: Scan the history for secrets
+
+**Kind:** peripheral (a one-off check)
+**Breaking cases:** a key committed and deleted in a later commit (targets a scan of the working tree only; the scan must cover every commit); a test fixture that looks like a token (targets a false positive reported as a leak)
+
+- [ ] **Step 1: Install gitleaks into the scratchpad**, outside the repository:
+
+  ```
+  GOBIN=/tmp/claude-1000/s/558495406674/scratchpad/bin go install github.com/zricethezav/gitleaks/v8@latest
+  ```
+
+- [ ] **Step 2: Scan every commit** (789 on `main` at planning time), with the report in the scratchpad:
+
+  ```
+  /tmp/claude-1000/s/558495406674/scratchpad/bin/gitleaks git --log-opts="--all" --report-path /tmp/claude-1000/s/558495406674/scratchpad/gitleaks.json /storage/development/lioneil/diskette
+  ```
+
+- [ ] **Step 3: Read the result.** No findings: record the gitleaks version, the commit count and "no leaks found" for the pull request. Findings: list each with its commit, file, line and rule, judge each as a real secret or a false positive with the reason, and stop for the user.
+
+Covered by: the scan's output, quoted in the pull request.
+
+### Task 2: Record the third-party licenses
+
+**Kind:** peripheral (documentation)
+**Breaking cases:** a package whose `license` field is missing or an SPDX expression such as `(MIT OR CC0-1.0)` (targets a row with no license or a misread one); a dev-only package under a copyleft license (targets marking a build tool as shipped)
+
+- [ ] **Step 1: Go modules.** For each line of `go list -m all` after the first (the main module), find the license file in `$(go env GOMODCACHE)/<module>@<version>/` and name its SPDX identifier from its text. Whether it ships: every module the binary imports does (`go list -deps ./cmd/diskette` gives the packages; a module none of them is in is test-only).
+- [ ] **Step 2: npm packages.** For each entry of `web/package-lock.json` `packages` except the root, take the `license` field, or the package's own `package.json` in `web/node_modules` when the lock has none. Shipped: an entry without `dev: true` is in the production tree; mark the rest build-only.
+- [ ] **Step 3: Font and icons.** EB Garamond from `@fontsource-variable/eb-garamond` 5.3.0 under the SIL Open Font License 1.1; Lucide icons under ISC; any Tabler icon (a `Tabler` source comment) under MIT. Count the icon components by source from their first lines.
+- [ ] **Step 4: Write `docs/wiki/work/third-party-licenses.md`:** a sentence that Diskette is GPL-3.0-only and which licenses that accepts, a summary table of licenses with their counts, then one table per group (Go modules, npm packages, font, icons) with columns Name, Version, License, Ships. A license outside MIT, BSD-2-Clause, BSD-3-Clause, ISC, Apache-2.0, 0BSD, MPL-2.0, CC0-1.0, Unlicense, BlueOak-1.0.0, Python-2.0, OFL-1.1 or a dual license offering one of them is a conflict to report to the user before the flip, with the package and why.
+- [ ] **Step 5: Commit** `docs/wiki/work/third-party-licenses.md`:
+
+  ```
+  docs: list the third-party licenses
+  ```
+
+Covered by: the page itself, read in the User Testing Guide.
+
+### Testing
+
+- [x] **Unit** · N/A: no code changes in this phase.
+- [x] **Feature** · N/A: no code changes in this phase.
+- [ ] **Verification** · Done when items 2 (the license page with no conflict) and 3 (the secret scan). Tick after Task 1 reports no leak, or each finding is resolved and noted, and Task 2's page has no conflict.
+
+##### Manual *(covers Done when items 2 and 3)*
+
+1. Read `/tmp/claude-1000/s/558495406674/scratchpad/gitleaks.json`: expect `[]`, or each finding resolved with the user.
+2. Count the rows of the Go table in `docs/wiki/work/third-party-licenses.md`: expect one per line of `go list -m all` after the first.
+3. Count the rows of the npm table: expect the 626 entries of `web/package-lock.json` `packages` except the root, or the number the current lock holds.
+4. Search the page for each license outside the accepted list in Task 2 Step 4: expect none, or each reported to the user.
+
+### The flip (needs the user)
+
+After the Verification box above is ticked, stop and ask the user to make the repository public, in Settings, General, Danger Zone, Change visibility, or with:
+
+```
+gh repo edit lioneil/diskette --visibility public --accept-visibility-change-consequences
+```
+
+Run the command only when the user says so in the session. Then confirm:
+
+```
+gh repo view lioneil/diskette --json visibility
+```
+
+shows `"visibility":"PUBLIC"`.
+
+## Phase 2: CI on three systems, required on main
+
+Runs on the public repository.
+
+### Task 3: Split the CI workflow
+
+**Kind:** peripheral (CI configuration)
+**Breaking cases:** a second push to the same branch while a run is going (targets a missing `concurrency` cancel); a `test` job that runs while `web` failed (targets a skipped required check that counts as passing, which the required `web` context closes)
+
+- [ ] **Step 1: Triggers and concurrency.** `on:` takes `push`, `pull_request`, `workflow_dispatch` and `workflow_call`, and the comment above it says it runs on every push and pull request on three systems. Add:
+
+  ```yaml
+  concurrency:
+    group: ${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: true
+  ```
+
+  A `push` and a `pull_request` run on the same commit share no ref (`refs/heads/X` and `refs/pull/N/merge`), so both run; that is expected.
+- [ ] **Step 2: The `web` job** on `ubuntu-latest`, `timeout-minutes: 15`, `defaults.run.shell: bash`: checkout, setup-node with the `.nvmrc` and npm cache as today, then today's steps Web dependencies, Web lint, Lint rule specs, Web unit tests and Web build, then upload `web/dist` as the artifact `web-dist` (`actions/upload-artifact`, `retention-days: 1`).
+- [ ] **Step 3: The `test` job**, `needs: web`, `name: test (${{ matrix.os }})`, `strategy.fail-fast: false`, `strategy.matrix.os: [ubuntu-latest, macos-latest, windows-latest]`, `runs-on: ${{ matrix.os }}`, `timeout-minutes: 20`, `defaults.run.shell: bash`: checkout, download `web-dist` into `web/dist`, setup-go from `go.mod`, then today's Format, Vet, Test and Build steps as written.
+- [ ] **Step 4: Lint the workflows:**
+
+  ```
+  ~/go/bin/actionlint
+  ```
+
+  Expect no output.
+- [ ] **Step 5: Commit:**
+
+  ```
+  ci: run the checks on every push on Linux, macOS and Windows
+  ```
+
+Covered by: the first run (Task 6).
+
+### Task 4: Merge Dependabot updates on the required checks
+
+**Kind:** peripheral (CI configuration)
+**Breaking cases:** a major-version Dependabot update (targets an auto-merge that should wait for a person); a push to the Dependabot branch after the checks started (targets a merge of an untested head)
+
+- [ ] **Step 1:** In `.github/workflows/dependabot-merge.yml`, remove the `ci` job. `merge` takes `needs: metadata` and the update-type condition the `ci` job had (`semver-patch` or `semver-minor`).
+- [ ] **Step 2:** The merge command becomes:
+
+  ```
+  gh pr merge "$PR_URL" --auto --squash --match-head-commit "$HEAD_SHA"
+  ```
+
+  and the file's top comment says it turns on auto-merge for a Dependabot patch or minor bump, which GitHub completes once the required checks pass.
+- [ ] **Step 3: Needs the user.** `--auto` needs auto-merge allowed on the repository, and it is off (`allow_auto_merge` false). Ask the user, and on their go-ahead run:
+
+  ```
+  gh api -X PATCH repos/lioneil/diskette -F allow_auto_merge=true
+  ```
+
+- [ ] **Step 4:** `~/go/bin/actionlint`, expect no output, then commit:
+
+  ```
+  ci: merge Dependabot updates once the required checks pass
+  ```
+
+Covered by: the next Dependabot patch pull request (Done when item 7).
+
+### Task 5: Show the CI status in the README
+
+**Kind:** peripheral (documentation)
+**Breaking cases:** N/A: one badge line replaced.
+
+- [ ] **Step 1:** In the badge row under the logo in `README.md`, remove the line:
+
+  ```
+  ![Local first](https://img.shields.io/badge/local--first-markdown%20in%20git-4C994F)
+  ```
+
+  and add, first in the row:
+
+  ```
+  [![CI](https://github.com/lioneil/diskette/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/lioneil/diskette/actions/workflows/ci.yml?query=branch%3Amain)
+  ```
+
+- [ ] **Step 2: Commit:**
+
+  ```
+  docs: show the CI status in the README
+  ```
+
+Covered by: User Testing Guide step 4.
+
+### Task 6: Make the checks pass on three systems
+
+**Kind:** core (fixes to the Go code or tests that the runs expose)
+**Breaking cases:** a path built with `/` compared with one from `filepath` (targets Windows separators); a file still open when a test removes its folder (targets Windows file locking, `github.com/gofrs/flock`); a `testscript` script that calls a Unix command (targets `github.com/rogpeppe/go-internal` scripts on Windows)
+
+- [ ] **Step 1:** Push the branch and open a draft pull request from `.github/pull_request_template.md`.
+- [ ] **Step 2:** Watch the run (`gh run watch`, `gh run view --log-failed`). For each failure, use the `debugging` skill: reproduce from the log, find the cause, fix it in the code or the test, one commit per cause with a `fix:` or `test:` subject naming the behavior, and push.
+- [ ] **Step 3:** Repeat until `web`, `test (ubuntu-latest)`, `test (macos-latest)` and `test (windows-latest)` pass on the same commit. A test that cannot run on an OS gets `t.Skip` with its reason and a filed ticket.
+
+Covered by: the four green checks.
+
+### Task 7: Require the checks on main
+
+**Kind:** peripheral (repository configuration)
+**Breaking cases:** a required check that is skipped because `web` failed (targets a skipped check counting as a pass; requiring `web` closes it); a check name that differs from the job's (targets a required check that never reports)
+
+- [ ] **Step 1:** Append to `rules` in `.github/rulesets/main.json`:
+
+  ```json
+  {
+    "type": "required_status_checks",
+    "parameters": {
+      "strict_required_status_checks_policy": true,
+      "required_status_checks": [
+        { "context": "web" },
+        { "context": "test (ubuntu-latest)" },
+        { "context": "test (macos-latest)" },
+        { "context": "test (windows-latest)" }
+      ]
+    }
+  }
+  ```
+
+  Commit: `ci: require the CI checks on main`.
+- [ ] **Step 2: Needs the user.** Ask, and on their go-ahead apply it. No ruleset exists yet (the API answered 403 while private), so create it:
+
+  ```
+  gh api -X POST repos/lioneil/diskette/rulesets --input .github/rulesets/main.json
+  ```
+
+  When one named `main` exists by then, update it with `-X PUT repos/lioneil/diskette/rulesets/ID` in place of the POST.
+- [ ] **Step 3: Prove the block.** Push a throwaway branch with one unformatted Go line, open a draft pull request, wait for `test (ubuntu-latest)` to fail, and expect:
+
+  ```
+  gh pr view BRANCH --json mergeStateStatus
+  ```
+
+  to show `"mergeStateStatus":"BLOCKED"`. Close the pull request and delete the branch.
+
+### Testing
+
+- [x] **Unit** · N/A: Task 6's fixes run in the existing suites on all three systems.
+- [x] **Feature** · N/A: the workflow runs are the check.
+- [ ] **Verification** · Done when items 1, 4 to 9. Tick when each holds on fresh evidence: the license badge on the repository page, a run started by a push and one by the pull request, a cancelled run after a second push, the four green checks on one commit, the ruleset applied and the blocked pull request, the Dependabot merge (watched, or noted as pending the next Dependabot run), the public repository read signed out, and the CI badge.
+
+##### Manual *(covers Done when items 1, 4 to 9)*
+
+1. `gh api repos/lioneil/diskette --jq .license.spdx_id`: expect `GPL-3.0`.
+2. `gh run list --workflow ci.yml --branch chore/DEV-0189-ci-three-oses-and-go-public --limit 5`: expect runs with event `push` and `pull_request`.
+3. Push two commits a few seconds apart; expect the first run's conclusion `cancelled`.
+4. `gh pr checks`: expect `web`, `test (ubuntu-latest)`, `test (macos-latest)` and `test (windows-latest)` all `pass` on the head commit.
+5. `gh api repos/lioneil/diskette/rulesets --jq '.[].name'`: expect `main`, and the blocked throwaway pull request from Task 7 Step 3.
+6. The next Dependabot patch pull request: expect it merged by `github-actions` after its checks pass, or record that it is pending.
+7. `curl -s -o /dev/null -w '%{http_code}' https://github.com/lioneil/diskette` with no credentials: expect `200`; `curl -s https://raw.githubusercontent.com/lioneil/diskette/main/LICENSE | head -2`: expect the GPL heading.
+8. `curl -s https://github.com/lioneil/diskette/actions/workflows/ci.yml/badge.svg?branch=main | grep -o 'passing\|failing'`: expect `passing` once the branch is merged.
+
+## User Testing Guide
+
+*Needs you: Setup steps 1 to 3 (the flip, auto-merge and the ruleset each need your go-ahead), and step 6 of the walkthrough in a signed-out window.*
+
+### Setup
+
+1. Make the repository public when Phase 1 is clear (asked in the session).
+2. Allow auto-merge on the repository (asked in the session).
+3. Apply the ruleset (asked in the session).
+
+### Walkthrough *(covers every Done when item)*
+
+1. Open https://github.com/lioneil/diskette/blob/main/docs/wiki/work/third-party-licenses.md and expect the summary table with no conflict.
+2. Read the secret scan line in the pull request description.
+3. Open the pull request's Checks tab and expect four green checks: `web`, `test (ubuntu-latest)`, `test (macos-latest)`, `test (windows-latest)`.
+4. Open the README on the pull request's branch and expect the CI badge first in the row and no `local-first` badge.
+5. Open Settings, Rules, Rulesets and expect `main` with Require status checks to pass listing the four checks.
+6. In a signed-out window, open https://github.com/lioneil/diskette and expect the README, the GPL-3.0 license badge in the About panel, and `LICENSE`.
+
+### Cleanup
+
+1. Nothing to clean up: the throwaway pull request from Task 7 was closed and its branch deleted.
