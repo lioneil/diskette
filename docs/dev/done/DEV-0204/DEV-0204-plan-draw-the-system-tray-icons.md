@@ -137,7 +137,7 @@ Confidence notes: the drafts at 16, 24 and 32 px rendered crisp in the check pag
   - AC-3: pass (VP-1)
   - AC-4: pass (VP-1)
   - AC-5: pass (VP-1)
-  - AC-10: pass (VP-1), pending the user's confirmation on the check page. Re-run after the review fixes on eb6b4860: `tray-22.png` and `tray-48.png` hold only `#F2E9CF` and transparent pixels, no fraction in the masters, and the check page shows each ICO frame at its own size and `tray-48.png` as the Linux 2x (rehearsal, all 18 steps pass).
+  - AC-10: pass (VP-1), confirmed by the user on the check page on 2026-12-14. Re-run after the review fixes on eb6b4860: `tray-22.png` and `tray-48.png` hold only `#F2E9CF` and transparent pixels, no fraction in the masters, and the check page shows each ICO frame at its own size and `tray-48.png` as the Linux 2x (rehearsal, all 18 steps pass).
 
 ##### Manual *(covers VP-1)*
 

@@ -7,10 +7,11 @@ reporter: lioneil
 points: 3
 parent: DEV-0069
 created: 2026-11-26T19:44:39+08:00
-updated: 2026-12-13T23:24:43+08:00
+updated: 2026-12-14T15:40:25+08:00
 rank: 21402
 links: {blocks: [DEV-0230]}
 sprint: SPRINT-0009
+resolved: 2026-12-14T15:40:25+08:00
 ---
 
 ### Summary
@@ -80,9 +81,9 @@ Add Diskette's system tray icons and app icons, drawn from the approved mark, in
 
 ### Done when
 
-- [ ] The user confirms the tray icons and app icons on the check page.
+- [x] The user confirms the tray icons and app icons on the check page.
 - [x] `assets/tray/` holds the macOS, Windows and Linux files listed above, each at the sizes listed, and `assets/app/` holds the app icons.
-- [ ] Each tray icon is readable at 16 px on a light and a dark menu bar or taskbar, checked on the check page at 1x and 2x.
+- [x] Each tray icon is readable at 16 px on a light and a dark menu bar or taskbar, checked on the check page at 1x and 2x.
 - [x] The macOS template images hold only black and alpha, so the menu bar tints them in both themes.
 - [x] `make install` puts a working `diskette` in `~/.local/bin`, `BINDIR` and `PREFIX` move it, `DESTDIR` stages it, and `make uninstall` removes it.
 - [x] The README's Getting started section uses `make install`.
