@@ -236,10 +236,10 @@ Run in a scratch home so nothing touches the real `~/.local/bin`, the Claude Cod
 
 2. Run the Getting started install block as written. If the clone of `https://github.com/lioneil/diskette.git` is refused because the repository is still private, clone `/storage/development/lioneil/diskette` at this branch in its place and record that the URL step waits for the repository to go public. Expect `make install` to print `Installed <S>/home/.local/bin/diskette` and the PATH hint.
 3. Put the scratch bin first on `PATH` (`export PATH="$S/home/.local/bin:$PATH"`), so `diskette` is the build just installed.
-4. Make a project folder, `git init` it, and run `diskette init --key DEV`, the `new` command and `diskette list` from the README. Expect the output blocks the README shows, character for character apart from the dates.
+4. From the clone, run the README's first-project block (`cd ..`, `mkdir my-project`, `cd my-project`, `git init`, `diskette init --key DEV`), then its `new` command and `diskette list`. Expect the output blocks the README shows, character for character apart from the dates.
 5. Run `diskette serve --open` in the foreground, with `BROWSER=true` so no window opens. Expect it to print the address the README names; fetch it with `curl -s` and expect HTML; stop it with Ctrl+C (SIGINT).
 6. Run the Connect an AI agent commands in order: `diskette team add claude --agent --name Claude`, the `claude mcp add` stdio line, then `claude mcp add --scope project diskette -- diskette mcp --as claude` in a second project folder and compare its `.mcp.json` with the README's JSON. Expect `claude mcp list` in the first project to report `diskette` connected.
-7. Start `diskette serve` in the foreground again, run `diskette mcp token claude`, register the HTTP server with the README's command using the printed token, and expect `claude mcp list` to report it connected. Stop the server.
+7. Start `diskette serve` in the foreground again. In the first project, run the README's `claude mcp remove diskette`, then `diskette mcp token claude` and the README's HTTP `claude mcp add` with the printed token and the address `serve` printed. Expect `claude mcp list` to report `diskette` connected over HTTP. Stop the server.
 8. Compare the How tickets are stored tree and front matter with the project folder's files (`find . -path ./.git -prune -o -print`).
 9. Run each Contributing command in the clone from step 2. Expect `go test ./...`, `go vet ./...`, the web tests, the lint and `lint:rules` to pass, and `gofmt -l` to print nothing.
 10. Run `make uninstall` in the clone. Expect `Removed <S>/home/.local/bin/diskette`; run it again and expect `No diskette in <S>/home/.local/bin`.
@@ -262,11 +262,11 @@ Run in a scratch home so nothing touches the real `~/.local/bin`, the Claude Cod
 
 1. Open https://github.com/lioneil/diskette/blob/chore/DEV-0084-better-readme-content/README.md.
 2. Read the header and the nav line. Expect one sentence saying who Diskette is for, and each nav link to jump to its section.
-3. Read Getting started from the top. Expect the clone, `make install`, `diskette init --key DEV`, `diskette new`, `diskette list` with its output, and `diskette serve --open`, in that order.
-4. Read Connect an AI agent. Expect `diskette team add claude --agent --name Claude` before the `claude mcp add` line, the `.mcp.json` example, and the HTTP route with `diskette mcp token claude`.
+3. Read Getting started from the top. Expect the clone, `make install`, a new `my-project` repository with `diskette init --key DEV`, `diskette new`, `diskette list` with its output, and `diskette serve --open`, in that order.
+4. Read Connect an AI agent. Expect `diskette team add claude --agent --name Claude` before the `claude mcp add` line, the `.mcp.json` example, and the HTTP route with `diskette mcp token claude`, used in place of the stdio server.
 5. Read How tickets are stored. Expect the folder tree and the front matter example.
 6. Read Commands. Expect one row per command, and `diskette --help` after the table.
-7. Read Planned. Expect release builds, the install script, comments from the board, the wiki, the burndown and report, epic progress, `diskette update`, and later the AI chat, each named as planned.
+7. Read Planned. Expect release builds, the install script, comments from the board, the wiki, the burndown and report, an Epics page with `parent=` in `diskette list`, `diskette update`, and later the AI chat, each named as planned.
 8. Read Contributing and Why Go. Expect the test, vet, format and lint commands, `make hooks`, and the Go spike numbers with their link.
 
 ### Cleanup
