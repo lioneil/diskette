@@ -11,13 +11,13 @@
 ![MCP](https://img.shields.io/badge/MCP-server-705393)
 ![Local first](https://img.shields.io/badge/local--first-markdown%20in%20git-4C994F)
 
-<p><strong>A local-first issue tracker that keeps its tickets as markdown files in your git repo.</strong> Sprints, a kanban board, a backlog, a CLI and an MCP server for AI agents, in one binary.</p>
+<p><strong>A local-first issue tracker that keeps its tickets as markdown files in your git repo.</strong> Sprints, a kanban board, a backlog, a CLI and an MCP server for AI agents, in one binary. It is for developers and teams who keep their work in git, and for the AI agents working in the same repository.</p>
 
 </div>
 
 <div align="center">
 
-[Features](#features) · [Screenshots](#screenshots) · [Getting started](#getting-started) · [Configuration](#configuration) · [Teams](#teams) · [Development](#development) · [License](#license)
+[Features](#features) · [Screenshots](#screenshots) · [Getting started](#getting-started) · [AI agents](#connect-an-ai-agent) · [How tickets are stored](#how-tickets-are-stored) · [Commands](#commands) · [Configuration](#configuration) · [Teams](#teams) · [Planned](#planned) · [Contributing](#contributing) · [Why Go](#why-go) · [License](#license)
 
 </div>
 
@@ -62,9 +62,11 @@
 
 ## Getting started
 
-Diskette has no published release yet, so build it from source. It needs Go 1.26 and Node.js (the version in `.nvmrc`). Run in the repository folder:
+Diskette has no published release yet, so build it from source. It needs git, make, Go 1.26 and Node.js 22 (the version in `.nvmrc`) with npm. Clone the repository and install:
 
 ```bash
+git clone https://github.com/lioneil/diskette.git
+cd diskette
 make install
 ```
 
@@ -93,21 +95,30 @@ File a ticket:
 diskette new "Show the sprint goal on the board"
 ```
 
+It prints the new code and the path of the ticket's file:
+
+```
+DEV-0001	docs/dev/backlog/DEV-0001/DEV-0001-ticket-show-the-sprint-goal-on-the-board.md
+```
+
+List the tickets:
+
+```bash
+diskette list
+```
+
+```
+ID        P  STATUS   ASSIGNEE  TITLE
+DEV-0001  3  backlog            Show the sprint goal on the board
+```
+
 Open the web board in your browser:
 
 ```bash
 diskette serve --open
 ```
 
-Register the MCP server with an agent, for example Claude Code, acting as a team handle such as `claude`:
-
-```bash
-claude mcp add diskette -- diskette mcp --as claude
-```
-
-**Or simply ask your AI agent!** Tell it to set diskette up, and start using it today!
-
-Every command lists its flags with `--help`.
+The board opens at the address `serve` prints, `http://127.0.0.1:7700` unless that port is taken, and Ctrl+C stops it.
 
 To remove the binary, run `make uninstall`, with the same `BINDIR` when you gave one. When the folder holds no `diskette`, the command says so:
 
@@ -119,6 +130,125 @@ To remove the copy for every user of the machine:
 
 ```bash
 sudo rm /usr/local/bin/diskette
+```
+
+## Connect an AI agent
+
+An agent acts as a team handle, and `diskette mcp` refuses a handle that is not on the team. Add the handle once per project:
+
+```bash
+diskette team add claude --agent --name Claude
+```
+
+Register the server with Claude Code, run in the project folder:
+
+```bash
+claude mcp add diskette -- diskette mcp --as claude
+```
+
+Other clients that start the server in the project folder read the same `mcpServers` shape. This is the `.mcp.json` that `claude mcp add --scope project diskette -- diskette mcp --as claude` writes:
+
+```json
+{
+  "mcpServers": {
+    "diskette": {
+      "type": "stdio",
+      "command": "diskette",
+      "args": [
+        "mcp",
+        "--as",
+        "claude"
+      ],
+      "env": {}
+    }
+  }
+}
+```
+
+`diskette mcp` finds the project from the folder it starts in, so a client that starts servers elsewhere, such as Claude Desktop, connects over HTTP instead. While `diskette serve` runs, `/mcp` serves the same tools to an agent that sends the handle's token. Print the token, then register the server:
+
+```bash
+diskette mcp token claude
+claude mcp add --transport http diskette http://127.0.0.1:7700/mcp --header "Authorization: Bearer TOKEN"
+```
+
+Replace TOKEN with the printed token. `serve` reads the team when it starts, so restart it after a `team add`.
+
+**Or simply ask your AI agent!** Tell it to set diskette up, and start using it today!
+
+## How tickets are stored
+
+Each ticket is a folder named by its code, inside the folder of its column in `docs/dev/`. The folder holds the ticket's markdown file and its documents: `diskette doc DEV-0001 spec` adds a spec beside it. Moving a ticket moves its folder, so git shows the move in the same commit as the code.
+
+```
+.diskette/
+  config.yml        shared settings, in git
+  sequence          the last code of each key, in git
+  team.yml          the people and agents, in git
+  local.yml         this clone's handle, ignored by git
+  state.sqlite      a local index, ignored by git
+docs/dev/
+  backlog/
+    DEV-0001/
+      DEV-0001-ticket-show-the-sprint-goal-on-the-board.md
+      DEV-0001-spec-show-the-sprint-goal-on-the-board.md
+  todo/
+  in-progress/
+  review/
+  done/
+  archived/
+  sprints/
+    SPRINT-0001-first-sprint.md
+```
+
+A ticket file starts with front matter, followed by a markdown body:
+
+```markdown
+---
+title: Show the sprint goal on the board
+type: feature
+priority: Medium
+created: 2026-12-15T06:02:48+08:00
+updated: 2026-12-15T06:02:48+08:00
+---
+
+### Goal
+```
+
+You can edit the files by hand. `diskette check` reports a problem in them, and `diskette reindex` rebuilds the local index from them.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `init` | Make the current folder a diskette project |
+| `import` | Turn the tracker layout in this folder into a diskette project |
+| `new` | Create a ticket |
+| `show` | Print a ticket's fields, links, documents, body and comments |
+| `list` | List tickets |
+| `find` | Print a ticket's column and path |
+| `edit` | Change a ticket's fields or body |
+| `move` | Move a ticket to a column, optionally to a place among its tickets |
+| `comment` | Add a comment to a ticket |
+| `link` | Record that a ticket blocks, relates to or duplicates another |
+| `unlink` | Remove a link between two tickets |
+| `doc` | Add a document such as a spec or plan to a ticket's folder |
+| `delete` | Archive a ticket, or remove its folder with `--hard` |
+| `renumber` | Give a ticket the next code |
+| `sprint` | Plan, start and complete sprints |
+| `team` | List the team or add to it |
+| `whoami` | Print the team handle this clone acts as, or set it |
+| `serve` | Serve the web board on this machine |
+| `mcp` | Serve the tickets to an AI agent over MCP on stdin and stdout |
+| `check` | Find problems in the ticket files and exit 1 when there is any |
+| `doctor` | Find problems in the ticket files, and repair the ones with one right answer with `--fix` |
+| `reindex` | Rebuild the index from the ticket files |
+
+Every command lists its flags with `--help`, and `--json` prints any command's answer as JSON:
+
+```bash
+diskette --help
+diskette new --help
 ```
 
 ## Configuration
@@ -141,15 +271,36 @@ A merge done on the server, such as GitHub's merge button, runs no merge driver,
 
 Every teammate needs a diskette with this feature, since an older one mints codes without reserving them. The merge driver runs `diskette` from the PATH of the program that runs git, so a GUI client or an IDE without `diskette` on its PATH still shows the conflict. The commits of the hidden ref show in `git log --all` and in clients that list every ref.
 
+## Planned
+
+These features are planned and are not in the binary yet:
+
+- Release builds for Linux, macOS and Windows, and a one-line install script.
+- Writing and editing comments from the board (today the board shows them, and `diskette comment` and the MCP tools write them).
+- A wiki of linked pages beside the tickets, with history and search.
+- A burndown chart for the active sprint and a report of committed and completed points.
+- Each epic's progress on the board, with a filter to one epic.
+- `diskette update`, which updates the binary in place.
+- Later: an AI chat on the board with your own API key.
+
 ---
 
-## Development
+## Contributing
 
 Diskette is written in Go. The web board is a Vue 3 single-page app in `web/`, built with Vite and embedded in the binary. Run the Go tests:
 
 ```bash
 go test ./...
 ```
+
+Run the two Go checks CI runs:
+
+```bash
+go vet ./...
+gofmt -l $(go list -f '{{.Dir}}' ./...)
+```
+
+`gofmt` prints nothing when every file is formatted.
 
 Serve a demo project and the web board with hot reload at <http://localhost:5173>. The demo project is `.dev/demo`, seeded on the first run, and its API answers on port 7710, so a board you serve on 7700 keeps running. Pass `DIR=` to serve another project:
 
@@ -159,6 +310,12 @@ make dev
 
 ```bash
 make dev DIR=/path/to/project
+```
+
+Install the web dependencies, which the web tests and the pre-push hook need (`make install` already did):
+
+```bash
+npm --prefix web ci
 ```
 
 Run the web board's tests and linters:
@@ -171,6 +328,12 @@ npm --prefix web test
 npm --prefix web run lint
 ```
 
+Run the lint rules' own tests:
+
+```bash
+npm --prefix web run lint:rules
+```
+
 Build the binary with the web board embedded:
 
 ```bash
@@ -178,6 +341,14 @@ make build
 ```
 
 Run `make hooks` once per clone to lint before every push.
+
+Pull requests follow `.github/pull_request_template.md`, and commit subjects follow Conventional Commits.
+
+---
+
+## Why Go
+
+Diskette was prototyped twice, as a Laravel app packaged with FrankenPHP and as a Go program, and both were measured on the same GitHub-hosted runners. The Go binary was about 12 MB against 124 to 144 MB, and listed tickets in 4 to 92 ms against 156 to 210 ms. The numbers are in [the Go spike results](docs/wiki/go-static-binary-spike.md).
 
 ---
 
