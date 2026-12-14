@@ -72,11 +72,11 @@ Result, 2026-12-15: gitleaks 8 (built from `@latest`) scanned 798 commits of `--
 **Kind:** peripheral (documentation)
 **Breaking cases:** a package whose `license` field is missing or an SPDX expression such as `(MIT OR CC0-1.0)` (targets a row with no license or a misread one); a dev-only package under a copyleft license (targets marking a build tool as shipped)
 
-- [ ] **Step 1: Go modules.** For each line of `go list -m all` after the first (the main module), find the license file in `$(go env GOMODCACHE)/<module>@<version>/` and name its SPDX identifier from its text. Whether it ships: every module the binary imports does (`go list -deps ./cmd/diskette` gives the packages; a module none of them is in is test-only).
-- [ ] **Step 2: npm packages.** For each entry of `web/package-lock.json` `packages` except the root, take the `license` field, or the package's own `package.json` in `web/node_modules` when the lock has none. Shipped: an entry without `dev: true` is in the production tree; mark the rest build-only.
-- [ ] **Step 3: Font and icons.** EB Garamond from `@fontsource-variable/eb-garamond` 5.3.0 under the SIL Open Font License 1.1; Lucide icons under ISC; any Tabler icon (a `Tabler` source comment) under MIT. Count the icon components by source from their first lines.
-- [ ] **Step 4: Write `docs/wiki/work/third-party-licenses.md`:** a sentence that Diskette is GPL-3.0-only and which licenses that accepts, a summary table of licenses with their counts, then one table per group (Go modules, npm packages, font, icons) with columns Name, Version, License, Ships. A license outside MIT, BSD-2-Clause, BSD-3-Clause, ISC, Apache-2.0, 0BSD, MPL-2.0, CC0-1.0, Unlicense, BlueOak-1.0.0, Python-2.0, OFL-1.1 or a dual license offering one of them is a conflict to report to the user before the flip, with the package and why.
-- [ ] **Step 5: Commit** `docs/wiki/work/third-party-licenses.md`:
+- [x] **Step 1: Go modules.** For each line of `go list -m all` after the first (the main module), find the license file in `$(go env GOMODCACHE)/<module>@<version>/` and name its SPDX identifier from its text. Whether it ships: every module the binary imports does (`go list -deps ./cmd/diskette` gives the packages; a module none of them is in is test-only).
+- [x] **Step 2: npm packages.** For each entry of `web/package-lock.json` `packages` except the root, take the `license` field, or the package's own `package.json` in `web/node_modules` when the lock has none. Shipped: an entry without `dev: true` is in the production tree; mark the rest build-only.
+- [x] **Step 3: Font and icons.** EB Garamond from `@fontsource-variable/eb-garamond` 5.3.0 under the SIL Open Font License 1.1; Lucide icons under ISC; any Tabler icon (a `Tabler` source comment) under MIT. Count the icon components by source from their first lines.
+- [x] **Step 4: Write `docs/wiki/work/third-party-licenses.md`:** a sentence that Diskette is GPL-3.0-only and which licenses that accepts, a summary table of licenses with their counts, then one table per group (Go modules, npm packages, font, icons) with columns Name, Version, License, Ships. A license outside MIT, BSD-2-Clause, BSD-3-Clause, ISC, Apache-2.0, 0BSD, MPL-2.0, CC0-1.0, Unlicense, BlueOak-1.0.0, Python-2.0, OFL-1.1 or a dual license offering one of them is a conflict to report to the user before the flip, with the package and why.
+- [x] **Step 5: Commit** `docs/wiki/work/third-party-licenses.md`:
 
   ```
   docs: list the third-party licenses
@@ -88,7 +88,9 @@ Covered by: the page itself, read in the User Testing Guide.
 
 - [x] **Unit** · N/A: no code changes in this phase.
 - [x] **Feature** · N/A: no code changes in this phase.
-- [ ] **Verification** · Done when items 2 (the license page with no conflict) and 3 (the secret scan). Tick after Task 1 reports no leak, or each finding is resolved and noted, and Task 2's page has no conflict.
+- [x] **Verification** · Done when items 2 (the license page with no conflict) and 3 (the secret scan). Tick after Task 1 reports no leak, or each finding is resolved and noted, and Task 2's page has no conflict.
+  - Item 2: pass. 49 Go rows and 626 npm rows, matching `go list -m all` and the lockfile; the six licenses outside the accepted list are settled in the page's Licenses outside the list section (elkjs taken under GPL-3.0-or-later; the rest build only or permissive).
+  - Item 3: pass. gitleaks reported no leaks (`[]`).
 
 ##### Manual *(covers Done when items 2 and 3)*
 
