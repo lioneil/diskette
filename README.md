@@ -60,6 +60,26 @@
   </tr>
 </table>
 
+<table>
+  <tr>
+    <td width="33%">
+      <a href="docs/assets/img/screenshots/board-light.png"><img src="docs/assets/img/screenshots/board-light.png" alt="The board in the Light theme" width="100%"></a>
+      <br>
+      <sub>The board in the Light theme.</sub>
+    </td>
+    <td width="33%">
+      <a href="docs/assets/img/screenshots/board-dark.png"><img src="docs/assets/img/screenshots/board-dark.png" alt="The board in the Dark theme" width="100%"></a>
+      <br>
+      <sub>The board in the Dark theme.</sub>
+    </td>
+    <td width="33%">
+      <a href="docs/assets/img/screenshots/board-retro-dark.png"><img src="docs/assets/img/screenshots/board-retro-dark.png" alt="The board in the Retro Dark theme" width="100%"></a>
+      <br>
+      <sub>The board in the Retro Dark theme.</sub>
+    </td>
+  </tr>
+</table>
+
 ## Getting started
 
 Diskette has no published release yet, so build it from source. It needs git, make, Go 1.26 and Node.js 22 (the version in `.nvmrc`) with npm. Clone the repository and install:
