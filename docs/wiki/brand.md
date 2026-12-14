@@ -9,7 +9,7 @@ Diskette's mark is a hand-drawn floppy disk with a seven-band rainbow label; the
 - `web/public/`: `favicon.svg`, `favicon.ico` and `apple-touch-icon.png`, linked from `web/index.html`.
 - `assets/tray/`: the tray icons, and `source/` with the hand-drawn master of each size.
 - `assets/app/`: the app icons, `diskette.svg` and its PNG renders.
-- `web/src/components/illustrations/IllustrationDiskette.vue`: the mark in the app bar, shown by `Brand.vue`.
+- `web/src/components/illustrations/IllustrationDiskette.vue`: the mark as a Vue component.
 
 ## Colors
 
@@ -21,7 +21,7 @@ The outline is ink `#020202` on a light background and cream `#f2e9cf`, the patc
 - **Dark mark.** The light mark with the outline fill set to cream.
 - **Letter edge, both wordmarks.** The letters are a clip path over the bands. The clip path's outline is drawn again with `fill: none`, an ink stroke of 5 and round joins, inside the letters' transform group and before the clipped bands, so only the stroke's outer half shows. The clip path's id is `wordmark-letters`.
 - **Dark wordmark.** The light wordmark with a cream edge under the ink: the three disk outline paths again, cream filled with an 8 unit cream stroke, placed before the band group so the bands cover it inside the label window; and the letters' outline again with a cream stroke of 9 before the letter edge.
-- **Heavier line at small sizes.** At 32 px and below the drawn line is under 1 px, so `favicon.svg`, the 16 and 32 px ICO frames and the app bar mark add a stroke of 5 units in the outline color. The brand SVGs, the 48 px frame and the touch icon keep the line as drawn.
+- **Heavier line at small sizes.** At 32 px and below the drawn line is under 1 px, so `favicon.svg`, the 16 and 32 px ICO frames add a stroke of 5 units in the outline color. The brand SVGs, the 48 px frame and the touch icon keep the line as drawn.
 - **`favicon.svg`.** The light mark with the heavier line; the outline paths take a class whose fill and stroke a `<style>` block sets to ink, and to cream under `@media (prefers-color-scheme: dark)`.
 - **`favicon.ico`.** One drawing for both tab strips: the mark over a cream disk body, the polygon `10,8 117,8 153,46 157,148 150,155 10,153 7,150` in the mark's 164 unit view box.
 - **`apple-touch-icon.png`.** A 180 px cream square with the mark as drawn at 74% of its width, centered, and no transparency, because iOS fills transparent pixels with black.
