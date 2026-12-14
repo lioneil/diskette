@@ -120,7 +120,7 @@ curl -fsSL https://raw.githubusercontent.com/lioneil/diskette/main/install.sh | 
 irm https://raw.githubusercontent.com/lioneil/diskette/main/install.ps1 | iex
 ```
 
-and lists `DISKETTE_VERSION` and `DISKETTE_INSTALL_DIR`. A short wiki page, `docs/wiki/work/install-script.md`, says how to test the scripts against a release. The top of each script holds a comment block with the same options, which `sh install.sh --help` prints.
+and lists `DISKETTE_VERSION` and `DISKETTE_INSTALL_DIR`. The install script becomes the README's first way to install, and today's source build stays under its own subsection, Building from Source, with the clone, `make install`, the `BINDIR` example and the `sudo install` route (the user's request on 2026-12-15). A short wiki page, `docs/wiki/work/install-script.md`, says how to test the scripts against a release. The top of each script holds a comment block with the same options, which `sh install.sh --help` prints.
 
 ### Out of Scope
 
