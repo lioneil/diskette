@@ -21,9 +21,8 @@ The outline is ink `#020202` on a light background and cream `#f2e9cf`, the patc
 - **Dark mark.** The light mark with the outline fill set to cream.
 - **Letter edge, both wordmarks.** The letters are a clip path over the bands. The clip path's outline is drawn again with `fill: none`, an ink stroke of 5 and round joins, inside the letters' transform group and before the clipped bands, so only the stroke's outer half shows. The clip path's id is `wordmark-letters`.
 - **Dark wordmark.** The light wordmark with a cream edge under the ink: the three disk outline paths again, cream filled with an 8 unit cream stroke, placed before the band group so the bands cover it inside the label window; and the letters' outline again with a cream stroke of 9 before the letter edge.
-- **Heavier line at small sizes.** At 32 px and below the drawn line is under 1 px, so `favicon.svg`, the 16 and 32 px ICO frames add a stroke of 5 units in the outline color. The brand SVGs, the 48 px frame and the touch icon keep the line as drawn.
-- **`favicon.svg`.** The light mark with the heavier line; the outline paths take a class whose fill and stroke a `<style>` block sets to ink, and to cream under `@media (prefers-color-scheme: dark)`.
-- **`favicon.ico`.** One drawing for both tab strips: the mark over a cream disk body, the polygon `10,8 117,8 153,46 157,148 150,155 10,153 7,150` in the mark's 164 unit view box.
+- **`favicon.svg`.** The 16 px tray master, `assets/tray/source/tray-16.svg`, whose path takes a class that a `<style>` block fills with ink, and with cream under `@media (prefers-color-scheme: dark)`. A 32 px tab draws each grid pixel as 2 by 2, so it stays sharp.
+- **`favicon.ico`.** The 16, 32 and 48 px tray masters filled with ink `#020202`, rendered and snapped to full opacity as the Tray icons section says. A browser that reads the ICO in place of the SVG shows ink on a dark tab strip too.
 - **`apple-touch-icon.png`.** A 180 px cream square with the mark as drawn at 74% of its width, centered, and no transparency, because iOS fills transparent pixels with black.
 
 ## Rendering the ICO and the touch icon
@@ -35,7 +34,7 @@ google-chrome --headless=new --disable-gpu --hide-scrollbars --force-device-scal
 convert shot-16.png -crop 16x16+0+0 +repage frame-16.png
 ```
 
-Pack the three frames, and flatten the touch icon onto cream:
+The favicon frames are rendered from the tray masters with the snap command in the Tray icons section. Pack the three frames, and flatten the touch icon onto cream:
 
 ```
 convert frame-16.png frame-32.png frame-48.png web/public/favicon.ico
