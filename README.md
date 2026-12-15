@@ -290,7 +290,7 @@ docs/dev/
     SPRINT-0001-first-sprint.md    written by diskette sprint new
 ```
 
-`init` also writes `.gitattributes` at the repository root, for the merge driver of `.diskette/sequence`, and `docs/dev/.gitignore`, which keeps every ticket's `artifacts/`, `sdd/` and `progress/` folders out of git, along with the folder of any kind listed in `local_kinds`. A column folder with one of those names would be ignored too. A project made by an older diskette keeps those lines in the root `.gitignore`, and `diskette doctor --fix` moves them.
+`init` also writes `.gitattributes` at the repository root, for the merge driver of `.diskette/sequence`, and `docs/dev/.gitignore`, which keeps every ticket's `artifacts/`, `sdd/` and `progress/` folders out of git. `diskette doc` adds the line for any other kind listed in `local_kinds` when it adds the first document of that kind. A column folder with one of those names would be ignored too. When the tickets folder is the repository root (`root: ./`), that file is the root `.gitignore`, and it gets only the lines for `progress/` and the other local kinds, so an `artifacts/` or `sdd/` folder elsewhere in the repository stays in git. A project made by an older diskette has a `/docs/dev/**/KIND/*` line in the root `.gitignore` for each local kind; `diskette check` reports it, and `diskette doctor --fix` moves it.
 
 A ticket file starts with front matter, followed by a markdown body:
 
