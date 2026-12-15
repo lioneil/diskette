@@ -1,5 +1,6 @@
 env HOME=$WORK/home
 env XDG_CONFIG_HOME=$WORK/config
+env AppData=$WORK/config
 diskette init --key ABC
 diskette team add claude --agent
 

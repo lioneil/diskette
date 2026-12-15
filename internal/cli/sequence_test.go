@@ -64,6 +64,7 @@ func sequenceRepo(t *testing.T) string {
 	}
 	dir := t.TempDir()
 	mustGit(t, dir, "init", "-q", "-b", "main")
+	mustGit(t, dir, "config", "--local", "core.autocrlf", "false")
 	t.Chdir(dir)
 	if code, _, stderr := run(t, "init", "--key", "ABC"); code != 0 {
 		t.Fatalf("init: %d %q", code, stderr)
@@ -141,6 +142,7 @@ func TestGitMergeInASubfolderProject(t *testing.T) {
 	}
 	top := t.TempDir()
 	mustGit(t, top, "init", "-q", "-b", "main")
+	mustGit(t, top, "config", "--local", "core.autocrlf", "false")
 	dir := filepath.Join(top, "sub")
 	if err := os.Mkdir(dir, 0o755); err != nil {
 		t.Fatal(err)
@@ -192,6 +194,7 @@ func TestUnreadableSideLeavesAConflict(t *testing.T) {
 func TestInitInstallsTheDriver(t *testing.T) {
 	dir := t.TempDir()
 	mustGit(t, dir, "init", "-q", "-b", "main")
+	mustGit(t, dir, "config", "--local", "core.autocrlf", "false")
 	t.Chdir(dir)
 	if code, _, stderr := run(t, "init", "--key", "ABC"); code != 0 {
 		t.Fatalf("init: %d %q", code, stderr)
@@ -225,6 +228,7 @@ func TestSequenceNeedsFourArguments(t *testing.T) {
 func TestCheckIgnoresTheDriverEntry(t *testing.T) {
 	dir := t.TempDir()
 	mustGit(t, dir, "init", "-q", "-b", "main")
+	mustGit(t, dir, "config", "--local", "core.autocrlf", "false")
 	t.Chdir(dir)
 	if code, _, stderr := run(t, "init", "--key", "ABC"); code != 0 {
 		t.Fatalf("init: %d %q", code, stderr)

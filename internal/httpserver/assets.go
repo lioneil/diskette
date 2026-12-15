@@ -25,6 +25,22 @@ const missingBuild = `<!doctype html>
 </html>
 `
 
+// The system's own table of file types decides what mime.TypeByExtension answers, and Windows keeps it in the registry,
+// where .js is application/javascript. These are set here so every system serves the scripts, stylesheets, JSON and SVG files with the same types.
+func init() {
+	for ext, typ := range map[string]string{
+		".js":   "text/javascript; charset=utf-8",
+		".mjs":  "text/javascript; charset=utf-8",
+		".css":  "text/css; charset=utf-8",
+		".json": "application/json",
+		".svg":  "image/svg+xml",
+	} {
+		if err := mime.AddExtensionType(ext, typ); err != nil {
+			panic(err)
+		}
+	}
+}
+
 // encodings are the precompressed variants the build writes beside a file, in the order they are preferred.
 var encodings = []struct{ ext, name string }{{".br", "br"}, {".gz", "gzip"}}
 

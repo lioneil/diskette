@@ -45,5 +45,6 @@ Several agents or a script writing to one project at once on Windows get refused
 ### Additional Information
 
 - Measure where the time inside the lock goes on Windows (the ticket write, the index update in `internal/index`, git calls, or Defender scanning the new files) before changing `Timeout`.
-- The comment on the test's Windows branch puts the cause on slow process start-up, which the measurement confirms or corrects.
+- The comment on the test's Windows branch states only what was observed: twenty creates at once outlast the lock's five second wait.
+- A lead: inside `Service.mutate`, `Create` (`internal/domain/create.go`, `s.Me()`) runs `git config user.email` and `git config user.name` through `config.gitConfig` whenever `local.yml` names no handle, as in this test, so each create starts two git processes while it holds the lock.
 - When fixed, the test runs 20 processes on every system again.

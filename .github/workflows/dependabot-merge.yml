@@ -1,6 +1,7 @@
 name: dependabot-merge
 
-# Runs on every pull request and merges a Dependabot patch or minor bump once the CI suite passes on it.
+# Runs on every pull request and turns on auto-merge for a Dependabot patch or minor bump, which GitHub completes once the required checks pass.
+# The wait for checks depends on the required checks of the main rulesets in .github/rulesets, so read a change to them against this file.
 on: pull_request
 
 permissions: {}
@@ -23,25 +24,34 @@ jobs:
       - id: metadata
         uses: dependabot/fetch-metadata@v3
 
-  ci:
+  merge:
     needs: metadata
     if: needs.metadata.outputs.update-type == 'version-update:semver-patch' || needs.metadata.outputs.update-type == 'version-update:semver-minor'
-    permissions:
-      contents: read
-    uses: ./.github/workflows/ci.yml
-
-  merge:
-    needs: [metadata, ci]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: write
       pull-requests: write
     steps:
-      # --match-head-commit refuses the merge when anyone pushed after the suite started.
+      # --match-head-commit refuses to turn on auto-merge when the head moved after the event that started this run.
       - name: Merge
         env:
           GH_TOKEN: ${{ github.token }}
           PR_URL: ${{ github.event.pull_request.html_url }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: gh pr merge "$PR_URL" --squash --match-head-commit "$HEAD_SHA"
+        run: gh pr merge "$PR_URL" --auto --squash --match-head-commit "$HEAD_SHA"
+
+  disable:
+    needs: metadata
+    if: always() && github.event.pull_request.user.login == 'dependabot[bot]' && (github.actor != 'dependabot[bot]' || (needs.metadata.outputs.update-type != 'version-update:semver-patch' && needs.metadata.outputs.update-type != 'version-update:semver-minor'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    steps:
+      # GitHub keeps an earlier auto-merge request after a maintainer's push or an update of another type, so this job turns it off.
+      - name: Disable auto-merge
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+        run: gh pr merge "$PR_URL" --disable-auto || true

@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"syscall"
@@ -387,7 +388,7 @@ func TestServeFailsWhenEveryPortIsTaken(t *testing.T) {
 	port := holdPorts(t, 3, 3, 0)
 	code, _, stderr := run(t, "serve")
 	hint := fmt.Sprintf("hint: run diskette serve --port N with a free port, as %d to %d are in use", port, port+2)
-	named := fmt.Sprintf("listen tcp 127.0.0.1:%d: bind: address already in use", port)
+	named := fmt.Sprintf("listen tcp 127.0.0.1:%d: bind: %s", port, addrInUse())
 	if code != 2 || !strings.Contains(stderr, named) || !strings.Contains(stderr, hint) {
 		t.Errorf("every port taken: %d %q, want %q and hint %q", code, stderr, named, hint)
 	}
@@ -605,7 +606,7 @@ func TestServeFailsWhenEveryPortFromTheConfiguredOneIsTaken(t *testing.T) {
 	defaultPort = port + 2
 	code, _, stderr := run(t, "serve")
 	hint := fmt.Sprintf("hint: run diskette serve --port N with a free port, as %d to %d are in use", port, port+2)
-	named := fmt.Sprintf("listen tcp 127.0.0.1:%d: bind: address already in use", port)
+	named := fmt.Sprintf("listen tcp 127.0.0.1:%d: bind: %s", port, addrInUse())
 	if code != 2 || !strings.Contains(stderr, named) || !strings.Contains(stderr, hint) {
 		t.Errorf("every port taken: %d %q, want %q and hint %q", code, stderr, named, hint)
 	}
@@ -668,4 +669,12 @@ func TestServeStopsRollingAtTheLastPort(t *testing.T) {
 	if code != 2 || !slices.Equal(asked, []string{"127.0.0.1:65534", "127.0.0.1:65535"}) || !strings.Contains(stderr, "as 65534 to 65535 are in use") {
 		t.Errorf("last port: %d asked %v stderr %q", code, asked, stderr)
 	}
+}
+
+// addrInUse is the system's wording for a port that is already bound.
+func addrInUse() string {
+	if runtime.GOOS == "windows" {
+		return syscall.Errno(10048).Error()
+	}
+	return syscall.EADDRINUSE.Error()
 }

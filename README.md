@@ -9,7 +9,6 @@
 ![Go 1.26](https://img.shields.io/badge/Go-1.26-00ADD8)
 ![Vue 3](https://img.shields.io/badge/Vue-3-42B883)
 ![MCP](https://img.shields.io/badge/MCP-server-705393)
-![Local first](https://img.shields.io/badge/local--first-markdown%20in%20git-4C994F)
 
 <p><strong>A local-first issue tracker that keeps its tickets as markdown files in your git repo.</strong> It gives developers who manage their work in Git a kanban board, sprints, and a backlog, while its CLI and MCP server let AI agents work alongside them using the same tickets.</p>
 
@@ -393,7 +392,13 @@ Build the binary with the web board embedded:
 make build
 ```
 
-Run `make hooks` once per clone to lint before every push.
+Run `make hooks` once per clone. Before every push the hook checks the ticket files and lints the web board, and it refuses a direct push to `main` that changes anything outside `docs/`, `.diskette/` and the Markdown files at the root. Every other change goes through a pull request, which CI checks on Linux, macOS and Windows.
+
+Dependabot opens its weekly updates as pull requests, and a patch or minor update merges by itself once the checks pass. `main` takes a pull request only when it is up to date, so when several updates arrive together, each one left behind after the first merge needs the Update branch button on its pull request, or this comment:
+
+```
+@dependabot rebase
+```
 
 Pull requests follow `.github/pull_request_template.md`, and commit subjects follow Conventional Commits.
 

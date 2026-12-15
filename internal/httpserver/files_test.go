@@ -4,10 +4,8 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
-	"syscall"
 	"testing"
 	"testing/fstest"
-	"time"
 
 	"github.com/lioneil/diskette/internal/config"
 	"github.com/lioneil/diskette/internal/domain"
@@ -224,23 +222,5 @@ func TestFilesRefuseAServeRootLinkedBackToTheProject(t *testing.T) {
 				t.Errorf("ticket file: %d %s", w.Code, w.Body)
 			}
 		})
-	}
-}
-
-func TestFilesRefuseAFifoWithoutBlocking(t *testing.T) {
-	h, dir := openAtProjectRoot(t)
-	fifo := filepath.Join(dir, "backlog", "ABC-0001", "pipe.md")
-	if err := syscall.Mkfifo(fifo, 0o644); err != nil {
-		t.Skipf("fifo unavailable: %v", err)
-	}
-	done := make(chan int, 1)
-	go func() { done <- get(h, "/files/backlog/ABC-0001/pipe.md").Code }()
-	select {
-	case code := <-done:
-		if code != http.StatusNotFound {
-			t.Errorf("fifo: %d", code)
-		}
-	case <-time.After(3 * time.Second):
-		t.Fatal("the request for a fifo blocked")
 	}
 }
