@@ -10,6 +10,7 @@ Thumbs.db
 /dist
 /build
 /releases
+/THIRD-PARTY-NOTICES.txt
 /docs/dev/**/progress/*
 /diskette
 /.dev/
