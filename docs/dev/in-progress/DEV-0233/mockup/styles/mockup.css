@@ -81,8 +81,8 @@
 .button-variant-solid[data-color='default'] { background: var(--surface); border-color: var(--border-strong); color: var(--text); }
 .button-variant-solid[data-color='default']:hover { border-color: var(--accent); background: var(--accent-soft); }
 
-/* The user menu button: the viewer's avatar in the bar's 22px icon button (new) */
-.user-menu-button { padding: 3px; }
+/* The user menu button: the viewer's default 24px avatar in a 28px ghost button (new) */
+.user-menu-button { padding: 2px; }
 .user-menu-button .avatar { box-shadow: none; }
 
 /* Brand (Brand.vue) and the key badge (Badge.vue) */
