@@ -5,7 +5,7 @@ priority: Medium
 reporter: lioneil
 labels: [Quality of Life, v1]
 created: 2026-10-29T09:38:56+08:00
-updated: 2026-12-15T15:15:15+08:00
+updated: 2026-12-15T15:47:46+08:00
 rank: 24555
 parent: DEV-0173
 points: 3

@@ -290,9 +290,11 @@ Covered by: User Testing Guide step 8.
 
 ### Testing
 
-- [ ] **Unit** · `internal/config/config_test.go`: `TestHandleFrom`, `TestMachineUserGivesALogin`; `internal/domain/domain_test.go`: `TestMeComesFromLocalThenTheGitEmail`, `TestMeMatchesTheGitNameOnTheTeam`, `TestMeMakesAnIdentityFromGitThenTheMachine`; `internal/cli/badge_test.go`: `TestWriteBadge`.
-- [ ] **Feature** · N/A: the CLI and the board are checked by the Manual below and the User Testing Guide (Testing effort adds no CLI or frontend test).
-- [ ] **Verification** · Criteria 1 to 10 of the ticket, through the Manual below.
+- [x] **Unit** · `internal/config/config_test.go`: `TestHandleFrom`, `TestMachineUserGivesALogin`; `internal/domain/domain_test.go`: `TestMeComesFromLocalThenTheGitEmail`, `TestMeMatchesTheGitNameOnTheTeam`, `TestMeMakesAnIdentityFromGitThenTheMachine`; `internal/cli/badge_test.go`: `TestWriteBadge`.
+- [x] **Feature** · N/A: the CLI and the board are checked by the Manual below and the User Testing Guide (Testing effort adds no CLI or frontend test).
+- [x] **Verification** · Criteria 1 to 10 of the ticket, through the Manual below.
+
+  Result 2026-12-15: the review fix pass ran `go test ./...`, `npm test` (2753 passed), lint and build clean; the controller re-ran `go test` for `internal/domain`, `internal/cli` and `cmd/diskette` after the last refactor, all ok. Manual steps 1 to 12 ran on the `CGO_ENABLED=0` release build (`go version -m` shows `CGO_ENABLED=0`), each as expected: the team match, the made handle found on the team with nothing on stderr, `j-o-brien-dsk` with the warning and hint, reporter and comment author `j-o-brien-dsk`, no team change and no `local.yml`, JSON on stdout with the warning on stderr, `lioneil (John Lioneil), from your machine login`, `meta.me` with source `git` from a running board, and the set handle then `error: grace-hopper is not on the team`. Step 13's `make build` waits until after the user's Review, which uses the release build.
 
 ##### Manual *(covers criteria 1 to 10)*
 
@@ -419,7 +421,8 @@ Covered by: User Testing Guide step 8.
 
 ## User Testing Guide
 
-*Needs you: steps 5 (start the board) and the Walkthrough.*
+*Rehearsed 2026-12-15: driven once, 4 steps' wording corrected against the run's output; no step failed.*
+*Needs you: step 5, which starts the board and looks at it in a browser; the agent checked only its API reply.*
 
 ### Setup
 
@@ -479,14 +482,20 @@ Covered by: User Testing Guide step 8.
    /storage/development/lioneil/diskette/diskette serve
    ```
 
-6. Check that nothing was written: the team still holds only `grace-hopper`, and `local.yml` does not exist:
+6. Check that nothing was written: the team still holds only `grace-hopper`, and `ls` reports that `local.yml` does not exist:
 
    ```
    cat .diskette/team.yml
    ls .diskette/local.yml
    ```
 
-7. Hide every git user, and expect your machine login, `lioneil (John Lioneil)`, with the warning:
+   ```
+   - handle: grace-hopper
+     name: Grace Hopper
+   ls: cannot access '.diskette/local.yml': No such file or directory
+   ```
+
+7. Hide every git user, and expect your machine login and the full name of your account on this machine, with the warning:
 
    ```
    git config --local --unset user.name
@@ -494,10 +503,16 @@ Covered by: User Testing Guide step 8.
    GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 /storage/development/lioneil/diskette/diskette whoami
    ```
 
-8. Read the README's For Single Developer section on the branch, which describes the same order:
+   ```
+   lioneil (John Lioneil), from your machine login
+   warning: you are not on the team, so no ticket can be assigned to you
+   hint: run diskette team add lioneil --name "John Lioneil"
+   ```
+
+8. Read the For Single Developer section of the branch's README, and expect the same order: the handle set with `diskette whoami HANDLE`, the team member matching your git user, a handle made from your git email or name, then your machine login:
 
    ```
-   https://github.com/lioneil/diskette/blob/feature/DEV-0024-default-identity/README.md#for-single-developer
+   /storage/development/lioneil/diskette/README.md
    ```
 
 ### Cleanup
