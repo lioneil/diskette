@@ -42,7 +42,9 @@ const version = computed(() => meta.value?.version ?? '');
               </template>
               <DescriptionTerm muted>License</DescriptionTerm>
               <DescriptionDetails>
-                <ExternalLink href="https://github.com/lioneil/diskette/blob/main/LICENSE">GNU GPL v3.0 only</ExternalLink>
+                <ExternalLink href="https://github.com/lioneil/diskette/blob/main/LICENSE"
+                  >GNU GPL v3.0 only</ExternalLink
+                >
               </DescriptionDetails>
               <DescriptionTerm muted>Source</DescriptionTerm>
               <DescriptionDetails>

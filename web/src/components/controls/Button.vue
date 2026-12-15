@@ -57,7 +57,13 @@ const sizeClasses = {
     :class="
       props.unstyled
         ? null
-        : ['button', props.depressed ? 'button-depressed' : variantClass, sizeClasses[size], { 'button-icon': icon }, props.rounded && `button-rounded-${props.rounded}`]
+        : [
+            'button',
+            props.depressed ? 'button-depressed' : variantClass,
+            sizeClasses[size],
+            { 'button-icon': icon },
+            props.rounded && `button-rounded-${props.rounded}`,
+          ]
     "
     v-bind="{ ...colorAttrs, ...link }"
     :aria-pressed="props.active === undefined ? undefined : String(props.active)"
