@@ -108,7 +108,7 @@ Everything that ships, tested on this machine in a scratch project.
 - Consumes: `config.GitEmail(dir string) string`, `config.GitName(dir string) string`, `Service.GitEmail func() string`, `Service.GitName func() string`, `api.Me{Member api.Member; Source string}`.
 - Produces: `config.HandleFrom(text string) string`; `config.MachineUser() (login, name string)`; `Service.MachineUser func() (login, name string)`; `Me` sources `as`, `set`, `team`, `git`, `machine`.
 
-- [ ] **Step 1: Write the tests.**
+- [x] **Step 1: Write the tests.**
   - In `internal/config/config_test.go`, `TestHandleFrom`, a table: `"John.Dionisio1"` gives `"john-dionisio1"`; `"J.O'Brien+dsk"` gives `"j-o-brien-dsk"`; `"Grace Hopper"` gives `"grace-hopper"`; `"--Ada--"` gives `"ada"`; `".."` gives `""`; `""` gives `""`.
   - In `internal/config/config_test.go`, `TestMachineUserGivesALogin`: calls the real `MachineUser()` and asserts the login is not empty and holds no `\`. This proves the cgo-free `os/user` path on each CI runner.
   - In `internal/domain/domain_test.go`, `setup` also sets `s.MachineUser = func() (string, string) { return "", "" }`.
@@ -124,7 +124,7 @@ Everything that ships, tested on this machine in a scratch project.
     7. `s.MachineUser` returns `"Ada.L", ""`: handle `ada-l`, name `ada-l`, source `machine`.
     8. `s.MachineUser` returns `"", ""`: the error `no handle for this clone` with hint `run diskette whoami HANDLE`.
     9. `s.SetMe("ada")`, then `s.cfg.Team = nil`: `Me` fails with `ada is not on the team` (a set handle off the team still fails).
-- [ ] **Step 2: Implement.**
+- [x] **Step 2: Implement.**
   - `config.HandleFrom` holds the line now in `gitUser`, and `gitUser` calls it with the part of `user.email` before the `@`:
 
     ```go
@@ -164,7 +164,7 @@ Everything that ships, tested on this machine in a scratch project.
     The team match reads `s.GitEmail()` and `s.GitName()` as today; calling them again here is fine.
   - `Me`'s doc comment names the whole order and says an identity from git or the login is never written.
   - Each test helper that sets `GitName` to return `""` also sets `MachineUser` to return `"", ""`: `internal/domain/remote_test.go`, `internal/httpserver/server_test.go`, `internal/httpserver/writes_test.go` (both services), `internal/mcpserver/server_test.go`.
-- [ ] **Step 3: Run the Go suite and watch it pass.**
+- [x] **Step 3: Run the Go suite and watch it pass.**
 
   ```
   gofmt -l internal/
@@ -172,7 +172,7 @@ Everything that ships, tested on this machine in a scratch project.
   go test ./...
   ```
 
-- [ ] **Step 4: Commit** with the subject `feat: resolve the acting identity from git or the machine login`.
+- [x] **Step 4: Commit** with the subject `feat: resolve the acting identity from git or the machine login`.
 
 ### Task 2: whoami says where the identity came from
 
