@@ -49,11 +49,11 @@ Every ticket, comment and move gets attributed from the first command, without a
    ada (ada), from your machine login
    ```
 
-6. [ ] **When** the identity comes from git or the machine login, `diskette whoami` also prints a warning on stderr with the `team add` command that puts it on the team, and exits 0. `diskette check` and `diskette doctor` are unchanged. (US-3)
+6. [ ] **When** the identity comes from git or the machine login, `diskette whoami` also prints a warning on stderr with the `team add` command that puts it on the team, and exits 0. The command leaves out `--name` when the name is the handle. `diskette check` and `diskette doctor` are unchanged. (US-3)
 
    ```
-   warning: john-dionisio1 is not on the team, so no ticket can be assigned to you
-     Run diskette team add john-dionisio1 --name "John Lioneil Dionisio"
+   warning: you are not on the team, so no ticket can be assigned to you
+   hint: run diskette team add john-dionisio1 --name "John Lioneil Dionisio"
    ```
 
 7. [ ] An identity from git or the machine login is held in memory only: no command writes it to `team.yml` or `local.yml`. (US-1, US-2)
@@ -142,3 +142,4 @@ The `whoami` command's `--help` text names the whole chain. The README's For Sin
 ### Amendments
 
 - 2026-12-15, design: the handle from git follows the rule `diskette init` uses to seed `team.yml` (the local part of `user.email`, then `user.name`), so a fresh clone gets the handle `init` would have given the same person, and the machine login uses the same rule (criteria 2 and 3). The identity stays in memory, since `team.yml` is shared in some projects and excluded from git in others (criterion 7). The warning for an identity off the team moved from `diskette check` and `doctor` to `diskette whoami`, because `check` exits 1 on any problem and the pre-push hook runs it, so a check rule would block every fresh clone from pushing (criterion 6). Added: the exact `whoami` lines and `source` values, with a team match renamed from `git` to `team` (criterion 5), a set handle off the team still failing (criterion 8), and the Settings row (criterion 10). The open questions are settled.
+- 2026-12-15, planning: criterion 6's warning changed from `john-dionisio1 is not on the team, so no ticket can be assigned to you` with an indented `Run` line to `you are not on the team, so no ticket can be assigned to you` with a `hint:` line. A terminal warning capitalizes its first letter, which would print the handle as `John-dionisio1`, and a piped warning printed no hint at all; a warning's hint now prints on a `hint:` line when piped, as an error's does. The command leaves out `--name` when the name is the handle.
