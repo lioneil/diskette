@@ -111,8 +111,8 @@ This phase changes the code and the config and ends with a GoReleaser snapshot b
 - Consumes: `func Execute(args []string, stdin io.Reader, stdout, stderr io.Writer) int` in `internal/cli/root.go`, and the test helper `func run(t *testing.T, args ...string) (int, string, string)` in `internal/cli/errors_test.go` (returns the exit code, stdout, stderr).
 - Produces: `var Version = "dev"` in package `github.com/lioneil/diskette/internal/cli`, overridden at link time with `-X github.com/lioneil/diskette/internal/cli.Version=VALUE`.
 
-- [ ] **Step 1: Write the test.** In `internal/cli/root_test.go`, `TestVersionFlagPrintsTheVersion` calls `run(t, "--version")` and asserts the code is 0, stdout is exactly `"diskette dev\n"` and stderr is empty. It reads the `Version` variable's default, so the case holds for a build with no stamp, which is how `go test` builds the package.
-- [ ] **Step 2: Add the variable and the flag.** In `internal/cli/root.go`, add above `Execute`:
+- [x] **Step 1: Write the test.** In `internal/cli/root_test.go`, `TestVersionFlagPrintsTheVersion` calls `run(t, "--version")` and asserts the code is 0, stdout is exactly `"diskette dev\n"` and stderr is empty. It reads the `Version` variable's default, so the case holds for a build with no stamp, which is how `go test` builds the package.
+- [x] **Step 2: Add the variable and the flag.** In `internal/cli/root.go`, add above `Execute`:
 
   ```go
   // Version is the release version. A release build sets it with -ldflags "-X github.com/lioneil/diskette/internal/cli.Version=0.1.0".
@@ -120,21 +120,21 @@ This phase changes the code and the config and ends with a GoReleaser snapshot b
   ```
 
   and in `Execute`, after the `root := &cobra.Command{...}` literal, add `root.Version = Version` and `root.SetVersionTemplate("diskette {{.Version}}\n")`. Cobra adds `--version` (and `-v`) to the root when `Version` is non-empty; no existing flag is named `version` or `v`.
-- [ ] **Step 3: Run the test:**
+- [x] **Step 3: Run the test:**
 
   ```
   go test ./internal/cli -run TestVersionFlagPrintsTheVersion -v
   ```
 
   Expect `PASS`.
-- [ ] **Step 4: Stamp the Makefile.** Add `VERSION ?= dev` among the top `?=` variables with the comment `# The version a release build prints with --version; GoReleaser sets it from the tag.` and change the `release` target's build line to:
+- [x] **Step 4: Stamp the Makefile.** Add `VERSION ?= dev` among the top `?=` variables with the comment `# The version a release build prints with --version; GoReleaser sets it from the tag.` and change the `release` target's build line to:
 
   ```
   	go build -trimpath -ldflags "-s -w -X github.com/lioneil/diskette/internal/cli.Version=$(VERSION)" -o diskette ./cmd/diskette
   ```
 
   (a tab starts the line). Keep the comment above the target and add that the build stamps `VERSION`.
-- [ ] **Step 5: Run both binaries.** Build with the plain target and with a version, and print each version:
+- [x] **Step 5: Run both binaries.** Build with the plain target and with a version, and print each version:
 
   ```
   make build
@@ -144,7 +144,7 @@ This phase changes the code and the config and ends with a GoReleaser snapshot b
   ```
 
   Expect `diskette dev`, then `diskette 0.1.0`. Then restore the unstamped binary with `make build`, since `./diskette` is gitignored but other tasks run it.
-- [ ] **Step 6: Commit:**
+- [x] **Step 6: Commit:**
 
   ```
   git add internal/cli/root.go internal/cli/root_test.go Makefile
@@ -171,10 +171,10 @@ What the tools do, proven by running them against this repository with output in
 - The Vite side: a plugin with `generateBundle(_options, bundle)` reading `chunk.moduleIds` for every chunk saw 1,448 module ids, of which the `node_modules` paths belong to 88 packages (`name@version`, so `marked` appears three times at 16.4.2, 17.0.6 and 18.4.0, and `d3-array` twice). The elk, cytoscape and katex packages are absent because `web/vite.config.js` aliases them to `web/stubs/mermaid-unavailable.js`, so the notices omit them; `docs/wiki/work/third-party-licenses.md` lists them as shipping, which is wider than the bundle (reported in the plan's hand-off, not changed here). `vue` is not in the list because Rolldown drops a module with no code of its own, so the script also adds every key of `package.json` `dependencies`, which gives 89. Loading the project config with `loadConfigFromFile`, removing the plugin named `clean-dist` and building with `build: { write: false }` wrote nothing under `web/dist`. `khroma` has no `license` field and a lowercase `license` file, so the script reads license files by name (`/^(licen[sc]e|copying|notice)/i`, files only) and fails when a package has none. The output was 175,824 bytes.
 - EB Garamond is copied to `web/public/fonts/` by hand and referenced by URL in `web/src/styles/app.css`, so the bundle does not list it; the script reads `web/node_modules/@fontsource-variable/eb-garamond/LICENSE` (the SIL Open Font License 1.1 text) explicitly.
 
-- [ ] **Step 1: Write `web/scripts/npm-licenses.mjs`.** It follows the proven probe: load `web/vite.config.js` with `loadConfigFromFile({ command: 'build', mode: 'production' }, <path from import.meta.url>)`; collect `chunk.moduleIds` in a plugin's `generateBundle`; call `build({ ...config, configFile: false, logLevel: 'silent', plugins: [...config.plugins.filter(p => p.name !== 'clean-dist'), collector], build: { ...config.build, write: false } })`; turn each id containing `/node_modules/` into its package directory (the segment after the last `/node_modules/`, two segments when it starts with `@`, query string stripped); add `node_modules/<name>` for each key of `package.json` `dependencies`; sort; for each directory print `name version`, a line of 60 hyphens, and each license file's trimmed text; throw when a package has no license file. Run from `web/` (the paths are relative to the working directory, as `compress.mjs`'s are to its own file). JSDoc on each function.
-- [ ] **Step 2: Write `scripts/notices.sh`.** `#!/usr/bin/env bash`, `set -euo pipefail`, tab indentation and a header comment saying what it writes, as `scripts/dev.sh` has. It makes a temporary directory (`mktemp -d`, removed by `trap ... EXIT`), installs the tool with `GOBIN="$tmp/bin" go install github.com/google/go-licenses/v2@v2.0.1`, and runs `go mod download` once so the cross-system loads find every module. For each of `linux darwin windows` it runs `GOOS=$os CGO_ENABLED=0 "$tmp/bin/go-licenses" save ./cmd/diskette --ignore github.com/lioneil/diskette --save_path "$tmp/go-$os"`. It then writes `OUTPUT` in this order, each part under a heading line of equals signs: an intro (`Diskette is licensed GPL-3.0-only; see LICENSE. It includes the software below, each under its own license.`), the Go standard library (`$(go env GOROOT)/LICENSE`), the Go modules (each distinct relative directory across the three trees once, a `module path` line, a hyphen line and its files in path order), the npm packages (`(cd web && node scripts/npm-licenses.mjs)`), and EB Garamond (the package's `LICENSE`). Mirror the usage check of `scripts/dev.sh` (an `echo "usage: ..." >&2` and `exit 1` for more than one argument).
-- [ ] **Step 3: Ignore the output.** Add `/THIRD-PARTY-NOTICES.txt` to `.gitignore` after `/releases`.
-- [ ] **Step 4: Lint the new web script**, as the `web` job will:
+- [x] **Step 1: Write `web/scripts/npm-licenses.mjs`.** It follows the proven probe: load `web/vite.config.js` with `loadConfigFromFile({ command: 'build', mode: 'production' }, <path from import.meta.url>)`; collect `chunk.moduleIds` in a plugin's `generateBundle`; call `build({ ...config, configFile: false, logLevel: 'silent', plugins: [...config.plugins.filter(p => p.name !== 'clean-dist'), collector], build: { ...config.build, write: false } })`; turn each id containing `/node_modules/` into its package directory (the segment after the last `/node_modules/`, two segments when it starts with `@`, query string stripped); add `node_modules/<name>` for each key of `package.json` `dependencies`; sort; for each directory print `name version`, a line of 60 hyphens, and each license file's trimmed text; throw when a package has no license file. Run from `web/` (the paths are relative to the working directory, as `compress.mjs`'s are to its own file). JSDoc on each function.
+- [x] **Step 2: Write `scripts/notices.sh`.** `#!/usr/bin/env bash`, `set -euo pipefail`, tab indentation and a header comment saying what it writes, as `scripts/dev.sh` has. It makes a temporary directory (`mktemp -d`, removed by `trap ... EXIT`), installs the tool with `GOBIN="$tmp/bin" go install github.com/google/go-licenses/v2@v2.0.1`, and runs `go mod download` once so the cross-system loads find every module. For each of `linux darwin windows` it runs `GOOS=$os CGO_ENABLED=0 "$tmp/bin/go-licenses" save ./cmd/diskette --ignore github.com/lioneil/diskette --save_path "$tmp/go-$os"`. It then writes `OUTPUT` in this order, each part under a heading line of equals signs: an intro (`Diskette is licensed GPL-3.0-only; see LICENSE. It includes the software below, each under its own license.`), the Go standard library (`$(go env GOROOT)/LICENSE`), the Go modules (each distinct relative directory across the three trees once, a `module path` line, a hyphen line and its files in path order), the npm packages (`(cd web && node scripts/npm-licenses.mjs)`), and EB Garamond (the package's `LICENSE`). Mirror the usage check of `scripts/dev.sh` (an `echo "usage: ..." >&2` and `exit 1` for more than one argument).
+- [x] **Step 3: Ignore the output.** Add `/THIRD-PARTY-NOTICES.txt` to `.gitignore` after `/releases`.
+- [x] **Step 4: Lint the new web script**, as the `web` job will:
 
   ```
   cd web
@@ -184,7 +184,7 @@ What the tools do, proven by running them against this repository with output in
   ```
 
   Expect no output from `eslint`, `All matched files use Prettier code style!`, and `0 issues` from `cspell`. Fix the script, not the lint config, on a finding.
-- [ ] **Step 5: Run the generator into the scratchpad** (the repository root stays clean):
+- [x] **Step 5: Run the generator into the scratchpad** (the repository root stays clean):
 
   ```
   scripts/notices.sh /tmp/claude-1000/s/558495406674/scratchpad/out/THIRD-PARTY-NOTICES.txt
@@ -196,13 +196,13 @@ What the tools do, proven by running them against this repository with output in
   - The npm section holds 89 headings: `vue 3.5.44`, `khroma 2.1.0`, `dompurify 3.5.1` and three `marked` versions are each present, and `elkjs`, `katex` and `cytoscape` are absent.
   - The last section is the SIL Open Font License, the line `SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007` is present.
   - `git status --short` shows no `THIRD-PARTY-NOTICES.txt` and no change under `web/dist`.
-- [ ] **Step 6: Commit:**
+- [x] **Step 6: Commit:**
 
   ```
   git add scripts/notices.sh web/scripts/npm-licenses.mjs .gitignore
   git commit -m "build: generate a third-party notices file for releases"
   ```
-- [ ] **Step 7: Match the license page to the bundle.** In `docs/wiki/work/third-party-licenses.md`, the npm table's Ships column reads `yes` for the whole production tree of the lockfile (272 packages), and the Licenses outside the list section says `elkjs` ships as the layout engine of the Mermaid diagrams. `leftOut` in `web/vite.config.js` aliases `elkjs`, `cytoscape`, its two layouts and `katex` to a stub, so the bundle holds the 89 packages `npm-licenses.mjs` lists. Set Ships to `yes` for those 89, to `not bundled` for the rest of the production tree, and keep `build only` for the dev entries; update the paragraph that defines Ships and the summary counts; and rewrite the `elkjs` bullet to say it is left out of the bundle, so its license does not apply to the binary. Commit:
+- [x] **Step 7: Match the license page to the bundle.** In `docs/wiki/work/third-party-licenses.md`, the npm table's Ships column reads `yes` for the whole production tree of the lockfile (272 packages), and the Licenses outside the list section says `elkjs` ships as the layout engine of the Mermaid diagrams. `leftOut` in `web/vite.config.js` aliases `elkjs`, `cytoscape`, its two layouts and `katex` to a stub, so the bundle holds the 89 packages `npm-licenses.mjs` lists. Set Ships to `yes` for those 89, to `not bundled` for the rest of the production tree, and keep `build only` for the dev entries; update the paragraph that defines Ships and the summary counts; and rewrite the `elkjs` bullet to say it is left out of the bundle, so its license does not apply to the binary. Commit:
 
   ```
   git add docs/wiki/work/third-party-licenses.md
@@ -221,7 +221,7 @@ What the tools do, proven by running them against this repository with output in
 - Consumes: `scripts/notices.sh [OUTPUT]` (Task 2), `make web` (the existing target that runs `npm ci && npm run build` in `web/`), `Version` in `internal/cli` (Task 1).
 - Produces: in `dist/`, six archives named `diskette_VERSION_OS_ARCH.tar.gz` (`.zip` on Windows) and `checksums.txt`.
 
-- [ ] **Step 1: Write `.goreleaser.yaml`:**
+- [x] **Step 1: Write `.goreleaser.yaml`:**
 
   ```yaml
   version: 2
@@ -267,14 +267,14 @@ What the tools do, proven by running them against this repository with output in
   ```
 
   This is the config the scratchpad test ran, with the two hooks replaced by `echo` stand-ins in a throwaway module: `goreleaser check` validated it, `release --snapshot --clean` built six targets and the six archives named `diskette_0.0.0-SNAPSHOT-ccb224a_<os>_<arch>`, and after `git tag v0.1.0-rc.1`, `goreleaser release --clean --skip=publish` named them `diskette_0.1.0-rc.1_<os>_<arch>` and the binary printed `diskette 0.1.0-rc.1`. The Linux archive held `LICENSE`, `README.md`, `THIRD-PARTY-NOTICES.txt` and `diskette`; the Windows zip held the same with `diskette.exe`. `sha256sum -c checksums.txt` printed `OK` for all six, and `file` called the Linux amd64 binary `statically linked`. The snapshot run needed no `GITHUB_TOKEN`, and `release --skip=publish` ran with none too.
-- [ ] **Step 2: Validate it:**
+- [x] **Step 2: Validate it:**
 
   ```
   /tmp/claude-1000/s/558495406674/scratchpad/bin/goreleaser check
   ```
 
   Expect `1 configuration file(s) validated`. (If the binary is missing, install it first: `GOBIN=/tmp/claude-1000/s/558495406674/scratchpad/bin go install github.com/goreleaser/goreleaser/v2@v2.20.6`; GoReleaser is MIT licensed and only runs in CI and here.)
-- [ ] **Step 3: Commit:**
+- [x] **Step 3: Commit:**
 
   ```
   git add .goreleaser.yaml
