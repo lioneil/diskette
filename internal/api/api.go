@@ -155,6 +155,7 @@ type Column struct {
 // joins to a ticket's path to copy it. Me is null when this clone has no handle. DocKinds are the kinds of the
 // documents the project's tickets have, which the board offers when adding one. CanWrite reports whether the board
 // asking may change tickets. Today is the server's date as YYYY-MM-DD, the day StartSprint fills an unset start with.
+// Version is the release version `diskette --version` prints, `dev` in a build without one.
 type Meta struct {
 	Name     string   `json:"name"`
 	Key      string   `json:"key"`
@@ -167,6 +168,7 @@ type Meta struct {
 	Sprints  bool     `json:"sprints"`
 	CanWrite bool     `json:"can_write"`
 	Today    string   `json:"today"`
+	Version  string   `json:"version"`
 }
 
 // Settings is the project settings a client can change.

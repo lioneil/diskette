@@ -116,8 +116,8 @@ The whole ticket: the server's version, the menu, the About modal, the sidebar r
 - Consumes: `var Version = "dev"` in `internal/cli/root.go`; `func New(svc *domain.Service, assets fs.FS) *Server`.
 - Produces: `func (s *Server) SetVersion(version string)`; `func (s *Server) EnableMCP(tokens func(token string) (handle string, ok bool, err error))`; `api.Meta.Version` as JSON `version`.
 
-- [ ] **Step 1: Implement** the changes the Code grounding lists for these files.
-- [ ] **Step 2: Run the Go checks:**
+- [x] **Step 1: Implement** the changes the Code grounding lists for these files.
+- [x] **Step 2: Run the Go checks:**
 
   ```
   gofmt -l internal
@@ -126,7 +126,7 @@ The whole ticket: the server's version, the menu, the About modal, the sidebar r
   ```
 
   Expect no gofmt output and `ok` for both packages. `Covered by: Manual steps 17 and 18`.
-- [ ] **Step 3: Commit** with the subject `feat: report the server's version in the meta`.
+- [x] **Step 3: Commit** with the subject `feat: report the server's version in the meta`.
 
 ### Task 2: give the drop menu the user menu's parts
 
@@ -151,7 +151,7 @@ The whole ticket: the server's version, the menu, the About modal, the sidebar r
   ```
 
   Expect every test to pass. `Covered by: Manual steps 5 to 10`.
-- [ ] **Step 3: Commit** with the subject `feat: let a drop menu show key hints, links and a leading item`.
+- [x] **Step 3: Commit** with the subject `feat: let a drop menu show key hints, links and a leading item`.
 
 ### Task 3: the About modal
 

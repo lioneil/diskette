@@ -33,10 +33,12 @@ type Server struct {
 	hosts map[string]bool
 	// writes lets a client on another address change tickets, set once by AllowWrites before serving.
 	writes bool
+	// version is the release version the meta reports and the MCP servers name themselves with, set once by SetVersion
+	// before serving.
+	version string
 	// tokens finds the handle an MCP bearer token acts as, set once by EnableMCP before serving. agents holds the MCP
 	// server built for each handle, guarded by mu, and mcpHandler serves them over streamable HTTP.
 	tokens     func(token string) (string, bool, error)
-	version    string
 	agents     map[string]*mcp.Server
 	mcpHandler http.Handler
 }
@@ -53,6 +55,10 @@ func (s *Server) AllowHosts(hosts ...string) {
 // AllowWrites lets a client on another address change tickets, which only this machine may do otherwise. Call it
 // before serving.
 func (s *Server) AllowWrites() { s.writes = true }
+
+// SetVersion sets the release version `/api/v1/meta` reports and the MCP server names itself with. Call it before
+// serving.
+func (s *Server) SetVersion(version string) { s.version = version }
 
 // New builds the server for svc, serving the SPA from assets.
 func New(svc *domain.Service, assets fs.FS) *Server {
