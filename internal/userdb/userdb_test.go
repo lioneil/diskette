@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"testing"
 )
 
@@ -40,6 +41,9 @@ func TestATokenActsAsOneHandleInOneProject(t *testing.T) {
 	if handle, ok, _ := d.Handle("/work/shop", rotated); !ok || handle != "claude" {
 		t.Errorf("rotated handle %q %v", handle, ok)
 	}
+	if runtime.GOOS == "windows" {
+		return // Windows does not keep Unix file modes
+	}
 	for p, want := range map[string]os.FileMode{path: 0o600, filepath.Dir(path): 0o700} {
 		if info, err := os.Stat(p); err != nil || info.Mode().Perm() != want {
 			t.Errorf("%s: %v %v", p, info.Mode().Perm(), err)
@@ -48,6 +52,9 @@ func TestATokenActsAsOneHandleInOneProject(t *testing.T) {
 }
 
 func TestOpenTightensAWiderDatabaseFile(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("Windows does not keep Unix file modes")
+	}
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 	t.Setenv("HOME", t.TempDir())
 	dir := filepath.Join(t.TempDir(), "diskette")
