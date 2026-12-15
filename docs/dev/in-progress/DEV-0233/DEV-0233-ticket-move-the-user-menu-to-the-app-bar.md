@@ -4,10 +4,10 @@ type: feature
 priority: Medium
 reporter: lioneil
 labels: [web, v1]
-points: 5
+points: 8
 sprint: SPRINT-0009
 created: 2026-12-15T06:51:57+08:00
-updated: 2026-12-15T18:00:47+08:00
+updated: 2026-12-15T19:36:02+08:00
 links: {relates: [DEV-0202, DEV-0190]}
 rank: 212992
 ---
@@ -26,16 +26,16 @@ The app bar's end, where most web apps keep the account menu, gains one entry fo
 
 ### Acceptance Criteria
 
-1. [ ] The app bar's end (the `append` slot of `AppBar` in `layouts/default.vue`) ends with a user menu button showing the viewer's avatar (`AvatarLabel` initials). Its accessible name is "User menu, signed in as HANDLE", or "User menu" when there is no identity.
+1. [ ] The app bar's end (the `append` slot of `AppBar` in `layouts/default.vue`) ends with a user menu button showing the viewer's avatar: `Avatar` at its default 24 px size, without its ring, in the bar's extra-small icon button, which makes the button 28 px. Its accessible name is "User menu, signed in as HANDLE", or "User menu" when there is no identity.
 2. [ ] **When** the user presses the button, **then** `UserMenuDropdown` opens below it, aligned to the window's end edge, and stays inside the window.
-3. [ ] The menu starts with the viewer's handle and name, read-only and not focusable, then a separator. With no identity (`meta.me` is null) it reads "No identity set".
+3. [ ] The menu starts with the viewer's handle, with the name in dimmer text on the line under it, read-only and not focusable, then a separator. With no identity (`meta.me` is null) it reads "No identity set".
 4. [ ] Then the items, in this order, each with an icon:
    - Keyboard shortcuts, with the hint `?`, which opens the Keyboard shortcuts modal (`useShortcutsModal`).
    - Settings, with the hint `Ctrl+,` (`⌘,` on a Mac), which opens the Settings modal (`useSettingsModal`).
    - About, which opens the new About modal.
-   - GitHub, a link to https://github.com/lioneil/diskette that opens in a new tab.
+   - GitHub, a link to https://github.com/lioneil/diskette that opens in a new tab, with Tabler's `brand-github` icon (Lucide has none) and the external link icon at the row's end.
 5. [ ] Picking an item closes the menu before it acts. Escape or a click outside closes the menu and returns focus to the button.
-6. [ ] The About modal, in the shared modal shell, shows the Diskette logo, the name, the line "A local-first issue tracker that keeps its tickets as markdown files in your git repo.", the version, the license (GNU GPL v3.0 only, linking to `LICENSE` on GitHub) and the GitHub link, with a Close button at the right of its footer.
+6. [ ] The About modal, in the shared modal shell and titled "About Diskette", shows the Diskette mark (`IllustrationDiskette`), the name in the serif face, the line "A local-first issue tracker that keeps its tickets as markdown files in your git repo.", the version, the license (GNU GPL v3.0 only, linking to `LICENSE` on GitHub) and the source (github.com/lioneil/diskette, linking to the repository), with a Close button at the right of its footer. Both links open in a new tab.
 7. [ ] The version is the one `diskette --version` prints: `GET /api/v1/meta` gains a `version` field from the same stamped variable, which reads `dev` in a build without a stamp.
 8. [ ] The sidebar's footer user row is removed, and the sidebar keeps its navigation.
 9. [ ] At 390 px the menu opens as a bottom sheet with a grabber over a scrim, as the sprint chip's details do (`SprintChip.vue`), and the app bar shows the button without a sideways scroll.
@@ -106,3 +106,7 @@ The README's Screenshots section shows the sidebar's footer row in four screensh
 - Design: a static mockup before the build, as Components and styling says.
 - Related: DEV-0202 (the sidebar user row popover this replaces), DEV-0190 (stamps the version the About modal shows; whichever of the two is built first adds the `Version` variable in `internal/cli/root.go`, and `serve` passes it to the server for `/api/v1/meta`), DEV-0024 (the identity the menu names).
 - Open questions: none.
+
+### Amendments
+
+- 2026-12-15, design: criterion 1 names the avatar size. The mockup first used the 16 px avatar, whose 7 px initials were hard to read, and the user chose the larger one on approving the mockup. Criterion 3 places the name under the handle, criterion 4 names the GitHub row's icons, and criterion 6 names the title, the mark and the Source line, as the approved mockup shows them.
