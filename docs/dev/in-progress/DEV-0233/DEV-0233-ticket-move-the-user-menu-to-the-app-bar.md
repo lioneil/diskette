@@ -26,7 +26,7 @@ The app bar's end, where most web apps keep the account menu, gains one entry fo
 
 ### Acceptance Criteria
 
-1. [ ] The app bar's end (the `append` slot of `AppBar` in `layouts/default.vue`) ends with a user menu button showing the viewer's avatar: `Avatar` at its default 24 px size, without its ring, in the bar's extra-small icon button, which makes the button 28 px. Its accessible name is "User menu, signed in as HANDLE", or "User menu" when there is no identity.
+1. [ ] The app bar's end (the `append` slot of `AppBar` in `layouts/default.vue`) ends with a user menu button showing the viewer's avatar: `Avatar` at its default 24 px size, without its ring, in the bar's extra-small icon button, which makes the button 30 px with its border. Its accessible name is "User menu, signed in as HANDLE", or "User menu" when there is no identity.
 2. [ ] **When** the user presses the button, **then** `UserMenuDropdown` opens below it, aligned to the window's end edge, and stays inside the window.
 3. [ ] The menu starts with the viewer's handle, with the name in dimmer text on the line under it, read-only and not focusable, then a separator. With no identity (`meta.me` is null) it reads "No identity set".
 4. [ ] Then the items, in this order, each with an icon:
@@ -110,3 +110,4 @@ The README's Screenshots section shows the sidebar's footer row in four screensh
 ### Amendments
 
 - 2026-12-15, design: criterion 1 names the avatar size. The mockup first used the 16 px avatar, whose 7 px initials were hard to read, and the user chose the larger one on approving the mockup. Criterion 3 places the name under the handle, criterion 4 names the GitHub row's icons, and criterion 6 names the title, the mark and the Source line, as the approved mockup shows them.
+- 2026-12-15, implementation: criterion 1 changed from "which makes the button 28 px" to "30 px with its border". The 28 px left out the button's 1 px border; the approved mockup's button also measures 30 px.
