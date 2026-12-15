@@ -10,8 +10,7 @@ import Modal from '@/components/containers/Modal.vue';
 import ModalBody from '@/components/containers/ModalBody.vue';
 import ModalFooter from '@/components/containers/ModalFooter.vue';
 import Button from '@/components/controls/Button.vue';
-import VisuallyHidden from '@/components/display/VisuallyHidden.vue';
-import IconExternalLink from '@/components/icons/IconExternalLink.vue';
+import ExternalLink from '@/components/controls/ExternalLink.vue';
 import IllustrationDiskette from '@/components/illustrations/IllustrationDiskette.vue';
 import { useAboutModal } from '@/composables/useAboutModal.js';
 import { useMeta } from '@/composables/useMeta.js';
@@ -22,7 +21,7 @@ import { useMeta } from '@/composables/useMeta.js';
  */
 const { isOpen, close } = useAboutModal();
 const { meta } = useMeta();
-const version = computed(() => meta.value?.version || '');
+const version = computed(() => meta.value?.version ?? '');
 </script>
 
 <template>
@@ -36,27 +35,18 @@ const version = computed(() => meta.value?.version || '');
             <Block tag="p" class="about-modal-description">
               A local-first issue tracker that keeps its tickets as markdown files in your git repo.
             </Block>
-            <DescriptionList columns="auto auto" column-gap="large" class="about-modal-facts">
+            <DescriptionList columns="auto auto" class="about-modal-facts">
               <template v-if="version">
                 <DescriptionTerm muted>Version</DescriptionTerm>
                 <DescriptionDetails>{{ version }}</DescriptionDetails>
               </template>
               <DescriptionTerm muted>License</DescriptionTerm>
               <DescriptionDetails>
-                <a
-                  class="about-modal-link"
-                  href="https://github.com/lioneil/diskette/blob/main/LICENSE"
-                  target="_blank"
-                  rel="noopener"
-                  >GNU GPL v3.0 only<VisuallyHidden> (opens in a new tab)</VisuallyHidden></a
-                >
+                <ExternalLink href="https://github.com/lioneil/diskette/blob/main/LICENSE">GNU GPL v3.0 only</ExternalLink>
               </DescriptionDetails>
               <DescriptionTerm muted>Source</DescriptionTerm>
               <DescriptionDetails>
-                <a class="about-modal-link" href="https://github.com/lioneil/diskette" target="_blank" rel="noopener"
-                  >github.com/lioneil/diskette<VisuallyHidden> (opens in a new tab)</VisuallyHidden
-                  ><IconExternalLink size="default"
-                /></a>
+                <ExternalLink href="https://github.com/lioneil/diskette" icon>github.com/lioneil/diskette</ExternalLink>
               </DescriptionDetails>
             </DescriptionList>
           </Flex>
@@ -92,18 +82,13 @@ const version = computed(() => meta.value?.version || '');
 
 .about-modal-description {
   margin: 0;
-  max-width: 34ch;
   font-size: var(--fs-ui);
   color: var(--text-dim);
 }
 
-.about-modal-facts {
+.about-modal-body .about-modal-facts {
+  margin-top: var(--space-5);
+  font-size: var(--fs-ui);
   text-align: left;
-}
-
-.about-modal-link {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
 }
 </style>
