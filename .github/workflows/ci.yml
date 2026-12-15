@@ -1,11 +1,11 @@
 name: ci
 
-# Runs on every push and pull request, on Linux, macOS and Windows.
+# Runs on every pull request and every push to main, on Linux, macOS and Windows.
 on:
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
-  workflow_call:
 
 permissions:
   contents: read
