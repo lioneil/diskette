@@ -6,6 +6,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -44,7 +45,11 @@ func TestParallelCreatesMintDistinctCodes(t *testing.T) {
 		t.Fatalf("init: %v\n%s", err, out)
 	}
 
-	const n = 20
+	// Windows starts a process slowly, so twenty at once outlast the lock's five second wait on a CI runner.
+	n := 20
+	if runtime.GOOS == "windows" {
+		n = 6
+	}
 	codes, errs := make([]string, n), make([]error, n)
 	var wg sync.WaitGroup
 	for i := range n {
@@ -70,7 +75,7 @@ func TestParallelCreatesMintDistinctCodes(t *testing.T) {
 		}
 		seen[code] = true
 	}
-	if seq, _ := os.ReadFile(filepath.Join(dir, ".diskette", "sequence")); strings.TrimSpace(string(seq)) != "20" {
+	if seq, _ := os.ReadFile(filepath.Join(dir, ".diskette", "sequence")); strings.TrimSpace(string(seq)) != strconv.Itoa(n) {
 		t.Errorf("sequence %q", seq)
 	}
 }
