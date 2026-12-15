@@ -4,7 +4,7 @@ exec git config user.email ada@example.com
 exec git config user.name 'Ada Lovelace'
 diskette init --key ABC
 diskette whoami
-stdout '^ada \(Ada Lovelace\)$'
+stdout '^ada \(Ada Lovelace\), the team member matching your git user$'
 diskette whoami --json
 stdout '"handle":"ada"'
 stdout '"source":"team"'
@@ -90,7 +90,7 @@ diskette new 'Show a progress bar'
 
 # whoami HANDLE switches who this clone acts as
 diskette whoami claude
-stdout '^claude \(Claude\)$'
+stdout '^claude \(Claude\), set with diskette whoami$'
 diskette whoami --json
 stdout '"source":"set"'
 diskette new 'Agent ticket'
@@ -105,7 +105,9 @@ stdout 'ABC-0004'
 stderr 'ada is not on the team'
 stderr 'run diskette team add HANDLE'
 diskette whoami
-stdout '^ada '
+stdout '^ada \(Ada Lovelace\), from your git user$'
+stderr '^warning: you are not on the team, so no ticket can be assigned to you$'
+stderr '^hint: run diskette team add ada --name "Ada Lovelace"$'
 
 -- seed.md --
 ---
