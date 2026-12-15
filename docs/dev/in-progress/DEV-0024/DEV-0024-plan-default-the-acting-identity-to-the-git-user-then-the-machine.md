@@ -10,7 +10,7 @@
 
 - The ticket body is the spec: `/storage/development/lioneil/diskette/docs/dev/in-progress/DEV-0024/DEV-0024-ticket-default-the-acting-identity-to-the-git-user-then-the-machine.md`, criteria 1 to 10 and the Amendments of 2026-12-15.
 - The handle rule, from `gitUser` in `internal/config/config.go`: lowercase the text, turn each run of characters other than `a` to `z`, `0` to `9` and `-` into one hyphen (the existing `nonHandle` pattern, `[^a-z0-9-]+`), and trim hyphens from both ends. An empty result means no handle.
-- The resolution order in `Me`, unchanged in its first three steps: the `As` handle (source `as`); the handle in `.diskette/local.yml`, which must be on the team, else the error `HANDLE is not on the team` (source `set`); the team member whose email equals git's `user.email`, case ignored, then the one whose name equals git's `user.name`, case ignored (source `team`, which was `git`); then the new steps: a handle from the part of `user.email` before the `@`, else from `user.name`, with the name `user.name`, else the handle (source `git`); a handle from the machine login, with the name the account's full name, else the handle (source `machine`); else today's error `no handle for this clone` with today's hints.
+- The resolution order in `Me`, unchanged in its first three steps: the `As` handle (source `as`); the handle in `.diskette/local.yml`, which must be on the team, else the error `HANDLE is not on the team` (source `set`); the team member whose email equals git's `user.email`, case ignored, then the one whose name equals git's `user.name`, case ignored (source `team`, which was `git`); then the new steps: a handle from the part of `user.email` before the `@`, else from `user.name`, with the name `user.name`, else the handle (source `git`); a handle from the machine login, with the name the account's full name, else the handle (source `machine`); in both steps, a handle already on the team is that member, with the team's name, and keeps its source; else today's error `no handle for this clone` with today's hints.
 - An identity from git or the machine login is never written: no change to `team.yml` or `local.yml`.
 - The exact `whoami` lines on stdout, by source:
 
@@ -21,7 +21,7 @@
   ada (ada), from your machine login
   ```
 
-- The exact warning for sources `git` and `machine`, on stderr, exit 0, with `--name` left out when the name equals the handle:
+- The exact warning for sources `git` and `machine` when the handle is not on the team, on stderr, exit 0, with `--name` left out when the name equals the handle and the name's `\`, `"`, `$` and backtick escaped with a backslash:
 
   ```
   warning: you are not on the team, so no ticket can be assigned to you

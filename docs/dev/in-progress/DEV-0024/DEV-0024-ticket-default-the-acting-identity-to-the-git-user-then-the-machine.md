@@ -37,8 +37,8 @@ Every ticket, comment and move gets attributed from the first command, without a
 ### Acceptance Criteria
 
 1. [ ] **Given** no handle is set and a team member matches git's `user.email` or `user.name`, **when** I run `diskette whoami`, **then** it prints that member, as today. (US-5)
-2. [ ] **Given** no handle is set and no team member matches, **when** I run `diskette whoami`, **then** it resolves an identity from git's user instead of failing. The handle is the part of `user.email` before the `@`, lowercased, with each run of characters other than `a` to `z`, `0` to `9` and `-` turned into one hyphen and the hyphens at either end removed: the rule `diskette init` uses to seed `team.yml`. With no `user.email`, or one that gives an empty handle, the same rule is applied to `user.name`. The name is `user.name`, else the handle. Git reads the repository's config before the global one. (US-1)
-3. [ ] **Given** no handle is set, no team member matches and git gives no handle, **when** I run `diskette whoami`, **then** it resolves the operating system login with the same rule (on Windows, the part after the last `\`), and the name is the account's full name, else the handle. (US-2)
+2. [ ] **Given** no handle is set and no team member matches, **when** I run `diskette whoami`, **then** it resolves an identity from git's user instead of failing. The handle is the part of `user.email` before the `@`, lowercased, with each run of characters other than `a` to `z`, `0` to `9` and `-` turned into one hyphen and the hyphens at either end removed: the rule `diskette init` uses to seed `team.yml`. With no `user.email`, or one that gives an empty handle, the same rule is applied to `user.name`. The name is `user.name`, else the handle. When that handle is already on the team, the identity is that member, with the team's name. Git reads the repository's config before the global one. (US-1)
+3. [ ] **Given** no handle is set, no team member matches and git gives no handle, **when** I run `diskette whoami`, **then** it resolves the operating system login with the same rule (on Windows, the part after the last `\`), and the name is the account's full name, else the handle. When that handle is already on the team, the identity is that member, with the team's name. (US-2)
 4. [ ] `diskette serve`, the board's `meta.me` and the MCP server's "You act as" line use the same resolution, so each has a value whenever `diskette whoami` prints one. (US-4)
 5. [ ] `diskette whoami` says where the identity came from, in one line on stdout. With `--json`, the `source` field is `set`, `team`, `git` or `machine` (`as` stays for an agent's service), and a team match, which was `git`, becomes `team`. (US-3)
 
@@ -49,7 +49,7 @@ Every ticket, comment and move gets attributed from the first command, without a
    ada (ada), from your machine login
    ```
 
-6. [ ] **When** the identity comes from git or the machine login, `diskette whoami` also prints a warning on stderr with the `team add` command that puts it on the team, and exits 0. The command leaves out `--name` when the name is the handle. `diskette check` and `diskette doctor` are unchanged. (US-3)
+6. [ ] **When** the identity comes from git or the machine login and its handle is not on the team, `diskette whoami` also prints a warning on stderr with the `team add` command that puts it on the team, and exits 0. The command leaves out `--name` when the name is the handle. `diskette check` and `diskette doctor` are unchanged. (US-3)
 
    ```
    warning: you are not on the team, so no ticket can be assigned to you
@@ -59,7 +59,7 @@ Every ticket, comment and move gets attributed from the first command, without a
 7. [ ] An identity from git or the machine login is held in memory only: no command writes it to `team.yml` or `local.yml`. (US-1, US-2)
 8. [ ] **Given** a handle set with `diskette whoami HANDLE` that is no longer on the team, **when** I run `diskette whoami`, **then** it fails with `HANDLE is not on the team`, as today. (US-5)
 9. [ ] A ticket can still be created or edited with no assignee. The resolved identity sets the reporter and the comment author only, and assigning a ticket to a handle that is not on the team is refused, as today. (US-1)
-10. [ ] The board's Settings dialog says in its "You are" row where the identity came from, in the words `diskette whoami` uses. (US-4)
+10. [ ] The board's Settings dialog says in its "You are" row where the identity came from, in the words `diskette whoami` uses, and adds `not on the team` when the handle is not on the team. (US-4)
 
     ```
     lioneil, set with diskette whoami
@@ -143,3 +143,4 @@ The `whoami` command's `--help` text names the whole chain. The README's For Sin
 
 - 2026-12-15, design: the handle from git follows the rule `diskette init` uses to seed `team.yml` (the local part of `user.email`, then `user.name`), so a fresh clone gets the handle `init` would have given the same person, and the machine login uses the same rule (criteria 2 and 3). The identity stays in memory, since `team.yml` is shared in some projects and excluded from git in others (criterion 7). The warning for an identity off the team moved from `diskette check` and `doctor` to `diskette whoami`, because `check` exits 1 on any problem and the pre-push hook runs it, so a check rule would block every fresh clone from pushing (criterion 6). Added: the exact `whoami` lines and `source` values, with a team match renamed from `git` to `team` (criterion 5), a set handle off the team still failing (criterion 8), and the Settings row (criterion 10). The open questions are settled.
 - 2026-12-15, planning: criterion 6's warning changed from `john-dionisio1 is not on the team, so no ticket can be assigned to you` with an indented `Run` line to `you are not on the team, so no ticket can be assigned to you` with a `hint:` line. A terminal warning capitalizes its first letter, which would print the handle as `John-dionisio1`, and a piped warning printed no hint at all; a warning's hint now prints on a `hint:` line when piped, as an error's does. The command leaves out `--name` when the name is the handle.
+- 2026-12-15, review: a handle made from git or the machine login that is already on the team is that member, with the team's name, and keeps its source (`git` or `machine`); the warning and the Settings row's `not on the team` appear only when the handle is not on the team (criteria 2, 3, 6 and 10). Before, a member that `init` added without an email, whose git name later changed, was told it was off the team and given a `team add` command that failed. The `team add` hint escapes the characters a shell reads inside double quotes.
