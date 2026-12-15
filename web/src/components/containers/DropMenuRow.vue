@@ -2,12 +2,15 @@
 import { useTemplateRef } from 'vue';
 import IconCheck from '@/components/icons/IconCheck.vue';
 import IconChevronRight from '@/components/icons/IconChevronRight.vue';
+import IconExternalLink from '@/components/icons/IconExternalLink.vue';
 import Avatar from '@/components/images/Avatar.vue';
 import Block from '@/components/containers/Block.vue';
 import Button from '@/components/controls/Button.vue';
 import Checkbox from '@/components/controls/Checkbox.vue';
 import Badge from '@/components/feedback/Badge.vue';
 import Flex from '@/components/containers/Flex.vue';
+import KeyCombo from '@/components/display/KeyCombo.vue';
+import VisuallyHidden from '@/components/display/VisuallyHidden.vue';
 import StatusDot from '@/components/feedback/StatusDot.vue';
 import { useCutTitle } from '@/composables/useCutTitle.js';
 
@@ -16,9 +19,10 @@ import { useCutTitle } from '@/composables/useCutTitle.js';
 // component, and the lead slot draws any other. A checkbox row starts with a display only native box that follows the
 // row's checked state, mixed included; the row is the menuitemcheckbox, so the box takes no pointer or focus. The row
 // ends in a chevron when it opens a submenu, and in a tick column when its role is a radio. The panel listens for the
-// row's click and pointer events on the row itself.
+// row's click and pointer events on the row itself. A row with kbd ends in that shortcut's key caps. A row with href is an
+// anchor that opens the address in a new tab, and ends in an external link icon after a hidden note for a screen reader.
 const props = defineProps({
-  /** The item the row draws: `{ key, label, checked, handle, nobody, type, prio, dot, icon, danger, disabled, back, indent, hint, badge, note, bulk, submenu }`. */
+  /** The item the row draws: `{ key, label, checked, handle, nobody, type, prio, dot, icon, danger, disabled, back, indent, hint, badge, note, kbd, href, bulk, submenu }`. */
   row: { type: Object, required: true },
   /** The label of the row. */
   title: { type: String, default: '' },
@@ -65,6 +69,9 @@ const { title: tooltip, measure } = useCutTitle(
     :aria-haspopup="row.submenu ? 'menu' : undefined"
     :aria-expanded="row.submenu ? expanded : undefined"
     :title="tooltip"
+    :href="row.href"
+    :target="row.href ? '_blank' : undefined"
+    :rel="row.href ? 'noopener' : undefined"
     tabindex="-1"
     @mouseenter="measure"
   >
@@ -94,8 +101,10 @@ const { title: tooltip, measure } = useCutTitle(
           color="primary"
           >{{ row.badge }}</Badge
         ></Flex
-      >
+      ><VisuallyHidden v-if="row.href"> (opens in a new tab)</VisuallyHidden>
       <Block v-if="row.note" tag="span" class="drop-menu-row-note">{{ row.note }}</Block>
+      <KeyCombo v-if="row.kbd" :keys="row.kbd" class="drop-menu-row-keys" />
+      <IconExternalLink v-if="row.href" size="default" class="drop-menu-row-external" />
       <IconChevronRight v-if="row.submenu" size="default" class="drop-menu-row-chevron" />
       <Flex
         v-else-if="role === 'menuitemradio'"
@@ -198,6 +207,17 @@ const { title: tooltip, measure } = useCutTitle(
   color: var(--text-dim);
   font-size: var(--fs-xs);
   font-variant-numeric: tabular-nums;
+}
+/* A row's shortcut sits at its end */
+.drop-menu-row-keys {
+  flex-shrink: 0;
+  margin-left: auto;
+}
+/* A link row ends in the external link icon */
+.drop-menu-row-external {
+  flex-shrink: 0;
+  margin-left: auto;
+  color: var(--text-dim);
 }
 /* The tick column ends every row of a radio menu and is empty on a row that is not chosen */
 .drop-menu-row-tick {

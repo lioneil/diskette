@@ -142,8 +142,8 @@ The whole ticket: the server's version, the menu, the About modal, the sidebar r
 - Consumes: `KeyCombo` (`keys: string[]`), `VisuallyHidden`, `IconExternalLink`, `Button` (`href`).
 - Produces: `MenuItem.kbd: string[]`, `MenuItem.href: string`; the `prepend-item` slot with the slot prop `phone: boolean`; Up and Down on a closed action menu's bound trigger.
 
-- [ ] **Step 1: Implement** the changes the Code grounding lists for these files.
-- [ ] **Step 2: Run the existing tests for the files:**
+- [x] **Step 1: Implement** the changes the Code grounding lists for these files.
+- [x] **Step 2: Run the existing tests for the files:**
 
   ```
   cd web

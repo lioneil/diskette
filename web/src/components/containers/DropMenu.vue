@@ -1,5 +1,6 @@
 <script setup>
 import { computed, useTemplateRef } from 'vue';
+import Block from '@/components/containers/Block.vue';
 import Divider from '@/components/display/Divider.vue';
 import FadeTransition from '@/components/animations/FadeTransition.vue';
 import Scrim from '@/components/containers/Scrim.vue';
@@ -39,6 +40,10 @@ import { makeSearchableProps } from '@/props/makeSearchableProps.js';
 // that matches none shows a dimmed No matches row that the arrows skip: after the pinned rows and a separator in a
 // checkbox menu, before them in a radio menu. A searchable checkbox menu opens with a Select all row that sends
 // pickAll with the keys it ticks. A menu that is not searchable draws no field and no extra wrapper.
+// The prepend-item slot draws content above the rows, inside the list, and receives phone, whether the menu is the
+// phone's bottom sheet. An item with kbd (the keys of a shortcut, as KeyCombo takes them) ends its row in key caps, and
+// an item with href is a row that opens that address in a new tab. Up and Down on the closed trigger of a menu of
+// actions, which binds keys to its keydown, open the menu on its last and its first row.
 const props = defineProps({
   ...makeSearchableProps(),
   ...makeItemsProps({
@@ -155,6 +160,9 @@ defineExpose({ show, hide, open: isOpen });
             class="drop-menu-search"
           />
           <DropMenuList :scrolls="searchable" :aria-label="ariaLabel">
+            <Block v-if="$slots['prepend-item']" role="presentation"
+              ><slot name="prepend-item" :phone="isPhone"
+            /></Block>
             <template v-if="hasNoMatches && role === 'menuitemradio'">
               <DropMenuRow
                 :row="{ label: 'No matches' }"

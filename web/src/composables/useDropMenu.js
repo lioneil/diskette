@@ -44,6 +44,8 @@ const hasLead = (it) => !!(it.handle || it.nobody || it.glyph || it.type || it.p
  * @property {boolean} [skipStep] - Whether the arrows on a closed radio menu's trigger pass over the item.
  * @property {boolean} [keepOpen] - Whether the item's submenu stays open after a pick, for more picks.
  * @property {string} [submenuLabel] - The accessible name of the item's submenu.
+ * @property {string[]} [kbd] - The keys of the item's shortcut, drawn as key caps at the row's end, as KeyCombo takes them.
+ * @property {string} [href] - The address the item opens in a new tab: the row is a link.
  */
 
 /**
@@ -459,6 +461,7 @@ export const useDropMenu = (props, onPick, panel, onStep, subPanel = ref(null), 
     else if (e.key === 'ArrowLeft' && (inSub || (isPhone.value && sub.value >= 0))) closeSub(true);
     else if (item?.submenu && ['ArrowRight', 'Enter', ' '].includes(e.key)) openSub(props.items.indexOf(item));
     else if (item?.back && ['Enter', ' '].includes(e.key)) closeSub(true);
+    else if (item?.href && e.key === ' ') list[i].click();
     else if (e.key.length === 1 && e.key !== ' ' && !e.ctrlKey && !e.altKey && !e.metaKey) {
       // Typing jumps to the next row, after the focused one and wrapping, whose label starts with the letter. The event
       // stops here so no board shortcut runs while the menu is open.
@@ -483,6 +486,16 @@ export const useDropMenu = (props, onPick, panel, onStep, subPanel = ref(null), 
   };
 
   const triggerKeydown = (e) => {
+    if (props.role === 'menuitem') {
+      // Up and Down open a closed menu of actions, on its last row and its first.
+      if (isOpen.value || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+      e.preventDefault();
+      show(e.currentTarget).then(() => {
+        if (e.key === 'ArrowUp') focusRow(rows().length - 1);
+      });
+      return;
+    }
     if (props.role !== 'menuitemradio' || isOpen.value || e.ctrlKey || e.metaKey || e.shiftKey) return;
     if (e.altKey || props.openOnArrow) {
       if (e.key !== 'ArrowDown') return;
