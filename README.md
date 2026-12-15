@@ -9,6 +9,7 @@
 ![Go 1.26](https://img.shields.io/badge/Go-1.26-00ADD8)
 ![Vue 3](https://img.shields.io/badge/Vue-3-42B883)
 ![MCP](https://img.shields.io/badge/MCP-server-705393)
+[![Latest release](https://img.shields.io/github/v/release/lioneil/diskette?include_prereleases)](https://github.com/lioneil/diskette/releases)
 
 <p><strong>A local-first issue tracker that keeps its tickets as markdown files in your git repo.</strong> It gives developers who manage their work in Git a kanban board, sprints, and a backlog, while its CLI and MCP server let AI agents work alongside them using the same tickets.</p>
 

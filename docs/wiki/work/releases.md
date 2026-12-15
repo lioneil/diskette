@@ -1,0 +1,46 @@
+# Releases
+
+A release is a version tag pushed to GitHub. The tag starts a workflow that builds the binaries, checks each one on its own platform and publishes them as a GitHub release.
+
+## How a release is built
+
+Pushing a tag that starts with `v` runs `.github/workflows/release.yml`. The `build` job runs GoReleaser, which builds the web board, generates the third-party notices and compiles six binaries (Linux, macOS and Windows, each for amd64 and arm64). Each binary goes into an archive with `LICENSE`, `README.md` and `THIRD-PARTY-NOTICES.txt`, and a `checksums.txt` file lists the SHA-256 of every archive.
+
+Six `smoke` jobs then unpack one archive each on a runner of its own platform and run `--version`, `init`, `new`, `move` and `list`. The `publish` job creates the release only when all six pass, and it checks that the release holds exactly seven files: the six archives and `checksums.txt`. The archives are named `diskette_<version>_<os>_<arch>`, with a `.tar.gz` extension and a `.zip` extension on Windows.
+
+## Cut a release
+
+1. Make sure `main` has the commit to release and its checks pass, then tag it and push the tag:
+
+   ```
+   git switch main
+   git pull
+   git tag v0.1.0
+   git push origin v0.1.0
+   ```
+
+2. Watch the run until it ends:
+
+   ```
+   gh run watch
+   ```
+
+3. Open the releases page and check that it lists the seven files.
+
+## Pre-releases
+
+A tag with a hyphen, such as `v0.1.0-rc.1`, publishes as a pre-release, and the release page marks it so. Its binary prints `0.1.0-rc.1` for `--version`.
+
+## When a run fails
+
+A failed smoke job stops `publish`, so no release exists. Fix the cause on a branch and merge it. If a release was made, delete it first, then delete the tag and tag again:
+
+```
+gh release delete v0.1.0
+git push origin :refs/tags/v0.1.0
+git tag -d v0.1.0
+```
+
+## Build one locally
+
+`VERSION=0.1.0 make release` builds the one binary for this machine and stamps the version into it, so `./diskette --version` prints `diskette 0.1.0`. `make build` makes an unstamped binary that prints `diskette dev`.
