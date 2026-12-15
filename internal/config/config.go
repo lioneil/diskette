@@ -8,6 +8,7 @@ import (
 	"io/fs"
 	"os"
 	"os/exec"
+	"os/user"
 	"path"
 	"path/filepath"
 	"regexp"
@@ -372,12 +373,18 @@ func InitAt(dir, key, name, root string) (*Config, error) {
 	return c, nil
 }
 
+// HandleFrom turns text into a handle: lowercased, each run of other characters than a to z, 0 to 9 and - made
+// one hyphen, and hyphens trimmed from both ends. It returns "" when nothing is left.
+func HandleFrom(text string) string {
+	return strings.Trim(nonHandle.ReplaceAllString(strings.ToLower(text), "-"), "-")
+}
+
 // gitUser is the team entry for the git user configured in dir, or an empty team. It holds no email: a member's
 // email is written only when the member is added with one.
 func gitUser(dir string) []Member {
 	email := gitConfig(dir, "user.email")
 	local, _, _ := strings.Cut(email, "@")
-	handle := strings.Trim(nonHandle.ReplaceAllString(strings.ToLower(local), "-"), "-")
+	handle := HandleFrom(local)
 	if handle == "" {
 		return []Member{}
 	}
@@ -524,6 +531,21 @@ func GitEmail(dir string) string { return gitConfig(dir, "user.email") }
 
 // GitName is git's user.name in dir, or "" when it is not set.
 func GitName(dir string) string { return gitConfig(dir, "user.name") }
+
+// MachineUser is the operating system login and the account's full name, either of which is "" when unknown. When
+// the account lookup fails it reads $USER, else $USERNAME, and gives no name. A Windows DOMAIN\user login is cut to
+// user.
+func MachineUser() (login, name string) {
+	if u, err := user.Current(); err == nil {
+		login, name = u.Username, u.Name
+	} else if login = os.Getenv("USER"); login == "" {
+		login = os.Getenv("USERNAME")
+	}
+	if i := strings.LastIndex(login, `\`); i >= 0 {
+		login = login[i+1:]
+	}
+	return login, name
+}
 
 // sprintsValue returns the sprints node of config.yml's data, nil when the key is missing. The node must be a
 // boolean, so yes, a quoted string, a null and a list are refused.

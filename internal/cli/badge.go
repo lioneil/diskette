@@ -47,7 +47,7 @@ func capital(s string) string {
 // writeBadge writes one INFO, WARN or ERROR message to w. With color it writes a badged block: a blank line above it
 // when it is the command's first, the badge and the message, the dimmed hint under a blank line, and a closing blank
 // line, so a run of blocks is one blank line apart. Without color it writes the plain lines scripts read: the INFO
-// message alone, "warning: " before a warning, and "error: " and "hint: " lines for an error.
+// message alone, "warning: " before a warning, and "error: " and "hint: " lines for an error and a warning.
 func writeBadge(w io.Writer, color, first bool, kind badgeKind, message, hint string) {
 	if !color {
 		switch kind {
@@ -55,6 +55,9 @@ func writeBadge(w io.Writer, color, first bool, kind badgeKind, message, hint st
 			fmt.Fprintln(w, message)
 		case badgeWarn:
 			fmt.Fprintln(w, "warning: "+message)
+			if hint != "" {
+				fmt.Fprintln(w, "hint: "+hint)
+			}
 		case badgeError:
 			fmt.Fprintln(w, "error: "+message)
 			if hint != "" {

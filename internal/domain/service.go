@@ -25,10 +25,15 @@ type Service struct {
 	as string
 	// Now is the clock used for created, updated and resolved stamps.
 	Now func() time.Time
-	// GitEmail returns git's user.email, used to find me when local.yml names no handle.
+	// GitEmail returns git's user.email, used to find me when local.yml names no handle, and to make a handle when no
+	// member matches.
 	GitEmail func() string
-	// GitName returns git's user.name, used to find me when no member's email matches.
+	// GitName returns git's user.name, used to find me when no member's email matches, and to make a handle when no
+	// member matches.
 	GitName func() string
+	// MachineUser returns the operating system login and the account's full name, used to make me when git gives no
+	// handle.
+	MachineUser func() (login, name string)
 	// Warn reports something that went wrong after a change was made, such as a link left unrewritten.
 	Warn func(message string)
 
@@ -48,7 +53,7 @@ func Open(cfg *config.Config) (*Service, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &Service{cfg: cfg, ix: ix, Now: time.Now, GitEmail: func() string { return config.GitEmail(cfg.Dir) }, GitName: func() string { return config.GitName(cfg.Dir) }, Warn: func(string) {}, remote: &remoteState{}}, nil
+	return &Service{cfg: cfg, ix: ix, Now: time.Now, GitEmail: func() string { return config.GitEmail(cfg.Dir) }, GitName: func() string { return config.GitName(cfg.Dir) }, MachineUser: config.MachineUser, Warn: func(string) {}, remote: &remoteState{}}, nil
 }
 
 func (s *Service) Close() error                             { return s.ix.Close() }

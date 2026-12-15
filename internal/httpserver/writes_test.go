@@ -122,6 +122,7 @@ func TestCreateReturnsTheWarning(t *testing.T) {
 	}
 	svc.GitEmail = func() string { return "" }
 	svc.GitName = func() string { return "" }
+	svc.MachineUser = func() (string, string) { return "", "" }
 	t.Cleanup(func() { svc.Close() })
 	h := httpserver.New(svc, fstest.MapFS{})
 
@@ -214,6 +215,7 @@ func twins(t *testing.T) (*domain.Service, *httpserver.Server, string, string) {
 	}
 	svc.GitEmail = func() string { return "" }
 	svc.GitName = func() string { return "" }
+	svc.MachineUser = func() (string, string) { return "", "" }
 	t.Cleanup(func() { svc.Close() })
 	if _, err := svc.SetMe("ada"); err != nil {
 		t.Fatal(err)

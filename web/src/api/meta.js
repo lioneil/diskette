@@ -11,8 +11,9 @@ import { json } from '@/api/client.js';
  */
 
 /**
- * The member this clone acts as. `source` is "set" when local.yml names it, "git" when git's email or name matched,
- * and "as" when the process was given the handle to act as.
+ * The member this clone acts as. `source` is "set" when local.yml names it, "team" when a member's email or name
+ * matches git's, "git" when the handle is made from git's user.email or user.name, "machine" when it is made from the
+ * operating system login, and "as" when the process was given the handle to act as.
  *
  * @typedef {Member & { source: string }} Me
  */

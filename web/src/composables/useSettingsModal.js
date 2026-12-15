@@ -3,6 +3,13 @@ import { useFormat } from '@/composables/useFormat.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { useOverlay } from '@/composables/useOverlay.js';
 
+/** The words after the handle in the You are row, by where the identity came from, as diskette whoami prints them. */
+const SOURCE_TEXT = {
+  team: 'the team member matching your git user',
+  git: 'from your git user',
+  machine: 'from your machine login',
+};
+
 /**
  * Provides the Settings modal: its open state, where the board is served and the line naming the project's keys. The
  * same key closes it again; over another dialog it does nothing.
@@ -11,12 +18,15 @@ import { useOverlay } from '@/composables/useOverlay.js';
  *   isOpen: import('vue').ComputedRef<boolean>,
  *   address: import('vue').ComputedRef<string>,
  *   keysLine: import('vue').ComputedRef<string>,
+ *   identityLine: import('vue').ComputedRef<string>,
  *   open: () => void,
  *   close: () => void,
  *   toggle: () => void,
  * }} Whether the modal is open, where the board is served (shown under This board), the project's keys as a phrase
- *   (the default marked "(default)" when there are several, empty before the project loads), the function that opens
- *   it, the function that closes it, and the function that closes it when open and opens it when no dialog is.
+ *   (the default marked "(default)" when there are several, empty before the project loads), the You are row's text
+ *   when the identity came from the team, git or the machine login (the handle and where it came from, with ", not on
+ *   the team" when the handle is not a member, empty otherwise), the function that opens it, the function that closes
+ *   it, and the function that closes it when open and opens it when no dialog is.
  */
 export const useSettingsModal = () => {
   const { active, open: openOverlay, close: closeOverlay } = useOverlay();
@@ -37,11 +47,19 @@ export const useSettingsModal = () => {
     );
   });
 
+  // A handle that came from git or the machine login and is not on the team says so.
+  const identityLine = computed(() => {
+    const me = meta.value?.me;
+    if (!me || !SOURCE_TEXT[me.source]) return '';
+    const onTeam = meta.value.team?.some((member) => member.handle === me.handle);
+    return `${me.handle}, ${SOURCE_TEXT[me.source]}${onTeam || me.source === 'team' ? '' : ', not on the team'}`;
+  });
+
   // The same key closes it again; over another dialog it does nothing.
   const toggle = () => {
     if (isOpen.value) close();
     else if (!active.value) open();
   };
 
-  return { isOpen, address, keysLine, open, close, toggle };
+  return { isOpen, address, keysLine, identityLine, open, close, toggle };
 };

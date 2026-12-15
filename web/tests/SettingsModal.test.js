@@ -94,7 +94,7 @@ describe('SettingsModal Epics card and copy', () => {
       "Choose the board's colors. System follows your computer's light or dark setting. Retro Light and Retro Dark take their colors from the diskette logo.",
       'Choose which tickets the lanes show.',
       'Kept in .diskette/config.yml with the project.',
-      'The board reads these when diskette serve starts.',
+      'The board reads these from the project and git while diskette serve runs.',
     ]);
     texts.forEach((t) => expect(t).not.toContain('browser'));
   });

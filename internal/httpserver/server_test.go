@@ -35,6 +35,7 @@ func openKeys(t *testing.T, assets fs.FS, keys ...string) (*domain.Service, *htt
 	}
 	svc.GitEmail = func() string { return "" }
 	svc.GitName = func() string { return "" }
+	svc.MachineUser = func() (string, string) { return "", "" }
 	t.Cleanup(func() { svc.Close() })
 	return svc, httpserver.New(svc, assets)
 }

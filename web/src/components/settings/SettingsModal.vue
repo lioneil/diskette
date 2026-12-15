@@ -23,7 +23,7 @@ import { useThemeItems } from '@/composables/useThemeItems.js';
 const { meta } = useMeta();
 const { setTheme } = useTheme();
 const { items: themeItems, current } = useThemeItems();
-const { isOpen, close, address, keysLine } = useSettingsModal();
+const { isOpen, close, address, keysLine, identityLine } = useSettingsModal();
 const { isUsingSprints } = useSprintsSetting();
 const { isShowingEpics } = useBoardEpics();
 const me = computed(() => meta.value?.me);
@@ -77,7 +77,8 @@ const me = computed(() => meta.value?.me);
             <SettingsProjectSection />
             <SettingsSection v-if="meta" title="This board">
               <template #text>
-                The board reads these when <code class="settings-modal-code">diskette serve</code> starts.
+                The board reads these from the project and git while
+                <code class="settings-modal-code">diskette serve</code> runs.
               </template>
               <SettingsCard>
                 <DescriptionList>
@@ -92,7 +93,10 @@ const me = computed(() => meta.value?.me);
                     <code class="settings-modal-code">{{ address }}</code>
                   </DescriptionDetails>
                   <DescriptionTerm muted>You are</DescriptionTerm>
-                  <DescriptionDetails v-if="me" class="settings-modal-detail">
+                  <DescriptionDetails v-if="identityLine" class="settings-modal-detail">
+                    {{ identityLine }}
+                  </DescriptionDetails>
+                  <DescriptionDetails v-else-if="me" class="settings-modal-detail">
                     {{ me.handle }}, set with <code class="settings-modal-code">diskette whoami</code>
                   </DescriptionDetails>
                   <DescriptionDetails v-else class="settings-modal-detail">

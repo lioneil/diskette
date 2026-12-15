@@ -1,6 +1,7 @@
 package domain
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/lioneil/diskette/internal/api"
@@ -38,8 +39,10 @@ func (s *Service) As(handle string) (*Service, error) {
 	return &acting, nil
 }
 
-// Me is the member this service acts as: the handle As was given, else the handle in local.yml, else the member whose
-// email is git's user.email, else the member whose name is git's user.name.
+// Me is who this service acts as: the handle As was given, else the handle in local.yml, else the team member whose
+// email is git's user.email, else the team member whose name is git's user.name, else a handle made from the part of
+// git's user.email before the @, else from git's user.name, else from the operating system login. An identity from
+// git or the login is never written to team.yml or local.yml.
 func (s *Service) Me() (api.Me, error) {
 	if s.as != "" {
 		return api.Me{Member: s.member(s.as), Source: "as"}, nil
@@ -54,19 +57,44 @@ func (s *Service) Me() (api.Me, error) {
 		}
 		return api.Me{Member: s.member(l.Handle), Source: "set"}, nil
 	}
-	if email := s.GitEmail(); email != "" {
+	email, name := s.GitEmail(), s.GitName()
+	if email != "" {
 		for _, m := range s.cfg.Team {
 			if strings.EqualFold(m.Email, email) {
-				return api.Me{Member: api.Member(m), Source: "git"}, nil
+				return api.Me{Member: api.Member(m), Source: "team"}, nil
 			}
 		}
 	}
-	if name := s.GitName(); name != "" {
+	if name != "" {
 		for _, m := range s.cfg.Team {
 			if strings.EqualFold(m.Name, name) {
-				return api.Me{Member: api.Member(m), Source: "git"}, nil
+				return api.Me{Member: api.Member(m), Source: "team"}, nil
 			}
 		}
+	}
+	local, _, _ := strings.Cut(email, "@")
+	handle := config.HandleFrom(local)
+	if handle == "" {
+		handle = config.HandleFrom(name)
+	}
+	if handle != "" {
+		if slices.Contains(s.cfg.Handles(), handle) {
+			return api.Me{Member: s.member(handle), Source: "git"}, nil
+		}
+		if name == "" {
+			name = handle
+		}
+		return api.Me{Member: api.Member{Handle: handle, Name: name}, Source: "git"}, nil
+	}
+	login, full := s.MachineUser()
+	if handle = config.HandleFrom(login); handle != "" {
+		if slices.Contains(s.cfg.Handles(), handle) {
+			return api.Me{Member: s.member(handle), Source: "machine"}, nil
+		}
+		if full == "" {
+			full = handle
+		}
+		return api.Me{Member: api.Member{Handle: handle, Name: full}, Source: "machine"}, nil
 	}
 	hint := "run diskette whoami HANDLE"
 	if len(s.cfg.Team) == 0 {
