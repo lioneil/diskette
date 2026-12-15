@@ -7,8 +7,9 @@ labels: [cli, v1]
 points: 2
 sprint: SPRINT-0009
 created: 2026-12-15T07:35:07+08:00
-updated: 2026-12-15T22:40:25+08:00
+updated: 2026-12-15T22:44:06+08:00
 rank: 214016
+resolved: 2026-12-15T22:44:06+08:00
 ---
 
 ### Goal
