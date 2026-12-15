@@ -1,0 +1,193 @@
+/* The board's own rules, copied from the Vue components named in each comment. Tokens come from imago-tokens.css and retro-tokens.css. */
+
+@font-face {
+  font-family: 'EB Garamond';
+  src: url('../fonts/eb-garamond-latin-wght-normal.woff2') format('woff2');
+  font-weight: 400 800;
+  font-style: normal;
+}
+
+/* ---------- Page chrome (not the board): a fixed gray page and controls ---------- */
+.page { margin: 0; padding: 0 0 80px; background: #cfd0d4; color: #1f2125; font: 14px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+.page * { box-sizing: border-box; }
+.page-controls { position: sticky; top: 0; z-index: 500; display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: center; padding: 10px 24px; background: #f4f4f6; border-bottom: 1px solid #b4b5ba; }
+.page-controls h1 { margin: 0 8px 0 0; font: 600 16px/1.2 system-ui, sans-serif; color: #1f2125; }
+.page-control { display: flex; align-items: center; gap: 8px; margin: 0; padding: 0; border: 0; }
+.page-control legend, .page-control-label { float: left; margin: 0 8px 0 0; padding: 0; font-weight: 600; font-size: 13px; color: #3a3c42; }
+.page-segment { display: inline-flex; border: 1px solid #9a9ca3; border-radius: 8px; overflow: hidden; background: #fff; }
+.page-segment label { position: relative; }
+.page-segment input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.page-segment span { display: block; padding: 6px 12px; font-size: 13px; color: #3a3c42; border-left: 1px solid #c8c9ce; cursor: pointer; }
+.page-segment label:first-child span { border-left: 0; }
+.page-segment input:checked + span { background: #1f3a8a; color: #fff; }
+.page-segment input:focus-visible + span { outline: 2px solid #1f3a8a; outline-offset: -3px; }
+.page-switch { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13px; font-weight: 600; color: #3a3c42; }
+.page-switch input { width: 34px; height: 20px; margin: 0; appearance: none; border-radius: 10px; background: #9a9ca3; position: relative; cursor: pointer; transition: background 120ms; }
+.page-switch input::after { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform 120ms; }
+.page-switch input:checked { background: #1f3a8a; }
+.page-switch input:checked::after { transform: translateX(14px); }
+.page-switch input:focus-visible { outline: 2px solid #1f3a8a; outline-offset: 2px; }
+.page-main { display: grid; gap: 36px; padding: 28px 24px 0; }
+.page-section h2 { margin: 0 0 4px; font: 600 17px/1.3 system-ui, sans-serif; color: #1f2125; letter-spacing: 0; }
+.page-section p { margin: 0 0 12px; max-width: 78ch; color: #44464d; }
+.page-scroll { overflow-x: auto; padding-bottom: 12px; }
+.page-frames { display: flex; flex-direction: column; gap: 16px; width: max-content; }
+.page-frame-caption { margin: 0 0 6px; font-size: 12px; color: #44464d; }
+.page-changes { max-width: 78ch; padding: 16px 20px; border-radius: 10px; background: #f4f4f6; }
+.page-changes h2 { margin-bottom: 8px; }
+.page-changes ul { margin: 0; padding-left: 20px; }
+.page-changes li { margin: 4px 0; }
+
+/* Width and compare switches */
+[data-width='1440'] .only-phone, [data-width='390'] .only-wide { display: none; }
+.is-compare .only-new, body:not(.is-compare) .only-today { display: none; }
+
+/* ---------- A frame is a window of the board: a fixed width, never scrolling sideways ---------- */
+.frame { position: relative; width: 1440px; height: 560px; overflow: hidden; border-radius: 6px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25); background: var(--bg); color: var(--text); font-family: var(--font-sans); font-size: var(--fs-base); line-height: var(--lh-body); -webkit-font-smoothing: antialiased; }
+.frame * { box-sizing: border-box; }
+.frame-phone { width: 390px; height: 760px; }
+.default-layout { display: flex; flex-direction: column; height: 100%; min-width: 0; }
+.default-layout-body { position: relative; display: flex; flex: 1; min-height: 0; overflow: clip; }
+.default-layout-main { flex: 1; min-width: 0; background: var(--bg); }
+.frame svg { flex-shrink: 0; vertical-align: middle; }
+.icon { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.icon-x-small { font-size: 12px; }
+.icon-small { font-size: 14px; }
+.icon-default { font-size: 16px; }
+.icon-large { font-size: 18px; }
+.frame a { color: var(--accent); }
+.frame h2 { font-family: var(--font-serif); font-weight: 600; letter-spacing: -0.01em; color: var(--heading); line-height: var(--lh-snug); }
+.frame :focus-visible { outline: var(--focus-width) solid var(--accent); outline-offset: var(--focus-offset); }
+
+/* data-color mapping (app.css) */
+.frame [data-color='default'] { --color: var(--text); --color-label: var(--text-dim); --color-tint: var(--hover); --color-tint-hover: color-mix(in srgb, var(--hover), var(--border-strong)); --on-color: var(--bg); }
+.frame [data-color='success'] { --color: var(--success); --color-label: var(--success); --color-tint: var(--success-tint); --color-tint-hover: var(--success-tint-hover); --on-color: var(--on-accent); }
+
+/* ---------- Toolbar and AppBar (Toolbar.vue, AppBar.vue) ---------- */
+.app-bar { position: relative; z-index: var(--z-sticky); flex-shrink: 0; display: flex; flex-direction: column; min-width: 0; min-height: 0; height: 48px; padding-inline: 10px; background: var(--chrome); color: var(--text); border-bottom: 1px solid var(--border); }
+.toolbar-row { display: flex; align-items: center; gap: var(--space-3); flex: 1 1 auto; }
+.toolbar-prepend, .toolbar-append { display: flex; align-items: center; flex: 1 1 0; min-width: 0; }
+.toolbar-append { justify-content: flex-end; }
+.frame-phone .toolbar-prepend, .frame-phone .toolbar-append { flex: 0 0 auto; }
+.app-bar-start, .app-bar-end { display: flex; align-items: center; gap: var(--space-1); min-width: 0; }
+
+/* Button (Button.vue): the ghost icon button of size x-small */
+.button { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 7px; border: 1px solid transparent; border-radius: var(--radius-btn); font: inherit; font-size: var(--fs-ui); font-weight: 600; line-height: 1; padding: 9px 16px; cursor: pointer; white-space: nowrap; text-decoration: none; background: transparent; color: var(--text-dim); transition: background var(--dur-slow) var(--ease), border-color var(--dur-slow) var(--ease), color var(--dur-slow) var(--ease); }
+.button .icon { font-size: 18px; }
+.button-icon { padding: 8px; border-radius: var(--radius-sm); }
+.button-icon.button-x-small { padding: 2px; font-size: 12px; border-radius: var(--radius-icon-xs); }
+.button-variant-ghost { color: var(--color-label); }
+.button-variant-ghost:hover { background: var(--color-tint); color: var(--color); }
+.button-variant-solid[data-color='default'] { background: var(--surface); border-color: var(--border-strong); color: var(--text); }
+.button-variant-solid[data-color='default']:hover { border-color: var(--accent); background: var(--accent-soft); }
+
+/* The user menu button: the viewer's avatar in the bar's 22px icon button (new) */
+.user-menu-button { padding: 3px; }
+.user-menu-button .avatar { box-shadow: none; }
+
+/* Brand (Brand.vue) and the key badge (Badge.vue) */
+.brand { margin-left: 6px; min-width: 0; color: var(--heading); text-decoration: none; }
+.brand-content { display: flex; align-items: center; gap: var(--space-2); }
+.brand-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: var(--font-serif); font-size: var(--fs-title-sm); font-weight: 600; letter-spacing: -0.01em; }
+.badge { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; min-width: 18px; height: 18px; margin: 0; padding: 0 6px; border-radius: 9px; font-family: var(--font-sans); font-size: var(--fs-2xs); font-weight: 600; line-height: 1; background: var(--color-tint); color: var(--color-label); }
+.frame-phone .brand { display: none; }
+
+/* CommandPaletteTrigger.vue */
+.command-palette-trigger { width: 547px; padding: 0; border: 0; border-radius: var(--radius-control); background: none; font: inherit; font-size: var(--fs-md); cursor: pointer; color: var(--text); }
+.command-palette-trigger-surface { display: block; height: 30px; padding: 0 5px 0 10px; background: var(--field-fill); border: 1px solid var(--border-strong); border-radius: var(--radius-control); }
+.command-palette-trigger-content { display: flex; align-items: center; gap: var(--space-2); height: 100%; color: var(--text-dim); }
+.command-palette-trigger-label { display: flex; align-items: center; justify-content: center; gap: var(--space-2); flex: 1; min-width: 0; }
+.command-palette-trigger-text { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.frame-phone .command-palette-trigger { width: 100%; }
+.frame-phone .command-palette-trigger-surface { height: 36px; }
+
+/* Kbd.vue */
+.kbd { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 20px; padding: 0 6px; font-family: var(--font-sans); font-size: 11px; font-weight: 600; line-height: 1; color: var(--text); background: var(--surface-2); border: 1px solid var(--border-strong); border-bottom-width: 2px; border-radius: var(--radius-xs); }
+
+/* LiveStatus.vue */
+.live-status { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: var(--radius-icon-xs); background: var(--color-tint); color: var(--color-label); cursor: default; }
+
+/* ---------- Sidebar (Sidebar.vue, NavRow.vue, SectionLabel.vue) ---------- */
+.sidebar { --border: var(--sidebar-border); --hover: var(--sidebar-hover); --accent-soft: var(--sidebar-active); flex-shrink: 0; width: 232px; padding: 14px 8px 10px; overflow-y: auto; background: var(--sidebar); border-inline-end: 1px solid var(--border); color: var(--text); }
+.sidebar-content { display: flex; flex-direction: column; gap: var(--space-1); min-height: 100%; }
+.sidebar-views, .sidebar-later { display: flex; flex-direction: column; gap: var(--space-1); }
+.sidebar-section-label { margin: 0; padding: 16px 10px 4px; font-family: var(--font-sans); font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; color: var(--text-dim); }
+.nav-row { display: block; flex-shrink: 0; padding: 7px 10px; border-radius: var(--radius-sm); color: var(--text-dim); font-size: var(--fs-md); text-decoration: none; white-space: nowrap; overflow: hidden; }
+.nav-row-content { display: flex; align-items: center; gap: var(--space-2); }
+.nav-row-active { background: var(--accent-soft); color: var(--accent); }
+.nav-row-disabled { opacity: 0.55; cursor: default; }
+.nav-row-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.nav-row-count { margin-left: auto; font-size: var(--fs-xs); font-variant-numeric: tabular-nums; color: var(--accent); }
+.sidebar-nav-art { display: inline-flex; width: 20px; height: 20px; flex-shrink: 0; margin: -2px 0; --illustration-tint: var(--accent); --illustration-ink: currentColor; }
+.sidebar-nav-art-muted { --illustration-tint: currentColor; }
+.sidebar-footer { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--border); }
+.sidebar-user { display: block; width: 100%; padding: 8px 10px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.sidebar-user:hover { background: var(--hover); }
+
+/* Avatar.vue and AvatarLabel.vue */
+.avatar { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 24px; height: 24px; border-radius: var(--radius-pill); background: var(--primary-soft); font-size: 10px; font-weight: 700; line-height: 1; letter-spacing: 0.02em; text-align: center; color: var(--primary); box-shadow: 0 0 0 2px var(--surface); user-select: none; }
+.avatar-small { width: 16px; height: 16px; font-size: 7px; box-shadow: none; }
+.avatar-large { width: 32px; height: 32px; font-size: 12px; }
+.avatar-nobody { background: var(--surface-2); color: var(--text-dim); }
+.avatar-label { display: flex; align-items: center; gap: var(--space-3); }
+.avatar-label-text { display: flex; flex-direction: column; min-width: 0; }
+.avatar-label-handle-large { font-size: var(--fs-md); font-weight: 600; }
+.avatar-label-empty { color: var(--text-dim); }
+.avatar-label-name { overflow: hidden; font-size: var(--fs-xs); color: var(--text-dim); text-overflow: ellipsis; white-space: nowrap; }
+
+/* Brand illustrations keep their ink on the text color */
+.illustration { --illustration-ink: currentColor; }
+.illustration-diskette { --illustration-ink: var(--brand-ink); }
+
+/* ---------- The menu (Sheet.vue, DropMenu.vue, DropMenuRow.vue, Divider.vue) ---------- */
+.drop-menu { position: absolute; z-index: var(--z-popover); min-width: 220px; max-width: calc(100% - 2 * var(--space-2)); padding: 5px; overflow-y: auto; background: var(--surface); color: var(--text); border: 1px solid var(--border-strong); border-radius: var(--radius-btn); box-shadow: var(--shadow-float); }
+.drop-menu-list { display: flex; flex-direction: column; }
+.drop-menu-separator { height: 1px; margin: 4px 6px; border: 0; background: var(--border); }
+.drop-menu-row { display: block; width: 100%; padding: 7px 10px; border: 0; border-radius: 7px; background: transparent; font: inherit; font-size: 13px; line-height: 1.2; text-align: left; color: var(--text); cursor: pointer; }
+.drop-menu-row:hover, .drop-menu-row:focus-visible, .drop-menu-row.is-focused { background: var(--hover); outline: none; }
+.drop-menu-row-content { display: flex; align-items: center; gap: var(--space-2); }
+.drop-menu-row-lead { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 15px; color: var(--accent); }
+.drop-menu-row-lead > svg { font-size: 18px; }
+.drop-menu-row-label { display: inline-flex; align-items: center; gap: var(--space-2); flex: 1; min-width: 0; white-space: nowrap; }
+.drop-menu-row-label-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+/* The pieces the user menu adds to a row: a shortcut hint and the new-tab mark */
+.user-menu-hint { display: inline-flex; align-items: center; gap: var(--space-1); flex-shrink: 0; }
+.user-menu-external { flex-shrink: 0; color: var(--text-dim); }
+
+/* The identity text is not a row: no hover and no focus ring */
+.user-menu-identity { display: flex; flex-direction: column; padding: 6px 10px 8px; cursor: default; font-size: 13px; line-height: 1.25; }
+.user-menu-identity-handle { font-weight: 700; color: var(--text); }
+.user-menu-identity-name { font-size: var(--fs-xs); color: var(--text-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.user-menu-identity-empty { font-weight: 700; color: var(--text-dim); }
+
+/* Phone: the menu is a bottom sheet over a scrim (DropMenu.vue .drop-menu-phone, SprintChip.vue, Scrim.vue, SheetGrabber.vue) */
+.scrim { position: absolute; inset: 0; z-index: calc(var(--z-popover) - 1); background: var(--scrim); }
+.sheet-grabber { display: block; flex-shrink: 0; width: 36px; height: 4px; margin: 8px auto 0; border-radius: 4px; background: var(--border-strong); }
+.drop-menu-phone { top: auto; right: 0; bottom: 0; left: 0; max-height: 70%; min-width: 0; max-width: none; padding: 8px 18px 18px; border-color: var(--border); border-bottom: 0; border-radius: var(--radius-dialog) var(--radius-dialog) 0 0; box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.18); }
+.drop-menu-phone .drop-menu-row { font-size: var(--fs-base); }
+.drop-menu-phone .drop-menu-row-content { min-height: 30px; }
+.drop-menu-phone .user-menu-identity { font-size: var(--fs-base); }
+.drop-menu-phone .user-menu-identity-name { font-size: var(--fs-sm); }
+
+/* ---------- The shared modal (Modal.vue, ModalHeader.vue, ModalBody.vue, ModalFooter.vue) ---------- */
+.modal-scrim { position: absolute; inset: 0; z-index: var(--z-modal); display: flex; align-items: center; justify-content: center; padding: 20px; background: var(--scrim); }
+.modal { display: flex; flex-direction: column; min-width: 0; min-height: 0; width: 100%; max-width: 480px; overflow: hidden; background: var(--surface); color: var(--text); border: 1px solid var(--border-strong); border-radius: var(--radius-dialog); box-shadow: var(--shadow-dialog); }
+.modal-content { display: flex; flex-direction: column; min-height: 0; padding: 0; }
+.modal-header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin: 0; padding: 13px 18px; border-bottom: 1px solid var(--border); }
+.modal-header-title { margin: 0; font-size: var(--fs-title-sm); }
+.modal-body { flex: 1; min-height: 0; overflow-y: auto; font-size: var(--fs-ui); color: var(--text-dim); padding: 16px 18px; }
+.modal-footer { display: flex; justify-content: flex-end; gap: var(--space-3); margin: 0; padding: 12px 18px; border-top: 1px solid var(--border); }
+.frame-phone .modal-scrim { align-items: flex-end; padding: 0; }
+.frame-phone .modal { max-width: none; border-radius: var(--radius-dialog) var(--radius-dialog) 0 0; }
+.frame-phone .modal-body { padding-left: 12px; padding-right: 12px; }
+
+/* The About modal (new) */
+.about-modal-body { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); text-align: center; }
+.about-modal-logo { width: 72px; height: 72px; }
+.about-modal-name { margin: 0; font-family: var(--font-serif); font-size: var(--fs-title); font-weight: 600; letter-spacing: -0.01em; color: var(--heading); line-height: 1.1; }
+.about-modal-description { margin: 0; max-width: 34ch; font-size: var(--fs-ui); color: var(--text-dim); }
+.about-modal-facts { display: grid; grid-template-columns: auto auto; justify-content: center; gap: var(--space-2) var(--space-4); margin: var(--space-2) 0 0; text-align: left; }
+.about-modal-facts dt { color: var(--text-dim); }
+.about-modal-facts dd { margin: 0; color: var(--text); }
+.about-modal-link { display: inline-flex; align-items: center; gap: var(--space-1); }
