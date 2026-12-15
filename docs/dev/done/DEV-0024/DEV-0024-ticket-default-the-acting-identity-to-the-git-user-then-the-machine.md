@@ -5,11 +5,12 @@ priority: Medium
 reporter: lioneil
 labels: [Quality of Life, v1]
 created: 2026-10-29T09:38:56+08:00
-updated: 2026-12-15T15:47:46+08:00
+updated: 2026-12-15T16:16:57+08:00
 rank: 24555
 parent: DEV-0173
 points: 3
 sprint: SPRINT-0009
+resolved: 2026-12-15T16:16:57+08:00
 ---
 
 Make `diskette whoami` and `diskette serve` always resolve an identity: the handle set for the clone, else the team member matching git's user, else an identity made from git's user (repository config, then global config), else one made from the operating system login, so a fresh clone never runs without one.

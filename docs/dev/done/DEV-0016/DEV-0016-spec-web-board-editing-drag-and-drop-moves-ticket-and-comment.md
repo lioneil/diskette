@@ -45,7 +45,7 @@ The board has no login, and every write from the browser is made as the serving 
 
 ### Identity
 
-The browser acts as `meta.me`: it is the reporter of the tickets it creates. With no identity set, a ticket is created without a reporter, as on the CLI. [DEV-0024](../../review/DEV-0024/DEV-0024-ticket-default-the-acting-identity-to-the-git-user-then-the-machine.md) makes an identity always resolve.
+The browser acts as `meta.me`: it is the reporter of the tickets it creates. With no identity set, a ticket is created without a reporter, as on the CLI. [DEV-0024](../DEV-0024/DEV-0024-ticket-default-the-acting-identity-to-the-git-user-then-the-machine.md) makes an identity always resolve.
 
 ### The drawer
 
