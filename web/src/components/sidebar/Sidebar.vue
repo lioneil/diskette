@@ -1,11 +1,7 @@
 <script setup>
-import { computed } from 'vue';
-import Block from '@/components/containers/Block.vue';
 import Flex from '@/components/containers/Flex.vue';
 import Sheet from '@/components/containers/Sheet.vue';
 import SheetGrabber from '@/components/containers/SheetGrabber.vue';
-import AvatarLabel from '@/components/images/AvatarLabel.vue';
-import Button from '@/components/controls/Button.vue';
 import SectionLabel from '@/components/display/SectionLabel.vue';
 import IllustrationBoard from '@/components/illustrations/IllustrationBoard.vue';
 import IllustrationChat from '@/components/illustrations/IllustrationChat.vue';
@@ -16,15 +12,11 @@ import IllustrationWiki from '@/components/illustrations/IllustrationWiki.vue';
 import NavRow from '@/components/sidebar/NavRow.vue';
 import { useColumnNavigation } from '@/composables/useColumnNavigation.js';
 import { useCurrentView } from '@/composables/useCurrentView.js';
-import { useMeta } from '@/composables/useMeta.js';
-import { useSettingsModal } from '@/composables/useSettingsModal.js';
 import { useSidebar } from '@/composables/useSidebar.js';
 import { useSprintsSetting } from '@/composables/useSprintsSetting.js';
 
-const { open: openSettings } = useSettingsModal();
 const { isPhone, closeSheet } = useSidebar();
 const { total } = useColumnNavigation();
-const { meta } = useMeta();
 const { isUsingSprints } = useSprintsSetting();
 const { view } = useCurrentView();
 
@@ -33,8 +25,6 @@ const later = [
   { name: 'Wiki', glyph: IllustrationWiki, hint: 'Comes with the wiki' },
   { name: 'Chat', glyph: IllustrationChat, hint: 'Comes with AI chat' },
 ];
-
-const me = computed(() => meta.value?.me);
 </script>
 
 <template>
@@ -68,28 +58,13 @@ const me = computed(() => meta.value?.me);
           {{ l.name }}
         </NavRow>
       </Flex>
-      <Block class="sidebar-footer">
-        <Button
-          unstyled
-          class="sidebar-user"
-          :aria-label="me ? `You are ${me.handle}. Open settings` : 'Open settings'"
-          @click="openSettings()"
-        >
-          <AvatarLabel
-            size="large"
-            :handle="me?.handle ?? ''"
-            :name="me ? me.name : 'diskette whoami'"
-            empty-label="No identity set"
-          />
-        </Button>
-      </Block>
     </Flex>
   </Sheet>
 </template>
 
 <style scoped>
 .sidebar {
-  /* The sidebar's rows, divider and footer read these three names, so a theme gives the sidebar its own */
+  /* The sidebar's rows and divider read these three names, so a theme gives the sidebar its own */
   --border: var(--sidebar-border);
   --hover: var(--sidebar-hover);
   --accent-soft: var(--sidebar-active);
@@ -119,28 +94,6 @@ const me = computed(() => meta.value?.me);
 
 .sidebar-nav-art-muted {
   --illustration-tint: currentColor;
-}
-
-.sidebar-footer {
-  margin-top: auto;
-  padding-top: 10px;
-  border-top: 1px solid var(--border);
-}
-
-.sidebar-user {
-  width: 100%;
-  padding: 8px 10px;
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: none;
-  color: var(--text);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.sidebar-user:hover {
-  background: var(--hover);
 }
 
 .sidebar.fade-transition-entering {

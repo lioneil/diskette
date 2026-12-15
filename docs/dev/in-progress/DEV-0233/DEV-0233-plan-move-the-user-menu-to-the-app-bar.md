@@ -194,8 +194,8 @@ The whole ticket: the server's version, the menu, the About modal, the sidebar r
 - Consumes: `useMeta()` giving `meta` (a ref of `Meta | null`, with `me: { handle, name, source } | null`); `useShortcutsModal().open()`; `useSettingsModal().open()`; `useAboutModal().open()` from `@/composables/useAboutModal.js`, which opens the About modal.
 - Produces: `UserMenuDropdown` (no props, no emits).
 
-- [ ] **Step 1: Implement** the changes the Code grounding lists for these files, and the test.
-- [ ] **Step 2: Run the tests:**
+- [x] **Step 1: Implement** the changes the Code grounding lists for these files, and the test.
+- [x] **Step 2: Run the tests:**
 
   ```
   cd web
@@ -204,7 +204,7 @@ The whole ticket: the server's version, the menu, the About modal, the sidebar r
   ```
 
   Expect both files to pass and no lint problems. Show each new case can fail: change the button's name to `User menu` in both states, run the file and watch the first case fail, then restore it.
-- [ ] **Step 3: Commit** with the subject `feat: add the user menu to the app bar`.
+- [x] **Step 3: Commit** with the subject `feat: add the user menu to the app bar`.
 
 ### Task 5: remove the sidebar's user row
 
@@ -215,8 +215,8 @@ The whole ticket: the server's version, the menu, the About modal, the sidebar r
 
 - Modify: `web/src/components/sidebar/Sidebar.vue`
 
-- [ ] **Step 1: Implement** the removal the Code grounding lists.
-- [ ] **Step 2: Run the tests and the lint:**
+- [x] **Step 1: Implement** the removal the Code grounding lists.
+- [x] **Step 2: Run the tests and the lint:**
 
   ```
   cd web
@@ -225,7 +225,7 @@ The whole ticket: the server's version, the menu, the About modal, the sidebar r
   ```
 
   Expect every test to pass and no lint problems.
-- [ ] **Step 3: Commit** with the subject `feat: remove the user row from the sidebar`.
+- [x] **Step 3: Commit** with the subject `feat: remove the user row from the sidebar`.
 
 ### Task 6: the README screenshots
 
