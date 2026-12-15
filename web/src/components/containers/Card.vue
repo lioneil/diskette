@@ -2,6 +2,7 @@
 import { useId } from 'vue';
 import CardHeader from '@/components/containers/CardHeader.vue';
 import Sheet from '@/components/containers/Sheet.vue';
+import { makeRoundedProps } from '@/props/makeRoundedProps.js';
 import { makeTagProps } from '@/props/makeTagProps.js';
 
 /**
@@ -11,6 +12,7 @@ import { makeTagProps } from '@/props/makeTagProps.js';
  */
 const props = defineProps({
   ...makeTagProps(),
+  ...makeRoundedProps({ rounded: 'default' }),
   /** The title of the card, which the card draws in a `CardHeader` before its content. */
   title: { type: String, default: '' },
   /** The fill of the card, from Sheet's neutral surfaces. */
@@ -22,13 +24,6 @@ const props = defineProps({
   border: {
     type: /** @type {import('vue').PropType<boolean | 't' | 'b' | 's' | 'e'>} */ ([Boolean, String]),
     default: true,
-  },
-  /** The corner radius, on the radius token scale. */
-  rounded: {
-    type: /** @type {import('vue').PropType<'none' | 'x-small' | 'icon-x-small' | 'control' | 'small' | 'button' | 'float' | 'default' | 'dialog' | 'x-large' | 'pill'>} */ (
-      String
-    ),
-    default: 'default',
   },
 });
 

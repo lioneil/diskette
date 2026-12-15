@@ -18,6 +18,7 @@ const { handle, name, buttonLabel, menuLabel, items, pick } = useUserMenu();
       <Button
         icon
         size="x-small"
+        rounded="pill"
         :aria-label="buttonLabel"
         aria-haspopup="menu"
         :aria-expanded="open"
