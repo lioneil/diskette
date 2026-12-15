@@ -1,0 +1,130 @@
+<#
+.SYNOPSIS
+Installs diskette, the Markdown ticket board, from a GitHub release.
+
+.DESCRIPTION
+Downloads the archive for this system and the release's checksums.txt, checks the archive's SHA-256, and installs diskette.exe in the install folder, replacing an older copy there. Changes no shell profile, no registry key and no PATH.
+
+Options, read from the environment:
+  DISKETTE_VERSION      the version to install, such as 0.1.0 (default: the latest release)
+  DISKETTE_INSTALL_DIR  the folder to install in (default: %LOCALAPPDATA%\Programs\diskette)
+
+.EXAMPLE
+irm https://raw.githubusercontent.com/lioneil/diskette/main/install.ps1 | iex
+#>
+
+& {
+    $ErrorActionPreference = 'Stop'
+    # The progress bar of Invoke-WebRequest slows a download many times over in Windows PowerShell 5.1.
+    $ProgressPreference = 'SilentlyContinue'
+    # .NET Framework may default to TLS 1.0, which GitHub refuses.
+    [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+
+    # Downloads $Url to $Path. An HTTP error throws $NotFound when it is given, and any other failure throws a download error.
+    function Invoke-Download {
+        param([string]$Url, [string]$Path, [string]$NotFound)
+        try {
+            Invoke-WebRequest -Uri $Url -OutFile $Path -UseBasicParsing
+        } catch {
+            if ($_.Exception.Response -and $NotFound) { throw $NotFound }
+            throw "Download failed: $Url"
+        }
+    }
+
+    $releases = 'https://github.com/lioneil/diskette/releases'
+    $tmp = $null
+    try {
+        if ($IsWindows -eq $false) {
+            throw 'Unsupported platform: run install.sh on Linux and macOS'
+        }
+        $osArch = [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString()
+        switch ($osArch) {
+            'X64' { $arch = 'amd64' }
+            'Arm64' { $arch = 'arm64' }
+            default { throw "Unsupported platform: Windows $osArch" }
+        }
+
+        $tmp = Join-Path ([IO.Path]::GetTempPath()) ([IO.Path]::GetRandomFileName())
+        New-Item -ItemType Directory -Path $tmp | Out-Null
+
+        $requested = "$env:DISKETTE_VERSION"
+        if ($requested.StartsWith('v')) { $requested = $requested.Substring(1) }
+        if ($requested) {
+            $checksumsUrl = "$releases/download/v$requested/checksums.txt"
+            $notFound = "Release $requested was not found"
+        } else {
+            $checksumsUrl = "$releases/latest/download/checksums.txt"
+            $notFound = 'No release was found'
+        }
+        $checksumsPath = Join-Path $tmp 'checksums.txt'
+        Invoke-Download -Url $checksumsUrl -Path $checksumsPath -NotFound $notFound
+
+        $suffix = "_windows_$arch.zip"
+        $archive = $null
+        $expected = $null
+        foreach ($line in Get-Content -LiteralPath $checksumsPath) {
+            $fields = $line.Trim() -split '\s+', 2
+            if ($fields.Count -eq 2 -and $fields[1] -like "diskette_*$suffix") {
+                $expected = $fields[0]
+                $archive = $fields[1]
+                break
+            }
+        }
+        if (-not $archive) {
+            if ($requested) { throw "Release $requested has no archive for windows/$arch" }
+            throw "The latest release has no archive for windows/$arch"
+        }
+        $version = $archive.Substring('diskette_'.Length)
+        $version = $version.Substring(0, $version.Length - $suffix.Length)
+
+        Write-Output "Downloading diskette $version for windows/$arch"
+        $archiveUrl = "$releases/download/v$version/$archive"
+        $archivePath = Join-Path $tmp $archive
+        Invoke-Download -Url $archiveUrl -Path $archivePath -NotFound ''
+
+        $actual = (Get-FileHash -Algorithm SHA256 -LiteralPath $archivePath).Hash.ToLowerInvariant()
+        if ($actual -ne $expected) { throw "Checksum mismatch: expected $expected, got $actual" }
+        Write-Output 'Checksum OK'
+
+        $unpacked = Join-Path $tmp 'unpacked'
+        Expand-Archive -Path $archivePath -DestinationPath $unpacked
+
+        $dir = $env:DISKETTE_INSTALL_DIR
+        if (-not $dir) { $dir = Join-Path $env:LOCALAPPDATA 'Programs\diskette' }
+        $exe = Join-Path $dir 'diskette.exe'
+        $staged = "$exe.new"
+        try {
+            New-Item -ItemType Directory -Force -Path $dir | Out-Null
+            Copy-Item -LiteralPath (Join-Path $unpacked 'diskette.exe') -Destination $staged -Force
+        } catch {
+            Remove-Item -LiteralPath $staged -Force -ErrorAction SilentlyContinue
+            throw "Cannot write to ${dir}: run again with DISKETTE_INSTALL_DIR set to a folder you own"
+        }
+        try {
+            if (Test-Path -LiteralPath $exe) {
+                [IO.File]::Replace($staged, $exe, $null)
+            } else {
+                [IO.File]::Move($staged, $exe)
+            }
+        } catch {
+            Remove-Item -LiteralPath $staged -Force -ErrorAction SilentlyContinue
+            throw "Cannot replace ${exe}: close every running diskette and run again"
+        }
+
+        Write-Output "Installed $exe"
+        $printed = & $exe --version
+        if ($LASTEXITCODE -ne 0) { throw "$exe did not run" }
+        Write-Output $printed
+
+        $folders = $env:Path -split ';' | ForEach-Object { $_.TrimEnd('\') }
+        if ($folders -notcontains $dir.TrimEnd('\')) {
+            Write-Output "Add $dir to your PATH to run diskette from anywhere."
+        }
+    } catch {
+        [Console]::Error.WriteLine($_.Exception.Message)
+        # Through irm | iex this runs in the caller's session, where exit would close the window.
+        if ($PSCommandPath) { exit 1 }
+    } finally {
+        if ($tmp -and (Test-Path -LiteralPath $tmp)) { Remove-Item -LiteralPath $tmp -Recurse -Force }
+    }
+}
