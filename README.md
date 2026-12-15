@@ -393,7 +393,7 @@ Build the binary with the web board embedded:
 make build
 ```
 
-Run `make hooks` once per clone to lint before every push.
+Run `make hooks` once per clone. Before every push the hook checks the ticket files and lints the web board, and it refuses a direct push to `main` that changes anything outside `docs/`, `.diskette/` and the Markdown files at the root. Every other change goes through a pull request, which CI checks on Linux, macOS and Windows.
 
 Pull requests follow `.github/pull_request_template.md`, and commit subjects follow Conventional Commits.
 
