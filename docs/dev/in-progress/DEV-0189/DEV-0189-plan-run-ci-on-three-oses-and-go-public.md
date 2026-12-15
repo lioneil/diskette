@@ -1,6 +1,6 @@
 # Run CI on three OSes and go public
 
-**Goal:** Clear the history and the dependencies for a public repository, make it public, then run CI on Linux, macOS and Windows for every push and pull request, require those checks on `main`, and show the CI status in the README.
+**Goal:** Clear the history and the dependencies for a public repository, make it public, then run CI on Linux, macOS and Windows for every pull request, require those checks on `main`, and show the CI status in the README.
 
 **Architecture:** Two phases split by the visibility flip, which the user does. Phase 1, on the private repository, scans the history for secrets and records every third-party license in a wiki page; nothing in it changes code. Phase 2, on the public repository where Actions minutes are free, splits `ci.yml` into a `web` job and a three-system `test` matrix, moves the Dependabot merge onto the required checks, adds the CI badge, fixes whatever macOS and Windows expose, and applies the ruleset once the four checks pass.
 
@@ -30,15 +30,66 @@
   - Reuse: today's `metadata` job and the update-type condition, moved onto `merge`.
   - Tests: the next Dependabot patch pull request.
   - Layers: none.
-- Modify: `.github/rulesets/main.json`: a `required_status_checks` rule appended to `rules`.
+- Modify: `.github/rulesets/main.json`: the rules `deletion`, `non_fast_forward` and `required_linear_history` with no bypass actors.
   - Reuse: the rule shape the ticket gives.
+  - Tests: a throwaway force push to `main` by an admin, refused.
+  - Layers: none.
+- Create: `.github/rulesets/main-pull-requests.json`: the admin bypass with the `pull_request` and `required_status_checks` rules.
+  - Reuse: the rule shapes of `.github/rulesets/main.json`, split so the bypass covers only the pull request rules.
   - Tests: a throwaway pull request with a failing check.
   - Layers: none.
 - Modify: `README.md`: the badge row under the logo.
   - Reuse: the existing shields.io badges; the CI badge is GitHub's own workflow badge.
   - Tests: none, documentation.
   - Layers: none.
-- Modify, only as the runs require: Go tests or code that fail on macOS or Windows, each found from the run's log and fixed in its own commit.
+- Modify: `internal/httpserver/assets.go`: `init` registers the types of the scripts, stylesheets, JSON and SVG files the board serves.
+  - Reuse: `mime.AddExtensionType`, so `http.ServeContent` finds the type by extension.
+  - Tests: the existing `TestAssets*` cases in `internal/httpserver/assets_test.go`, which found the missing types on Windows.
+  - Layers: the server only.
+- Modify: `cmd/diskette/main_test.go`: `TestParallelCreatesMintDistinctCodes` runs six creates on Windows.
+  - Reuse: the test's own `run` helper and the `sequence` file check.
+  - Tests: the test itself, on the Windows runner.
+  - Layers: the CLI only.
+- Modify: `cmd/diskette/testdata/mcp.txtar`: `env AppData=$WORK/config` beside the lines that set the other config variables.
+  - Reuse: the `env` lines already in the script.
+  - Tests: the script itself.
+  - Layers: the MCP tools only.
+- Modify: `internal/cli/mcp_token_test.go`: sets `AppData` beside the `HOME` and `XDG_CONFIG_HOME` the test already sets.
+  - Reuse: the `t.Setenv` lines in the same test.
+  - Tests: the test itself.
+  - Layers: the CLI only.
+- Modify: `internal/cli/sequence_test.go`: `core.autocrlf` set to false in each scratch repository.
+  - Reuse: `mustGit` and the `config --local` calls beside the new lines.
+  - Tests: the existing sequence tests.
+  - Layers: the CLI only.
+- Modify: `internal/cli/serve_test.go`: the port-in-use wording comes from the system's error codes.
+  - Reuse: `syscall.EADDRINUSE`, and the Winsock code `addressInUse` in `internal/cli/serve.go` matches.
+  - Tests: the existing serve tests that name the bind error.
+  - Layers: the CLI only.
+- Modify: `internal/httpserver/files_test.go`: the FIFO test moves out.
+  - Reuse: the test is moved unchanged.
+  - Tests: the moved test.
+  - Layers: the server only.
+- Create: `internal/httpserver/files_unix_test.go`: `TestFilesRefuseAFifoWithoutBlocking` behind `//go:build unix`, since Windows has no `Mkfifo`.
+  - Reuse: `openAtProjectRoot` and `get` from `files_test.go`.
+  - Tests: the moved test.
+  - Layers: the server only.
+- Modify: `internal/userdb/userdb_test.go`: the Unix mode checks are skipped on Windows, with a logged reason.
+  - Reuse: the `runtime.GOOS` skip of `TestOpenTightensAWiderDatabaseFile` beside it.
+  - Tests: the existing userdb tests.
+  - Layers: none.
+- Modify: `.githooks/pre-push`: refuses a direct push to `main` that is not a fast-forward or changes code, and runs `diskette check` and the web lint.
+  - Reuse: the lint commands of the old hook, and `go run ./cmd/diskette check`.
+  - Tests: driving the hook with standard input lines for an accepted and a refused push.
+  - Layers: none.
+- Modify: `CLAUDE.md`: the Commits section says which direct pushes to `main` the hook accepts.
+  - Reuse: the section's existing sentences.
+  - Tests: none, documentation.
+  - Layers: none.
+- Modify: the Development section of `README.md`: says what the pre-push hook checks and refuses.
+  - Reuse: the section's `make hooks` sentence.
+  - Tests: none, documentation.
+  - Layers: none.
 
 ## Phase 1: Clear the repository to go public
 
@@ -262,7 +313,7 @@ Result, 2026-12-15: seven causes fixed, one commit each. One was a product bug: 
 
 - [x] **Step 1:** In `.githooks/pre-push`, read the pushed refs from standard input; for a push to `refs/heads/main`, list the files that differ between the remote and the local commit, and refuse the push when any is outside `docs/`, `.diskette/` and the Markdown files at the root, naming them.
 - [x] **Step 2:** Before the web lint, run `go run ./cmd/diskette check`, and on a failure refuse the push with the hint to run `diskette doctor --fix`, commit and push again.
-- [x] **Step 3:** The README's Development section and CLAUDE.md's Commits section say that a direct push to `main` carries only documentation.
+- [x] **Step 3:** The README's Development section and CLAUDE.md's Commits section say that a direct push to `main` changes only documentation.
 
 Covered by: the hook driven with the favicon commit `79bab08a` (refused, naming `web/public/favicon.ico` and `web/public/favicon.svg`) and the filing commit `aa6efd6d` (accepted after `check` and the lint), 2026-12-15.
 
