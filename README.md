@@ -376,7 +376,6 @@ Every teammate needs a diskette with this feature, since an older one mints code
 
 These features are planned and are not in the binary yet:
 
-- A one-line install script.
 - Writing and editing comments from the board (today the board shows them, and `diskette comment` and the MCP tools write them).
 - A wiki of linked pages beside the tickets, with history and search.
 - A burndown chart for the active sprint and a report of committed and completed points.
