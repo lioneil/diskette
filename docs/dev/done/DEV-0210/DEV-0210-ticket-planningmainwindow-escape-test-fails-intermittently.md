@@ -9,6 +9,7 @@ created: 2026-12-05T22:35:37+09:00
 updated: 2026-12-09T01:30:18+08:00
 sprint: SPRINT-0008
 resolved: 2026-12-09T01:30:18+08:00
+rank: 192512
 ---
 
 ### Steps to Reproduce

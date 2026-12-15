@@ -8,6 +8,7 @@ points: 2
 sprint: SPRINT-0009
 created: 2026-12-15T07:35:07+08:00
 updated: 2026-12-15T07:35:07+08:00
+rank: 214016
 ---
 
 ### Goal

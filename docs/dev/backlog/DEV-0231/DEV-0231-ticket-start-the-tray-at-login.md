@@ -8,6 +8,7 @@ points: 2
 parent: DEV-0157
 created: 2026-12-11T21:39:46+08:00
 updated: 2026-12-11T21:39:52+08:00
+rank: 210944
 ---
 
 ### Goal

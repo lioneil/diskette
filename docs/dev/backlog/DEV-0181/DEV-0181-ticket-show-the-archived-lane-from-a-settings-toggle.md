@@ -7,6 +7,7 @@ labels: [web]
 points: 3
 created: 2026-11-20T19:24:21+08:00
 updated: 2026-11-20T19:24:44+08:00
+rank: 172032
 ---
 
 ### Goal

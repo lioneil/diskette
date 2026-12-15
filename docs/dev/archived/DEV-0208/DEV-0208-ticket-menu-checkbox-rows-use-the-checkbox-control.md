@@ -9,6 +9,7 @@ created: 2026-12-05T21:29:43+09:00
 updated: 2026-12-05T21:30:15+09:00
 links: {duplicates: [DEV-0174]}
 resolved: 2026-12-05T21:30:15+09:00
+rank: 190464
 ---
 
 ### Goal

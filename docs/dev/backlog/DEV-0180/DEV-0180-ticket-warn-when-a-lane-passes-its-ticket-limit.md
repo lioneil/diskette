@@ -7,6 +7,7 @@ labels: [web, cli]
 points: 8
 created: 2026-11-20T19:23:17+08:00
 updated: 2026-11-20T19:23:48+08:00
+rank: 171008
 ---
 
 ### Goal

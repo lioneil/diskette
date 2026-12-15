@@ -7,6 +7,7 @@ labels: [web]
 points: 1
 created: 2026-11-20T18:41:26+08:00
 updated: 2026-11-20T18:41:26+08:00
+rank: 167936
 ---
 
 A collapsed lane whose window hides some of its tickets shows its count as "58 of 250" on one line, crammed into the narrow lane. Reported by the user on 2026-11-20 with a screenshot of the collapsed Done lane.

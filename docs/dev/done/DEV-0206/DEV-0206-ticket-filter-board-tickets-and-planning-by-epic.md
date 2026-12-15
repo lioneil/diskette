@@ -10,6 +10,7 @@ updated: 2026-12-05T23:41:33+09:00
 links: {relates: [DEV-0054]}
 assignee: lioneil
 resolved: 2026-12-05T23:41:33+09:00
+rank: 188416
 ---
 
 ### Goal
