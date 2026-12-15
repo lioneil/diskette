@@ -11,7 +11,8 @@
 - The ticket body is the spec: `/storage/development/lioneil/diskette/docs/dev/in-progress/DEV-0068/DEV-0068-ticket-write-a-gitignore-in-the-tickets-folder-that-keeps-local.md`, criteria 1 to 6 and the Amendments of 2026-12-15.
 - The tickets folder's ignore file is `filepath.Join(c.TicketsDir(), ".gitignore")` (`docs/dev/.gitignore` by default). Its lines, in this order when `init` writes them: `**/artifacts/`, `**/sdd/`, then `**/KIND/` for each kind in `local_kinds` in config order (`**/progress/` by default).
 - A line is added only when the file lacks it, and every other line is kept: `ensureLine` in `internal/config/config.go` already does this.
-- No command writes to the repository's root `.gitignore` any more, except `diskette doctor --fix` removing diskette's old lines. When `root` is the project folder (`./`), the tickets folder's ignore file is the root `.gitignore`, and that file is where both kinds of line are.
+- No command writes to the repository's root `.gitignore` any more, except `diskette doctor --fix` removing diskette's old lines. When `root` is the project folder (`./`), the tickets folder's ignore file is the root `.gitignore`, which holds both kinds of line, and it gets only the local-kind lines: `**/artifacts/` and `**/sdd/` there would ignore those folders anywhere in the repository (review amendment of 2026-12-15).
+- When the tickets folder has no `.gitignore`, adding a local-kind document writes the whole set, as `init` does (review amendment of 2026-12-15).
 - The old line for a kind, as `IgnoreKind` writes it today: `/ROOT/**/KIND/*`, where `ROOT` is `path.Clean(filepath.ToSlash(c.Root))`, or `/**/KIND/*` when that is `.`. A kind is one lowercase word (`^[a-z][a-z0-9]*$`, `docKindPattern` in `internal/domain/docs.go`).
 - The problem kind is `gitignore`, placed after `merge-driver` in `health.Kinds` and in `Fix`'s order. Its message, with the tickets folder's path relative to the project in place of `docs/dev`:
 
@@ -33,18 +34,21 @@
 
 Confidence notes: the functions and tests below were read on 2026-12-15. Git's reading of `**/progress/` in `docs/dev/.gitignore` is untested until Task 1's script test runs `git check-ignore` on a progress file.
 
-- Modify: `internal/config/config.go`: `IgnoreKind` writes `**/KIND/` to the tickets folder's `.gitignore`; new `IgnoreLocal() error`; new `OldIgnoreKinds() ([]string, error)` and `MoveOldIgnores() error`; `InitAt` calls `IgnoreLocal` after writing `.diskette/` and before the column loop, in place of its `IgnoreKind` loop at the end.
+- Modify: `internal/config/config.go`: `IgnoreKind` writes `**/KIND/` to the tickets folder's `.gitignore`; new `IgnoreLocal() error`; new `OldIgnoreKinds() ([]string, error)` and `MoveOldIgnores() error`; `InitAt` calls `IgnoreLocal` right after `c.Validate()`, before `.diskette/` and the columns are written, in place of its `IgnoreKind` loop at the end (moved there by the review fixes, so a failed write leaves nothing that refuses a second init).
   - Reuse: `ensureLine` (adds a line once, creating the file); `store.Write` for the rewrite of the root file, as `ensureLine` uses it.
   - Shared defaults: callers of `IgnoreKind`: `InitAt` (moves to `IgnoreLocal`) and `Service.docSlot` in `internal/domain/docs.go` (unchanged call, new file). `diskette import` reaches `InitAt` through `internal/importer/importer.go` (`config.InitAt(dir, p.key, "", ...)`), so an import writes the new file too.
   - Tests: core (it rewrites a file the project owns). Updates `TestInitWritesTheProject`, `TestIgnoreKindAppendsTheLineOnce` and `TestIgnoreKindWithTheProjectFolderAsRoot` in `internal/config/config_test.go`, and adds `TestMoveOldIgnores`.
-  - Layers: config; the CLI, MCP and API reach `IgnoreKind` through `Service.Doc`.
+  - Layers: config; the CLI, MCP and API reach `IgnoreKind` through `Service.Doc`, and the web board adds documents through the API, so it needs no change.
 - Modify: `internal/domain/docs.go`: the comments on `Doc` and `docSlot` say "the tickets folder's .gitignore".
   - Tests: updates `TestDocAddsAFileOnceAndIgnoresLocalKinds` in `internal/domain/domain_test.go`.
 - Modify: `internal/health/health.go`: `Kinds` gains `gitignore` after `merge-driver`; a new scanner step `gitignore`, run after `s.mergeDriver` in `scan`.
   - Reuse: `mergeDriver` in the same file, the closest setup-state rule (it reads a file outside the tickets and adds one finding with the file's path).
   - Tests: core. Adds `TestOldIgnoreLinesAreReportedAndMoved` to `internal/health/health_test.go`, mirroring `TestScanReportsTheMergeDriver` and `TestFixInstallsTheMergeDriver`.
+  - Layers: health only; `health.Scan` and `health.Fix` are reached through `domain.Service.Doctor`, which the CLI's `check` and `doctor` call, and through `diskette import`. The MCP tools, `/api/v1` and the web board have no doctor, so they do not change.
 - Modify: `internal/health/fix.go`: `Fix`'s kind list gains `gitignore` after `merge-driver`, handled by a new `moveIgnores(cfg)` that calls `cfg.MoveOldIgnores()`, mirroring `installDriver`; the doc comment on `Fix` names it.
+  - Layers: health only, as for `health.go`.
 - Modify: `internal/cli/doctor.go`: the `doctor` command's `Long` text says `--fix` also moves the old lines.
+  - Layers: CLI only; `doctor` and `check` are CLI commands, and the MCP tools and `/api/v1` do not repair projects.
 - Modify: `cmd/diskette/testdata/content.txtar`: the root `.gitignore` checks become checks of `docs/dev/.gitignore`, plus `git check-ignore` on an artifacts and an sdd file.
 - Modify: `README.md`: the line under the project tree that says `init` writes a line in the root `.gitignore`, and the tree itself.
 - Modify: `.gitignore` and Create: `docs/dev/.gitignore` in this repository, written by running `diskette doctor --fix` (Task 4).
@@ -76,7 +80,7 @@ Everything that ships, with this repository migrated at the end.
 - Consumes: `ensureLine(path, line string) error`, `(*Config).TicketsDir() string`, `(*Config).LocalKinds []string`.
 - Produces: `(*Config).IgnoreKind(kind string) error` (new file and line); `(*Config).IgnoreLocal() error`.
 
-- [ ] **Step 1: Update and add the tests.**
+- [x] **Step 1: Update and add the tests.**
   - `TestInitWritesTheProject`: `docs/dev/.gitignore` is exactly `**/artifacts/\n**/sdd/\n**/progress/\n`, and the root `.gitignore` does not exist (`os.Stat` gives `fs.ErrNotExist`); the `.diskette/.gitignore` check stays.
   - `TestIgnoreKindAppendsTheLineOnce`: with `docs/dev/.gitignore` holding `*.tmp` (no newline) and the root `.gitignore` holding `/dist`, two calls of `IgnoreKind("progress")` leave `docs/dev/.gitignore` as `*.tmp\n**/progress/\n` and the root file as `/dist`.
   - `TestIgnoreKindWithTheProjectFolderAsRoot`: with `Root: "./"`, `IgnoreKind("progress")` writes `**/progress/\n` to the root `.gitignore`.
@@ -96,20 +100,20 @@ Everything that ships, with this repository migrated at the end.
     exec git check-ignore -q docs/dev/backlog/ABC-0003/artifacts/shot.png
     exec git check-ignore -q docs/dev/backlog/ABC-0003/sdd/notes.md
     ```
-- [ ] **Step 2: Implement.**
+- [x] **Step 2: Implement.**
   - A helper `func (c *Config) ignoreFile() string { return filepath.Join(c.TicketsDir(), ".gitignore") }`.
   - `IgnoreKind(kind)` calls `ensureLine(c.ignoreFile(), "**/"+kind+"/")`, after `os.MkdirAll(c.TicketsDir(), 0o755)` so the folder exists. Its comment: `// IgnoreKind adds the line that keeps every ticket's KIND folder out of git to the tickets folder's .gitignore, once.`
   - `IgnoreLocal()` adds `**/artifacts/`, `**/sdd/`, then calls `IgnoreKind` for each of `c.LocalKinds`, in that order. Comment: it keeps every ticket's artifacts, sdd and local-kind folders out of git through the tickets folder's `.gitignore`.
   - In `InitAt`, call `c.IgnoreLocal()` after the loop that writes `.diskette/` files and before the column loop, and delete the `IgnoreKind` loop at the end.
   - In `internal/domain/docs.go`, the comments on `Doc` (`A kind in local_kinds is first added to the project's .gitignore`) and on `docSlot` say `the tickets folder's .gitignore`.
-- [ ] **Step 3: Run the tests.**
+- [x] **Step 3: Run the tests.**
 
   ```
   gofmt -l internal/
   go test ./internal/config/ ./internal/domain/ ./cmd/diskette/
   ```
 
-- [ ] **Step 4: Commit** with the subject `feat: keep local ticket folders out of git from the tickets folder`.
+- [x] **Step 4: Commit** with the subject `feat: keep local ticket folders out of git from the tickets folder`.
 
 ### Task 2: move an older project's root lines
 
@@ -129,10 +133,10 @@ Everything that ships, with this repository migrated at the end.
 - Consumes: `ensureLine`, `(*Config).IgnoreLocal() error`, `(*Config).IgnoreKind(kind string) error`, `store.Write(path string, data []byte, expectedHash string)` as `ensureLine` calls it.
 - Produces: `(*Config).OldIgnoreKinds() ([]string, error)`; `(*Config).MoveOldIgnores() error`; problem kind `gitignore`.
 
-- [ ] **Step 1: Write the tests.**
+- [x] **Step 1: Write the tests.**
   - `internal/config/config_test.go`, `TestMoveOldIgnores`: a config with `Root: "docs/dev"` and `LocalKinds` `progress`; root `.gitignore` is `/dist\r\n/docs/dev/**/progress/*\r\n*.log\r\n/docs/dev/**/notes/*\r\n`. `OldIgnoreKinds()` returns `progress` and `notes`, in file order. After `MoveOldIgnores()`, the root file is `/dist\r\n*.log\r\n`, `docs/dev/.gitignore` is `**/artifacts/\n**/sdd/\n**/progress/\n**/notes/\n`, and `OldIgnoreKinds()` returns none. A second case: a root `.gitignore` holding only `/docs/dev/**/progress/*\n` is removed by `MoveOldIgnores()`. A third: with `Root: "./"`, a root `.gitignore` of `/**/progress/*\n` becomes `**/artifacts/\n**/sdd/\n**/progress/\n`.
   - `internal/health/health_test.go`, `TestOldIgnoreLinesAreReportedAndMoved`: on `setup(t)` (a fresh `config.Init`), with `docs/dev/.gitignore` rewritten by hand to `**/progress/\n`, `Scan` reports no `gitignore` problem; after writing the root `.gitignore` as `/docs/dev/**/progress/*\n`, it reports one with the message `.gitignore has the old lines for local ticket folders; diskette doctor --fix moves them to docs/dev/.gitignore` and the path `.gitignore`; `Fix(cfg, nil)` returns one fixed problem of kind `gitignore` with the message `moved the local ticket folder lines to docs/dev/.gitignore`; a second `Scan` finds no `gitignore` problem.
-- [ ] **Step 2: Implement.**
+- [x] **Step 2: Implement.**
   - `OldIgnoreKinds` reads the root `.gitignore` (`filepath.Join(c.Dir, ".gitignore")`; a missing file gives no kinds) and returns the kind of each line that, with a trailing `\r` trimmed, matches the old form. Build the pattern from the root prefix `IgnoreKind` used to write (`/` + the cleaned root + `/`, or `/` for `.`): `^` + `regexp.QuoteMeta(prefix)` + `\*\*/([a-z][a-z0-9]*)/\*$`.
   - `MoveOldIgnores` gets the old kinds; with none it returns nil. Otherwise it calls `IgnoreLocal()`, then `IgnoreKind` for each old kind (a kind no longer in `local_kinds` keeps its folder ignored), then rewrites the root `.gitignore` without the old lines: split on `\n`, drop each line whose `\r`-trimmed form matches, join with `\n`, and write it with `store.Write`; when no line with text is left, remove the file with `os.Remove`. With `root: ./` the two files are the same, so the new lines are added before the old ones are removed, reading the file afresh.
   - `health.go`: `Kinds` gains `gitignore` right after `merge-driver`. A scanner step after `s.mergeDriver` in `scan`:
@@ -154,7 +158,7 @@ Everything that ships, with this repository migrated at the end.
     With `root: ./`, `s.rel` of the project folder is `.`, and `path.Join` gives `.gitignore`.
   - `fix.go`: `Fix`'s kind list gains `gitignore` after `merge-driver`, with `case "gitignore": message, err = moveIgnores(cfg)`; `moveIgnores` calls `cfg.MoveOldIgnores()` and returns `"moved the local ticket folder lines to " + path.Join(rel(cfg, cfg.TicketsDir()), ".gitignore")`. The `Fix` doc comment lists the kind.
   - `doctor.go`: the `Long` text ends with ` --fix also moves the old lines for local ticket folders from the root .gitignore to the tickets folder's .gitignore.`
-- [ ] **Step 3: Run the tests.**
+- [x] **Step 3: Run the tests.**
 
   ```
   gofmt -l internal/
@@ -162,7 +166,7 @@ Everything that ships, with this repository migrated at the end.
   go test ./internal/config/ ./internal/health/ ./internal/cli/ ./cmd/diskette/
   ```
 
-- [ ] **Step 4: Commit** with the subject `feat: move old local folder lines out of the root gitignore`.
+- [x] **Step 4: Commit** with the subject `feat: move old local folder lines out of the root gitignore`.
 
 ### Task 3: the README
 
@@ -173,21 +177,21 @@ Everything that ships, with this repository migrated at the end.
 
 - Modify: `README.md`
 
-- [ ] **Step 1: The project tree** under "How tickets are stored": after the `docs/dev/` line, add `  .gitignore              keeps each ticket's artifacts, sdd and progress folders out of git`, aligned with the tree's other comments.
-- [ ] **Step 2: The paragraph** that reads `` `init` also writes `.gitattributes` at the repository root, for the merge driver of `.diskette/sequence`, and a line in the root `.gitignore` that keeps progress notes out of git. `` becomes:
+- [x] **Step 1: The project tree** under "How tickets are stored": after the `docs/dev/` line, add `  .gitignore              keeps each ticket's artifacts, sdd and progress folders out of git`, aligned with the tree's other comments.
+- [x] **Step 2: The paragraph** that reads `` `init` also writes `.gitattributes` at the repository root, for the merge driver of `.diskette/sequence`, and a line in the root `.gitignore` that keeps progress notes out of git. `` becomes:
 
   ```
   `init` also writes `.gitattributes` at the repository root, for the merge driver of `.diskette/sequence`, and `docs/dev/.gitignore`, which keeps every ticket's `artifacts/`, `sdd/` and `progress/` folders out of git, along with the folder of any kind listed in `local_kinds`. A column folder with one of those names would be ignored too. A project made by an older diskette keeps those lines in the root `.gitignore`, and `diskette doctor --fix` moves them.
   ```
 
-- [ ] **Step 3: Run the spelling check:**
+- [x] **Step 3: Run the spelling check:**
 
   ```
   cd web
   npm run lint
   ```
 
-- [ ] **Step 4: Commit** with the subject `docs: describe the tickets folder gitignore`.
+- [x] **Step 4: Commit** with the subject `docs: describe the tickets folder gitignore`.
 
 ### Task 4: migrate this repository
 
@@ -199,7 +203,7 @@ Everything that ships, with this repository migrated at the end.
 - Modify: `.gitignore`
 - Create: `docs/dev/.gitignore`
 
-- [ ] **Step 1: See the problem, fix it, and check again.** Expect the one `gitignore` problem, the fixed line, then `no problems`:
+- [x] **Step 1: See the problem, fix it, and check again.** Expect the one `gitignore` problem, the fixed line, then `no problems`:
 
   ```
   cd /storage/development/lioneil/diskette
@@ -208,7 +212,7 @@ Everything that ships, with this repository migrated at the end.
   go run ./cmd/diskette check
   ```
 
-- [ ] **Step 2: Expect the two files.** The root `.gitignore` keeps all its lines except `/docs/dev/**/progress/*`, and `docs/dev/.gitignore` is `**/artifacts/`, `**/sdd/`, `**/progress/`. Expect `git status --short` to show only those two files, and no file under any `progress/` folder:
+- [x] **Step 2: Expect the two files.** The root `.gitignore` keeps all its lines except `/docs/dev/**/progress/*`, and `docs/dev/.gitignore` is `**/artifacts/`, `**/sdd/`, `**/progress/`. Expect `git status --short` to show only those two files, and no file under any `progress/` folder:
 
   ```
   git diff .gitignore
@@ -216,7 +220,41 @@ Everything that ships, with this repository migrated at the end.
   git status --short
   ```
 
-- [ ] **Step 3: Commit** the two files with the subject `chore: move the local ticket folder lines into the tickets folder`.
+- [x] **Step 3: Commit** the two files with the subject `chore: move the local ticket folder lines into the tickets folder`.
+
+### Task 5: review fixes
+
+**Kind:** core (rewrites files the project owns)
+**Breaking cases:** a project with `root: ./` and a `src/artifacts/` folder keeps that folder in git after `init` and after `doctor --fix` (targets the repository-wide reach); a project whose tickets folder has no `.gitignore` gets the whole set from its first progress document (targets the reporter's case of a removed root line).
+
+**Files:**
+
+- Modify: `internal/config/config.go`
+- Modify: `internal/health/health.go`
+- Modify: `internal/health/fix.go`
+- Modify: `README.md`
+- Test: `internal/config/config_test.go`, `internal/health/health_test.go`
+
+- [ ] **Step 1: `root: ./`.** `IgnoreLocal` writes `**/artifacts/` and `**/sdd/` only when the tickets folder is not the project folder (`path.Clean(filepath.ToSlash(c.Root)) != "."`, the test `oldIgnorePattern` already makes), then a `**/KIND/` line for each of `c.LocalKinds`; it calls `ensureLine` directly. With `root: ./`, the `gitignore` problem reads `.gitignore has the old lines for local ticket folders; diskette doctor --fix rewrites them`, and `moveIgnores` returns `rewrote the local ticket folder lines in .gitignore`.
+- [ ] **Step 2: no file yet.** `IgnoreKind(kind)` first checks the tickets folder's `.gitignore` with `os.Stat`: when it does not exist, it calls `IgnoreLocal()` before adding its own line; any other stat error is returned.
+- [ ] **Step 3: init.** `InitAt` calls `c.IgnoreLocal()` right after `c.Validate()`, before `os.MkdirAll(c.StateDir(), ...)`. `ensureLine` returns a write failure with the target's path: when `store.Write` fails with an `*fs.PathError`, return `&fs.PathError{Op: pe.Op, Path: path, Err: pe.Err}`, so the message reads `open /x/docs/dev/.gitignore: permission denied`.
+- [ ] **Step 4: CRLF.** In `MoveOldIgnores`, when the joined text ends in `\r` with no `\n` after it, drop that `\r`.
+- [ ] **Step 5: comment and tests.** Rewrap the `Fix` doc comment in `internal/health/fix.go` at 120 characters. In `internal/config/config_test.go`: drop the `docs/dev/.gitignore` entry from the `strings.Contains` map in `TestInitWritesTheProject` (the exact-content check stays); `TestIgnoreKindWithTheProjectFolderAsRoot` uses `LocalKinds` `progress` and expects the root `.gitignore` to be exactly `**/progress/\n`; `TestIgnoreKindAppendsTheLineOnce` gains a case with no tickets-folder `.gitignore` and `LocalKinds` `progress` and `notes`, where `IgnoreKind("notes")` leaves `**/artifacts/\n**/sdd/\n**/progress/\n**/notes/\n`; `TestMoveOldIgnores`'s `root: ./` case expects `**/progress/\n`, and a new case `/dist\r\n/docs/dev/**/progress/*` (no final newline) leaves `/dist`. In `internal/health/health_test.go`, rename the closure `has` in `TestOldIgnoreLinesAreReportedAndMoved` to `gitignoreProblems`.
+- [ ] **Step 6: README.** The paragraph under the project tree in "How tickets are stored" becomes:
+
+  ```
+  `init` also writes `.gitattributes` at the repository root, for the merge driver of `.diskette/sequence`, and `docs/dev/.gitignore`, which keeps every ticket's `artifacts/`, `sdd/` and `progress/` folders out of git. `diskette doc` adds the line for any other kind listed in `local_kinds` when it adds the first document of that kind. A column folder with one of those names would be ignored too. When the tickets folder is the repository root (`root: ./`), that file is the root `.gitignore`, and it gets only the lines for `progress/` and the other local kinds, so an `artifacts/` or `sdd/` folder elsewhere in the repository stays in git. A project made by an older diskette has a `/docs/dev/**/KIND/*` line in the root `.gitignore` for each local kind; `diskette check` reports it, and `diskette doctor --fix` moves it.
+  ```
+
+- [ ] **Step 7: Run the tests and commit.**
+
+  ```
+  gofmt -l internal/
+  go vet ./...
+  go test ./internal/config/ ./internal/health/ ./internal/domain/ ./cmd/diskette/
+  ```
+
+  Commit the code with `fix: keep artifacts and sdd lines inside the tickets folder` and the README with `docs: correct the tickets folder gitignore notes`.
 
 ### Testing
 
@@ -291,11 +329,48 @@ Everything that ships, with this repository migrated at the end.
    /storage/development/lioneil/diskette/diskette check
    ```
 
-9. Cleanup:
+9. Delete the tickets folder's `.gitignore` and the root one, as a project whose root line was removed by hand, add a ticket with a progress document, and expect `docs/dev/.gitignore` to hold `**/artifacts/`, `**/sdd/` and `**/progress/`, and still no root `.gitignore`:
 
    ```
-   rm -rf /tmp/claude-1000/s/558495406674/scratchpad/ignore
+   rm .gitignore docs/dev/.gitignore
+   /storage/development/lioneil/diskette/diskette new "Show a progress bar"
+   /storage/development/lioneil/diskette/diskette doc ABC-0002 progress
+   cat docs/dev/.gitignore
+   ls .gitignore
    ```
+
+10. Make a project with its tickets at the root (`init` has no flag for it, so move the columns up and set `root: ./` in `.diskette/config.yml`), add a `src/artifacts/` file and a progress document, and expect the root `.gitignore` to hold only `**/progress/`, and `git status` to list `src/artifacts/keep.go`:
+
+    ```
+    mkdir /tmp/claude-1000/s/558495406674/scratchpad/ignore-root
+    cd /tmp/claude-1000/s/558495406674/scratchpad/ignore-root
+    git init -q
+    /storage/development/lioneil/diskette/diskette init --key ABC --name Shop
+    mv docs/dev/backlog docs/dev/todo docs/dev/in-progress docs/dev/review docs/dev/done docs/dev/archived .
+    rm -r docs
+    sed -i 's#^root: docs/dev$#root: ./#' .diskette/config.yml
+    mkdir -p src/artifacts
+    touch src/artifacts/keep.go
+    /storage/development/lioneil/diskette/diskette new "Cache the config"
+    /storage/development/lioneil/diskette/diskette doc ABC-0001 progress
+    cat .gitignore
+    git status --short --untracked-files=all src
+    ```
+
+11. Write the old root line for this layout, and expect `check` to report that `doctor --fix` rewrites it, the fix to report `rewrote the local ticket folder lines in .gitignore`, and the file to hold `**/progress/` once:
+
+    ```
+    printf '/**/progress/*\n' >> .gitignore
+    /storage/development/lioneil/diskette/diskette check
+    /storage/development/lioneil/diskette/diskette doctor --fix
+    cat .gitignore
+    ```
+
+12. Cleanup:
+
+    ```
+    rm -rf /tmp/claude-1000/s/558495406674/scratchpad/ignore /tmp/claude-1000/s/558495406674/scratchpad/ignore-root
+    ```
 
 ## User Testing Guide
 
@@ -364,7 +439,16 @@ Everything that ships, with this repository migrated at the end.
    /storage/development/lioneil/diskette/diskette check
    ```
 
-6. Read the README's "How tickets are stored" section on the branch, which shows `docs/dev/.gitignore` in the project tree and says what it ignores:
+6. Delete both `.gitignore` files, as a project whose root line was removed by hand, add a progress document to a new ticket, and expect the tickets folder's `.gitignore` to have its three lines again:
+
+   ```
+   rm .gitignore docs/dev/.gitignore
+   /storage/development/lioneil/diskette/diskette new "Show a progress bar"
+   /storage/development/lioneil/diskette/diskette doc ABC-0002 progress
+   cat docs/dev/.gitignore
+   ```
+
+7. Read the README's "How tickets are stored" section on the branch, which shows `docs/dev/.gitignore` in the project tree and says what it ignores:
 
    ```
    /storage/development/lioneil/diskette/README.md
