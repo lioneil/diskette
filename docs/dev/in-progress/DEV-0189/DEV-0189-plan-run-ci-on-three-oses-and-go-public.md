@@ -124,7 +124,7 @@ Runs on the public repository.
 **Kind:** peripheral (CI configuration)
 **Breaking cases:** a second push to the same branch while a run is going (targets a missing `concurrency` cancel); a `test` job that runs while `web` failed (targets a skipped required check that counts as passing, which the required `web` context closes)
 
-- [ ] **Step 1: Triggers and concurrency.** `on:` takes `push`, `pull_request`, `workflow_dispatch` and `workflow_call`, and the comment above it says it runs on every push and pull request on three systems. Add:
+- [x] **Step 1: Triggers and concurrency.** `on:` takes `push`, `pull_request`, `workflow_dispatch` and `workflow_call`, and the comment above it says it runs on every push and pull request on three systems. Add:
 
   ```yaml
   concurrency:
@@ -133,16 +133,16 @@ Runs on the public repository.
   ```
 
   A `push` and a `pull_request` run on the same commit share no ref (`refs/heads/X` and `refs/pull/N/merge`), so both run; that is expected.
-- [ ] **Step 2: The `web` job** on `ubuntu-latest`, `timeout-minutes: 15`, `defaults.run.shell: bash`: checkout, setup-node with the `.nvmrc` and npm cache as today, then today's steps Web dependencies, Web lint, Lint rule specs, Web unit tests and Web build, then upload `web/dist` as the artifact `web-dist` (`actions/upload-artifact`, `retention-days: 1`).
-- [ ] **Step 3: The `test` job**, `needs: web`, `name: test (${{ matrix.os }})`, `strategy.fail-fast: false`, `strategy.matrix.os: [ubuntu-latest, macos-latest, windows-latest]`, `runs-on: ${{ matrix.os }}`, `timeout-minutes: 20`, `defaults.run.shell: bash`: checkout, download `web-dist` into `web/dist`, setup-go from `go.mod`, then today's Format, Vet, Test and Build steps as written.
-- [ ] **Step 4: Lint the workflows:**
+- [x] **Step 2: The `web` job** on `ubuntu-latest`, `timeout-minutes: 15`, `defaults.run.shell: bash`: checkout, setup-node with the `.nvmrc` and npm cache as today, then today's steps Web dependencies, Web lint, Lint rule specs, Web unit tests and Web build, then upload `web/dist` as the artifact `web-dist` (`actions/upload-artifact`, `retention-days: 1`).
+- [x] **Step 3: The `test` job**, `needs: web`, `name: test (${{ matrix.os }})`, `strategy.fail-fast: false`, `strategy.matrix.os: [ubuntu-latest, macos-latest, windows-latest]`, `runs-on: ${{ matrix.os }}`, `timeout-minutes: 20`, `defaults.run.shell: bash`: checkout, download `web-dist` into `web/dist`, setup-go from `go.mod`, then today's Format, Vet, Test and Build steps as written.
+- [x] **Step 4: Lint the workflows:**
 
   ```
   ~/go/bin/actionlint
   ```
 
   Expect no output.
-- [ ] **Step 5: Commit:**
+- [x] **Step 5: Commit:**
 
   ```
   ci: run the checks on every push on Linux, macOS and Windows
@@ -155,8 +155,8 @@ Covered by: the first run (Task 6).
 **Kind:** peripheral (CI configuration)
 **Breaking cases:** a major-version Dependabot update (targets an auto-merge that should wait for a person); a push to the Dependabot branch after the checks started (targets a merge of an untested head)
 
-- [ ] **Step 1:** In `.github/workflows/dependabot-merge.yml`, remove the `ci` job. `merge` takes `needs: metadata` and the update-type condition the `ci` job had (`semver-patch` or `semver-minor`).
-- [ ] **Step 2:** The merge command becomes:
+- [x] **Step 1:** In `.github/workflows/dependabot-merge.yml`, remove the `ci` job. `merge` takes `needs: metadata` and the update-type condition the `ci` job had (`semver-patch` or `semver-minor`).
+- [x] **Step 2:** The merge command becomes:
 
   ```
   gh pr merge "$PR_URL" --auto --squash --match-head-commit "$HEAD_SHA"
@@ -169,7 +169,7 @@ Covered by: the first run (Task 6).
   gh api -X PATCH repos/lioneil/diskette -F allow_auto_merge=true
   ```
 
-- [ ] **Step 4:** `~/go/bin/actionlint`, expect no output, then commit:
+- [x] **Step 4:** `~/go/bin/actionlint`, expect no output, then commit:
 
   ```
   ci: merge Dependabot updates once the required checks pass
@@ -182,7 +182,7 @@ Covered by: the next Dependabot patch pull request (Done when item 7).
 **Kind:** peripheral (documentation)
 **Breaking cases:** N/A: one badge line replaced.
 
-- [ ] **Step 1:** In the badge row under the logo in `README.md`, remove the line:
+- [x] **Step 1:** In the badge row under the logo in `README.md`, remove the line:
 
   ```
   ![Local first](https://img.shields.io/badge/local--first-markdown%20in%20git-4C994F)
@@ -194,7 +194,7 @@ Covered by: the next Dependabot patch pull request (Done when item 7).
   [![CI](https://github.com/lioneil/diskette/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/lioneil/diskette/actions/workflows/ci.yml?query=branch%3Amain)
   ```
 
-- [ ] **Step 2: Commit:**
+- [x] **Step 2: Commit:**
 
   ```
   docs: show the CI status in the README
