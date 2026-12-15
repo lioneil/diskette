@@ -395,18 +395,18 @@ Everything that ships, tested on this machine against a release laid out locally
 
 The whole-ticket review's findings, fixed in one dispatch. The findings file holds each one's proof and fix.
 
-- [ ] **C1** `install.ps1`: `[IO.File]::Replace` gets `[NullString]::Value` for the backup path, and the locked-file message is printed only for `IOException` and `UnauthorizedAccessException`.
-- [ ] **I1** `release.yml`, `Install (Windows)`: each of the two runs checks its own output, and the step fails when the fourth line is not the tag's version.
-- [ ] **I2, M4, M5** `install.sh` `fetch`: `curl` writes to stdout and the shell opens the file (a snap `curl` cannot open files in the host's `/tmp`); both tools' stderr goes to a file in the temp folder; only a 404 in it returns 2. `install.ps1`: only status 404 is a missing release.
-- [ ] **M1** `install.sh`: `tar` and `gzip` checked with the tools; the unpack prints `Cannot unpack <archive>`; `mktemp`'s own line discarded; the install folder resolved before any download, with the `HOME is not set` line.
-- [ ] **M2** both scripts remove the staged copy on every exit.
-- [ ] **M3** `install.sh --help` through a pipe prints the `Download install.sh` line and exits 1.
-- [ ] **M6** `install.sh`: on Darwin, `sysctl -in sysctl.proc_translated` of 1 picks arm64.
-- [ ] **M7** `install.ps1` unpacks with `[IO.Compression.ZipFile]::ExtractToDirectory`.
-- [ ] **M8** `install.ps1` resolves a relative install folder once, through `$ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath`.
-- [ ] **M9** `install.ps1` reads the architecture from `PROCESSOR_ARCHITEW6432`, else `PROCESSOR_ARCHITECTURE` (`AMD64`, `ARM64`).
-- [ ] **M10** `README.md`: the Planned item "A one-line install script." removed.
-- [ ] **M11** the wiki copy: commands in fenced blocks, no `&&` chain, the server in the foreground of a second terminal, the three wording fixes, and no example version that is deleted later.
+- [x] **C1** `install.ps1`: `[IO.File]::Replace` gets `[NullString]::Value` for the backup path, and the locked-file message is printed only for `IOException` and `UnauthorizedAccessException`.
+- [x] **I1** `release.yml`, `Install (Windows)`: each of the two runs checks its own output, and the step fails when the fourth line is not the tag's version.
+- [x] **I2, M4, M5** `install.sh` `fetch`: `curl` writes to stdout and the shell opens the file (a snap `curl` cannot open files in the host's `/tmp`); both tools' stderr goes to a file in the temp folder; only a 404 in it returns 2. `install.ps1`: only status 404 is a missing release.
+- [x] **M1** `install.sh`: `tar` and `gzip` checked with the tools; the unpack prints `Cannot unpack <archive>`; `mktemp`'s own line discarded; the install folder resolved before any download, with the `HOME is not set` line.
+- [x] **M2** both scripts remove the staged copy on every exit.
+- [x] **M3** `install.sh --help` through a pipe prints the `Download install.sh` line and exits 1.
+- [x] **M6** `install.sh`: on Darwin, `sysctl -in sysctl.proc_translated` of 1 picks arm64.
+- [x] **M7** `install.ps1` unpacks with `[IO.Compression.ZipFile]::ExtractToDirectory`.
+- [x] **M8** `install.ps1` resolves a relative install folder once, through `$ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath`.
+- [x] **M9** `install.ps1` reads the architecture from `PROCESSOR_ARCHITEW6432`, else `PROCESSOR_ARCHITECTURE` (`AMD64`, `ARM64`).
+- [x] **M10** `README.md`: the Planned item "A one-line install script." removed.
+- [x] **M11** the wiki copy: commands in fenced blocks, no `&&` chain, the server in the foreground of a second terminal, the three wording fixes, and no example version that is deleted later.
 
 ### Testing
 
