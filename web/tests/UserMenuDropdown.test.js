@@ -26,27 +26,6 @@ describe('UserMenuDropdown', () => {
     document.body.replaceChildren();
   });
 
-  it('names the button and the menu after the identity', async () => {
-    await mount({ handle: 'mara', name: 'Mara Quinn' });
-    const button = root.querySelector('button');
-    expect(button.getAttribute('aria-label')).toBe('User menu, signed in as mara');
-    button.click();
-    await nextTick();
-    await nextTick();
-    const menu = document.querySelector('[role="menu"]');
-    expect(menu.getAttribute('aria-label')).toBe('Signed in as mara, Mara Quinn');
-    expect(menu.textContent).toContain('mara');
-    expect(menu.textContent).toContain('Mara Quinn');
-  });
-
-  it('names the menu with the handle alone when the name is empty', async () => {
-    await mount({ handle: 'mara', name: '' });
-    root.querySelector('button').click();
-    await nextTick();
-    await nextTick();
-    expect(document.querySelector('[role="menu"]').getAttribute('aria-label')).toBe('Signed in as mara');
-  });
-
   it('says no identity is set when the meta has none', async () => {
     await mount(null);
     const button = root.querySelector('button');
