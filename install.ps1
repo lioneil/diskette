@@ -20,27 +20,30 @@ irm https://raw.githubusercontent.com/lioneil/diskette/main/install.ps1 | iex
     # .NET Framework may default to TLS 1.0, which GitHub refuses.
     [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
 
-    # Downloads $Url to $Path. An HTTP error throws $NotFound when it is given, and any other failure throws a download error.
+    # Downloads $Url to $Path. A 404 throws $NotFound when it is given, and any other failure throws a download error.
     function Invoke-Download {
         param([string]$Url, [string]$Path, [string]$NotFound)
         try {
             Invoke-WebRequest -Uri $Url -OutFile $Path -UseBasicParsing
         } catch {
-            if ($_.Exception.Response -and $NotFound) { throw $NotFound }
+            if ($_.Exception.Response -and [int]$_.Exception.Response.StatusCode -eq 404 -and $NotFound) { throw $NotFound }
             throw "Download failed: $Url"
         }
     }
 
     $releases = 'https://github.com/lioneil/diskette/releases'
     $tmp = $null
+    $staged = $null
     try {
         if ($IsWindows -eq $false) {
             throw 'Unsupported platform: run install.sh on Linux and macOS'
         }
-        $osArch = [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString()
+        # A 32-bit PowerShell on 64-bit Windows reports the real architecture in PROCESSOR_ARCHITEW6432.
+        $osArch = $env:PROCESSOR_ARCHITEW6432
+        if (-not $osArch) { $osArch = $env:PROCESSOR_ARCHITECTURE }
         switch ($osArch) {
-            'X64' { $arch = 'amd64' }
-            'Arm64' { $arch = 'arm64' }
+            'AMD64' { $arch = 'amd64' }
+            'ARM64' { $arch = 'arm64' }
             default { throw "Unsupported platform: Windows $osArch" }
         }
 
@@ -87,27 +90,28 @@ irm https://raw.githubusercontent.com/lioneil/diskette/main/install.ps1 | iex
         Write-Output 'Checksum OK'
 
         $unpacked = Join-Path $tmp 'unpacked'
-        Expand-Archive -Path $archivePath -DestinationPath $unpacked
+        # Expand-Archive draws a progress bar that $ProgressPreference does not silence.
+        Add-Type -AssemblyName System.IO.Compression.FileSystem
+        [IO.Compression.ZipFile]::ExtractToDirectory($archivePath, $unpacked)
 
         $dir = $env:DISKETTE_INSTALL_DIR
         if (-not $dir) { $dir = Join-Path $env:LOCALAPPDATA 'Programs\diskette' }
+        $dir = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($dir)
         $exe = Join-Path $dir 'diskette.exe'
         $staged = "$exe.new"
         try {
             New-Item -ItemType Directory -Force -Path $dir | Out-Null
             Copy-Item -LiteralPath (Join-Path $unpacked 'diskette.exe') -Destination $staged -Force
         } catch {
-            Remove-Item -LiteralPath $staged -Force -ErrorAction SilentlyContinue
             throw "Cannot write to ${dir}: run again with DISKETTE_INSTALL_DIR set to a folder you own"
         }
         try {
             if (Test-Path -LiteralPath $exe) {
-                [IO.File]::Replace($staged, $exe, $null)
+                [IO.File]::Replace($staged, $exe, [NullString]::Value)
             } else {
                 [IO.File]::Move($staged, $exe)
             }
-        } catch {
-            Remove-Item -LiteralPath $staged -Force -ErrorAction SilentlyContinue
+        } catch [IO.IOException], [UnauthorizedAccessException] {
             throw "Cannot replace ${exe}: close every running diskette and run again"
         }
 
@@ -125,6 +129,7 @@ irm https://raw.githubusercontent.com/lioneil/diskette/main/install.ps1 | iex
         # Through irm | iex this runs in the caller's session, where exit would close the window.
         if ($PSCommandPath) { exit 1 }
     } finally {
+        if ($staged) { Remove-Item -LiteralPath $staged -Force -ErrorAction SilentlyContinue }
         if ($tmp -and (Test-Path -LiteralPath $tmp)) { Remove-Item -LiteralPath $tmp -Recurse -Force }
     }
 }
