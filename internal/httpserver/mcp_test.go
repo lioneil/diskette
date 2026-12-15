@@ -28,7 +28,7 @@ func TestTheMCPEndpointActsAsTheTokensHandle(t *testing.T) {
 		t.Errorf("without EnableMCP: %d %s", w.Code, w.Body)
 	}
 	svc.Config().Team = append(svc.Config().Team, config.Member{Handle: "claude", Name: "Claude", Kind: "agent"})
-	h.EnableMCP(func(token string) (string, bool, error) { return "claude", token == "dsk_good", nil })
+	h.EnableMCP("test", func(token string) (string, bool, error) { return "claude", token == "dsk_good", nil })
 	srv := httptest.NewServer(h)
 	defer srv.Close()
 	dial := func(token string) (*mcp.ClientSession, error) {

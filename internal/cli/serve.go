@@ -100,7 +100,7 @@ func (a *app) serveCmd() *cobra.Command {
 				bound := ln.Addr().(*net.TCPAddr)
 				shown := bound.String()
 				srv := httpserver.New(s, assets)
-				srv.EnableMCP(tokenLookup(s.Config().Dir, a.stderr))
+				srv.EnableMCP(Version, tokenLookup(s.Config().Dir, a.stderr))
 				open := !bound.IP.IsLoopback()
 				edits := ""
 				if open && (network || allowWrites) {
