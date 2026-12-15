@@ -113,7 +113,7 @@ Everything that ships, tested on this machine against a release laid out locally
 
 - Create: `install.sh`
 
-- [ ] **Step 1: Write the script.** `#!/bin/sh`, `set -u` and no `set -e` (every step checks its own result, which keeps the exit paths readable under `dash`), mode 755 in git (`git update-index --chmod=+x install.sh` if the file system loses it). Order of work:
+- [x] **Step 1: Write the script.** `#!/bin/sh`, `set -u` and no `set -e` (every step checks its own result, which keeps the exit paths readable under `dash`), mode 755 in git (`git update-index --chmod=+x install.sh` if the file system loses it). Order of work:
   1. A comment block from line 2 that `--help` prints, holding this text:
 
      ```
@@ -165,21 +165,21 @@ Everything that ships, tested on this machine against a release laid out locally
   13. Install folder: `${DISKETTE_INSTALL_DIR:-$HOME/.local/bin}`. `mkdir -p` it, copy the binary to `<dir>/.diskette.new`, `chmod 755` it, then `mv -f` it to `<dir>/diskette`; the rename within one folder is atomic, so an old copy stays whole until the new one replaces it. Any of the three failing removes `<dir>/.diskette.new` and prints `Cannot write to <dir>: run again with DISKETTE_INSTALL_DIR set to a folder you own`, with the tools' own messages sent to `/dev/null`.
   14. Print `Installed <dir>/diskette`, then run `<dir>/diskette --version`, whose output is the fourth line; when it exits non-zero, print `<dir>/diskette did not run` and exit 1.
   15. When `case ":$PATH:" in *":<dir>:"*)` does not match, print `Add <dir> to your PATH to run diskette from anywhere.`.
-- [ ] **Step 2: Lint.** ShellCheck with no finding and no disabled check:
+- [x] **Step 2: Lint.** ShellCheck with no finding and no disabled check:
 
   ```
   docker run --rm -v "$PWD:/mnt" koalaman/shellcheck:stable install.sh
   ```
 
   When Docker cannot pull the image, say so in the report; the `test (ubuntu-latest)` check runs `shellcheck install.sh` on the pull request.
-- [ ] **Step 3: Parse with both shells.** Each prints nothing and exits 0:
+- [x] **Step 3: Parse with both shells.** Each prints nothing and exits 0:
 
   ```
   dash -n install.sh
   busybox sh -n install.sh
   ```
 
-- [ ] **Step 4: Commit.** `feat: add an install script for Linux and macOS`
+- [x] **Step 4: Commit.** `feat: add an install script for Linux and macOS`
 
 ### Task 2: install.ps1
 
@@ -190,7 +190,7 @@ Everything that ships, tested on this machine against a release laid out locally
 
 - Create: `install.ps1`
 
-- [ ] **Step 1: Write the script.** It runs on Windows PowerShell 5.1 and PowerShell 7. Order of work:
+- [x] **Step 1: Write the script.** It runs on Windows PowerShell 5.1 and PowerShell 7. Order of work:
   1. A comment-based help block at the top (`.SYNOPSIS`, `.DESCRIPTION` with `DISKETTE_VERSION` and `DISKETTE_INSTALL_DIR`, default `%LOCALAPPDATA%\Programs\diskette`, `.EXAMPLE` with `irm https://raw.githubusercontent.com/lioneil/diskette/main/install.ps1 | iex`), the same facts as the `install.sh` block.
   2. The whole body inside one script block, `& { ... }`, so a download cut short fails to parse and runs nothing, and so its variables stay out of the caller's session when it runs through `iex`.
   3. Settings at the start of the block, each for a quirk of Windows PowerShell 5.1: `$ErrorActionPreference = 'Stop'`; `$ProgressPreference = 'SilentlyContinue'` (the progress bar of `Invoke-WebRequest` slows a download many times over in 5.1, and the ticket asks for none); TLS 1.2 added to the protocols, since .NET Framework may default to TLS 1.0, which GitHub refuses:
@@ -217,14 +217,14 @@ Everything that ships, tested on this machine against a release laid out locally
   13. When no entry of `$env:Path -split ';'`, with a trailing `\` trimmed, equals the folder (compared case-insensitively, as `-contains` does), print `Add <dir> to your PATH to run diskette from anywhere.`.
 
   Output goes to stdout through `Write-Output`, or `[Console]::Out.WriteLine` where a function's return value would swallow it; `Write-Host` fails the analyzer's `PSAvoidUsingWriteHost`. Functions take approved verbs and none of the state-changing verbs (`Install`, `New`, `Set`, `Remove`) that `PSUseShouldProcessForStateChangingFunctions` asks to support `-WhatIf`.
-- [ ] **Step 2: Lint.** PSScriptAnalyzer at its default rules with no finding and no suppression:
+- [x] **Step 2: Lint.** PSScriptAnalyzer at its default rules with no finding and no suppression:
 
   ```
   docker run --rm -v "$PWD:/mnt" -w /mnt mcr.microsoft.com/powershell pwsh -NoProfile -Command "Install-Module PSScriptAnalyzer -Force -Scope CurrentUser; Invoke-ScriptAnalyzer -Path install.ps1 -EnableExit"
   ```
 
   When Docker cannot pull the image or the gallery is unreachable, say so in the report; the `test (windows-latest)` check runs the analyzer on the pull request.
-- [ ] **Step 3: Commit.** `feat: add an install script for Windows`
+- [x] **Step 3: Commit.** `feat: add an install script for Windows`
 
 ### Task 3: the checks and the release install jobs
 
@@ -236,7 +236,7 @@ Everything that ships, tested on this machine against a release laid out locally
 - Modify: `.github/workflows/ci.yml`
 - Modify: `.github/workflows/release.yml`
 
-- [ ] **Step 1: Add the lint steps to `ci.yml`.** In the `test` job, after `Build`:
+- [x] **Step 1: Add the lint steps to `ci.yml`.** In the `test` job, after `Build`:
 
   ```yaml
       - name: Lint the install script
@@ -249,7 +249,7 @@ Everything that ships, tested on this machine against a release laid out locally
         run: Invoke-ScriptAnalyzer -Path install.ps1 -EnableExit
   ```
 
-- [ ] **Step 2: Add the `install` job to `release.yml`,** after `publish`, and extend the header comment with one sentence: the install jobs then run the install scripts against the published release on the same six platforms.
+- [x] **Step 2: Add the `install` job to `release.yml`,** after `publish`, and extend the header comment with one sentence: the install jobs then run the install scripts against the published release on the same six platforms.
 
   ```yaml
     install:
@@ -295,13 +295,13 @@ Everything that ships, tested on this machine against a release laid out locally
   ```
 
   `sh < install.sh` and `Get-Content -Raw | Invoke-Expression` feed the script the way `curl | sh` and `irm | iex` do. `shell: powershell` is Windows PowerShell 5.1, the oldest version the script supports. A pre-release is installed by its version, since `releases/latest` skips pre-releases; a release is installed as the latest one, as the README's command does.
-- [ ] **Step 3: Lint the workflows.** No output:
+- [x] **Step 3: Lint the workflows.** No output:
 
   ```
   ~/go/bin/actionlint .github/workflows/ci.yml .github/workflows/release.yml
   ```
 
-- [ ] **Step 4: Commit.** `ci: lint the install scripts and run them against each published release`
+- [x] **Step 4: Commit.** `ci: lint the install scripts and run them against each published release`
 
 ### Task 4: the README and the wiki
 
@@ -314,7 +314,7 @@ Everything that ships, tested on this machine against a release laid out locally
 - Create: `docs/wiki/work/install-script.md`
 - Modify: `docs/wiki/work/releases.md`
 
-- [ ] **Step 1: Rewrite the README's Installation section.** Replace the section's first paragraph (from `These steps build Diskette from source.` through `Clone the repository and install:`) with the text below, and keep everything after it, from the `git clone` block through the `sudo rm /usr/local/bin/diskette` block, as it is under the new subsection. The new opening, verbatim:
+- [x] **Step 1: Rewrite the README's Installation section.** Replace the section's first paragraph (from `These steps build Diskette from source.` through `Clone the repository and install:`) with the text below, and keep everything after it, from the `git clone` block through the `sudo rm /usr/local/bin/diskette` block, as it is under the new subsection. The new opening, verbatim:
 
   ````markdown
   ## Installation
@@ -368,7 +368,7 @@ Everything that ships, tested on this machine against a release laid out locally
   Building needs git, make, Go 1.26 and Node.js 22 (the version in `.nvmrc`) with npm. Clone the repository and install:
   ````
 
-- [ ] **Step 2: Write `docs/wiki/work/install-script.md`,** titled `# Install script`, in the shape of `docs/wiki/work/releases.md`. Sections and what each says:
+- [x] **Step 2: Write `docs/wiki/work/install-script.md`,** titled `# Install script`, in the shape of `docs/wiki/work/releases.md`. Sections and what each says:
   - A lead paragraph: `install.sh` (Linux and macOS, POSIX `sh`) and `install.ps1` (Windows PowerShell 5.1 and later) at the repository root; the README's commands read them from `main`, so a fix to a script reaches every new install without a release.
   - `## What the scripts do`: the steps as a numbered list (platform, `checksums.txt`, the archive, the hash check, the install by rename, `--version`, the `PATH` line), the two environment variables, and that the latest version comes from `releases/latest/download/checksums.txt`, which GitHub serves from the newest release that is no pre-release, with no API call and no rate limit.
   - `## How they are checked`: the lint steps in the `test` job of the pull request checks (ShellCheck on Linux, PSScriptAnalyzer on Windows), and the `install` jobs of `release.yml`, which run both scripts twice against every published release on the six platforms.
@@ -379,14 +379,14 @@ Everything that ships, tested on this machine against a release laid out locally
     ```
 
     and the same from GitHub for a pushed branch, through the raw URL of the branch (`https://raw.githubusercontent.com/lioneil/diskette/refs/heads/<branch>/install.sh`), and that a pre-release always needs `DISKETTE_VERSION`. To run the script with no release at all, the page gives the local recipe of this plan's Phase 1 Manual (a `make release` binary in an archive, a `checksums.txt`, a `python3 -m http.server` folder and a copy of the script whose base URL points at it), as numbered steps with their commands.
-- [ ] **Step 3: Update `docs/wiki/work/releases.md`.** In `## How a release is built`, after the paragraph that ends `with a .zip extension on Windows.`, add:
+- [x] **Step 3: Update `docs/wiki/work/releases.md`.** In `## How a release is built`, after the paragraph that ends `with a .zip extension on Windows.`, add:
 
   ```markdown
   After `publish`, six `install` jobs run the install scripts on the same six platforms against the published release: `install.sh` fed to `sh` on Linux and macOS, and `install.ps1` fed to `Invoke-Expression` in Windows PowerShell 5.1 on Windows. Each job runs the script twice, so the second run replaces the first install, and checks that the installed `diskette --version` prints the tag's version. A pre-release is installed by its version, since GitHub's latest release skips pre-releases; a release is installed as the latest one, as the README's command does. The release is already published when these jobs run, so a failure there leaves it in place: fix the script on `main`, which every new install reads. The install script's own page is [install-script.md](install-script.md).
   ```
 
   and in `## Cut a release`, step 3 reads: `Open the releases page and check that it lists the seven files, and that the six install jobs of the run passed.`
-- [ ] **Step 4: Commit.** `docs: show the install scripts in the README and the wiki`
+- [x] **Step 4: Commit.** `docs: show the install scripts in the README and the wiki`
 
 ### Task 4a: review fixes
 
@@ -410,9 +410,9 @@ The whole-ticket review's findings, fixed in one dispatch. The findings file hol
 
 ### Testing
 
-- [ ] **Unit** · N/A: Testing effort adds no test for a script; the Manual below and the Phase 2 tag run drive it.
-- [ ] **Feature** · N/A: the same.
-- [ ] **Verification** · The ticket's Feature checklist for Linux (Components and styling, Empty, loading and error states, Documentation), proven by the Manual below.
+- [x] **Unit** · N/A: Testing effort adds no test for a script; the Manual below and the Phase 2 tag run drive it.
+- [x] **Feature** · N/A: the same.
+- [x] **Verification** · The ticket's Feature checklist for Linux (Components and styling, Empty, loading and error states, Documentation), proven by the Manual below. Result 2026-12-15: the implementer drove steps 1 to 15 before and after the review fixes, all as expected; the controller re-ran steps 4 to 7, 9, 10, 12 and 13 on the fixed script, plus the stock Alpine image against github.com (`No release was found`, one line) and `--help` piped and from a file, all as expected.
 
 ##### Manual
 

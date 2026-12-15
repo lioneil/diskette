@@ -1,6 +1,6 @@
 # Install script
 
-`install.sh` (Linux and macOS, POSIX `sh`) and `install.ps1` (Windows PowerShell 5.1 and later) are at the repository root. They install the latest release in one command. The README's commands read them from `main`, so every new install runs the fixed script, with no release.
+`install.sh` (Linux and macOS, POSIX `sh`) and `install.ps1` (Windows PowerShell 5.1 and later) are at the repository root. They install the latest release in one command. The README's commands read them from `main`, so a fix to a script needs no release: every new install runs the script on `main`.
 
 ## What the scripts do
 
