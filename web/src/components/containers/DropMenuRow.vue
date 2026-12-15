@@ -13,6 +13,7 @@ import KeyCombo from '@/components/display/KeyCombo.vue';
 import VisuallyHidden from '@/components/display/VisuallyHidden.vue';
 import StatusDot from '@/components/feedback/StatusDot.vue';
 import { useCutTitle } from '@/composables/useCutTitle.js';
+import { useKeyShortcuts } from '@/composables/useKeyShortcuts.js';
 
 // One row of a DropMenu panel, in the main panel and in the submenu panel. A row leads with one glyph: a handle gives
 // that person's avatar, a type the type slot, a prio the priority slot, a dot a status dot, an icon the icon
@@ -37,6 +38,9 @@ const props = defineProps({
   /** Whether the submenu the row opens is open, for a row that opens one. */
   expanded: { type: Boolean, default: undefined },
 });
+
+// A screen reader hears the shortcut as the row's keyboard shortcut, in place of the key caps, which are hidden from it.
+const { keyShortcuts } = useKeyShortcuts(() => props.row.kbd);
 
 const labelText = useTemplateRef('labelText');
 // A hint is the row's tooltip. A row without one shows the full text of a cut label, measured when the pointer enters the row.
@@ -66,6 +70,7 @@ const { title: tooltip, measure } = useCutTitle(
     :role="role"
     :aria-checked="role === 'menuitem' ? undefined : row.checked"
     :aria-disabled="row.disabled ? 'true' : undefined"
+    :aria-keyshortcuts="keyShortcuts"
     :aria-haspopup="row.submenu ? 'menu' : undefined"
     :aria-expanded="row.submenu ? expanded : undefined"
     :title="tooltip"
@@ -103,7 +108,7 @@ const { title: tooltip, measure } = useCutTitle(
         ></Flex
       ><VisuallyHidden v-if="row.href"> (opens in a new tab)</VisuallyHidden>
       <Block v-if="row.note" tag="span" class="drop-menu-row-note">{{ row.note }}</Block>
-      <KeyCombo v-if="row.kbd" :keys="row.kbd" class="drop-menu-row-keys" />
+      <KeyCombo v-if="row.kbd" :keys="row.kbd" class="drop-menu-row-keys" aria-hidden="true" />
       <IconExternalLink v-if="row.href" size="default" class="drop-menu-row-external" />
       <IconChevronRight v-if="row.submenu" size="default" class="drop-menu-row-chevron" />
       <Flex
@@ -209,7 +214,7 @@ const { title: tooltip, measure } = useCutTitle(
   font-size: var(--fs-xs);
   font-variant-numeric: tabular-nums;
 }
-/* A row's shortcut sits at its end */
+/* A row's shortcut is drawn at its end */
 .drop-menu-row-keys {
   flex-shrink: 0;
   margin-left: auto;
