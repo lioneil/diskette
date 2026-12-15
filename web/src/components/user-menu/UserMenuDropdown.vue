@@ -3,13 +3,13 @@ import DropMenu from '@/components/containers/DropMenu.vue';
 import Button from '@/components/controls/Button.vue';
 import Avatar from '@/components/images/Avatar.vue';
 import UserMenuIdentity from '@/components/user-menu/UserMenuIdentity.vue';
-import { useUserMenu } from '@/composables/useUserMenu.js';
+import { useUserMenuDropdown } from '@/composables/useUserMenuDropdown.js';
 
 /**
  * The app bar's user menu: an avatar button that opens the viewer's identity, Keyboard shortcuts, Settings, About and a
  * link to the project's GitHub page.
  */
-const { handle, name, buttonLabel, menuLabel, items, pick } = useUserMenu();
+const { handle, buttonLabel, menuLabel, items, pick } = useUserMenuDropdown();
 </script>
 
 <template>
@@ -30,7 +30,7 @@ const { handle, name, buttonLabel, menuLabel, items, pick } = useUserMenu();
       </Button>
     </template>
     <template #prepend-item="{ phone }">
-      <UserMenuIdentity :handle="handle" :name="name" :phone="phone" />
+      <UserMenuIdentity :phone="phone" />
     </template>
   </DropMenu>
 </template>

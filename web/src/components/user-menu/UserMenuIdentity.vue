@@ -1,16 +1,15 @@
 <script setup>
 import Block from '@/components/containers/Block.vue';
 import Flex from '@/components/containers/Flex.vue';
+import { useUserMenuIdentity } from '@/composables/useUserMenuIdentity.js';
 
 /** The viewer's handle and name, drawn above the user menu's rows. With no handle it reads that no identity is set. */
 defineProps({
-  /** The viewer's handle; empty when no identity is set. */
-  handle: { type: String, default: '' },
-  /** The viewer's name, drawn under the handle. */
-  name: { type: String, default: '' },
   /** Whether the menu is the phone's bottom sheet, which draws the text larger. */
   phone: { type: Boolean, default: false },
 });
+
+const { handle, name } = useUserMenuIdentity();
 </script>
 
 <template>
@@ -25,7 +24,7 @@ defineProps({
 
 <style scoped>
 .user-menu-identity {
-  padding: 6px 10px 8px;
+  padding: var(--space-1-5) 10px var(--space-2);
   font-size: 13px;
   line-height: 1.25;
   cursor: default;

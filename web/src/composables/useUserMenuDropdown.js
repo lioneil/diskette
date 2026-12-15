@@ -4,11 +4,11 @@ import IconInfo from '@/components/icons/IconInfo.vue';
 import IconKeyboard from '@/components/icons/IconKeyboard.vue';
 import IconSettings from '@/components/icons/IconSettings.vue';
 import { useAboutModal } from '@/composables/useAboutModal.js';
-import { useMeta } from '@/composables/useMeta.js';
 import { useSettingsModal } from '@/composables/useSettingsModal.js';
 import { useShortcutsModal } from '@/composables/useShortcutsModal.js';
+import { useUserMenuIdentity } from '@/composables/useUserMenuIdentity.js';
 
-const items = [
+const ITEMS = [
   { separator: true },
   { key: 'shortcuts', label: 'Keyboard shortcuts', icon: IconKeyboard, kbd: ['?'] },
   { key: 'settings', label: 'Settings', icon: IconSettings, kbd: ['Mod', ','] },
@@ -17,27 +17,24 @@ const items = [
 ];
 
 /**
- * Provides what the user menu draws and does: the viewer's identity, the accessible names that follow from it, the
+ * Provides what the user menu draws and does: the viewer's handle, the accessible names that follow from it, the
  * menu's rows and the action of a picked row.
  *
  * @returns {{
  *   handle: import('vue').ComputedRef<string>,
- *   name: import('vue').ComputedRef<string>,
  *   buttonLabel: import('vue').ComputedRef<string>,
  *   menuLabel: import('vue').ComputedRef<string>,
  *   items: import('@/composables/useDropMenu.js').MenuItem[],
  *   pick: (key: string) => Promise<void>,
- * }} The identity, the two names, the rows and the pick handler.
+ * }} The handle, the two names, the rows and the pick handler.
  */
-export const useUserMenu = () => {
-  const { meta } = useMeta();
+export const useUserMenuDropdown = () => {
+  const { handle, name } = useUserMenuIdentity();
   const { open: openShortcuts } = useShortcutsModal();
   const { open: openSettings } = useSettingsModal();
   const { open: openAbout } = useAboutModal();
   const modals = { shortcuts: openShortcuts, settings: openSettings, about: openAbout };
 
-  const handle = computed(() => meta.value?.me?.handle ?? '');
-  const name = computed(() => meta.value?.me?.name ?? '');
   const buttonLabel = computed(() => (handle.value ? `User menu, signed in as ${handle.value}` : 'User menu'));
   const menuLabel = computed(() => {
     if (!handle.value) return 'No identity set';
@@ -56,5 +53,5 @@ export const useUserMenu = () => {
     modals[key]?.();
   };
 
-  return { handle, name, buttonLabel, menuLabel, items, pick };
+  return { handle, buttonLabel, menuLabel, items: ITEMS, pick };
 };
