@@ -145,6 +145,21 @@ func TestMeMakesAnIdentityFromGitThenTheMachine(t *testing.T) {
 	}
 }
 
+func TestMeMadeHandleOnTheTeamIsThatMember(t *testing.T) {
+	s := setup(t)
+	s.GitEmail = func() string { return "ada@other.example" }
+	s.GitName = func() string { return "Someone Else" }
+	if me, err := s.Me(); err != nil || me.Handle != "ada" || me.Name != "Ada Lovelace" || me.Source != "git" {
+		t.Fatalf("git: %+v %v", me, err)
+	}
+	s.GitEmail = func() string { return "" }
+	s.GitName = func() string { return "" }
+	s.MachineUser = func() (string, string) { return "Ada", "" }
+	if me, err := s.Me(); err != nil || me.Handle != "ada" || me.Name != "Ada Lovelace" || me.Source != "machine" {
+		t.Fatalf("machine: %+v %v", me, err)
+	}
+}
+
 func TestAnEmptyTeamPointsAtTeamAdd(t *testing.T) {
 	s := setup(t)
 	s.cfg.Team = nil

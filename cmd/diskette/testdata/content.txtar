@@ -8,6 +8,11 @@ stdout '^ada \(Ada Lovelace\), the team member matching your git user$'
 diskette whoami --json
 stdout '"handle":"ada"'
 stdout '"source":"team"'
+exec git config user.name 'Ada L'
+diskette whoami
+stdout '^ada \(Ada Lovelace\), from your git user$'
+! stderr .
+exec git config user.name 'Ada Lovelace'
 grep '^local.yml$' .diskette/.gitignore
 grep '^/docs/dev/\*\*/progress/\*$' .gitignore
 ! grep 'progress-\*\.md' .gitignore
@@ -96,7 +101,7 @@ stdout '"source":"set"'
 diskette new 'Agent ticket'
 grep '^reporter: claude$' docs/dev/backlog/ABC-0004/ABC-0004-ticket-agent-ticket.md
 
-# without a team file tickets still list, and a handle is refused with the way to add one
+# without a team file tickets still list, a handle is refused with the way to add one, and whoami falls back to a handle made from git, with a warning
 rm .diskette/team.yml
 rm .diskette/local.yml
 diskette list

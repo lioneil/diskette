@@ -749,6 +749,9 @@ func TestHandleFrom(t *testing.T) {
 
 func TestMachineUserGivesALogin(t *testing.T) {
 	login, _ := MachineUser()
+	if login == "" && os.Getenv("USER") == "" && os.Getenv("USERNAME") == "" {
+		t.Skip("no login on this machine")
+	}
 	if login == "" || strings.Contains(login, `\`) {
 		t.Errorf("login %q is empty or holds a backslash", login)
 	}

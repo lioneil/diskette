@@ -1,6 +1,7 @@
 package domain
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/lioneil/diskette/internal/api"
@@ -56,27 +57,30 @@ func (s *Service) Me() (api.Me, error) {
 		}
 		return api.Me{Member: s.member(l.Handle), Source: "set"}, nil
 	}
-	if email := s.GitEmail(); email != "" {
+	email, name := s.GitEmail(), s.GitName()
+	if email != "" {
 		for _, m := range s.cfg.Team {
 			if strings.EqualFold(m.Email, email) {
 				return api.Me{Member: api.Member(m), Source: "team"}, nil
 			}
 		}
 	}
-	if name := s.GitName(); name != "" {
+	if name != "" {
 		for _, m := range s.cfg.Team {
 			if strings.EqualFold(m.Name, name) {
 				return api.Me{Member: api.Member(m), Source: "team"}, nil
 			}
 		}
 	}
-	name := s.GitName()
-	local, _, _ := strings.Cut(s.GitEmail(), "@")
+	local, _, _ := strings.Cut(email, "@")
 	handle := config.HandleFrom(local)
 	if handle == "" {
 		handle = config.HandleFrom(name)
 	}
 	if handle != "" {
+		if slices.Contains(s.cfg.Handles(), handle) {
+			return api.Me{Member: s.member(handle), Source: "git"}, nil
+		}
 		if name == "" {
 			name = handle
 		}
@@ -84,6 +88,9 @@ func (s *Service) Me() (api.Me, error) {
 	}
 	login, full := s.MachineUser()
 	if handle := config.HandleFrom(login); handle != "" {
+		if slices.Contains(s.cfg.Handles(), handle) {
+			return api.Me{Member: s.member(handle), Source: "machine"}, nil
+		}
 		if full == "" {
 			full = handle
 		}

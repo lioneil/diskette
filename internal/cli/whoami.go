@@ -2,10 +2,13 @@ package cli
 
 import (
 	"fmt"
+	"slices"
+	"strings"
 
 	"github.com/spf13/cobra"
 
 	"github.com/lioneil/diskette/internal/api"
+	"github.com/lioneil/diskette/internal/domain"
 )
 
 // whoamiSources is the phrase after the handle and name for each place an identity comes from.
@@ -15,6 +18,9 @@ var whoamiSources = map[string]string{
 	"git":     "from your git user",
 	"machine": "from your machine login",
 }
+
+// shellDoubleQuoted escapes what a POSIX shell reads inside double quotes.
+var shellDoubleQuoted = strings.NewReplacer(`\`, `\\`, `"`, `\"`, `$`, `\$`, "`", "\\`")
 
 func (a *app) whoamiCmd() *cobra.Command {
 	return &cobra.Command{
@@ -38,7 +44,7 @@ func (a *app) whoamiCmd() *cobra.Command {
 				return err
 			}
 			if a.json {
-				a.whoamiWarn(me)
+				a.whoamiWarn(s, me)
 				return a.printJSON(me)
 			}
 			line := fmt.Sprintf("%s (%s)", me.Handle, me.Name)
@@ -46,20 +52,20 @@ func (a *app) whoamiCmd() *cobra.Command {
 				line += ", " + phrase
 			}
 			fmt.Fprintln(a.stdout, line)
-			a.whoamiWarn(me)
+			a.whoamiWarn(s, me)
 			return nil
 		},
 	}
 }
 
-// whoamiWarn warns on stderr when the identity comes from git or the machine login, which is not on the team.
-func (a *app) whoamiWarn(me api.Me) {
-	if me.Source != "git" && me.Source != "machine" {
+// whoamiWarn warns on stderr when the identity is made from git or the machine login and is not on the team.
+func (a *app) whoamiWarn(s *domain.Service, me api.Me) {
+	if me.Source != "git" && me.Source != "machine" || slices.Contains(s.Config().Handles(), me.Handle) {
 		return
 	}
 	hint := "run diskette team add " + me.Handle
 	if me.Name != me.Handle {
-		hint += ` --name "` + me.Name + `"`
+		hint += ` --name "` + shellDoubleQuoted.Replace(me.Name) + `"`
 	}
 	a.badge(a.stderr, badgeWarn, "you are not on the team, so no ticket can be assigned to you", hint)
 }

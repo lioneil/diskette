@@ -23,16 +23,10 @@ import { useThemeItems } from '@/composables/useThemeItems.js';
 const { meta } = useMeta();
 const { setTheme } = useTheme();
 const { items: themeItems, current } = useThemeItems();
-const { isOpen, close, address, keysLine } = useSettingsModal();
+const { isOpen, close, address, keysLine, identityLine } = useSettingsModal();
 const { isUsingSprints } = useSprintsSetting();
 const { isShowingEpics } = useBoardEpics();
 const me = computed(() => meta.value?.me);
-/** The words after the handle in the You are row, by where the identity came from, as diskette whoami prints them. */
-const sourceText = {
-  team: 'the team member matching your git user',
-  git: 'from your git user, not on the team',
-  machine: 'from your machine login, not on the team',
-};
 </script>
 
 <template>
@@ -83,7 +77,8 @@ const sourceText = {
             <SettingsProjectSection />
             <SettingsSection v-if="meta" title="This board">
               <template #text>
-                The board reads these when <code class="settings-modal-code">diskette serve</code> starts.
+                The board reads these from the project and git while
+                <code class="settings-modal-code">diskette serve</code> runs.
               </template>
               <SettingsCard>
                 <DescriptionList>
@@ -98,8 +93,8 @@ const sourceText = {
                     <code class="settings-modal-code">{{ address }}</code>
                   </DescriptionDetails>
                   <DescriptionTerm muted>You are</DescriptionTerm>
-                  <DescriptionDetails v-if="me && sourceText[me.source]" class="settings-modal-detail">
-                    {{ me.handle }}, {{ sourceText[me.source] }}
+                  <DescriptionDetails v-if="identityLine" class="settings-modal-detail">
+                    {{ identityLine }}
                   </DescriptionDetails>
                   <DescriptionDetails v-else-if="me" class="settings-modal-detail">
                     {{ me.handle }}, set with <code class="settings-modal-code">diskette whoami</code>
