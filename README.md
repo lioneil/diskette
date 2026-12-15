@@ -353,7 +353,7 @@ On the web board, with a sprint active, the board shows only that sprint's ticke
 
 Working alone, `diskette init` is all the setup a project needs. Without a git remote, diskette numbers tickets from `.diskette/sequence` alone. With a remote, each new ticket reserves its code there first, and setting `sequence.remote` to `off` in `.diskette/config.yml` skips that.
 
-Diskette acts as you from the first command: the team member matching your git user, else a handle made from your git email or name, else your machine login, and `diskette whoami` prints which. `diskette init` puts your git user on the team when git has your email. Anyone else adds themselves to the team once, so tickets can be assigned to them, and can act as that handle:
+Diskette acts as you from the first command: the handle set with `diskette whoami HANDLE`, else the team member matching your git user, else a handle made from your git email or name, else your machine login. `diskette whoami` prints the handle and where it came from. `diskette init` puts your git user on the team when git has your email. To act as another handle, add it to the team and set it:
 
 ```bash
 diskette team add ada --name "Ada Lovelace"
