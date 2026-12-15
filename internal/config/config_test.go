@@ -797,6 +797,7 @@ func TestDefaultKey(t *testing.T) {
 		"/":                                 "DEV",
 		"":                                  "DEV",
 		"über":                              "DEV",
+		"u\xcc\x88ber":                      "DEV",
 		"super-pretty-red-indigo-neon-tool": "DEV",
 	} {
 		if got := DefaultKey(folder); got != want {

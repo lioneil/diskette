@@ -382,9 +382,9 @@ func HandleFrom(text string) string {
 }
 
 // DefaultKey turns a folder name into a project key: its words are the runs of letters and digits, split at any other
-// character and where a lowercase letter meets an uppercase one. Two or more words give their initials, at most 10, and
-// one word gives its first three characters, all uppercased. It returns DEV when that is not a valid key or is the
-// reserved sprint key.
+// character and where a lowercase letter meets an uppercase one. A combining mark stays with the letter before it.
+// Two or more words give their initials, at most 10, and one word gives its first three characters, all uppercased.
+// It returns DEV when that is not a valid key or is the reserved sprint key.
 func DefaultKey(folder string) string {
 	var words [][]rune
 	var word []rune
@@ -396,10 +396,9 @@ func DefaultKey(folder string) string {
 	}
 	var prev rune
 	for _, r := range folder {
-		switch {
-		case !unicode.IsLetter(r) && !unicode.IsDigit(r):
+		if !unicode.IsLetter(r) && !unicode.IsDigit(r) && !unicode.Is(unicode.Mn, r) {
 			flush()
-		default:
+		} else {
 			if unicode.IsLower(prev) && unicode.IsUpper(r) {
 				flush()
 			}
