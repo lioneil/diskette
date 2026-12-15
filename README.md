@@ -82,7 +82,53 @@
 
 ## Installation
 
-These steps build Diskette from source. A tagged version also has archives on the [releases page](https://github.com/lioneil/diskette/releases). Building needs git, make, Go 1.26 and Node.js 22 (the version in `.nvmrc`) with npm. Clone the repository and install:
+On Linux and macOS, run:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/lioneil/diskette/main/install.sh | sh
+```
+
+On Windows, run in PowerShell:
+
+```powershell
+irm https://raw.githubusercontent.com/lioneil/diskette/main/install.ps1 | iex
+```
+
+The script downloads the latest release for your system, checks it against the release's `checksums.txt` and installs `diskette` in `~/.local/bin`, or in `%LOCALAPPDATA%\Programs\diskette` on Windows. It changes no shell profile and no `PATH`, and when the folder is not on your `PATH`, it prints the folder to add. Run it again to upgrade.
+
+Two environment variables change what it does:
+
+- `DISKETTE_VERSION` installs that version, such as `0.1.0`, in place of the latest one.
+- `DISKETTE_INSTALL_DIR` installs in that folder.
+
+On Linux and macOS, set them on the `sh` side of the pipe:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/lioneil/diskette/main/install.sh | DISKETTE_VERSION=0.1.0 sh
+```
+
+On Windows, set them before the command:
+
+```powershell
+$env:DISKETTE_INSTALL_DIR = "C:\Tools\diskette"
+irm https://raw.githubusercontent.com/lioneil/diskette/main/install.ps1 | iex
+```
+
+To remove Diskette, delete what the script installed:
+
+```bash
+rm ~/.local/bin/diskette
+```
+
+```powershell
+Remove-Item "$env:LOCALAPPDATA\Programs\diskette" -Recurse
+```
+
+Each release's archives and its `checksums.txt` are also on the [releases page](https://github.com/lioneil/diskette/releases).
+
+### Building from Source
+
+Building needs git, make, Go 1.26 and Node.js 22 (the version in `.nvmrc`) with npm. Clone the repository and install:
 
 ```bash
 git clone https://github.com/lioneil/diskette.git
@@ -330,7 +376,6 @@ Every teammate needs a diskette with this feature, since an older one mints code
 
 These features are planned and are not in the binary yet:
 
-- A one-line install script.
 - Writing and editing comments from the board (today the board shows them, and `diskette comment` and the MCP tools write them).
 - A wiki of linked pages beside the tickets, with history and search.
 - A burndown chart for the active sprint and a report of committed and completed points.

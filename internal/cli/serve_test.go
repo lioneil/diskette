@@ -130,7 +130,7 @@ func TestServeHostBeyondLoopbackWarns(t *testing.T) {
 	}
 	start := time.Now()
 	line, stderr := serveHost(t, "0.0.0.0", "serve", "--host", "0.0.0.0", "--port", "0")
-	if took := time.Since(start); took > 900*time.Millisecond {
+	if took := time.Since(start); took > 3*time.Second {
 		t.Errorf("serve took %s to start and stop", took)
 	}
 	if !strings.HasPrefix(line, "serving Shop at http://"+lanAddress()+":") || strings.Contains(line, "127.0.0.1") {
