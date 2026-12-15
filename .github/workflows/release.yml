@@ -1,6 +1,6 @@
 name: release
 
-# Runs when a version tag such as v0.1.0 or v0.1.0-rc.1 is pushed. The build job makes the archives, each smoke job runs one of them on a runner of its platform, and the publish job drafts the GitHub release, checks its files and then publishes it, and only when every smoke job passed.
+# Runs when a version tag such as v0.1.0 or v0.1.0-rc.1 is pushed. The build job makes the archives, each smoke job runs one of them on a runner of its platform, and the publish job drafts the GitHub release, checks its files and then publishes it, and only when every smoke job passed. The install jobs then run the install scripts against the published release on the same six platforms.
 on:
   push:
     tags: ['v*']
@@ -126,3 +126,44 @@ jobs:
 
       - name: Publish the release
         run: gh release edit "$GITHUB_REF_NAME" --draft=false
+
+  install:
+    name: install (${{ matrix.target }})
+    needs: publish
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: linux_amd64, runner: ubuntu-latest }
+          - { target: linux_arm64, runner: ubuntu-24.04-arm }
+          - { target: darwin_amd64, runner: macos-15-intel }
+          - { target: darwin_arm64, runner: macos-latest }
+          - { target: windows_amd64, runner: windows-latest }
+          - { target: windows_arm64, runner: windows-11-arm }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install (Unix)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          case "$version" in *-*) export DISKETTE_VERSION="$version" ;; esac
+          export DISKETTE_INSTALL_DIR="$RUNNER_TEMP/bin"
+          sh < install.sh
+          sh < install.sh
+          test "$("$DISKETTE_INSTALL_DIR/diskette" --version)" = "diskette $version"
+
+      - name: Install (Windows)
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          $version = $env:GITHUB_REF_NAME.Substring(1)
+          if ($version.Contains('-')) { $env:DISKETTE_VERSION = $version }
+          $env:DISKETTE_INSTALL_DIR = Join-Path $env:RUNNER_TEMP 'bin'
+          Get-Content -Raw install.ps1 | Invoke-Expression
+          Get-Content -Raw install.ps1 | Invoke-Expression
+          $printed = & (Join-Path $env:DISKETTE_INSTALL_DIR 'diskette.exe') --version
+          if ($printed -ne "diskette $version") { throw "printed '$printed'" }

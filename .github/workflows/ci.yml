@@ -90,3 +90,12 @@ jobs:
 
       - name: Build
         run: go build -o dist/ ./cmd/diskette
+
+      - name: Lint the install script
+        if: runner.os == 'Linux'
+        run: shellcheck install.sh
+
+      - name: Lint the Windows install script
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: Invoke-ScriptAnalyzer -Path install.ps1 -EnableExit
