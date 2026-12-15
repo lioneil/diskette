@@ -3,6 +3,7 @@ package cli
 import (
 	"fmt"
 	"os"
+	"path/filepath"
 
 	"github.com/spf13/cobra"
 
@@ -13,14 +14,17 @@ import (
 func (a *app) initCmd() *cobra.Command {
 	var key, name string
 	c := &cobra.Command{
-		Use:   "init --key KEY",
+		Use:   "init [--key KEY] [--name NAME]",
 		Short: "Make the current folder a diskette project",
-		Long:  "Make the current folder a diskette project. In a git repository it also sets up the merge driver that resolves .diskette/sequence to the larger counter of each key.",
-		Args:  args(0, "init --key KEY [--name NAME]"),
-		RunE: func(*cobra.Command, []string) error {
+		Long:  "Make the current folder a diskette project. Without --key, the key is the first letter of each word of the folder's name, or the first three characters of a one-word name, and DEV when that is not a valid key. In a git repository it also sets up the merge driver that resolves .diskette/sequence to the larger counter of each key.",
+		Args:  args(0, "init [--key KEY] [--name NAME]"),
+		RunE: func(cmd *cobra.Command, _ []string) error {
 			wd, err := os.Getwd()
 			if err != nil {
 				return err
+			}
+			if !cmd.Flags().Changed("key") {
+				key = config.DefaultKey(filepath.Base(wd))
 			}
 			cfg, err := config.Init(wd, key, name)
 			if err != nil {
@@ -37,7 +41,7 @@ func (a *app) initCmd() *cobra.Command {
 			return nil
 		},
 	}
-	c.Flags().StringVar(&key, "key", "", "the default key that new codes start with, such as DEV; list more under project.keys in .diskette/config.yml")
+	c.Flags().StringVar(&key, "key", "", "the default key that new codes start with, such as DEV (default: taken from the folder name); list more under project.keys in .diskette/config.yml")
 	c.Flags().StringVar(&name, "name", "", "project name (default: the folder name)")
 	return c
 }
