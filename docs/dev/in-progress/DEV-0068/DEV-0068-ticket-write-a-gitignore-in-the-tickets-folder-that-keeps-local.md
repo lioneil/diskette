@@ -71,7 +71,7 @@ N/A
 
 #### Empty, loading and error states
 
-A `.gitignore` that cannot be written fails `diskette init` with the path and the operating system's message, before the column folders are created, and fails `diskette doc` before the document is written. The `gitignore` problem reads `.gitignore keeps local ticket folders out of git with old lines; diskette doctor --fix moves them to docs/dev/.gitignore`, with the tickets folder's path in place of `docs/dev`.
+A `.gitignore` that cannot be written fails `diskette init` with the path and the operating system's message, before the column folders are created, and fails `diskette doc` before the document is written. The `gitignore` problem reads `.gitignore has the old lines for local ticket folders; diskette doctor --fix moves them to docs/dev/.gitignore`, with the tickets folder's path in place of `docs/dev`.
 
 #### Live updates
 
