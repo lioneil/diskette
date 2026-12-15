@@ -26,7 +26,7 @@ const { handle, name, buttonLabel, menuLabel, items, pick } = useUserMenu();
         @click="toggle"
         @keydown="keys"
       >
-        <Avatar :handle="handle" :ring="false" />
+        <Avatar :handle="handle" :ring="false" title="User menu" />
       </Button>
     </template>
     <template #prepend-item="{ phone }">
