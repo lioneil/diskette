@@ -275,7 +275,7 @@ Result, 2026-12-15: seven causes fixed, one commit each. One was a product bug: 
 **Kind:** peripheral (repository configuration)
 **Breaking cases:** a required check that is skipped because `web` failed (targets a skipped check counting as a pass; requiring `web` closes it); a check name that differs from the job's (targets a required check that never reports)
 
-- [ ] **Step 1:** Append to `rules` in `.github/rulesets/main.json`:
+- [x] **Step 1:** Append to `rules` in `.github/rulesets/main.json`:
 
   ```json
   {
@@ -293,20 +293,22 @@ Result, 2026-12-15: seven causes fixed, one commit each. One was a product bug: 
   ```
 
   Commit: `ci: require the CI checks on main`. Amended 2026-12-15: the admin bypass changes from `pull_request` to `always`, so the owner's direct documentation pushes are accepted.
-- [ ] **Step 2: Needs the user.** Ask, and on their go-ahead apply it. No ruleset exists yet (the API answered 403 while private), so create it:
+- [x] **Step 2: Needs the user.** Ask, and on their go-ahead apply it. No ruleset exists yet (the API answered 403 while private), so create it:
 
   ```
   gh api -X POST repos/lioneil/diskette/rulesets --input .github/rulesets/main.json
   ```
 
   When one named `main` exists by then, update it with `-X PUT repos/lioneil/diskette/rulesets/ID` in place of the POST.
-- [ ] **Step 3: Prove the block.** Push a throwaway branch with one unformatted Go line, open a draft pull request, wait for `test (ubuntu-latest)` to fail, and expect:
+- [x] **Step 3: Prove the block.** Push a throwaway branch with one unformatted Go line, open a draft pull request, wait for `test (ubuntu-latest)` to fail, and expect:
 
   ```
   gh pr view BRANCH --json mergeStateStatus
   ```
 
   to show `"mergeStateStatus":"BLOCKED"`. Close the pull request and delete the branch.
+
+Result, 2026-12-15: the review split the rules in two, and both were created on the user's go-ahead: `main` (id 29542458: deletion, non-fast-forward, linear history, no bypass) and `main-pull-requests` (id 29542460: pull request and the four required checks, strict, admin bypass `always`). The throwaway pull request #141, cut from this branch with one unformatted Go line, failed Format on all three systems (run 49448111033) and showed `"mergeStateStatus":"BLOCKED"`; it was closed and its branch deleted. A first throwaway, #140, was cut from `main`, whose `ci.yml` has no `pull_request` trigger yet, so no check ran; it was closed too.
 
 ### Task 8: Keep direct pushes to main to documentation
 
@@ -323,7 +325,15 @@ Covered by: the hook driven with the favicon commit `79bab08a` (refused, naming 
 
 - [x] **Unit** · N/A: Task 6's fixes run in the existing suites on all three systems.
 - [x] **Feature** · N/A: the workflow runs are the check.
-- [ ] **Verification** · Done when items 1, 4 to 9. Tick when each holds on fresh evidence: the license badge on the repository page, a run started by a push and one by the pull request, a cancelled run after a second push, the four green checks on one commit, the ruleset applied and the blocked pull request, the Dependabot merge (watched, or noted as pending the next Dependabot run), the public repository read signed out, and the CI badge.
+- [x] **Verification** · Done when items 1, 4 to 9. Tick when each holds on fresh evidence: the license badge on the repository page, a run started by a push and one by the pull request, a cancelled run after a second push, the four green checks on one commit, the ruleset applied and the blocked pull request, the Dependabot merge (watched, or noted as pending the next Dependabot run), the public repository read signed out, and the CI badge.
+  - Item 1: pass. `gh api repos/lioneil/diskette` reports license `GPL-3.0`.
+  - Item 4: pass. Only `pull_request` runs start since the trigger change; runs 49443543438 and 49443653747 were cancelled by the next push to the pull request; `ci.yml` has no `push` trigger.
+  - Item 5: pass. `web` and the three `test` jobs passed on 09635773 (run 49447165401).
+  - Item 6: pass. Both rulesets are active, and #141 showed `BLOCKED` with failing checks.
+  - Item 7: pending. The Dependabot workflow and the README step are in the branch; the next Dependabot run shows the merge.
+  - Item 8: pass. A signed-out request for https://github.com/lioneil/diskette answers 200, and the raw `LICENSE` and README read.
+  - Item 9: pass. The README has no CI badge and no local-first badge.
+  - Item 10: pass. The hook refused the favicon commit, a missing remote and a non-fast-forward push, and accepted a filing commit.
 
 ##### Manual *(covers Done when items 1, 4 to 9)*
 
@@ -338,13 +348,14 @@ Covered by: the hook driven with the favicon commit `79bab08a` (refused, naming 
 
 ## User Testing Guide
 
-*Needs you: Setup steps 1 to 3 (the flip, auto-merge and the ruleset each need your go-ahead), and step 6 of the walkthrough in a signed-out window.*
+*Unrehearsed: the user asked to merge once the checks passed, 2026-12-15.*
+*Needs you: nothing for Setup, which is done; step 6 of the walkthrough in a signed-out window.*
 
 ### Setup
 
-1. Make the repository public when Phase 1 is clear (asked in the session).
-2. Allow auto-merge on the repository (asked in the session).
-3. Apply the ruleset (asked in the session).
+1. Made the repository public: done by the user, 2026-12-15.
+2. Allowed auto-merge on the repository: done by the user, 2026-12-15.
+3. Applied the rulesets `main` and `main-pull-requests` on the user's go-ahead, 2026-12-15.
 
 ### Walkthrough *(covers every Done when item)*
 
@@ -352,9 +363,9 @@ Covered by: the hook driven with the favicon commit `79bab08a` (refused, naming 
 2. Read the secret scan line in the pull request description.
 3. Open the pull request's Checks tab and expect four green checks: `web`, `test (ubuntu-latest)`, `test (macos-latest)`, `test (windows-latest)`.
 4. Open the README on the pull request's branch and expect no CI badge and no `local-first` badge in the row, and the Dependabot step in the Development section.
-5. Open Settings, Rules, Rulesets and expect `main` with Require status checks to pass listing the four checks.
+5. Open Settings, Rules, Rulesets and expect `main` (deletion, force pushes and linear history, with no bypass) and `main-pull-requests` (Require status checks to pass, listing the four checks).
 6. In a signed-out window, open https://github.com/lioneil/diskette and expect the README, the GPL-3.0 license badge in the About panel, and `LICENSE`.
 
 ### Cleanup
 
-1. Nothing to clean up: the throwaway pull request from Task 7 was closed and its branch deleted.
+1. Nothing to clean up: the throwaway pull requests #140 and #141 were closed and their branches deleted.

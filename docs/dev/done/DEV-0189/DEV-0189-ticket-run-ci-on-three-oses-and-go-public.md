@@ -8,10 +8,11 @@ labels: [v1]
 points: 8
 parent: DEV-0173
 created: 2026-11-26T19:20:46+08:00
-updated: 2026-12-15T10:19:56+08:00
+updated: 2026-12-15T10:39:59+08:00
 links: {blocks: [DEV-0190]}
 rank: 24366
 sprint: SPRINT-0009
+resolved: 2026-12-15T10:39:59+08:00
 ---
 
 ### Summary
@@ -58,16 +59,16 @@ License the code, run CI on Linux, macOS and Windows for every pull request, req
 
 ### Done when
 
-- [ ] `LICENSE` exists in the repository root with the license text, the README names it, and GitHub shows the license badge on the repository page.
-- [ ] `docs/wiki/work/third-party-licenses.md` lists every Go and npm dependency and every font and icon source with its license, and none conflicts with the chosen license.
-- [ ] A secret scan of the full history reports no findings, or each finding is resolved and noted in the pull request.
-- [ ] A pull request starts `ci.yml` on all three systems, a second push to the same pull request cancels the first run, and a push to `main` starts nothing.
-- [ ] The pre-push hook refuses a direct push to `main` that changes anything outside `docs/`, `.diskette/` and the Markdown files at the root, and refuses any push while `diskette check` finds a problem; the ruleset lets admins push to `main` directly.
-- [ ] On the same commit, `web`, `test (ubuntu-latest)`, `test (macos-latest)` and `test (windows-latest)` all pass: the Actions run shows four green checks.
-- [ ] `.github/rulesets/main.json` holds the `required_status_checks` rule above, the ruleset is applied, and a pull request with a failing check shows the merge button blocked.
+- [x] `LICENSE` exists in the repository root with the license text, the README names it, and GitHub shows the license badge on the repository page.
+- [x] `docs/wiki/work/third-party-licenses.md` lists every Go and npm dependency and every font and icon source with its license, and none conflicts with the chosen license.
+- [x] A secret scan of the full history reports no findings, or each finding is resolved and noted in the pull request.
+- [x] A pull request starts `ci.yml` on all three systems, a second push to the same pull request cancels the first run, and a push to `main` starts nothing.
+- [x] The pre-push hook refuses a direct push to `main` that changes anything outside `docs/`, `.diskette/` and the Markdown files at the root, and refuses any push while `diskette check` finds a problem; the ruleset lets admins push to `main` directly.
+- [x] On the same commit, `web`, `test (ubuntu-latest)`, `test (macos-latest)` and `test (windows-latest)` all pass: the Actions run shows four green checks.
+- [x] `.github/rulesets/main.json` holds the `required_status_checks` rule above, the ruleset is applied, and a pull request with a failing check shows the merge button blocked.
 - [ ] A Dependabot patch pull request that is up to date with `main` still merges on its own after the checks pass, and one left behind by its batch merges after Update branch or `@dependabot rebase` (watched once, or shown on the next Dependabot run); the README's Development section records that step.
-- [ ] The repository's visibility is Public, and a signed-out browser opens `https://github.com/lioneil/diskette` and reads the README and the `LICENSE`.
-- [ ] The README shows no CI badge, since nothing runs on `main`, and the `local-first | markdown in git` badge is gone.
+- [x] The repository's visibility is Public, and a signed-out browser opens `https://github.com/lioneil/diskette` and reads the README and the `LICENSE`.
+- [x] The README shows no CI badge, since nothing runs on `main`, and the `local-first | markdown in git` badge is gone.
 
 ### Amendments
 
