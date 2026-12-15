@@ -25,11 +25,14 @@ type Service struct {
 	as string
 	// Now is the clock used for created, updated and resolved stamps.
 	Now func() time.Time
-	// GitEmail returns git's user.email, used to find me when local.yml names no handle, and to make a handle when no member matches.
+	// GitEmail returns git's user.email, used to find me when local.yml names no handle, and to make a handle when no
+	// member matches.
 	GitEmail func() string
-	// GitName returns git's user.name, used to find me when no member's email matches, and to make a handle when no member matches.
+	// GitName returns git's user.name, used to find me when no member's email matches, and to make a handle when no
+	// member matches.
 	GitName func() string
-	// MachineUser returns the operating system login and the account's full name, used to make me when git gives no handle.
+	// MachineUser returns the operating system login and the account's full name, used to make me when git gives no
+	// handle.
 	MachineUser func() (login, name string)
 	// Warn reports something that went wrong after a change was made, such as a link left unrewritten.
 	Warn func(message string)

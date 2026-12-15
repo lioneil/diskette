@@ -87,7 +87,7 @@ func (s *Service) Me() (api.Me, error) {
 		return api.Me{Member: api.Member{Handle: handle, Name: name}, Source: "git"}, nil
 	}
 	login, full := s.MachineUser()
-	if handle := config.HandleFrom(login); handle != "" {
+	if handle = config.HandleFrom(login); handle != "" {
 		if slices.Contains(s.cfg.Handles(), handle) {
 			return api.Me{Member: s.member(handle), Source: "machine"}, nil
 		}

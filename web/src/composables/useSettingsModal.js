@@ -23,9 +23,10 @@ const SOURCE_TEXT = {
  *   close: () => void,
  *   toggle: () => void,
  * }} Whether the modal is open, where the board is served (shown under This board), the project's keys as a phrase
- *   (the default marked "(default)" when there are several, empty before the project loads), the You are row's text when
- *   the identity came from the team, git or the machine login (the handle and where it came from, with ", not on the
- *   team" when the handle is not a member, empty otherwise), the function that opens it, the function that closes it, and the function that closes it when open and opens it when no dialog is.
+ *   (the default marked "(default)" when there are several, empty before the project loads), the You are row's text
+ *   when the identity came from the team, git or the machine login (the handle and where it came from, with ", not on
+ *   the team" when the handle is not a member, empty otherwise), the function that opens it, the function that closes
+ *   it, and the function that closes it when open and opens it when no dialog is.
  */
 export const useSettingsModal = () => {
   const { active, open: openOverlay, close: closeOverlay } = useOverlay();
