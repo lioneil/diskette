@@ -33,13 +33,14 @@ A tag with a hyphen, such as `v0.1.0-rc.1`, publishes as a pre-release, and the 
 
 ## When a run fails
 
-A failed smoke job stops `publish`, so no release exists. Fix the cause on a branch and merge it. If a release was made, delete it first, then delete the tag and tag again:
+A failed smoke job stops `publish`, so no release exists and the tag can move. Fix the cause on a branch, merge it, then delete the tag and tag the fixed commit on `main`:
 
 ```
-gh release delete v0.1.0
 git push origin :refs/tags/v0.1.0
 git tag -d v0.1.0
 ```
+
+The repository has immutable releases turned on, so a published release keeps its files and its tag for good. Deleting a published release frees nothing: GitHub refuses to create its tag again (`GH013`, creations being restricted). A fix after a published release takes the next version, such as `v0.1.1`, or the next candidate, such as `v0.1.0-rc.2`.
 
 ## Build one locally
 
