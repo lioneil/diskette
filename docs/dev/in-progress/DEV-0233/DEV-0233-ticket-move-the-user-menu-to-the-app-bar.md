@@ -26,7 +26,7 @@ The app bar's end, where most web apps keep the account menu, gains one entry fo
 
 ### Acceptance Criteria
 
-1. [ ] The app bar's end (the `append` slot of `AppBar` in `layouts/default.vue`) ends with a user menu button showing the viewer's avatar: `Avatar` at its default 24 px size, without its ring, in the bar's extra-small icon button, which makes the button 30 px with its border. Its accessible name is "User menu, signed in as HANDLE", or "User menu" when there is no identity.
+1. [ ] The app bar's end (the `append` slot of `AppBar` in `layouts/default.vue`) ends with a user menu button showing the viewer's avatar: `Avatar` at its default 24 px size, without its ring, in the bar's extra-small icon button, which makes the button 30 px with its border. The button is round: its hover fill and focus ring are circles. Its accessible name is "User menu, signed in as HANDLE", or "User menu" when there is no identity.
 2. [ ] **When** the user presses the button, **then** `UserMenuDropdown` opens below it, aligned to the window's end edge, and stays inside the window.
 3. [ ] The menu starts with the viewer's handle, with the name in dimmer text on the line under it, read-only and not focusable, then a separator. With no identity (`meta.me` is null) it reads "No identity set".
 4. [ ] Then the items, in this order, each with an icon:
@@ -34,21 +34,21 @@ The app bar's end, where most web apps keep the account menu, gains one entry fo
    - Settings, with the hint `Ctrl+,` (`⌘,` on a Mac), which opens the Settings modal (`useSettingsModal`).
    - About, which opens the new About modal.
    - GitHub, a link to https://github.com/lioneil/diskette that opens in a new tab, with Tabler's `brand-github` icon (Lucide has none) and the external link icon at the row's end.
-5. [ ] Picking an item closes the menu before it acts. Escape or a click outside closes the menu and returns focus to the button.
+5. [ ] Picking an item closes the menu before it acts. Escape closes the menu and returns focus to the button. A click outside closes the menu and leaves focus where the click lands, as every menu on the board does.
 6. [ ] The About modal, in the shared modal shell and titled "About Diskette", shows the Diskette mark (`IllustrationDiskette`), the name in the serif face, the line "A local-first issue tracker that keeps its tickets as markdown files in your git repo.", the version, the license (GNU GPL v3.0 only, linking to `LICENSE` on GitHub) and the source (github.com/lioneil/diskette, linking to the repository), with a Close button at the right of its footer. Both links open in a new tab.
 7. [ ] The version is the one `diskette --version` prints: `GET /api/v1/meta` gains a `version` field from the same stamped variable, which reads `dev` in a build without a stamp.
-8. [ ] The sidebar's footer user row is removed, and the sidebar keeps its navigation.
+8. [ ] The sidebar's footer user row is removed, and the sidebar keeps its navigation. The app bar's Keyboard shortcuts button (`ShortcutsTrigger`) and Settings gear (`SettingsTrigger`) are removed, since the menu's rows replace them, and the user menu button follows the live status.
 9. [ ] At 390 px the menu opens as a bottom sheet with a grabber over a scrim, as the sprint chip's details do (`SprintChip.vue`), and the app bar shows the button without a sideways scroll.
 
 ### Feature checklist
 
 #### Settings entry
 
-N/A: the menu is fixed. Settings itself is unchanged and gains the menu as one more way in, beside the app bar's gear, `Ctrl+,` and the command palette.
+N/A: the menu is fixed. Settings itself is unchanged. The menu replaces the app bar's gear as its button, beside `Ctrl+,` and the command palette.
 
 #### Keyboard shortcut
 
-None for the menu: its items keep their own keys, `?` for Keyboard shortcuts and `Ctrl+,` for Settings, shown as `KeyHint` in their rows. About and GitHub get none. The Keyboard shortcuts modal is unchanged.
+None for the menu: its items keep their own keys, `?` for Keyboard shortcuts and `Ctrl+,` for Settings, shown as key caps (`KeyCombo`) at the end of their rows. About and GitHub get none. The Keyboard shortcuts modal is unchanged.
 
 #### Context menu entry
 
@@ -56,7 +56,7 @@ N/A: the menu belongs to the viewer, and no card, drawer or lane menu changes.
 
 #### Keyboard navigation
 
-The button is in the app bar's Tab order after the Settings gear. Enter, Space or Down Arrow opens the menu and focuses the first item; Up Arrow opens it on the last. Up and Down Arrow move between items and wrap, Home and End go to the first and last, Enter or Space picks the focused item, and Escape closes the menu with focus back on the button. Tab closes the menu and moves on. The read-only identity rows and the separator are skipped. After Keyboard shortcuts, Settings or About, focus goes into the opened modal, and closing that modal returns focus to the menu button.
+The button is in the app bar's Tab order after the live status. Enter, Space or Down Arrow opens the menu and focuses the first item; Up Arrow opens it on the last. Up and Down Arrow move between items and wrap, Home and End go to the first and last, Enter or Space picks the focused item, and Escape closes the menu with focus back on the button. Tab closes the menu and moves on. The read-only identity rows and the separator are skipped. After Keyboard shortcuts, Settings or About, focus goes into the opened modal, and closing that modal returns focus to the menu button.
 
 #### Accessibility
 
@@ -64,7 +64,7 @@ The button has `aria-haspopup="menu"` and `aria-expanded`; the list is a `menu` 
 
 #### Components and styling
 
-New: `UserMenuDropdown.vue` (the button and its menu) and `AboutModal.vue` with its open composable, in a feature folder, both built from existing parts: `DropMenu` with `DropMenuList` and `DropMenuRow` (as `EpicsMenu.vue` uses them), `AvatarLabel`, `KeyHint`, `Modal` with `ModalHeader`, `ModalBody` and `ModalFooter`, `Sheet` and `SheetGrabber` for the phone, and Lucide icons in the `icons/` format. The GitHub icon is checked against `docs/wiki/coding/vue/icons.md` (Lucide first, Tabler's brand icon as the fallback). A static mockup of the app bar with the open menu and the About modal, in all four themes and at 390 px, is approved before the build.
+New: `UserMenuDropdown.vue` (the button and its menu) and `AboutModal.vue` with its open composable, in a feature folder, both built from existing parts: `DropMenu` with `DropMenuList` and `DropMenuRow` (as `EpicsMenu.vue` uses them), `Avatar`, `KeyCombo`, `Modal` with `ModalHeader`, `ModalBody` and `ModalFooter`, `Sheet` and `SheetGrabber` for the phone, and Lucide icons in the `icons/` format. The GitHub icon is checked against `docs/wiki/coding/vue/icons.md` (Lucide first, Tabler's brand icon as the fallback). A static mockup of the app bar with the open menu and the About modal, in all four themes and at 390 px, is approved before the build.
 
 #### Responsive layout
 
@@ -98,7 +98,6 @@ The README's Screenshots section shows the sidebar's footer row in four screensh
 
 - The identity details of DEV-0202's popover: email, member kind, how this clone picked the identity, and write access.
 - Signing in, signing out or switching identity from the board.
-- Removing the app bar's Keyboard shortcuts and Settings buttons; the mockup shows the bar with them, and their removal is a later choice.
 
 ### Additional information
 
@@ -111,3 +110,5 @@ The README's Screenshots section shows the sidebar's footer row in four screensh
 
 - 2026-12-15, design: criterion 1 names the avatar size. The mockup first used the 16 px avatar, whose 7 px initials were hard to read, and the user chose the larger one on approving the mockup. Criterion 3 places the name under the handle, criterion 4 names the GitHub row's icons, and criterion 6 names the title, the mark and the Source line, as the approved mockup shows them.
 - 2026-12-15, implementation: criterion 1 changed from "which makes the button 28 px" to "30 px with its border". The 28 px left out the button's 1 px border; the approved mockup's button also measures 30 px.
+- 2026-12-15, review: criterion 1 adds a round button, which the user asked for after the build: the square hover fill and focus ring around the round avatar are now circles. Criterion 5 changed from "Escape or a click outside closes the menu and returns focus to the button" to Escape returning focus and a click outside leaving it where the click lands; the user chose this over changing every menu on the board, and it matches the menu button pattern. The Keyboard shortcut and Components items name `KeyCombo` and `Avatar`, the parts the rows and the button draw, in place of `KeyHint` and `AvatarLabel`.
+- 2026-12-15, review: criterion 8 adds the removal of the app bar's Keyboard shortcuts button and Settings gear, which the user asked for after the build, since the menu's Keyboard shortcuts and Settings rows replace them; the Out of Scope line that deferred it is removed. The approved mockup still shows the two buttons, and the user's request supersedes it there. Both keep their keys (`?` and `Ctrl+,`) and their command palette entries.

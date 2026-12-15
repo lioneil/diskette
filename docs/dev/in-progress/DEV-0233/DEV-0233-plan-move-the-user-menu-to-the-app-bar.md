@@ -8,7 +8,7 @@
 
 ## Global constraints
 
-- The approved mockup is `docs/dev/in-progress/DEV-0233/mockup/index.html`. Every visible change it shows is built as it shows it; any other visible difference is a regression. The visible changes: the 30 px user menu button with the 24 px avatar at the app bar's end, after the Settings gear; the open menu (identity, separator, four rows with icons, the two key hints and the external link icon); the no-identity menu; the 390 px bottom sheet with its grabber over a scrim; the About modal at 1440 px and 390 px; the sidebar without its footer row.
+- The approved mockup is `docs/dev/in-progress/DEV-0233/mockup/index.html`. Every visible change it shows is built as it shows it, with the three changes the user asked for after the build: the user menu button is round (its hover fill and focus ring are circles), the app bar's Keyboard shortcuts button and Settings gear are removed so the user menu button follows the live status, and the About modal matches the mockup as it renders (the description on two lines at the body's width). Any other visible difference is a regression. The visible changes the mockup shows: the 30 px user menu button with the 24 px avatar at the app bar's end, after the Settings gear; the open menu (identity, separator, four rows with icons, the two key hints and the external link icon); the no-identity menu; the 390 px bottom sheet with its grabber over a scrim; the About modal at 1440 px and 390 px; the sidebar without its footer row.
 - The menu's copy, whole: the identity reads the handle, with the name under it, or `No identity set`; the rows read `Keyboard shortcuts`, `Settings`, `About`, `GitHub`. The button's accessible name is `User menu, signed in as HANDLE`, or `User menu` with no identity; its title is `User menu`. The menu's accessible name is `Signed in as HANDLE, NAME` (`Signed in as HANDLE` when the name is empty), or `No identity set`. The GitHub row's accessible name is `GitHub (opens in a new tab)`.
 - The About modal's copy, whole: the title `About Diskette`; the name `Diskette`; the line `A local-first issue tracker that keeps its tickets as markdown files in your git repo.`; the terms `Version`, `License`, `Source`; the values the version, `GNU GPL v3.0 only` (a link to https://github.com/lioneil/diskette/blob/main/LICENSE) and `github.com/lioneil/diskette` (a link to https://github.com/lioneil/diskette); the footer button `Close`. Each link's accessible name ends `(opens in a new tab)`.
 - No ticket code, plan or task label in source, tests or commit messages. Commit subjects are imperative Conventional Commits, with no trailer and no attribution of any kind.
@@ -96,7 +96,7 @@ The ticket has no numbered user stories; its Goal is one story, and its criteria
 
 | Story | Criteria | VP | Task or test |
 |---|---|---|---|
-| Goal | 1 to 9 | Manual steps 1 to 19 | Tasks 1 to 6, `web/tests/UserMenuDropdown.test.js` |
+| Goal | 1 to 9 | Manual steps 1 to 19 | Tasks 1 to 7, `web/tests/UserMenuDropdown.test.js` |
 
 ## Phase 1: the user menu
 
@@ -227,7 +227,44 @@ The whole ticket: the server's version, the menu, the About modal, the sidebar r
   Expect every test to pass and no lint problems.
 - [x] **Step 3: Commit** with the subject `feat: remove the user row from the sidebar`.
 
-### Task 6: the README screenshots
+### Task 6: review fixes and the user's changes
+
+**Kind:** peripheral (UI fixes and two changes the user asked for after the build)
+**Breaking cases:** a Sheet and a Card with no `rounded` keep their radius (`none` and `default`) after they take `rounded` from the new factory, and a Button with no `rounded` keeps its size's radius (targets the factory's defaults); hovering the avatar's center shows `User menu`, with no identity too (targets the avatar's own title).
+
+**Files:**
+
+- Create: `web/src/props/makeRoundedProps.js`, `web/src/components/controls/ExternalLink.vue`, `web/src/composables/useUserMenuIdentity.js`
+- Rename: `web/src/composables/useUserMenu.js` to `web/src/composables/useUserMenuDropdown.js`
+- Modify: `web/cspell.json`, `web/src/components/controls/Button.vue`, `web/src/components/containers/Sheet.vue`, `web/src/components/containers/Card.vue`, `web/src/components/user-menu/UserMenuDropdown.vue`, `web/src/components/user-menu/UserMenuIdentity.vue`, `web/src/components/about/AboutModal.vue`, `web/src/components/containers/DropMenuRow.vue`, `web/src/composables/useDropMenu.js`, `web/src/layouts/default.vue`, `internal/httpserver/api.go`, `web/tests/UserMenuDropdown.test.js`, `web/tests/DefaultLayout.test.js`
+- Delete: `web/src/components/shortcuts/ShortcutsTrigger.vue`, `web/src/components/settings/SettingsTrigger.vue`
+
+- [ ] **Step 1: Spelling.** Add `lioneil` to `words` in `web/cspell.json`; `npx cspell --no-progress` exits 0.
+- [ ] **Step 2: The round button.** Create `makeRoundedProps` holding `rounded`, the radius token scale `Sheet.vue` and `Card.vue` declare today by hand (`'none' | 'x-small' | 'icon-x-small' | 'control' | 'small' | 'button' | 'float' | 'default' | 'dialog' | 'x-large' | 'pill'`), with the JSDoc `The corner radius, on the radius token scale.`, through `applyDefaults` as `makeDisabledProps.js` does. `Sheet` spreads `makeRoundedProps({ rounded: 'none' })` and `Card` spreads `makeRoundedProps({ rounded: 'default' })` in place of their own `rounded` keys. `Button` spreads `makeRoundedProps({ rounded: undefined })`: unset, a button keeps its size's radius; set, a `button-rounded-VALUE` class gives the token's radius, mirroring `sheet-rounded-VALUE` in `Sheet.vue`, and it wins over the size's radius (`.button-icon.button-x-small` sets `--radius-icon-xs`). `UserMenuDropdown`'s button passes `rounded="pill"`, so its hover fill and focus ring are circles.
+- [ ] **Step 3: Remove the app bar's Keyboard shortcuts and Settings buttons.** Remove `<ShortcutsTrigger />` and `<SettingsTrigger />` and their imports from `web/src/layouts/default.vue`, delete the two component files (nothing else imports them), and remove their two `vi.mock` lines from `web/tests/DefaultLayout.test.js` along with any assertion on their stubs. The keys `?` and `Ctrl+,` and the command palette entries stay.
+- [ ] **Step 4: The avatar's tooltip.** `UserMenuDropdown` passes `title="User menu"` to its `Avatar`, so the avatar's own title (the name, or `Unassigned` with no identity, from `Avatar.vue`'s `:title`) is replaced. Prove in the browser that the element under the pointer at the avatar's center has the title `User menu`, with an identity and without one; if a fallthrough `title` does not replace the avatar's own, give `Avatar` the way to take one and report it.
+- [ ] **Step 5: The About modal as the mockup renders.** Remove the description's `max-width: 34ch`, so the line wraps at the modal body's width into two lines as the mockup shows at 1440 px. Make the space between the description and the facts 32 px, as the mockup renders it, and the facts' text `--fs-ui` (14 px), as the mockup's facts inherit. Measure both at 1440 px against the mockup open in the same browser. Drop the `column-gap="large"` that repeats `DescriptionList`'s default, and read the version with `??` in place of `||`.
+- [ ] **Step 6: The new-tab link control.** Create `ExternalLink.vue` in `components/controls/`: a link that opens in a new tab, built as `Flex tag="a" inline align="center" gap="x-small"` with `:href`, `target="_blank"` and `rel="noopener"`, its default slot, then a `VisuallyHidden` ` (opens in a new tab)`, then `IconExternalLink` at `size="default"` when its `icon` prop is set. Props: `href` (String, required, `The address the link opens in a new tab.`) and `icon` (Boolean, `Whether the link ends with the external link icon.`). Search `external-link` in `web/src` before naming any class. `AboutModal` uses it for the License link and, with `icon`, the Source link, and `.about-modal-link` is removed.
+- [ ] **Step 7: The identity reads its own state.** Rename `useUserMenu.js` to `useUserMenuDropdown.js` (the composable of `UserMenuDropdown.vue`), and its module-level `items` constant to `ITEMS` (the returned key stays `items`). Create `useUserMenuIdentity.js`, which returns the handle and name from `useMeta()` (`meta.value?.me`), with `@returns` docs. `UserMenuIdentity` reads them from it and keeps only the `phone` prop, which the `prepend-item` slot gives. Its padding becomes `var(--space-1-5) 10px var(--space-2)`; the 10 px matches the rows' horizontal padding in `DropMenuRow.vue`, which has no token.
+- [ ] **Step 8: Key caps out of the accessible name.** In `DropMenuRow.vue`, the row's `KeyCombo` takes `aria-hidden="true"`, and the row takes `aria-keyshortcuts` built from `row.kbd`: the tokens joined with `+`, with `Mod` written `Meta` on a Mac and `Control` elsewhere (`usePlatform().isMac`), so the rows read `Keyboard shortcuts` and `Settings` to a screen reader.
+- [ ] **Step 9: Comments.** In `DropMenuRow.vue`, the comment `A row's shortcut sits at its end` becomes `A row's shortcut is drawn at its end`. In `useDropMenu.js`, the comment above the new action-menu branch of `triggerKeydown` gives the reason: Down and Up on a closed menu button open it on its first or last item, as the menu button pattern has them. In `internal/httpserver/api.go`, the doc comment of `meta` names the version.
+- [ ] **Step 10: Tests.** In `web/tests/UserMenuDropdown.test.js`, keep only the case with no identity (the state a browser cannot reach) and drop the two cases with an identity, which the Manual covers. Run:
+
+  ```
+  cd web
+  npx vitest run tests/UserMenuDropdown.test.js tests/DefaultLayout.test.js tests/DropMenu.test.js tests/Sheet.test.js tests/Card.test.js tests/Button.test.js
+  npx eslint . --max-warnings 0
+  npx stylelint "src/**/*.{vue,css}"
+  npx cspell --no-progress
+  cd ..
+  gofmt -l internal
+  go test ./internal/httpserver/
+  ```
+
+  Expect every test to pass and no lint, style or spelling problem. Run `tests/Sheet.test.js` and `tests/Card.test.js` only if they exist.
+- [ ] **Step 11: Commit** each step that changes code on its own, with imperative subjects such as `fix: add lioneil to the spelling words`, `feat: give buttons a rounded prop`, `feat: remove the shortcuts and settings buttons from the app bar`, `fix: show the user menu title over the avatar`, `fix: match the about modal to its design`, `feat: add a link control that opens a new tab`, `refactor: let the identity rows read their own state`, `fix: keep key caps out of menu row names`, `docs: explain the menu trigger keys`, `test: keep only the no identity case`.
+
+### Task 7: the README screenshots
 
 **Kind:** peripheral (docs images)
 **Breaking cases:** N/A: images, compared by eye with the old ones.
@@ -267,11 +304,11 @@ Run on a stamped build in a scratch project, driving headless Chrome over the De
    ```
 
    Open http://127.0.0.1:7790/ in the browser. (criteria 1, 8)
-2. Expect the app bar's end to read, in order: the sprint chip, the live status, the Keyboard shortcuts button, the Settings gear, then a 30 px button showing `JL` in a 24 px avatar, with the accessible name `User menu, signed in as lioneil` and `aria-expanded="false"`. Expect the sidebar to end after Coming Soon's rows, with no user row. (criteria 1, 8)
-3. Hover the user menu button: expect the ghost button's hover fill. Tab to it from the Settings gear: expect its focus ring. (criterion 1)
+2. Expect the app bar's end to read, in order: the sprint chip, the live status, then a round 30 px button showing `JL` in a 24 px avatar, with the accessible name `User menu, signed in as lioneil` and `aria-expanded="false"`. Expect the sidebar to end after Coming Soon's rows, with no user row. (criteria 1, 8)
+3. Hover the user menu button: expect a round hover fill, and the tooltip `User menu` from the element under the pointer (`document.elementFromPoint` at the avatar's center has the title `User menu`). Tab to it from the live status: expect a round focus ring. Expect no Keyboard shortcuts button and no Settings gear in the app bar. (criteria 1, 8)
 4. Click the button: expect the menu below it, its right edge 8 px from the window's edge, `aria-expanded="true"`, the menu named `Signed in as lioneil, John Lioneil Dionisio`, and in order `lioneil` with `John Lioneil Dionisio` under it, a separator, Keyboard shortcuts with `?`, Settings with `Ctrl` `,`, About, and GitHub with the external link icon, each with its icon, as the mockup's section 2 shows. (criteria 2, 3, 4)
 5. Press Escape: expect the menu closed and focus on the button. Press Down: expect the menu open with Keyboard shortcuts focused. Press Up from Keyboard shortcuts: expect GitHub focused (wrap). Press Home, then End: expect Keyboard shortcuts, then GitHub. Press Escape, then Up on the button: expect the menu open on GitHub. (criterion 5)
-6. Press Tab with the menu open: expect the menu closed. Open it, then click outside it on the board: expect it closed and focus on the button. (criterion 5)
+6. Press Tab with the menu open: expect the menu closed. Open it, then click outside it on an empty part of the board: expect it closed, with focus where the click landed (the page body). (criterion 5)
 7. Open the menu and pick Keyboard shortcuts with Enter: expect the menu closed, then the Keyboard shortcuts modal with focus in it. Press Escape: expect focus on the user menu button. (criteria 4, 5)
 8. Open the menu and pick Settings with a click: expect the Settings modal. Press Escape: expect focus on the user menu button. (criteria 4, 5)
 9. Open the menu, focus GitHub, and press Space: expect one new tab at https://github.com/lioneil/diskette and the menu closed. Repeat with Enter, and with a click: one new tab each time. Expect the GitHub row's accessible name `GitHub (opens in a new tab)`. (criterion 4)
@@ -280,7 +317,7 @@ Run on a stamped build in a scratch project, driving headless Chrome over the De
 12. Click `GNU GPL v3.0 only`: expect a new tab at https://github.com/lioneil/diskette/blob/main/LICENSE. Click `github.com/lioneil/diskette`: expect a new tab at https://github.com/lioneil/diskette. (criterion 6)
 13. Click `Close`: expect the modal closed and focus on the user menu button. (criterion 6)
 14. Open the About modal in the Dark, Retro light and Retro dark themes: expect the mark, the text and the links readable in each. (criterion 6)
-15. Resize to 390 by 844 and reload: expect the app bar without a sideways scroll, the Keyboard shortcuts button hidden as before, and the user menu button at the end. Tap it: expect the bottom sheet with its grabber over a scrim, the identity and the four rows at a finger's height, as the mockup's section 4 shows. Tap the scrim: expect the sheet closed. (criterion 9)
+15. Resize to 390 by 844 and reload: expect the app bar without a sideways scroll, no Keyboard shortcuts button or Settings gear, and the user menu button at the end. Tap it: expect the bottom sheet with its grabber over a scrim, the identity and the four rows at a finger's height, as the mockup's section 4 shows. Tap the scrim: expect the sheet closed. (criterion 9)
 16. At 390 by 844, open About from the sheet: expect the modal as the phone's bottom sheet, its text and links wrapping with no sideways scroll, as the mockup's section 5 shows at 390 px. (criteria 6, 9)
 17. In another shell, read the meta and expect the stamped version:
 
@@ -330,7 +367,7 @@ Run on a stamped build in a scratch project, driving headless Chrome over the De
    /tmp/claude-1000/s/558495406674/scratchpad/user-menu/diskette serve --port 7790
    ```
 
-2. Open http://127.0.0.1:7790/ and expect the round `JL` button at the right end of the app bar, after the gear, and no user row at the foot of the sidebar.
+2. Open http://127.0.0.1:7790/ and expect the round `JL` button at the right end of the app bar, after the live status, with no keyboard or gear button beside it, and no user row at the foot of the sidebar.
 3. Click the `JL` button and expect the menu: `lioneil` with `John Lioneil Dionisio` under it, a line, then Keyboard shortcuts `?`, Settings `Ctrl ,`, About, and GitHub with the external link icon.
 4. Click Settings and expect the Settings modal. Press Escape and expect the focus ring on the `JL` button.
 5. Press Enter to open the menu, press Up and expect GitHub highlighted, then press Escape.
