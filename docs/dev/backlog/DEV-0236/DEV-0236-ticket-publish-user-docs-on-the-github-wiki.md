@@ -40,6 +40,7 @@ Write the user documentation on the repository's GitHub wiki, which is enabled a
   - `_Sidebar.md` with the page list, and `_Footer.md` saying the pages are edited through pull requests to `docs/github-wiki/`.
 - Each fact on a page is checked against the code or a run of the built binary, and each command shown runs as written in a scratch project.
 - The README's nav gets a link to the wiki, and its sections link to the matching pages.
+- Open question, settled when this ticket starts: whether the contributor wiki, `docs/wiki/`, is published too. Its 36 pages would need the sync to give each a unique name (four `README.md`, two `jsdoc.md` and two `linting.md` collide once folders are dropped), rewrite its 228 relative links to wiki links, and handle its links into the code, which have no wiki page. GitHub already renders `docs/wiki/` in the repository with every link working. Publishing it adds about 2 points.
 - Needs the user, once: save a first page of the wiki in the browser, because GitHub creates the wiki's git repository only then; and tick Restrict editing to collaborators only in Settings, General, Features, so the sync never overwrites an outside edit.
 
 ### Done when
@@ -52,4 +53,3 @@ Write the user documentation on the repository's GitHub wiki, which is enabled a
 ### Out of Scope
 
 - Diskette's own wiki feature for projects, planned for v1.
-- Contributor documentation, which stays in `docs/wiki/`.
