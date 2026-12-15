@@ -255,6 +255,8 @@ Covered by: the next Dependabot patch pull request (Done when item 7).
 
 Covered by: User Testing Guide step 4.
 
+Amended 2026-12-15: the CI badge is removed again, since `ci.yml` no longer runs on `main` and the badge would show the run of 2026-10-28 forever; DEV-0190 adds a latest-release badge. The Development section records the Update branch step for a Dependabot pull request left behind by its batch.
+
 ### Task 6: Make the checks pass on three systems
 
 **Kind:** core (fixes to the Go code or tests that the runs expose)
@@ -332,7 +334,7 @@ Covered by: the hook driven with the favicon commit `79bab08a` (refused, naming 
 5. `gh api repos/lioneil/diskette/rulesets --jq '.[].name'`: expect `main`, and the blocked throwaway pull request from Task 7 Step 3.
 6. The next Dependabot patch pull request: expect it merged by `github-actions` after its checks pass, or record that it is pending.
 7. `curl -s -o /dev/null -w '%{http_code}' https://github.com/lioneil/diskette` with no credentials: expect `200`; `curl -s https://raw.githubusercontent.com/lioneil/diskette/main/LICENSE | head -2`: expect the GPL heading.
-8. `curl -s https://github.com/lioneil/diskette/actions/workflows/ci.yml/badge.svg?branch=main | grep -o 'passing\|failing'`: expect `passing` once the branch is merged.
+8. `grep -c 'actions/workflows/ci.yml/badge' README.md`: expect `0`, and `grep -c 'local--first' README.md`: expect `0`.
 
 ## User Testing Guide
 
@@ -349,7 +351,7 @@ Covered by: the hook driven with the favicon commit `79bab08a` (refused, naming 
 1. Open https://github.com/lioneil/diskette/blob/main/docs/wiki/work/third-party-licenses.md and expect the summary table with no conflict.
 2. Read the secret scan line in the pull request description.
 3. Open the pull request's Checks tab and expect four green checks: `web`, `test (ubuntu-latest)`, `test (macos-latest)`, `test (windows-latest)`.
-4. Open the README on the pull request's branch and expect the CI badge first in the row and no `local-first` badge.
+4. Open the README on the pull request's branch and expect no CI badge and no `local-first` badge in the row, and the Dependabot step in the Development section.
 5. Open Settings, Rules, Rulesets and expect `main` with Require status checks to pass listing the four checks.
 6. In a signed-out window, open https://github.com/lioneil/diskette and expect the README, the GPL-3.0 license badge in the About panel, and `LICENSE`.
 

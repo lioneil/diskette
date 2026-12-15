@@ -63,6 +63,8 @@ Build the static `diskette` binary for Linux, macOS and Windows on amd64 and arm
   The runners are `ubuntu-latest` and `ubuntu-24.04-arm` (Linux amd64 and arm64), `macos-15-intel` and `macos-latest` (macOS amd64 and arm64), `windows-latest` and `windows-11-arm` (Windows amd64 and arm64). The arm runners are free only for public repositories, so the first full run waits for the repository to be public (DEV-0189). `diskette --version` must print the tag without its `v`.
 - Add a `release` section to `docs/wiki/work/` stating how to cut a release: tag `vX.Y.Z` on `main`, watch the workflow, check the release page.
 
+- README: add a latest-release badge to the badge row, `https://img.shields.io/github/v/release/lioneil/diskette?include_prereleases`, linking to the releases page. The README has no CI badge, since CI runs only on pull requests.
+
 ### Done when
 
 - [ ] `diskette --version` prints `diskette dev` from `make build` and `diskette 0.1.0` from a build with `VERSION=0.1.0 make release`, checked by running both binaries.
