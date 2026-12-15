@@ -293,7 +293,7 @@ What the tools do, proven by running them against this repository with output in
 - Consumes: the artifacts of Task 3 in `dist/`, and these runner labels: `ubuntu-latest`, `ubuntu-24.04-arm`, `macos-15-intel`, `macos-latest`, `windows-latest`, `windows-11-arm`. All six appear in `actions/runner-images`'s README, but the first tag run is what proves them for this repository.
 - Produces: the workflow artifact `release-assets` (six archives and `checksums.txt`) and, on success, a GitHub release for the tag.
 
-- [ ] **Step 1: Write `.github/workflows/release.yml`:**
+- [x] **Step 1: Write `.github/workflows/release.yml`:**
 
   ```yaml
   name: release
@@ -422,15 +422,15 @@ What the tools do, proven by running them against this repository with output in
   ```
 
   The checks that cannot run locally (the Windows unpack and the `.exe` lookup through bash on Windows, where `"$PWD/bin/diskette"` resolves to `diskette.exe`) are what the first tag run proves.
-- [ ] **Step 2: Lint it:**
+- [x] **Step 2: Lint it:**
 
   ```
   ~/go/bin/actionlint
   ```
 
   Expect no output.
-- [ ] **Step 3: Confirm the action's inputs.** The latest goreleaser-action tag is `v7.3.0` (`gh api repos/goreleaser/goreleaser-action/releases/latest --jq .tag_name`), and its `action.yml` at `v7` takes `distribution`, `version` (default `~> v2`), `args` and `workdir`, which are the inputs the step uses.
-- [ ] **Step 4: Commit:**
+- [x] **Step 3: Confirm the action's inputs.** The latest goreleaser-action tag is `v7.3.0` (`gh api repos/goreleaser/goreleaser-action/releases/latest --jq .tag_name`), and its `action.yml` at `v7` takes `distribution`, `version` (default `~> v2`), `args` and `workdir`, which are the inputs the step uses.
+- [x] **Step 4: Commit:**
 
   ```
   git add .github/workflows/release.yml
@@ -446,7 +446,7 @@ What the tools do, proven by running them against this repository with output in
 - Create: `docs/wiki/work/releases.md`
 - Modify: `README.md`
 
-- [ ] **Step 1: Write `docs/wiki/work/releases.md`**, with a short opening paragraph and these parts, in prose and fenced commands: how a release is built (the tag runs `release.yml`: GoReleaser builds six binaries, each runs the smoke commands on its own platform, and `publish` creates the release only when all six pass); **Cut a release**, numbered: make sure `main` has the commit and its checks pass, then tag and push it:
+- [x] **Step 1: Write `docs/wiki/work/releases.md`**, with a short opening paragraph and these parts, in prose and fenced commands: how a release is built (the tag runs `release.yml`: GoReleaser builds six binaries, each runs the smoke commands on its own platform, and `publish` creates the release only when all six pass); **Cut a release**, numbered: make sure `main` has the commit and its checks pass, then tag and push it:
 
   ```
   git switch main
@@ -456,14 +456,14 @@ What the tools do, proven by running them against this repository with output in
   ```
 
   then watch the run with `gh run watch`, then open the releases page and check it lists the seven files above; **Pre-releases**: a tag with a hyphen such as `v0.1.0-rc.1` publishes as a pre-release and the release page marks it so, and `--version` prints `0.1.0-rc.1`; **When a run fails**: a failed smoke job stops `publish`, so no release exists; fix the cause on a branch, delete the tag with `git push origin :refs/tags/v0.1.0` after `gh release delete` if a release was made, and tag again; **Build one locally**: `VERSION=0.1.0 make release` stamps the version into the one host binary, and `make build` prints `diskette dev`. Use plain full sentences with no fragments and no dash punctuation.
-- [ ] **Step 2: Add the badge** in `README.md`, in the row under the logo after the `MCP` badge:
+- [x] **Step 2: Add the badge** in `README.md`, in the row under the logo after the `MCP` badge:
 
   ```
   [![Latest release](https://img.shields.io/github/v/release/lioneil/diskette?include_prereleases)](https://github.com/lioneil/diskette/releases)
   ```
 
   The README has no CI badge (CI runs on pull requests only), and its Installation section stays as it is until the install script ticket changes it.
-- [ ] **Step 3: Commit:**
+- [x] **Step 3: Commit:**
 
   ```
   git add docs/wiki/work/releases.md README.md
@@ -475,15 +475,15 @@ What the tools do, proven by running them against this repository with output in
 **Kind:** peripheral (verification of Tasks 1 to 4 together)
 **Breaking cases:** the notices must be inside each archive (targets a `files` entry that does not match the hook's output name, which would generate the file and leave it out); the working tree must stay clean after the build (targets a generated file that is not ignored, which fails GoReleaser's dirty check on a real tag).
 
-- [ ] **Step 1: Install GoReleaser v2** into the scratchpad if it is not there (see Task 3 Step 2).
-- [ ] **Step 2: Run the snapshot build** from the repository root. It runs both `before` hooks, so it takes a few minutes:
+- [x] **Step 1: Install GoReleaser v2** into the scratchpad if it is not there (see Task 3 Step 2).
+- [x] **Step 2: Run the snapshot build** from the repository root. It runs both `before` hooks, so it takes a few minutes:
 
   ```
   /tmp/claude-1000/s/558495406674/scratchpad/bin/goreleaser release --snapshot --clean
   ```
 
   Expect `release succeeded`. A snapshot with no tag is named `0.0.0-SNAPSHOT-<short sha>` (the repository has no tags).
-- [ ] **Step 3: Check the output** in `dist/`:
+- [x] **Step 3: Check the output** in `dist/`:
 
   ```
   ls dist/*.tar.gz dist/*.zip dist/checksums.txt
@@ -496,19 +496,19 @@ What the tools do, proven by running them against this repository with output in
   ```
 
   Expect: six archives (four `.tar.gz`, two `.zip`) and `checksums.txt`; `OK` on six lines; the tar listing `LICENSE`, `README.md`, `THIRD-PARTY-NOTICES.txt`, `diskette`; the zip listing the same with `diskette.exe`; `diskette 0.0.0-SNAPSHOT-<sha>`; `ELF 64-bit LSB executable, x86-64, ... statically linked`; and `git status --short` showing no `THIRD-PARTY-NOTICES.txt`, `dist/` or `web/dist` entry.
-- [ ] **Step 4: Check the notices file in an archive**: extract it from the Linux archive and count its parts as in Task 2 Step 5 (24 `module` headings, 89 npm packages, the OFL line).
+- [x] **Step 4: Check the notices file in an archive**: extract it from the Linux archive and count its parts as in Task 2 Step 5 (24 `module` headings, 89 npm packages, the OFL line).
 
   ```
   tar -xzf dist/diskette_*_linux_amd64.tar.gz -C /tmp/claude-1000/s/558495406674/scratchpad/out THIRD-PARTY-NOTICES.txt
   ```
 
-- [ ] **Step 5: Remove the build output** the snapshot made, which is gitignored: `rm -rf dist/*` and `make build` to restore the unstamped binary. Nothing is committed in this task.
+- [x] **Step 5: Remove the build output** the snapshot made, which is gitignored: `rm -rf dist/*` and `make build` to restore the unstamped binary. Nothing is committed in this task.
 
 ### Testing
 
-- [ ] **Unit** · `internal/cli/root_test.go`: `TestVersionFlagPrintsTheVersion` passes (`go test ./internal/cli -run TestVersionFlagPrintsTheVersion -v`), and `go test ./...` still passes.
-- [ ] **Feature** · N/A: the snapshot build below is the end-to-end check of this phase, and the workflow runs of Phase 2 check `release.yml`.
-- [ ] **Verification** · Done when items 1, 2 and 8, and the local half of items 3 and 4 (six archives, `sha256sum -c`, `file` on the Linux binary). Tick when Task 1 Step 5 and Task 6 Steps 2 to 4 hold on fresh runs.
+- [x] **Unit** · `internal/cli/root_test.go`: `TestVersionFlagPrintsTheVersion` passes (`go test ./internal/cli -run TestVersionFlagPrintsTheVersion -v`), and `go test ./...` still passes.
+- [x] **Feature** · N/A: the snapshot build below is the end-to-end check of this phase, and the workflow runs of Phase 2 check `release.yml`.
+- [x] **Verification** · Done when items 1, 2 and 8, and the local half of items 3 and 4 (six archives, `sha256sum -c`, `file` on the Linux binary). Tick when Task 1 Step 5 and Task 6 Steps 2 to 4 hold on fresh runs. Evidence: snapshot release succeeded, six archives, `sha256sum -c` six OK, `file` reports statically linked, notices 24 modules and 89 npm packages and the OFL text, `go test ./...` passes.
 
 ##### Manual *(covers VP-7 locally, Done when items 1, 3, 4, 8)*
 
