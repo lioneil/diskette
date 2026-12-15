@@ -5,7 +5,7 @@ priority: Low
 reporter: lioneil
 points: 3
 created: 2026-11-02T08:58:56+08:00
-updated: 2026-12-13T23:24:43+08:00
+updated: 2026-12-15T16:37:11+08:00
 rank: 24562
 parent: DEV-0173
 labels: [v1]
@@ -28,11 +28,11 @@ As someone working in a diskette project, I want diskette to keep local working 
 
 ### Acceptance Criteria
 
-1. [ ] **Given** a folder that is not a diskette project, **when** the user runs `diskette init`, **then** `<root>/.gitignore` exists in the tickets folder and holds `**/artifacts/`, `**/sdd/` and `**/progress/`, and `git status` shows no file under any ticket's `artifacts/`, `sdd/` or `progress/` folder, at any depth.
+1. [ ] **Given** a folder that is not a diskette project, **when** the user runs `diskette init`, **then** `<root>/.gitignore` exists in the tickets folder and holds `**/artifacts/`, `**/sdd/` and `**/<kind>/` for each kind in `local_kinds` (`**/progress/` by default), and `git status` shows no file under any ticket's `artifacts/`, `sdd/` or `progress/` folder, at any depth.
 2. [ ] **Given** `diskette init`, **then** the repository's root `.gitignore` is left as it was, or is not created when the folder has none.
 3. [ ] **Given** a project whose root `.gitignore` has no `/docs/dev/**/progress/*` line, **when** the user runs `diskette doc <CODE> progress`, **then** the root `.gitignore` is unchanged and the progress document is still ignored by git.
 4. [ ] **Given** a project whose `config.yml` names more local kinds in `local_kinds`, **then** the tickets folder's `.gitignore` lists `**/<kind>/` for each of them, and adding a document of a kind missing from the file adds its line there.
-5. [ ] **Given** an existing project that ignores its local kinds through the root `.gitignore`, **when** the user runs `diskette doctor --fix`, **then** the tickets folder's `.gitignore` gets the lines it is missing and the old `/<root>/**/<kind>/*` lines are removed from the root file; `diskette doctor` without `--fix` reports them.
+5. [ ] **Given** an existing project whose root `.gitignore` holds diskette's old `/<root>/**/<kind>/*` lines, **then** `diskette doctor` and `diskette check` report a `gitignore` problem, and **when** the user runs `diskette doctor --fix`, **then** the tickets folder's `.gitignore` gets `**/artifacts/`, `**/sdd/` and a `**/<kind>/` line for each old line, and the old lines are removed from the root file. A tickets folder's `.gitignore` that lacks a line is never reported, since that can be the user's own edit.
 6. [ ] **Given** a tickets folder that already has a `.gitignore` with other lines, **then** init, doc and doctor add only the missing lines and keep the rest.
 
 ### Feature checklist
@@ -71,7 +71,7 @@ N/A
 
 #### Empty, loading and error states
 
-A `.gitignore` that cannot be written fails `diskette init` with the path and the operating system's message, before the column folders are created, and fails `diskette doc` before the document is written.
+A `.gitignore` that cannot be written fails `diskette init` with the path and the operating system's message, before the column folders are created, and fails `diskette doc` before the document is written. The `gitignore` problem reads `.gitignore keeps local ticket folders out of git with old lines; diskette doctor --fix moves them to docs/dev/.gitignore`, with the tickets folder's path in place of `docs/dev`.
 
 #### Live updates
 
@@ -87,7 +87,7 @@ N/A
 
 #### Documentation
 
-The README's getting-started section says what `diskette init` writes, including the tickets folder's `.gitignore`.
+The README's "How tickets are stored" section shows the tickets folder's `.gitignore` in its project tree and says what it ignores, including that a column folder named `artifacts`, `sdd` or a local kind would be ignored too.
 
 ### Out of Scope
 
@@ -98,4 +98,8 @@ The README's getting-started section says what `diskette init` writes, including
 
 - Where: `internal/config/config.go`, `InitAt` and `Config.IgnoreKind`; `internal/domain/docs.go`, `Service.docSlot`; `internal/cli/doctor.go` for the migration.
 - This repo's root `.gitignore` has the `/docs/dev/**/progress/*` line; `diskette doctor --fix` moves it once this ships.
-- Open question: whether this repo's own `docs/sdd/` should move under the ticket folders once the rule exists.
+- Open questions: none. This repo's own `docs/sdd/` stays as it is: it has its own `.gitignore`, and folders outside the tickets folder are out of scope.
+
+### Amendments
+
+- 2026-12-15, design: criterion 5 changed from "the tickets folder's `.gitignore` gets the lines it is missing ... `diskette doctor` without `--fix` reports them" to a `gitignore` problem that `doctor` and `check` report only while the root `.gitignore` holds diskette's old lines, which `doctor --fix` moves. A tickets folder's `.gitignore` that lacks a line can be the user's own edit, and `check` and `doctor` report no state only a hand edit makes. Like the merge driver problem, the report fails `check`, and so a pre-push hook that runs it, until `doctor --fix` runs once after an upgrade. Criterion 1 names the local kinds from `local_kinds`. The open question is settled, and the Documentation item names the README section and the column-name caveat.
