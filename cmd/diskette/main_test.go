@@ -45,7 +45,7 @@ func TestParallelCreatesMintDistinctCodes(t *testing.T) {
 		t.Fatalf("init: %v\n%s", err, out)
 	}
 
-	// Windows starts a process slowly, so twenty at once outlast the lock's five second wait on a CI runner.
+	// On the Windows runner, twenty creates at once outlast the lock's five second wait.
 	n := 20
 	if runtime.GOOS == "windows" {
 		n = 6
