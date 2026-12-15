@@ -124,7 +124,7 @@ Runs on the public repository.
 **Kind:** peripheral (CI configuration)
 **Breaking cases:** a second push to the same branch while a run is going (targets a missing `concurrency` cancel); a `test` job that runs while `web` failed (targets a skipped required check that counts as passing, which the required `web` context closes)
 
-- [x] **Step 1: Triggers and concurrency.** `on:` takes `push`, `pull_request`, `workflow_dispatch` and `workflow_call`, and the comment above it says it runs on every push and pull request on three systems. Add:
+- [x] **Step 1: Triggers and concurrency.** `on:` takes `pull_request`, `push` with `branches: [main]`, and `workflow_dispatch`, and the comment above it says it runs on every pull request and every push to main on three systems. Add:
 
   ```yaml
   concurrency:
@@ -132,7 +132,7 @@ Runs on the public repository.
     cancel-in-progress: true
   ```
 
-  A `push` and a `pull_request` run on the same commit share no ref (`refs/heads/X` and `refs/pull/N/merge`), so both run; that is expected.
+  Amended 2026-12-15: `push` ran on every branch at first, so each pull request commit ran the matrix twice; the user chose `push` on `main` only, and `workflow_call` went with it.
 - [x] **Step 2: The `web` job** on `ubuntu-latest`, `timeout-minutes: 15`, `defaults.run.shell: bash`: checkout, setup-node with the `.nvmrc` and npm cache as today, then today's steps Web dependencies, Web lint, Lint rule specs, Web unit tests and Web build, then upload `web/dist` as the artifact `web-dist` (`actions/upload-artifact`, `retention-days: 1`).
 - [x] **Step 3: The `test` job**, `needs: web`, `name: test (${{ matrix.os }})`, `strategy.fail-fast: false`, `strategy.matrix.os: [ubuntu-latest, macos-latest, windows-latest]`, `runs-on: ${{ matrix.os }}`, `timeout-minutes: 20`, `defaults.run.shell: bash`: checkout, download `web-dist` into `web/dist`, setup-go from `go.mod`, then today's Format, Vet, Test and Build steps as written.
 - [x] **Step 4: Lint the workflows:**
@@ -264,8 +264,8 @@ Result, 2026-12-15: seven causes fixed, one commit each. One was a product bug: 
 ##### Manual *(covers Done when items 1, 4 to 9)*
 
 1. `gh api repos/lioneil/diskette --jq .license.spdx_id`: expect `GPL-3.0`.
-2. `gh run list --workflow ci.yml --branch chore/DEV-0189-ci-three-oses-and-go-public --limit 5`: expect runs with event `push` and `pull_request`.
-3. Push two commits a few seconds apart; expect the first run's conclusion `cancelled`.
+2. `gh run list --workflow ci.yml --branch chore/DEV-0189-ci-three-oses-and-go-public --limit 5`: expect only `pull_request` runs after the trigger change; after the merge, `gh run list --workflow ci.yml --branch main --event push --limit 1` shows the run on `main`.
+3. Push two commits to the pull request a few seconds apart; expect the first `pull_request` run's conclusion `cancelled`.
 4. `gh pr checks`: expect `web`, `test (ubuntu-latest)`, `test (macos-latest)` and `test (windows-latest)` all `pass` on the head commit.
 5. `gh api repos/lioneil/diskette/rulesets --jq '.[].name'`: expect `main`, and the blocked throwaway pull request from Task 7 Step 3.
 6. The next Dependabot patch pull request: expect it merged by `github-actions` after its checks pass, or record that it is pending.

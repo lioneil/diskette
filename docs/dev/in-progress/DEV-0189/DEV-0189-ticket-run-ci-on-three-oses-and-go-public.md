@@ -16,7 +16,7 @@ sprint: SPRINT-0009
 
 ### Summary
 
-License the code, run CI on Linux, macOS and Windows for every push and pull request, require those checks on `main`, and make the repository public. The repository has no `LICENSE` file, and `.github/workflows/ci.yml` runs only on `workflow_dispatch` and `workflow_call`, on `ubuntu-latest`, because the private repository's Actions minutes ran out; public repositories run Actions without that limit. This is item 3 of DEV-0173.
+License the code, run CI on Linux, macOS and Windows for every pull request and every push to `main`, require those checks on `main`, and make the repository public. The repository has no `LICENSE` file, and `.github/workflows/ci.yml` runs only on `workflow_dispatch` and `workflow_call`, on `ubuntu-latest`, because the private repository's Actions minutes ran out; public repositories run Actions without that limit. This is item 3 of DEV-0173.
 
 ### Impact
 
@@ -30,7 +30,7 @@ License the code, run CI on Linux, macOS and Windows for every push and pull req
 - License: add `LICENSE` with the unmodified text of the license the user picks before the build (GPL-3.0-or-later is recommended; every Go and npm dependency checked is MIT, BSD or Apache-2.0, which GPL-3.0 accepts), with the copyright line the user gives, and a `License` section to `README.md` with one line naming it. No per-file headers, since the root `LICENSE` covers the repository.
 - Third-party check before the flip: confirm every Go dependency in `go.mod` and every npm dependency in `web/package-lock.json` is compatible with the chosen license, and that the fonts, icons and illustrations in `web/` carry licenses that allow redistribution. Record the result as a table in a wiki page, `docs/wiki/work/third-party-licenses.md`. DEV-0070 already cleared the npm audit findings.
 - History check before the flip: run a secret scan over all commits (`gitleaks detect` or `trufflehog git file://.`) and read the result. The repository has 541 commits and a `.env` entry in `.gitignore`, and anything found is removed from history or rotated before the repository is public.
-- CI workflow: change `ci.yml` to run `on: push`, `pull_request`, `workflow_dispatch` and `workflow_call`, with `concurrency` keyed on the workflow and ref and `cancel-in-progress: true`. Split it into two jobs:
+- CI workflow: change `ci.yml` to run on `pull_request`, on `push` to `main` only, and on `workflow_dispatch`, with `concurrency` keyed on the workflow and ref and `cancel-in-progress: true`. Split it into two jobs:
   - `web`, on `ubuntu-latest`: `npm ci`, lint, lint rule specs, unit tests and `npm run build`, then uploads `web/dist` as an artifact. `web/embed.go` embeds `all:dist`, so the Go jobs need it.
   - `test`, a matrix over `ubuntu-latest`, `macos-latest` and `windows-latest`, named `test (${{ matrix.os }})`, with `needs: web`: downloads the `web/dist` artifact, then `gofmt`, `go vet ./...`, `go test ./...` and `go build -o dist/ ./cmd/diskette`. The jobs keep `shell: bash`, so the existing format step runs on Windows through Git Bash. `.gitattributes` has `* text=auto eol=lf`, so checkouts on Windows keep LF endings.
 - Expect Windows and macOS to expose failures the Linux run never saw (path separators in tests, file locking in `github.com/gofrs/flock`, the `testscript` scripts). Fix each in this ticket; a test that cannot run on an OS is skipped with a stated reason and a ticket for it.
@@ -61,9 +61,13 @@ License the code, run CI on Linux, macOS and Windows for every push and pull req
 - [ ] `LICENSE` exists in the repository root with the license text, the README names it, and GitHub shows the license badge on the repository page.
 - [ ] `docs/wiki/work/third-party-licenses.md` lists every Go and npm dependency and every font and icon source with its license, and none conflicts with the chosen license.
 - [ ] A secret scan of the full history reports no findings, or each finding is resolved and noted in the pull request.
-- [ ] A push to any branch and a pull request each start `ci.yml`, and a second push to the same branch cancels the first run.
+- [ ] A pull request and a push to `main` each start `ci.yml`, and a second push to the same pull request cancels the first run.
 - [ ] On the same commit, `web`, `test (ubuntu-latest)`, `test (macos-latest)` and `test (windows-latest)` all pass: the Actions run shows four green checks.
 - [ ] `.github/rulesets/main.json` holds the `required_status_checks` rule above, the ruleset is applied, and a pull request with a failing check shows the merge button blocked.
 - [ ] A Dependabot patch pull request still merges on its own after the checks pass (watched once, or shown on the next Dependabot run).
 - [ ] The repository's visibility is Public, and a signed-out browser opens `https://github.com/lioneil/diskette` and reads the README and the `LICENSE`.
 - [ ] The README's badge row shows the `ci.yml` status for `main`, and the `local-first | markdown in git` badge is gone.
+
+### Amendments
+
+- 2026-12-15, implementation: Done when item 4 changed from "A push to any branch and a pull request each start `ci.yml`, and a second push to the same branch cancels the first run" to "A pull request and a push to `main` each start `ci.yml`, and a second push to the same pull request cancels the first run". With `push` on every branch, each commit on a pull request ran the whole matrix twice, once per event; the user chose to run `push` on `main` only. `workflow_call` is dropped as well, since the Dependabot workflow no longer calls `ci.yml`.
