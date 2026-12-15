@@ -5,11 +5,11 @@
 <br />
 <br />
 
+[![CI](https://github.com/lioneil/diskette/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/lioneil/diskette/actions/workflows/ci.yml?query=branch%3Amain)
 [![License: GPL-3.0-only](https://img.shields.io/badge/license-GPL--3.0--only-blue)](LICENSE)
 ![Go 1.26](https://img.shields.io/badge/Go-1.26-00ADD8)
 ![Vue 3](https://img.shields.io/badge/Vue-3-42B883)
 ![MCP](https://img.shields.io/badge/MCP-server-705393)
-![Local first](https://img.shields.io/badge/local--first-markdown%20in%20git-4C994F)
 
 <p><strong>A local-first issue tracker that keeps its tickets as markdown files in your git repo.</strong> It gives developers who manage their work in Git a kanban board, sprints, and a backlog, while its CLI and MCP server let AI agents work alongside them using the same tickets.</p>
 
