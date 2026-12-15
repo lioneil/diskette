@@ -7,9 +7,10 @@ labels: [web, v1]
 points: 8
 sprint: SPRINT-0009
 created: 2026-12-15T06:51:57+08:00
-updated: 2026-12-15T19:36:02+08:00
+updated: 2026-12-15T21:26:42+08:00
 links: {relates: [DEV-0202, DEV-0190]}
 rank: 212992
+resolved: 2026-12-15T21:26:42+08:00
 ---
 
 ### Goal
@@ -92,7 +93,7 @@ N/A: the menu acts on the viewer, never on tickets.
 
 #### Documentation
 
-The README's Screenshots section shows the sidebar's footer row in four screenshots and the three theme shots; they are taken again once the row moves. The README has no other mention of the row.
+The README's Screenshots section shows the sidebar's footer row in four screenshots and the three theme shots. DEV-0241 takes them again. The README has no other mention of the row.
 
 ### Out of Scope
 
@@ -112,3 +113,4 @@ The README's Screenshots section shows the sidebar's footer row in four screensh
 - 2026-12-15, implementation: criterion 1 changed from "which makes the button 28 px" to "30 px with its border". The 28 px left out the button's 1 px border; the approved mockup's button also measures 30 px.
 - 2026-12-15, review: criterion 1 adds a round button, which the user asked for after the build: the square hover fill and focus ring around the round avatar are now circles. Criterion 5 changed from "Escape or a click outside closes the menu and returns focus to the button" to Escape returning focus and a click outside leaving it where the click lands; the user chose this over changing every menu on the board, and it matches the menu button pattern. The Keyboard shortcut and Components items name `KeyCombo` and `Avatar`, the parts the rows and the button draw, in place of `KeyHint` and `AvatarLabel`.
 - 2026-12-15, review: criterion 8 adds the removal of the app bar's Keyboard shortcuts button and Settings gear, which the user asked for after the build, since the menu's Keyboard shortcuts and Settings rows replace them; the Out of Scope line that deferred it is removed. The approved mockup still shows the two buttons, and the user's request supersedes it there. Both keep their keys (`?` and `Ctrl+,`) and their command palette entries.
+- 2026-12-15, sign-off: the Documentation item's screenshots moved to DEV-0241, which the user chose at sign-off over retaking them in this ticket, since the Inkwell demo project they show must be rebuilt first.

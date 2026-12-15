@@ -266,6 +266,8 @@ The whole ticket: the server's version, the menu, the About modal, the sidebar r
 
 ### Task 7: the README screenshots
 
+Moved to DEV-0241 at sign-off on 2026-12-15; the steps below stay as the record of the plan.
+
 **Kind:** peripheral (docs images)
 **Breaking cases:** N/A: images, compared by eye with the old ones.
 
@@ -280,9 +282,18 @@ The whole ticket: the server's version, the menu, the About modal, the sidebar r
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/UserMenuDropdown.test.js`: the identity and accessible names with `me` set and with `me` null. The existing suites for the changed files: `tests/DropMenu.test.js`, `tests/DropMenuList.test.js`, `tests/FieldChip.test.js`, `tests/DefaultLayout.test.js`, `tests/Sidebar.test.js`, `tests/SidebarColumns.test.js`, `tests/SettingsModal.test.js`; `go test ./internal/httpserver/ ./internal/cli/`.
-- [ ] **Feature** · N/A: no CLI script test covers the meta, and the board's behavior is proven in a real browser by the Manual below.
-- [ ] **Verification** · Criteria 1 to 9 of the ticket, through the Manual below.
+- [x] **Unit** · `web/tests/UserMenuDropdown.test.js`: the names and text with `me` null (the two cases with an identity were dropped in review, under Testing effort). The existing suites for the changed files: `tests/DropMenu.test.js`, `tests/DropMenuList.test.js`, `tests/FieldChip.test.js`, `tests/DefaultLayout.test.js`, `tests/Sidebar.test.js`, `tests/SidebarColumns.test.js`, `tests/SettingsModal.test.js`; `go test ./internal/httpserver/ ./internal/cli/`.
+- [x] **Feature** · N/A: no CLI script test covers the meta, and the board's behavior is proven in a real browser by the Manual below.
+- [x] **Verification** · Criteria 1 to 9 of the ticket. The Manual below was not driven as written by the controller: the user verified the build and signed off on 2026-12-15. The evidence besides the user's check is the whole-ticket review's headless Chrome run on 54d1b2e2 (stamped `0.1.0-rc.9`) and the fix round's run on its last commit:
+  - Criterion 1: pass. A 30 px button with the 24 px avatar after the live status, named `User menu, signed in as lioneil`; round hover fill and focus ring after the fix round; title `User menu` under the pointer.
+  - Criterion 2: pass. The menu opens below the button, 8 px from the window's right edge.
+  - Criterion 3: pass. The handle with the name under it, then a separator; the no-identity text through `web/tests/UserMenuDropdown.test.js`.
+  - Criterion 4: pass. The four rows with icons, the key caps, and GitHub opening one new tab on Space, Enter or a click.
+  - Criterion 5: pass. Picks close the menu first; Escape returns focus to the button; a click outside closes it (amended criterion).
+  - Criterion 6: pass. The About modal with the mark, the line on two lines at the body's width, the version and both links opening new tabs; Close returns focus to the button.
+  - Criterion 7: pass. `/api/v1/meta` answered `"version":"0.1.0-rc.9"` from the stamped build.
+  - Criterion 8: pass. No sidebar user row, and no Keyboard shortcuts button or Settings gear in the app bar.
+  - Criterion 9: pass. At 390 px the bottom sheet with its grabber over a scrim, and no sideways page scroll.
 
 ##### Manual *(covers criteria 1 to 9)*
 
@@ -339,6 +350,7 @@ Run on a stamped build in a scratch project, driving headless Chrome over the De
 
 ## User Testing Guide
 
+*Unrehearsed: the user verified the build and signed off before the rehearsal, in this session.*
 *Needs you: Walkthrough step 1 (starting the server in your terminal).*
 
 ### Setup
