@@ -190,8 +190,8 @@ Everything that ships, tested on this machine in a scratch project.
 - Consumes: `s.Me() (api.Me, error)`, `s.SetMe(handle string) (api.Me, error)`, `api.Me.Source` in `set`, `team`, `git`, `machine`, `as`; `a.badge(w io.Writer, kind badgeKind, message, hint string)`.
 - Produces: the `whoami` line `HANDLE (NAME), PHRASE` and, for sources `git` and `machine`, the warning `you are not on the team, so no ticket can be assigned to you` with its `team add` hint.
 
-- [ ] **Step 1: Add the badge case.** In `TestWriteBadge`, the case `{"plain warning with hint", false, true, badgeWarn, "you are not on the team, so no ticket can be assigned to you", "run diskette team add ada", "warning: you are not on the team, so no ticket can be assigned to you\nhint: run diskette team add ada\n"}`.
-- [ ] **Step 2: Implement.**
+- [x] **Step 1: Add the badge case.** In `TestWriteBadge`, the case `{"plain warning with hint", false, true, badgeWarn, "you are not on the team, so no ticket can be assigned to you", "run diskette team add ada", "warning: you are not on the team, so no ticket can be assigned to you\nhint: run diskette team add ada\n"}`.
+- [x] **Step 2: Implement.**
   - In `writeBadge`'s plain branch, the `badgeWarn` case prints `hint: HINT` on its own line after the warning when the hint is not empty, as the `badgeError` case does.
   - In `whoami.go`, a map from source to phrase:
 
@@ -209,14 +209,14 @@ Everything that ships, tested on this machine in a scratch project.
   - For sources `git` and `machine`, in both output modes, `a.badge(a.stderr, badgeWarn, "you are not on the team, so no ticket can be assigned to you", hint)`, where `hint` is `run diskette team add HANDLE --name "NAME"`, or `run diskette team add HANDLE` when `NAME == HANDLE`. The exit code stays 0.
   - `Short`: `Print the handle this clone acts as, or set it`.
   - `Long`: `Without HANDLE, prints the handle this clone acts as and where it came from: the handle set for this clone, else the team member whose email is git's user.email or whose name is git's user.name, else a handle made from git's user.email or user.name, else one made from the machine login. A handle made from git or the login is never written to a file, and no ticket can be assigned to it until it is on the team. With HANDLE, which must be on the team, sets it in .diskette/local.yml, which git ignores.`
-- [ ] **Step 3: Run the CLI tests.**
+- [x] **Step 3: Run the CLI tests.**
 
   ```
   go test ./internal/cli/ -run 'TestWriteBadge'
   go vet ./internal/cli/
   ```
 
-- [ ] **Step 4: Commit** with the subject `feat: say where the whoami identity came from`.
+- [x] **Step 4: Commit** with the subject `feat: say where the whoami identity came from`.
 
 Covered by: `TestWriteBadge`; Manual steps 3, 4, 8 and 9; User Testing Guide steps 2, 3 and 7.
 
@@ -233,7 +233,7 @@ Covered by: `TestWriteBadge`; Manual steps 3, 4, 8 and 9; User Testing Guide ste
 
 - Consumes: `meta.value.me`, `{handle, name, source}` or `null`, from `useMeta()` (`const me = computed(() => meta.value?.me)` at the top of the script).
 
-- [ ] **Step 1: Implement.** Beside `me`, a constant with a JSDoc line:
+- [x] **Step 1: Implement.** Beside `me`, a constant with a JSDoc line:
 
   ```js
   /** The words after the handle in the You are row, by where the identity came from, as diskette whoami prints them. */
@@ -245,7 +245,7 @@ Covered by: `TestWriteBadge`; Manual steps 3, 4, 8 and 9; User Testing Guide ste
   ```
 
   The "You are" row has three `DescriptionDetails` branches, each with `class="settings-modal-detail"`: `v-if="me && sourceText[me.source]"` shows `{{ me.handle }}, {{ sourceText[me.source] }}`; `v-else-if="me"` keeps today's `{{ me.handle }}, set with <code class="settings-modal-code">diskette whoami</code>`; `v-else` keeps today's `Nobody yet, set with <code class="settings-modal-code">diskette whoami</code>`.
-- [ ] **Step 2: Run the web checks.**
+- [x] **Step 2: Run the web checks.**
 
   ```
   cd web
@@ -254,7 +254,7 @@ Covered by: `TestWriteBadge`; Manual steps 3, 4, 8 and 9; User Testing Guide ste
   npm run build
   ```
 
-- [ ] **Step 3: Commit** with the subject `feat: say in Settings where the identity came from`.
+- [x] **Step 3: Commit** with the subject `feat: say in Settings where the identity came from`.
 
 Covered by: Manual step 10; User Testing Guide step 5.
 
@@ -267,21 +267,21 @@ Covered by: Manual step 10; User Testing Guide step 5.
 
 - Modify: `README.md`
 
-- [ ] **Step 1: The For Single Developer section.** Replace the paragraph that starts `To be the reporter of your tickets and the author of your comments` with this paragraph, and keep the `bash` block under it (`diskette team add ada --name "Ada Lovelace"` and `diskette whoami ada`):
+- [x] **Step 1: The For Single Developer section.** Replace the paragraph that starts `To be the reporter of your tickets and the author of your comments` with this paragraph, and keep the `bash` block under it (`diskette team add ada --name "Ada Lovelace"` and `diskette whoami ada`):
 
   ```
   Diskette acts as you from the first command: the team member matching your git user, else a handle made from your git email or name, else your machine login, and `diskette whoami` prints which. `diskette init` puts your git user on the team when git has your email. Anyone else adds themselves to the team once, so tickets can be assigned to them, and can act as that handle:
   ```
 
-- [ ] **Step 2: The commands table.** The `whoami` row reads `| \`whoami\` | Print the handle this clone acts as, or set it |`, matching the new `Short`.
-- [ ] **Step 3: Run the spelling check** from `web` (CSpell reads the repository's Markdown):
+- [x] **Step 2: The commands table.** The `whoami` row reads `| \`whoami\` | Print the handle this clone acts as, or set it |`, matching the new `Short`.
+- [x] **Step 3: Run the spelling check** from `web` (CSpell reads the repository's Markdown):
 
   ```
   cd web
   npm run lint
   ```
 
-- [ ] **Step 4: Commit** with the subject `docs: describe the acting identity chain`.
+- [x] **Step 4: Commit** with the subject `docs: describe the acting identity chain`.
 
 Covered by: User Testing Guide step 8.
 
