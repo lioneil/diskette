@@ -7,7 +7,7 @@ diskette whoami
 stdout '^ada \(Ada Lovelace\)$'
 diskette whoami --json
 stdout '"handle":"ada"'
-stdout '"source":"git"'
+stdout '"source":"team"'
 grep '^local.yml$' .diskette/.gitignore
 grep '^/docs/dev/\*\*/progress/\*$' .gitignore
 ! grep 'progress-\*\.md' .gitignore
@@ -104,8 +104,8 @@ stdout 'ABC-0004'
 ! diskette new 'Needs a person' --assignee ada
 stderr 'ada is not on the team'
 stderr 'run diskette team add HANDLE'
-! diskette whoami
-stderr 'no handle for this clone'
+diskette whoami
+stdout '^ada '
 
 -- seed.md --
 ---

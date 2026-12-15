@@ -34,6 +34,7 @@ func setup(t *testing.T) *Service {
 	s.Now = func() time.Time { return time.Date(2026, 10, 27, 14, 2, 0, 0, time.FixedZone("", 8*3600)) }
 	s.GitEmail = func() string { return "" }
 	s.GitName = func() string { return "" }
+	s.MachineUser = func() (string, string) { return "", "" }
 	t.Cleanup(func() { s.Close() })
 	return s
 }
@@ -57,7 +58,7 @@ func TestMeComesFromLocalThenTheGitEmail(t *testing.T) {
 		t.Fatalf("nobody: %v", err)
 	}
 	s.GitEmail = func() string { return "bob@example.com" }
-	if me, err := s.Me(); err != nil || me.Handle != "bob" || me.Source != "git" {
+	if me, err := s.Me(); err != nil || me.Handle != "bob" || me.Source != "team" {
 		t.Fatalf("git: %+v %v", me, err)
 	}
 	ticket, err := s.Create(NewTicket{Title: "A"})
@@ -75,21 +76,72 @@ func TestMeComesFromLocalThenTheGitEmail(t *testing.T) {
 	}
 }
 
-func TestMeFallsBackToTheGitName(t *testing.T) {
+func TestMeMatchesTheGitNameOnTheTeam(t *testing.T) {
 	s := setup(t)
 	s.GitName = func() string { return "ada lovelace" }
-	if me, err := s.Me(); err != nil || me.Handle != "ada" || me.Source != "git" {
+	if me, err := s.Me(); err != nil || me.Handle != "ada" || me.Source != "team" {
 		t.Fatalf("by name: %+v %v", me, err)
-	}
-	s.GitName = func() string { return "Grace Hopper" }
-	if _, err := s.Me(); fail.As(err).Message != "no handle for this clone" {
-		t.Errorf("other name: %v", err)
 	}
 	s.cfg.Team = append(s.cfg.Team, config.Member{Handle: "bob", Name: "Ada Lovelace", Email: "bob@example.com"})
 	s.GitName = func() string { return "Ada Lovelace" }
 	s.GitEmail = func() string { return "bob@example.com" }
 	if me, err := s.Me(); err != nil || me.Handle != "bob" {
 		t.Errorf("email before name: %+v %v", me, err)
+	}
+}
+
+func TestMeMakesAnIdentityFromGitThenTheMachine(t *testing.T) {
+	s := setup(t)
+	check := func(step, handle, name, source string) {
+		t.Helper()
+		me, err := s.Me()
+		if err != nil || me.Handle != handle || me.Name != name || me.Source != source {
+			t.Fatalf("%s: %+v %v", step, me, err)
+		}
+	}
+	git := func(email, name string) {
+		s.GitEmail = func() string { return email }
+		s.GitName = func() string { return name }
+	}
+	machine := func(login, name string) { s.MachineUser = func() (string, string) { return login, name } }
+
+	git("J.O'Brien+dsk@Example.org", "Jo O'Brien")
+	check("git", "j-o-brien-dsk", "Jo O'Brien", "git")
+
+	ticket, err := s.Create(NewTicket{Title: "A"})
+	if err != nil || ticket.Reporter != "j-o-brien-dsk" {
+		t.Fatalf("reporter: %+v %v", ticket, err)
+	}
+	comment, err := s.Comment(ticket.Code, NewComment{Text: "hi"})
+	if err != nil || comment.Author != "j-o-brien-dsk" {
+		t.Fatalf("author: %+v %v", comment, err)
+	}
+	if len(s.cfg.Team) != 1 {
+		t.Errorf("team grew: %+v", s.cfg.Team)
+	}
+	if _, err := os.Stat(filepath.Join(s.cfg.Dir, config.LocalFile)); !os.IsNotExist(err) {
+		t.Errorf("local.yml was written: %v", err)
+	}
+
+	git("..@example.org", "Grace Hopper")
+	check("name fallback", "grace-hopper", "Grace Hopper", "git")
+	git("grace@example.org", "")
+	check("no name", "grace", "grace", "git")
+	git("", "")
+	machine("lioneil", "John Lioneil")
+	check("machine", "lioneil", "John Lioneil", "machine")
+	machine("Ada.L", "")
+	check("machine no name", "ada-l", "ada-l", "machine")
+	machine("", "")
+	if _, err := s.Me(); fail.As(err).Message != "no handle for this clone" || fail.As(err).Hint != "run diskette whoami HANDLE" {
+		t.Fatalf("nobody: %v", err)
+	}
+	if _, err := s.SetMe("ada"); err != nil {
+		t.Fatal(err)
+	}
+	s.cfg.Team = nil
+	if _, err := s.Me(); fail.As(err).Message != "ada is not on the team" {
+		t.Errorf("set off the team: %v", err)
 	}
 }
 

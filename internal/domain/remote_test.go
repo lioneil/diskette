@@ -50,6 +50,7 @@ func gitSetup(t *testing.T, remote string) (s *Service, bare string) {
 	s.Now = func() time.Time { return time.Date(2026, 10, 27, 14, 2, 0, 0, time.UTC) }
 	s.GitEmail = func() string { return "" }
 	s.GitName = func() string { return "" }
+	s.MachineUser = func() (string, string) { return "", "" }
 	t.Cleanup(func() { s.Close() })
 	return s, bare
 }

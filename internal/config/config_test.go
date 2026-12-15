@@ -731,3 +731,25 @@ func TestLoadWithoutSequence(t *testing.T) {
 		t.Errorf("written config has a sequence key:\n%s", data)
 	}
 }
+
+func TestHandleFrom(t *testing.T) {
+	for text, want := range map[string]string{
+		"John.Dionisio1": "john-dionisio1",
+		"J.O'Brien+dsk":  "j-o-brien-dsk",
+		"Grace Hopper":   "grace-hopper",
+		"--Ada--":        "ada",
+		"..":             "",
+		"":               "",
+	} {
+		if got := HandleFrom(text); got != want {
+			t.Errorf("HandleFrom(%q) = %q, want %q", text, got, want)
+		}
+	}
+}
+
+func TestMachineUserGivesALogin(t *testing.T) {
+	login, _ := MachineUser()
+	if login == "" || strings.Contains(login, `\`) {
+		t.Errorf("login %q is empty or holds a backslash", login)
+	}
+}

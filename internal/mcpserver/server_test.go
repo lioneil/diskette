@@ -58,6 +58,7 @@ func connectIn(t *testing.T, dir, remote string, keys ...string) (*domain.Servic
 	}
 	svc.GitEmail = func() string { return "" }
 	svc.GitName = func() string { return "" }
+	svc.MachineUser = func() (string, string) { return "", "" }
 	t.Cleanup(func() { svc.Close() })
 	agent, err := svc.As("claude")
 	if err != nil {
