@@ -2,13 +2,13 @@
 
 Diskette is licensed GPL-3.0-only. It accepts third-party code under MIT, BSD-2-Clause, BSD-3-Clause, ISC, Apache-2.0, 0BSD, MPL-2.0, CC0-1.0, Unlicense, BlueOak-1.0.0, Python-2.0 and OFL-1.1, or under a dual license that offers one of them. A license outside that list is a conflict to settle before a dependency is added; the ones in the tree today are settled under Licenses outside the list.
 
-This page lists every Go module in `go list -m all` (49), every package in `web/package-lock.json` (626), the bundled font and the icons. Ships reads `yes` for a Go module with a package in the binary's build (`go list -deps ./cmd/diskette` on Linux, macOS and Windows) and `test only` for the rest of the module graph. For an npm package it reads `yes` for the 89 packages in the web bundle (`web/scripts/npm-licenses.mjs` lists them), `not bundled` for the rest of the production tree of the lockfile (183 packages, such as the ones `leftOut` in `web/vite.config.js` replaces with a stub), and `build only` for an entry the lockfile marks as `dev` (354). The font files are embedded in the built web board.
+This page lists every Go module in `go list -m all` (49), every package in `web/package-lock.json` (626), three packages that no lockfile entry covers because `mermaid` and `@mermaid-js/parser` inline their code, the bundled font and the icons. Ships reads `yes` for a Go module with a package in the binary's build (`go list -deps ./cmd/diskette` on Linux, macOS and Windows) and `test only` for the rest of the module graph. For an npm package it reads `yes` for the 98 packages in the web bundle (`web/scripts/npm-licenses.mjs` lists them, among them nine whose code a bundled `mermaid` or `@mermaid-js/parser` file inlines and whose source map names them), `not bundled` for the rest of the production tree of the lockfile (183 packages, such as the ones `leftOut` in `web/vite.config.js` replaces with a stub), and `build only` for an entry the lockfile marks as `dev` (348). The font files are embedded in the built web board.
 
 ## Summary
 
 | License | Count |
 | --- | --- |
-| MIT | 509 |
+| MIT | 512 |
 | ISC | 49 |
 | BSD-3-Clause | 43 |
 | Apache-2.0 | 28 |
@@ -370,6 +370,7 @@ Some modules bundle further notices. `modernc.org/sqlite` is BSD-3-Clause and al
 | chalk | 5.6.2 | MIT | build only |
 | chalk-template | 1.1.3 | MIT | build only |
 | chevrotain | 13.2.0 | Apache-2.0 | yes |
+| chevrotain-allstar | 0.5.0 | MIT | yes |
 | chokidar | 6.0.0 | MIT | not bundled |
 | color-convert | 2.0.1 | MIT | build only |
 | color-name | 1.1.4 | MIT | build only |
@@ -483,6 +484,7 @@ Some modules bundle further notices. `modernc.org/sqlite` is BSD-3-Clause and al
 | fast-json-stable-stringify | 2.1.0 | MIT | build only |
 | fast-levenshtein | 2.0.6 | MIT | build only |
 | fast-uri | 3.1.9 | BSD-3-Clause | build only |
+| fastdom | 1.0.12 | MIT | yes |
 | fastest-levenshtein | 1.0.16 | MIT | build only |
 | fastq | 1.20.3 | ISC | build only |
 | fdir | 6.5.0 | MIT | not bundled |
@@ -534,7 +536,7 @@ Some modules bundle further notices. `modernc.org/sqlite` is BSD-3-Clause and al
 | isexe | 2.0.0 | ISC | build only |
 | js-tokens | 4.0.0 | MIT | build only |
 | js-tokens | 9.0.1 | MIT | build only |
-| js-yaml | 4.3.2 | MIT | build only |
+| js-yaml | 4.3.2 | MIT | yes |
 | jsdoc-type-pratt-parser | 9.5.0 | MIT | build only |
 | json-parse-even-better-errors | 2.3.1 | MIT | build only |
 | json-schema-traverse | 0.4.1 | MIT | build only |
@@ -544,6 +546,7 @@ Some modules bundle further notices. `modernc.org/sqlite` is BSD-3-Clause and al
 | keyv | 5.6.0 | MIT | build only |
 | khroma | 2.1.0 | MIT | yes |
 | kind-of | 6.0.3 | MIT | build only |
+| langium | 4.4.0 | MIT | yes |
 | layout-base | 2.0.1 | MIT | not bundled |
 | layout-base | 1.0.2 | MIT | not bundled |
 | levn | 0.4.1 | MIT | build only |
@@ -602,7 +605,7 @@ Some modules bundle further notices. `modernc.org/sqlite` is BSD-3-Clause and al
 | parse-imports-exports | 0.2.4 | MIT | build only |
 | parse-json | 5.2.0 | MIT | build only |
 | parse-statements | 1.0.11 | MIT | build only |
-| path-browserify | 1.0.1 | MIT | build only |
+| path-browserify | 1.0.1 | MIT | yes |
 | path-data-parser | 0.1.0 | MIT | not bundled |
 | path-exists | 4.0.0 | MIT | build only |
 | path-key | 3.1.1 | MIT | build only |
@@ -697,10 +700,10 @@ Some modules bundle further notices. `modernc.org/sqlite` is BSD-3-Clause and al
 | util-deprecate | 1.0.2 | MIT | build only |
 | vite | 8.4.1 | MIT | not bundled |
 | vitest | 5.1.0 | MIT | build only |
-| vscode-jsonrpc | 10.0.0 | MIT | build only |
-| vscode-languageserver-protocol | 3.18.5 | MIT | build only |
-| vscode-languageserver-textdocument | 1.0.16 | MIT | build only |
-| vscode-languageserver-types | 3.18.5 | MIT | build only |
+| vscode-jsonrpc | 10.0.0 | MIT | yes |
+| vscode-languageserver-protocol | 3.18.5 | MIT | yes |
+| vscode-languageserver-textdocument | 1.0.16 | MIT | yes |
+| vscode-languageserver-types | 3.18.5 | MIT | yes |
 | vscode-uri | 3.2.0 | MIT | build only |
 | vue | 3.5.44 | MIT | yes |
 | vue-eslint-parser | 10.5.1 | MIT | build only |
@@ -730,6 +733,6 @@ Some modules bundle further notices. `modernc.org/sqlite` is BSD-3-Clause and al
 
 | Name | Version | License | Ships |
 | --- | --- | --- | --- |
-| Lucide icon components (79 files in web/src/components/icons) | n/a | ISC | yes |
+| Lucide icon components (79 files in web/src/components/icons, license text in web/src/components/icons/LICENSE) | n/a | ISC | yes |
 
 Every icon component in `web/src/components/icons` names Lucide in its first line. No component comes from another icon set.

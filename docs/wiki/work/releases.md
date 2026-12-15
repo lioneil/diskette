@@ -43,4 +43,12 @@ git tag -d v0.1.0
 
 ## Build one locally
 
-`VERSION=0.1.0 make release` builds the one binary for this machine and stamps the version into it, so `./diskette --version` prints `diskette 0.1.0`. `make build` makes an unstamped binary that prints `diskette dev`.
+`make release` builds the one binary for this machine, statically linked as the release archives are, and stamps `VERSION` into it. Build one, check its version and go back to the unstamped build:
+
+```
+VERSION=0.1.0 make release
+./diskette --version
+make build
+```
+
+The check prints `diskette 0.1.0`. `make build` makes an unstamped binary that prints `diskette dev`.

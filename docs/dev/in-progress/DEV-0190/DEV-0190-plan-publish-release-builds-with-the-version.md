@@ -4,7 +4,7 @@
 
 **Architecture:** Two phases. Phase 1 is local: a `Version` variable in the CLI with a test, a notices generator (`go-licenses` for the Go modules, a small Vite script for the npm packages the bundle holds), `.goreleaser.yaml`, `release.yml`, the wiki page and the README badge, ending with a GoReleaser snapshot build on this machine. Phase 2 is on GitHub: push the branch, open the draft pull request, and test the workflow with tags. Every tag push and every release or tag deletion needs the user's go-ahead in the session. The full test is the tag `v0.1.0-rc.1` on the branch head, since a tag push runs the workflow file of the tagged commit, so the whole chain runs before the merge.
 
-**Tech stack:** Go 1.26, cobra, GoReleaser v2 (`goreleaser/goreleaser-action@v7`, GoReleaser `~> v2`, v2.20.6 locally), `github.com/google/go-licenses/v2@v2.0.1` (Apache-2.0, build-only, run with `go install` into a temporary `GOBIN`, so `go.mod` gains nothing), Vite 8.4.1 (Rolldown) for the npm side with no new dependency, GitHub Actions (`actions/checkout@v7`, `actions/setup-node@v7`, `actions/setup-go@v7`, `actions/upload-artifact@v7`, `actions/download-artifact@v8`), the `gh` CLI, `actionlint` in `~/go/bin`.
+**Tech stack:** Go 1.26, cobra, GoReleaser v2 (`goreleaser/goreleaser-action@v7`, GoReleaser pinned to v2.20.6), `github.com/google/go-licenses/v2@v2.0.1` (Apache-2.0, build-only, run with `go install` into a temporary `GOBIN`, so `go.mod` gains nothing), Vite 8.4.1 (Rolldown) for the npm side with no new dependency, GitHub Actions (`actions/checkout@v7`, `actions/setup-node@v7`, `actions/setup-go@v7`, `actions/upload-artifact@v7`, `actions/download-artifact@v8`), the `gh` CLI, `actionlint` in `~/go/bin`.
 
 ## Global constraints
 
@@ -36,7 +36,7 @@ Confidence notes: the tool behavior quoted below was proven by running each tool
   - Reuse: the existing `root` cobra command in `Execute`; the root has only the `--json` persistent flag and `SetFlagErrorFunc`, so cobra's own `--version` flag clashes with nothing. Rejected: a `version` subcommand, since the ticket's smoke contract is the flag.
   - Shared defaults: `Version` is new and read in one place. No caller spelled out a version before.
   - Tests: one case in `internal/cli/root_test.go`, core (the version string is the contract the smoke job and the self-update read). It mirrors `run` in `internal/cli/errors_test.go`, which calls `Execute` with the arguments and returns the code and both outputs.
-  - Layers: the CLI only. The server, API, MCP tools and web board do not print a version; `internal/httpserver` has no version route and none is asked for.
+  - Layers: the CLI and the MCP server. `internal/mcpserver.New` takes the version, which `internal/cli/mcp.go` and, through `EnableMCP`, `internal/cli/serve.go` pass from `Version`, so a client's `serverInfo.version` matches `--version`. The API and web board print no version; `internal/httpserver` has no version route and none is asked for.
 - Create: `internal/cli/root_test.go`: the `--version` test.
   - Reuse: `run(t, args...)` in `internal/cli/errors_test.go`. No `root_test.go` exists today (`ls internal/cli` shows none).
   - Tests: the file is the test.
@@ -331,7 +331,7 @@ What the tools do, proven by running them against this repository with output in
         - uses: goreleaser/goreleaser-action@v7
           with:
             distribution: goreleaser
-            version: '~> v2'
+            version: v2.20.6
             args: release --clean --skip=publish
 
         - name: Checksums
