@@ -53,7 +53,7 @@ jobs:
           name: web-dist
           path: web/dist
           include-hidden-files: true
-          retention-days: 1
+          retention-days: 7
 
   test:
     name: test (${{ matrix.os }})
