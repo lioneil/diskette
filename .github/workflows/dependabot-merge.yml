@@ -49,7 +49,7 @@ jobs:
     permissions:
       pull-requests: write
     steps:
-      # An earlier auto-merge request outlives a push by a maintainer and a later update of another type, so it is turned off here.
+      # GitHub keeps an earlier auto-merge request after a maintainer's push or an update of another type, so this job turns it off.
       - name: Disable auto-merge
         env:
           GH_TOKEN: ${{ github.token }}
