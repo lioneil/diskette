@@ -225,7 +225,7 @@ func moveIgnores(cfg *config.Config) (string, error) {
 	if err := cfg.MoveOldIgnores(); err != nil {
 		return "", err
 	}
-	if path.Clean(filepath.ToSlash(cfg.Root)) == "." {
+	if cfg.TicketsAtRoot() {
 		return "rewrote the local ticket folder lines in .gitignore", nil
 	}
 	return "moved the local ticket folder lines to " + path.Join(rel(cfg, cfg.TicketsDir()), ".gitignore"), nil

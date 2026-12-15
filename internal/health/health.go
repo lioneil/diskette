@@ -262,7 +262,7 @@ func (s *scanner) gitignore() error {
 		return err
 	}
 	message := ".gitignore has the old lines for local ticket folders; diskette doctor --fix rewrites them"
-	if path.Clean(filepath.ToSlash(s.cfg.Root)) != "." {
+	if !s.cfg.TicketsAtRoot() {
 		message = ".gitignore has the old lines for local ticket folders; diskette doctor --fix moves them to " +
 			path.Join(s.rel(s.cfg.TicketsDir()), ".gitignore")
 	}

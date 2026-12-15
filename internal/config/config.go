@@ -95,6 +95,9 @@ func (c *Config) IsHidden(name string) bool   { return slices.Contains(c.Workflo
 func (c *Config) IsStarted(name string) bool  { return slices.Contains(c.StartedColumns(), name) }
 func (c *Config) HasType(name string) bool    { return slices.Contains(c.Types, name) }
 
+// TicketsAtRoot reports whether the tickets folder is the project folder, as with root: ./.
+func (c *Config) TicketsAtRoot() bool { return path.Clean(filepath.ToSlash(c.Root)) == "." }
+
 // Keys returns project.keys when it is set, else project.key alone.
 func (c *Config) Keys() []string {
 	if len(c.Project.Keys) > 0 {
@@ -467,7 +470,7 @@ func (c *Config) IgnoreLocal() error {
 		return err
 	}
 	var lines []string
-	if path.Clean(filepath.ToSlash(c.Root)) != "." {
+	if !c.TicketsAtRoot() {
 		lines = append(lines, "**/artifacts/", "**/sdd/")
 	}
 	for _, kind := range c.LocalKinds {
