@@ -65,7 +65,7 @@ func connectIn(t *testing.T, dir, remote string, keys ...string) (*domain.Servic
 	}
 	serverSide, clientSide := mcp.NewInMemoryTransports()
 	ctx := context.Background()
-	if _, err := mcpserver.New(agent, &sync.Mutex{}).Connect(ctx, serverSide, nil); err != nil {
+	if _, err := mcpserver.New(agent, &sync.Mutex{}, "test").Connect(ctx, serverSide, nil); err != nil {
 		t.Fatal(err)
 	}
 	cs, err := mcp.NewClient(&mcp.Implementation{Name: "test", Version: "1"}, nil).Connect(ctx, clientSide, nil)

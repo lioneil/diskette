@@ -20,13 +20,14 @@ import (
 const instructions = "Diskette keeps this project's tickets as Markdown files in the repository. Read a ticket with ticket_get before you change it and send the hash it returns as expected_hash; a conflict means the file changed since you read it, so read it again. Nothing here removes a file: archive a ticket by moving it to archived. Read a sprint with sprint_get and send the hash it returns as expected_hash to sprint_edit."
 
 // New builds the MCP server for svc, which acts as the agent's handle. Every call holds mu, the lock that guards svc,
-// so a server that shares svc with the web board shares its lock too.
-func New(svc *domain.Service, mu sync.Locker) *mcp.Server {
+// so a server that shares svc with the web board shares its lock too. version is the diskette version the server
+// reports to its client.
+func New(svc *domain.Service, mu sync.Locker, version string) *mcp.Server {
 	text := instructions
 	if me, err := svc.Me(); err == nil {
 		text += " You act as " + me.Handle + ", and assignee=me in ticket_search means you."
 	}
-	s := mcp.NewServer(&mcp.Implementation{Name: "diskette", Version: "dev"}, &mcp.ServerOptions{Instructions: text})
+	s := mcp.NewServer(&mcp.Implementation{Name: "diskette", Version: version}, &mcp.ServerOptions{Instructions: text})
 	h := &handlers{svc: svc, mu: mu}
 	read := &mcp.ToolAnnotations{ReadOnlyHint: true}
 	mcp.AddTool(s, &mcp.Tool{Name: "ticket_search", Description: "List the tickets matching a query, without their bodies.", Annotations: read}, h.ticketSearch)

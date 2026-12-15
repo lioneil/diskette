@@ -27,6 +27,9 @@ type app struct {
 	badged bool
 }
 
+// Version is the release version. A release build sets it with -ldflags "-X github.com/lioneil/diskette/internal/cli.Version=0.1.0".
+var Version = "dev"
+
 // Execute runs the command line and returns the process exit code.
 func Execute(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	a := &app{stdin: stdin, stdout: stdout, stderr: stderr}
@@ -38,6 +41,8 @@ func Execute(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		SilenceErrors: true,
 		SilenceUsage:  true,
 	}
+	root.Version = Version
+	root.SetVersionTemplate("diskette {{.Version}}\n")
 	root.CompletionOptions.DisableDefaultCmd = true
 	root.PersistentFlags().BoolVar(&a.json, "json", false, "print JSON")
 	root.SetFlagErrorFunc(func(c *cobra.Command, err error) error {

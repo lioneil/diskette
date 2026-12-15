@@ -15,8 +15,10 @@ import (
 type agentKey struct{}
 
 // EnableMCP serves the MCP tools at /mcp to a request whose bearer token tokens knows, acting as the handle tokens
-// returns for it. Call it before serving; until then /mcp is not found.
-func (s *Server) EnableMCP(tokens func(token string) (handle string, ok bool, err error)) {
+// returns for it. version is the diskette version the MCP servers report. Call it before serving; until then /mcp is
+// not found.
+func (s *Server) EnableMCP(version string, tokens func(token string) (handle string, ok bool, err error)) {
+	s.version = version
 	s.tokens = tokens
 }
 
@@ -66,7 +68,7 @@ func (s *Server) agent(handle string) (*mcp.Server, error) {
 	if err != nil {
 		return nil, err
 	}
-	agent := mcpserver.New(acting, &s.mu)
+	agent := mcpserver.New(acting, &s.mu, s.version)
 	s.agents[handle] = agent
 	return agent, nil
 }

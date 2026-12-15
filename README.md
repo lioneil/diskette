@@ -9,6 +9,7 @@
 ![Go 1.26](https://img.shields.io/badge/Go-1.26-00ADD8)
 ![Vue 3](https://img.shields.io/badge/Vue-3-42B883)
 ![MCP](https://img.shields.io/badge/MCP-server-705393)
+[![Latest release](https://img.shields.io/github/v/release/lioneil/diskette?include_prereleases)](https://github.com/lioneil/diskette/releases)
 
 <p><strong>A local-first issue tracker that keeps its tickets as markdown files in your git repo.</strong> It gives developers who manage their work in Git a kanban board, sprints, and a backlog, while its CLI and MCP server let AI agents work alongside them using the same tickets.</p>
 
@@ -81,7 +82,7 @@
 
 ## Installation
 
-Diskette has no published release yet, so build it from source. It needs git, make, Go 1.26 and Node.js 22 (the version in `.nvmrc`) with npm. Clone the repository and install:
+These steps build Diskette from source. A tagged version also has archives on the [releases page](https://github.com/lioneil/diskette/releases). Building needs git, make, Go 1.26 and Node.js 22 (the version in `.nvmrc`) with npm. Clone the repository and install:
 
 ```bash
 git clone https://github.com/lioneil/diskette.git
@@ -329,7 +330,7 @@ Every teammate needs a diskette with this feature, since an older one mints code
 
 These features are planned and are not in the binary yet:
 
-- Release builds for Linux, macOS and Windows, and a one-line install script.
+- A one-line install script.
 - Writing and editing comments from the board (today the board shows them, and `diskette comment` and the MCP tools write them).
 - A wiki of linked pages beside the tickets, with history and search.
 - A burndown chart for the active sprint and a report of committed and completed points.

@@ -36,6 +36,7 @@ type Server struct {
 	// tokens finds the handle an MCP bearer token acts as, set once by EnableMCP before serving. agents holds the MCP
 	// server built for each handle, guarded by mu, and mcpHandler serves them over streamable HTTP.
 	tokens     func(token string) (string, bool, error)
+	version    string
 	agents     map[string]*mcp.Server
 	mcpHandler http.Handler
 }
