@@ -6,10 +6,10 @@ import { build, loadConfigFromFile } from 'vite';
 // Prints the license text of every npm package in the production bundle, for the third-party notices file of a release.
 // Run it from web/. The package list is every module the bundle holds, every key of package.json `dependencies` because
 // a package that only re-exports (vue) leaves no module of its own, and every package whose code a bundled dist file
-// inlines, which the source map next to that file names. A package that is inlined and not installed has its license
+// includes, which the source map next to that file names. A package included that way and not installed has its license
 // text in scripts/licenses/NAME. The packages are counted on stderr.
 
-// Matches LICENSE, LICENCE, COPYING and NOTICE files in any case; khroma ships a lowercase license.
+// Matches license, copying and notice files in either spelling and any case, since one package ships a lowercase license.
 const LICENSE_FILE = /^(lic[a-z]{4}|copying|notice)/i;
 const LICENSES_DIRECTORY = fileURLToPath(new URL('./licenses/', import.meta.url));
 
@@ -58,7 +58,7 @@ const packageDirectory = (id) => {
 };
 
 /**
- * Lists the packages whose code a module inlines, from the source map next to the module.
+ * Lists the packages whose code a module includes, from the source map next to the module.
  *
  * @param {string} id - A module id, possibly with a query string.
  * @returns {Map<string, string | null>} The package names, each with the version its source path names, or null.
