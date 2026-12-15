@@ -1,0 +1,123 @@
+name: release
+
+# Runs when a version tag such as v0.1.0 or v0.1.0-rc.1 is pushed. The build job makes the archives, each smoke job runs one of them on a runner of its platform, and the publish job creates the GitHub release only when every smoke job passed.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      - uses: goreleaser/goreleaser-action@v7
+        with:
+          distribution: goreleaser
+          version: '~> v2'
+          args: release --clean --skip=publish
+
+      - name: Checksums
+        run: sha256sum -c checksums.txt
+        working-directory: dist
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-assets
+          path: |
+            dist/*.tar.gz
+            dist/*.zip
+            dist/checksums.txt
+          if-no-files-found: error
+          retention-days: 7
+
+  smoke:
+    name: smoke (${{ matrix.target }})
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: linux_amd64, runner: ubuntu-latest }
+          - { target: linux_arm64, runner: ubuntu-24.04-arm }
+          - { target: darwin_amd64, runner: macos-15-intel }
+          - { target: darwin_arm64, runner: macos-latest }
+          - { target: windows_amd64, runner: windows-latest }
+          - { target: windows_arm64, runner: windows-11-arm }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: release-assets
+          path: assets
+
+      - name: Unpack (Unix)
+        if: runner.os != 'Windows'
+        run: |
+          mkdir bin
+          tar -xzf "assets/diskette_${GITHUB_REF_NAME#v}_${{ matrix.target }}.tar.gz" -C bin
+
+      - name: Unpack (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $version = $env:GITHUB_REF_NAME.Substring(1)
+          Expand-Archive -Path "assets/diskette_${version}_${{ matrix.target }}.zip" -DestinationPath bin
+
+      - name: Smoke test
+        run: |
+          exe="$PWD/bin/diskette"
+          version="${GITHUB_REF_NAME#v}"
+          cd "$(mktemp -d)"
+          test "$("$exe" --version)" = "diskette $version"
+          "$exe" init --key ST --name Smoke
+          "$exe" new "First ticket"
+          "$exe" move ST-0001 todo
+          "$exe" list | grep -q 'ST-0001.*todo'
+
+  publish:
+    needs: smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: release-assets
+          path: assets
+
+      - name: Create the release
+        run: |
+          flags=()
+          case "$GITHUB_REF_NAME" in *-*) flags+=(--prerelease) ;; esac
+          gh release create "$GITHUB_REF_NAME" assets/* --verify-tag --title "$GITHUB_REF_NAME" --generate-notes "${flags[@]}"
+
+      - name: Check the assets
+        run: test "$(gh release view "$GITHUB_REF_NAME" --json assets --jq '.assets | length')" = 7
