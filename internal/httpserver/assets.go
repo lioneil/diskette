@@ -26,7 +26,7 @@ const missingBuild = `<!doctype html>
 `
 
 // The system's own table of file types decides what mime.TypeByExtension answers, and Windows keeps it in the registry,
-// where .js is application/javascript. These are set here so every system serves the board with the same types.
+// where .js is application/javascript. These are set here so every system serves the scripts, stylesheets, JSON and SVG files with the same types.
 func init() {
 	for ext, typ := range map[string]string{
 		".js":   "text/javascript; charset=utf-8",
