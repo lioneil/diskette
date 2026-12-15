@@ -1,0 +1,51 @@
+---
+title: Publish a project site on GitHub Pages
+type: task
+priority: Medium
+assignee: lioneil
+reporter: lioneil
+labels: [v1]
+points: 5
+parent: DEV-0173
+created: 2026-12-15T09:44:30+08:00
+updated: 2026-12-15T09:44:30+08:00
+links: {relates: [DEV-0235, DEV-0236, DEV-0191]}
+---
+
+### Summary
+
+Publish a one-page project site at https://lioneil.github.io/diskette/, the address for the repository's website field and for posts about Diskette. It says what Diskette is, shows the board in its three themes, gives the install command, and links to the wiki, the releases and the repository. GitHub Pages is not set up for the repository yet.
+
+### Impact
+
+- A visitor who arrives from a post or a search sees the product before the code.
+- The repository's About panel links to the site.
+- A shared link to the site shows the social preview image.
+
+### Approach
+
+- Source in `site/` at the repository root: `index.html` with one stylesheet and no build step, using the brand colors and EB Garamond from `docs/wiki/brand.md` and `web/public/fonts/`, the wordmark from `docs/assets/branding/`, and the screenshots from `docs/assets/img/screenshots/`. The workflow copies those shared files into the published folder, so each file has one copy in the repository.
+- Sections, in order: the wordmark and the README's first sentence; the three theme screenshots; who it is for, single developers and teams, as the README puts it; install, with the one-line script once it ships and the source build until then; links to the wiki, the releases and the repository; the license line.
+- The page follows the visitor's light or dark preference with `prefers-color-scheme`, meets WCAG AA contrast in both, respects reduced motion, and has no sideways scroll at 390 px.
+- Meta tags: the title, the description, `og:image` and `twitter:card` set to `summary_large_image`, with the social preview PNG as the image, and the favicon from `web/public/`.
+- Before the build, show the user a static mockup at 1440 px and 390 px in both color schemes, and build what they approve.
+- `.github/workflows/pages.yml` runs on a push to `main` that changes `site/` or the files it copies, and on `workflow_dispatch`, with `actions/configure-pages`, `actions/upload-pages-artifact` and `actions/deploy-pages`, and the `pages: write` and `id-token: write` permissions they need.
+- Needs the user's go-ahead: turn on Pages with GitHub Actions as its source, and set the repository's website field to the site:
+
+  ```
+  gh api -X POST repos/lioneil/diskette/pages -f build_type=workflow
+  gh repo edit lioneil/diskette --homepage https://lioneil.github.io/diskette/
+  ```
+
+### Done when
+
+- [ ] https://lioneil.github.io/diskette/ serves the approved page, deployed by `pages.yml` from `main`.
+- [ ] The page works at 1440 px and 390 px with no sideways scroll, in light and dark, with AA contrast in both.
+- [ ] Its `og:image` is the social preview image, and a pasted link shows it.
+- [ ] The repository's website field links to the site.
+
+### Out of Scope
+
+- A live demo of the board.
+- A custom domain.
+- Documentation pages, which are on the wiki.
