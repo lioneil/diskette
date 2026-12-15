@@ -34,9 +34,12 @@
   lioneil, set with diskette whoami
   lioneil, the team member matching your git user
   john-dionisio1, from your git user, not on the team
+  grace, from your git user
   ada, from your machine login, not on the team
   Nobody yet, set with diskette whoami
   ```
+
+  `not on the team` is added only when the handle is not in `meta.team`.
 
 - `diskette check` and `diskette doctor` gain no rule.
 - No ticket code, plan, phase or task label in source, tests or commit messages. Commit subjects are imperative Conventional Commits, with no trailer of any kind: attribution is off and binds every subagent.
@@ -45,7 +48,7 @@
 
 ## Code grounding
 
-Confidence notes: the order of `Me`, its callers and the tests that blank git were read in the code on 2026-12-15. Go's `os/user.Current` behaviour without cgo (a pure Go read of `/etc/passwd` on Linux, a fallback to `$USER` and `$HOME` when that lookup fails, as on macOS, and `DOMAIN\user` on Windows) is untested until Task 1's `TestMachineUserGivesALogin` runs here and on the three CI runners.
+Confidence notes: the order of `Me`, its callers and the tests that blank git were read in the code on 2026-12-15. Go's `os/user.Current` behaviour without cgo (a pure Go read of `/etc/passwd` on Linux, a fallback to `$USER` and `$HOME` when that lookup fails, as on macOS, and `DOMAIN\user` on Windows) is untested until Task 1's `TestMachineUserGivesALogin` runs. Run with `CGO_ENABLED=0` it proves the cgo-free path on this Linux machine; on the three CI runners `go test` builds with cgo where a C compiler exists, so there it proves the login lookup each system gives, and `MachineUser` falls back to `USER` and `USERNAME` when a lookup fails.
 
 - Modify: `internal/config/config.go`: `gitUser` uses a new exported `HandleFrom(text string) string`, which holds the handle rule; a new `MachineUser() (login, name string)` beside `GitEmail` and `GitName`.
   - Reuse: the rule moves out of `gitUser` unchanged, so `diskette init` seeds the same handle as before. `GitEmail` and `GitName` (`gitConfig`, which runs `git config KEY` in the project folder, so git reads the repository's config before the global one) stay as they are.
@@ -79,12 +82,12 @@ Confidence notes: the order of `Me`, its callers and the tests that blank git we
 
 | Story | Criteria | VP | Task or test |
 |---|---|---|---|
-| US-1 | 2, 7, 9 | Manual steps 4 to 7 | Task 1, `TestMeMakesAnIdentityFromGitThenTheMachine` |
-| US-2 | 3, 7 | Manual step 9 | Task 1, `TestMeMakesAnIdentityFromGitThenTheMachine`, `TestMachineUserGivesALogin` |
-| US-3 | 5, 6 | Manual steps 3, 4, 8 and 9 | Task 2, `TestWriteBadge` |
-| US-4 | 4, 10 | Manual step 10 | Task 3, User Testing Guide step 5 |
+| US-1 | 2, 7, 9 | Manual steps 4 to 8 | Task 1, `TestMeMakesAnIdentityFromGitThenTheMachine` |
+| US-2 | 3, 7 | Manual step 10 | Task 1, `TestMeMakesAnIdentityFromGitThenTheMachine`, `TestMachineUserGivesALogin` |
+| US-3 | 5, 6 | Manual steps 3, 4, 5, 9 and 10 | Task 2, `TestWriteBadge` |
+| US-4 | 4, 10 | Manual step 11 | Task 3, User Testing Guide step 5 |
 
-US-5 (criteria 1 and 8) exists today; `TestMeComesFromLocalThenTheGitEmail` and `TestMeMakesAnIdentityFromGitThenTheMachine` keep it covered, and Manual steps 3 and 11 check it.
+US-5 (criteria 1 and 8) exists today; `TestMeComesFromLocalThenTheGitEmail` and `TestMeMakesAnIdentityFromGitThenTheMachine` keep it covered, and Manual steps 3 and 12 check it.
 
 ## Phase 1: the identity chain, whoami, Settings and the docs
 
@@ -218,7 +221,7 @@ Everything that ships, tested on this machine in a scratch project.
 
 - [x] **Step 4: Commit** with the subject `feat: say where the whoami identity came from`.
 
-Covered by: `TestWriteBadge`; Manual steps 3, 4, 8 and 9; User Testing Guide steps 2, 3 and 7.
+Covered by: `TestWriteBadge`; Manual steps 3, 4, 5, 9 and 10; User Testing Guide steps 2, 3 and 7.
 
 ### Task 3: the Settings row
 
@@ -256,7 +259,7 @@ Covered by: `TestWriteBadge`; Manual steps 3, 4, 8 and 9; User Testing Guide ste
 
 - [x] **Step 3: Commit** with the subject `feat: say in Settings where the identity came from`.
 
-Covered by: Manual step 10; User Testing Guide step 5.
+Covered by: Manual step 11; User Testing Guide step 5.
 
 ### Task 4: the docs
 
@@ -320,7 +323,16 @@ Covered by: User Testing Guide step 8.
    grace-hopper (Grace Hopper), the team member matching your git user
    ```
 
-4. Change the git user and expect the git identity with the warning, exit 0:
+4. Change only the git name, and expect the member `init` added, found by the handle made from the email, with nothing on stderr; then put the name back:
+
+   ```
+   git config --local user.name "Grace H"
+   /storage/development/lioneil/diskette/diskette whoami
+   grace-hopper (Grace Hopper), from your git user
+   git config --local user.name "Grace Hopper"
+   ```
+
+5. Change the git user and expect the git identity with the warning, exit 0:
 
    ```
    git config --local user.name "Jo O'Brien"
@@ -331,35 +343,35 @@ Covered by: User Testing Guide step 8.
    hint: run diskette team add j-o-brien-dsk --name "Jo O'Brien"
    ```
 
-5. File a ticket and expect `reporter  j-o-brien-dsk` in its fields:
+6. File a ticket and expect `reporter  j-o-brien-dsk` in its fields:
 
    ```
    /storage/development/lioneil/diskette/diskette new "Try the git identity"
    /storage/development/lioneil/diskette/diskette show ABC-0001
    ```
 
-6. Comment on it, and expect the comment by `j-o-brien-dsk` in `show`:
+7. Comment on it, and expect the comment by `j-o-brien-dsk` in `show`:
 
    ```
    /storage/development/lioneil/diskette/diskette comment ABC-0001 "First comment"
    /storage/development/lioneil/diskette/diskette show ABC-0001
    ```
 
-7. Expect the team file unchanged (only `grace-hopper`) and no `local.yml`:
+8. Expect the team file unchanged (only `grace-hopper`) and no `local.yml`:
 
    ```
    cat .diskette/team.yml
    ls .diskette/local.yml
    ```
 
-8. Expect `"source":"git"` in the JSON on stdout and the warning on stderr:
+9. Expect `"source":"git"` in the JSON on stdout and the warning on stderr:
 
    ```
    /storage/development/lioneil/diskette/diskette whoami --json 2>/dev/null
    /storage/development/lioneil/diskette/diskette whoami --json >/dev/null
    ```
 
-9. Hide every git user and expect the machine login, `lioneil (John Lioneil)`, with the hint:
+10. Hide every git user and expect the machine login, `lioneil (John Lioneil)`, with the hint:
 
    ```
    git config --local --unset user.name
@@ -370,7 +382,7 @@ Covered by: User Testing Guide step 8.
    hint: run diskette team add lioneil --name "John Lioneil"
    ```
 
-10. Set the git user from step 4 again and serve the board in the foreground of a second terminal:
+11. Set the git user from step 5 again and serve the board in the foreground of a second terminal:
 
     ```
     git config --local user.name "Jo O'Brien"
@@ -384,7 +396,7 @@ Covered by: User Testing Guide step 8.
     curl -s http://localhost:18024/api/v1/meta
     ```
 
-11. Set a handle on the team, and expect the set line with no warning:
+12. Set a handle on the team, and expect the set line with no warning:
 
     ```
     /storage/development/lioneil/diskette/diskette whoami grace-hopper
@@ -397,7 +409,7 @@ Covered by: User Testing Guide step 8.
     /storage/development/lioneil/diskette/diskette whoami
     ```
 
-12. Cleanup:
+13. Cleanup:
 
     ```
     rm -rf /tmp/claude-1000/s/558495406674/scratchpad/identity
@@ -461,7 +473,7 @@ Covered by: User Testing Guide step 8.
    /storage/development/lioneil/diskette/diskette show ABC-0001
    ```
 
-5. Start the board in this terminal, open the address it prints, and open Settings from the user row at the bottom of the sidebar. Expect the user row to show `j-o-brien-dsk`, and the "You are" row to read `j-o-brien-dsk, from your git user, not on the team`. Stop the board with Ctrl+C.
+5. Start the board in this terminal, open the address it prints, and open Settings from the user row at the bottom of the sidebar. Expect the user row to show `j-o-brien-dsk`, and the "You are" row to read `j-o-brien-dsk, from your git user, not on the team`. Switch to the dark theme in Settings and narrow the window to about 390 px: the row wraps under its label and stays readable. Stop the board with Ctrl+C.
 
    ```
    /storage/development/lioneil/diskette/diskette serve
