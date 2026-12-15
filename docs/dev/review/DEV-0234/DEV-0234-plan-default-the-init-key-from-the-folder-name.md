@@ -26,7 +26,7 @@
   - Shared defaults: `Use` becomes `init [--key KEY] [--name NAME]`, and the `args(0, …)` hint becomes `init [--key KEY] [--name NAME]`. No test asserts the old strings (searched `internal/cli/*_test.go` and `cmd/diskette/testdata/*.txtar`; every txtar passes `--key ABC`).
   - Tests: none added. The command wiring is three lines and the Manual below drives it, under Testing effort.
   - Layers: the CLI changes; `diskette import` (`internal/importer/importer.go`) keeps requiring its own key.
-- Test: `internal/config/config_test.go`: `TestDefaultKey` proves the rule on 21 folder names: separators, a case change, one word, digits, more than 10 words, non-ASCII letters, and the `DEV` fallbacks.
+- Test: `internal/config/config_test.go`: `TestDefaultKey` proves the rule on 22 folder names: separators, a case change, one word, digits, more than 10 words, non-ASCII letters in both composed and decomposed spellings, and the `DEV` fallbacks.
 
 ## Traceability
 
@@ -57,7 +57,7 @@ The whole ticket is one slice: the rule and the one command that uses it, testab
 - Consumes: `keyPattern = regexp.MustCompile(`^[A-Z][A-Z0-9]{1,9}$`)` and `sprintKey` (`"SPRINT"`), both in `internal/config/config.go`.
 - Produces: `func DefaultKey(folder string) string`.
 
-- [ ] **Step 1: Write the test.** `TestDefaultKey` in `internal/config/config_test.go`, after `TestHandleFrom` and in its map shape, failing with `t.Errorf("DefaultKey(%q) = %q, want %q", folder, got, want)`:
+- [x] **Step 1: Write the test.** `TestDefaultKey` in `internal/config/config_test.go`, after `TestHandleFrom` and in its map shape, failing with `t.Errorf("DefaultKey(%q) = %q, want %q", folder, got, want)`:
 
   ```
   "my-project"                         -> "MP"
@@ -83,7 +83,7 @@ The whole ticket is one slice: the rule and the one command that uses it, testab
   "super-pretty-red-indigo-neon-tool"  -> "DEV"
   ```
 
-- [ ] **Step 2: Implement.** `DefaultKey` in `internal/config/config.go`, right after `HandleFrom`, with a doc comment that states the rule in one or two sentences, as the comment on `HandleFrom` does. The rule, over the runes of `folder`:
+- [x] **Step 2: Implement.** `DefaultKey` in `internal/config/config.go`, right after `HandleFrom`, with a doc comment that states the rule in one or two sentences, as the comment on `HandleFrom` does. The rule, over the runes of `folder`:
 
   ```
   words: start a new word at each rune that is not a letter or a digit (the rune itself is dropped),
@@ -96,13 +96,13 @@ The whole ticket is one slice: the rule and the one command that uses it, testab
   ```
 
   A letter is `unicode.IsLetter`, a digit `unicode.IsDigit`. Count and cut in runes, never bytes.
-- [ ] **Step 3: Run it, watch it pass.**
+- [x] **Step 3: Run it, watch it pass.**
 
   ```
   go test ./internal/config/ -run 'TestDefaultKey|TestHandleFrom|TestInit' -count=1
   ```
 
-- [ ] **Step 4: Commit.**
+- [x] **Step 4: Commit.**
 
   ```
   git commit -m "feat: derive a default project key from a folder name"
@@ -122,7 +122,7 @@ The whole ticket is one slice: the rule and the one command that uses it, testab
 - Consumes: `func DefaultKey(folder string) string` and `func Init(dir, key, name string) (*Config, error)`, both in `internal/config`.
 - Produces: no new signature.
 
-- [ ] **Step 1: Apply the default.** In `initCmd`'s `RunE`, take the `*cobra.Command` argument (today `RunE: func(*cobra.Command, []string) error`), and after `os.Getwd()`:
+- [x] **Step 1: Apply the default.** In `initCmd`'s `RunE`, take the `*cobra.Command` argument (today `RunE: func(*cobra.Command, []string) error`), and after `os.Getwd()`:
 
   ```go
   if !cmd.Flags().Changed("key") {
@@ -132,12 +132,12 @@ The whole ticket is one slice: the rule and the one command that uses it, testab
 
   Add `path/filepath` to the imports.
 
-- [ ] **Step 2: Update the help.**
+- [x] **Step 2: Update the help.**
   - `Use: "init [--key KEY] [--name NAME]"`; cobra appends ` [flags]` to the usage line.
   - `Args: args(0, "init [--key KEY] [--name NAME]")`.
   - `Long` gains one sentence after the first: `Without --key, the key is the first letter of each word of the folder's name, or the first three characters of a one-word name, and DEV when that is not a valid key.`
   - The `--key` flag's description: `the default key that new codes start with, such as DEV (default: taken from the folder name); list more under project.keys in .diskette/config.yml`.
-- [ ] **Step 3: Check.** `Covered by: Manual steps 3 to 17.`
+- [x] **Step 3: Check.** `Covered by: Manual steps 3 to 17.`
 
   ```
   gofmt -l internal
@@ -145,7 +145,7 @@ The whole ticket is one slice: the rule and the one command that uses it, testab
   go test ./internal/cli/ ./internal/config/ -count=1
   ```
 
-- [ ] **Step 4: Commit.**
+- [x] **Step 4: Commit.**
 
   ```
   git commit -m "feat: take the init key from the folder name when --key is left out"
@@ -153,16 +153,16 @@ The whole ticket is one slice: the rule and the one command that uses it, testab
 
 ### Testing
 
-- [ ] **Unit** · `internal/config/config_test.go`: `TestDefaultKey`, the 21 cases listed in Task 1, Step 1.
+- [x] **Unit** · `internal/config/config_test.go`: `TestDefaultKey`, the 21 cases listed in Task 1, Step 1, and `"über" -> "DEV"`, the decomposed `über` the whole-ticket review added.
 - [ ] **Feature** · N/A: no txtar script runs `init` in a folder whose name it controls (each runs in a generated `$WORK` folder), so the Manual drives the command.
-- [ ] **Verification** · Criteria 1 to 5 of the ticket, through the Manual below.
+- [x] **Verification** · Criteria 1 to 5 of the ticket, through the Manual below. Driven 2026-12-15 on the repo binary at 0e566951: every step's expectation held, and `diskette init extra` printed the hint `usage: diskette init [--key KEY] [--name NAME]`.
 
 ##### Manual *(covers criteria 1 to 5)*
 
 1. Build the branch into the scratchpad, from the repository root:
 
    ```
-   S=/tmp/claude-1000/s/558495406674/scratchpad/init-key
+   S=/tmp/claude-1000/s/755205061312/scratchpad/init-manual
    mkdir -p $S
    go build -o $S/diskette ./cmd/diskette
    ```
@@ -243,59 +243,61 @@ The whole ticket is one slice: the rule and the one command that uses it, testab
 18. Cleanup:
 
     ```
-    rm -rf /tmp/claude-1000/s/558495406674/scratchpad/init-key
+    rm -rf /tmp/claude-1000/s/755205061312/scratchpad/init-manual
     ```
 
 ## User Testing Guide
+
+*Rehearsed 2026-12-15: driven once, 1 step corrected and re-driven.*
 
 *Needs you: nothing.*
 
 ### Setup
 
-1. Build the branch into a scratch folder, from the repository root. Run it again for a clean start:
-
-   ```
-   S=/tmp/claude-1000/s/558495406674/scratchpad/init-key
-   rm -rf $S
-   mkdir -p $S/my-project $S/x $S/empty
-   go build -o $S/diskette ./cmd/diskette
-   ```
+Done for you: the repository's `diskette` binary is rebuilt at the branch head with `make build`, and three empty folders are ready under `/tmp/claude-1000/s/755205061312/scratchpad/init-key`: `my-project`, `x` and `empty`. The steps run that binary by its full path, so an installed `diskette` on your `PATH` plays no part.
 
 ### Walkthrough *(covers criteria 1 to 5)*
 
-1. Set the scratch folder in your shell:
+1. In a terminal, go to the folder named `my-project`:
 
-   ```
-   S=/tmp/claude-1000/s/558495406674/scratchpad/init-key
-   ```
-
-2. Run `init` with no flag in a folder named `my-project`:
-
-   ```
-   cd $S/my-project
-   $S/diskette init
+   ```bash
+   cd /tmp/claude-1000/s/755205061312/scratchpad/init-key/my-project
    ```
 
-3. Expect the logo, then `initialised MP in docs/dev`.
-4. File a ticket and expect the code `MP-0001`:
+2. Run `init` with no flag, and expect `initialised MP in docs/dev` as the last line (after the logo, in a wide color terminal):
 
-   ```
-   $S/diskette new "First ticket"
-   ```
-
-5. Run `init` in a folder named `x`, whose one letter gives no valid key:
-
-   ```
-   cd $S/x
-   $S/diskette init
+   ```bash
+   /storage/development/lioneil/diskette/diskette init
    ```
 
-6. Expect `initialised DEV in docs/dev`.
+3. File a ticket, and expect its code to be `MP-0001`:
+
+   ```bash
+   /storage/development/lioneil/diskette/diskette new "First ticket"
+   ```
+
+4. Go to the folder named `x`, whose one letter gives no valid key:
+
+   ```bash
+   cd /tmp/claude-1000/s/755205061312/scratchpad/init-key/x
+   ```
+
+5. Run `init` with no flag, and expect `initialised DEV in docs/dev`:
+
+   ```bash
+   /storage/development/lioneil/diskette/diskette init
+   ```
+
+6. Go to the folder named `empty`:
+
+   ```bash
+   cd /tmp/claude-1000/s/755205061312/scratchpad/init-key/empty
+   ```
+
 7. Run `init` with an empty key, and expect the same refusal as before this change:
 
-   ```
-   cd $S/empty
-   $S/diskette init --key ""
+   ```bash
+   /storage/development/lioneil/diskette/diskette init --key ""
    ```
 
    ```
@@ -305,14 +307,14 @@ The whole ticket is one slice: the rule and the one command that uses it, testab
 
 8. Read the help, and expect the usage line `diskette init [--key KEY] [--name NAME] [flags]` and the sentence about the folder's name:
 
-   ```
-   $S/diskette init --help
+   ```bash
+   /storage/development/lioneil/diskette/diskette init --help
    ```
 
 ### Cleanup
 
 1. Remove the scratch folder:
 
-   ```
-   rm -rf /tmp/claude-1000/s/558495406674/scratchpad/init-key
+   ```bash
+   rm -rf /tmp/claude-1000/s/755205061312/scratchpad/init-key
    ```

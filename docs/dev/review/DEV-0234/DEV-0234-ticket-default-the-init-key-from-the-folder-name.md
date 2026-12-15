@@ -7,7 +7,7 @@ labels: [cli, v1]
 points: 2
 sprint: SPRINT-0009
 created: 2026-12-15T07:35:07+08:00
-updated: 2026-12-15T21:55:05+08:00
+updated: 2026-12-15T22:40:25+08:00
 rank: 214016
 ---
 
@@ -25,11 +25,11 @@ The first command a newcomer runs succeeds, and the key, which every ticket code
 
 ### Acceptance Criteria
 
-1. [ ] **Given** no `--key`, **when** the user runs `diskette init`, **then** the project is made with a key taken from the folder name, and the output names it: `initialised MP in docs/dev`.
-2. [ ] The default key: take the folder name's words, split on anything that is not a letter or a digit and on a lowercase to uppercase change (`my-project`, `my_project`, `MyProject` all give `my` and `project`). With two or more words, the key is the first letter of each word, up to 10 (`my-project` gives `MP`, `big-red-note-app` gives `BRNA`). With one word, the key is its first three characters (`diskette` gives `DIS`, `go` gives `GO`). The result is uppercased.
-3. [ ] **When** that result does not match the key rule (2 to 10 capital letters or digits, starting with a letter), or is `SPRINT`, **then** the key is `DEV`. A folder named `x`, `2026-notes` or `.` falls back this way.
-4. [ ] `--key` still wins when given, and an invalid `--key` still fails with today's message and hint. The default applies only when the flag is left out, so `--key ""` fails as `invalid key ""`.
-5. [ ] `diskette init --help` says the key is taken from the folder name when `--key` is left out, and the usage line reads `diskette init [--key KEY] [--name NAME] [flags]`, with the ` [flags]` cobra adds to every command. The hint of a wrong argument count reads `usage: diskette init [--key KEY] [--name NAME]`.
+1. [x] **Given** no `--key`, **when** the user runs `diskette init`, **then** the project is made with a key taken from the folder name, and the output names it: `initialised MP in docs/dev`.
+2. [x] The default key: take the folder name's words, split on anything that is not a letter or a digit and on a lowercase to uppercase change (`my-project`, `my_project`, `MyProject` all give `my` and `project`). With two or more words, the key is the first letter of each word, up to 10 (`my-project` gives `MP`, `big-red-note-app` gives `BRNA`). With one word, the key is its first three characters (`diskette` gives `DIS`, `go` gives `GO`). The result is uppercased.
+3. [x] **When** that result does not match the key rule (2 to 10 capital letters or digits, starting with a letter), or is `SPRINT`, **then** the key is `DEV`. A folder named `x`, `2026-notes` or `.` falls back this way.
+4. [x] `--key` still wins when given, and an invalid `--key` still fails with today's message and hint. The default applies only when the flag is left out, so `--key ""` fails as `invalid key ""`.
+5. [x] `diskette init --help` says the key is taken from the folder name when `--key` is left out, and the usage line reads `diskette init [--key KEY] [--name NAME] [flags]`, with the ` [flags]` cobra adds to every command. The hint of a wrong argument count reads `usage: diskette init [--key KEY] [--name NAME]`.
 
 ### Feature checklist
 
@@ -100,3 +100,4 @@ N/A
 ### Amendments
 
 - 2026-12-15, design: the `init` command applies the default when `--key` is left out, checked with the flag's own changed state, and `config.DefaultKey` holds the rule; `InitAt` and `diskette import` are unchanged. Criterion 4 now names `--key ""`, which fails as today instead of taking the default. Criterion 5's usage line gains the ` [flags]` cobra adds to every command's help, and names the argument-count hint. A letter or digit in criterion 2 is any Unicode letter or digit, so a name whose uppercased key has a letter outside A to Z falls back to `DEV` under criterion 3.
+- 2026-12-15, review: a combining mark (Unicode category Mn) stays in the word of the letter before it, so a folder name gives the same key in its composed and decomposed spellings: `über` gives `DEV` either way, where the decomposed spelling macOS HFS+ stores gave `UB` before.
