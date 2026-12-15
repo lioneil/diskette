@@ -21,7 +21,7 @@ var docKindPattern = regexp.MustCompile(`^[a-z][a-z0-9]*$`)
 
 // Doc adds a document of kind to the ticket's folder, headed with the ticket's title, and reports whether it wrote
 // one. A spec or a plan gets its skeleton under the title, and any other kind only the title. When the ticket has a
-// document of that kind already, that one is returned. A kind in local_kinds is first added to the project's
+// document of that kind already, that one is returned. A kind in local_kinds is first added to the tickets folder's
 // .gitignore, and its document goes in the <kind>/ folder of the ticket's folder.
 func (s *Service) Doc(code, kind string) (api.DocFile, bool, error) {
 	var out api.DocFile
@@ -69,8 +69,8 @@ func (s *Service) docSkeleton(kind string, t api.Ticket) (string, error) {
 }
 
 // docSlot checks kind and returns code's ticket with its document of that kind, or, when it has none, the path a new
-// one takes. A kind in local_kinds is first added to the project's .gitignore and its folder is made. The caller holds
-// the lock.
+// one takes. A kind in local_kinds is first added to the tickets folder's .gitignore and its folder is made. The caller
+// holds the lock.
 func (s *Service) docSlot(code, kind string) (api.Ticket, *api.DocFile, string, error) {
 	if !docKindPattern.MatchString(kind) || kind == "ticket" || kind == "comment" {
 		return api.Ticket{}, nil, "", fail.New(fail.Validation, fmt.Sprintf("%q is not a document kind", kind), "use one lowercase word other than ticket or comment, such as spec or plan")

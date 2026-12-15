@@ -9,7 +9,6 @@ import (
 	"os"
 	"os/exec"
 	"os/user"
-	"path"
 	"path/filepath"
 	"regexp"
 	"slices"
@@ -356,17 +355,15 @@ func InitAt(dir, key, name, root string) (*Config, error) {
 			return nil, err
 		}
 	}
+	if err := c.IgnoreLocal(); err != nil {
+		return nil, err
+	}
 	for _, column := range c.Workflow.Columns {
 		columnDir := filepath.Join(c.TicketsDir(), column)
 		if err := os.MkdirAll(columnDir, 0o755); err != nil {
 			return nil, err
 		}
 		if err := os.WriteFile(filepath.Join(columnDir, ".gitkeep"), nil, 0o644); err != nil {
-			return nil, err
-		}
-	}
-	for _, kind := range c.LocalKinds {
-		if err := c.IgnoreKind(kind); err != nil {
 			return nil, err
 		}
 	}
@@ -442,14 +439,34 @@ func (c *Config) WriteLocal(l Local) error {
 	return err
 }
 
-// IgnoreKind adds the line that keeps a local kind's folder out of git to the project's .gitignore, once:
-// /<root>/**/<kind>/* ignores everything in a ticket's <kind>/ folder.
+// ignoreFile is the .gitignore in the tickets folder.
+func (c *Config) ignoreFile() string { return filepath.Join(c.TicketsDir(), ".gitignore") }
+
+// IgnoreKind adds the line that keeps every ticket's KIND folder out of git to the tickets folder's .gitignore, once.
 func (c *Config) IgnoreKind(kind string) error {
-	prefix := "/"
-	if root := path.Clean(filepath.ToSlash(c.Root)); root != "." {
-		prefix = "/" + root + "/"
+	if err := os.MkdirAll(c.TicketsDir(), 0o755); err != nil {
+		return err
 	}
-	return ensureLine(filepath.Join(c.Dir, ".gitignore"), prefix+"**/"+kind+"/*")
+	return ensureLine(c.ignoreFile(), "**/"+kind+"/")
+}
+
+// IgnoreLocal keeps every ticket's artifacts, sdd and local-kind folders out of git through the tickets folder's
+// .gitignore.
+func (c *Config) IgnoreLocal() error {
+	if err := os.MkdirAll(c.TicketsDir(), 0o755); err != nil {
+		return err
+	}
+	for _, line := range []string{"**/artifacts/", "**/sdd/"} {
+		if err := ensureLine(c.ignoreFile(), line); err != nil {
+			return err
+		}
+	}
+	for _, kind := range c.LocalKinds {
+		if err := c.IgnoreKind(kind); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // ensureLine appends line to the file at path unless the file already has it, creating the file when missing.
