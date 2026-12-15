@@ -43,6 +43,7 @@ import { json } from '@/api/client.js';
  * @property {boolean} sprints - Whether the project uses sprints: config.yml's sprints key, true when it is missing.
  * @property {boolean} can_write - Whether the board asking may change tickets.
  * @property {string} today - The server's date as YYYY-MM-DD, the day a sprint start fills in.
+ * @property {string} [version] - The release version diskette --version prints, "dev" in a build without one, and missing from an older server.
  */
 
 /**

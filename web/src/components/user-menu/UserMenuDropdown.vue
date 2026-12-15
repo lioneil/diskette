@@ -1,0 +1,36 @@
+<script setup>
+import DropMenu from '@/components/containers/DropMenu.vue';
+import Button from '@/components/controls/Button.vue';
+import Avatar from '@/components/images/Avatar.vue';
+import UserMenuIdentity from '@/components/user-menu/UserMenuIdentity.vue';
+import { useUserMenuDropdown } from '@/composables/useUserMenuDropdown.js';
+
+/**
+ * The app bar's user menu: an avatar button that opens the viewer's identity, Keyboard shortcuts, Settings, About and a
+ * link to the project's GitHub page.
+ */
+const { handle, buttonLabel, menuLabel, items, pick } = useUserMenuDropdown();
+</script>
+
+<template>
+  <DropMenu :items="items" role="menuitem" :keep-open="false" :aria-label="menuLabel" @pick="pick">
+    <template #trigger="{ open, toggle, keys }">
+      <Button
+        icon
+        size="x-small"
+        rounded="pill"
+        :aria-label="buttonLabel"
+        aria-haspopup="menu"
+        :aria-expanded="open"
+        title="User menu"
+        @click="toggle"
+        @keydown="keys"
+      >
+        <Avatar :handle="handle" :ring="false" title="User menu" />
+      </Button>
+    </template>
+    <template #prepend-item="{ phone }">
+      <UserMenuIdentity :phone="phone" />
+    </template>
+  </DropMenu>
+</template>

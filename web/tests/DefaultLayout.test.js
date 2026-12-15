@@ -12,8 +12,6 @@ const { stub } = await vi.hoisted(async () => {
 vi.mock('@/components/shells/SprintChip.vue', () => ({ default: stub('chip-probe') }));
 vi.mock('@/components/sidebar/Sidebar.vue', () => ({ default: stub('sidebar-probe') }));
 vi.mock('@/components/command/CommandPaletteTrigger.vue', () => ({ default: stub('palette-probe') }));
-vi.mock('@/components/settings/SettingsTrigger.vue', () => ({ default: stub('settings-probe') }));
-vi.mock('@/components/shortcuts/ShortcutsTrigger.vue', () => ({ default: stub('shortcuts-probe') }));
 vi.mock('@/components/shells/LiveStatus.vue', () => ({ default: stub('live-probe') }));
 vi.mock('@/components/shells/ReadOnlyBadge.vue', () => ({ default: stub('read-only-probe') }));
 vi.mock('@/components/sidebar/SidebarToggle.vue', () => ({ default: stub('toggle-probe') }));

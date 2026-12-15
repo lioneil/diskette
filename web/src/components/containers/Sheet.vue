@@ -1,6 +1,7 @@
 <script setup>
 import { useVariant } from '@/composables/useVariant.js';
 import { makeColorProps } from '@/props/makeColorProps.js';
+import { makeRoundedProps } from '@/props/makeRoundedProps.js';
 import { makeTagProps } from '@/props/makeTagProps.js';
 import { makeVariantProps } from '@/props/makeVariantProps.js';
 
@@ -12,6 +13,7 @@ const props = defineProps({
   ...makeColorProps(),
   ...makeVariantProps({ variant: 'solid' }),
   ...makeTagProps(),
+  ...makeRoundedProps({ rounded: 'none' }),
   /**
    * The fill of a solid sheet of the `default` color. A sheet with a contextual color ignores it. `chrome` is the fill of
    * the app bar and the page headers, and `field` is the fill of a field set on a bar.
@@ -31,13 +33,6 @@ const props = defineProps({
   borderColor: {
     type: /** @type {import('vue').PropType<'default' | 'strong'>} */ (String),
     default: 'default',
-  },
-  /** The corner radius, on the radius token scale. */
-  rounded: {
-    type: /** @type {import('vue').PropType<'none' | 'x-small' | 'icon-x-small' | 'control' | 'small' | 'button' | 'float' | 'default' | 'dialog' | 'x-large' | 'pill'>} */ (
-      String
-    ),
-    default: 'none',
   },
   /** The shadow, on the shadow token scale. */
   elevation: {

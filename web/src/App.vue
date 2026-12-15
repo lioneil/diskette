@@ -4,6 +4,7 @@ import NewTicketModal from '@/components/board/NewTicketModal.vue';
 import CommandPalette from '@/components/command/CommandPalette.vue';
 import SettingsModal from '@/components/settings/SettingsModal.vue';
 import ShortcutsModal from '@/components/shortcuts/ShortcutsModal.vue';
+import AboutModal from '@/components/about/AboutModal.vue';
 import AddDocumentModal from '@/components/ticket/AddDocumentModal.vue';
 import SprintDialog from '@/components/planning/SprintDialog.vue';
 import ConfirmDialog from '@/components/feedback/ConfirmDialog.vue';
@@ -24,6 +25,7 @@ useBootstrap();
   <AddDocumentModal />
   <SprintDialog />
   <ShortcutsModal />
+  <AboutModal />
   <Toaster />
   <ConfirmDialog />
   <LiveRegion />

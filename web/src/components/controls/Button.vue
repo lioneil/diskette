@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import { useVariant } from '@/composables/useVariant.js';
 import { makeColorProps } from '@/props/makeColorProps.js';
+import { makeRoundedProps } from '@/props/makeRoundedProps.js';
 import { makeVariantProps } from '@/props/makeVariantProps.js';
 /**
  * A Gesso button. It renders a router link when `to` is set, an anchor when `href` is set, and a button otherwise.
@@ -9,6 +10,7 @@ import { makeVariantProps } from '@/props/makeVariantProps.js';
 const props = defineProps({
   ...makeColorProps(),
   ...makeVariantProps({ variant: 'ghost' }),
+  ...makeRoundedProps({ rounded: undefined }),
   /** The native type of the button: `button`, `submit` or `reset`. A link renders no type. */
   type: {
     type: /** @type {import('vue').PropType<'button' | 'submit' | 'reset'>} */ (String),
@@ -55,7 +57,13 @@ const sizeClasses = {
     :class="
       props.unstyled
         ? null
-        : ['button', props.depressed ? 'button-depressed' : variantClass, sizeClasses[size], { 'button-icon': icon }]
+        : [
+            'button',
+            props.depressed ? 'button-depressed' : variantClass,
+            sizeClasses[size],
+            { 'button-icon': icon },
+            props.rounded && `button-rounded-${props.rounded}`,
+          ]
     "
     v-bind="{ ...colorAttrs, ...link }"
     :aria-pressed="props.active === undefined ? undefined : String(props.active)"
@@ -131,6 +139,40 @@ const sizeClasses = {
 }
 .button-icon.button-large {
   padding: 12px;
+}
+/* A set `rounded` wins over the radius of the size. */
+.button.button-rounded-none {
+  border-radius: 0;
+}
+.button.button-rounded-x-small {
+  border-radius: var(--radius-xs);
+}
+.button.button-rounded-icon-x-small {
+  border-radius: var(--radius-icon-xs);
+}
+.button.button-rounded-control {
+  border-radius: var(--radius-control);
+}
+.button.button-rounded-small {
+  border-radius: var(--radius-sm);
+}
+.button.button-rounded-button {
+  border-radius: var(--radius-btn);
+}
+.button.button-rounded-float {
+  border-radius: var(--radius-float);
+}
+.button.button-rounded-default {
+  border-radius: var(--radius);
+}
+.button.button-rounded-dialog {
+  border-radius: var(--radius-dialog);
+}
+.button.button-rounded-x-large {
+  border-radius: var(--radius-xl);
+}
+.button.button-rounded-pill {
+  border-radius: var(--radius-pill);
 }
 /* Pressed: an inner shadow and a tint one step past hover, on a layer of its own (::after is the tooltip's),
    so no variant's background or shadow can clear it. It shows the moment the button goes down and fades on release.
