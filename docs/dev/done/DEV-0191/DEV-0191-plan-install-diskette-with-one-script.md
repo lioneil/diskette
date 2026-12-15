@@ -577,7 +577,7 @@ The branch on GitHub: the pull request checks lint both scripts, and a pre-relea
   rm -rf /tmp/claude-1000/s/558495406674/scratchpad/rc3-bin
   ```
 
-- [ ] **Step 4 (Needs the user): Delete the pre-release and its tag** after the user's Review, because the User Testing Guide installs `0.1.0-rc.3`, so the releases page holds only real versions. The user gave the go-ahead on 2026-12-15. The tag cannot be pushed again afterwards:
+- [x] **Step 4 (Needs the user): Delete the pre-release and its tag** after the user's Review, because the User Testing Guide installs `0.1.0-rc.3`, so the releases page holds only real versions. The user gave the go-ahead on 2026-12-15. The tag cannot be pushed again afterwards:
 
   ```
   gh release delete v0.1.0-rc.3 --yes --cleanup-tag
