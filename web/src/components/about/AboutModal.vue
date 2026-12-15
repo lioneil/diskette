@@ -105,6 +105,5 @@ const version = computed(() => meta.value?.version || '');
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  color: inherit;
 }
 </style>

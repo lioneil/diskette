@@ -13,6 +13,7 @@ import Scrim from '@/components/containers/Scrim.vue';
 import SettingsTrigger from '@/components/settings/SettingsTrigger.vue';
 import ShortcutsTrigger from '@/components/shortcuts/ShortcutsTrigger.vue';
 import Sidebar from '@/components/sidebar/Sidebar.vue';
+import UserMenuDropdown from '@/components/user-menu/UserMenuDropdown.vue';
 import FadeTransition from '@/components/animations/FadeTransition.vue';
 import { useLiveUpdates } from '@/composables/useLiveUpdates.js';
 import { useOverlay } from '@/composables/useOverlay.js';
@@ -41,6 +42,7 @@ const { isUsingSprints } = useSprintsSetting();
         <LiveStatus />
         <ShortcutsTrigger />
         <SettingsTrigger />
+        <UserMenuDropdown />
       </template>
     </AppBar>
     <FadeTransition>

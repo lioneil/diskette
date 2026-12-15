@@ -132,6 +132,7 @@ const { title: tooltip, measure } = useCutTitle(
   line-height: 1.2;
   text-align: left;
   color: var(--text);
+  text-decoration: none;
   cursor: pointer;
 }
 .drop-menu-row:hover,
