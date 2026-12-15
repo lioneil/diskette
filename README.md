@@ -327,7 +327,7 @@ You can edit the files by hand. Every command picks up a hand edit. `diskette ch
 | `renumber` | Give a ticket the next code |
 | `sprint` | Plan, start and complete sprints |
 | `team` | List the team or add to it |
-| `whoami` | Print the team handle this clone acts as, or set it |
+| `whoami` | Print the handle this clone acts as, or set it |
 | `serve` | Serve the web board on this machine |
 | `mcp` | Serve the tickets to an AI agent over MCP on stdin and stdout |
 | `check` | Find problems in the ticket files and exit 1 when there is any |
@@ -353,7 +353,7 @@ On the web board, with a sprint active, the board shows only that sprint's ticke
 
 Working alone, `diskette init` is all the setup a project needs. Without a git remote, diskette numbers tickets from `.diskette/sequence` alone. With a remote, each new ticket reserves its code there first, and setting `sequence.remote` to `off` in `.diskette/config.yml` skips that.
 
-To be the reporter of your tickets and the author of your comments, add yourself to the team once and act as that handle:
+Diskette acts as you from the first command: the team member matching your git user, else a handle made from your git email or name, else your machine login, and `diskette whoami` prints which. `diskette init` puts your git user on the team when git has your email. Anyone else adds themselves to the team once, so tickets can be assigned to them, and can act as that handle:
 
 ```bash
 diskette team add ada --name "Ada Lovelace"
