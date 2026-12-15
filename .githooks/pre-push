@@ -13,6 +13,8 @@ while read -r local_ref local_sha remote_ref remote_sha; do
   if [ "$remote_ref" != refs/heads/main ] || [ "$local_sha" = "$zero" ] || [ "$remote_sha" = "$zero" ]; then
     continue
   fi
+  git cat-file -e "$remote_sha" 2>/dev/null || { echo "pre-push: fetch main first" >&2; exit 1; }
+  git merge-base --is-ancestor "$remote_sha" "$local_sha" || { echo "pre-push: main takes only fast-forward pushes" >&2; exit 1; }
   outside="$(git diff --name-only "$remote_sha" "$local_sha" | grep -Ev '^(docs/|\.diskette/|[^/]+\.md$)' || true)"
   if [ -n "$outside" ]; then
     echo "pre-push: a direct push to main may change only docs/, .diskette/ and the Markdown files at the root" >&2
