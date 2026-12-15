@@ -163,7 +163,8 @@ jobs:
           $version = $env:GITHUB_REF_NAME.Substring(1)
           if ($version.Contains('-')) { $env:DISKETTE_VERSION = $version }
           $env:DISKETTE_INSTALL_DIR = Join-Path $env:RUNNER_TEMP 'bin'
-          Get-Content -Raw install.ps1 | Invoke-Expression
-          Get-Content -Raw install.ps1 | Invoke-Expression
-          $printed = & (Join-Path $env:DISKETTE_INSTALL_DIR 'diskette.exe') --version
-          if ($printed -ne "diskette $version") { throw "printed '$printed'" }
+          foreach ($run in 1, 2) {
+              $out = @(Get-Content -Raw install.ps1 | Invoke-Expression)
+              $out
+              if ($out.Count -lt 4 -or $out[3] -ne "diskette $version") { throw "install run $run failed" }
+          }
