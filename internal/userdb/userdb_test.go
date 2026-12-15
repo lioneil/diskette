@@ -42,7 +42,8 @@ func TestATokenActsAsOneHandleInOneProject(t *testing.T) {
 		t.Errorf("rotated handle %q %v", handle, ok)
 	}
 	if runtime.GOOS == "windows" {
-		return // Windows does not keep Unix file modes
+		t.Log("Windows does not keep Unix file modes, so the mode checks are skipped")
+		return
 	}
 	for p, want := range map[string]os.FileMode{path: 0o600, filepath.Dir(path): 0o700} {
 		if info, err := os.Stat(p); err != nil || info.Mode().Perm() != want {
