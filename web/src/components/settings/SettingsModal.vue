@@ -27,6 +27,12 @@ const { isOpen, close, address, keysLine } = useSettingsModal();
 const { isUsingSprints } = useSprintsSetting();
 const { isShowingEpics } = useBoardEpics();
 const me = computed(() => meta.value?.me);
+/** The words after the handle in the You are row, by where the identity came from, as diskette whoami prints them. */
+const sourceText = {
+  team: 'the team member matching your git user',
+  git: 'from your git user, not on the team',
+  machine: 'from your machine login, not on the team',
+};
 </script>
 
 <template>
@@ -92,7 +98,10 @@ const me = computed(() => meta.value?.me);
                     <code class="settings-modal-code">{{ address }}</code>
                   </DescriptionDetails>
                   <DescriptionTerm muted>You are</DescriptionTerm>
-                  <DescriptionDetails v-if="me" class="settings-modal-detail">
+                  <DescriptionDetails v-if="me && sourceText[me.source]" class="settings-modal-detail">
+                    {{ me.handle }}, {{ sourceText[me.source] }}
+                  </DescriptionDetails>
+                  <DescriptionDetails v-else-if="me" class="settings-modal-detail">
                     {{ me.handle }}, set with <code class="settings-modal-code">diskette whoami</code>
                   </DescriptionDetails>
                   <DescriptionDetails v-else class="settings-modal-detail">
