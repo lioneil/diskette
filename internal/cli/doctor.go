@@ -15,7 +15,7 @@ func (a *app) doctorCmd() *cobra.Command {
 	c := &cobra.Command{
 		Use:   "doctor",
 		Short: "Find problems in the ticket files, and repair the ones with one right answer with --fix",
-		Long:  "Find problems in the ticket files, and repair the ones with one right answer with --fix. --fix also migrates a repository to the one rank order, and separates tickets that share a rank. --fix also sets up the merge driver for .diskette/sequence in this clone.",
+		Long:  "Find problems in the ticket files, and repair the ones with one right answer with --fix. --fix also migrates a repository to the one rank order, and separates tickets that share a rank. --fix also sets up the merge driver for .diskette/sequence in this clone. --fix also moves the old lines for local ticket folders from the root .gitignore to the tickets folder's .gitignore.",
 		Args:  args(0, "doctor [--fix]"),
 		RunE: func(*cobra.Command, []string) error {
 			return a.with(func(s *domain.Service) error {

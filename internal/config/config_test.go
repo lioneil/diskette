@@ -2,6 +2,7 @@ package config
 
 import (
 	"errors"
+	"io/fs"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -31,11 +32,17 @@ func TestInitWritesTheProject(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for path, want := range map[string]string{".diskette/.gitignore": "local.yml\n", ".gitignore": "/docs/dev/**/progress/*\n"} {
+	for path, want := range map[string]string{".diskette/.gitignore": "local.yml\n"} {
 		data, err := os.ReadFile(filepath.Join(dir, path))
 		if err != nil || !strings.Contains(string(data), want) {
 			t.Errorf("%s: %q %v", path, data, err)
 		}
+	}
+	if data, err := os.ReadFile(filepath.Join(dir, "docs/dev/.gitignore")); err != nil || string(data) != "**/artifacts/\n**/sdd/\n**/progress/\n" {
+		t.Errorf("docs/dev/.gitignore %q %v", data, err)
+	}
+	if _, err := os.Stat(filepath.Join(dir, ".gitignore")); !errors.Is(err, fs.ErrNotExist) {
+		t.Errorf("root .gitignore: %v", err)
 	}
 	for _, path := range []string{".diskette/config.yml", ".diskette/sequence", ".diskette/.gitignore", "docs/dev/backlog/.gitkeep", "docs/dev/archived/.gitkeep"} {
 		if _, err := os.Stat(filepath.Join(dir, path)); err != nil {
@@ -139,8 +146,15 @@ func TestLocalSettingsRoundTripAndStayIgnored(t *testing.T) {
 
 func TestIgnoreKindAppendsTheLineOnce(t *testing.T) {
 	cfg := &Config{Dir: t.TempDir(), Root: "docs/dev", Project: Project{Key: "ABC"}}
-	path := filepath.Join(cfg.Dir, ".gitignore")
-	if err := os.WriteFile(path, []byte("/dist"), 0o644); err != nil {
+	root := filepath.Join(cfg.Dir, ".gitignore")
+	if err := os.WriteFile(root, []byte("/dist"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(cfg.Dir, "docs", "dev", ".gitignore")
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, []byte("*.tmp"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	for range 2 {
@@ -149,7 +163,21 @@ func TestIgnoreKindAppendsTheLineOnce(t *testing.T) {
 		}
 	}
 	data, _ := os.ReadFile(path)
-	if string(data) != "/dist\n/docs/dev/**/progress/*\n" {
+	if string(data) != "*.tmp\n**/progress/\n" {
+		t.Errorf("got %q", data)
+	}
+	if data, _ := os.ReadFile(root); string(data) != "/dist" {
+		t.Errorf("root .gitignore %q", data)
+	}
+}
+
+func TestIgnoreKindWithNoTicketsFolderIgnoreFile(t *testing.T) {
+	cfg := &Config{Dir: t.TempDir(), Root: "docs/dev", LocalKinds: []string{"progress", "notes"}, Project: Project{Key: "ABC"}}
+	if err := cfg.IgnoreKind("notes"); err != nil {
+		t.Fatal(err)
+	}
+	data, _ := os.ReadFile(filepath.Join(cfg.Dir, "docs", "dev", ".gitignore"))
+	if string(data) != "**/artifacts/\n**/sdd/\n**/progress/\n**/notes/\n" {
 		t.Errorf("got %q", data)
 	}
 }
@@ -193,12 +221,12 @@ func TestAddMemberKeepsCommentsAndStyle(t *testing.T) {
 }
 
 func TestIgnoreKindWithTheProjectFolderAsRoot(t *testing.T) {
-	cfg := &Config{Dir: t.TempDir(), Root: "./", Project: Project{Key: "ABC"}}
+	cfg := &Config{Dir: t.TempDir(), Root: "./", LocalKinds: []string{"progress"}, Project: Project{Key: "ABC"}}
 	if err := cfg.IgnoreKind("progress"); err != nil {
 		t.Fatal(err)
 	}
 	data, _ := os.ReadFile(filepath.Join(cfg.Dir, ".gitignore"))
-	if !strings.HasPrefix(string(data), "/**/progress/*\n") {
+	if string(data) != "**/progress/\n" {
 		t.Errorf("got %q", data)
 	}
 }
@@ -755,4 +783,81 @@ func TestMachineUserGivesALogin(t *testing.T) {
 	if login == "" || strings.Contains(login, `\`) {
 		t.Errorf("login %q is empty or holds a backslash", login)
 	}
+}
+
+func TestMoveOldIgnores(t *testing.T) {
+	read := func(t *testing.T, path string) string {
+		t.Helper()
+		data, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return string(data)
+	}
+	t.Run("keeps the other lines and their line endings", func(t *testing.T) {
+		dir := t.TempDir()
+		c := &Config{Dir: dir, Root: "docs/dev", LocalKinds: []string{"progress"}}
+		root := filepath.Join(dir, ".gitignore")
+		if err := os.WriteFile(root, []byte("/dist\r\n/docs/dev/**/progress/*\r\n*.log\r\n/docs/dev/**/notes/*\r\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		kinds, err := c.OldIgnoreKinds()
+		if err != nil || !slices.Equal(kinds, []string{"progress", "notes"}) {
+			t.Fatalf("OldIgnoreKinds() = %v, %v", kinds, err)
+		}
+		if err := c.MoveOldIgnores(); err != nil {
+			t.Fatal(err)
+		}
+		if got := read(t, root); got != "/dist\r\n*.log\r\n" {
+			t.Errorf("root .gitignore = %q", got)
+		}
+		if got := read(t, filepath.Join(dir, "docs", "dev", ".gitignore")); got != "**/artifacts/\n**/sdd/\n**/progress/\n**/notes/\n" {
+			t.Errorf("tickets .gitignore = %q", got)
+		}
+		if kinds, err := c.OldIgnoreKinds(); err != nil || len(kinds) != 0 {
+			t.Errorf("OldIgnoreKinds() after the move = %v, %v", kinds, err)
+		}
+	})
+	t.Run("removes a file with nothing else in it", func(t *testing.T) {
+		dir := t.TempDir()
+		c := &Config{Dir: dir, Root: "docs/dev", LocalKinds: []string{"progress"}}
+		root := filepath.Join(dir, ".gitignore")
+		if err := os.WriteFile(root, []byte("/docs/dev/**/progress/*\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if err := c.MoveOldIgnores(); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := os.Stat(root); !errors.Is(err, fs.ErrNotExist) {
+			t.Errorf("root .gitignore still exists: %v", err)
+		}
+	})
+	t.Run("rewrites the root file when it is the tickets folder", func(t *testing.T) {
+		dir := t.TempDir()
+		c := &Config{Dir: dir, Root: "./", LocalKinds: []string{"progress"}}
+		root := filepath.Join(dir, ".gitignore")
+		if err := os.WriteFile(root, []byte("/**/progress/*\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if err := c.MoveOldIgnores(); err != nil {
+			t.Fatal(err)
+		}
+		if got := read(t, root); got != "**/progress/\n" {
+			t.Errorf("root .gitignore = %q", got)
+		}
+	})
+	t.Run("drops a carriage return left at the end", func(t *testing.T) {
+		dir := t.TempDir()
+		c := &Config{Dir: dir, Root: "docs/dev", LocalKinds: []string{"progress"}}
+		root := filepath.Join(dir, ".gitignore")
+		if err := os.WriteFile(root, []byte("/dist\r\n/docs/dev/**/progress/*"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if err := c.MoveOldIgnores(); err != nil {
+			t.Fatal(err)
+		}
+		if got := read(t, root); got != "/dist" {
+			t.Errorf("root .gitignore = %q", got)
+		}
+	})
 }

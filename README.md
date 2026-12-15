@@ -276,6 +276,7 @@ This is a project after `init`, `whoami`, one ticket with a spec, and one sprint
   local.yml         this clone's handle, written by diskette whoami, ignored by git
   state.sqlite      a local index, ignored by git
 docs/dev/
+  .gitignore              keeps each ticket's artifacts, sdd and progress folders out of git
   backlog/                a folder for each column
     DEV-0001/             one folder for each ticket
       DEV-0001-ticket-show-the-sprint-goal-on-the-board.md    the ticket
@@ -289,7 +290,7 @@ docs/dev/
     SPRINT-0001-first-sprint.md    written by diskette sprint new
 ```
 
-`init` also writes `.gitattributes` at the repository root, for the merge driver of `.diskette/sequence`, and a line in the root `.gitignore` that keeps progress notes out of git.
+`init` also writes `.gitattributes` at the repository root, for the merge driver of `.diskette/sequence`, and `docs/dev/.gitignore`, which keeps every ticket's `artifacts/`, `sdd/` and `progress/` folders out of git. `diskette doc` adds the line for any other kind listed in `local_kinds` when it adds the first document of that kind. A column folder with one of those names would be ignored too. When the tickets folder is the repository root (`root: ./`), that file is the root `.gitignore`, and it gets only the lines for `progress/` and the other local kinds, so an `artifacts/` or `sdd/` folder elsewhere in the repository stays in git. A project made by an older diskette has a `/docs/dev/**/KIND/*` line in the root `.gitignore` for each local kind; `diskette check` reports it, and `diskette doctor --fix` moves it.
 
 A ticket file starts with front matter, followed by a markdown body:
 

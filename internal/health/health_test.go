@@ -57,6 +57,7 @@ func TestScanFindsEachKind(t *testing.T) {
 	write(t, cfg, "docs/dev/todo/ABC-0004/notes.txt", "left behind\n")
 	write(t, cfg, "docs/dev/sprints/SPRINT-0001-first.md", "---\nname: First\nstate: active\n---\n")
 	write(t, cfg, "docs/dev/sprints/SPRINT-0002-second.md", "---\nname: Second\nstate: active\n---\n")
+	write(t, cfg, ".gitignore", "/docs/dev/**/progress/*\n")
 
 	problems, err := Scan(cfg)
 	if err != nil {
@@ -74,6 +75,7 @@ func TestScanFindsEachKind(t *testing.T) {
 		{Kind: "orphan", Code: "ABC-0004", Paths: []string{"docs/dev/todo/ABC-0004"}, Message: "docs/dev/todo/ABC-0004 holds no ticket file"},
 		{Kind: "sprint", Paths: []string{"docs/dev/sprints/SPRINT-0001-first.md", "docs/dev/sprints/SPRINT-0002-second.md"}, Message: "SPRINT-0001 and SPRINT-0002 are active at once"},
 		{Kind: "sequence", Code: "ABC-0004", Paths: []string{".diskette/sequence"}, Message: ".diskette/sequence is 0, below ABC-0004"},
+		{Kind: "gitignore", Paths: []string{".gitignore"}, Message: ".gitignore has the old lines for local ticket folders; diskette doctor --fix moves them to docs/dev/.gitignore"},
 		{Kind: "link", Paths: []string{"docs/dev/backlog/ABC-0002/ABC-0002-ticket-split.md"}, Message: "../ABC-0009/ABC-0009-ticket-gone.md does not exist"},
 		{Kind: "reference", Code: "ABC-0002", Paths: []string{"docs/dev/backlog/ABC-0002/ABC-0002-ticket-split.md"}, Message: "parent ABC-0009 has no ticket"},
 		{Kind: "priority", Code: "ABC-0002", Paths: []string{"docs/dev/backlog/ABC-0002/ABC-0002-ticket-split.md"}, Message: "Highest is now Critical"},
@@ -662,4 +664,42 @@ func TestMergeDriverProblemNamesTheRealConfig(t *testing.T) {
 		return
 	}
 	t.Fatalf("no merge-driver problem in %v", problems)
+}
+
+func TestOldIgnoreLinesAreReportedAndMoved(t *testing.T) {
+	cfg := setup(t)
+	write(t, cfg, "docs/dev/.gitignore", "**/progress/\n")
+	gitignoreProblems := func() []api.Problem {
+		t.Helper()
+		found, err := Scan(cfg)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var out []api.Problem
+		for _, p := range found {
+			if p.Kind == "gitignore" {
+				out = append(out, p)
+			}
+		}
+		return out
+	}
+	if got := gitignoreProblems(); len(got) != 0 {
+		t.Fatalf("a tickets .gitignore with a line missing was reported: %v", got)
+	}
+	write(t, cfg, ".gitignore", "/docs/dev/**/progress/*\n")
+	got := gitignoreProblems()
+	want := ".gitignore has the old lines for local ticket folders; diskette doctor --fix moves them to docs/dev/.gitignore"
+	if len(got) != 1 || got[0].Message != want || !slices.Equal(got[0].Paths, []string{".gitignore"}) {
+		t.Fatalf("problems = %+v", got)
+	}
+	fixed, err := Fix(cfg, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(fixed) != 1 || fixed[0].Kind != "gitignore" || fixed[0].Message != "moved the local ticket folder lines to docs/dev/.gitignore" {
+		t.Fatalf("fixed = %+v", fixed)
+	}
+	if got := gitignoreProblems(); len(got) != 0 {
+		t.Errorf("a second scan found %v", got)
+	}
 }

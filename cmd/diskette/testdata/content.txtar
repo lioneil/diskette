@@ -14,8 +14,10 @@ stdout '^ada \(Ada Lovelace\), from your git user$'
 ! stderr .
 exec git config user.name 'Ada Lovelace'
 grep '^local.yml$' .diskette/.gitignore
-grep '^/docs/dev/\*\*/progress/\*$' .gitignore
-! grep 'progress-\*\.md' .gitignore
+grep '^\*\*/artifacts/$' docs/dev/.gitignore
+grep '^\*\*/sdd/$' docs/dev/.gitignore
+grep '^\*\*/progress/$' docs/dev/.gitignore
+! exists .gitignore
 
 # team add appends a member and team list prints the team
 diskette team add claude --name Claude --agent
@@ -92,6 +94,8 @@ diskette show ABC-0001
 stdout '^progress +docs/dev/backlog/ABC-0001/progress/ABC-0001-progress-cache-the-config\.md$'
 diskette new 'Show a progress bar'
 ! exec git check-ignore -q docs/dev/backlog/ABC-0003/ABC-0003-ticket-show-a-progress-bar.md
+exec git check-ignore -q docs/dev/backlog/ABC-0003/artifacts/shot.png
+exec git check-ignore -q docs/dev/backlog/ABC-0003/sdd/notes.md
 
 # whoami HANDLE switches who this clone acts as
 diskette whoami claude

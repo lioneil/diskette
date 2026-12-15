@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
+	"path"
 	"path/filepath"
 	"slices"
 	"sort"
@@ -19,13 +20,13 @@ import (
 	"github.com/lioneil/diskette/internal/store"
 )
 
-// Fix repairs the split, sequence, merge driver, duplicate, link, priority and order problems that have one right
-// answer, kind by kind in that order, scanning afresh before each kind, and returns each repair as a fixed problem. The
-// sequence is raised before a duplicate is renumbered so the new code is above every code in use. renumber gives the
-// ticket file at path the next code and returns that code.
+// Fix repairs the split, sequence, merge driver, root .gitignore, duplicate, link, priority and order problems that
+// have one right answer, kind by kind in that order, scanning afresh before each kind, and returns each repair as a
+// fixed problem. The sequence is raised before a duplicate is renumbered so the new code is above every code in use.
+// renumber gives the ticket file at path the next code and returns that code.
 func Fix(cfg *config.Config, renumber func(path string) (string, error)) ([]api.Problem, error) {
 	var fixed []api.Problem
-	for _, kind := range []string{"split", "sequence", "gitattributes", "merge-driver", "duplicate", "link", "priority", "order"} {
+	for _, kind := range []string{"split", "sequence", "gitattributes", "merge-driver", "gitignore", "duplicate", "link", "priority", "order"} {
 		found, err := scan(cfg)
 		if err != nil {
 			return fixed, err
@@ -44,6 +45,8 @@ func Fix(cfg *config.Config, renumber func(path string) (string, error)) ([]api.
 				message, err = raise(cfg, f.Code)
 			case "gitattributes", "merge-driver":
 				message, err = installDriver(cfg)
+			case "gitignore":
+				message, err = moveIgnores(cfg)
 			case "link":
 				message, err = relink(cfg, f.abs[0], f.target)
 			case "priority":
@@ -215,6 +218,17 @@ func installDriver(cfg *config.Config) (string, error) {
 		return "", err
 	}
 	return "set up the sequence merge driver", nil
+}
+
+// moveIgnores moves the old local ticket folder lines from the root .gitignore to the tickets folder's .gitignore.
+func moveIgnores(cfg *config.Config) (string, error) {
+	if err := cfg.MoveOldIgnores(); err != nil {
+		return "", err
+	}
+	if cfg.TicketsAtRoot() {
+		return "rewrote the local ticket folder lines in .gitignore", nil
+	}
+	return "moved the local ticket folder lines to " + path.Join(rel(cfg, cfg.TicketsDir()), ".gitignore"), nil
 }
 
 // relink points a broken link at the one scanned file with the target's file name or, failing that, the one with the

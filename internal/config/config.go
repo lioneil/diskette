@@ -95,6 +95,9 @@ func (c *Config) IsHidden(name string) bool   { return slices.Contains(c.Workflo
 func (c *Config) IsStarted(name string) bool  { return slices.Contains(c.StartedColumns(), name) }
 func (c *Config) HasType(name string) bool    { return slices.Contains(c.Types, name) }
 
+// TicketsAtRoot reports whether the tickets folder is the project folder, as with root: ./.
+func (c *Config) TicketsAtRoot() bool { return path.Clean(filepath.ToSlash(c.Root)) == "." }
+
 // Keys returns project.keys when it is set, else project.key alone.
 func (c *Config) Keys() []string {
 	if len(c.Project.Keys) > 0 {
@@ -336,6 +339,9 @@ func InitAt(dir, key, name, root string) (*Config, error) {
 	if err := c.Validate(); err != nil {
 		return nil, err
 	}
+	if err := c.IgnoreLocal(); err != nil {
+		return nil, err
+	}
 	data, err := encode(c)
 	if err != nil {
 		return nil, err
@@ -362,11 +368,6 @@ func InitAt(dir, key, name, root string) (*Config, error) {
 			return nil, err
 		}
 		if err := os.WriteFile(filepath.Join(columnDir, ".gitkeep"), nil, 0o644); err != nil {
-			return nil, err
-		}
-	}
-	for _, kind := range c.LocalKinds {
-		if err := c.IgnoreKind(kind); err != nil {
 			return nil, err
 		}
 	}
@@ -442,14 +443,115 @@ func (c *Config) WriteLocal(l Local) error {
 	return err
 }
 
-// IgnoreKind adds the line that keeps a local kind's folder out of git to the project's .gitignore, once:
-// /<root>/**/<kind>/* ignores everything in a ticket's <kind>/ folder.
+// ignoreFile is the .gitignore in the tickets folder.
+func (c *Config) ignoreFile() string { return filepath.Join(c.TicketsDir(), ".gitignore") }
+
+// IgnoreKind adds the line that keeps every ticket's KIND folder out of git to the tickets folder's .gitignore, once.
+// When the tickets folder has no .gitignore yet, it first writes the whole set, as init does.
 func (c *Config) IgnoreKind(kind string) error {
+	if err := os.MkdirAll(c.TicketsDir(), 0o755); err != nil {
+		return err
+	}
+	if _, err := os.Stat(c.ignoreFile()); errors.Is(err, fs.ErrNotExist) {
+		if err := c.IgnoreLocal(); err != nil {
+			return err
+		}
+	} else if err != nil {
+		return err
+	}
+	return ensureLine(c.ignoreFile(), "**/"+kind+"/")
+}
+
+// IgnoreLocal keeps every ticket's artifacts, sdd and local-kind folders out of git through the tickets folder's
+// .gitignore. When the tickets folder is the project folder that file is the root .gitignore, which would reach every
+// folder in the repository, so it gets only the local-kind lines.
+func (c *Config) IgnoreLocal() error {
+	if err := os.MkdirAll(c.TicketsDir(), 0o755); err != nil {
+		return err
+	}
+	var lines []string
+	if !c.TicketsAtRoot() {
+		lines = append(lines, "**/artifacts/", "**/sdd/")
+	}
+	for _, kind := range c.LocalKinds {
+		lines = append(lines, "**/"+kind+"/")
+	}
+	for _, line := range lines {
+		if err := ensureLine(c.ignoreFile(), line); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// oldIgnorePattern matches the line older versions wrote to the project's root .gitignore for a kind, and captures the
+// kind.
+func (c *Config) oldIgnorePattern() *regexp.Regexp {
 	prefix := "/"
 	if root := path.Clean(filepath.ToSlash(c.Root)); root != "." {
 		prefix = "/" + root + "/"
 	}
-	return ensureLine(filepath.Join(c.Dir, ".gitignore"), prefix+"**/"+kind+"/*")
+	return regexp.MustCompile(`^` + regexp.QuoteMeta(prefix) + `\*\*/([a-z][a-z0-9]*)/\*$`)
+}
+
+// OldIgnoreKinds returns the kind of each line in the project's root .gitignore that an older version wrote to keep a
+// kind's folders out of git, in file order.
+func (c *Config) OldIgnoreKinds() ([]string, error) {
+	data, err := os.ReadFile(filepath.Join(c.Dir, ".gitignore"))
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	pattern := c.oldIgnorePattern()
+	var kinds []string
+	for _, line := range strings.Split(string(data), "\n") {
+		if m := pattern.FindStringSubmatch(strings.TrimRight(line, "\r")); m != nil {
+			kinds = append(kinds, m[1])
+		}
+	}
+	return kinds, nil
+}
+
+// MoveOldIgnores adds the old lines' kinds to the tickets folder's .gitignore, then removes the old lines from the
+// project's root .gitignore, deleting the file when nothing else is left in it.
+func (c *Config) MoveOldIgnores() error {
+	kinds, err := c.OldIgnoreKinds()
+	if err != nil || len(kinds) == 0 {
+		return err
+	}
+	if err := c.IgnoreLocal(); err != nil {
+		return err
+	}
+	for _, kind := range kinds {
+		if err := c.IgnoreKind(kind); err != nil {
+			return err
+		}
+	}
+	file := filepath.Join(c.Dir, ".gitignore")
+	data, err := os.ReadFile(file)
+	if err != nil {
+		return err
+	}
+	pattern := c.oldIgnorePattern()
+	var kept []string
+	text := false
+	for _, line := range strings.Split(string(data), "\n") {
+		trimmed := strings.TrimRight(line, "\r")
+		if pattern.MatchString(trimmed) {
+			continue
+		}
+		if strings.TrimSpace(trimmed) != "" {
+			text = true
+		}
+		kept = append(kept, line)
+	}
+	if !text {
+		return os.Remove(file)
+	}
+	_, err = store.Write(file, []byte(strings.TrimSuffix(strings.Join(kept, "\n"), "\r")), "")
+	return err
 }
 
 // ensureLine appends line to the file at path unless the file already has it, creating the file when missing.
@@ -467,6 +569,10 @@ func ensureLine(path, line string) error {
 		data = append(data, '\n')
 	}
 	_, err = store.Write(path, append(data, line+"\n"...), "")
+	var pe *fs.PathError
+	if errors.As(err, &pe) {
+		return &fs.PathError{Op: pe.Op, Path: path, Err: pe.Err}
+	}
 	return err
 }
 
