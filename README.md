@@ -5,7 +5,6 @@
 <br />
 <br />
 
-[![CI](https://github.com/lioneil/diskette/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/lioneil/diskette/actions/workflows/ci.yml?query=branch%3Amain)
 [![License: GPL-3.0-only](https://img.shields.io/badge/license-GPL--3.0--only-blue)](LICENSE)
 ![Go 1.26](https://img.shields.io/badge/Go-1.26-00ADD8)
 ![Vue 3](https://img.shields.io/badge/Vue-3-42B883)
@@ -394,6 +393,12 @@ make build
 ```
 
 Run `make hooks` once per clone. Before every push the hook checks the ticket files and lints the web board, and it refuses a direct push to `main` that changes anything outside `docs/`, `.diskette/` and the Markdown files at the root. Every other change goes through a pull request, which CI checks on Linux, macOS and Windows.
+
+Dependabot opens its weekly updates as pull requests, and a patch or minor update merges by itself once the checks pass. `main` takes a pull request only when it is up to date, so when several updates arrive together, each one left behind after the first merge needs the Update branch button on its pull request, or this comment:
+
+```
+@dependabot rebase
+```
 
 Pull requests follow `.github/pull_request_template.md`, and commit subjects follow Conventional Commits.
 
