@@ -336,6 +336,9 @@ func InitAt(dir, key, name, root string) (*Config, error) {
 	if err := c.Validate(); err != nil {
 		return nil, err
 	}
+	if err := c.IgnoreLocal(); err != nil {
+		return nil, err
+	}
 	data, err := encode(c)
 	if err != nil {
 		return nil, err
@@ -355,9 +358,6 @@ func InitAt(dir, key, name, root string) (*Config, error) {
 		if err := os.WriteFile(filepath.Join(c.StateDir(), file), []byte(content), 0o644); err != nil {
 			return nil, err
 		}
-	}
-	if err := c.IgnoreLocal(); err != nil {
-		return nil, err
 	}
 	for _, column := range c.Workflow.Columns {
 		columnDir := filepath.Join(c.TicketsDir(), column)
@@ -444,26 +444,37 @@ func (c *Config) WriteLocal(l Local) error {
 func (c *Config) ignoreFile() string { return filepath.Join(c.TicketsDir(), ".gitignore") }
 
 // IgnoreKind adds the line that keeps every ticket's KIND folder out of git to the tickets folder's .gitignore, once.
+// When the tickets folder has no .gitignore yet, it first writes the whole set, as init does.
 func (c *Config) IgnoreKind(kind string) error {
 	if err := os.MkdirAll(c.TicketsDir(), 0o755); err != nil {
+		return err
+	}
+	if _, err := os.Stat(c.ignoreFile()); errors.Is(err, fs.ErrNotExist) {
+		if err := c.IgnoreLocal(); err != nil {
+			return err
+		}
+	} else if err != nil {
 		return err
 	}
 	return ensureLine(c.ignoreFile(), "**/"+kind+"/")
 }
 
 // IgnoreLocal keeps every ticket's artifacts, sdd and local-kind folders out of git through the tickets folder's
-// .gitignore.
+// .gitignore. When the tickets folder is the project folder that file is the root .gitignore, which would reach every
+// folder in the repository, so it gets only the local-kind lines.
 func (c *Config) IgnoreLocal() error {
 	if err := os.MkdirAll(c.TicketsDir(), 0o755); err != nil {
 		return err
 	}
-	for _, line := range []string{"**/artifacts/", "**/sdd/"} {
-		if err := ensureLine(c.ignoreFile(), line); err != nil {
-			return err
-		}
+	var lines []string
+	if path.Clean(filepath.ToSlash(c.Root)) != "." {
+		lines = append(lines, "**/artifacts/", "**/sdd/")
 	}
 	for _, kind := range c.LocalKinds {
-		if err := c.IgnoreKind(kind); err != nil {
+		lines = append(lines, "**/"+kind+"/")
+	}
+	for _, line := range lines {
+		if err := ensureLine(c.ignoreFile(), line); err != nil {
 			return err
 		}
 	}
@@ -536,7 +547,7 @@ func (c *Config) MoveOldIgnores() error {
 	if !text {
 		return os.Remove(file)
 	}
-	_, err = store.Write(file, []byte(strings.Join(kept, "\n")), "")
+	_, err = store.Write(file, []byte(strings.TrimSuffix(strings.Join(kept, "\n"), "\r")), "")
 	return err
 }
 
@@ -555,6 +566,10 @@ func ensureLine(path, line string) error {
 		data = append(data, '\n')
 	}
 	_, err = store.Write(path, append(data, line+"\n"...), "")
+	var pe *fs.PathError
+	if errors.As(err, &pe) {
+		return &fs.PathError{Op: pe.Op, Path: path, Err: pe.Err}
+	}
 	return err
 }
 

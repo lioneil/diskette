@@ -20,10 +20,10 @@ import (
 	"github.com/lioneil/diskette/internal/store"
 )
 
-// Fix repairs the split, sequence, merge driver, root .gitignore, duplicate, link, priority and order problems that have one right
-// answer, kind by kind in that order, scanning afresh before each kind, and returns each repair as a fixed problem. The
-// sequence is raised before a duplicate is renumbered so the new code is above every code in use. renumber gives the
-// ticket file at path the next code and returns that code.
+// Fix repairs the split, sequence, merge driver, root .gitignore, duplicate, link, priority and order problems that
+// have one right answer, kind by kind in that order, scanning afresh before each kind, and returns each repair as a
+// fixed problem. The sequence is raised before a duplicate is renumbered so the new code is above every code in use.
+// renumber gives the ticket file at path the next code and returns that code.
 func Fix(cfg *config.Config, renumber func(path string) (string, error)) ([]api.Problem, error) {
 	var fixed []api.Problem
 	for _, kind := range []string{"split", "sequence", "gitattributes", "merge-driver", "gitignore", "duplicate", "link", "priority", "order"} {
@@ -224,6 +224,9 @@ func installDriver(cfg *config.Config) (string, error) {
 func moveIgnores(cfg *config.Config) (string, error) {
 	if err := cfg.MoveOldIgnores(); err != nil {
 		return "", err
+	}
+	if path.Clean(filepath.ToSlash(cfg.Root)) == "." {
+		return "rewrote the local ticket folder lines in .gitignore", nil
 	}
 	return "moved the local ticket folder lines to " + path.Join(rel(cfg, cfg.TicketsDir()), ".gitignore"), nil
 }

@@ -261,8 +261,12 @@ func (s *scanner) gitignore() error {
 	if err != nil || len(kinds) == 0 {
 		return err
 	}
-	target := path.Join(s.rel(s.cfg.TicketsDir()), ".gitignore")
-	s.add("gitignore", "", ".gitignore has the old lines for local ticket folders; diskette doctor --fix moves them to "+target, filepath.Join(s.cfg.Dir, ".gitignore"))
+	message := ".gitignore has the old lines for local ticket folders; diskette doctor --fix rewrites them"
+	if path.Clean(filepath.ToSlash(s.cfg.Root)) != "." {
+		message = ".gitignore has the old lines for local ticket folders; diskette doctor --fix moves them to " +
+			path.Join(s.rel(s.cfg.TicketsDir()), ".gitignore")
+	}
+	s.add("gitignore", "", message, filepath.Join(s.cfg.Dir, ".gitignore"))
 	return nil
 }
 

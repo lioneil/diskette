@@ -669,7 +669,7 @@ func TestMergeDriverProblemNamesTheRealConfig(t *testing.T) {
 func TestOldIgnoreLinesAreReportedAndMoved(t *testing.T) {
 	cfg := setup(t)
 	write(t, cfg, "docs/dev/.gitignore", "**/progress/\n")
-	has := func() []api.Problem {
+	gitignoreProblems := func() []api.Problem {
 		t.Helper()
 		found, err := Scan(cfg)
 		if err != nil {
@@ -683,11 +683,11 @@ func TestOldIgnoreLinesAreReportedAndMoved(t *testing.T) {
 		}
 		return out
 	}
-	if got := has(); len(got) != 0 {
+	if got := gitignoreProblems(); len(got) != 0 {
 		t.Fatalf("a tickets .gitignore with a line missing was reported: %v", got)
 	}
 	write(t, cfg, ".gitignore", "/docs/dev/**/progress/*\n")
-	got := has()
+	got := gitignoreProblems()
 	want := ".gitignore has the old lines for local ticket folders; diskette doctor --fix moves them to docs/dev/.gitignore"
 	if len(got) != 1 || got[0].Message != want || !slices.Equal(got[0].Paths, []string{".gitignore"}) {
 		t.Fatalf("problems = %+v", got)
@@ -699,7 +699,7 @@ func TestOldIgnoreLinesAreReportedAndMoved(t *testing.T) {
 	if len(fixed) != 1 || fixed[0].Kind != "gitignore" || fixed[0].Message != "moved the local ticket folder lines to docs/dev/.gitignore" {
 		t.Fatalf("fixed = %+v", fixed)
 	}
-	if got := has(); len(got) != 0 {
+	if got := gitignoreProblems(); len(got) != 0 {
 		t.Errorf("a second scan found %v", got)
 	}
 }

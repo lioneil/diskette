@@ -32,7 +32,7 @@ func TestInitWritesTheProject(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for path, want := range map[string]string{".diskette/.gitignore": "local.yml\n", "docs/dev/.gitignore": "**/artifacts/\n**/sdd/\n**/progress/\n"} {
+	for path, want := range map[string]string{".diskette/.gitignore": "local.yml\n"} {
 		data, err := os.ReadFile(filepath.Join(dir, path))
 		if err != nil || !strings.Contains(string(data), want) {
 			t.Errorf("%s: %q %v", path, data, err)
@@ -171,6 +171,17 @@ func TestIgnoreKindAppendsTheLineOnce(t *testing.T) {
 	}
 }
 
+func TestIgnoreKindWithNoTicketsFolderIgnoreFile(t *testing.T) {
+	cfg := &Config{Dir: t.TempDir(), Root: "docs/dev", LocalKinds: []string{"progress", "notes"}, Project: Project{Key: "ABC"}}
+	if err := cfg.IgnoreKind("notes"); err != nil {
+		t.Fatal(err)
+	}
+	data, _ := os.ReadFile(filepath.Join(cfg.Dir, "docs", "dev", ".gitignore"))
+	if string(data) != "**/artifacts/\n**/sdd/\n**/progress/\n**/notes/\n" {
+		t.Errorf("got %q", data)
+	}
+}
+
 func TestAddMemberKeepsCommentsAndStyle(t *testing.T) {
 	dir := t.TempDir()
 	if err := os.MkdirAll(filepath.Join(dir, ".diskette"), 0o755); err != nil {
@@ -210,7 +221,7 @@ func TestAddMemberKeepsCommentsAndStyle(t *testing.T) {
 }
 
 func TestIgnoreKindWithTheProjectFolderAsRoot(t *testing.T) {
-	cfg := &Config{Dir: t.TempDir(), Root: "./", Project: Project{Key: "ABC"}}
+	cfg := &Config{Dir: t.TempDir(), Root: "./", LocalKinds: []string{"progress"}, Project: Project{Key: "ABC"}}
 	if err := cfg.IgnoreKind("progress"); err != nil {
 		t.Fatal(err)
 	}
@@ -831,7 +842,21 @@ func TestMoveOldIgnores(t *testing.T) {
 		if err := c.MoveOldIgnores(); err != nil {
 			t.Fatal(err)
 		}
-		if got := read(t, root); got != "**/artifacts/\n**/sdd/\n**/progress/\n" {
+		if got := read(t, root); got != "**/progress/\n" {
+			t.Errorf("root .gitignore = %q", got)
+		}
+	})
+	t.Run("drops a carriage return left at the end", func(t *testing.T) {
+		dir := t.TempDir()
+		c := &Config{Dir: dir, Root: "docs/dev", LocalKinds: []string{"progress"}}
+		root := filepath.Join(dir, ".gitignore")
+		if err := os.WriteFile(root, []byte("/dist\r\n/docs/dev/**/progress/*"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if err := c.MoveOldIgnores(); err != nil {
+			t.Fatal(err)
+		}
+		if got := read(t, root); got != "/dist" {
 			t.Errorf("root .gitignore = %q", got)
 		}
 	})
