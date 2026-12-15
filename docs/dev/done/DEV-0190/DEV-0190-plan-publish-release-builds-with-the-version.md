@@ -541,14 +541,14 @@ Everything here needs the repository on GitHub. Each tag step needs the user's g
 **Kind:** peripheral (repository operations)
 **Breaking cases:** N/A: git and `gh` operations.
 
-- [ ] **Step 1: Push the branch:**
+- [x] **Step 1: Push the branch:**
 
   ```
   git push -u origin chore/DEV-0190-publish-release-builds
   ```
 
-- [ ] **Step 2: Open a draft pull request** with the title `ci: publish release builds with the version` and a body built from `.github/pull_request_template.md`: read the template, write the body in its sections and order, delete the sections that do not apply, and tick **Checks** only for what ran in this branch. Use `gh pr create --draft --title ... --body-file FILE` with the body file written from the template (a free-form body is refused by the repository's rule). Avoid angle-bracket placeholders in the body.
-- [ ] **Step 3: Wait for the pull request's checks:**
+- [x] **Step 2: Open a draft pull request** with the title `ci: publish release builds with the version` and a body built from `.github/pull_request_template.md`: read the template, write the body in its sections and order, delete the sections that do not apply, and tick **Checks** only for what ran in this branch. Use `gh pr create --draft --title ... --body-file FILE` with the body file written from the template (a free-form body is refused by the repository's rule). Avoid angle-bracket placeholders in the body.
+- [x] **Step 3: Wait for the pull request's checks:**
 
   ```
   gh pr checks --watch
@@ -561,14 +561,14 @@ Everything here needs the repository on GitHub. Each tag step needs the user's g
 **Kind:** peripheral (a live run)
 **Breaking cases:** the tag points at a commit on the branch, not on `main` (targets a workflow that only works for tags on `main`, which the squash merge would hide); the first run is the first time `ubuntu-24.04-arm`, `macos-15-intel` and `windows-11-arm` are asked for, so any label error shows here.
 
-- [ ] **Step 1: Needs the user.** Ask for the go-ahead to push the tag `v0.1.0-rc.1` on the branch head, once the checks of Task 7 pass. On their go-ahead:
+- [x] **Step 1: Needs the user.** Ask for the go-ahead to push the tag `v0.1.0-rc.1` on the branch head, once the checks of Task 7 pass. On their go-ahead:
 
   ```
   git tag v0.1.0-rc.1
   git push origin v0.1.0-rc.1
   ```
 
-- [ ] **Step 2: Watch the run:**
+- [x] **Step 2: Watch the run:**
 
   ```
   gh run watch
@@ -576,15 +576,15 @@ Everything here needs the repository on GitHub. Each tag step needs the user's g
   ```
 
   Expect `build`, six `smoke (...)` jobs and `publish` all green. When a runner label is unknown, the job fails at queueing with a message naming the label: fix the label in `release.yml` on the branch, commit, and, with the user's go-ahead, delete the tag and push it again on the new head (Task 10 commands).
-- [ ] **Step 3: Read each smoke job's log** (`gh run view --log`): expect `diskette 0.1.0-rc.1` from each of the six, and no failed step.
-- [ ] **Step 4: Check the release page:**
+- [x] **Step 3: Read each smoke job's log** (`gh run view --log`): expect `diskette 0.1.0-rc.1` from each of the six, and no failed step.
+- [x] **Step 4: Check the release page:**
 
   ```
   gh release view v0.1.0-rc.1 --json isPrerelease,assets --jq '{pre: .isPrerelease, assets: [.assets[].name]}'
   ```
 
   Expect `pre: true` and the seven names from the Global constraints list, with `0.1.0-rc.1` as the version.
-- [ ] **Step 5: Verify the downloaded files:**
+- [x] **Step 5: Verify the downloaded files:**
 
   ```
   dir=$(mktemp -d)
@@ -602,7 +602,7 @@ Everything here needs the repository on GitHub. Each tag step needs the user's g
 **Kind:** peripheral (a live negative run)
 **Breaking cases:** the smoke jobs fail while `build` passes (targets a `publish` job that runs anyway, as it would if it used `if: always()` or lost `needs: smoke`); the throwaway tag must not match an existing release (targets a leftover from Task 8).
 
-- [ ] **Step 1: Make a throwaway branch with the smoke broken on purpose:**
+- [x] **Step 1: Make a throwaway branch with the smoke broken on purpose:**
 
   ```
   git switch -c chore/smoke-fail-check
@@ -614,7 +614,7 @@ Everything here needs the repository on GitHub. Each tag step needs the user's g
   git commit -am "ci: break the smoke test on purpose"
   ```
 
-- [ ] **Step 2: Needs the user.** Ask for the go-ahead to push the throwaway branch and the tag `v0.0.0-smoke-fail.1`. On their go-ahead:
+- [x] **Step 2: Needs the user.** Ask for the go-ahead to push the throwaway branch and the tag `v0.0.0-smoke-fail.1`. On their go-ahead:
 
   ```
   git push -u origin chore/smoke-fail-check
@@ -622,14 +622,14 @@ Everything here needs the repository on GitHub. Each tag step needs the user's g
   git push origin v0.0.0-smoke-fail.1
   ```
 
-- [ ] **Step 3: Watch the run** with `gh run watch`: expect `build` green, the six smoke jobs red, and `publish` skipped. Then check that no release was made:
+- [x] **Step 3: Watch the run** with `gh run watch`: expect `build` green, the six smoke jobs red, and `publish` skipped. Then check that no release was made:
 
   ```
   gh release view v0.0.0-smoke-fail.1
   ```
 
   Expect `release not found`.
-- [ ] **Step 4: Needs the user.** Ask for the go-ahead to delete the throwaway tag and branch, and on it:
+- [x] **Step 4: Needs the user.** Ask for the go-ahead to delete the throwaway tag and branch, and on it:
 
   ```
   git push origin :refs/tags/v0.0.0-smoke-fail.1
@@ -644,7 +644,7 @@ Everything here needs the repository on GitHub. Each tag step needs the user's g
 **Kind:** peripheral (cleanup)
 **Breaking cases:** N/A: deletions.
 
-- [ ] **Step 1: Needs the user.** The squash merge replaces the tagged commit, so the rc release and tag are deleted after the checks of Tasks 8 and 9. Ask for the go-ahead, and on it:
+- [x] **Step 1: Needs the user.** The squash merge replaces the tagged commit, so the rc release and tag are deleted after the checks of Tasks 8 and 9. Ask for the go-ahead, and on it:
 
   ```
   gh release delete v0.1.0-rc.1 --cleanup-tag --yes
@@ -652,13 +652,14 @@ Everything here needs the repository on GitHub. Each tag step needs the user's g
   ```
 
   `--cleanup-tag` removes the remote tag too. Check with `gh release list` (no entries) and `git ls-remote --tags origin` (no `v0.1.0-rc.1` and no `v0.0.0-smoke-fail.1`).
-- [ ] **Step 2: Compare the branch with the ticket's bar.** Read each Done when item against the evidence of Tasks 1, 6, 8 and 9, and report anything missing before the pull request leaves draft.
+- [x] **Step 2: Compare the branch with the ticket's bar.** Read each Done when item against the evidence of Tasks 1, 6, 8 and 9, and report anything missing before the pull request leaves draft.
 
 ### Testing
 
-- [ ] **Unit** · N/A: Phase 1 holds the unit test; this phase adds no code.
-- [ ] **Feature** · N/A: the workflow runs of Tasks 8 and 9 are the feature check.
-- [ ] **Verification** · Done when items 3 to 7. Tick when the rc run is green with the seven assets and `pre: true`, the six smoke jobs printed `diskette 0.1.0-rc.1`, the failing-smoke run left no release, and the tags are deleted.
+- [x] **Unit** · N/A: Phase 1 holds the unit test; this phase adds no code.
+- [x] **Feature** · N/A: the workflow runs of Tasks 8 and 9 are the feature check.
+- [x] **Verification** · Done when items 3 to 7. Tick when the rc run is green with the seven assets and `pre: true`, the six smoke jobs printed `diskette 0.1.0-rc.1`, the failing-smoke run left no release, and the tags are deleted.
+  - Items 3 to 7: pass (rc.2 run 49455817508 and the smoke-fail run 49452547979; evidence in the Result note above).
 
 ##### Manual *(covers VP-7, Done when items 3 to 7)*
 
@@ -669,9 +670,16 @@ Everything here needs the repository on GitHub. Each tag step needs the user's g
 5. Task 9: expect the smoke run red, `publish` skipped and `release not found`.
 6. Cleanup: the deletions of Task 9 Step 4 and Task 10 Step 1.
 
+Result, 2026-12-15:
+- Task 7: draft pull request #142; the four checks passed on 492e56b9 and again on 1604f6eb after the review fixes.
+- Task 8: `v0.1.0-rc.1` on 492e56b9 (run 49453988362) passed `build`, six `smoke` jobs and `publish`, with `pre: true` and seven assets; the downloads passed `sha256sum -c`, printed `diskette 0.1.0-rc.1` and are static. After the review fixes the chain ran again as `v0.1.0-rc.2` on 1604f6eb (run 49455817508), all green, the release immutable with seven assets, and the notices hold the musl, mmap-go, Lucide, inlined npm and OFL texts. The tag moved to rc.2 because the repository has immutable releases turned on: once `v0.1.0-rc.1` was published and deleted, GitHub refused to create the tag again (`GH013`, creations being restricted). `docs/wiki/work/releases.md` says so.
+- Task 9: `v0.0.0-smoke-fail.1` (run 49452547979) passed `build`; all six smoke jobs ran `--version`, `init`, `new` and `move`, then failed at the deliberate check; `publish` was skipped and no release exists. The throwaway tag and branch were deleted.
+- Task 10: both rc releases and their tags were deleted on the user's go-ahead; no release or tag remains.
+
 ## User Testing Guide
 
-*Needs you: the go-ahead for each tag push and deletion in Tasks 8 to 10 (Setup step 2 and Cleanup), and the pull request merge.*
+*Unrehearsed: the user approved the tag runs and asked to merge once they passed, 2026-12-15; the agent ran Setup, the Walkthrough and the Cleanup as Tasks 7 to 10.*
+*Needs you: nothing; the first real release is the `v0.1.0` tag on `main` at the end of the sprint.*
 
 ### Setup
 

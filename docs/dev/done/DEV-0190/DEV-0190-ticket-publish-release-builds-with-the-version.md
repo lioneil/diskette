@@ -8,10 +8,11 @@ labels: [v1]
 points: 8
 parent: DEV-0173
 created: 2026-11-26T19:20:46+08:00
-updated: 2026-12-15T10:45:17+08:00
+updated: 2026-12-15T11:42:28+08:00
 links: {blocks: [DEV-0191]}
 rank: 24523
 sprint: SPRINT-0009
+resolved: 2026-12-15T11:42:28+08:00
 ---
 
 ### Summary
@@ -67,11 +68,11 @@ Build the static `diskette` binary for Linux, macOS and Windows on amd64 and arm
 
 ### Done when
 
-- [ ] `diskette --version` prints `diskette dev` from `make build` and `diskette 0.1.0` from a build with `VERSION=0.1.0 make release`, checked by running both binaries.
-- [ ] A test in `internal/cli` runs `Execute` with `--version` and asserts the output line.
-- [ ] Pushing a `v*` tag runs `release.yml`, which builds the six archives above plus `checksums.txt`, and `sha256sum -c checksums.txt` passes on the downloaded files.
-- [ ] Each binary reports the tag's version with `--version` and was built with `CGO_ENABLED=0`: `file` or `ldd` on the Linux binaries shows a static executable.
-- [ ] VP-7 of the DEV-0001 spec passes: the smoke job runs `init`, `new`, `move` and `list` with each of the six binaries on a runner of its platform and exits 0 on all six.
-- [ ] A failing smoke job stops `publish`, so no release is created (shown once with a deliberately broken tag on a throwaway branch, then deleted).
-- [ ] The release page for the first tag lists the seven files and marks pre-release tags as pre-releases.
-- [ ] The release steps are written up in the wiki page, and the `release` target in the `Makefile` accepts `VERSION`.
+- [x] `diskette --version` prints `diskette dev` from `make build` and `diskette 0.1.0` from a build with `VERSION=0.1.0 make release`, checked by running both binaries.
+- [x] A test in `internal/cli` runs `Execute` with `--version` and asserts the output line.
+- [x] Pushing a `v*` tag runs `release.yml`, which builds the six archives above plus `checksums.txt`, and `sha256sum -c checksums.txt` passes on the downloaded files.
+- [x] Each binary reports the tag's version with `--version` and was built with `CGO_ENABLED=0`: `file` or `ldd` on the Linux binaries shows a static executable.
+- [x] VP-7 of the DEV-0001 spec passes: the smoke job runs `init`, `new`, `move` and `list` with each of the six binaries on a runner of its platform and exits 0 on all six.
+- [x] A failing smoke job stops `publish`, so no release is created (shown once with a deliberately broken tag on a throwaway branch, then deleted).
+- [x] The release page for the first tag lists the seven files and marks pre-release tags as pre-releases.
+- [x] The release steps are written up in the wiki page, and the `release` target in the `Makefile` accepts `VERSION`.
