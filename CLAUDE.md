@@ -5,7 +5,7 @@
 
 ## Commits
 
-Conventional Commits, subject line only. No trailers and no AI attribution of any kind. A commit that files tickets also stages `.diskette/sequence`, which `diskette new` advances. A direct push to `main` carries only `docs/`, `.diskette/` and the Markdown files at the root, which CI never checks; every other change goes through a pull request, and the pre-push hook refuses the rest.
+Conventional Commits, subject line only. No trailers and no AI attribution of any kind. A commit that files tickets also stages `.diskette/sequence`, which `diskette new` advances. A direct push to `main` changes only `docs/`, `.diskette/` and the Markdown files at the root, which CI never checks; every other change goes through a pull request, and the pre-push hook refuses the rest.
 
 ## Team
 

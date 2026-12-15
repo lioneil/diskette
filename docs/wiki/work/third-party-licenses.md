@@ -87,7 +87,7 @@ This page lists every Go module in `go list -m all` (49), every package in `web/
 | modernc.org/strutil | v1.2.1 | BSD-3-Clause | test only |
 | modernc.org/token | v1.1.0 | BSD-3-Clause | test only |
 
-Some modules bundle further notices. `modernc.org/sqlite` is BSD-3-Clause and also carries SQLite itself (dedicated to the public domain in `LICENSE-SQLITE`) and sqlite-vec (MIT). `modernc.org/libc` is BSD-3-Clause and carries musl libc (MIT) and Go (BSD-3-Clause) notices in `LICENSE-3RD-PARTY.md`. `modernc.org/memory` is BSD-3-Clause and carries Go (BSD-3-Clause) and mmap-go (BSD-3-Clause) texts.
+Some modules bundle further notices. `modernc.org/sqlite` is BSD-3-Clause and also includes SQLite itself (dedicated to the public domain in `LICENSE-SQLITE`) and sqlite-vec (MIT). `modernc.org/libc` is BSD-3-Clause and includes musl libc (MIT) and Go (BSD-3-Clause) notices in `LICENSE-3RD-PARTY.md`. `modernc.org/memory` is BSD-3-Clause and includes Go (BSD-3-Clause) and mmap-go (BSD-3-Clause) texts.
 
 ## npm packages
 
