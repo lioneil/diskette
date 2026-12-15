@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"net/url"
 	"os"
+	"path"
 	"path/filepath"
 	"regexp"
 	"slices"
@@ -22,7 +23,7 @@ import (
 )
 
 // Kinds are the kinds of problem, in the order they are reported and fixed.
-var Kinds = []string{"parse", "split", "duplicate", "orphan", "sprint", "sequence", "gitattributes", "merge-driver", "link", "reference", "priority", "order"}
+var Kinds = []string{"parse", "split", "duplicate", "orphan", "sprint", "sequence", "gitattributes", "merge-driver", "gitignore", "link", "reference", "priority", "order"}
 
 // finding is a problem with what a fix needs: the absolute paths behind Paths and, for a link, its target.
 type finding struct {
@@ -51,7 +52,7 @@ type scanner struct {
 
 func scan(cfg *config.Config) ([]finding, error) {
 	s := &scanner{cfg: cfg, folders: map[string][]string{}, files: map[string][]string{}, tickets: map[string]*store.Doc{}}
-	for _, step := range []func() error{s.read, s.sprints, s.sequence, s.mergeDriver, s.links} {
+	for _, step := range []func() error{s.read, s.sprints, s.sequence, s.mergeDriver, s.gitignore, s.links} {
 		if err := step(); err != nil {
 			return nil, err
 		}
@@ -250,6 +251,18 @@ func (s *scanner) mergeDriver() error {
 		}
 		s.add("merge-driver", "", "this clone has no diskette-sequence merge driver; diskette doctor --fix adds it", config)
 	}
+	return nil
+}
+
+// gitignore finds the root .gitignore lines older diskette wrote for local ticket folders, which now belong in the
+// tickets folder's .gitignore.
+func (s *scanner) gitignore() error {
+	kinds, err := s.cfg.OldIgnoreKinds()
+	if err != nil || len(kinds) == 0 {
+		return err
+	}
+	target := path.Join(s.rel(s.cfg.TicketsDir()), ".gitignore")
+	s.add("gitignore", "", ".gitignore has the old lines for local ticket folders; diskette doctor --fix moves them to "+target, filepath.Join(s.cfg.Dir, ".gitignore"))
 	return nil
 }
 

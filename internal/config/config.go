@@ -9,6 +9,7 @@ import (
 	"os"
 	"os/exec"
 	"os/user"
+	"path"
 	"path/filepath"
 	"regexp"
 	"slices"
@@ -467,6 +468,76 @@ func (c *Config) IgnoreLocal() error {
 		}
 	}
 	return nil
+}
+
+// oldIgnorePattern matches the line older versions wrote to the project's root .gitignore for a kind, and captures the
+// kind.
+func (c *Config) oldIgnorePattern() *regexp.Regexp {
+	prefix := "/"
+	if root := path.Clean(filepath.ToSlash(c.Root)); root != "." {
+		prefix = "/" + root + "/"
+	}
+	return regexp.MustCompile(`^` + regexp.QuoteMeta(prefix) + `\*\*/([a-z][a-z0-9]*)/\*$`)
+}
+
+// OldIgnoreKinds returns the kind of each line in the project's root .gitignore that an older version wrote to keep a
+// kind's folders out of git, in file order.
+func (c *Config) OldIgnoreKinds() ([]string, error) {
+	data, err := os.ReadFile(filepath.Join(c.Dir, ".gitignore"))
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	pattern := c.oldIgnorePattern()
+	var kinds []string
+	for _, line := range strings.Split(string(data), "\n") {
+		if m := pattern.FindStringSubmatch(strings.TrimRight(line, "\r")); m != nil {
+			kinds = append(kinds, m[1])
+		}
+	}
+	return kinds, nil
+}
+
+// MoveOldIgnores adds the old lines' kinds to the tickets folder's .gitignore, then removes the old lines from the
+// project's root .gitignore, deleting the file when nothing else is left in it.
+func (c *Config) MoveOldIgnores() error {
+	kinds, err := c.OldIgnoreKinds()
+	if err != nil || len(kinds) == 0 {
+		return err
+	}
+	if err := c.IgnoreLocal(); err != nil {
+		return err
+	}
+	for _, kind := range kinds {
+		if err := c.IgnoreKind(kind); err != nil {
+			return err
+		}
+	}
+	file := filepath.Join(c.Dir, ".gitignore")
+	data, err := os.ReadFile(file)
+	if err != nil {
+		return err
+	}
+	pattern := c.oldIgnorePattern()
+	var kept []string
+	text := false
+	for _, line := range strings.Split(string(data), "\n") {
+		trimmed := strings.TrimRight(line, "\r")
+		if pattern.MatchString(trimmed) {
+			continue
+		}
+		if strings.TrimSpace(trimmed) != "" {
+			text = true
+		}
+		kept = append(kept, line)
+	}
+	if !text {
+		return os.Remove(file)
+	}
+	_, err = store.Write(file, []byte(strings.Join(kept, "\n")), "")
+	return err
 }
 
 // ensureLine appends line to the file at path unless the file already has it, creating the file when missing.
