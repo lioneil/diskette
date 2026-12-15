@@ -7,6 +7,8 @@ API_PORT ?= 7710
 # Where make install puts the binary; set either on the command line.
 PREFIX ?= $(HOME)/.local
 BINDIR ?= $(PREFIX)/bin
+# The version a release build prints with --version; GoReleaser sets it from the tag.
+VERSION ?= dev
 
 web:
 	cd web && npm ci && npm run build
@@ -29,9 +31,9 @@ dev:
 hooks:
 	git config core.hooksPath .githooks
 
-# A release leaves out debug info and local paths. Panics still print function names and line numbers.
+# A release leaves out debug info and local paths, and stamps VERSION. Panics still print function names and line numbers.
 release: web
-	go build -trimpath -ldflags "-s -w" -o diskette ./cmd/diskette
+	go build -trimpath -ldflags "-s -w -X github.com/lioneil/diskette/internal/cli.Version=$(VERSION)" -o diskette ./cmd/diskette
 
 # Builds the release binary and installs it in BINDIR, under DESTDIR when it is set.
 install: release
