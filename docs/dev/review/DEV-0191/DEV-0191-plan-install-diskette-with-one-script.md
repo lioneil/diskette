@@ -544,8 +544,8 @@ The branch on GitHub: the pull request checks lint both scripts, and a pre-relea
 **Kind:** peripheral (GitHub)
 **Breaking cases:** N/A: no code; the checks are the test.
 
-- [ ] **Step 1: Push the branch and open a draft pull request** with a body built from `.github/pull_request_template.md`, the title `feat: install Diskette with one script`, no ticket code and no angle brackets in the body.
-- [ ] **Step 2: Watch the checks.** All four pass, and the logs of `test (ubuntu-latest)` and `test (windows-latest)` show the two lint steps ran and passed:
+- [x] **Step 1: Push the branch and open a draft pull request** with a body built from `.github/pull_request_template.md`, the title `feat: install Diskette with one script`, no ticket code and no angle brackets in the body.
+- [x] **Step 2: Watch the checks.** All four pass, and the logs of `test (ubuntu-latest)` and `test (windows-latest)` show the two lint steps ran and passed:
 
   ```
   gh pr checks --watch
@@ -556,28 +556,28 @@ The branch on GitHub: the pull request checks lint both scripts, and a pre-relea
 **Kind:** peripheral (GitHub)
 **Breaking cases:** a second install over the first on each platform (targets the replace step, which the job runs).
 
-- [ ] **Step 1 (Needs the user): Push the tag `v0.1.0-rc.3` on the branch head,** after the user says go:
+- [x] **Step 1 (Needs the user): Push the tag `v0.1.0-rc.3` on the branch head,** after the user says go:
 
   ```
   git tag v0.1.0-rc.3
   git push origin v0.1.0-rc.3
   ```
 
-- [ ] **Step 2: Watch the run.** `build`, the six `smoke` jobs, `publish` and the six `install` jobs pass:
+- [x] **Step 2: Watch the run.** `build`, the six `smoke` jobs, `publish` and the six `install` jobs pass:
 
   ```
   gh run watch "$(gh run list --workflow release.yml --limit 1 --json databaseId --jq '.[0].databaseId')"
   ```
 
   A failed `install` job: fix the script on the branch, commit, and ask the user for `v0.1.0-rc.4` on the new head.
-- [ ] **Step 3: Install the pre-release here from the branch's raw URL.** Expect the four success lines ending `diskette 0.1.0-rc.3`, then the `Add` line:
+- [x] **Step 3: Install the pre-release here from the branch's raw URL.** Expect the four success lines ending `diskette 0.1.0-rc.3`, then the `Add` line:
 
   ```
   curl -fsSL https://raw.githubusercontent.com/lioneil/diskette/refs/heads/feature/DEV-0191-install-script/install.sh | DISKETTE_VERSION=0.1.0-rc.3 DISKETTE_INSTALL_DIR=/tmp/claude-1000/s/558495406674/scratchpad/rc3-bin sh
   rm -rf /tmp/claude-1000/s/558495406674/scratchpad/rc3-bin
   ```
 
-- [ ] **Step 4 (Needs the user): Delete the pre-release and its tag** after the user says go, so the releases page holds only real versions. The tag cannot be pushed again afterwards:
+- [ ] **Step 4 (Needs the user): Delete the pre-release and its tag** after the user's Review, because the User Testing Guide installs `0.1.0-rc.3`, so the releases page holds only real versions. The user gave the go-ahead on 2026-12-15. The tag cannot be pushed again afterwards:
 
   ```
   gh release delete v0.1.0-rc.3 --yes --cleanup-tag
@@ -586,9 +586,11 @@ The branch on GitHub: the pull request checks lint both scripts, and a pre-relea
 
 ### Testing
 
-- [ ] **Unit** · N/A: no test, as in Phase 1.
-- [ ] **Feature** · N/A: the same.
-- [ ] **Verification** · The ticket's Feature checklist on all six platforms: the `install` jobs of the `v0.1.0-rc.3` run (macOS and Windows, both architectures, two runs each) and Task 6 Step 3 (the real download on this machine).
+- [x] **Unit** · N/A: no test, as in Phase 1.
+- [x] **Feature** · N/A: the same.
+- [x] **Verification** · The ticket's Feature checklist on all six platforms: the `install` jobs of the `v0.1.0-rc.3` run (macOS and Windows, both architectures, two runs each) and Task 6 Step 3 (the real download on this machine).
+
+  Result 2026-12-15: pull request #143 passed `web` and `test` on ubuntu, macos and windows, and the two lint steps ran in the ubuntu and windows logs. Release run 49475876584 for `v0.1.0-rc.3` passed `build`, the six `smoke` jobs, `publish` and the six `install` jobs; each install log shows both runs printing `Checksum OK`, `Installed`, `diskette 0.1.0-rc.3` and the `Add` line, and the second Windows PowerShell 5.1 run replaced the first `diskette.exe`. Task 6 Step 3 printed the five lines here, exit 0, and the folder held only `diskette`.
 
 ##### Manual
 
@@ -596,7 +598,8 @@ The branch on GitHub: the pull request checks lint both scripts, and a pre-relea
 
 ## User Testing Guide
 
-*Needs you: nothing beyond the Walkthrough. The pre-release `v0.1.0-rc.3` is published, and the branch is on GitHub.*
+*Rehearsed 2026-12-15: driven once, 0 steps corrected and re-driven.*
+*Needs you: step 7 (optional, a Windows machine), or nothing. The pre-release `v0.1.0-rc.3` is published, and the branch is on GitHub.*
 
 ### Setup
 
@@ -652,4 +655,11 @@ The branch on GitHub: the pull request checks lint both scripts, and a pre-relea
 
    ```
    rm -rf "$HOME/diskette-try"
+   ```
+
+2. After your sign-off, Claude deletes the pre-release and its tag, so the releases page holds only real versions:
+
+   ```
+   gh release delete v0.1.0-rc.3 --yes --cleanup-tag
+   git tag -d v0.1.0-rc.3
    ```
