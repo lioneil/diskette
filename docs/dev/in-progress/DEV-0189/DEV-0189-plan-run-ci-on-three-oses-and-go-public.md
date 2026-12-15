@@ -163,11 +163,13 @@ Covered by: the first run (Task 6).
   ```
 
   and the file's top comment says it turns on auto-merge for a Dependabot patch or minor bump, which GitHub completes once the required checks pass.
-- [ ] **Step 3: Needs the user.** `--auto` needs auto-merge allowed on the repository, and it is off (`allow_auto_merge` false). Ask the user, and on their go-ahead run:
+- [x] **Step 3: Needs the user.** `--auto` needs auto-merge allowed on the repository, and it is off (`allow_auto_merge` false). Ask the user, and on their go-ahead run:
 
   ```
   gh api -X PATCH repos/lioneil/diskette -F allow_auto_merge=true
   ```
+
+  Done 2026-12-15: the user turned it on in Settings; the API reports `allow_auto_merge: true`.
 
 - [x] **Step 4:** `~/go/bin/actionlint`, expect no output, then commit:
 
@@ -207,11 +209,13 @@ Covered by: User Testing Guide step 4.
 **Kind:** core (fixes to the Go code or tests that the runs expose)
 **Breaking cases:** a path built with `/` compared with one from `filepath` (targets Windows separators); a file still open when a test removes its folder (targets Windows file locking, `github.com/gofrs/flock`); a `testscript` script that calls a Unix command (targets `github.com/rogpeppe/go-internal` scripts on Windows)
 
-- [ ] **Step 1:** Push the branch and open a draft pull request from `.github/pull_request_template.md`.
-- [ ] **Step 2:** Watch the run (`gh run watch`, `gh run view --log-failed`). For each failure, use the `debugging` skill: reproduce from the log, find the cause, fix it in the code or the test, one commit per cause with a `fix:` or `test:` subject naming the behavior, and push.
-- [ ] **Step 3:** Repeat until `web`, `test (ubuntu-latest)`, `test (macos-latest)` and `test (windows-latest)` pass on the same commit. A test that cannot run on an OS gets `t.Skip` with its reason and a filed ticket.
+- [x] **Step 1:** Push the branch and open a draft pull request from `.github/pull_request_template.md`.
+- [x] **Step 2:** Watch the run (`gh run watch`, `gh run view --log-failed`). For each failure, use the `debugging` skill: reproduce from the log, find the cause, fix it in the code or the test, one commit per cause with a `fix:` or `test:` subject naming the behavior, and push.
+- [x] **Step 3:** Repeat until `web`, `test (ubuntu-latest)`, `test (macos-latest)` and `test (windows-latest)` pass on the same commit. A test that cannot run on an OS gets `t.Skip` with its reason and a filed ticket.
 
 Covered by: the four green checks.
+
+Result, 2026-12-15: seven causes fixed, one commit each. One was a product bug: Windows took the board's JavaScript type from the registry (`application/javascript`), so `internal/httpserver/assets.go` now registers fixed types. The rest were tests that assumed Unix (the FIFO case moved to `files_unix_test.go`, the user config folder under `AppData`, CRLF in the sequence test repos, the port-in-use wording). Two checks are weaker on Windows, each with a ticket: the file mode checks of the user database skip there (DEV-0239), and the parallel creates test runs 6 processes in place of 20 (DEV-0238). The four checks passed on `fa862df1`, run 49442306161.
 
 ### Task 7: Require the checks on main
 
