@@ -775,6 +775,36 @@ func TestHandleFrom(t *testing.T) {
 	}
 }
 
+func TestDefaultKey(t *testing.T) {
+	for folder, want := range map[string]string{
+		"my-project":                        "MP",
+		"my_project":                        "MP",
+		"MyProject":                         "MP",
+		"my project":                        "MP",
+		"big-red-note-app":                  "BRNA",
+		"diskette":                          "DIS",
+		"go":                                "GO",
+		"v2":                                "V2",
+		"web2-app":                          "WA",
+		"myAPI":                             "MA",
+		"my--project":                       "MP",
+		"-my-project-":                      "MP",
+		"a-b-c-d-e-f-g-h-i-j-k-l":           "ABCDEFGHIJ",
+		"café-app":                          "CA",
+		"x":                                 "DEV",
+		"2026-notes":                        "DEV",
+		".":                                 "DEV",
+		"/":                                 "DEV",
+		"":                                  "DEV",
+		"über":                              "DEV",
+		"super-pretty-red-indigo-neon-tool": "DEV",
+	} {
+		if got := DefaultKey(folder); got != want {
+			t.Errorf("DefaultKey(%q) = %q, want %q", folder, got, want)
+		}
+	}
+}
+
 func TestMachineUserGivesALogin(t *testing.T) {
 	login, _ := MachineUser()
 	if login == "" && os.Getenv("USER") == "" && os.Getenv("USERNAME") == "" {

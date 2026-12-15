@@ -15,6 +15,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"unicode"
 
 	"go.yaml.in/yaml/v3"
 
@@ -378,6 +379,48 @@ func InitAt(dir, key, name, root string) (*Config, error) {
 // one hyphen, and hyphens trimmed from both ends. It returns "" when nothing is left.
 func HandleFrom(text string) string {
 	return strings.Trim(nonHandle.ReplaceAllString(strings.ToLower(text), "-"), "-")
+}
+
+// DefaultKey turns a folder name into a project key: its words are the runs of letters and digits, split at any other
+// character and where a lowercase letter meets an uppercase one. Two or more words give their initials, at most 10, and
+// one word gives its first three characters, all uppercased. It returns DEV when that is not a valid key or is the
+// reserved sprint key.
+func DefaultKey(folder string) string {
+	var words [][]rune
+	var word []rune
+	flush := func() {
+		if len(word) > 0 {
+			words = append(words, word)
+			word = nil
+		}
+	}
+	var prev rune
+	for _, r := range folder {
+		switch {
+		case !unicode.IsLetter(r) && !unicode.IsDigit(r):
+			flush()
+		default:
+			if unicode.IsLower(prev) && unicode.IsUpper(r) {
+				flush()
+			}
+			word = append(word, r)
+		}
+		prev = r
+	}
+	flush()
+	var key []rune
+	switch {
+	case len(words) == 1:
+		key = words[0][:min(3, len(words[0]))]
+	case len(words) > 1:
+		for _, w := range words[:min(10, len(words))] {
+			key = append(key, w[0])
+		}
+	}
+	if upper := strings.ToUpper(string(key)); keyPattern.MatchString(upper) && upper != sprintKey {
+		return upper
+	}
+	return "DEV"
 }
 
 // gitUser is the team entry for the git user configured in dir, or an empty team. It holds no email: a member's
