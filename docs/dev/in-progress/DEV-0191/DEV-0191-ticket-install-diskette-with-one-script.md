@@ -93,16 +93,21 @@ Errors go to stderr, one line each, exit code 1:
 - `Unknown option: --force` (`install.sh`)
 - `curl or wget is required`
 - `sha256sum or shasum is required`
-- `Release 9.9.9 was not found`
-- `No release was found` (no `DISKETTE_VERSION`, and no published release)
-- `Download failed: <url>` (any other download failure)
+- `tar and gzip are required` (`install.sh`)
+- `Cannot create a temporary folder`
+- `HOME is not set: run again with DISKETTE_INSTALL_DIR set to a folder you own` (`install.sh`)
+- `Download install.sh and run sh install.sh --help to read its options` (`--help` given to a piped script)
+- `Release 9.9.9 was not found` (the server answered 404)
+- `No release was found` (no `DISKETTE_VERSION`, and the server answered 404: no published release)
+- `Download failed: <url>` (any other download failure, an HTTP error other than 404 included)
 - `Release 0.1.0 has no archive for linux/amd64`, or `The latest release has no archive for linux/amd64`
 - `Checksum mismatch: expected <hash>, got <hash>`
+- `Cannot unpack diskette_0.1.0_linux_amd64.tar.gz`
 - `Cannot write to /usr/local/bin: run again with DISKETTE_INSTALL_DIR set to a folder you own`
 - `Cannot replace C:\Users\ada\AppData\Local\Programs\diskette\diskette.exe: close every running diskette and run again` (`install.ps1`; Windows locks a running program)
 - `/home/ada/.local/bin/diskette did not run` (the installed binary's `--version` failed)
 
-A failed run leaves no partial `diskette` in the install folder: the script unpacks into the temp directory and moves the file last.
+A failed run leaves no partial `diskette` in the install folder: the script unpacks into the temp directory and moves the file last. An interrupted run also removes its staged copy (`.diskette.new`, `diskette.exe.new`).
 
 #### Live updates
 
@@ -149,3 +154,4 @@ and lists `DISKETTE_VERSION` and `DISKETTE_INSTALL_DIR`. The install script beco
 ### Amendments
 
 - 2026-12-15, planning: the latest version changed from "read from the redirect of `https://github.com/lioneil/diskette/releases/latest`" to "read from the archive names in `releases/latest/download/checksums.txt`". That URL redirects to the newest published release's file and answers 404 when there is none, so the scripts need no redirect parsing, which Windows PowerShell 5.1 and BusyBox `wget` make hard, and one request less. Error lines added for the cases the ticket left unworded: no published release, a download failure, a missing platform line, a missing hash tool, an unknown option, a non-Windows PowerShell, a locked `diskette.exe` and a binary that does not run. `DISKETTE_VERSION` also accepts a leading `v`. The lints join the pull request checks, and `release.yml` gains an `install` job, since this machine runs neither macOS nor Windows and only a published release can be downloaded as a visitor does.
+- 2026-12-15, review: error lines added for a missing `tar` or `gzip`, a failed temp folder, an unset `HOME`, `--help` on a piped script and a failed unpack, each of which printed another tool's lines or the wrong message. Only a 404 now reads as a missing release; any other HTTP error, such as a GitHub outage, prints `Download failed`. The tools' own error lines go to a file in the temp folder, so BusyBox `wget` also prints one line and reports a missing release by name. `install.ps1` reports a locked `diskette.exe` only for the errors a locked file raises, and any other error prints its own message. Through `irm | iex` an error prints its line and returns, leaving the user's window open; run from a file, it exits 1. On a Mac, a shell under Rosetta gets the arm64 build. `install.ps1` reads the architecture from `PROCESSOR_ARCHITEW6432` and `PROCESSOR_ARCHITECTURE`, which every .NET version has, and unpacks with `ZipFile`, which draws no progress bar.

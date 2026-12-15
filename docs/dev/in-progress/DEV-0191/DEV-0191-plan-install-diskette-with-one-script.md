@@ -54,18 +54,23 @@
   Unknown option: --force                                   install.sh, any argument other than -h or --help
   curl or wget is required                                  install.sh
   sha256sum or shasum is required                           install.sh
-  Release 9.9.9 was not found                               DISKETTE_VERSION set, checksums.txt answered an HTTP error
-  No release was found                                      DISKETTE_VERSION unset, checksums.txt answered an HTTP error
-  Download failed: <the URL>                                any other download failure
+  tar and gzip are required                                 install.sh
+  Cannot create a temporary folder
+  HOME is not set: run again with DISKETTE_INSTALL_DIR set to a folder you own   install.sh, HOME and DISKETTE_INSTALL_DIR both empty
+  Download install.sh and run sh install.sh --help to read its options           install.sh --help through a pipe
+  Release 9.9.9 was not found                               DISKETTE_VERSION set, checksums.txt answered 404
+  No release was found                                      DISKETTE_VERSION unset, checksums.txt answered 404
+  Download failed: <the URL>                                any other download failure, other HTTP errors included
   Release 0.1.0 has no archive for linux/amd64              DISKETTE_VERSION set, checksums.txt has no line for the platform
   The latest release has no archive for linux/amd64         DISKETTE_VERSION unset, the same
   Checksum mismatch: expected <hash>, got <hash>
+  Cannot unpack diskette_0.1.0_linux_amd64.tar.gz
   Cannot write to /usr/local/bin: run again with DISKETTE_INSTALL_DIR set to a folder you own
   Cannot replace C:\Users\ada\AppData\Local\Programs\diskette\diskette.exe: close every running diskette and run again   install.ps1
   /home/ada/.local/bin/diskette did not run                 the installed binary's --version exited non-zero
   ```
 
-- A failed run leaves no partial `diskette` in the install folder and no temp directory behind.
+- A failed or interrupted run leaves no partial `diskette`, no staged `.diskette.new` or `diskette.exe.new` and no temp directory behind. No other tool's error line reaches the terminal.
 - The scripts never prompt, never change a shell profile, the registry or `PATH`, and work piped: `curl -fsSL URL | sh` and `irm URL | iex`.
 - Commits are a Conventional Commits subject only, imperative, with no ticket code in a commit that changes a script, workflow or the README, and no trailer or attribution of any kind. No ticket code, phase or task label in a script, workflow, the README or a wiki page.
 - The hand-off runs no long suites and no linters (CLAUDE.md, Review phase). The lint of the two scripts runs in Task 1 and Task 2 and in the pull request's checks.
@@ -383,6 +388,26 @@ Everything that ships, tested on this machine against a release laid out locally
   and in `## Cut a release`, step 3 reads: `Open the releases page and check that it lists the seven files, and that the six install jobs of the run passed.`
 - [ ] **Step 4: Commit.** `docs: show the install scripts in the README and the wiki`
 
+### Task 4a: review fixes
+
+**Kind:** peripheral (the scripts, the Windows install step and the docs)
+**Breaking cases:** a second Windows install over the first (targets `File.Replace`, which failed on every upgrade); a missing release on Alpine (targets the BusyBox `wget` error line)
+
+The whole-ticket review's findings, fixed in one dispatch. The findings file holds each one's proof and fix.
+
+- [ ] **C1** `install.ps1`: `[IO.File]::Replace` gets `[NullString]::Value` for the backup path, and the locked-file message is printed only for `IOException` and `UnauthorizedAccessException`.
+- [ ] **I1** `release.yml`, `Install (Windows)`: each of the two runs checks its own output, and the step fails when the fourth line is not the tag's version.
+- [ ] **I2, M4, M5** `install.sh` `fetch`: `curl` writes to stdout and the shell opens the file (a snap `curl` cannot open files in the host's `/tmp`); both tools' stderr goes to a file in the temp folder; only a 404 in it returns 2. `install.ps1`: only status 404 is a missing release.
+- [ ] **M1** `install.sh`: `tar` and `gzip` checked with the tools; the unpack prints `Cannot unpack <archive>`; `mktemp`'s own line discarded; the install folder resolved before any download, with the `HOME is not set` line.
+- [ ] **M2** both scripts remove the staged copy on every exit.
+- [ ] **M3** `install.sh --help` through a pipe prints the `Download install.sh` line and exits 1.
+- [ ] **M6** `install.sh`: on Darwin, `sysctl -in sysctl.proc_translated` of 1 picks arm64.
+- [ ] **M7** `install.ps1` unpacks with `[IO.Compression.ZipFile]::ExtractToDirectory`.
+- [ ] **M8** `install.ps1` resolves a relative install folder once, through `$ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath`.
+- [ ] **M9** `install.ps1` reads the architecture from `PROCESSOR_ARCHITEW6432`, else `PROCESSOR_ARCHITECTURE` (`AMD64`, `ARM64`).
+- [ ] **M10** `README.md`: the Planned item "A one-line install script." removed.
+- [ ] **M11** the wiki copy: commands in fenced blocks, no `&&` chain, the server in the foreground of a second terminal, the three wording fixes, and no example version that is deleted later.
+
 ### Testing
 
 - [ ] **Unit** · N/A: Testing effort adds no test for a script; the Manual below and the Phase 2 tag run drive it.
@@ -408,11 +433,13 @@ Run on this machine from the repository root, with `S=/tmp/claude-1000/s/5584954
    make build
    ```
 
-2. Serve it in the background of this shell, and keep its process id to stop it in the last step:
+2. Serve it from a second terminal, in the foreground, and stop it with Ctrl+C after step 15 (an agent runs it as a background task of its own and stops it by its id). Back in the first terminal, list the temp folders that exist before the runs:
 
    ```
-   python3 -m http.server 18191 --bind 127.0.0.1 --directory "$S/srv" > "$S/server.log" 2>&1 &
-   echo $! > "$S/server.pid"
+   python3 -m http.server 18191 --bind 127.0.0.1 --directory "$S/srv"
+   ```
+
+   ```
    ls -d "${TMPDIR:-/tmp}"/tmp.* > "$S/tmp.before" 2>/dev/null
    ```
 
@@ -449,11 +476,11 @@ Run on this machine from the repository root, with `S=/tmp/claude-1000/s/5584954
    env -i HOME="$HOME" PATH="$S/bb" DISKETTE_INSTALL_DIR="$S/bin-bb" "$S/bb/sh" "$S/install.sh"
    ```
 
-8. Remove `wget` from that environment. Expect `curl or wget is required` on stderr and exit 1:
+8. Remove `wget` from that environment and run it with `dash`, since BusyBox `sh` runs its own `wget` applet whatever `PATH` holds. Expect `curl or wget is required` on stderr and exit 1:
 
    ```
    rm "$S/bb/wget"
-   env -i HOME="$HOME" PATH="$S/bb" DISKETTE_INSTALL_DIR="$S/bin-bb" "$S/bb/sh" "$S/install.sh"; echo "exit $?"
+   env -i HOME="$HOME" PATH="$S/bb" DISKETTE_INSTALL_DIR="$S/bin-bb" /usr/bin/dash "$S/install.sh"; echo "exit $?"
    ```
 
 9. Ask for a version that does not exist. Expect `Release 9.9.9 was not found` and exit 1:
@@ -505,7 +532,6 @@ Run on this machine from the repository root, with `S=/tmp/claude-1000/s/5584954
 
     ```
     ls -d "${TMPDIR:-/tmp}"/tmp.* 2>/dev/null | comm -13 "$S/tmp.before" -
-    kill "$(cat "$S/server.pid")"
     rm -rf "$S"
     ```
 
