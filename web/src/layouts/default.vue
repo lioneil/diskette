@@ -10,8 +10,6 @@ import SprintChip from '@/components/shells/SprintChip.vue';
 import CommandPaletteTrigger from '@/components/command/CommandPaletteTrigger.vue';
 import OfflineBanner from '@/components/shells/OfflineBanner.vue';
 import Scrim from '@/components/containers/Scrim.vue';
-import SettingsTrigger from '@/components/settings/SettingsTrigger.vue';
-import ShortcutsTrigger from '@/components/shortcuts/ShortcutsTrigger.vue';
 import Sidebar from '@/components/sidebar/Sidebar.vue';
 import UserMenuDropdown from '@/components/user-menu/UserMenuDropdown.vue';
 import FadeTransition from '@/components/animations/FadeTransition.vue';
@@ -40,8 +38,6 @@ const { isUsingSprints } = useSprintsSetting();
         <ReadOnlyBadge />
         <SprintChip v-if="isUsingSprints" />
         <LiveStatus />
-        <ShortcutsTrigger />
-        <SettingsTrigger />
         <UserMenuDropdown />
       </template>
     </AppBar>
