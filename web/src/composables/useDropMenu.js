@@ -487,7 +487,7 @@ export const useDropMenu = (props, onPick, panel, onStep, subPanel = ref(null), 
 
   const triggerKeydown = (e) => {
     if (props.role === 'menuitem') {
-      // Up and Down open a closed menu of actions, on its last row and its first.
+      // Down and Up on a closed menu button open it on its first or last item, as the menu button pattern has them.
       if (isOpen.value || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
       if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
       e.preventDefault();
