@@ -168,8 +168,8 @@ The whole ticket: the server's version, the menu, the About modal, the sidebar r
 - Consumes: `useOverlay()` (`active`, `open(name)`, `close()`); `useMeta()` (`meta.value?.version`).
 - Produces: `useAboutModal(): { isOpen: ComputedRef<boolean>, open: () => void, close: () => void }`; `AboutModal` (no props).
 
-- [ ] **Step 1: Implement** the changes the Code grounding lists for these files.
-- [ ] **Step 2: Run the lint for the new files:**
+- [x] **Step 1: Implement** the changes the Code grounding lists for these files.
+- [x] **Step 2: Run the lint for the new files:**
 
   ```
   cd web
@@ -177,7 +177,7 @@ The whole ticket: the server's version, the menu, the About modal, the sidebar r
   ```
 
   Expect no problems. `Covered by: Manual steps 11 to 16`.
-- [ ] **Step 3: Commit** with the subject `feat: add an About modal`.
+- [x] **Step 3: Commit** with the subject `feat: add an About modal`.
 
 ### Task 4: the user menu in the app bar
 
