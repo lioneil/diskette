@@ -408,7 +408,7 @@ The release workflow proves the swap on all six platforms at the next tag, and t
 - Consumes: the installed binary at `$RUNNER_TEMP/bin/diskette` (`diskette.exe` on Windows), which the `Install` steps leave.
 - Produces: two steps in the `install` job.
 
-- [ ] **Step 1: Add the Unix step** after `Install (Unix)`:
+- [x] **Step 1: Add the Unix step** after `Install (Unix)`:
 
   ```yaml
         - name: Self-update (Unix)
@@ -421,7 +421,7 @@ The release workflow proves the swap on all six platforms at the next tag, and t
   ```
 
   The indentation is the one of the neighboring steps (six spaces before `- name`).
-- [ ] **Step 2: Add the Windows step** after `Install (Windows)`:
+- [x] **Step 2: Add the Windows step** after `Install (Windows)`:
 
   ```yaml
         - name: Self-update (Windows)
@@ -436,15 +436,15 @@ The release workflow proves the swap on all six platforms at the next tag, and t
   ```
 
   On Windows the running `self-update` process is the binary being replaced, so this step proves the rename aside; the next run of `--version` also runs the cleanup.
-- [ ] **Step 3: Update the header comment** of `release.yml`: after `The install jobs then run the install scripts against the published release on the same six platforms.` add ` Each install job then runs the installed diskette's self-update to version 0.1.0 and checks the version it prints.`
-- [ ] **Step 4: Check the YAML.** Run `actionlint` when it is installed:
+- [x] **Step 3: Update the header comment** of `release.yml`: after `The install jobs then run the install scripts against the published release on the same six platforms.` add ` Each install job then runs the installed diskette's self-update to version 0.1.0 and checks the version it prints.`
+- [x] **Step 4: Check the YAML.** Run `actionlint` when it is installed:
 
   ```
   actionlint /storage/development/lioneil/diskette/.github/workflows/release.yml
   ```
 
   When it is not installed, read the two steps against the `Install (Unix)` and `Install (Windows)` steps above them for indentation and the `if` conditions.
-- [ ] **Step 5: Commit.** `ci: run self-update in the install jobs`
+- [x] **Step 5: Commit.** `ci: run self-update in the install jobs`
 
 ### Task 4: Docs
 
@@ -455,11 +455,11 @@ The release workflow proves the swap on all six platforms at the next tag, and t
 
 - Modify: `README.md`, `docs/wiki/work/releases.md`
 
-- [ ] **Step 1: README Installation.** After the sentence `Run it again to upgrade.` in the paragraph that starts `The script downloads the latest release`, add a paragraph: `Once diskette is installed, it upgrades itself:` followed by a fenced `bash` block holding `diskette self-update`, then `It installs the latest release at the path you run it from, after checking the archive against the release's checksums.txt, and leaves the old diskette in place when anything fails. diskette self-update --version 0.3.0-rc.1 installs that release, an older one included. Boards and the tray that run keep the old version until you restart them.` Put the command in its own fenced block and the second command name in a single-name inline span only where it is a name.
-- [ ] **Step 2: README Commands table.** Add the row `| \`self-update\` | Replace diskette with the latest release, or the release \`--version\` names |` after the `reindex` row.
-- [ ] **Step 3: Releases wiki.** In `docs/wiki/work/releases.md`, in the paragraph that starts `After \`publish\`, six \`install\` jobs`, add after the sentence on the second run: `Each job then runs the installed diskette's self-update to version 0.1.0 and checks that it prints diskette 0.1.0; on Windows that swaps the binary of the running process, so it proves the rename aside, and the removal of diskette.exe.old is proved by a unit test the checks job runs on windows-latest.`
-- [ ] **Step 4: Prose pass** over the three changes and over the `Short` and `Long` of the command: no em or en dashes, no negative parallelisms, no dead spatial metaphors, no hard wraps.
-- [ ] **Step 5: Commit.** `docs: describe self-update`
+- [x] **Step 1: README Installation.** After the sentence `Run it again to upgrade.` in the paragraph that starts `The script downloads the latest release`, add a paragraph: `Once diskette is installed, it upgrades itself:` followed by a fenced `bash` block holding `diskette self-update`, then `It installs the latest release at the path you run it from, after checking the archive against the release's checksums.txt, and leaves the old diskette in place when anything fails. diskette self-update --version 0.3.0-rc.1 installs that release, an older one included. Boards and the tray that run keep the old version until you restart them.` Put the command in its own fenced block and the second command name in a single-name inline span only where it is a name.
+- [x] **Step 2: README Commands table.** Add the row `| \`self-update\` | Replace diskette with the latest release, or the release \`--version\` names |` after the `reindex` row.
+- [x] **Step 3: Releases wiki.** In `docs/wiki/work/releases.md`, in the paragraph that starts `After \`publish\`, six \`install\` jobs`, add after the sentence on the second run: `Each job then runs the installed diskette's self-update to version 0.1.0 and checks that it prints diskette 0.1.0; on Windows that swaps the binary of the running process, so it proves the rename aside, and the removal of diskette.exe.old is proved by a unit test the checks job runs on windows-latest.`
+- [x] **Step 4: Prose pass** over the three changes and over the `Short` and `Long` of the command: no em or en dashes, no negative parallelisms, no dead spatial metaphors, no hard wraps.
+- [x] **Step 5: Commit.** `docs: describe self-update`
 
 ### Testing
 
