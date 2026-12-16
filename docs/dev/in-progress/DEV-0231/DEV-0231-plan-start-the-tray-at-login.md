@@ -253,8 +253,8 @@ The entry functions on three systems, `--login`, and the check item. It ships on
 
 ### Testing
 
-- [ ] **Unit** · `internal/cli/login_linux_test.go` `TestDesktopExec`: a path with a space, `$` and `%` gives `"/tmp/my \\$dir%%/diskette"`; a plain path is quoted as is.
-- [ ] **Feature** · `internal/cli/tray_login_test.go` `TestTrayLogin`: `--login on` writes the entry with the binary and `tray`; `--json --login off` prints `login` false and removes it; a second `off` exits 0; `--login maybe` fails with `invalid --login "maybe"`. Runs on the Linux and macOS CI jobs.
+- [x] **Unit** · `internal/cli/login_linux_test.go` `TestDesktopExec`: a path with a space, `$` and `%` gives `"/tmp/my \\$dir%%/diskette"`; a plain path is quoted as is. *Full `go test ./...` passed at e87beaed.*
+- [x] **Feature** · *Passed on Linux at e87beaed; the macOS run waits on `ci.yml` for the branch.* `internal/cli/tray_login_test.go` `TestTrayLogin`: `--login on` writes the entry with the binary and `tray`; `--json --login off` prints `login` false and removes it; a second `off` exits 0; `--login maybe` fails with `invalid --login "maybe"`. Runs on the Linux and macOS CI jobs.
 - [ ] **Verification** · Spec VP-1 and VP-2: tick when the Manual below and the two tests hold.
 
 ##### Manual *(covers VP-1, VP-2)*
@@ -316,8 +316,8 @@ The uninstall steps remove the entry, and the docs describe the feature.
 - Consumes: `data_home()` in `install.sh`, printing `$XDG_DATA_HOME` or `$HOME/.local/share` and failing with neither set.
 - Produces: `config_home()` in `install.sh`, printing `$XDG_CONFIG_HOME` or `$HOME/.config` and failing with neither set.
 
-- [ ] **Step 1: `install.sh`.** Add `config_home` after `data_home`, in its shape. In `uninstall_launchers`, on Linux add `"$config/autostart/diskette.desktop"` (with `config=$(config_home) || config=`) to the files removed, printing `Removed <path>` and setting `removed=1`; on macOS replace the `elif` so that both `$HOME/Applications/Diskette.app` and `$HOME/Library/LaunchAgents/io.github.lioneil.diskette.tray.plist` are each removed when they exist, with their own `Removed` line. Change the `--uninstall` usage line to `remove the desktop launcher and the login entry (the desktop file, icons and autostart file on Linux, Diskette.app and the LaunchAgent on macOS) and leave the binary`.
-- [ ] **Step 2: `install.ps1`.** In the `DISKETTE_UNINSTALL` branch, after the AppUserModelId block:
+- [x] **Step 1: `install.sh`.** Add `config_home` after `data_home`, in its shape. In `uninstall_launchers`, on Linux add `"$config/autostart/diskette.desktop"` (with `config=$(config_home) || config=`) to the files removed, printing `Removed <path>` and setting `removed=1`; on macOS replace the `elif` so that both `$HOME/Applications/Diskette.app` and `$HOME/Library/LaunchAgents/io.github.lioneil.diskette.tray.plist` are each removed when they exist, with their own `Removed` line. Change the `--uninstall` usage line to `remove the desktop launcher and the login entry (the desktop file, icons and autostart file on Linux, Diskette.app and the LaunchAgent on macOS) and leave the binary`.
+- [x] **Step 2: `install.ps1`.** In the `DISKETTE_UNINSTALL` branch, after the AppUserModelId block:
 
   ```powershell
   # The tray's Start at login item writes this value.
@@ -330,21 +330,21 @@ The uninstall steps remove the entry, and the docs describe the feature.
   ```
 
   Change the usage line to `1 removes the Start menu shortcut, the notification registration and the login entry, and leaves diskette.exe (default: install)`.
-- [ ] **Step 3: `Makefile`.** In `uninstall`, add a line that runs only when `DESTDIR` is empty, since the login entry is in the user's config folder whatever the prefix:
+- [x] **Step 3: `Makefile`.** In `uninstall`, add a line that runs only when `DESTDIR` is empty, since the login entry is in the user's config folder whatever the prefix:
 
   ```make
   	@if [ -z "$(DESTDIR)" ]; then autostart="$${XDG_CONFIG_HOME:-$$HOME/.config}/autostart/diskette.desktop"; \
   	if [ -e "$$autostart" ]; then rm -f "$$autostart" && echo "Removed $$autostart"; fi; fi
   ```
 
-- [ ] **Step 4: Check.**
+- [x] **Step 4: Check.**
 
   ```
   shellcheck /storage/development/lioneil/diskette/install.sh
   ```
 
   Covered by: Phase 2 Manual, and User Testing Guide steps 12, 25 and 28.
-- [ ] **Step 5: Commit.** `feat: remove the tray's login entry on uninstall`
+- [x] **Step 5: Commit.** `feat: remove the tray's login entry on uninstall`
 
 ### Task 4: Docs
 
@@ -355,10 +355,10 @@ The uninstall steps remove the entry, and the docs describe the feature.
 
 - Modify: `README.md`, `docs/wiki/tray.md`
 
-- [ ] **Step 1: README.** In the tray paragraph that starts `` `diskette up` also starts a system tray``, add after the sentence on the menu: `Tick Start at login in the menu, or run diskette tray --login on, and the tray starts when you log in; untick it, or run --login off, to stop that.` In the sentence near "To remove only the launcher", say the uninstall also removes the login entry.
-- [ ] **Step 2: Wiki.** Add `## Start at login` after `## How it works` in `docs/wiki/tray.md`: the item and the flag; the entry on each system (the Linux autostart file, the macOS LaunchAgent with its label, the Windows `Run` value), written for the binary that ticked it; a moved binary needs the item unticked and ticked again; on Linux, switching the entry off in GNOME's Startup Applications unticks the item; uninstall removes the entry.
-- [ ] **Step 3: Prose pass** over both changes: no em or en dashes, no negative parallelisms, no dead spatial metaphors, no hard wraps.
-- [ ] **Step 4: Commit.** `docs: describe starting the tray at login`
+- [x] **Step 1: README.** In the tray paragraph that starts `` `diskette up` also starts a system tray``, add after the sentence on the menu: `Tick Start at login in the menu, or run diskette tray --login on, and the tray starts when you log in; untick it, or run --login off, to stop that.` In the sentence near "To remove only the launcher", say the uninstall also removes the login entry.
+- [x] **Step 2: Wiki.** Add `## Start at login` after `## How it works` in `docs/wiki/tray.md`: the item and the flag; the entry on each system (the Linux autostart file, the macOS LaunchAgent with its label, the Windows `Run` value), written for the binary that ticked it; a moved binary needs the item unticked and ticked again; on Linux, switching the entry off in GNOME's Startup Applications unticks the item; uninstall removes the entry.
+- [x] **Step 3: Prose pass** over both changes: no em or en dashes, no negative parallelisms, no dead spatial metaphors, no hard wraps.
+- [x] **Step 4: Commit.** `docs: describe starting the tray at login`
 
 ### Testing
 
