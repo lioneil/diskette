@@ -8,7 +8,7 @@ Downloads the archive for this system and the release's checksums.txt, checks th
 Options, read from the environment:
   DISKETTE_VERSION      the version to install, such as 0.1.0 (default: the latest release)
   DISKETTE_INSTALL_DIR  the folder to install in (default: %LOCALAPPDATA%\Programs\diskette)
-  DISKETTE_UNINSTALL    1 removes the Start menu shortcut and the notification registration, and leaves diskette.exe (default: install)
+  DISKETTE_UNINSTALL    1 removes the Start menu shortcut, the notification registration and the login entry, and leaves diskette.exe (default: install)
 
 .EXAMPLE
 irm https://raw.githubusercontent.com/lioneil/diskette/main/install.ps1 | iex
@@ -52,6 +52,13 @@ irm https://raw.githubusercontent.com/lioneil/diskette/main/install.ps1 | iex
             if (Test-Path -LiteralPath $appId) {
                 Remove-Item -LiteralPath $appId -Recurse -Force
                 Write-Output "Removed $appId"
+                $removed = $true
+            }
+            # The tray's Start at login item writes this value.
+            $run = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
+            if (Get-ItemProperty -LiteralPath $run -Name 'Diskette' -ErrorAction SilentlyContinue) {
+                Remove-ItemProperty -LiteralPath $run -Name 'Diskette'
+                Write-Output "Removed $run\Diskette"
                 $removed = $true
             }
             if (-not $removed) {

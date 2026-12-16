@@ -11,7 +11,7 @@
 #   DISKETTE_INSTALL_DIR  the folder to install in (default: $HOME/.local/bin)
 #
 # Options, given to sh install.sh:
-#   --uninstall           remove the desktop launcher (the desktop file and icons on Linux, Diskette.app on macOS) and leave the binary
+#   --uninstall           remove the desktop launcher and the login entry (the desktop file, icons and autostart file on Linux, Diskette.app and the LaunchAgent on macOS) and leave the binary
 #   -h, --help            print this text
 
 set -u
@@ -51,6 +51,17 @@ data_home() {
 		printf '%s\n' "$XDG_DATA_HOME"
 	elif [ -n "${HOME:-}" ]; then
 		printf '%s\n' "$HOME/.local/share"
+	else
+		return 1
+	fi
+}
+
+# Prints the folder the login entry's autostart folder is in on Linux.
+config_home() {
+	if [ -n "${XDG_CONFIG_HOME:-}" ]; then
+		printf '%s\n' "$XDG_CONFIG_HOME"
+	elif [ -n "${HOME:-}" ]; then
+		printf '%s\n' "$HOME/.config"
 	else
 		return 1
 	fi
@@ -149,8 +160,17 @@ uninstall_launchers() {
 				gtk-update-icon-cache -q -t "$data/icons/hicolor" >/dev/null 2>&1
 			fi
 		fi
-	elif [ -n "${HOME:-}" ] && [ -e "$HOME/Applications/Diskette.app" ]; then
-		rm -rf "$HOME/Applications/Diskette.app" && printf 'Removed %s\n' "$HOME/Applications/Diskette.app" && removed=1
+		config=$(config_home) || config=
+		if [ -n "$config" ] && [ -e "$config/autostart/diskette.desktop" ]; then
+			rm -f "$config/autostart/diskette.desktop" && printf 'Removed %s\n' "$config/autostart/diskette.desktop" && removed=1
+		fi
+	elif [ -n "${HOME:-}" ]; then
+		if [ -e "$HOME/Applications/Diskette.app" ]; then
+			rm -rf "$HOME/Applications/Diskette.app" && printf 'Removed %s\n' "$HOME/Applications/Diskette.app" && removed=1
+		fi
+		if [ -e "$HOME/Library/LaunchAgents/io.github.lioneil.diskette.tray.plist" ]; then
+			rm -f "$HOME/Library/LaunchAgents/io.github.lioneil.diskette.tray.plist" && printf 'Removed %s\n' "$HOME/Library/LaunchAgents/io.github.lioneil.diskette.tray.plist" && removed=1
+		fi
 	fi
 	[ "$removed" -eq 1 ] || printf 'No launcher is installed\n'
 }

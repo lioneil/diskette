@@ -65,3 +65,5 @@ uninstall:
 	rm -f "$$data/icons/hicolor/48x48/apps/diskette.png" "$$data/icons/hicolor/128x128/apps/diskette.png" "$$data/icons/hicolor/256x256/apps/diskette.png" "$$data/icons/hicolor/scalable/apps/diskette.svg"; \
 	if [ -d "$$data/applications" ] && command -v update-desktop-database >/dev/null 2>&1; then update-desktop-database "$$data/applications" >/dev/null 2>&1 || true; fi; \
 	if [ -d "$$data/icons/hicolor" ] && command -v gtk-update-icon-cache >/dev/null 2>&1; then gtk-update-icon-cache -q -t "$$data/icons/hicolor" >/dev/null 2>&1 || true; fi
+	@if [ -z "$(DESTDIR)" ]; then autostart="$${XDG_CONFIG_HOME:-$$HOME/.config}/autostart/diskette.desktop"; \
+	if [ -e "$$autostart" ]; then rm -f "$$autostart" && echo "Removed $$autostart"; fi; fi
