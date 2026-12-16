@@ -40,7 +40,6 @@ func (a *app) trayCmd() *cobra.Command {
 		Long:  "Shows one Diskette icon in the system tray, in the foreground until Quit. Its menu lists each running board with Open, Copy link and Stop, and the folders served before with Start, and it refreshes within 2 seconds of a board starting or stopping. One tray runs per user: a second one says so and exits. On Linux the tray needs a tray host; on GNOME, install the AppIndicator extension.",
 		Args:  args(0, "tray"),
 		RunE: func(*cobra.Command, []string) error {
-			freeConsole()
 			path, err := boardsDBPath()
 			if err != nil {
 				return fail.New(fail.Internal, "could not find the list of running boards: "+err.Error(), "set HOME, or XDG_CONFIG_HOME on Linux")
@@ -66,6 +65,10 @@ func (a *app) trayCmd() *cobra.Command {
 			// The desktop shows this name as the sender of each notification.
 			beeep.AppName = "Diskette"
 			t := &trayMenu{db: db, dbPath: dbPath, poke: make(chan struct{}, 1), stop: make(chan struct{})}
+			// The messages above need the console, so it is left only now, when nothing more is printed.
+			freeConsole()
+			// Windows reports the small icon size as 16 to a process that is not DPI aware, so the icon would be stretched at 125% and 150%.
+			dpiAware()
 			systray.Run(t.ready, func() {
 				close(t.stop)
 				db.Close()

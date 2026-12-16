@@ -134,6 +134,8 @@ func (a *app) startTray(dbPath string) {
 	defer log.Close()
 	child, err := startDetached(func() *exec.Cmd {
 		c := exec.Command(exe, "tray")
+		// The tray runs until Quit, so it must not hold the project folder as its working directory.
+		c.Dir = dir
 		c.Stdout, c.Stderr = log, log
 		return c
 	})
