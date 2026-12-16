@@ -182,7 +182,7 @@ Two fixes to `fyne.io/systray` v1.12.2 in `github.com/lioneil/systray`, each on 
 
 - [x] **Unit** · N/A: the fork's own tests (`systray_test.go`, `systray_windows_test.go`) run in Task 3, and neither fix has a test of its own; the spec adds none.
 - [x] **Feature** · N/A: the fork has no feature test. The tray built on it is proven in Phases 2 and 3.
-- [ ] **Verification** · Spec VP-8, the fork half only: the fork branches and the tag exist. The two upstream pull requests are filed in Task 13, after `ci.yml` has built the fork on macOS and Windows, so VP-8 is ticked in Phase 3.
+- [x] **Verification** · Spec VP-8, the fork half only: the fork branches and the tag exist. The two upstream pull requests are filed in Task 13, after `ci.yml` has built the fork on macOS and Windows, so VP-8 is ticked in Phase 3.
 
 ##### Manual *(covers VP-8, the fork half)*
 
@@ -656,7 +656,7 @@ The Linux desktop entry, the macOS app bundle, the Windows shortcut, their remov
   ```
 
   Expect `build` on `macos-latest`, six archives and `checksums.txt` verified, six passing `smoke` jobs, and `publish` and `install` skipped. A snapshot run that GoReleaser refuses (a dirty tree or a missing tag) is fixed in `release.yml` or `.goreleaser.yaml` and run again.
-- [ ] **Step 4: The upstream pull requests.** Only after step 2 passed. Upstream `master` is 11 commits ahead of `v1.12.2` (checked 2026-12-16), so first move each fix branch onto it; the `diskette` branch and its tag keep the commits made from `v1.12.2`. In the fork folder:
+- [ ] **Step 4: The upstream pull requests.** *Held on 2026-12-16 by the user: no upstream pull request goes out without the user's review and go-ahead. The bodies are drafted; the branches are not rebased yet.* Only after step 2 passed. Upstream `master` is 11 commits ahead of `v1.12.2` (checked 2026-12-16), so first move each fix branch onto it; the `diskette` branch and its tag keep the commits made from `v1.12.2`. In the fork folder:
 
   ```
   git -C /tmp/claude-1000/s/755205061312/scratchpad/systray remote add upstream https://github.com/fyne-io/systray.git
@@ -677,7 +677,7 @@ The Linux desktop entry, the macOS app bundle, the Windows shortcut, their remov
   ```
 
   Write the two body files with the Write tool first. The Windows body says that `loadIconFrom` loads the tray icon with `LR_DEFAULTSIZE`, which takes the 32 px frame of an `.ico`, so the shell shrinks it until a thin-stroke icon turns to mush, and that the fix loads it at `GetSystemMetrics(SM_CXSMICON)` by `SM_CYSMICON`, leaving menu item icons as they were. The macOS body says that a program outside an app bundle has no `LSUIElement` key, so it shows a Dock icon, and that the fix sets `NSApplicationActivationPolicyAccessory` when the app finishes launching. Confirm the default branch name with `gh repo view fyne-io/systray --json defaultBranchRef` and use it for `--base`.
-- [ ] **Step 5: Record the links.** Add the two pull request URLs to the ticket's notes:
+- [ ] **Step 5: Record the links.** *Held with step 4.* Add the two pull request URLs to the ticket's notes:
 
   ```
   diskette comment DEV-0230 "Upstream pull requests: <the two URLs>"
@@ -701,9 +701,9 @@ The Linux desktop entry, the macOS app bundle, the Windows shortcut, their remov
 
 ### Testing
 
-- [ ] **Unit** · N/A: no new unit test (Testing effort). The launchers and workflows have no unit tests; `shellcheck` and PSScriptAnalyzer run in CI.
-- [ ] **Feature** · N/A: no new feature test. `ci.yml` started by hand builds and tests on the three systems (Task 13 step 2).
-- [ ] **Verification** · Spec VP-3, VP-6, VP-7 and VP-8 by the Manual below. VP-4 (macOS) and VP-5 (Windows) are in the User Testing Guide and need the user.
+- [x] **Unit** · N/A: no new unit test (Testing effort). The launchers and workflows have no unit tests; `shellcheck` and PSScriptAnalyzer run in CI.
+- [x] **Feature** · N/A: no new feature test. `ci.yml` started by hand builds and tests on the three systems (Task 13 step 2).
+- [x] **Verification** · Spec VP-3, VP-6, VP-7 and VP-8 by the Manual below. *VP-3, VP-6, VP-7 and VP-8's help and docs hold (Manual steps 1 to 4, 6 and 7; ci.yml run 49728982508 at 227e3f9a); VP-8's upstream pull requests are held by the user (spec Amendments, 2026-12-16), so Manual step 8 is not run.* VP-4 (macOS) and VP-5 (Windows) are in the User Testing Guide and need the user.
 
 ##### Manual *(covers VP-3, VP-6, VP-7, VP-8)*
 
