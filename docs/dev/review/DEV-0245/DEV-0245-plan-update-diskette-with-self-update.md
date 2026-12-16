@@ -281,9 +281,9 @@ The command works end to end on Linux and macOS and on Windows, with its tests. 
 
 ### Testing
 
-- [ ] **Unit** · `internal/cli/selfupdate_test.go`: good update and downgrade with `--version`, wrong checksum, equal version with no archive request, newer running version, missing platform, 404, `dev` build with no request, restart hint; `internal/cli/badge_test.go`: plain info with a hint; `internal/cli/selfupdate_windows_test.go` (Windows runner): swap while the copy of the test binary runs, cleanup after it exits, rollback.
-- [ ] **Feature** · N/A: the unit cases run the command through `Execute` against a local server; the Manual below runs the built binary against the real release.
-- [ ] **Verification** · Spec VP-1, VP-2 and VP-3 (the Linux parts and the Windows unit test): tick when the Manual below holds, the unit tests pass on Linux, and `ci.yml` started by hand on the branch passes its `test (windows-latest)` job. The six-platform install step runs at the first release-candidate tag.
+- [x] **Unit** · `internal/cli/selfupdate_test.go`: good update and downgrade with `--version`, wrong checksum, equal version with no archive request, newer running version, missing platform, 404, `dev` build with no request, an archive with no binary, `--version latest` refused with no request (the restart hint's tests were removed after review, since Testing effort does not cover an informational line); `internal/cli/selfupdate_windows_test.go` (Windows runner): swap while the copy of the test binary runs, cleanup after it exits, rollback.
+- [x] **Feature** · N/A: the unit cases run the command through `Execute` against a local server; the Manual below runs the built binary against the real release.
+- [x] **Verification** · Spec VP-1, VP-2 and VP-3 (the Linux parts and the Windows unit test): tick when the Manual below holds, the unit tests pass on Linux, and `ci.yml` started by hand on the branch passes its `test (windows-latest)` job. The six-platform install step runs at the first release-candidate tag. Held 2026-12-16: Manual 1 to 10 on Linux against the real v0.1.0, `go test ./...` passed, and `ci.yml` run 49818697905 passed on ubuntu, macos and windows.
 
 ##### Manual *(covers VP-1, VP-2, VP-3)*
 
@@ -463,9 +463,9 @@ The release workflow proves the swap on all six platforms at the next tag, and t
 
 ### Testing
 
-- [ ] **Unit** · N/A: workflow YAML and docs have no unit tests.
-- [ ] **Feature** · N/A: the install job runs only on a tag; the first release-candidate tag runs it on six platforms.
-- [ ] **Verification** · Spec VP-3 (the workflow part of AC-9): tick when the Manual below holds; the six-platform run is the first release-candidate tag's.
+- [x] **Unit** · N/A: workflow YAML and docs have no unit tests.
+- [x] **Feature** · N/A: the install job runs only on a tag; the first release-candidate tag runs it on six platforms.
+- [x] **Verification** · Spec VP-3 (the workflow part of AC-9): tick when the Manual below holds; the six-platform run is the first release-candidate tag's. Held 2026-12-16: both workflow steps read, and the README and wiki agree with `diskette self-update --help`.
 
 ##### Manual *(covers VP-3)*
 
@@ -478,10 +478,10 @@ The release workflow proves the swap on all six platforms at the next tag, and t
 
 ## User Testing Guide
 
-*Rehearsal pending.*
+*Rehearsed 2026-12-16: driven once, 4 steps corrected and re-driven.*
 *Needs you: nothing.*
 
-The guide runs self-update only on copies of diskette in `/tmp/selfupdate-demo`, with a scratch `HOME` and `XDG_CONFIG_HOME` in the same folder on every command, so your installed diskette, your boards and your autostart entry are not touched. It needs the network: the copies download GitHub's real `v0.1.0` release, the latest one. US-5 and US-6 (restarting boards and the tray on the new version) belong to the sibling ticket DEV-0255 and cannot be run yet: after an update the boards and the tray keep the old version, and step 8 shows the hint that says so. US-8 (Windows while diskette runs) is covered by a unit test on `windows-latest` in `ci.yml` and by the install job at the next release-candidate tag; it cannot be run from this guide.
+The guide runs self-update only on copies of diskette in `/tmp/selfupdate-demo`, with a scratch `HOME` and `XDG_CONFIG_HOME` in the same folder on every command, so your installed diskette, your boards and your autostart entry are not touched. It needs the network: the copies download GitHub's real `v0.1.0` release, the latest one. US-5 and US-6 (restarting boards and the tray on the new version) belong to the sibling ticket DEV-0255 and cannot be run yet: after an update the boards and the tray keep the old version, and step 9 shows the hint that says so. US-8 (Windows while diskette runs) is covered by a unit test on `windows-latest` in `ci.yml` and by the install job at the next release-candidate tag; it cannot be run from this guide.
 
 ### Setup
 
@@ -572,7 +572,12 @@ Every command below starts with `env HOME=/tmp/selfupdate-demo/home XDG_CONFIG_H
    env HOME=/tmp/selfupdate-demo/home XDG_CONFIG_HOME=/tmp/selfupdate-demo/config /tmp/selfupdate-demo/same/diskette self-update
    ```
 
-   Expect `diskette 0.1.0 is already the latest release` and exit code 0 (check with `echo $?`).
+   Expect `diskette 0.1.0 is already the latest release`. Check the exit code, and expect `0`:
+
+   ```bash
+   echo $?
+   ```
+
 5. US-3: the same copy with the version named:
 
    ```bash
@@ -593,8 +598,31 @@ Every command below starts with `env HOME=/tmp/selfupdate-demo/home XDG_CONFIG_H
    env HOME=/tmp/selfupdate-demo/home XDG_CONFIG_HOME=/tmp/selfupdate-demo/config /tmp/selfupdate-demo/rc/diskette self-update --version 9.9.9
    ```
 
-   Expect `error: release 9.9.9 was not found` with `hint: see https://github.com/lioneil/diskette/releases`, exit code 2 (check with `echo $?`), and `--version` of the copy unchanged. A tampered download cannot be made from GitHub's release, so a wrong checksum is covered by the unit test `TestSelfUpdateRefusesAWrongChecksum`.
-8. US-7: update while a board runs. In `/tmp/selfupdate-demo/project`, make a project and start its board with the `dev` copy:
+   Expect `error: release 9.9.9 was not found` with `hint: see https://github.com/lioneil/diskette/releases`. Check the exit code, and expect `2`:
+
+   ```bash
+   echo $?
+   ```
+
+   Then check that `--version` of the copy is unchanged:
+
+   ```bash
+   /tmp/selfupdate-demo/rc/diskette --version
+   ```
+
+   Expect `diskette 0.3.0-rc.1`. A tampered download cannot be made from GitHub's release, so a wrong checksum is covered by the unit test `TestSelfUpdateRefusesAWrongChecksum`.
+8. US-4: `latest` is not a version to give with `--version`; leave the flag out for the latest release:
+
+   ```bash
+   env HOME=/tmp/selfupdate-demo/home XDG_CONFIG_HOME=/tmp/selfupdate-demo/config /tmp/selfupdate-demo/rc/diskette self-update --version latest
+   ```
+
+   Expect `error: latest is not a release version` with `hint: give a version such as 0.2.0 or 0.2.0-rc.1`. Check the exit code, and expect `2`:
+
+   ```bash
+   echo $?
+   ```
+9. US-7: update while a board runs. In `/tmp/selfupdate-demo/project`, make a project and start its board with the `dev` copy:
 
    ```bash
    env HOME=/tmp/selfupdate-demo/home XDG_CONFIG_HOME=/tmp/selfupdate-demo/config /tmp/selfupdate-demo/dev/diskette init --key ST --name Scratch
@@ -611,14 +639,18 @@ Every command below starts with `env HOME=/tmp/selfupdate-demo/home XDG_CONFIG_H
    ```
 
    Expect `Updated diskette 0.2.0-local to 0.1.0` and the last line `hint: running boards and the tray keep diskette 0.2.0-local until they restart`. The board keeps running the `dev` build; restarting it on the new version is DEV-0255's work (US-5 and US-6).
-9. US-9: a source build refuses before it downloads anything. Run in any folder:
+10. US-9: a source build refuses before it downloads anything. Run in any folder:
 
-   ```bash
-   env HOME=/tmp/selfupdate-demo/home XDG_CONFIG_HOME=/tmp/selfupdate-demo/config /tmp/selfupdate-demo/dev/diskette self-update
-   ```
+    ```bash
+    env HOME=/tmp/selfupdate-demo/home XDG_CONFIG_HOME=/tmp/selfupdate-demo/config /tmp/selfupdate-demo/dev/diskette self-update
+    ```
 
-   Expect `error: this diskette was built from source` with `hint: run git pull and make build in its repository`, and exit code 2.
-10. US-9: a folder that cannot be written. Make the folder read-only:
+    Expect `error: this diskette was built from source` with `hint: run git pull and make build in its repository`. Check the exit code, and expect `2`:
+
+    ```bash
+    echo $?
+    ```
+11. US-9: a folder that cannot be written. Make the folder read-only:
 
     ```bash
     chmod 555 /tmp/selfupdate-demo/ro
@@ -634,7 +666,7 @@ Every command below starts with `env HOME=/tmp/selfupdate-demo/home XDG_CONFIG_H
 
 ### Cleanup
 
-1. Stop the board of step 8, with the `dev` copy and the scratch folders:
+1. Stop the board of step 9, with the `dev` copy and the scratch folders:
 
    ```bash
    env HOME=/tmp/selfupdate-demo/home XDG_CONFIG_HOME=/tmp/selfupdate-demo/config /tmp/selfupdate-demo/dev/diskette down --all
