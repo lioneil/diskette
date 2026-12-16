@@ -62,6 +62,8 @@ func (a *app) trayCmd() *cobra.Command {
 				// The library registers again when a host appears, so the tray goes on.
 				a.fail("no system tray is available", "on GNOME, install the AppIndicator extension")
 			}
+			// The desktop shows this name as the sender of each notification.
+			beeep.AppName = "Diskette"
 			t := &trayMenu{db: db, dbPath: dbPath, poke: make(chan struct{}, 1), stop: make(chan struct{})}
 			systray.Run(t.ready, func() {
 				close(t.stop)
@@ -159,17 +161,21 @@ func (t *trayMenu) rebuild(boards []userdb.Board, folders []userdb.Folder) {
 		item := systray.AddMenuItem(boardTitle(b), "")
 		t.listen(item.AddSubMenuItem("Open", ""), done, func() {
 			if err := openBrowser(b.URL); err != nil {
-				notify(failText(fail.New(fail.Internal, "could not open a browser: "+err.Error(), "open "+b.URL+" yourself")))
+				notify("Could not open a browser", err.Error(), "open "+b.URL+" yourself")
 			}
 		})
 		t.listen(item.AddSubMenuItem("Copy link", ""), done, func() {
 			if err := clipboard.WriteAll(b.URL); err != nil {
-				notify(failText(fail.New(fail.Internal, "could not copy the link: "+err.Error(), "on Linux, install wl-copy, xclip or xsel")))
+				reason := err.Error()
+				if clipboard.Unsupported {
+					reason = ""
+				}
+				notify("Could not copy the link", reason, "on Linux, install wl-copy, xclip or xsel")
 			}
 		})
 		t.listen(item.AddSubMenuItem("Stop", ""), done, func() {
 			if err := stopBoard(t.db, b); err != nil {
-				notify(failText(fail.New(fail.Internal, "could not stop "+b.Name+": "+err.Error(), "run diskette down "+b.Folder+" in a terminal")))
+				notify("Could not stop "+b.Name, err.Error(), "run diskette down "+b.Folder+" in a terminal")
 			}
 		})
 	}
@@ -238,23 +244,28 @@ func (t *trayMenu) start(f userdb.Folder) {
 	}
 	if err != nil {
 		e := fail.As(err)
-		notify(failText(fail.New(fail.Validation, "could not start "+f.Name+": "+e.Message, e.Hint)))
+		notify("Could not start "+f.Name, e.Message, e.Hint)
 	}
 }
 
-// notify shows message as a desktop notification. A tray with no way to notify has nothing better to do, so a failure
-// is ignored.
-func notify(message string) {
-	_ = beeep.Notify("Diskette", message, "")
+// notify shows a desktop notification titled title, whose body is reason and then hint, each as a sentence. GNOME
+// shows a body as one run of text, so the two are joined as sentences instead of lines. A tray with no way to
+// notify has nothing better to do, so a failure is ignored.
+func notify(title, reason, hint string) {
+	body := fullStop(reason)
+	if h := fullStop(hint); h != "" {
+		body = strings.TrimSpace(body + " " + strings.ToUpper(h[:1]) + h[1:])
+	}
+	_ = beeep.Notify(title, body, "")
 }
 
-// failText is the message of err, then its hint on a new line when it has one.
-func failText(err error) string {
-	e := fail.As(err)
-	if e.Hint == "" {
-		return e.Message
+// fullStop is s with a full stop added when it ends without one, or "" when s is empty.
+func fullStop(s string) string {
+	s = strings.TrimSpace(s)
+	if s == "" || strings.HasSuffix(s, ".") {
+		return s
 	}
-	return e.Message + "\n" + e.Hint
+	return s + "."
 }
 
 // trayTooltip is the tooltip of the icon for n running boards.
