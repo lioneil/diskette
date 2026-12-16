@@ -4,6 +4,7 @@ package lock
 import (
 	"context"
 	"errors"
+	"os"
 	"path/filepath"
 	"time"
 
@@ -32,6 +33,23 @@ func Acquire(stateDir string) (*Lock, error) {
 		return nil, fail.New(fail.LockBusy, "another diskette process is writing", "try again in a moment")
 	}
 	return &Lock{f: f}, nil
+}
+
+// TryAcquire takes the exclusive lock on the file path without waiting. It returns false and no error when another
+// process holds the lock. The folder of path is made when it does not exist yet.
+func TryAcquire(path string) (*Lock, bool, error) {
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+		return nil, false, err
+	}
+	f := flock.New(path)
+	ok, err := f.TryLock()
+	if err != nil {
+		return nil, false, err
+	}
+	if !ok {
+		return nil, false, nil
+	}
+	return &Lock{f: f}, true, nil
 }
 
 func (l *Lock) Release() error { return l.f.Unlock() }
