@@ -1,4 +1,5 @@
-// Package lock serialises writers with an exclusive lock on .diskette/lock.
+// Package lock serialises writers with an exclusive lock on a file at a given path: the project's .diskette/lock and the
+// user's tray.lock.
 package lock
 
 import (

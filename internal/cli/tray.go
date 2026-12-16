@@ -56,11 +56,11 @@ func (a *app) trayCmd() *cobra.Command {
 			defer l.Release()
 			db, dbPath, err := openBoards()
 			if err != nil {
-				return fail.New(fail.Internal, "could not open the board registry: "+fail.As(err).Message, "check that "+dir+" can be written")
+				return err
 			}
 			if !trayHost() {
 				// The library registers again when a host appears, so the tray goes on.
-				a.fail("no system tray is available", "on GNOME, install the AppIndicator extension")
+				a.badge(a.stderr, badgeWarn, "no system tray is available", "on GNOME, install the AppIndicator extension")
 			}
 			// The desktop shows this name as the sender of each notification.
 			beeep.AppName = "Diskette"
@@ -211,7 +211,7 @@ func (t *trayMenu) rebuild(boards []userdb.Board, folders []userdb.Folder) {
 		systray.AddSeparator()
 	}
 	for _, f := range offered {
-		t.listen(systray.AddMenuItem("Start "+f.Name, ""), done, func() { t.start(f) })
+		t.listen(systray.AddMenuItem(menuLabel("Start "+f.Name), ""), done, func() { t.start(f) })
 	}
 	if len(boards) == 0 && len(offered) == 0 {
 		systray.AddMenuItem("No boards yet: run diskette up in a project folder", "").Disable()
@@ -280,20 +280,8 @@ func (t *trayMenu) start(f userdb.Folder) {
 // shows a body as one run of text, so the two are joined as sentences instead of lines. A tray with no way to
 // notify has nothing better to do, so a failure is ignored.
 func notify(title, reason, hint string) {
-	body := fullStop(reason)
-	if h := fullStop(hint); h != "" {
-		body = strings.TrimSpace(body + " " + strings.ToUpper(h[:1]) + h[1:])
-	}
+	body := strings.TrimSpace(sentence(reason) + " " + sentence(hint))
 	_ = beeep.Notify(title, body, "")
-}
-
-// fullStop is s with a full stop added when it ends without one, or "" when s is empty.
-func fullStop(s string) string {
-	s = strings.TrimSpace(s)
-	if s == "" || strings.HasSuffix(s, ".") {
-		return s
-	}
-	return s + "."
 }
 
 // trayTooltip is the tooltip of the icon for n running boards.
@@ -306,7 +294,19 @@ func trayTooltip(n int) string {
 
 // boardTitle is the menu title of a running board: its name, key and address.
 func boardTitle(b userdb.Board) string {
-	return b.Name + " (" + b.Key + ") " + b.URL
+	return menuLabel(b.Name + " (" + b.Key + ") " + b.URL)
+}
+
+// menuLabel is s as a menu label that shows s as written. GTK menus on Linux read an underscore as the mark of a
+// shortcut letter and Windows menus read an ampersand the same way, so each is doubled; macOS reads neither.
+func menuLabel(s string) string {
+	switch runtime.GOOS {
+	case "linux":
+		return strings.ReplaceAll(s, "_", "__")
+	case "windows":
+		return strings.ReplaceAll(s, "&", "&&")
+	}
+	return s
 }
 
 // setTrayIcon sets the icon of the system: a template image on macOS, which the menu bar tints, the icon that suits the

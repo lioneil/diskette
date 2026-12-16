@@ -28,7 +28,7 @@ func dpiAware() {
 }
 
 // lightTaskbar reports whether the taskbar is light. It follows SystemUsesLightTheme, the value that sets the taskbar's
-// colour, and is true when the value cannot be read.
+// color, and is true when the value cannot be read.
 func lightTaskbar() bool {
 	k, err := registry.OpenKey(registry.CURRENT_USER, `Software\Microsoft\Windows\CurrentVersion\Themes\Personalize`, registry.QUERY_VALUE)
 	if err != nil {

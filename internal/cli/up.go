@@ -40,7 +40,7 @@ func (a *app) upCmd() *cobra.Command {
 		Use:   "up",
 		Short: "Start the board in the background",
 		Long:  "Starts the board as diskette serve does, in the background, and returns once it answers, printing its address and the log file the board writes to. With a board already running for this project it prints that board's address and starts no second one. diskette boards lists the running boards and diskette down stops them. With --json it prints the board as diskette boards --json does. Once the board answers, up starts diskette tray in the background, unless --no-tray is given, the tray is already running, or this is a Linux session with no display.",
-		Args:  args(0, "up [--host H [--allow-writes] | --http] [--port N] [--open]"),
+		Args:  args(0, "up [--host H [--allow-writes] | --http] [--port N] [--open] [--no-tray]"),
 		RunE: func(c *cobra.Command, _ []string) error {
 			host, err := checkServeFlags(c, f.network, f.host, f.port)
 			if err != nil {
