@@ -90,11 +90,11 @@ func (d *DB) Boards() ([]Board, error)          // ordered by Started, oldest fi
 func (d *DB) RemoveBoard(folder string, pid int) error
 ```
 
-- [ ] **Step 1: Write the tests.** In a new `internal/userdb/userdb_test.go`, opening a database in `t.TempDir()`: `TestBoardsListsWhatWasAdded` (two boards added, `Boards` returns both in start order with every field, `Secret` included); `TestAddBoardReplacesTheFolder` (a second add for the folder with pid 2 leaves one row, pid 2); `TestRemoveBoardKeepsAnotherPID` (`RemoveBoard(folder, 1)` after the pid 2 add leaves the row, `RemoveBoard(folder, 2)` deletes it).
-- [ ] **Step 2: Run them, watch them fail.** `go test ./internal/userdb/ -run Board -count=1` fails on the missing methods; then stub each method to return nil and see the assertions fail.
-- [ ] **Step 3: Implement.** In `Open`, after the `mcp_tokens` table: `CREATE TABLE IF NOT EXISTS boards (folder TEXT PRIMARY KEY, name TEXT NOT NULL, key TEXT NOT NULL, url TEXT NOT NULL, host TEXT NOT NULL, port INTEGER NOT NULL, pid INTEGER NOT NULL, started TEXT NOT NULL, secret TEXT NOT NULL, log TEXT NOT NULL)`. `AddBoard` is `INSERT ... ON CONFLICT (folder) DO UPDATE SET` every column; `started` is stored as RFC 3339 with nanoseconds (`time.RFC3339Nano`). `RemoveBoard` is `DELETE FROM boards WHERE folder = ? AND pid = ?`. Update the package comment to say the database also holds the running boards.
-- [ ] **Step 4: Run them, watch them pass.** `go test ./internal/userdb/ -count=1`
-- [ ] **Step 5: Commit.** `feat: keep a registry of running boards in the user database`
+- [x] **Step 1: Write the tests.** In a new `internal/userdb/userdb_test.go`, opening a database in `t.TempDir()`: `TestBoardsListsWhatWasAdded` (two boards added, `Boards` returns both in start order with every field, `Secret` included); `TestAddBoardReplacesTheFolder` (a second add for the folder with pid 2 leaves one row, pid 2); `TestRemoveBoardKeepsAnotherPID` (`RemoveBoard(folder, 1)` after the pid 2 add leaves the row, `RemoveBoard(folder, 2)` deletes it).
+- [x] **Step 2: Run them, watch them fail.** `go test ./internal/userdb/ -run Board -count=1` fails on the missing methods; then stub each method to return nil and see the assertions fail.
+- [x] **Step 3: Implement.** In `Open`, after the `mcp_tokens` table: `CREATE TABLE IF NOT EXISTS boards (folder TEXT PRIMARY KEY, name TEXT NOT NULL, key TEXT NOT NULL, url TEXT NOT NULL, host TEXT NOT NULL, port INTEGER NOT NULL, pid INTEGER NOT NULL, started TEXT NOT NULL, secret TEXT NOT NULL, log TEXT NOT NULL)`. `AddBoard` is `INSERT ... ON CONFLICT (folder) DO UPDATE SET` every column; `started` is stored as RFC 3339 with nanoseconds (`time.RFC3339Nano`). `RemoveBoard` is `DELETE FROM boards WHERE folder = ? AND pid = ?`. Update the package comment to say the database also holds the running boards.
+- [x] **Step 4: Run them, watch them pass.** `go test ./internal/userdb/ -count=1`
+- [x] **Step 5: Commit.** `feat: keep a registry of running boards in the user database`
 
 ### Task 2: the shutdown route
 
@@ -111,11 +111,11 @@ func (d *DB) RemoveBoard(folder string, pid int) error
 - Consumes: `func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request)` (its Host, Origin and write guards stay in front of the route).
 - Produces: `func (s *Server) EnableShutdown(secret string, stop func())`
 
-- [ ] **Step 1: Write the tests.** In `server_test.go`, with a server built as the file's other tests build one: `TestShutdownRefusesAMissingOrWrongSecret` (no header, `Bearer wrong`, `Bearer ` each answer 403 with an `error.code` of `forbidden`, and `stop` is not called); `TestShutdownStopsWithTheSecret` (`Authorization: Bearer s3cret` answers 202 and `stop` was called; a second identical request also answers 202); `TestShutdownIsMissingUntilEnabled` (without `EnableShutdown`, the route answers 404 through `noRoute`).
-- [ ] **Step 2: Run them, watch them fail.** `go test ./internal/httpserver/ -run Shutdown -count=1`
-- [ ] **Step 3: Implement.** `EnableShutdown` registers `POST /api/v1/shutdown` on `s.mux`. The handler reads `strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")`, and answers 403 with `api.ErrorEnvelope{Error: api.Error{Code: "forbidden", Message: "this request may not stop the board", Hint: "run diskette down"}}` unless the prefix was there, the rest is non-empty, and `subtle.ConstantTimeCompare` with the secret is 1. Otherwise it writes 202 and calls `stop` (a `context.CancelFunc`, which is safe to call twice).
-- [ ] **Step 4: Run them, watch them pass.** `go test ./internal/httpserver/ -count=1`
-- [ ] **Step 5: Commit.** `feat: let a board be stopped over HTTP with its secret`
+- [x] **Step 1: Write the tests.** In `server_test.go`, with a server built as the file's other tests build one: `TestShutdownRefusesAMissingOrWrongSecret` (no header, `Bearer wrong`, `Bearer ` each answer 403 with an `error.code` of `forbidden`, and `stop` is not called); `TestShutdownStopsWithTheSecret` (`Authorization: Bearer s3cret` answers 202 and `stop` was called; a second identical request also answers 202); `TestShutdownIsMissingUntilEnabled` (without `EnableShutdown`, the route answers 404 through `noRoute`).
+- [x] **Step 2: Run them, watch them fail.** `go test ./internal/httpserver/ -run Shutdown -count=1`
+- [x] **Step 3: Implement.** `EnableShutdown` registers `POST /api/v1/shutdown` on `s.mux`. The handler reads `strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")`, and answers 403 with `api.ErrorEnvelope{Error: api.Error{Code: "forbidden", Message: "this request may not stop the board", Hint: "run diskette down"}}` unless the prefix was there, the rest is non-empty, and `subtle.ConstantTimeCompare` with the secret is 1. Otherwise it writes 202 and calls `stop` (a `context.CancelFunc`, which is safe to call twice).
+- [x] **Step 4: Run them, watch them pass.** `go test ./internal/httpserver/ -count=1`
+- [x] **Step 5: Commit.** `feat: let a board be stopped over HTTP with its secret`
 
 ### Task 3: serve registers itself, liveness and the boards command
 
@@ -141,13 +141,13 @@ func since(t, now time.Time) string               // "just now", "1 minute ago",
 func (a *app) boardsCmd() *cobra.Command
 ```
 
-- [ ] **Step 1: TestMain.** In `internal/cli/sequence_test.go`, name the built binary `diskette.exe` when `runtime.GOOS == "windows"`, keep its full path in a package variable `testBinary`, and set `boardsDBPath` to a function returning `filepath.Join(dir, "config", "diskette", "diskette.sqlite")`.
-- [ ] **Step 2: Liveness.** In `boards.go`, `alive` uses an `http.Client` with a 300 ms timeout, decodes only `{"dir": ...}` from the meta response, and compares it with `b.Folder` after `filepath.Clean` on both. `probeURL` follows the probe rule: host `0.0.0.0` or any loopback address gives `127.0.0.1`, host `::` gives `[::1]`, any other host is used as it is, joined with the port by `net.JoinHostPort`. `liveBoards` runs `alive` for each row in its own goroutine, waits for all, calls `RemoveBoard(b.Folder, b.PID)` for each dead row, and returns the alive ones in start order.
-- [ ] **Step 3: serve registers.** In `serve.go`'s `RunE`, inside `a.with`: before `listenFrom`, open the registry (`boardsDBPath`, `userdb.Open`); on an open error, warn `could not open the list of running boards: <err>` and go on without registering. When `liveBoards` holds a board whose folder is `s.Config().Dir`, print `a.info(name + " is already served at " + url)` and return nil. After the server is built, make `secret := rand.Text()`, and after `ctx, stop := serveContext()`, call `srv.EnableShutdown(secret, stop)` and `AddBoard` with the folder, project name and key, `"http://" + shown`, the bind host, the bound port, `os.Getpid()`, `time.Now()`, `os.Getenv("DISKETTE_LOG")` and the secret. In the deferred block that stops the watcher, call `RemoveBoard(folder, os.Getpid())` and close the database. Move `EnableShutdown` before `hs.Serve` so no request reaches the mux before the route exists.
-- [ ] **Step 4: The boards command.** `diskette boards` needs no project and takes no arguments (`args(0, "boards")`). It opens the registry and prints `liveBoards` through `writeRows` with the header `NAME KEY URL PID STARTED FOLDER`, `STARTED` from `since(b.Started, time.Now())`; with no boards, `a.info("No boards are being served")`. With `--json` it prints the list with `a.printJSON` (an empty list as `[]`); `Secret` has the `json:"-"` tag, so it is never printed. Short: `List the boards running on this machine`.
-- [ ] **Step 5: Register the command** in `root.go`'s `root.AddCommand`, after `a.serveCmd()`.
-- [ ] **Step 6: Run the package.** `go test ./internal/cli/ -count=1`: every existing serve test passes with the registry in the temp folder.
-- [ ] **Step 7: Commit.** `feat: register running boards and list them with diskette boards`
+- [x] **Step 1: TestMain.** In `internal/cli/sequence_test.go`, name the built binary `diskette.exe` when `runtime.GOOS == "windows"`, keep its full path in a package variable `testBinary`, and set `boardsDBPath` to a function returning `filepath.Join(dir, "config", "diskette", "diskette.sqlite")`.
+- [x] **Step 2: Liveness.** In `boards.go`, `alive` uses an `http.Client` with a 300 ms timeout, decodes only `{"dir": ...}` from the meta response, and compares it with `b.Folder` after `filepath.Clean` on both. `probeURL` follows the probe rule: host `0.0.0.0` or any loopback address gives `127.0.0.1`, host `::` gives `[::1]`, any other host is used as it is, joined with the port by `net.JoinHostPort`. `liveBoards` runs `alive` for each row in its own goroutine, waits for all, calls `RemoveBoard(b.Folder, b.PID)` for each dead row, and returns the alive ones in start order.
+- [x] **Step 3: serve registers.** In `serve.go`'s `RunE`, inside `a.with`: before `listenFrom`, open the registry (`boardsDBPath`, `userdb.Open`); on an open error, warn `could not open the list of running boards: <err>` and go on without registering. When `liveBoards` holds a board whose folder is `s.Config().Dir`, print `a.info(name + " is already served at " + url)` and return nil. After the server is built, make `secret := rand.Text()`, and after `ctx, stop := serveContext()`, call `srv.EnableShutdown(secret, stop)` and `AddBoard` with the folder, project name and key, `"http://" + shown`, the bind host, the bound port, `os.Getpid()`, `time.Now()`, `os.Getenv("DISKETTE_LOG")` and the secret. In the deferred block that stops the watcher, call `RemoveBoard(folder, os.Getpid())` and close the database. Move `EnableShutdown` before `hs.Serve` so no request reaches the mux before the route exists.
+- [x] **Step 4: The boards command.** `diskette boards` needs no project and takes no arguments (`args(0, "boards")`). It opens the registry and prints `liveBoards` through `writeRows` with the header `NAME KEY URL PID STARTED FOLDER`, `STARTED` from `since(b.Started, time.Now())`; with no boards, `a.info("No boards are being served")`. With `--json` it prints the list with `a.printJSON` (an empty list as `[]`); `Secret` has the `json:"-"` tag, so it is never printed. Short: `List the boards running on this machine`.
+- [x] **Step 5: Register the command** in `root.go`'s `root.AddCommand`, after `a.serveCmd()`.
+- [x] **Step 6: Run the package.** `go test ./internal/cli/ -count=1`: every existing serve test passes with the registry in the temp folder.
+- [x] **Step 7: Commit.** `feat: register running boards and list them with diskette boards`
 
 ### Task 4: up and down
 
@@ -164,13 +164,13 @@ func (a *app) boardsCmd() *cobra.Command
 - Consumes: `func liveBoards(db *userdb.DB) ([]userdb.Board, error)`; `func alive(b userdb.Board) bool`; `func probeURL(b userdb.Board) string`; `var boardsDBPath func() (string, error)`; `var openBrowser func(url string) error`.
 - Produces: `func (a *app) upCmd() *cobra.Command`, `func (a *app) downCmd() *cobra.Command`, `func detach(cmd *exec.Cmd)`, `func logPath(dir, key, folder string) string`.
 
-- [ ] **Step 1: Share serve's checks.** Move the `--http` and `--host` conflict, the port range and `usableHost` checks out of `serve`'s `RunE` into `func checkServeFlags(c *cobra.Command, network bool, host string, port int) (string, error)` returning the host to use, and call it from `serve` and `up`. The messages and hints stay word for word.
-- [ ] **Step 2: Detach.** `detach_unix.go` (`//go:build !windows`) sets `cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}`. `detach_windows.go` sets `&syscall.SysProcAttr{CreationFlags: 0x00000008 | syscall.CREATE_NEW_PROCESS_GROUP, HideWindow: true}` (`0x00000008` is `DETACHED_PROCESS`, which `syscall` does not name).
-- [ ] **Step 3: up.** `diskette up` takes `serve`'s five flags with the same help texts. After `checkServeFlags`, it opens the project and the registry; an alive board for the folder prints `a.info(name + " is already served at " + url)` and returns nil. Otherwise: `logPath` gives `<dir of boardsDBPath>/logs/<key>-<first 8 hex of sha256(folder)>.log`; create its folder (0700) and truncate the file (0600). Start `os.Executable()` with `serve` plus `--host <host>` and, only when given, `--port N`, `--http` and `--allow-writes` (never `--open`), `cmd.Dir` the project folder, `cmd.Env` the environment plus `DISKETTE_LOG=<log path>`, stdin nil, stdout and stderr the log file, `detach(cmd)`, then `cmd.Start()` and a goroutine `cmd.Wait()` that closes a channel. Poll every 100 ms for up to 10 seconds: a row in `liveBoards` with the child's pid ends the wait with success; the channel closing ends it with failure. On success: `a.info("serving " + name + " at " + url)`, `a.info("log: " + path)`, `openBrowser(url)` when `--open` (a failure is a warning, as `serve` does), return nil. On failure, kill a child still running, read the log, and return `fail.New(fail.Validation, <text after the last "error: ">, <text after the last "hint: ">)`; with no `error:` line, the message is `the board did not answer within 10 seconds` and the hint `read <log path>`. Short: `Start the board in the background`.
-- [ ] **Step 4: down.** `diskette down [PORT|FOLDER] [--all]`. With `--all`, every alive board; with an argument of digits only, the alive board on that port; with any other argument, the alive board whose folder is `filepath.Abs(arg)`; with none, the board of the project the working directory is in (no project fails with the hint `run diskette down --all, or diskette down with a port or folder`). For each, `POST probeURL(b)/api/v1/shutdown` with `Authorization: Bearer <secret>` and a 2 second timeout, then poll `alive` every 100 ms; after 5 seconds, `os.FindProcess(b.PID)` and `Kill`, and `RemoveBoard`. Print `a.info("stopped " + name + " at " + url)` per board, or with `--json` the stopped boards as a list. Nothing matched: `fail.New(fail.NotFound, "No board is being served for " + <folder or port>, "run diskette boards")`, exit 1. A board that could not be killed is named in an error after the others are stopped, exit 1. Short: `Stop boards started by up or serve`.
-- [ ] **Step 5: Register** `a.upCmd()` and `a.downCmd()` in `root.go` around `a.boardsCmd()`: `serve`, `up`, `boards`, `down`.
-- [ ] **Step 6: Run the package.** `go test ./internal/cli/ -count=1` and `go vet ./...`
-- [ ] **Step 7: Commit.** `feat: start boards in the background with up and stop them with down`
+- [x] **Step 1: Share serve's checks.** Move the `--http` and `--host` conflict, the port range and `usableHost` checks out of `serve`'s `RunE` into `func checkServeFlags(c *cobra.Command, network bool, host string, port int) (string, error)` returning the host to use, and call it from `serve` and `up`. The messages and hints stay word for word.
+- [x] **Step 2: Detach.** `detach_unix.go` (`//go:build !windows`) sets `cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}`. `detach_windows.go` sets `&syscall.SysProcAttr{CreationFlags: 0x00000008 | syscall.CREATE_NEW_PROCESS_GROUP, HideWindow: true}` (`0x00000008` is `DETACHED_PROCESS`, which `syscall` does not name).
+- [x] **Step 3: up.** `diskette up` takes `serve`'s five flags with the same help texts. After `checkServeFlags`, it opens the project and the registry; an alive board for the folder prints `a.info(name + " is already served at " + url)` and returns nil. Otherwise: `logPath` gives `<dir of boardsDBPath>/logs/<key>-<first 8 hex of sha256(folder)>.log`; create its folder (0700) and truncate the file (0600). Start `os.Executable()` with `serve` plus `--host <host>` and, only when given, `--port N`, `--http` and `--allow-writes` (never `--open`), `cmd.Dir` the project folder, `cmd.Env` the environment plus `DISKETTE_LOG=<log path>`, stdin nil, stdout and stderr the log file, `detach(cmd)`, then `cmd.Start()` and a goroutine `cmd.Wait()` that closes a channel. Poll every 100 ms for up to 10 seconds: a row in `liveBoards` with the child's pid ends the wait with success; the channel closing ends it with failure. On success: `a.info("serving " + name + " at " + url)`, `a.info("log: " + path)`, `openBrowser(url)` when `--open` (a failure is a warning, as `serve` does), return nil. On failure, kill a child still running, read the log, and return `fail.New(fail.Validation, <text after the last "error: ">, <text after the last "hint: ">)`; with no `error:` line, the message is `the board did not answer within 10 seconds` and the hint `read <log path>`. Short: `Start the board in the background`.
+- [x] **Step 4: down.** `diskette down [PORT|FOLDER] [--all]`. With `--all`, every alive board; with an argument of digits only, the alive board on that port; with any other argument, the alive board whose folder is `filepath.Abs(arg)`; with none, the board of the project the working directory is in (no project fails with the hint `run diskette down --all, or diskette down with a port or folder`). For each, `POST probeURL(b)/api/v1/shutdown` with `Authorization: Bearer <secret>` and a 2 second timeout, then poll `alive` every 100 ms; after 5 seconds, `os.FindProcess(b.PID)` and `Kill`, and `RemoveBoard`. Print `a.info("stopped " + name + " at " + url)` per board, or with `--json` the stopped boards as a list. Nothing matched: `fail.New(fail.NotFound, "No board is being served for " + <folder or port>, "run diskette boards")`, exit 1. A board that could not be killed is named in an error after the others are stopped, exit 1. Short: `Stop boards started by up or serve`.
+- [x] **Step 5: Register** `a.upCmd()` and `a.downCmd()` in `root.go` around `a.boardsCmd()`: `serve`, `up`, `boards`, `down`.
+- [x] **Step 6: Run the package.** `go test ./internal/cli/ -count=1` and `go vet ./...`
+- [x] **Step 7: Commit.** `feat: start boards in the background with up and stop them with down`
 
 ### Task 5: the end-to-end test
 
@@ -185,9 +185,9 @@ func (a *app) boardsCmd() *cobra.Command
 
 - Consumes: `testBinary string` (the binary `TestMain` built).
 
-- [ ] **Step 1: Write `TestUpBoardsDown`.** In a `t.TempDir()` project folder, with an environment whose `XDG_CONFIG_HOME`, `AppData` and `HOME` point into another temp folder, run `testBinary` as separate processes: `init --key UP --name Up`, then `up --port 0` (exit 0, stdout holds `serving Up at http://localhost:`), then `boards --json` (one board, `folder` equal to the project folder, `key` `UP`, no `secret` key in the JSON), then `GET <url>/api/v1/meta` answers 200, then `down` (exit 0, stdout holds `stopped Up`), then `boards --json` prints `[]` and the URL refuses connections. `t.Cleanup` runs `down --all` with the same environment so a failed test leaves no board running.
-- [ ] **Step 2: Run it.** `go test ./internal/cli/ -run TestUpBoardsDown -count=1 -v` passes. Show it can fail: comment out the `RemoveBoard` call in `serve`'s deferred block and make `liveBoards` return every row without probing it, run the test, watch the final `[]` assertion fail on the stopped board's row, and restore both lines.
-- [ ] **Step 3: Commit.** `test: start, list and stop a background board end to end`
+- [x] **Step 1: Write `TestUpBoardsDown`.** In a `t.TempDir()` project folder, with an environment whose `XDG_CONFIG_HOME`, `AppData` and `HOME` point into another temp folder, run `testBinary` as separate processes: `init --key UP --name Up`, then `up --port 0` (exit 0, stdout holds `serving Up at http://localhost:`), then `boards --json` (one board, `folder` equal to the project folder, `key` `UP`, no `secret` key in the JSON), then `GET <url>/api/v1/meta` answers 200, then `down` (exit 0, stdout holds `stopped Up`), then `boards --json` prints `[]` and the URL refuses connections. `t.Cleanup` runs `down --all` with the same environment so a failed test leaves no board running.
+- [x] **Step 2: Run it.** `go test ./internal/cli/ -run TestUpBoardsDown -count=1 -v` passes. Show it can fail: comment out the `RemoveBoard` call in `serve`'s deferred block and make `liveBoards` return every row without probing it, run the test, watch the final `[]` assertion fail on the stopped board's row, and restore both lines.
+- [x] **Step 3: Commit.** `test: start, list and stop a background board end to end`
 
 ### Task 6: README
 
@@ -198,15 +198,15 @@ func (a *app) boardsCmd() *cobra.Command
 
 - Modify: `README.md`
 
-- [ ] **Step 1: Usage.** After the paragraph that follows `diskette serve --open` ("The board opens at the address `serve` prints..."), add: to keep the terminal, start the board in the background with `diskette up`, which prints the same address and the path of its log; `diskette boards` lists every board running on this machine, and `diskette down` stops this project's board (`diskette down --all` stops every one). Each command goes in its own fenced `bash` block.
-- [ ] **Step 2: Commands table.** After the `serve` row: `up` (Start the board in the background), `boards` (List the boards running on this machine), `down` (Stop boards started by `up` or `serve`).
-- [ ] **Step 3: Commit.** `docs: describe up, boards and down in the README`
+- [x] **Step 1: Usage.** After the paragraph that follows `diskette serve --open` ("The board opens at the address `serve` prints..."), add: to keep the terminal, start the board in the background with `diskette up`, which prints the same address and the path of its log; `diskette boards` lists every board running on this machine, and `diskette down` stops this project's board (`diskette down --all` stops every one). Each command goes in its own fenced `bash` block.
+- [x] **Step 2: Commands table.** After the `serve` row: `up` (Start the board in the background), `boards` (List the boards running on this machine), `down` (Stop boards started by `up` or `serve`).
+- [x] **Step 3: Commit.** `docs: describe up, boards and down in the README`
 
 ### Testing
 
-- [ ] **Unit** · `internal/userdb/userdb_test.go`: add and list, replace by folder, remove guarded by pid. `internal/httpserver/server_test.go`: shutdown refused without the secret, accepted with it, missing until enabled.
-- [ ] **Feature** · `internal/cli/up_test.go`: `TestUpBoardsDown` on Linux here, and on Linux, macOS and Windows through `ci.yml` started by hand on the branch: `gh workflow run ci.yml --repo lioneil/diskette --ref feature/DEV-0158-up-boards-down`.
-- [ ] **Verification** · Spec VP-1 to VP-6.
+- [x] **Unit** · `internal/userdb/userdb_test.go`: replace by folder, remove guarded by pid. `internal/httpserver/server_test.go`: shutdown refused without the secret, accepted with it. (The add-and-list and missing-until-enabled tests were dropped after the whole-ticket review: they meet no Testing effort case.)
+- [x] **Feature** · `internal/cli/up_test.go`: `TestUpBoardsDown` on Linux here, and on Linux, macOS and Windows through `ci.yml` started by hand on the branch: `gh workflow run ci.yml --repo lioneil/diskette --ref feature/DEV-0158-up-boards-down`.
+- [x] **Verification** · Spec VP-1 to VP-6. VP-1 to VP-5: the Manual, 12 of 12 steps, on Linux at `8aa1df46`. VP-6: `ci.yml` run 49707356221 at `eb3f0c24`, ubuntu, macos and windows pass.
 
 ##### Manual *(covers VP-1 to VP-5)*
 
@@ -225,9 +225,12 @@ func (a *app) boardsCmd() *cobra.Command
 
 ## User Testing Guide
 
+*Rehearsed 2026-12-16: driven once, 1 step corrected and re-driven (step 5's port). The browser opening for `--open` and the offline tab after `down` were not checked, since no browser was available.*
 *Needs you: nothing.*
 
 ### Setup
+
+Steps 1 and 2 are done already: the repository's `diskette` binary was built at `eb3f0c24`, and `/tmp/up-demo` holds the project `DEMO`. Only the `cd` is left. Run them again for a clean start.
 
 1. In the repository folder, build the branch:
 
@@ -273,13 +276,13 @@ func (a *app) boardsCmd() *cobra.Command
    ```
 
    Expect one row for Up demo with its URL, pid, start time and folder.
-5. Stop it from anywhere by its port, using the port from step 1 (US-5):
+5. Stop it from anywhere by its port (US-5). The command below uses 7700; if step 1 printed another port, put that port in its place:
 
    ```bash
    /storage/development/lioneil/diskette/diskette down 7700
    ```
 
-   Expect `stopped Up demo at http://localhost:7700`, and the browser tab shows the board is offline.
+   Expect `stopped Up demo at` the address from step 1, and the browser tab shows the board is offline.
 6. List again:
 
    ```bash

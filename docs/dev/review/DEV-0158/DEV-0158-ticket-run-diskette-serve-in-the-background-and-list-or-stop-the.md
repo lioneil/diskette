@@ -6,7 +6,7 @@ reporter: lioneil
 labels: [cli]
 points: 5
 created: 2026-11-14T23:23:20+08:00
-updated: 2026-12-16T10:22:33+08:00
+updated: 2026-12-16T11:15:21+08:00
 parent: DEV-0157
 links: {blocks: [DEV-0159, DEV-0230]}
 rank: 152576
