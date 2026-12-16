@@ -7,6 +7,7 @@ import (
 	"runtime"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"fyne.io/systray"
@@ -85,6 +86,9 @@ type trayMenu struct {
 	done      chan struct{}
 	signature string
 	light     bool
+	// starting holds the folders whose Start is running, under startingMu.
+	starting   map[string]bool
+	startingMu sync.Mutex
 }
 
 func (t *trayMenu) ready() {
@@ -100,6 +104,10 @@ func (t *trayMenu) loop() {
 	defer refresh.Stop()
 	probe := time.NewTicker(trayProbe)
 	defer probe.Stop()
+	// A tray started after a reboot finds rows of boards and folders that are gone, so it drops them before the first tick.
+	liveBoards(t.db)
+	pruneFolders(t.db)
+	t.refresh(false)
 	for {
 		select {
 		case <-t.stop:
@@ -135,7 +143,8 @@ func (t *trayMenu) refresh(force bool) {
 	}
 	var sig strings.Builder
 	for _, b := range boards {
-		sig.WriteString(b.Folder + "\x00" + b.Name + "\x00" + b.Key + "\x00" + b.URL + "\x01")
+		// The PID tells a board that restarted at the same address from the one it replaced, whose Stop closure holds the old secret.
+		sig.WriteString(b.Folder + "\x00" + b.Name + "\x00" + b.Key + "\x00" + b.URL + "\x00" + strconv.Itoa(b.PID) + "\x01")
 	}
 	sig.WriteString("\x02")
 	for _, f := range folders {
@@ -236,8 +245,24 @@ func (t *trayMenu) listen(item *systray.MenuItem, done <-chan struct{}, handle f
 	}()
 }
 
-// start starts the board of folder f as serve does with no flags.
+// start starts the board of folder f as serve does with no flags. A second click while the first start still runs does
+// nothing, since both would race to start the same board.
 func (t *trayMenu) start(f userdb.Folder) {
+	t.startingMu.Lock()
+	if t.starting[f.Folder] {
+		t.startingMu.Unlock()
+		return
+	}
+	if t.starting == nil {
+		t.starting = map[string]bool{}
+	}
+	t.starting[f.Folder] = true
+	t.startingMu.Unlock()
+	defer func() {
+		t.startingMu.Lock()
+		delete(t.starting, f.Folder)
+		t.startingMu.Unlock()
+	}()
 	cfg, err := config.Load(f.Folder)
 	if err == nil {
 		_, _, err = startBoard(t.db, t.dbPath, cfg, startOptions{host: "127.0.0.1"})
