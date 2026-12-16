@@ -254,8 +254,8 @@ The entry functions on three systems, `--login`, and the check item. It ships on
 ### Testing
 
 - [x] **Unit** · `internal/cli/login_linux_test.go` `TestDesktopExec`: a path with a space, `$` and `%` gives `"/tmp/my \\$dir%%/diskette"`; a plain path is quoted as is. *Full `go test ./...` passed at e87beaed.*
-- [x] **Feature** · *Passed on Linux at e87beaed; the macOS run waits on `ci.yml` for the branch.* `internal/cli/tray_login_test.go` `TestTrayLogin`: `--login on` writes the entry with the binary and `tray`; `--json --login off` prints `login` false and removes it; a second `off` exits 0; `--login maybe` fails with `invalid --login "maybe"`. Runs on the Linux and macOS CI jobs.
-- [ ] **Verification** · Spec VP-1 and VP-2: tick when the Manual below and the two tests hold.
+- [x] **Feature** · *Passed on Linux at e87beaed; the macOS run waits on `ci.yml` for the branch.* `internal/cli/tray_login_test.go` `TestTrayLogin`: `--login on` writes the entry with the binary and `tray`; `--json --login off` prints `login` false and removes it; a second `off` exits 0. Runs on the Linux and macOS CI jobs. *The `--login maybe` case was dropped after the review (Testing effort); Manual step 11 and guide step 11 cover it.*
+- [x] **Verification** · Spec VP-1 and VP-2: tick when the Manual below and the two tests hold. *Manual 13 of 13 on GNOME with a scratch config; `ci.yml` run 49783621053 at d0f34489 passed on Linux, macOS and Windows.*
 
 ##### Manual *(covers VP-1, VP-2)*
 
@@ -362,9 +362,9 @@ The uninstall steps remove the entry, and the docs describe the feature.
 
 ### Testing
 
-- [ ] **Unit** · N/A: the scripts have no unit tests; `shellcheck` and PSScriptAnalyzer run in `ci.yml`.
-- [ ] **Feature** · N/A: no new feature test (Testing effort). `ci.yml` runs the Phase 1 tests on Linux, macOS and Windows.
-- [ ] **Verification** · Spec VP-4 (the Linux part) and VP-5: tick when the Manual below holds; VP-3 and the macOS and Windows parts of VP-4 are the user's (User Testing Guide).
+- [x] **Unit** · N/A: the scripts have no unit tests; `shellcheck` and PSScriptAnalyzer run in `ci.yml`. *Passed in run 49783621053.*
+- [x] **Feature** · N/A: no new feature test (Testing effort). `ci.yml` runs the Phase 1 tests on Linux, macOS and Windows.
+- [x] **Verification** · Spec VP-4 (the Linux part) and VP-5: tick when the Manual below holds; VP-3 and the macOS and Windows parts of VP-4 are the user's (User Testing Guide). *Manual driven with scratch folders: `install.sh --uninstall` and `make uninstall` remove the entry, `DESTDIR` keeps it, `tray --help` names `--login`; the macOS plist removal by `make uninstall` was re-tested with a scratch HOME.*
 
 ##### Manual *(covers VP-4, VP-5)*
 
@@ -395,6 +395,7 @@ The uninstall steps remove the entry, and the docs describe the feature.
 
 ## User Testing Guide
 
+*Rehearsed 2026-12-16: driven once, 0 steps corrected and re-driven. Linux steps 1 to 8, 11 and 12 and Cleanup passed with a scratch `XDG_CONFIG_HOME` in place of your config folder.*
 *Needs you: Setup step 2; on Linux, steps 9 and 10 (a new login); the macOS section and the Windows section (a Mac and a Windows machine).*
 
 The Linux part uses your own diskette user folder and your real autostart folder, since a real login is the test; Cleanup turns the entry off again.
