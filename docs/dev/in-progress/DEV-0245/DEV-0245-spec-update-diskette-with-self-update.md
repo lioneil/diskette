@@ -110,4 +110,9 @@ Under the project's testing effort, the update path is critical logic. `internal
 
 ## Amendments
 
-None yet.
+2026-12-16, from planning against the code:
+
+- The restart hint needs a `hint:` line after an INFO message, which `writeBadge` in `internal/cli/badge.go` prints only for warnings and errors. A new `infoHint(message, hint)` prints the plain `hint:` line, and the badged form shows the hint under the message as it does for the others; `info` keeps its output.
+- Without `--version`, a release with no archive for this platform has no version to name, so the message is `the latest release has no archive for <GOOS>/<GOARCH>`, as `install.sh` says it.
+- The restart hint's check skips when the board registry file does not exist, so an update never creates the user's registry or `tray.lock`.
+- The Windows unit test holds the binary open by running a copy of the test binary as `diskette.exe`, since Go's `os.Open` does not allow a rename of the open file on Windows and only a running executable does.
