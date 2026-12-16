@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strconv"
+	"strings"
 	"testing"
 	"testing/fstest"
 	"time"
@@ -129,6 +130,58 @@ func TestMetaDescribesTheProject(t *testing.T) {
 	want = head + columns + `,"team":[{"handle":"ada","name":"Ada Lovelace"}],"me":{"handle":"ada","name":"Ada Lovelace","source":"set"},"doc_kinds":[],"sprints":true,"can_write":true,"today":"2026-11-03","version":""}` + "\n"
 	if w.Body.String() != want {
 		t.Errorf("with a handle:\n%s", w.Body)
+	}
+}
+
+// post sends h a POST for target from this machine, with header holding name and value pairs.
+func post(h http.Handler, target string, header ...string) *httptest.ResponseRecorder {
+	r := httptest.NewRequest(http.MethodPost, target, nil)
+	r.Host = "127.0.0.1:7700"
+	r.RemoteAddr = "127.0.0.1:50123"
+	for i := 0; i+1 < len(header); i += 2 {
+		r.Header.Set(header[i], header[i+1])
+	}
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, r)
+	return w
+}
+
+func TestShutdownRefusesAMissingOrWrongSecret(t *testing.T) {
+	_, h := open(t, fstest.MapFS{})
+	stopped := 0
+	h.EnableShutdown("s3cret", func() { stopped++ })
+	cases := map[string][]string{
+		"no header":    nil,
+		"wrong secret": {"Authorization", "Bearer wrong"},
+		"empty secret": {"Authorization", "Bearer "},
+		"other header": {"X-Secret", "s3cret"},
+	}
+	for name, header := range cases {
+		w := post(h, "/api/v1/shutdown", header...)
+		if w.Code != http.StatusForbidden || !strings.Contains(w.Body.String(), `"code":"forbidden"`) {
+			t.Errorf("%s: %d %s", name, w.Code, w.Body)
+		}
+	}
+	if stopped != 0 {
+		t.Errorf("stop was called %d times", stopped)
+	}
+}
+
+func TestShutdownStopsWithTheSecret(t *testing.T) {
+	_, h := open(t, fstest.MapFS{})
+	stopped := 0
+	h.EnableShutdown("s3cret", func() { stopped++ })
+	for i := 1; i <= 2; i++ {
+		if w := post(h, "/api/v1/shutdown", "Authorization", "Bearer s3cret"); w.Code != http.StatusAccepted || stopped != i {
+			t.Errorf("request %d: %d, stop called %d times", i, w.Code, stopped)
+		}
+	}
+}
+
+func TestShutdownIsMissingUntilEnabled(t *testing.T) {
+	_, h := open(t, fstest.MapFS{})
+	if w := post(h, "/api/v1/shutdown", "Authorization", "Bearer s3cret"); w.Code != http.StatusNotFound {
+		t.Errorf("%d %s", w.Code, w.Body)
 	}
 }
 
