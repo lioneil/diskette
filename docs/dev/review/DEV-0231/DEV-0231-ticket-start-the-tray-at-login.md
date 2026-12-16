@@ -65,7 +65,7 @@ A login entry that cannot be written shows the error in a system notification an
 
 #### Live updates
 
-The item reads the login entry each time the menu opens, so a removal by hand shows.
+The item reads the login entry every 2 seconds, since the tray library has no hook for a menu opening, so an entry written or removed by hand or by `--login` shows within 2 seconds.
 
 #### CLI, MCP and API parity
 
