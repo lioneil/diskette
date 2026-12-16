@@ -141,6 +141,13 @@ uninstall_launchers() {
 					rm -f "$path" && printf 'Removed %s\n' "$path" && removed=1
 				fi
 			done
+			# The caches only speed up the app search, so a missing tool or a failure is ignored.
+			if [ -d "$data/applications" ] && command -v update-desktop-database >/dev/null 2>&1; then
+				update-desktop-database "$data/applications" >/dev/null 2>&1
+			fi
+			if [ -d "$data/icons/hicolor" ] && command -v gtk-update-icon-cache >/dev/null 2>&1; then
+				gtk-update-icon-cache -q -t "$data/icons/hicolor" >/dev/null 2>&1
+			fi
 		fi
 	elif [ -n "${HOME:-}" ] && [ -e "$HOME/Applications/Diskette.app" ]; then
 		rm -rf "$HOME/Applications/Diskette.app" && printf 'Removed %s\n' "$HOME/Applications/Diskette.app" && removed=1
@@ -275,6 +282,9 @@ main() {
 		rm -f "$dir/.diskette.new" >/dev/null 2>&1
 		die "Cannot write to $dir: run again with DISKETTE_INSTALL_DIR set to a folder you own"
 	fi
+
+	# The launchers name the binary by this path, and a relative one would break once they run from another folder.
+	dir=$(cd "$dir" && pwd)
 
 	printf 'Installed %s/diskette\n' "$dir"
 	"$dir/diskette" --version || die "$dir/diskette did not run"

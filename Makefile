@@ -62,4 +62,6 @@ uninstall:
 	if [ -e "$$dir/diskette" ]; then rm -f "$$dir/diskette" && echo "Removed $$dir/diskette"; else echo "No diskette in $$dir"; fi
 	@data="$(DESTDIR)$(DATADIR)"; data="$${data%/}"; \
 	if [ -e "$$data/applications/diskette.desktop" ]; then rm -f "$$data/applications/diskette.desktop" && echo "Removed $$data/applications/diskette.desktop"; fi; \
-	rm -f "$$data/icons/hicolor/48x48/apps/diskette.png" "$$data/icons/hicolor/128x128/apps/diskette.png" "$$data/icons/hicolor/256x256/apps/diskette.png" "$$data/icons/hicolor/scalable/apps/diskette.svg"
+	rm -f "$$data/icons/hicolor/48x48/apps/diskette.png" "$$data/icons/hicolor/128x128/apps/diskette.png" "$$data/icons/hicolor/256x256/apps/diskette.png" "$$data/icons/hicolor/scalable/apps/diskette.svg"; \
+	if [ -d "$$data/applications" ] && command -v update-desktop-database >/dev/null 2>&1; then update-desktop-database "$$data/applications" >/dev/null 2>&1 || true; fi; \
+	if [ -d "$$data/icons/hicolor" ] && command -v gtk-update-icon-cache >/dev/null 2>&1; then gtk-update-icon-cache -q -t "$$data/icons/hicolor" >/dev/null 2>&1 || true; fi
