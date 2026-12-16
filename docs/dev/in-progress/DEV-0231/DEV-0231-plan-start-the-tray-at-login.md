@@ -236,11 +236,11 @@ The entry functions on three systems, `--login`, and the check item. It ships on
 - Consumes: `func loginPath() (string, error)`, `func loginOn(exe string) error`, `func loginOff() error`, `func loginEnabled() bool`, `func loginHint(path string) string`; `func notify(title, reason, hint string)`; `func (t *trayMenu) listen(item *systray.MenuItem, done <-chan struct{}, handle func())`; `systray.AddMenuItemCheckbox(title string, tooltip string, checked bool) *systray.MenuItem`, `(*MenuItem).Check()`, `(*MenuItem).Uncheck()`.
 - Produces: `func (t *trayMenu) toggleLogin()`, `func (t *trayMenu) syncLogin()`.
 
-- [ ] **Step 1: Hold the state.** Add to `trayMenu`: `exe string` (from `os.Executable()` in `trayCmd`, before `systray.Run`; an error leaves it empty), and, under a new `loginMu sync.Mutex`, `login bool` and `loginItem *systray.MenuItem`. Every read or write of `login` and `loginItem`, and every `Check` or `Uncheck`, happens under `loginMu`. The library re-adds a removed item when its state changes, so only the item of the current menu is ever touched: `rebuild` sets `loginItem` under the lock, and the handlers and the tick use `t.loginItem`, never an item they captured.
-- [ ] **Step 2: Draw the item.** In `ready`, set `t.login = loginEnabled()` before `t.refresh(true)`. In `rebuild`, after the boards and folders: replace the `if len(boards) == 0 && len(offered) == 0 { ... } else { systray.AddSeparator() }` block with the empty-state item when there is nothing, and one `systray.AddSeparator()` in every case. Then, under `loginMu`, `t.loginItem = systray.AddMenuItemCheckbox("Start at login", "", t.login)`, and listen to it with `t.listen(t.loginItem, done, t.toggleLogin)` (take the item into a local before unlocking). Quit stays last.
-- [ ] **Step 3: Handle a click** in `toggleLogin`: lock `loginMu`; read `path, _ := loginPath()`; when `t.login` is true call `loginOff()` and on error `notify("Could not turn off Start at login", err.Error(), loginHint(path))`; else, when `t.exe` is empty, notify `Could not turn on Start at login` with the reason `could not find the diskette binary`, otherwise call `loginOn(t.exe)` and on error notify `Could not turn on Start at login`; then set `t.login = loginEnabled()` and call `Check` or `Uncheck` on `t.loginItem` to match; unlock. Notifying under the lock is fine: `notify` does not touch the menu.
-- [ ] **Step 4: Follow changes made elsewhere** in `syncLogin`: lock; `on := loginEnabled()`; when `on != t.login`, set `t.login = on` and `Check` or `Uncheck` `t.loginItem`; unlock. Call `t.syncLogin()` in `loop` on each `refresh.C` tick, after `t.refresh(false)`.
-- [ ] **Step 5: Build and vet.**
+- [x] **Step 1: Hold the state.** Add to `trayMenu`: `exe string` (from `os.Executable()` in `trayCmd`, before `systray.Run`; an error leaves it empty), and, under a new `loginMu sync.Mutex`, `login bool` and `loginItem *systray.MenuItem`. Every read or write of `login` and `loginItem`, and every `Check` or `Uncheck`, happens under `loginMu`. The library re-adds a removed item when its state changes, so only the item of the current menu is ever touched: `rebuild` sets `loginItem` under the lock, and the handlers and the tick use `t.loginItem`, never an item they captured.
+- [x] **Step 2: Draw the item.** In `ready`, set `t.login = loginEnabled()` before `t.refresh(true)`. In `rebuild`, after the boards and folders: replace the `if len(boards) == 0 && len(offered) == 0 { ... } else { systray.AddSeparator() }` block with the empty-state item when there is nothing, and one `systray.AddSeparator()` in every case. Then, under `loginMu`, `t.loginItem = systray.AddMenuItemCheckbox("Start at login", "", t.login)`, and listen to it with `t.listen(t.loginItem, done, t.toggleLogin)` (take the item into a local before unlocking). Quit stays last.
+- [x] **Step 3: Handle a click** in `toggleLogin`: lock `loginMu`; read `path, _ := loginPath()`; when `t.login` is true call `loginOff()` and on error `notify("Could not turn off Start at login", err.Error(), loginHint(path))`; else, when `t.exe` is empty, notify `Could not turn on Start at login` with the reason `could not find the diskette binary`, otherwise call `loginOn(t.exe)` and on error notify `Could not turn on Start at login`; then set `t.login = loginEnabled()` and call `Check` or `Uncheck` on `t.loginItem` to match; unlock. Notifying under the lock is fine: `notify` does not touch the menu.
+- [x] **Step 4: Follow changes made elsewhere** in `syncLogin`: lock; `on := loginEnabled()`; when `on != t.login`, set `t.login = on` and `Check` or `Uncheck` `t.loginItem`; unlock. Call `t.syncLogin()` in `loop` on each `refresh.C` tick, after `t.refresh(false)`.
+- [x] **Step 5: Build and vet.**
 
   ```
   go -C /storage/development/lioneil/diskette build ./...
@@ -249,7 +249,7 @@ The entry functions on three systems, `--login`, and the check item. It ships on
   ```
 
   Covered by: Phase 1 Manual steps 4 to 12, and User Testing Guide steps 3 to 8.
-- [ ] **Step 6: Commit.** `feat: add Start at login to the tray menu`
+- [x] **Step 6: Commit.** `feat: add Start at login to the tray menu`
 
 ### Testing
 

@@ -70,6 +70,9 @@ func (a *app) trayCmd() *cobra.Command {
 			// The desktop shows this name as the sender of each notification.
 			beeep.AppName = "Diskette"
 			t := &trayMenu{db: db, dbPath: dbPath, poke: make(chan struct{}, 1), stop: make(chan struct{})}
+			if exe, err := os.Executable(); err == nil {
+				t.exe = exe
+			}
 			// The messages above need the console, so it is left only now, when nothing more is printed.
 			freeConsole()
 			// Windows reports the small icon size as 16 to a process that is not DPI aware, so the icon would be stretched at 125% and 150%.
@@ -142,11 +145,19 @@ type trayMenu struct {
 	// starting holds the folders whose Start is running, under startingMu.
 	starting   map[string]bool
 	startingMu sync.Mutex
+	// exe is the path of this binary, which the login entry runs. It is empty when the path could not be found.
+	exe string
+	// login and loginItem are the state of the Start at login item, under loginMu. The library adds a removed item
+	// again when its state changes, so only the item of the current menu is ever touched.
+	login     bool
+	loginItem *systray.MenuItem
+	loginMu   sync.Mutex
 }
 
 func (t *trayMenu) ready() {
 	t.light = lightTaskbar()
 	setTrayIcon()
+	t.login = loginEnabled()
 	t.refresh(true)
 	go t.loop()
 }
@@ -175,6 +186,7 @@ func (t *trayMenu) loop() {
 				}
 			}
 			t.refresh(false)
+			t.syncLogin()
 		case <-probe.C:
 			// liveBoards deletes the rows of the boards that are gone, and pruneFolders those of the folders that are.
 			liveBoards(t.db)
@@ -265,9 +277,13 @@ func (t *trayMenu) rebuild(boards []userdb.Board, folders []userdb.Folder) {
 	}
 	if len(boards) == 0 && len(offered) == 0 {
 		systray.AddMenuItem("No boards yet: run diskette up in a project folder", "").Disable()
-	} else {
-		systray.AddSeparator()
 	}
+	systray.AddSeparator()
+	t.loginMu.Lock()
+	t.loginItem = systray.AddMenuItemCheckbox("Start at login", "", t.login)
+	login := t.loginItem
+	t.loginMu.Unlock()
+	t.listen(login, done, t.toggleLogin)
 	t.listen(systray.AddMenuItem("Quit", ""), done, systray.Quit)
 	systray.SetTooltip(trayTooltip(len(boards)))
 }
@@ -296,6 +312,47 @@ func (t *trayMenu) listen(item *systray.MenuItem, done <-chan struct{}, handle f
 			}
 		}
 	}()
+}
+
+// toggleLogin turns the login entry off when it is on and on when it is off, and sets the check mark to what the entry
+// is afterwards, whether or not the change worked.
+func (t *trayMenu) toggleLogin() {
+	t.loginMu.Lock()
+	defer t.loginMu.Unlock()
+	path, _ := loginPath()
+	if t.login {
+		if err := loginOff(); err != nil {
+			notify("Could not turn off Start at login", err.Error(), loginHint(path))
+		}
+	} else if t.exe == "" {
+		notify("Could not turn on Start at login", "could not find the diskette binary", "")
+	} else if err := loginOn(t.exe); err != nil {
+		notify("Could not turn on Start at login", err.Error(), loginHint(path))
+	}
+	t.login = loginEnabled()
+	t.markLogin()
+}
+
+// syncLogin sets the check mark to the entry, which another process may have written or removed.
+func (t *trayMenu) syncLogin() {
+	t.loginMu.Lock()
+	defer t.loginMu.Unlock()
+	if on := loginEnabled(); on != t.login {
+		t.login = on
+		t.markLogin()
+	}
+}
+
+// markLogin checks the item of the current menu when login is set and unchecks it otherwise. The caller holds loginMu.
+func (t *trayMenu) markLogin() {
+	if t.loginItem == nil {
+		return
+	}
+	if t.login {
+		t.loginItem.Check()
+	} else {
+		t.loginItem.Uncheck()
+	}
 }
 
 // start starts the board of folder f as serve does with no flags. A second click while the first start still runs does
