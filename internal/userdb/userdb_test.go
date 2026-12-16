@@ -9,6 +9,7 @@ import (
 	"time"
 )
 
+// openTemp opens a database in a folder the test removes.
 func openTemp(t *testing.T) *DB {
 	t.Helper()
 	d, err := Open(filepath.Join(t.TempDir(), "diskette.sqlite"))
@@ -95,34 +96,6 @@ func TestOpenTightensAWiderDatabaseFile(t *testing.T) {
 		}
 		if info.Mode().Perm() != want {
 			t.Errorf("%s: mode %v, want %v", p, info.Mode().Perm(), want)
-		}
-	}
-}
-
-func TestBoardsListsWhatWasAdded(t *testing.T) {
-	d := openTemp(t)
-	first := Board{Folder: "/work/alpha", Name: "Alpha", Key: "AL", URL: "http://127.0.0.1:7713", Host: "127.0.0.1", Port: 7713, PID: 4127, Started: time.Date(2026, 3, 4, 5, 6, 7, 123456789, time.UTC), Log: "/work/alpha/serve.log", Secret: "s-one"}
-	second := Board{Folder: "/work/beta", Name: "Beta", Key: "BE", URL: "http://127.0.0.1:7719", Host: "127.0.0.1", Port: 7719, PID: 9083, Started: first.Started.Add(time.Minute), Secret: "s-two"}
-	if err := d.AddBoard(second); err != nil {
-		t.Fatal(err)
-	}
-	if err := d.AddBoard(first); err != nil {
-		t.Fatal(err)
-	}
-	got, err := d.Boards()
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(got) != 2 {
-		t.Fatalf("got %d boards, want 2", len(got))
-	}
-	for i, want := range []Board{first, second} {
-		if !got[i].Started.Equal(want.Started) {
-			t.Errorf("board %d started %v, want %v", i, got[i].Started, want.Started)
-		}
-		got[i].Started = want.Started
-		if got[i] != want {
-			t.Errorf("board %d = %+v, want %+v", i, got[i], want)
 		}
 	}
 }

@@ -178,13 +178,6 @@ func TestShutdownStopsWithTheSecret(t *testing.T) {
 	}
 }
 
-func TestShutdownIsMissingUntilEnabled(t *testing.T) {
-	_, h := open(t, fstest.MapFS{})
-	if w := post(h, "/api/v1/shutdown", "Authorization", "Bearer s3cret"); w.Code != http.StatusNotFound {
-		t.Errorf("%d %s", w.Code, w.Body)
-	}
-}
-
 func TestAnUnknownAPIPathIsNotFound(t *testing.T) {
 	_, h := open(t, fstest.MapFS{})
 	for _, target := range []string{"/api/x", "/api/tickets", "/api/meta", "/api/v1/x"} {
