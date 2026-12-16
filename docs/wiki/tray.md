@@ -1,22 +1,22 @@
 # System tray
 
-`diskette tray` shows one Diskette icon in the Linux panel, the macOS menu bar or the Windows taskbar. Its menu lists each running board with Open, Copy link and Stop, and the folders served before with Start. `diskette up` starts the tray once the board answers, unless it is given `--no-tray`, a tray already runs, or the session is a Linux one with no display and no session bus (an SSH login, CI). A tray that cannot start is a warning, since the board is up.
+`diskette tray` shows one Diskette icon in the Linux panel, the macOS menu bar or the Windows taskbar. Its menu lists each running board with Open, Copy link and Stop, and the folders served before with Start. `diskette up` starts the tray once the board answers, unless it is given `--no-tray`, a tray already runs, or the session is a Linux one with no display (`DISPLAY` and `WAYLAND_DISPLAY` both unset, as in an SSH login or CI). A tray that cannot start is a warning, since the board is up.
 
 ## How it works
 
-The tray runs in the foreground until Quit. `up` starts it in the background through `startDetached`, as `up` starts `serve`, and writes its output to `logs/tray.log` beside the board registry.
+The tray runs in the foreground until Quit. `up` starts it in the background through `startDetached`, as `up` starts `serve`, and writes its output to `logs/tray.log` beside the board registry. The tray's working directory is that diskette folder, so a running tray never holds a project folder.
 
 - **One tray per user.** `diskette tray` takes an exclusive lock on `tray.lock` in the diskette folder of the user config folder, the folder `userdb.Path` names. A second tray prints `the tray is already running` and exits 0. `up` checks the same lock first and releases it before it starts the tray, which takes the lock itself.
 - **The `boards` and `folders` tables.** `serve` records each board in the `boards` table of the per-user database and each folder it serves in the `folders` table, which keeps the folder after the board stops. The tray reads both tables every 2 seconds and rebuilds the menu with `ResetMenu` only when the rows changed. The library has no hook for a menu opening, so the tray never rebuilds on one.
-- **Liveness.** Every 15 seconds the tray probes each board through `liveBoards`, which deletes the rows of boards that no longer answer, and drops the folders whose configuration file is gone. A board stopped from a terminal removes its own row, so it leaves the menu within 2 seconds, and a board that died leaves its row until the next probe.
+- **Liveness.** Every 15 seconds the tray probes each board through `liveBoards`, which deletes the rows of boards that no longer answer, and drops the folders whose configuration file is gone. The tray does the same once when it starts, so a tray started after a reboot lists no dead board. A board stopped from a terminal removes its own row, so it leaves the menu within 2 seconds, and a board that died leaves its row until the next probe.
 - **The menu.** Each running board is an item titled with its name, key and address, with the submenu Open, Copy link and Stop. Below a separator come up to 10 folders served before that no board runs, each as Start, then Quit. With nothing to list, the menu shows a disabled line that says to run `diskette up` in a project folder. The tooltip counts the running boards.
-- **Start.** The Start item calls `startBoard`, the function `up` also uses: a detached `serve` with no flags, its log in `logs/`, and a wait until the board answers.
+- **Start.** The Start item calls `startBoard`, the function `up` also uses: a detached `serve` with no flags, its log in `logs/`, and a wait until the board answers. A second click on Start for a folder whose Start still runs does nothing.
 - **Failures.** A failed Start, Stop, Copy link or Open shows a desktop notification from the app `Diskette`, titled with what failed (`Could not start <name>`). The body is the reason and then the hint, each as a sentence, since GNOME shows a body as one run of text.
 - **Clicks.** A left click opens the menu on every system, so the tray sets no tap handler. After a handler finishes, the loop reads the rows again at once. The listeners of the old items stop when the menu is rebuilt, and when the library closes a removed item's channel.
 
 ## Linux
 
-The panel needs a tray host: a program on the session bus that owns `org.kde.StatusNotifierWatcher`. GNOME has none, so it needs the AppIndicator extension. With no host the tray warns `no system tray is available` and goes on, because the library registers the icon when a host appears.
+The panel needs a tray host: a program on the session bus that owns `org.kde.StatusNotifierWatcher`. GNOME has none, so it needs the AppIndicator extension. With no host the tray prints the warning `no system tray is available`, with its hint, and goes on, because the library registers the icon when a host appears.
 
 `make install` and `install.sh` write a desktop file, `~/.local/share/applications/diskette.desktop`, whose `Exec` runs `diskette tray`, so a search of the desktop's apps finds Diskette. They also copy the app icons to `hicolor` at 48, 128 and 256 px and as an SVG, under `~/.local/share/icons`. The panel icon is the embedded `tray-22.png`, which the host scales to each panel size.
 
@@ -34,11 +34,11 @@ The macOS backend is Cocoa through cgo, and a build without cgo has no tray code
 
 `install.ps1` writes a Start menu shortcut, `Diskette.lnk`, that runs `diskette.exe tray`. Its window opens minimized, which hides the console a Start menu launch gives the tray.
 
-A tray started from a terminal or by `up` calls `FreeConsole` first, so it holds no console. The tray icon is `tray-light.ico` or `tray-dark.ico`, chosen by the `SystemUsesLightTheme` value of the user's `Personalize` registry key, which sets the taskbar's colour. The tray reads it again every 2 seconds and changes the icon when the taskbar changes theme. The fork's first fix loads the icon at the small-icon size of the system (`SM_CXSMICON` by `SM_CYSMICON`).
+A tray started from a terminal or by `up` calls `FreeConsole` once its messages are printed, so it holds no console afterwards. It then makes the process per-monitor DPI aware, since Windows reports the small-icon size as 16 to a process that is not, and the icon would be stretched at 125% and 150%. The tray icon is `tray-light.ico` or `tray-dark.ico`, chosen by the `SystemUsesLightTheme` value of the user's `Personalize` registry key, which sets the taskbar's color. The tray reads it again every 2 seconds and changes the icon when the taskbar changes theme. The fork's first fix loads the icon at the small-icon size of the system (`SM_CXSMICON` by `SM_CYSMICON`).
 
 ## The fork
 
-The tray draws with `fyne.io/systray` v1.12.2, which needs two fixes here. On Windows the tray icon has to load at the small-icon size of the system. On macOS the activation policy has to be the accessory one, since a tray outside an app bundle has no `LSUIElement` key and macOS would show a Dock icon for it. Each fix is small, and each is offered upstream.
+The tray draws with `fyne.io/systray` v1.12.2, which needs two fixes here. On Windows the tray icon has to load at the small-icon size of the system. On macOS the activation policy has to be the accessory one, since a tray outside an app bundle has no `LSUIElement` key and macOS would show a Dock icon for it. Each fix is small and is on its own branch of the fork, `fix-windows-small-icon` and `fix-macos-accessory-policy`, for an upstream pull request.
 
 `github.com/lioneil/systray` is the fork, with a branch for each fix, `fix-windows-small-icon` and `fix-macos-accessory-policy`, and the branch `diskette` that holds both. The tag `v1.12.3-diskette.1` is the commit `go.mod` names:
 

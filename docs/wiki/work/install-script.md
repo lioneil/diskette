@@ -28,7 +28,7 @@ Each release archive holds an `icons` folder with `diskette-48.png`, `diskette-1
 
 An archive from before the tray has no `icons` folder, and `install.sh` writes no launcher for it. When `install.sh` cannot write a launcher, it prints a message on stderr and the install stays done, since the binary is already in place.
 
-`--uninstall` removes the launcher and leaves the binary. `install.sh --uninstall` prints each path it removed, or `No launcher is installed`. `install.ps1` has no flags when it runs through `irm | iex`, so `DISKETTE_UNINSTALL=1` in the environment does the same, and it prints the removed shortcut or `No launcher is installed`:
+`--uninstall` removes the launcher and leaves the binary. `install.sh --uninstall` prints each path it removed, or `No launcher is installed`. `install.ps1` has no flags when it runs through `irm | iex`, so `DISKETTE_UNINSTALL=1` in the environment does the same, and it removes the shortcut and the `HKCU:\Software\Classes\AppUserModelId\Diskette` key that the notification library registers on the first notification. It prints each path it removed, or `No launcher is installed`:
 
 ```
 sh install.sh --uninstall
