@@ -210,7 +210,12 @@ func (t *trayMenu) listen(item *systray.MenuItem, done <-chan struct{}, handle f
 	go func() {
 		for {
 			select {
-			case <-item.ClickedCh:
+			case _, ok := <-item.ClickedCh:
+				// The library closes the channel when it removes the item, and a closed channel is always ready,
+				// so without this return a menu rebuild would run the removed item's action again and again.
+				if !ok {
+					return
+				}
 				go func() {
 					handle()
 					select {
