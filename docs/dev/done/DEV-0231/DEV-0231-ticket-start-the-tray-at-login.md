@@ -7,10 +7,11 @@ labels: [cli]
 points: 3
 parent: DEV-0157
 created: 2026-12-11T21:39:46+08:00
-updated: 2026-12-16T19:18:36+08:00
+updated: 2026-12-16T19:40:39+08:00
 rank: 210944
 sprint: SPRINT-0010
 assignee: lioneil
+resolved: 2026-12-16T19:40:39+08:00
 ---
 
 ### Goal
