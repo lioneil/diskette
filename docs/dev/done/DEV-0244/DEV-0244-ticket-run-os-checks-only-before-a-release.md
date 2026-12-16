@@ -8,7 +8,8 @@ labels: [v1]
 points: 3
 sprint: SPRINT-0009
 created: 2026-12-16T08:43:26+08:00
-updated: 2026-12-16T09:16:52+08:00
+updated: 2026-12-16T09:20:30+08:00
+resolved: 2026-12-16T09:20:30+08:00
 ---
 
 ### Summary
