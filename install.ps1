@@ -8,6 +8,7 @@ Downloads the archive for this system and the release's checksums.txt, checks th
 Options, read from the environment:
   DISKETTE_VERSION      the version to install, such as 0.1.0 (default: the latest release)
   DISKETTE_INSTALL_DIR  the folder to install in (default: %LOCALAPPDATA%\Programs\diskette)
+  DISKETTE_UNINSTALL    1 removes the Start menu shortcut and the notification registration, and leaves diskette.exe (default: install)
 
 .EXAMPLE
 irm https://raw.githubusercontent.com/lioneil/diskette/main/install.ps1 | iex
@@ -37,6 +38,26 @@ irm https://raw.githubusercontent.com/lioneil/diskette/main/install.ps1 | iex
     try {
         if ($IsWindows -eq $false) {
             throw 'Unsupported platform: run install.sh on Linux and macOS'
+        }
+        $shortcut = Join-Path ([Environment]::GetFolderPath('Programs')) 'Diskette.lnk'
+        if ($env:DISKETTE_UNINSTALL -eq '1') {
+            $removed = $false
+            if (Test-Path -LiteralPath $shortcut) {
+                Remove-Item -LiteralPath $shortcut -Force
+                Write-Output "Removed $shortcut"
+                $removed = $true
+            }
+            # The notification library registers this key on the first notification the tray shows.
+            $appId = 'HKCU:\Software\Classes\AppUserModelId\Diskette'
+            if (Test-Path -LiteralPath $appId) {
+                Remove-Item -LiteralPath $appId -Recurse -Force
+                Write-Output "Removed $appId"
+                $removed = $true
+            }
+            if (-not $removed) {
+                Write-Output 'No launcher is installed'
+            }
+            return
         }
         # A 32-bit PowerShell on 64-bit Windows reports the real architecture in PROCESSOR_ARCHITEW6432.
         $osArch = $env:PROCESSOR_ARCHITEW6432
@@ -119,6 +140,16 @@ irm https://raw.githubusercontent.com/lioneil/diskette/main/install.ps1 | iex
         $printed = & $exe --version
         if ($LASTEXITCODE -ne 0) { throw "$exe did not run" }
         Write-Output $printed
+
+        # Saving over an existing shortcut replaces it. The minimized window hides the console that a Start menu launch gives the tray, which closes it itself.
+        $link = (New-Object -ComObject WScript.Shell).CreateShortcut($shortcut)
+        $link.TargetPath = $exe
+        $link.Arguments = 'tray'
+        $link.WorkingDirectory = $dir
+        $link.WindowStyle = 7
+        $link.Description = 'Show the running boards in the system tray'
+        $link.Save()
+        Write-Output "Installed $shortcut"
 
         $folders = $env:Path -split ';' | ForEach-Object { $_.TrimEnd('\') }
         if ($folders -notcontains $dir.TrimEnd('\')) {

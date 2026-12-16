@@ -6,7 +6,13 @@ A release is a version tag pushed to GitHub. The tag starts a workflow that buil
 
 Pushing a tag that starts with `v` runs `.github/workflows/release.yml`. The `checks` job runs first: it calls `ci.yml`, which runs the web checks and the Go checks on Linux, macOS and Windows, and nothing is built when one fails. The section [When a run fails](#when-a-run-fails) says how to recover.
 
-The `build` job runs GoReleaser, which builds the web board, generates the third-party notices and compiles six binaries (Linux, macOS and Windows, each for amd64 and arm64). Each binary goes into an archive with `LICENSE`, `README.md` and `THIRD-PARTY-NOTICES.txt`, and a `checksums.txt` file lists the SHA-256 of every archive.
+The `build` job runs GoReleaser on a Mac runner, since the macOS system tray needs cgo and Apple's compiler. GoReleaser builds the web board, generates the third-party notices and compiles six binaries (Linux, macOS and Windows, each for amd64 and arm64): the Linux and Windows ones with `CGO_ENABLED=0`, and the two macOS ones with cgo. Each binary goes into an archive with `LICENSE`, `README.md`, `THIRD-PARTY-NOTICES.txt` and an `icons` folder with the app icons that the install scripts use for the tray launchers, and a `checksums.txt` file lists the SHA-256 of every archive.
+
+A run started by hand, with `workflow_dispatch`, builds the six archives as version `0.0.0-rehearsal` and smoke-tests each on its platform. It publishes nothing and runs no install job, so it rehearses a release without a tag:
+
+```
+gh workflow run release.yml --repo lioneil/diskette --ref BRANCH
+```
 
 Six `smoke` jobs then unpack one archive each on a runner of its own platform and run `--version`, `init`, `new`, `move` and `list`. The `publish` job creates the release only when all six pass, and it checks that the release holds exactly seven files: the six archives and `checksums.txt`. The archives are named `diskette_<version>_<os>_<arch>`, with a `.tar.gz` extension and a `.zip` extension on Windows.
 
@@ -54,7 +60,7 @@ A fix after a published release takes the next version, such as `v0.1.1`, or the
 
 ## Build one locally
 
-`make release` builds the one binary for this machine, statically linked as the release archives are, and stamps `VERSION` into it. Build one, check its version and go back to the unstamped build:
+`make release` builds the one binary for this machine and stamps `VERSION` into it. On Linux and Windows the binary is statically linked. On macOS, `make release` builds with cgo, as the release does, and the binary links Cocoa dynamically; `CGO=0` builds without cgo, which has no tray. The system tray's page is [tray.md](../tray.md). Build one, check its version and go back to the unstamped build:
 
 ```
 VERSION=0.1.0 make release

@@ -25,6 +25,7 @@
 
 - **Tickets are files.** Each ticket is a markdown file with its specs, plans and documents in its own folder, so a ticket is reviewed, branched and merged with the code it describes.
 - **A web board in the binary.** `diskette serve` opens a kanban Board, a Planning page for sprints and the backlog, and a Tickets page with filters and sorting. The Planning page's Epics card shows each epic's progress, and an Epic filter narrows the Board, Tickets and Planning pages to one epic. Changes from the CLI, an agent or another browser appear live.
+- **A system tray.** `diskette up` also starts a tray icon in the Linux panel, the macOS menu bar or the Windows taskbar, whose menu opens, copies the link of, stops and starts boards.
 - **Themes.** The board follows your computer's light or dark setting, or you pick Light or Dark, or Retro Light or Retro Dark, whose colors come from the diskette logo.
 - **Sprints.** Plan, start and complete sprints from the CLI or the Planning page, and select several tickets to move them together. Projects that do not use sprints turn them off.
 - **A CLI for everything.** `new`, `edit`, `move`, `link`, `comment`, `list`, `show` and `sprint` cover the board from a terminal, and `--json` gives every command a machine-readable answer.
@@ -124,6 +125,17 @@ rm ~/.local/bin/diskette
 Remove-Item "$env:LOCALAPPDATA\Programs\diskette" -Recurse
 ```
 
+The script also writes a launcher for the tray, so a search of your apps finds Diskette: a desktop file and icons under `~/.local/share` on Linux, `~/Applications/Diskette.app` on macOS, and a Diskette shortcut in the Start menu on Windows. To remove only the launcher and keep the binary, run:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/lioneil/diskette/main/install.sh | sh -s -- --uninstall
+```
+
+```powershell
+$env:DISKETTE_UNINSTALL = "1"
+irm https://raw.githubusercontent.com/lioneil/diskette/main/install.ps1 | iex
+```
+
 Each release's archives and its `checksums.txt` are also on the [releases page](https://github.com/lioneil/diskette/releases).
 
 ### Building from Source
@@ -136,7 +148,7 @@ cd diskette
 make install
 ```
 
-That builds the web board, embeds it in the binary and installs it in `~/.local/bin`. Ubuntu adds that folder to your `PATH` at login once it exists, so after the first install a new login finds `diskette`. On other systems, and until that login, the command prints how to add the folder when it is not on your `PATH`. To install in another folder, set `BINDIR`:
+That builds the web board, embeds it in the binary and installs it in `~/.local/bin`. On Linux it also writes the desktop file and the icons under `~/.local/share`, which `make uninstall` removes. Ubuntu adds that folder to your `PATH` at login once it exists, so after the first install a new login finds `diskette`. On other systems, and until that login, the command prints how to add the folder when it is not on your `PATH`. To install in another folder, set `BINDIR`:
 
 ```bash
 make install BINDIR="$HOME/.diskette"
@@ -225,6 +237,22 @@ diskette boards
 ```bash
 diskette down
 ```
+
+`diskette up` also starts a system tray, once the board answers: one Diskette icon in the Linux panel, the macOS menu bar or the Windows taskbar. A left click opens its menu, which lists each running board with Open, Copy link and Stop, and the folders you served before with Start. The menu follows a board that starts or stops from a terminal within a few seconds. One tray runs per user, and a second one says so and exits. A Linux session with no display, such as an SSH login, gets no tray.
+
+Start the tray by hand:
+
+```bash
+diskette tray
+```
+
+Skip it for one run:
+
+```bash
+diskette up --no-tray
+```
+
+On GNOME, the panel has no tray, so install the AppIndicator extension to see the icon. The [tray page](docs/wiki/tray.md) has the details for each system.
 
 ## Connect an AI agent
 
@@ -347,6 +375,7 @@ You can edit the files by hand. Every command picks up a hand edit. `diskette ch
 | `up` | Start the board in the background |
 | `boards` | List the boards running on this machine |
 | `down` | Stop boards started by `up` or `serve` |
+| `tray` | Show the running boards in the system tray |
 | `mcp` | Serve the tickets to an AI agent over MCP on stdin and stdout |
 | `check` | Find problems in the ticket files and exit 1 when there is any |
 | `doctor` | Find problems in the ticket files, and repair the ones with one right answer with `--fix` |
