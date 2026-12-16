@@ -21,6 +21,7 @@ func TestWriteBadge(t *testing.T) {
 		want          string
 	}{
 		{"plain info", false, true, badgeInfo, "serving Shop at http://localhost:7700", "", "serving Shop at http://localhost:7700\n"},
+		{"plain info with a hint", false, true, badgeInfo, "Updated diskette 0.1.0 to 0.2.0", "restart the boards", "Updated diskette 0.1.0 to 0.2.0\nhint: restart the boards\n"},
 		{"plain warning", false, true, badgeWarn, "links were not rewritten: denied", "", "warning: links were not rewritten: denied\n"},
 		{"plain warning with hint", false, true, badgeWarn, "you are not on the team, so no ticket can be assigned to you", "run diskette team add ada", "warning: you are not on the team, so no ticket can be assigned to you\nhint: run diskette team add ada\n"},
 		{"plain error with hint", false, true, badgeError, "unknown column nowhere", "run diskette list", "error: unknown column nowhere\nhint: run diskette list\n"},

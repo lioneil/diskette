@@ -53,6 +53,9 @@ func writeBadge(w io.Writer, color, first bool, kind badgeKind, message, hint st
 		switch kind {
 		case badgeInfo:
 			fmt.Fprintln(w, message)
+			if hint != "" {
+				fmt.Fprintln(w, "hint: "+hint)
+			}
 		case badgeWarn:
 			fmt.Fprintln(w, "warning: "+message)
 			if hint != "" {
@@ -97,6 +100,9 @@ func (a *app) badge(w io.Writer, kind badgeKind, message, hint string) {
 
 // info prints a status line on stdout.
 func (a *app) info(message string) { a.badge(a.stdout, badgeInfo, message, "") }
+
+// infoHint prints a status line on stdout with a hint under it.
+func (a *app) infoHint(message, hint string) { a.badge(a.stdout, badgeInfo, message, hint) }
 
 // warn prints a warning on stderr.
 func (a *app) warn(message string) { a.badge(a.stderr, badgeWarn, message, "") }
