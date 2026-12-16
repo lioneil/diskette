@@ -2,6 +2,7 @@ package cli
 
 import (
 	"context"
+	"crypto/rand"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -22,6 +23,7 @@ import (
 	"github.com/lioneil/diskette/internal/domain"
 	"github.com/lioneil/diskette/internal/fail"
 	"github.com/lioneil/diskette/internal/httpserver"
+	"github.com/lioneil/diskette/internal/userdb"
 	"github.com/lioneil/diskette/web"
 )
 
@@ -77,6 +79,25 @@ func (a *app) serveCmd() *cobra.Command {
 				}
 				if !usableHost(host) {
 					return fail.New(fail.Validation, fmt.Sprintf("host %q is not an address, localhost or this machine's name", host), "run diskette serve --host with an address this machine has")
+				}
+				folder, name := s.Config().Dir, s.Config().Project.Name
+				var registry *userdb.DB
+				if path, err := boardsDBPath(); err != nil {
+					a.warn("could not open the list of running boards: " + err.Error())
+				} else if registry, err = userdb.Open(path); err != nil {
+					a.warn("could not open the list of running boards: " + err.Error())
+					registry = nil
+				}
+				if registry != nil {
+					defer registry.Close()
+					if running, err := liveBoards(registry); err == nil {
+						for _, b := range running {
+							if b.Folder == folder {
+								a.info(name + " is already served at " + b.URL)
+								return nil
+							}
+						}
+					}
 				}
 				start, tries := defaultPort, portTries
 				if p := s.Config().Serve.Port; p != nil {
@@ -136,6 +157,18 @@ func (a *app) serveCmd() *cobra.Command {
 				}
 				a.announce(s.Config().Project.Name, "http://"+shown, notice, warnings)
 				ctx, stop := serveContext()
+				secret := rand.Text()
+				srv.EnableShutdown(secret, stop)
+				if registry != nil {
+					err := registry.AddBoard(userdb.Board{
+						Folder: folder, Name: name, Key: s.Config().Project.Key, URL: "http://" + shown,
+						Host: host, Port: bound.Port, PID: os.Getpid(), Started: time.Now(),
+						Log: os.Getenv("DISKETTE_LOG"), Secret: secret,
+					})
+					if err != nil {
+						a.warn("could not record this board in the list of running boards: " + err.Error())
+					}
+				}
 				watched := make(chan struct{})
 				go func() {
 					srv.Watch(ctx)
@@ -145,6 +178,9 @@ func (a *app) serveCmd() *cobra.Command {
 				defer func() {
 					stop()
 					<-watched
+					if registry != nil {
+						registry.RemoveBoard(folder, os.Getpid())
+					}
 				}()
 				// Request contexts end with ctx, so an open event stream closes at once on shutdown.
 				hs := &http.Server{Handler: srv, BaseContext: func(net.Listener) context.Context { return ctx }}
