@@ -8,7 +8,7 @@ labels: [v1]
 points: 3
 sprint: SPRINT-0009
 created: 2026-12-16T08:43:26+08:00
-updated: 2026-12-16T08:44:33+08:00
+updated: 2026-12-16T09:16:52+08:00
 ---
 
 ### Summary
@@ -38,7 +38,7 @@ A pull request runs the tests and linters on Linux only, and the macOS and Windo
 - [x] A pull request starts `web` and `test (ubuntu-latest)` only, and `test (ubuntu-latest)` runs ShellCheck on `install.sh` and PSScriptAnalyzer on `install.ps1`.
 - [x] A run of `ci.yml` started by hand on `main` runs `test` on `ubuntu-latest`, `macos-latest` and `windows-latest`.
 - [x] `release.yml` holds a `checks` job that calls `ci.yml`, and `build` needs it.
-- [ ] `.github/rulesets/main-pull-requests.json` and the applied ruleset require `web` and `test (ubuntu-latest)` only.
+- [x] `.github/rulesets/main-pull-requests.json` and the applied ruleset require `web` and `test (ubuntu-latest)` only.
 - [ ] A pull request that changes none of the dependency files lists no `dependabot-merge` job in its checks.
 - [x] `README.md`, `docs/wiki/work/releases.md` and `docs/wiki/work/install-script.md` describe the checks as above.
 

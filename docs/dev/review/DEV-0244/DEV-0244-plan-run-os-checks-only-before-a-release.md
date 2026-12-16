@@ -68,7 +68,7 @@ One slice: every file changes together, and the pull request's own CI run is the
 
 - [x] **Unit** · N/A: workflow configuration has no unit to test.
 - [x] **Feature** · N/A: the pull request's own CI run and a run started by hand are the proof.
-- [ ] **Verification** · Done when items 1 to 6, through the Manual below.
+- [x] **Verification** · Done when items 1 to 6, through the Manual below. Driven 2026-12-16: PR #148 runs `web` and `test (ubuntu-latest)` only, with the PowerShell lint passing on Linux; run 49687782260, started by hand, lists the three test jobs (macOS got no runner); `actionlint` reports nothing; the applied ruleset 29542460 requires `web` and `test (ubuntu-latest)`. Done when 5 waits for the first pull request after the merge, as the ticket's amendment says.
 
 ##### Manual *(covers Done when 1 to 6)*
 
