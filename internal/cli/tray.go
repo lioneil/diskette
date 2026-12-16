@@ -3,6 +3,7 @@ package cli
 import (
 	"errors"
 	"io/fs"
+	"os"
 	"path/filepath"
 	"runtime"
 	"strconv"
@@ -34,12 +35,16 @@ const (
 const trayFolders = 10
 
 func (a *app) trayCmd() *cobra.Command {
-	return &cobra.Command{
+	var login string
+	c := &cobra.Command{
 		Use:   "tray",
 		Short: "Show the running boards in the system tray",
-		Long:  "Shows one Diskette icon in the system tray, in the foreground until Quit. Its menu lists each running board with Open, Copy link and Stop, and the folders served before with Start, and it refreshes within 2 seconds of a board starting or stopping. One tray runs per user: a second one says so and exits. On Linux the tray needs a tray host; on GNOME, install the AppIndicator extension.",
-		Args:  args(0, "tray"),
-		RunE: func(*cobra.Command, []string) error {
+		Long:  "Shows one Diskette icon in the system tray, in the foreground until Quit. Its menu lists each running board with Open, Copy link and Stop, and the folders served before with Start, and it refreshes within 2 seconds of a board starting or stopping. One tray runs per user: a second one says so and exits. On Linux the tray needs a tray host; on GNOME, install the AppIndicator extension. With --login on it writes an entry that starts the tray when you log in, and with --login off it removes it; the menu's Start at login item does the same.",
+		Args:  args(0, "tray [--login on|off]"),
+		RunE: func(c *cobra.Command, _ []string) error {
+			if c.Flags().Changed("login") {
+				return a.setLogin(login)
+			}
 			path, err := boardsDBPath()
 			if err != nil {
 				return fail.New(fail.Internal, "could not find the list of running boards: "+err.Error(), "set HOME, or XDG_CONFIG_HOME on Linux")
@@ -76,6 +81,51 @@ func (a *app) trayCmd() *cobra.Command {
 			return nil
 		},
 	}
+	c.Flags().StringVar(&login, "login", "", "on writes the entry that starts the tray at login, off removes it")
+	return c
+}
+
+// setLogin writes the login entry for value on, or removes it for off, and prints the result.
+func (a *app) setLogin(value string) error {
+	if value != "on" && value != "off" {
+		return fail.New(fail.Validation, `invalid --login "`+value+`"`, "use --login on or --login off")
+	}
+	path, err := loginPath()
+	if err != nil {
+		return fail.New(fail.Internal, "could not find the login entry: "+err.Error(), "")
+	}
+	on := value == "on"
+	if on {
+		exe, err := os.Executable()
+		if err == nil {
+			err = loginOn(exe)
+		}
+		if err != nil {
+			return fail.New(fail.Internal, "could not turn on Start at login: "+err.Error(), loginHint(path))
+		}
+	} else if err := loginOff(); err != nil {
+		return fail.New(fail.Internal, "could not turn off Start at login: "+err.Error(), loginHint(path))
+	}
+	if a.json {
+		return a.printJSON(struct {
+			Login bool   `json:"login"`
+			Path  string `json:"path"`
+		}{on, path})
+	}
+	if on {
+		a.info("Start at login is on: " + path)
+	} else {
+		a.info("Start at login is off")
+	}
+	return nil
+}
+
+// loginHint is the hint for an entry at path that could not be written or removed.
+func loginHint(path string) string {
+	if runtime.GOOS == "windows" {
+		return "check that the Run key of HKEY_CURRENT_USER can be written"
+	}
+	return "check that " + filepath.Dir(path) + " can be written"
 }
 
 // trayMenu is the state of the running tray.

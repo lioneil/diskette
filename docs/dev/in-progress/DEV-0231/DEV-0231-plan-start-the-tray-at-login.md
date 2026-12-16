@@ -105,14 +105,14 @@ The entry functions on three systems, `--login`, and the check item. It ships on
   func loginHint(path string) string
   ```
 
-- [ ] **Step 1: Write the tests.**
+- [x] **Step 1: Write the tests.**
   - `TestDesktopExec` in `internal/cli/login_linux_test.go` (`//go:build linux`): `desktopExec("/tmp/my $dir%/diskette")` returns `"/tmp/my \\$dir%%/diskette"` (the result is a Go string holding two backslashes before `$`), and `desktopExec("/home/a/.local/bin/diskette")` returns `"/home/a/.local/bin/diskette"` with the quotes.
   - `TestTrayLogin` in `internal/cli/tray_login_test.go` (`//go:build linux || darwin`), mirroring `TestUpBoardsDown`'s `run` helper in `internal/cli/up_test.go`: `config := t.TempDir()`, env `XDG_CONFIG_HOME=config` and `HOME=config`. The entry is `filepath.Join(config, "autostart", "diskette.desktop")` on Linux and `filepath.Join(config, "Library", "LaunchAgents", "io.github.lioneil.diskette.tray.plist")` on macOS.
     1. `tray --login on` exits 0, prints `Start at login is on: ` and the entry path; the entry exists and contains `filepath.Base(testBinary)` and `tray`.
     2. `--json tray --login off` exits 0 and prints JSON that decodes to `login` false and `path` equal to the entry path; the entry is gone.
     3. `tray --login off` again exits 0 and prints `Start at login is off`.
     4. `tray --login maybe` exits non-zero and prints `invalid --login "maybe"` and `use --login on or --login off`.
-- [ ] **Step 2: Implement the Linux entry** in `login_linux.go`. `loginPath` is `filepath.Join(os.UserConfigDir(), "autostart", "diskette.desktop")`. `loginOn` runs `os.MkdirAll` on the folder with `0o755` and writes, with `os.WriteFile` and `0o644`, the lines `[Desktop Entry]`, `Type=Application`, `Name=Diskette`, `Comment=Show the running boards in the system tray`, `Exec=` + `desktopExec(exe)` + ` tray`, `Icon=diskette`, `Terminal=false`, `NoDisplay=true`, `X-GNOME-Autostart-enabled=true`, each ending in `\n`. `loginOff` removes the file and treats `fs.ErrNotExist` as success. `loginEnabled` reads the file: false when it cannot be read, or when a line, trimmed, is `Hidden=true` or `X-GNOME-Autostart-enabled=false` (GNOME's Startup Applications switches an entry off that way); true otherwise. `desktopExec` follows the Desktop Entry Specification: inside the quotes, each `"`, `` ` `` and `$` gets a backslash before it, and a `\` becomes `\\`; the string escape rule applies before quoting, so each of those backslashes is doubled in the file; and each `%` becomes `%%`:
+- [x] **Step 2: Implement the Linux entry** in `login_linux.go`. `loginPath` is `filepath.Join(os.UserConfigDir(), "autostart", "diskette.desktop")`. `loginOn` runs `os.MkdirAll` on the folder with `0o755` and writes, with `os.WriteFile` and `0o644`, the lines `[Desktop Entry]`, `Type=Application`, `Name=Diskette`, `Comment=Show the running boards in the system tray`, `Exec=` + `desktopExec(exe)` + ` tray`, `Icon=diskette`, `Terminal=false`, `NoDisplay=true`, `X-GNOME-Autostart-enabled=true`, each ending in `\n`. `loginOff` removes the file and treats `fs.ErrNotExist` as success. `loginEnabled` reads the file: false when it cannot be read, or when a line, trimmed, is `Hidden=true` or `X-GNOME-Autostart-enabled=false` (GNOME's Startup Applications switches an entry off that way); true otherwise. `desktopExec` follows the Desktop Entry Specification: inside the quotes, each `"`, `` ` `` and `$` gets a backslash before it, and a `\` becomes `\\`; the string escape rule applies before quoting, so each of those backslashes is doubled in the file; and each `%` becomes `%%`:
 
   ```go
   func desktopExec(exe string) string {
@@ -137,7 +137,7 @@ The entry functions on three systems, `--login`, and the check item. It ships on
   ```
 
   So `$` is written as two backslashes and `$`, and `\` as four backslashes, which the spec's example for a literal backslash gives.
-- [ ] **Step 3: Implement the macOS entry** in `login_darwin.go`. `loginPath` is `filepath.Join(os.UserHomeDir(), "Library", "LaunchAgents", "io.github.lioneil.diskette.tray.plist")`. `loginOn` gets the database path from `boardsDBPath()`, makes `filepath.Join(filepath.Dir(dbPath), "logs")` with `0o700` and the LaunchAgents folder with `0o755`, and writes this plist with `0o644`, with `<exe>` and `<log>` passed through `xml.EscapeText`:
+- [x] **Step 3: Implement the macOS entry** in `login_darwin.go`. `loginPath` is `filepath.Join(os.UserHomeDir(), "Library", "LaunchAgents", "io.github.lioneil.diskette.tray.plist")`. `loginOn` gets the database path from `boardsDBPath()`, makes `filepath.Join(filepath.Dir(dbPath), "logs")` with `0o700` and the LaunchAgents folder with `0o755`, and writes this plist with `0o644`, with `<exe>` and `<log>` passed through `xml.EscapeText`:
 
   ```xml
   <?xml version="1.0" encoding="UTF-8"?>
@@ -164,9 +164,9 @@ The entry functions on three systems, `--login`, and the check item. It ships on
   ```
 
   `loginOff` removes the file, treating `fs.ErrNotExist` as success. `loginEnabled` is whether `os.Stat` of the path succeeds.
-- [ ] **Step 4: Implement the Windows entry** in `login_windows.go`. The key is `Software\Microsoft\Windows\CurrentVersion\Run` under `registry.CURRENT_USER`, and the value name `Diskette`. `loginPath` returns `HKCU\Software\Microsoft\Windows\CurrentVersion\Run\Diskette`. `loginOn` opens the key with `registry.CreateKey(..., registry.SET_VALUE)` and sets `"` + exe + `" tray` with `SetStringValue`. `loginOff` opens it with `registry.OpenKey(..., registry.SET_VALUE)`, calls `DeleteValue("Diskette")`, and treats `registry.ErrNotExist` from either call as success. `loginEnabled` opens it with `registry.QUERY_VALUE` and is true when `GetStringValue("Diskette")` succeeds. Close each key with `defer k.Close()`, as `lightTaskbar` in `tray_windows.go` does.
-- [ ] **Step 5: Implement the other systems** in `login_other.go` (`//go:build !linux && !darwin && !windows`): `loginPath` returns `""` and the error, `loginOn` and `loginOff` return `errors.New("start at login is not supported on " + runtime.GOOS)`, `loginEnabled` returns false.
-- [ ] **Step 6: Add the flag** in `trayCmd`. Change `RunE` to take the command (`func(c *cobra.Command, _ []string) error`), declare `var login string` and register `c.Flags().StringVar(&login, "login", "", "on writes the entry that starts the tray at login, off removes it")`. Change `Args` to `args(0, "tray [--login on|off]")`. At the top of `RunE`, when `c.Flags().Changed("login")`, call `a.setLogin(login)` and return its result, before `boardsDBPath` and the lock:
+- [x] **Step 4: Implement the Windows entry** in `login_windows.go`. The key is `Software\Microsoft\Windows\CurrentVersion\Run` under `registry.CURRENT_USER`, and the value name `Diskette`. `loginPath` returns `HKCU\Software\Microsoft\Windows\CurrentVersion\Run\Diskette`. `loginOn` opens the key with `registry.CreateKey(..., registry.SET_VALUE)` and sets `"` + exe + `" tray` with `SetStringValue`. `loginOff` opens it with `registry.OpenKey(..., registry.SET_VALUE)`, calls `DeleteValue("Diskette")`, and treats `registry.ErrNotExist` from either call as success. `loginEnabled` opens it with `registry.QUERY_VALUE` and is true when `GetStringValue("Diskette")` succeeds. Close each key with `defer k.Close()`, as `lightTaskbar` in `tray_windows.go` does.
+- [x] **Step 5: Implement the other systems** in `login_other.go` (`//go:build !linux && !darwin && !windows`): `loginPath` returns `""` and the error, `loginOn` and `loginOff` return `errors.New("start at login is not supported on " + runtime.GOOS)`, `loginEnabled` returns false.
+- [x] **Step 6: Add the flag** in `trayCmd`. Change `RunE` to take the command (`func(c *cobra.Command, _ []string) error`), declare `var login string` and register `c.Flags().StringVar(&login, "login", "", "on writes the entry that starts the tray at login, off removes it")`. Change `Args` to `args(0, "tray [--login on|off]")`. At the top of `RunE`, when `c.Flags().Changed("login")`, call `a.setLogin(login)` and return its result, before `boardsDBPath` and the lock:
 
   ```go
   // setLogin writes the login entry for value on, or removes it for off, and prints the result.
@@ -206,7 +206,7 @@ The entry functions on three systems, `--login`, and the check item. It ships on
   ```
 
   `loginHint(path)` returns `check that the Run key of HKEY_CURRENT_USER can be written` on Windows (`runtime.GOOS == "windows"`) and `check that ` + `filepath.Dir(path)` + ` can be written` elsewhere. Add to the end of `Long`: ` With --login on it writes an entry that starts the tray when you log in, and with --login off it removes it; the menu's Start at login item does the same.` Check how other commands' messages start: keep `could not ...` lower case as `trayCmd`'s other errors do.
-- [ ] **Step 7: Run the tests.**
+- [x] **Step 7: Run the tests.**
 
   ```
   go -C /storage/development/lioneil/diskette test ./internal/cli -run 'TestTrayLogin|TestDesktopExec' -count=1
@@ -220,7 +220,7 @@ The entry functions on three systems, `--login`, and the check item. It ships on
   ```
 
   The darwin vet may fail to find a C compiler for the tray library on Linux; then run `env GOOS=darwin CGO_ENABLED=0 go -C /storage/development/lioneil/diskette vet ./internal/cli` and leave the cgo check to the macOS CI job.
-- [ ] **Step 8: Commit.** `feat: add a login entry for the tray with tray --login`
+- [x] **Step 8: Commit.** `feat: add a login entry for the tray with tray --login`
 
 ### Task 2: Start at login in the tray menu
 
