@@ -95,7 +95,7 @@ func (a *app) setLogin(value string) error {
 	}
 	path, err := loginPath()
 	if err != nil {
-		return fail.New(fail.Internal, "could not find the login entry: "+err.Error(), loginPathHint)
+		return fail.New(fail.Internal, "could not find the login entry: "+err.Error(), loginPathHint())
 	}
 	on := value == "on"
 	if on {
@@ -123,8 +123,14 @@ func (a *app) setLogin(value string) error {
 	return nil
 }
 
-// loginPathHint is the hint for a login entry whose place could not be found.
-const loginPathHint = "set HOME, or XDG_CONFIG_HOME on Linux"
+// loginPathHint is the hint for a login entry whose place could not be found. Elsewhere loginPath fails only because the
+// system has no login entry, which no setting fixes, so there is no hint.
+func loginPathHint() string {
+	if runtime.GOOS == "linux" || runtime.GOOS == "darwin" {
+		return "set HOME, or XDG_CONFIG_HOME on Linux"
+	}
+	return ""
+}
 
 // loginHint is the hint for an entry at path that could not be written or removed.
 func loginHint(path string) string {
@@ -325,7 +331,10 @@ func (t *trayMenu) toggleLogin() {
 	t.loginMu.Lock()
 	path, perr := loginPath()
 	if perr != nil {
-		title, reason, hint = "Could not find the login entry", perr.Error(), loginPathHint
+		title, reason, hint = "Could not turn on Start at login", perr.Error(), loginPathHint()
+		if t.login {
+			title = "Could not turn off Start at login"
+		}
 	} else if t.login {
 		if err := loginOff(); err != nil {
 			title, reason, hint = "Could not turn off Start at login", err.Error(), loginHint(path)
