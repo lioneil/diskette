@@ -107,4 +107,4 @@ Linux writes the desktop file with `os.WriteFile` after `os.MkdirAll` on the aut
 
 ## Amendments
 
-None yet.
+- 2026-12-16, plan: the entry functions are in `login_linux.go`, `login_darwin.go`, `login_windows.go` and `login_other.go`, with no `tray_darwin.go`, and take the shape `loginPath() (string, error)`, `loginOn(exe string) error`, `loginOff() error` and `loginEnabled() bool`, so a failure's hint can name the entry's folder. On Linux, `loginEnabled` is false for an entry GNOME's Startup Applications switched off (`Hidden=true` or `X-GNOME-Autostart-enabled=false`). `make uninstall` removes the autostart file only when `DESTDIR` is empty, since a packaging run never touches the user's config folder.
