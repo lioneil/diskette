@@ -4,10 +4,10 @@ type: feature
 priority: Medium
 reporter: lioneil
 labels: [cli]
-points: 5
+points: 8
 parent: DEV-0157
 created: 2026-12-11T21:39:40+08:00
-updated: 2026-12-16T10:19:06+08:00
+updated: 2026-12-16T12:26:34+08:00
 links: {blocks: [DEV-0231]}
 rank: 209920
 sprint: SPRINT-0010
