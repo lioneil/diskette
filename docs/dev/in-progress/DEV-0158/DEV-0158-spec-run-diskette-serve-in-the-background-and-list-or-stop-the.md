@@ -126,4 +126,4 @@ Under the project's testing effort, the registry and the shutdown route get test
 
 ## Amendments
 
-None yet.
+- 2026-12-16: exit codes follow `fail.ExitCode` in `internal/fail/fail.go`, as every other command's do: `down` with nothing to stop (a `NotFound` error) and a failed `up` (a `Validation` error, the same kind `serve` reports) exit 2, where AC-7 and AC-9 said 1.
