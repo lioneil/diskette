@@ -63,22 +63,14 @@ func (a *app) serveCmd() *cobra.Command {
 		Long:  "Serves the web board and its JSON API on 127.0.0.1 until interrupted. --port 0 takes a free port. Without --port it listens on serve.port from .diskette/config.yml, else 7700, or on the next free port up to 19 above it when that port is taken. The board has no login: --host 0.0.0.0, :: or a LAN address opens it to your network and prints a warning, and --http is short for --host 0.0.0.0. Only this machine can change tickets unless --http is given, or --host with --allow-writes, and then other devices change them as this clone's handle. --open opens the board in the default browser. /mcp serves the MCP tools over HTTP to an agent that sends a token from diskette mcp token.",
 		Args:  args(0, "serve [--host H [--allow-writes] | --http] [--port N] [--open]"),
 		RunE: func(c *cobra.Command, _ []string) error {
-			if network {
-				if c.Flags().Changed("host") {
-					return fail.New(fail.Validation, "--http and --host cannot be used together", "run diskette serve --http or diskette serve --host H")
-				}
-				host = "0.0.0.0"
+			host, err := checkServeFlags(c, network, host, port)
+			if err != nil {
+				return err
 			}
 			return a.with(func(s *domain.Service) error {
 				assets, err := fs.Sub(web.Dist, "dist")
 				if err != nil {
 					return err
-				}
-				if port < 0 || port > 65535 {
-					return fail.New(fail.Validation, fmt.Sprintf("port %d is out of range", port), "run diskette serve --port N with a port from 0 to 65535")
-				}
-				if !usableHost(host) {
-					return fail.New(fail.Validation, fmt.Sprintf("host %q is not an address, localhost or this machine's name", host), "run diskette serve --host with an address this machine has")
 				}
 				folder, name := s.Config().Dir, s.Config().Project.Name
 				var registry *userdb.DB
@@ -207,6 +199,26 @@ func (a *app) serveCmd() *cobra.Command {
 	c.Flags().BoolVar(&browse, "open", false, "open the board in the default browser")
 	c.Flags().BoolVar(&allowWrites, "allow-writes", false, "let other devices on the network change tickets, with --host")
 	return c
+}
+
+// checkServeFlags checks the flags serve and up share and returns the host to listen on: --http and --host cannot be
+// combined, the port is from 0 to 65535, and the host is an address, localhost or this machine's name. The messages
+// name the command c.
+func checkServeFlags(c *cobra.Command, network bool, host string, port int) (string, error) {
+	cmd := c.CommandPath()
+	if network {
+		if c.Flags().Changed("host") {
+			return "", fail.New(fail.Validation, "--http and --host cannot be used together", "run "+cmd+" --http or "+cmd+" --host H")
+		}
+		host = "0.0.0.0"
+	}
+	if port < 0 || port > 65535 {
+		return "", fail.New(fail.Validation, fmt.Sprintf("port %d is out of range", port), "run "+cmd+" --port N with a port from 0 to 65535")
+	}
+	if !usableHost(host) {
+		return "", fail.New(fail.Validation, fmt.Sprintf("host %q is not an address, localhost or this machine's name", host), "run "+cmd+" --host with an address this machine has")
+	}
+	return host, nil
 }
 
 const (

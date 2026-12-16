@@ -2,17 +2,22 @@ package cli
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net"
 	"net/http"
 	"net/netip"
+	"os"
 	"path/filepath"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 
 	"github.com/spf13/cobra"
 
+	"github.com/lioneil/diskette/internal/config"
+	"github.com/lioneil/diskette/internal/fail"
 	"github.com/lioneil/diskette/internal/userdb"
 )
 
@@ -144,4 +149,139 @@ func (a *app) boardsCmd() *cobra.Command {
 			return writeRows(a.stdout, rows)
 		},
 	}
+}
+
+// downWait is how long down waits for a board to stop after asking it to, before it kills the process. A test replaces it.
+var downWait = 5 * time.Second
+
+func (a *app) downCmd() *cobra.Command {
+	var all bool
+	c := &cobra.Command{
+		Use:   "down [PORT|FOLDER]",
+		Short: "Stop boards started by up or serve",
+		Long:  "Stops the board of this project, the board on a port, or the board of a folder, the way Ctrl+C stops diskette serve. --all stops every running board. A board that does not stop within 5 seconds is killed.",
+		Args:  maxArgs(1, "down [PORT|FOLDER] [--all]"),
+		RunE: func(_ *cobra.Command, argv []string) error {
+			var match func(userdb.Board) bool
+			target := ""
+			switch {
+			case all:
+				match = func(userdb.Board) bool { return true }
+			case len(argv) == 1 && isPort(argv[0]):
+				port, _ := strconv.Atoi(argv[0])
+				match = func(b userdb.Board) bool { return b.Port == port }
+				target = "port " + argv[0]
+			default:
+				folder := ""
+				if len(argv) == 1 {
+					abs, err := filepath.Abs(argv[0])
+					if err != nil {
+						return err
+					}
+					folder = abs
+				} else {
+					wd, err := os.Getwd()
+					if err != nil {
+						return err
+					}
+					cfg, err := config.Find(wd)
+					if err != nil {
+						return fail.New(fail.Validation, "this folder is not in a diskette project", "run diskette down --all, or diskette down with a port or folder")
+					}
+					folder = cfg.Dir
+				}
+				folder = filepath.Clean(folder)
+				match = func(b userdb.Board) bool { return filepath.Clean(b.Folder) == folder }
+				target = folder
+			}
+			path, err := boardsDBPath()
+			if err != nil {
+				return err
+			}
+			db, err := userdb.Open(path)
+			if err != nil {
+				return err
+			}
+			defer db.Close()
+			running, err := liveBoards(db)
+			if err != nil {
+				return err
+			}
+			stopped := []userdb.Board{}
+			var failed []string
+			for _, b := range running {
+				if !match(b) {
+					continue
+				}
+				if err := stopBoard(db, b); err != nil {
+					failed = append(failed, b.Name+" at "+b.URL+": "+err.Error())
+					continue
+				}
+				stopped = append(stopped, b)
+				if !a.json {
+					a.info("stopped " + b.Name + " at " + b.URL)
+				}
+			}
+			if a.json {
+				if err := a.printJSON(stopped); err != nil {
+					return err
+				}
+			}
+			if len(failed) > 0 {
+				return fail.New(fail.Internal, "could not stop "+strings.Join(failed, ", "), "stop the process by its id")
+			}
+			if len(stopped) == 0 {
+				message := "No board is being served"
+				if target != "" {
+					message += " for " + target
+				}
+				return fail.New(fail.NotFound, message, "run diskette boards")
+			}
+			return nil
+		},
+	}
+	c.Flags().BoolVar(&all, "all", false, "stop every running board")
+	return c
+}
+
+// isPort reports whether s is only digits.
+func isPort(s string) bool {
+	if s == "" {
+		return false
+	}
+	for _, r := range s {
+		if r < '0' || r > '9' {
+			return false
+		}
+	}
+	return true
+}
+
+// stopBoard asks b to shut down with its secret, waits downWait for it to stop answering, then kills its process, and
+// removes its row.
+func stopBoard(db *userdb.DB, b userdb.Board) error {
+	req, err := http.NewRequest(http.MethodPost, probeURL(b)+"/api/v1/shutdown", nil)
+	if err != nil {
+		return err
+	}
+	req.Header.Set("Authorization", "Bearer "+b.Secret)
+	client := &http.Client{Timeout: 2 * time.Second}
+	if resp, err := client.Do(req); err == nil {
+		resp.Body.Close()
+	}
+	deadline := time.Now().Add(downWait)
+	for alive(b) {
+		if time.Now().After(deadline) {
+			proc, err := os.FindProcess(b.PID)
+			if err != nil {
+				return err
+			}
+			if err := proc.Kill(); err != nil && !errors.Is(err, os.ErrProcessDone) {
+				return err
+			}
+			break
+		}
+		time.Sleep(100 * time.Millisecond)
+	}
+	return db.RemoveBoard(b.Folder, b.PID)
 }
