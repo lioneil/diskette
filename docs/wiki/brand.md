@@ -10,6 +10,7 @@ Diskette's mark is a hand-drawn floppy disk with a seven-band rainbow label; the
 - `assets/tray/`: the tray icons, and `source/` with the hand-drawn master of each size.
 - `assets/app/`: the app icons, `diskette.svg` and its PNG renders.
 - `web/src/components/illustrations/IllustrationDiskette.vue`: the mark as a Vue component.
+- `docs/assets/branding/social-preview.png`: the repository's social preview, the card a shared link to it shows, uploaded in the repository's Settings, General, Social preview. Its source is `docs/assets/branding/social-preview/`: `social-preview.html`, the page it is rendered from, `wordmark.svg` and `board.png`.
 
 ## Colors
 
@@ -24,6 +25,28 @@ The outline is ink `#020202` on a light background and cream `#f2e9cf`, the patc
 - **`favicon.svg`.** The 16 px tray master, `assets/tray/source/tray-16.svg`, whose path takes a class that a `<style>` block fills with ink, and with cream under `@media (prefers-color-scheme: dark)`. A 32 px tab draws each grid pixel as 2 by 2, so it stays sharp.
 - **`favicon.ico`.** The 16, 32 and 48 px tray masters filled with ink `#020202`, rendered and snapped to full opacity as the Tray icons section says. A browser that reads the ICO in place of the SVG shows ink on a dark tab strip too.
 - **`apple-touch-icon.png`.** A 180 px cream square with the mark as drawn at 74% of its width, centered, and no transparency, because iOS fills transparent pixels with black.
+
+## The social preview
+
+The card is a 1280 by 640 page, `docs/assets/branding/social-preview/social-preview.html`: the wordmark on cream with a dot grain, the line "Tickets as markdown files in your git repo" in URW Gothic Demi, and a browser window at `localhost:7700` showing the board, running off the bottom edge over seven rainbow bands tilted 8 degrees. The bands are SVG rectangles, since a rotated CSS gradient leaves stepped edges.
+
+- **`wordmark.svg`.** The light wordmark without its five cream patches, which clash with the grain, and without the letter edge, whose path is kept with `display: none`. A cream polygon, `46,36 134,33 172,66 180,92 180,184 170,190 46,191 42,178`, fills the disk inside its outline, so the grain does not show through it.
+- **`board.png`.** The Board of the Inkwell demo project in Retro Light, 1440 by 900 CSS px at device scale 2, with the Backlog lane collapsed, and Reports, Wiki and Chat shown as ordinary sidebar links in place of the Coming Soon group. `docs/dev/done/DEV-0241/inkwell-seed.sh` builds the project, and `docs/dev/done/DEV-0235/capture.mjs` takes the picture over the DevTools protocol, setting localStorage before the page loads and editing the sidebar before the capture.
+- **The tagline's font.** URW Gothic is in the `fonts-urw-base35` package on Debian and Ubuntu; the page names it with `local()`, and Arial Black is the fallback.
+
+Render the card at device scale 2, so it is 2560 by 1280 and stays sharp when a site scales it down:
+
+```
+google-chrome --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=2 --allow-file-access-from-files --window-size=1280,640 --screenshot=docs/assets/branding/social-preview.png file:///path/to/docs/assets/branding/social-preview/social-preview.html
+```
+
+GitHub asks for at least 640 by 320, recommends 1280 by 640, and takes a PNG under 1 MB. Check the result:
+
+```
+identify -format "%wx%h %b\n" docs/assets/branding/social-preview.png
+```
+
+It prints `2560x1280` and a size under 1 MB.
 
 ## Rendering the ICO and the touch icon
 

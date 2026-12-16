@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Diskette social preview</title>
+<style>
+@font-face {
+  font-family: "URW Gothic";
+  src: local("URW Gothic Demi"), local("URWGothic-Demi");
+  font-weight: 600;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body { width: 1280px; height: 640px; overflow: hidden; }
+
+.card {
+  position: relative;
+  width: 1280px;
+  height: 640px;
+  overflow: hidden;
+  background: #f2e9cf;
+  color: #020202;
+}
+
+.grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.18;
+  background-image: radial-gradient(rgba(2, 2, 2, 0.5) 1px, transparent 1.2px);
+  background-size: 6px 6px;
+}
+
+.stripes { position: absolute; inset: 0; }
+
+.logo {
+  position: absolute;
+  top: 64px;
+  left: 50%;
+  width: 560px;
+  transform: translateX(-50%);
+}
+
+.tagline {
+  position: absolute;
+  top: 226px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-family: "URW Gothic", "Arial Black", sans-serif;
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.window {
+  position: absolute;
+  top: 296px;
+  left: 50%;
+  width: 1000px;
+  transform: translateX(-50%);
+  border-radius: 14px;
+  overflow: hidden;
+  background: #fbf8f1;
+  border: 2px solid #020202;
+  box-shadow: 0 24px 60px rgba(2, 2, 2, 0.28), 0 4px 0 rgba(2, 2, 2, 0.9);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 16px;
+  background: #e9e1c9;
+  border-bottom: 1.5px solid #020202;
+}
+
+.dot { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid #020202; }
+.dot:nth-child(1) { background: #c5424d; }
+.dot:nth-child(2) { background: #f9c327; }
+.dot:nth-child(3) { background: #4c994f; }
+
+.url {
+  margin-left: 18px;
+  flex: 0 0 380px;
+  height: 22px;
+  border-radius: 11px;
+  background: #fbf8f1;
+  border: 1.5px solid rgba(2, 2, 2, 0.35);
+  font: 13px/19px system-ui, sans-serif;
+  color: #555;
+  padding-left: 14px;
+}
+
+.window img { display: block; width: 100%; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="grain"></div>
+  <svg class="stripes" width="1280" height="640" viewBox="0 0 1280 640" aria-hidden="true">
+    <g transform="rotate(-8 640 458)">
+      <rect x="-200" y="360" width="1680" height="28" fill="#4c994f"/>
+      <rect x="-200" y="388" width="1680" height="28" fill="#87bc46"/>
+      <rect x="-200" y="416" width="1680" height="28" fill="#f9c327"/>
+      <rect x="-200" y="444" width="1680" height="28" fill="#e07b29"/>
+      <rect x="-200" y="472" width="1680" height="28" fill="#c5424d"/>
+      <rect x="-200" y="500" width="1680" height="28" fill="#824983"/>
+      <rect x="-200" y="528" width="1680" height="28" fill="#705393"/>
+    </g>
+  </svg>
+  <img class="logo" src="wordmark.svg" alt="Diskette">
+  <p class="tagline">Tickets as markdown files in your git repo</p>
+  <div class="window">
+    <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">localhost:7700</span></div>
+    <img src="board.png" alt="">
+  </div>
+</div>
+</body>
+</html>
