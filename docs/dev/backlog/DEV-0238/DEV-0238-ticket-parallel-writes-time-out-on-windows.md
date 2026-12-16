@@ -7,8 +7,9 @@ reporter: lioneil
 labels: [v1]
 points: 3
 created: 2026-12-15T10:02:00+08:00
-updated: 2026-12-15T10:02:09+08:00
+updated: 2026-12-16T10:07:46+08:00
 links: {relates: [DEV-0189]}
+sprint: SPRINT-0010
 ---
 
 ### Steps to Reproduce

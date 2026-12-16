@@ -1,0 +1,27 @@
+---
+name: v0.2.0 release
+state: active
+start: 2026-12-16
+end: 2026-12-22
+committed:
+  - {code: DEV-0230, points: 5}
+  - {code: DEV-0231, points: 2}
+  - {code: DEV-0235, points: 2}
+  - {code: DEV-0236, points: 5}
+  - {code: DEV-0237, points: 5}
+  - {code: DEV-0238, points: 3}
+  - {code: DEV-0239, points: 2}
+  - {code: DEV-0240, points: 2}
+  - {code: DEV-0245, points: 5}
+  - {code: DEV-0246, points: 3}
+  - {code: DEV-0247, points: 5}
+  - {code: DEV-0248, points: 2}
+  - {code: DEV-0249, points: 3}
+  - {code: DEV-0250, points: 2}
+---
+
+## Goal
+
+Release v0.2.0: update Diskette with self-update and say when a newer release is out; complete commands in the shell, add -C, --no-color, short flags and help examples; fix the Windows and ignored-file bugs found before v0.1.0; give GitHub a social preview, user docs on the wiki and a project site; show running boards in a system tray that starts at login; then tag v0.2.0 on main.
+
+## Retro
