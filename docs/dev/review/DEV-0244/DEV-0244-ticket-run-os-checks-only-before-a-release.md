@@ -8,7 +8,7 @@ labels: [v1]
 points: 3
 sprint: SPRINT-0009
 created: 2026-12-16T08:43:26+08:00
-updated: 2026-12-16T08:43:26+08:00
+updated: 2026-12-16T09:16:52+08:00
 ---
 
 ### Summary
@@ -35,9 +35,14 @@ A pull request runs the tests and linters on Linux only, and the macOS and Windo
 
 ### Done when
 
-- [ ] A pull request starts `web` and `test (ubuntu-latest)` only, and `test (ubuntu-latest)` runs ShellCheck on `install.sh` and PSScriptAnalyzer on `install.ps1`.
-- [ ] A run of `ci.yml` started by hand on `main` runs `test` on `ubuntu-latest`, `macos-latest` and `windows-latest`.
-- [ ] `release.yml` holds a `checks` job that calls `ci.yml`, and `build` needs it.
-- [ ] `.github/rulesets/main-pull-requests.json` and the applied ruleset require `web` and `test (ubuntu-latest)` only.
+- [x] A pull request starts `web` and `test (ubuntu-latest)` only, and `test (ubuntu-latest)` runs ShellCheck on `install.sh` and PSScriptAnalyzer on `install.ps1`.
+- [x] A run of `ci.yml` started by hand on `main` runs `test` on `ubuntu-latest`, `macos-latest` and `windows-latest`.
+- [x] `release.yml` holds a `checks` job that calls `ci.yml`, and `build` needs it.
+- [x] `.github/rulesets/main-pull-requests.json` and the applied ruleset require `web` and `test (ubuntu-latest)` only.
 - [ ] A pull request that changes none of the dependency files lists no `dependabot-merge` job in its checks.
-- [ ] `README.md`, `docs/wiki/work/releases.md` and `docs/wiki/work/install-script.md` describe the checks as above.
+- [x] `README.md`, `docs/wiki/work/releases.md` and `docs/wiki/work/install-script.md` describe the checks as above.
+
+### Amendments
+
+- 2026-12-16, implementation: Done when 2 is proven by a run started by hand on this ticket's branch, since `main` holds the old matrix until the merge.
+- 2026-12-16, review: Done when 5 is proven on the first pull request after the merge that changes none of the five paths: this ticket's pull request changes `.github/workflows/**`, so it lists the three skipped Dependabot jobs by design. The ruleset file gains the live ruleset's `required_reviewers`, `require_extra_approval_for_unattributed_changes` and `do_not_enforce_on_create` values, so applying it changes only the required checks. `releases.md` sends a failed `checks` job to its "When a run fails" section: a code failure is fixed on `main` and the tag is created again on the fixed commit, and a job GitHub never gave a runner is re-run from the run's page. Its "Cut a release" step 1 starts `ci.yml` by hand on `main` before tagging.

@@ -1,6 +1,6 @@
 name: release
 
-# Runs when a version tag such as v0.1.0 or v0.1.0-rc.1 is pushed. The build job makes the archives, each smoke job runs one of them on a runner of its platform, and the publish job drafts the GitHub release, checks its files and then publishes it, and only when every smoke job passed. The install jobs then run the install scripts against the published release on the same six platforms.
+# Runs when a version tag such as v0.1.0 or v0.1.0-rc.1 is pushed. The checks job runs the web checks and the Go checks on Linux, macOS and Windows first, and nothing is built when one fails. The build job makes the archives, each smoke job runs one of them on a runner of its platform, and the publish job drafts the GitHub release, checks its files and then publishes it, and only when every smoke job passed. The install jobs then run the install scripts against the published release on the same six platforms.
 on:
   push:
     tags: ['v*']
@@ -9,7 +9,11 @@ permissions:
   contents: read
 
 jobs:
+  checks:
+    uses: ./.github/workflows/ci.yml
+
   build:
+    needs: checks
     runs-on: ubuntu-latest
     timeout-minutes: 30
     defaults:
