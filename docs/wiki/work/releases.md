@@ -43,7 +43,7 @@ A tag with a hyphen, such as `v0.1.0-rc.1`, publishes as a pre-release, and the 
 
 ## When a run fails
 
-A failed `checks` job, like a failed smoke job, stops the run before `publish`, so nothing is published and the tag can move. A job that GitHub never gave a runner ("The job was not acquired by Runner of type hosted") needs no fix and no new tag: re-run the failed jobs from the run's page in the Actions tab. A code failure is fixed on `main` and the tag is created again on the fixed commit. Fix the cause on a branch, merge it, then delete the tag and tag the fixed commit on `main`:
+A failed `checks` job, like a failed smoke job, stops the run before `publish`, so nothing is published and the tag can move. A job that GitHub never gave a runner ("The job was not acquired by Runner of type hosted") needs no fix and no new tag: re-run the failed jobs from the run's page in the Actions tab. For a code failure, fix the cause on a branch, merge it, then delete the tag and tag the fixed commit on `main`:
 
 ```
 git push origin :refs/tags/v0.1.0

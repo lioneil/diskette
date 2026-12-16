@@ -50,15 +50,15 @@ One slice: every file changes together, and the pull request's own CI run is the
 - Modify: `docs/wiki/work/releases.md`
 - Modify: `docs/wiki/work/install-script.md`
 
-- [ ] **Step 1: Change the workflows and the ruleset file** as Code grounding says.
-- [ ] **Step 2: Update the three docs.**
-- [ ] **Step 3: Check.** `Covered by: Manual steps 1 to 6.`
+- [x] **Step 1: Change the workflows and the ruleset file** as Code grounding says.
+- [x] **Step 2: Update the three docs.**
+- [x] **Step 3: Check.** `Covered by: Manual steps 1 to 6.`
 
   ```
   go run github.com/rhysd/actionlint/cmd/actionlint@latest
   ```
 
-- [ ] **Step 4: Commit.**
+- [x] **Step 4: Commit.**
 
   ```
   git commit -m "ci: run the macOS and Windows checks only before a release"
@@ -66,19 +66,20 @@ One slice: every file changes together, and the pull request's own CI run is the
 
 ### Testing
 
-- [ ] **Unit** · N/A: workflow configuration has no unit to test.
-- [ ] **Feature** · N/A: the pull request's own CI run and a run started by hand are the proof.
+- [x] **Unit** · N/A: workflow configuration has no unit to test.
+- [x] **Feature** · N/A: the pull request's own CI run and a run started by hand are the proof.
 - [ ] **Verification** · Done when items 1 to 6, through the Manual below.
 
 ##### Manual *(covers Done when 1 to 6)*
 
-1. Open the pull request and list its checks:
+1. List the checks of PR #148:
 
    ```
-   gh pr checks <number> --repo lioneil/diskette
+   gh pr checks 148 --repo lioneil/diskette
    ```
 
-2. Expect `web` and `test (ubuntu-latest)` only, both passing, with no `dependabot-merge` job, and the `test (ubuntu-latest)` log showing the `Lint the Windows install script` step passed.
+2. Expect `web` and `test (ubuntu-latest)` passing, with no macOS or Windows job, and the `test (ubuntu-latest)` log showing the `Lint the PowerShell install script` step passed. PR #148 changes `.github/workflows/**`, one of the Dependabot filter's paths, so it also lists the three skipped `dependabot-merge` jobs, as the filter intends.
+2a. After the merge, list the checks of the first pull request that changes none of the five paths, and expect no `dependabot-merge` job (Done when 5).
 3. Start `ci.yml` by hand on the branch:
 
    ```
@@ -87,7 +88,7 @@ One slice: every file changes together, and the pull request's own CI run is the
 
 4. Expect the run to list `test (ubuntu-latest)`, `test (macos-latest)` and `test (windows-latest)`. A macOS job that GitHub never gives a runner still proves the matrix.
 5. Read `release.yml` and expect a `checks` job with `uses: ./.github/workflows/ci.yml`, and `needs: checks` on `build`; `actionlint` reports nothing.
-6. With the user's go-ahead, apply the ruleset, then read the required checks back and expect `web` and `test (ubuntu-latest)` only:
+6. With the user's go-ahead, apply the ruleset file (it carries the live ruleset's `required_reviewers`, `require_extra_approval_for_unattributed_changes` and `do_not_enforce_on_create` values, so only the required checks change), then read the required checks back and expect `web` and `test (ubuntu-latest)` only:
 
    ```
    gh api repos/lioneil/diskette/rules/branches/main
