@@ -3,6 +3,7 @@ package cli
 import (
 	"errors"
 	"io/fs"
+	"os"
 	"path/filepath"
 	"runtime"
 	"strconv"
@@ -34,12 +35,16 @@ const (
 const trayFolders = 10
 
 func (a *app) trayCmd() *cobra.Command {
-	return &cobra.Command{
+	var login string
+	c := &cobra.Command{
 		Use:   "tray",
 		Short: "Show the running boards in the system tray",
-		Long:  "Shows one Diskette icon in the system tray, in the foreground until Quit. Its menu lists each running board with Open, Copy link and Stop, and the folders served before with Start, and it refreshes within 2 seconds of a board starting or stopping. One tray runs per user: a second one says so and exits. On Linux the tray needs a tray host; on GNOME, install the AppIndicator extension.",
-		Args:  args(0, "tray"),
-		RunE: func(*cobra.Command, []string) error {
+		Long:  "Shows one Diskette icon in the system tray, in the foreground until Quit. Its menu lists each running board with Open, Copy link and Stop, and the folders served before with Start, and it refreshes within 2 seconds of a board starting or stopping. One tray runs per user: a second one says so and exits. On Linux the tray needs a tray host; on GNOME, install the AppIndicator extension. With --login on it writes an entry that starts the tray when you log in, and with --login off it removes it; the menu's Start at login item does the same.",
+		Args:  args(0, "tray [--login on|off]"),
+		RunE: func(c *cobra.Command, _ []string) error {
+			if c.Flags().Changed("login") {
+				return a.setLogin(login)
+			}
 			path, err := boardsDBPath()
 			if err != nil {
 				return fail.New(fail.Internal, "could not find the list of running boards: "+err.Error(), "set HOME, or XDG_CONFIG_HOME on Linux")
@@ -65,6 +70,9 @@ func (a *app) trayCmd() *cobra.Command {
 			// The desktop shows this name as the sender of each notification.
 			beeep.AppName = "Diskette"
 			t := &trayMenu{db: db, dbPath: dbPath, poke: make(chan struct{}, 1), stop: make(chan struct{})}
+			if exe, err := os.Executable(); err == nil {
+				t.exe = exe
+			}
 			// The messages above need the console, so it is left only now, when nothing more is printed.
 			freeConsole()
 			// Windows reports the small icon size as 16 to a process that is not DPI aware, so the icon would be stretched at 125% and 150%.
@@ -76,6 +84,60 @@ func (a *app) trayCmd() *cobra.Command {
 			return nil
 		},
 	}
+	c.Flags().StringVar(&login, "login", "", "on writes the entry that starts the tray at login, off removes it")
+	return c
+}
+
+// setLogin writes the login entry for value on, or removes it for off, and prints the result.
+func (a *app) setLogin(value string) error {
+	if value != "on" && value != "off" {
+		return fail.New(fail.Validation, `invalid --login "`+value+`"`, "use --login on or --login off")
+	}
+	path, err := loginPath()
+	if err != nil {
+		return fail.New(fail.Internal, "could not find the login entry: "+err.Error(), loginPathHint())
+	}
+	on := value == "on"
+	if on {
+		exe, err := os.Executable()
+		if err == nil {
+			err = loginOn(exe)
+		}
+		if err != nil {
+			return fail.New(fail.Internal, "could not turn on Start at login: "+err.Error(), loginHint(path))
+		}
+	} else if err := loginOff(); err != nil {
+		return fail.New(fail.Internal, "could not turn off Start at login: "+err.Error(), loginHint(path))
+	}
+	if a.json {
+		return a.printJSON(struct {
+			Login bool   `json:"login"`
+			Path  string `json:"path"`
+		}{on, path})
+	}
+	if on {
+		a.info("Start at login is on: " + path)
+	} else {
+		a.info("Start at login is off")
+	}
+	return nil
+}
+
+// loginPathHint is the hint for a login entry whose place could not be found. Elsewhere loginPath fails only because the
+// system has no login entry, which no setting fixes, so there is no hint.
+func loginPathHint() string {
+	if runtime.GOOS == "linux" || runtime.GOOS == "darwin" {
+		return "set HOME, or XDG_CONFIG_HOME on Linux"
+	}
+	return ""
+}
+
+// loginHint is the hint for an entry at path that could not be written or removed.
+func loginHint(path string) string {
+	if runtime.GOOS == "windows" {
+		return "check that the Run key of HKEY_CURRENT_USER can be written"
+	}
+	return "check that " + filepath.Dir(path) + " can be written"
 }
 
 // trayMenu is the state of the running tray.
@@ -92,11 +154,20 @@ type trayMenu struct {
 	// starting holds the folders whose Start is running, under startingMu.
 	starting   map[string]bool
 	startingMu sync.Mutex
+	// exe is the path of this binary, which the login entry runs. It is empty when the path could not be found.
+	exe string
+	// login and loginItem are the state of the Start at login item, under loginMu. The library's update skips an item
+	// that is no longer in the menu, and only a state change that races ResetMenu could add the old item to the new
+	// menu, so rebuild holds loginMu from before ResetMenu until loginItem is the new item.
+	login     bool
+	loginItem *systray.MenuItem
+	loginMu   sync.Mutex
 }
 
 func (t *trayMenu) ready() {
 	t.light = lightTaskbar()
 	setTrayIcon()
+	t.login = loginEnabled()
 	t.refresh(true)
 	go t.loop()
 }
@@ -125,6 +196,7 @@ func (t *trayMenu) loop() {
 				}
 			}
 			t.refresh(false)
+			t.syncLogin()
 		case <-probe.C:
 			// liveBoards deletes the rows of the boards that are gone, and pruneFolders those of the folders that are.
 			liveBoards(t.db)
@@ -161,8 +233,9 @@ func (t *trayMenu) refresh(force bool) {
 }
 
 // rebuild replaces the menu: each running board with Open, Copy link and Stop, the first folders served before that no
-// board runs with Start, and Quit.
+// board runs with Start, a separator, the Start at login item and Quit.
 func (t *trayMenu) rebuild(boards []userdb.Board, folders []userdb.Folder) {
+	t.loginMu.Lock()
 	systray.ResetMenu()
 	if t.done != nil {
 		close(t.done)
@@ -215,9 +288,12 @@ func (t *trayMenu) rebuild(boards []userdb.Board, folders []userdb.Folder) {
 	}
 	if len(boards) == 0 && len(offered) == 0 {
 		systray.AddMenuItem("No boards yet: run diskette up in a project folder", "").Disable()
-	} else {
-		systray.AddSeparator()
 	}
+	systray.AddSeparator()
+	t.loginItem = systray.AddMenuItemCheckbox("Start at login", "", t.login)
+	login := t.loginItem
+	t.loginMu.Unlock()
+	t.listen(login, done, t.toggleLogin)
 	t.listen(systray.AddMenuItem("Quit", ""), done, systray.Quit)
 	systray.SetTooltip(trayTooltip(len(boards)))
 }
@@ -246,6 +322,56 @@ func (t *trayMenu) listen(item *systray.MenuItem, done <-chan struct{}, handle f
 			}
 		}
 	}()
+}
+
+// toggleLogin turns the login entry off when it is on and on when it is off, and sets the check mark to what the entry
+// is afterwards, whether or not the change worked.
+func (t *trayMenu) toggleLogin() {
+	var title, reason, hint string
+	t.loginMu.Lock()
+	path, perr := loginPath()
+	if perr != nil {
+		title, reason, hint = "Could not turn on Start at login", perr.Error(), loginPathHint()
+		if t.login {
+			title = "Could not turn off Start at login"
+		}
+	} else if t.login {
+		if err := loginOff(); err != nil {
+			title, reason, hint = "Could not turn off Start at login", err.Error(), loginHint(path)
+		}
+	} else if t.exe == "" {
+		title, reason, hint = "Could not turn on Start at login", "could not find the diskette binary", "run diskette tray --login on in a terminal"
+	} else if err := loginOn(t.exe); err != nil {
+		title, reason, hint = "Could not turn on Start at login", err.Error(), loginHint(path)
+	}
+	t.login = loginEnabled()
+	t.markLogin()
+	t.loginMu.Unlock()
+	if title != "" {
+		notify(title, reason, hint)
+	}
+}
+
+// syncLogin sets the check mark to the entry, which another process may have written or removed.
+func (t *trayMenu) syncLogin() {
+	t.loginMu.Lock()
+	defer t.loginMu.Unlock()
+	if on := loginEnabled(); on != t.login {
+		t.login = on
+		t.markLogin()
+	}
+}
+
+// markLogin checks the item of the current menu when login is set and unchecks it otherwise. The caller holds loginMu.
+func (t *trayMenu) markLogin() {
+	if t.loginItem == nil {
+		return
+	}
+	if t.login {
+		t.loginItem.Check()
+	} else {
+		t.loginItem.Uncheck()
+	}
 }
 
 // start starts the board of folder f as serve does with no flags. A second click while the first start still runs does

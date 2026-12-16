@@ -57,6 +57,7 @@ install: release
 	fi
 
 # Removes the binary from BINDIR and, on Linux, the desktop entry and icons from DATADIR, under DESTDIR when it is set.
+# With no DESTDIR it also removes the login entry that starts the tray: the autostart file on Linux and the LaunchAgent on macOS.
 uninstall:
 	@dir="$(DESTDIR)$(BINDIR)"; dir="$${dir%/}"; \
 	if [ -e "$$dir/diskette" ]; then rm -f "$$dir/diskette" && echo "Removed $$dir/diskette"; else echo "No diskette in $$dir"; fi
@@ -65,3 +66,7 @@ uninstall:
 	rm -f "$$data/icons/hicolor/48x48/apps/diskette.png" "$$data/icons/hicolor/128x128/apps/diskette.png" "$$data/icons/hicolor/256x256/apps/diskette.png" "$$data/icons/hicolor/scalable/apps/diskette.svg"; \
 	if [ -d "$$data/applications" ] && command -v update-desktop-database >/dev/null 2>&1; then update-desktop-database "$$data/applications" >/dev/null 2>&1 || true; fi; \
 	if [ -d "$$data/icons/hicolor" ] && command -v gtk-update-icon-cache >/dev/null 2>&1; then gtk-update-icon-cache -q -t "$$data/icons/hicolor" >/dev/null 2>&1 || true; fi
+	@if [ -z "$(DESTDIR)" ]; then autostart="$${XDG_CONFIG_HOME:-$$HOME/.config}/autostart/diskette.desktop"; \
+	if [ -e "$$autostart" ]; then rm -f "$$autostart" && echo "Removed $$autostart"; fi; \
+	agent="$$HOME/Library/LaunchAgents/io.github.lioneil.diskette.tray.plist"; \
+	if [ -e "$$agent" ]; then rm -f "$$agent" && echo "Removed $$agent"; fi; fi

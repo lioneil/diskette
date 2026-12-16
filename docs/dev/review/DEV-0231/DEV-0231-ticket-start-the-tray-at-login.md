@@ -4,10 +4,10 @@ type: feature
 priority: Medium
 reporter: lioneil
 labels: [cli]
-points: 2
+points: 3
 parent: DEV-0157
 created: 2026-12-11T21:39:46+08:00
-updated: 2026-12-16T10:19:06+08:00
+updated: 2026-12-16T19:18:36+08:00
 rank: 210944
 sprint: SPRINT-0010
 assignee: lioneil
@@ -65,7 +65,7 @@ A login entry that cannot be written shows the error in a system notification an
 
 #### Live updates
 
-The item reads the login entry each time the menu opens, so a removal by hand shows.
+The item reads the login entry every 2 seconds, since the tray library has no hook for a menu opening, so an entry written or removed by hand or by `--login` shows within 2 seconds.
 
 #### CLI, MCP and API parity
 
