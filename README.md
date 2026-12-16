@@ -97,6 +97,14 @@ irm https://raw.githubusercontent.com/lioneil/diskette/main/install.ps1 | iex
 
 The script downloads the latest release for your system, checks it against the release's `checksums.txt` and installs `diskette` in `~/.local/bin`, or in `%LOCALAPPDATA%\Programs\diskette` on Windows. It changes no shell profile and no `PATH`, and when the folder is not on your `PATH`, it prints the folder to add. Run it again to upgrade.
 
+Once diskette is installed, it upgrades itself:
+
+```bash
+diskette self-update
+```
+
+It installs the latest release at the path you run it from, after checking the archive against the release's `checksums.txt`, and leaves the old diskette in place when anything fails. The `--version` flag installs a named release, such as `0.3.0-rc.1`, an older one included. Boards and the tray that run keep the old version until you restart them.
+
 Two environment variables change what it does:
 
 - `DISKETTE_VERSION` installs that version, such as `0.1.0`, in place of the latest one.
@@ -381,6 +389,7 @@ You can edit the files by hand. Every command picks up a hand edit. `diskette ch
 | `check` | Find problems in the ticket files and exit 1 when there is any |
 | `doctor` | Find problems in the ticket files, and repair the ones with one right answer with `--fix` |
 | `reindex` | Rebuild the index from the ticket files |
+| `self-update` | Replace diskette with the latest release, or the release `--version` names |
 
 Every command lists its flags with `--help`:
 
@@ -428,7 +437,6 @@ These features are planned and are not in the binary yet:
 - A wiki of linked pages beside the tickets, with history and search.
 - A burndown chart for the active sprint and a report of committed and completed points.
 - An Epics page that lists each epic with its tickets, and a `parent=` term for `diskette list`.
-- `diskette update`, which updates the binary in place.
 - Later: an AI chat on the board with your own API key.
 
 ## Development
