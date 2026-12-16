@@ -10,12 +10,33 @@
 4. Download the archive and check its SHA-256 against `checksums.txt`. A mismatch stops the run before anything is installed.
 5. Unpack `diskette` (`diskette.exe` on Windows) and install it by rename: the script copies it next to the old copy as `.diskette.new` (`diskette.exe.new` on Windows) and renames it into place, so an older copy stays whole until the new one replaces it. A failed or interrupted run leaves no partial file, no staged copy and no temporary folder.
 6. Run the installed diskette with its version flag and print its output as proof.
-7. When the install folder is not on `PATH`, print the folder to add. The scripts change no shell profile, no registry key and no `PATH`.
+7. Write the tray launcher, as the next section says.
+8. When the install folder is not on `PATH`, print the folder to add. The scripts change no shell profile, no registry key and no `PATH`.
 
 Two environment variables change the run:
 
 - `DISKETTE_VERSION` installs that version, such as `0.1.0` or `v0.1.0`, in place of the latest one. A pre-release always needs it.
 - `DISKETTE_INSTALL_DIR` installs in that folder. The default is `~/.local/bin`, or `%LOCALAPPDATA%\Programs\diskette` on Windows.
+
+## The tray launchers
+
+Each release archive holds an `icons` folder with `diskette-48.png`, `diskette-128.png`, `diskette-256.png` and `diskette.svg`. After the binary is in place, the script writes a launcher that starts `diskette tray` from the install folder, so a search of the system's apps finds Diskette. The page [tray.md](../tray.md) describes the tray.
+
+- **Linux.** `install.sh` writes `diskette.desktop` in `applications` and the icons in `icons/hicolor` (48, 128 and 256 px and the SVG), under `$XDG_DATA_HOME`, or `~/.local/share` when it is unset. It then refreshes the desktop and icon caches when `update-desktop-database` and `gtk-update-icon-cache` exist, and ignores a failure of either. `make install` writes the same files from `assets/app`, under `DATADIR`.
+- **macOS.** `install.sh` writes `~/Applications/Diskette.app`: an `Info.plist` with `LSUIElement`, a two-line shell script that runs `diskette tray`, and `diskette.icns`, which `sips` and `iconutil` build from the icons. It removes an older bundle first.
+- **Windows.** `install.ps1` saves `Diskette.lnk` in the Start menu's Programs folder, a shortcut to `diskette.exe tray` that opens minimized.
+
+An archive from before the tray has no `icons` folder, and `install.sh` writes no launcher for it. When `install.sh` cannot write a launcher, it prints a message on stderr and the install stays done, since the binary is already in place.
+
+`--uninstall` removes the launcher and leaves the binary. `install.sh --uninstall` prints each path it removed, or `No launcher is installed`. `install.ps1` has no flags when it runs through `irm | iex`, so `DISKETTE_UNINSTALL=1` in the environment does the same, and it prints the removed shortcut or `No launcher is installed`:
+
+```
+sh install.sh --uninstall
+```
+
+```
+$env:DISKETTE_UNINSTALL = "1"
+```
 
 Every error is one line on stderr and the script exits 1. The help flag of `install.sh` prints the comment block at the top of the file. It needs the script as a file: through a pipe, the script asks for a download.
 
