@@ -1,6 +1,7 @@
 // Package userdb is this user's own database, diskette.sqlite in the diskette folder of the user's config folder,
 // readable by the user alone. It holds the bearer tokens agents send to diskette serve's MCP endpoint, one per project
-// folder and team handle. The database also holds the boards running on this machine.
+// folder and team handle. The database also holds the boards running on this machine, and remembers the folders that
+// were served.
 package userdb
 
 import (
@@ -53,6 +54,10 @@ func Open(path string) (*DB, error) {
 		return nil, err
 	}
 	if _, err := db.Exec(`CREATE TABLE IF NOT EXISTS boards (folder TEXT PRIMARY KEY, name TEXT NOT NULL, key TEXT NOT NULL, url TEXT NOT NULL, host TEXT NOT NULL, port INTEGER NOT NULL, pid INTEGER NOT NULL, started TEXT NOT NULL, secret TEXT NOT NULL, log TEXT NOT NULL)`); err != nil {
+		db.Close()
+		return nil, err
+	}
+	if _, err := db.Exec(`CREATE TABLE IF NOT EXISTS folders (folder TEXT PRIMARY KEY, name TEXT NOT NULL, key TEXT NOT NULL, served TEXT NOT NULL)`); err != nil {
 		db.Close()
 		return nil, err
 	}
@@ -111,6 +116,55 @@ func (d *DB) Boards() ([]Board, error) {
 // the board that took its folder.
 func (d *DB) RemoveBoard(folder string, pid int) error {
 	_, err := d.db.Exec(`DELETE FROM boards WHERE folder = ? AND pid = ?`, folder, pid)
+	return err
+}
+
+// Folder is a folder a board was once served from.
+type Folder struct {
+	Folder string    `json:"folder"`
+	Name   string    `json:"name"`
+	Key    string    `json:"key"`
+	Served time.Time `json:"served"`
+}
+
+// AddFolder records f, replacing the row of its folder, and sets Served to now. The time is written in UTC so that
+// rows compare the same whatever time zone each was written in.
+func (d *DB) AddFolder(f Folder) error {
+	_, err := d.db.Exec(`INSERT INTO folders (folder, name, key, served) VALUES (?, ?, ?, ?)
+		ON CONFLICT (folder) DO UPDATE SET name = excluded.name, key = excluded.key, served = excluded.served`,
+		f.Folder, f.Name, f.Key, time.Now().UTC().Format(time.RFC3339Nano))
+	return err
+}
+
+// Folders returns the recorded folders, the most recently served first.
+func (d *DB) Folders() ([]Folder, error) {
+	rows, err := d.db.Query(`SELECT folder, name, key, served FROM folders`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var folders []Folder
+	for rows.Next() {
+		var f Folder
+		var served string
+		if err := rows.Scan(&f.Folder, &f.Name, &f.Key, &served); err != nil {
+			return nil, err
+		}
+		if f.Served, err = time.Parse(time.RFC3339Nano, served); err != nil {
+			return nil, err
+		}
+		folders = append(folders, f)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	sort.SliceStable(folders, func(i, j int) bool { return folders[i].Served.After(folders[j].Served) })
+	return folders, nil
+}
+
+// RemoveFolder deletes the row of folder.
+func (d *DB) RemoveFolder(folder string) error {
+	_, err := d.db.Exec(`DELETE FROM folders WHERE folder = ?`, folder)
 	return err
 }
 

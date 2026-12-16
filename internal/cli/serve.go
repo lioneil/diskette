@@ -180,6 +180,9 @@ func (a *app) serveCmd() *cobra.Command {
 					if err != nil {
 						a.warn("could not record this board in the list of running boards: " + err.Error())
 					}
+					if err := registry.AddFolder(userdb.Folder{Folder: folder, Name: name, Key: s.Config().Project.Key}); err != nil {
+						a.warn("could not record this folder in the list of served folders: " + err.Error())
+					}
 				}
 				watched := make(chan struct{})
 				go func() {
