@@ -32,6 +32,8 @@ var Version = "dev"
 
 // Execute runs the command line and returns the process exit code.
 func Execute(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
+	// A Windows update leaves the old binary beside the new one; remove it before anything else runs, --version and --help included.
+	cleanAfterUpdate()
 	a := &app{stdin: stdin, stdout: stdout, stderr: stderr}
 	root := &cobra.Command{
 		Use:           "diskette",
