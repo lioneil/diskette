@@ -457,44 +457,69 @@ Linux:
 
 macOS (needs you; a Mac, with the branch built by `make build` or `VERSION=0.0.0 make release`):
 
-13. Run `diskette tray`, open the menu bar icon's menu, and tick `Start at login`.
+13. In the repository folder, start the tray, then open the menu bar icon's menu and tick `Start at login`:
+
+    ```bash
+    ./diskette tray
+    ```
+
 14. Expect `~/Library/LaunchAgents/io.github.lioneil.diskette.tray.plist`, holding the binary's path and `tray`. macOS may show a "Background Items Added" notice.
 15. Pick Quit, log out and log in. Expect the menu bar icon, no Dock icon, and `Start at login` ticked.
 16. Untick it and expect the plist gone.
-17. Run this and expect `Start at login is on:` with the plist path:
+17. In the repository folder, run this and expect `Start at login is on:` with the plist path:
 
     ```bash
-    diskette tray --login on
+    ./diskette tray --login on
     ```
 
-18. Remove it with the uninstall:
+18. Remove it with the uninstall, in the same folder:
 
     ```bash
     sh install.sh --uninstall
     ```
 
     Expect `Removed /Users/<you>/Library/LaunchAgents/io.github.lioneil.diskette.tray.plist`.
+19. Run the command of step 17 again, then remove the entry with the Makefile, with a scratch prefix so no installed binary is touched:
+
+    ```bash
+    make uninstall PREFIX=/tmp/login-demo/prefix
+    ```
+
+    Expect `No diskette in /tmp/login-demo/prefix/bin` and `Removed /Users/<you>/Library/LaunchAgents/io.github.lioneil.diskette.tray.plist`.
 
 Windows (needs you; a Windows machine, with the branch built or a release archive):
 
-19. Run `diskette tray` in PowerShell, open the taskbar icon's menu, and tick `Start at login`.
-20. Run this and expect `"<path to diskette.exe>" tray`:
+20. In PowerShell, in the folder of `diskette.exe`, start the tray, then open the taskbar icon's menu and tick `Start at login`:
+
+    ```powershell
+    .\diskette.exe tray
+    ```
+
+21. Run this and expect `"<path to diskette.exe>" tray`:
 
     ```powershell
     Get-ItemPropertyValue -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name Diskette
     ```
 
-21. Untick it, and run the command of step 20 again: expect an error that the property does not exist.
-22. Tick it again, pick Quit, sign out and sign in.
-23. Expect the tray icon, a console window for under a second at most, and `Start at login` ticked.
-24. Open Task Manager's Startup apps page and expect `Diskette` listed as enabled.
-25. Remove it with the uninstall. In PowerShell, run:
+22. Untick it, and run the command of step 21 again: expect an error that the property does not exist.
+23. Tick it again, pick Quit, sign out and sign in.
+24. Expect the tray icon, a console window for under a second at most, and `Start at login` ticked.
+25. Open Task Manager's Startup apps page and expect `Diskette` listed as enabled.
+26. US-2: on that page, select `Diskette` and pick Disable. Open the tray menu after a few seconds and expect `Start at login` without a check mark.
+27. Tick `Start at login` in the tray menu. Close Task Manager and open its Startup apps page again: expect `Diskette` listed as enabled.
+28. Remove it with the uninstall. In PowerShell, set the variable:
 
     ```powershell
     $env:DISKETTE_UNINSTALL = '1'
     ```
 
-    Then run `install.ps1`, and expect `Removed HKCU:\Software\Microsoft\Windows\CurrentVersion\Run\Diskette`.
+    Then run the script from the folder that holds it:
+
+    ```powershell
+    .\install.ps1
+    ```
+
+    Expect `Removed HKCU:\Software\Microsoft\Windows\CurrentVersion\Run\Diskette`.
 
 ### Cleanup
 
