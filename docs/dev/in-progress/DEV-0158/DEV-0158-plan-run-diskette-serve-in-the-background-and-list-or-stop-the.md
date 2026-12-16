@@ -21,7 +21,7 @@
 
 - Modify: `internal/userdb/userdb.go`: `Open` creates a `boards` table beside `mcp_tokens`; new type `Board` and methods `AddBoard`, `Boards`, `RemoveBoard`.
   - Reuse: the existing `DB` and its single connection with `busy_timeout(5000)` and `_txlock=immediate` (`Open`), which already serialize concurrent writers.
-  - Tests: core, a new `internal/userdb/userdb_test.go` (no test file exists there today).
+  - Tests: core, extends `internal/userdb/userdb_test.go`, beside its token and file mode tests.
   - Layers: storage only.
 - Modify: `internal/httpserver/server.go`: new method `EnableShutdown(secret string, stop func())` registering `POST /api/v1/shutdown`, mirroring how `EnableMCP` (in `mcp.go`) adds a route after `New`.
   - Reuse: `writeJSON` and `api.ErrorEnvelope` for the 403, as `ServeHTTP` writes its forbidden write.
