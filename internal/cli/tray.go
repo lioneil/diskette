@@ -95,7 +95,7 @@ func (a *app) setLogin(value string) error {
 	}
 	path, err := loginPath()
 	if err != nil {
-		return fail.New(fail.Internal, "could not find the login entry: "+err.Error(), "")
+		return fail.New(fail.Internal, "could not find the login entry: "+err.Error(), loginPathHint)
 	}
 	on := value == "on"
 	if on {
@@ -123,6 +123,9 @@ func (a *app) setLogin(value string) error {
 	return nil
 }
 
+// loginPathHint is the hint for a login entry whose place could not be found.
+const loginPathHint = "set HOME, or XDG_CONFIG_HOME on Linux"
+
 // loginHint is the hint for an entry at path that could not be written or removed.
 func loginHint(path string) string {
 	if runtime.GOOS == "windows" {
@@ -147,8 +150,9 @@ type trayMenu struct {
 	startingMu sync.Mutex
 	// exe is the path of this binary, which the login entry runs. It is empty when the path could not be found.
 	exe string
-	// login and loginItem are the state of the Start at login item, under loginMu. The library adds a removed item
-	// again when its state changes, so only the item of the current menu is ever touched.
+	// login and loginItem are the state of the Start at login item, under loginMu. The library's update skips an item
+	// that is no longer in the menu, and only a state change that races ResetMenu could add the old item to the new
+	// menu, so rebuild holds loginMu from before ResetMenu until loginItem is the new item.
 	login     bool
 	loginItem *systray.MenuItem
 	loginMu   sync.Mutex
@@ -223,8 +227,9 @@ func (t *trayMenu) refresh(force bool) {
 }
 
 // rebuild replaces the menu: each running board with Open, Copy link and Stop, the first folders served before that no
-// board runs with Start, and Quit.
+// board runs with Start, a separator, the Start at login item and Quit.
 func (t *trayMenu) rebuild(boards []userdb.Board, folders []userdb.Folder) {
+	t.loginMu.Lock()
 	systray.ResetMenu()
 	if t.done != nil {
 		close(t.done)
@@ -279,7 +284,6 @@ func (t *trayMenu) rebuild(boards []userdb.Board, folders []userdb.Folder) {
 		systray.AddMenuItem("No boards yet: run diskette up in a project folder", "").Disable()
 	}
 	systray.AddSeparator()
-	t.loginMu.Lock()
 	t.loginItem = systray.AddMenuItemCheckbox("Start at login", "", t.login)
 	login := t.loginItem
 	t.loginMu.Unlock()
@@ -317,20 +321,26 @@ func (t *trayMenu) listen(item *systray.MenuItem, done <-chan struct{}, handle f
 // toggleLogin turns the login entry off when it is on and on when it is off, and sets the check mark to what the entry
 // is afterwards, whether or not the change worked.
 func (t *trayMenu) toggleLogin() {
+	var title, reason, hint string
 	t.loginMu.Lock()
-	defer t.loginMu.Unlock()
-	path, _ := loginPath()
-	if t.login {
+	path, perr := loginPath()
+	if perr != nil {
+		title, reason, hint = "Could not find the login entry", perr.Error(), loginPathHint
+	} else if t.login {
 		if err := loginOff(); err != nil {
-			notify("Could not turn off Start at login", err.Error(), loginHint(path))
+			title, reason, hint = "Could not turn off Start at login", err.Error(), loginHint(path)
 		}
 	} else if t.exe == "" {
-		notify("Could not turn on Start at login", "could not find the diskette binary", "")
+		title, reason, hint = "Could not turn on Start at login", "could not find the diskette binary", "run diskette tray --login on in a terminal"
 	} else if err := loginOn(t.exe); err != nil {
-		notify("Could not turn on Start at login", err.Error(), loginHint(path))
+		title, reason, hint = "Could not turn on Start at login", err.Error(), loginHint(path)
 	}
 	t.login = loginEnabled()
 	t.markLogin()
+	t.loginMu.Unlock()
+	if title != "" {
+		notify(title, reason, hint)
+	}
 }
 
 // syncLogin sets the check mark to the entry, which another process may have written or removed.

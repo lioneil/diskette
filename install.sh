@@ -137,7 +137,7 @@ EOF
 	return 0
 }
 
-# Removes the launcher this system gets and prints each path it removed. The binary stays.
+# Removes the launcher this system gets and the login entry that starts the tray, and prints each path it removed. The binary stays.
 uninstall_launchers() {
 	removed=0
 	if [ "$1" = linux ]; then

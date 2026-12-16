@@ -9,22 +9,29 @@ The tray runs in the foreground until Quit. `up` starts it in the background thr
 - **One tray per user.** `diskette tray` takes an exclusive lock on `tray.lock` in the diskette folder of the user config folder, the folder `userdb.Path` names. A second tray prints `the tray is already running` and exits 0. `up` checks the same lock first and releases it before it starts the tray, which takes the lock itself.
 - **The `boards` and `folders` tables.** `serve` records each board in the `boards` table of the per-user database and each folder it serves in the `folders` table, which keeps the folder after the board stops. The tray reads both tables every 2 seconds and rebuilds the menu with `ResetMenu` only when the rows changed. The library has no hook for a menu opening, so the tray never rebuilds on one.
 - **Liveness.** Every 15 seconds the tray probes each board through `liveBoards`, which deletes the rows of boards that no longer answer, and drops the folders whose configuration file is gone. The tray does the same once when it starts, so a tray started after a reboot lists no dead board. A board stopped from a terminal removes its own row, so it leaves the menu within 2 seconds, and a board that died leaves its row until the next probe.
-- **The menu.** Each running board is an item titled with its name, key and address, with the submenu Open, Copy link and Stop. Below a separator come up to 10 folders served before that no board runs, each as Start, then Quit. With nothing to list, the menu shows a disabled line that says to run `diskette up` in a project folder. The tooltip counts the running boards.
+- **The menu.** Each running board is an item titled with its name, key and address, with the submenu Open, Copy link and Stop. Below a separator come up to 10 folders served before that no board runs, each as Start. A separator, the Start at login check item and Quit end the menu. With nothing to list, the menu shows a disabled line that says to run `diskette up` in a project folder. The tooltip counts the running boards.
 - **Start.** The Start item calls `startBoard`, the function `up` also uses: a detached `serve` with no flags, its log in `logs/`, and a wait until the board answers. A second click on Start for a folder whose Start still runs does nothing.
 - **Failures.** A failed Start, Stop, Copy link or Open shows a desktop notification from the app `Diskette`, titled with what failed (`Could not start <name>`). The body is the reason and then the hint, each as a sentence, since GNOME shows a body as one run of text.
 - **Clicks.** A left click opens the menu on every system, so the tray sets no tap handler. After a handler finishes, the loop reads the rows again at once. The listeners of the old items stop when the menu is rebuilt, and when the library closes a removed item's channel.
 
 ## Start at login
 
-The menu's Start at login item is a check item, and `diskette tray --login on|off` does the same from a terminal. It writes or removes one login entry that runs `diskette tray` with no board started and nothing loaded, so no `launchctl` runs. The entry is the only state: the item is ticked when the entry exists, and nothing else records it.
+The menu's Start at login item is a check item, and the flag `--login` does the same from a terminal:
+
+```
+diskette tray --login on
+diskette tray --login off
+```
+
+It writes or removes one login entry that runs the tray. Ticking or unticking starts no tray and loads nothing, so the entry takes effect at the next login. The entry is the only state: the item is ticked when the entry exists, and nothing else records it.
 
 - **Linux.** `$XDG_CONFIG_HOME/autostart/diskette.desktop`, or `~/.config/autostart/diskette.desktop`, with `Exec="<binary>" tray`, `Icon=diskette`, `Terminal=false`, `NoDisplay=true` and `X-GNOME-Autostart-enabled=true`.
 - **macOS.** `~/Library/LaunchAgents/io.github.lioneil.diskette.tray.plist`, with the label `io.github.lioneil.diskette.tray`, the binary and `tray` as its arguments, `RunAtLoad` set, and `LimitLoadToSessionType` set to `Aqua`. Its output goes to `logs/tray.log` beside the board registry.
 - **Windows.** The string value `Diskette` under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, holding `"<binary>" tray`.
 
-The entry names the binary that ticked it, by the absolute path `os.Executable` returned. After the binary moves, untick the item and tick it again to write the new path. On Linux, switching the entry off in GNOME's Startup Applications sets `X-GNOME-Autostart-enabled=false`, which unticks the item. A failed toggle shows a notification, `Could not turn on Start at login` or `Could not turn off Start at login`, with a hint that names the folder or key that could not be written.
+The entry names the binary that ticked it, by the absolute path `os.Executable` returned. After the binary moves, untick the item and tick it again to write the new path. On Linux, switching the entry off in GNOME's Startup Applications sets `X-GNOME-Autostart-enabled=false`, which unticks the item. On Windows, switching Diskette off on Task Manager's Startup apps page keeps the `Run` value and writes a value of the same name under `HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run`, which unticks the item; ticking it again removes that value. On macOS 13 and later, switching Diskette off under System Settings, General, Login Items, Allow in the Background keeps the LaunchAgent file, so the item stays ticked; untick it in the menu as well. A failed toggle shows a notification, `Could not turn on Start at login` or `Could not turn off Start at login`, with a hint that names the folder or key that could not be written.
 
-`install.sh --uninstall`, `install.ps1` with `DISKETTE_UNINSTALL=1` and `make uninstall` remove the entry. `make uninstall` leaves it alone when `DESTDIR` is set, since a packaging run holds no login entry.
+The uninstall steps remove the entry: the script `install.sh` with the flag `--uninstall`, the script `install.ps1` with the variable `DISKETTE_UNINSTALL` set to 1, and the target `uninstall` of the `Makefile`, which removes the autostart file on Linux and the LaunchAgent on macOS. The target leaves the entry alone when `DESTDIR` is set, since a packaging run holds no login entry.
 
 ## Linux
 

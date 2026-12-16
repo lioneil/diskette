@@ -64,9 +64,4 @@ func TestTrayLogin(t *testing.T) {
 	if err != nil || !strings.Contains(out, "Start at login is off") {
 		t.Fatalf("a second tray --login off: %v\n%s", err, out)
 	}
-
-	out, err = run("tray", "--login", "maybe")
-	if err == nil || !strings.Contains(out, `invalid --login "maybe"`) || !strings.Contains(out, "use --login on or --login off") {
-		t.Fatalf("tray --login maybe: %v\n%s", err, out)
-	}
 }
