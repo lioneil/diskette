@@ -181,14 +181,14 @@ The command works end to end on Linux and macOS and on Windows, with its tests. 
   func (a *app) infoHint(message, hint string)
   ```
 
-- [ ] **Step 1: Add the dependency.** In `/storage/development/lioneil/diskette`, run:
+- [x] **Step 1: Add the dependency.** In `/storage/development/lioneil/diskette`, run:
 
   ```
   go -C /storage/development/lioneil/diskette get golang.org/x/mod
   ```
 
   `go.mod` then lists `golang.org/x/mod` as a direct requirement once `selfupdate.go` imports `golang.org/x/mod/semver`; run `go -C /storage/development/lioneil/diskette mod tidy` after Step 4 and keep only the `go.mod` and `go.sum` lines for `golang.org/x/mod`.
-- [ ] **Step 2: Write the tests** in `internal/cli/selfupdate_test.go`. Helpers first:
+- [x] **Step 2: Write the tests** in `internal/cli/selfupdate_test.go`. Helpers first:
   - `type fakeRelease struct{ latest string; wrongSum, noPlatform, missing bool; archiveRequests atomic.Int32; requests atomic.Int32 }` and `func serveRelease(t *testing.T, r *fakeRelease, binary string) string`, which starts an `httptest.NewServer` and returns its URL. The handler counts every request in `requests`. It serves `/latest/download/checksums.txt` and `/download/v<latest>/checksums.txt` as `<sha256 hex>  diskette_<latest>_<runtime.GOOS>_<runtime.GOARCH>.<ext>` (plus a line for another platform, `diskette_<latest>_plan9_amd64.tar.gz`), `/download/v<latest>/<archive>` as the archive (counting `archiveRequests`), and answers 404 for every checksums request when `missing` is set. With `wrongSum` the line holds the sum of other bytes; with `noPlatform` the platform line is left out. A request for another version's `checksums.txt` answers 404.
   - `func buildArchive(t *testing.T, binary string) []byte` returns a `tar.gz` holding a file `diskette` with the content `binary` (mode 0755) and a file `README.md`, or a `zip` holding `diskette.exe` and `README.md` when `runtime.GOOS` is `windows`.
   - `func setupUpdate(t *testing.T, running, url string) string`: sets `Version = running`, `releasesURL = url` and `selfPath` to return `<dir>/diskette` where `dir := t.TempDir()` holds that file with the content `old binary` (mode 0755), sets `t.Setenv` for `HOME`, `XDG_CONFIG_HOME` and `AppData` to a second temporary folder (the board registry the hint check opens), restores the three package variables with `t.Cleanup`, and returns the path.
@@ -201,8 +201,8 @@ The command works end to end on Linux and macOS and on Windows, with its tests. 
   - `TestSelfUpdateRefusesADevBuild`: running `dev`; exit 2, stderr holds `error: this diskette was built from source` and `hint: run git pull and make build in its repository`; `requests` is 0 (no request of any kind).
   - `TestSelfUpdateHintsWhenTheTrayRuns`: a good update with `tray.lock` held: the test first calls `openBoards()` and closes the database, so the registry file exists; `userdb.Path()` gives the registry path; `lock.TryAcquire(filepath.Join(filepath.Dir(path), "tray.lock"))` returns the lock for the test to hold, released with `t.Cleanup`. Stdout then ends with the line `hint: running boards and the tray keep diskette 0.1.0 until they restart`. A run with no lock held prints no `hint:` line.
   - In `internal/cli/badge_test.go`, one row of the table: `{"plain info with a hint", false, true, badgeInfo, "Updated diskette 0.1.0 to 0.2.0", "restart the boards", "Updated diskette 0.1.0 to 0.2.0\nhint: restart the boards\n"}`, with the columns the neighboring rows use.
-- [ ] **Step 3: Implement `badge.go`.** In `writeBadge`'s plain `badgeInfo` branch, after printing the message, print `hint: ` and the hint when the hint is not empty. Add `infoHint` beside `info`, calling `a.badge(a.stdout, badgeInfo, message, hint)`.
-- [ ] **Step 4: Implement `selfupdate.go`.** `selfUpdateCmd` has `Use: "self-update"`, `Short: "Replace diskette with the latest release"`, a `Long` that says it installs the latest release, or the release `--version` names (older ones and release candidates included), at the path it runs from; checks the archive's SHA-256 against the release's `checksums.txt`; refuses a source build, a folder it cannot write to and a bad download with the installed diskette left as it was; and says running boards and the tray keep the old version until they restart. `Args: args(0, "self-update [--version V]")`, the flag `c.Flags().StringVar(&requested, "version", "", "install this version, such as 0.3.0-rc.1, in place of the latest release")`, and `RunE` calls `a.selfUpdate(strings.TrimPrefix(requested, "v"))`. `selfUpdate` runs these steps in order and returns the first error:
+- [x] **Step 3: Implement `badge.go`.** In `writeBadge`'s plain `badgeInfo` branch, after printing the message, print `hint: ` and the hint when the hint is not empty. Add `infoHint` beside `info`, calling `a.badge(a.stdout, badgeInfo, message, hint)`.
+- [x] **Step 4: Implement `selfupdate.go`.** `selfUpdateCmd` has `Use: "self-update"`, `Short: "Replace diskette with the latest release"`, a `Long` that says it installs the latest release, or the release `--version` names (older ones and release candidates included), at the path it runs from; checks the archive's SHA-256 against the release's `checksums.txt`; refuses a source build, a folder it cannot write to and a bad download with the installed diskette left as it was; and says running boards and the tray keep the old version until they restart. `Args: args(0, "self-update [--version V]")`, the flag `c.Flags().StringVar(&requested, "version", "", "install this version, such as 0.3.0-rc.1, in place of the latest release")`, and `RunE` calls `a.selfUpdate(strings.TrimPrefix(requested, "v"))`. `selfUpdate` runs these steps in order and returns the first error:
   1. `Version == "dev"`: `fail.New(fail.Validation, "this diskette was built from source", "run git pull and make build in its repository")`.
   2. `path, err := selfPath()`, an error is `fail.Internal` with `could not find the diskette program: <reason>` and the hint `run diskette self-update from the installed diskette`. `dir := filepath.Dir(path)`; `writableFolder(dir)` failing returns the folder error of the Global constraints. `writableFolder` makes the file with `os.CreateTemp(dir, ".diskette-write-*")`, closes it and removes it.
   3. `client := newUpdateClient()`. The URL is `releasesURL + "/latest/download/checksums.txt"`, or `releasesURL + "/download/v" + requested + "/checksums.txt"`. `fetch` returning `errNoRelease` gives the NotFound error (`release <requested> was not found`, or `no release was found`); any other error gives the Internal network error. `findRelease(sums, runtime.GOOS, runtime.GOARCH)` returning false gives the NotFound no-archive error.
@@ -212,8 +212,8 @@ The command works end to end on Linux and macOS and on Windows, with its tests. 
   7. `message := "Updated diskette " + Version + " to " + rel.version`; when `oldVersionRuns()` is true, `a.infoHint(message, "running boards and the tray keep diskette "+Version+" until they restart")`, otherwise `a.info(message)`.
 
   `newUpdateClient` clones `http.DefaultTransport.(*http.Transport)` and sets `ResponseHeaderTimeout = updateResponseWait`. `fetch` uses `client.Get`, returns `errNoRelease` for status 404, `fmt.Errorf("HTTP %d", status)` for any other status that is not 200, and `io.ReadAll(resp.Body)` otherwise. `findRelease` reads each line with `strings.Fields`, takes lines of two fields whose name starts with `diskette_` and ends with `archiveSuffix(goos, goarch)`, and the version is the name without the prefix and the suffix, as `install.sh` computes it. `verifyArchive` compares the lower-case hex of `sha256.Sum256(data)` with `strings.EqualFold`. `unpackBinary` reads the member named `diskette` (`diskette.exe` for `windows`) with `archive/tar` over `gzip.NewReader`, or `archive/zip` over `zip.NewReader(bytes.NewReader(data), int64(len(data)))`, writes it with `os.OpenFile(staged, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0o755)`, calls `os.Chmod(staged, 0o755)` so a umask does not narrow the mode, and returns `errors.New("the archive has no " + member)` when the member is missing. `oldVersionRuns` first calls `boardsDBPath()` and returns false when that file does not exist (`os.Stat` fails), so an update never creates the user's board registry or `tray.lock`; a tray or a board always creates the registry before it runs. Otherwise it opens `openBoards()`, returns true when `liveBoards(db)` lists a board, and otherwise returns true when `lock.TryAcquire(filepath.Join(filepath.Dir(dbPath), "tray.lock"))` returns `got` false with no error (calling `Release` when it got the lock); any error says false.
-- [ ] **Step 5: Implement `selfupdate_unix.go`** (`//go:build !windows`): `swapBinary` is `return os.Rename(staged, target)`; `cleanAfterUpdate` is empty. In `root.go`, add `a.selfUpdateCmd()` to `root.AddCommand(...)` after `a.sequenceCmd()`.
-- [ ] **Step 6: Run the tests.**
+- [x] **Step 5: Implement `selfupdate_unix.go`** (`//go:build !windows`): `swapBinary` is `return os.Rename(staged, target)`; `cleanAfterUpdate` is empty. In `root.go`, add `a.selfUpdateCmd()` to `root.AddCommand(...)` after `a.sequenceCmd()`.
+- [x] **Step 6: Run the tests.**
 
   ```
   go -C /storage/development/lioneil/diskette test ./internal/cli -run 'TestSelfUpdate|TestWriteBadge' -count=1
@@ -229,7 +229,7 @@ The command works end to end on Linux and macOS and on Windows, with its tests. 
   go -C /storage/development/lioneil/diskette vet ./internal/cli
   ```
 
-- [ ] **Step 7: Commit.** `feat: add self-update to replace diskette with a release`
+- [x] **Step 7: Commit.** `feat: add self-update to replace diskette with a release`
 
 ### Task 2: The Windows swap and cleanup
 
@@ -256,13 +256,13 @@ The command works end to end on Linux and macOS and on Windows, with its tests. 
   func cleanAfterUpdate()
   ```
 
-- [ ] **Step 1: Write the test** in `internal/cli/selfupdate_windows_test.go` (`//go:build windows`):
+- [x] **Step 1: Write the test** in `internal/cli/selfupdate_windows_test.go` (`//go:build windows`):
   - `TestHoldProcess`: when the environment variable `DISKETTE_TEST_HOLD` is empty it calls `t.Skip`; otherwise it reads standard input until it closes (`io.Copy(io.Discard, os.Stdin)`). It is the program the next test starts.
   - `TestSwapWhileRunning`: `dir := t.TempDir()`; copy `os.Args[0]` to `filepath.Join(dir, "diskette.exe")`; start that copy with `exec.Command(target, "-test.run=^TestHoldProcess$")`, the environment `DISKETTE_TEST_HOLD=1`, and a pipe from `cmd.StdinPipe()`; write `new binary` to `filepath.Join(dir, ".diskette.new")`; `swapBinary(staged, target)` returns nil while the copy runs; reading `target` gives `new binary`; `target + ".old"` exists. Set `selfPath` to return `target` (restore it with `t.Cleanup`). `cleanAfterUpdate()` while the copy runs leaves `target + ".old"` in place. Close the pipe, `cmd.Wait()`, then poll for up to 5 seconds, calling `cleanAfterUpdate()` each 100 ms, until `target + ".old"` no longer exists; failing the poll is `t.Fatal`.
   - `TestSwapPutsTheOldBinaryBack`: a `staged` path that does not exist and a `target` file holding `old binary`; `swapBinary` returns an error, `target` holds `old binary` again, and `target + ".old"` is gone.
-- [ ] **Step 2: Implement `selfupdate_windows.go`.** `swapBinary`: `old := target + ".old"`; `os.Remove(old)` ignoring its error (a missing file is the usual case; one that is still open stays, and the rename after it then fails with the error returned); `os.Rename(target, old)`, an error is returned; `os.Rename(staged, target)`, and on an error `os.Rename(old, target)` and return the first error. `cleanAfterUpdate`: `path, err := selfPath()`, return on an error, then `os.Remove(path + ".old")` ignoring the result.
-- [ ] **Step 3: Call the cleanup first.** In `Execute` in `internal/cli/root.go`, add `cleanAfterUpdate()` as the first statement, with the comment `// A Windows update leaves the old binary beside the new one; remove it before anything else runs, --version and --help included.`
-- [ ] **Step 4: Check the build on each system.**
+- [x] **Step 2: Implement `selfupdate_windows.go`.** `swapBinary`: `old := target + ".old"`; `os.Remove(old)` ignoring its error (a missing file is the usual case; one that is still open stays, and the rename after it then fails with the error returned); `os.Rename(target, old)`, an error is returned; `os.Rename(staged, target)`, and on an error `os.Rename(old, target)` and return the first error. `cleanAfterUpdate`: `path, err := selfPath()`, return on an error, then `os.Remove(path + ".old")` ignoring the result.
+- [x] **Step 3: Call the cleanup first.** In `Execute` in `internal/cli/root.go`, add `cleanAfterUpdate()` as the first statement, with the comment `// A Windows update leaves the old binary beside the new one; remove it before anything else runs, --version and --help included.`
+- [x] **Step 4: Check the build on each system.**
 
   ```
   go -C /storage/development/lioneil/diskette build ./...
@@ -277,7 +277,7 @@ The command works end to end on Linux and macOS and on Windows, with its tests. 
   ```
 
   The Windows test itself runs on the `windows-latest` job of `ci.yml`, started by hand on the branch (Testing, Verification).
-- [ ] **Step 5: Commit.** `feat: swap the binary aside on Windows while diskette runs`
+- [x] **Step 5: Commit.** `feat: swap the binary aside on Windows while diskette runs`
 
 ### Testing
 
