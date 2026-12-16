@@ -14,6 +14,18 @@ The tray runs in the foreground until Quit. `up` starts it in the background thr
 - **Failures.** A failed Start, Stop, Copy link or Open shows a desktop notification from the app `Diskette`, titled with what failed (`Could not start <name>`). The body is the reason and then the hint, each as a sentence, since GNOME shows a body as one run of text.
 - **Clicks.** A left click opens the menu on every system, so the tray sets no tap handler. After a handler finishes, the loop reads the rows again at once. The listeners of the old items stop when the menu is rebuilt, and when the library closes a removed item's channel.
 
+## Start at login
+
+The menu's Start at login item is a check item, and `diskette tray --login on|off` does the same from a terminal. It writes or removes one login entry that runs `diskette tray` with no board started and nothing loaded, so no `launchctl` runs. The entry is the only state: the item is ticked when the entry exists, and nothing else records it.
+
+- **Linux.** `$XDG_CONFIG_HOME/autostart/diskette.desktop`, or `~/.config/autostart/diskette.desktop`, with `Exec="<binary>" tray`, `Icon=diskette`, `Terminal=false`, `NoDisplay=true` and `X-GNOME-Autostart-enabled=true`.
+- **macOS.** `~/Library/LaunchAgents/io.github.lioneil.diskette.tray.plist`, with the label `io.github.lioneil.diskette.tray`, the binary and `tray` as its arguments, `RunAtLoad` set, and `LimitLoadToSessionType` set to `Aqua`. Its output goes to `logs/tray.log` beside the board registry.
+- **Windows.** The string value `Diskette` under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, holding `"<binary>" tray`.
+
+The entry names the binary that ticked it, by the absolute path `os.Executable` returned. After the binary moves, untick the item and tick it again to write the new path. On Linux, switching the entry off in GNOME's Startup Applications sets `X-GNOME-Autostart-enabled=false`, which unticks the item. A failed toggle shows a notification, `Could not turn on Start at login` or `Could not turn off Start at login`, with a hint that names the folder or key that could not be written.
+
+`install.sh --uninstall`, `install.ps1` with `DISKETTE_UNINSTALL=1` and `make uninstall` remove the entry. `make uninstall` leaves it alone when `DESTDIR` is set, since a packaging run holds no login entry.
+
 ## Linux
 
 The panel needs a tray host: a program on the session bus that owns `org.kde.StatusNotifierWatcher`. GNOME has none, so it needs the AppIndicator extension. With no host the tray prints the warning `no system tray is available`, with its hint, and goes on, because the library registers the icon when a host appears.
