@@ -4,7 +4,9 @@ A release is a version tag pushed to GitHub. The tag starts a workflow that buil
 
 ## How a release is built
 
-Pushing a tag that starts with `v` runs `.github/workflows/release.yml`. The `build` job runs GoReleaser, which builds the web board, generates the third-party notices and compiles six binaries (Linux, macOS and Windows, each for amd64 and arm64). Each binary goes into an archive with `LICENSE`, `README.md` and `THIRD-PARTY-NOTICES.txt`, and a `checksums.txt` file lists the SHA-256 of every archive.
+Pushing a tag that starts with `v` runs `.github/workflows/release.yml`. The `checks` job runs first: it calls `ci.yml`, which runs the web checks and the Go checks on Linux, macOS and Windows, and nothing is built when one fails. A failure there asks for a fix on `main`, then deleting the tag, locally and on GitHub, and pushing it again.
+
+The `build` job runs GoReleaser, which builds the web board, generates the third-party notices and compiles six binaries (Linux, macOS and Windows, each for amd64 and arm64). Each binary goes into an archive with `LICENSE`, `README.md` and `THIRD-PARTY-NOTICES.txt`, and a `checksums.txt` file lists the SHA-256 of every archive.
 
 Six `smoke` jobs then unpack one archive each on a runner of its own platform and run `--version`, `init`, `new`, `move` and `list`. The `publish` job creates the release only when all six pass, and it checks that the release holds exactly seven files: the six archives and `checksums.txt`. The archives are named `diskette_<version>_<os>_<arch>`, with a `.tar.gz` extension and a `.zip` extension on Windows.
 

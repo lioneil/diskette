@@ -1,8 +1,15 @@
 name: dependabot-merge
 
-# Runs on every pull request and turns on auto-merge for a Dependabot patch or minor bump, which GitHub completes once the required checks pass.
+# Runs only for a pull request that changes a file Dependabot updates, since GitHub matches the paths filter against the whole diff of the pull request. It turns on auto-merge for a Dependabot patch or minor bump, which GitHub completes once the required checks pass.
 # The wait for checks depends on the required checks of the main rulesets in .github/rulesets, so read a change to them against this file.
-on: pull_request
+on:
+  pull_request:
+    paths:
+      - go.mod
+      - go.sum
+      - web/package.json
+      - web/package-lock.json
+      - .github/workflows/**
 
 permissions: {}
 

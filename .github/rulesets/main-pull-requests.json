@@ -33,9 +33,7 @@
         "strict_required_status_checks_policy": true,
         "required_status_checks": [
           { "context": "web" },
-          { "context": "test (ubuntu-latest)" },
-          { "context": "test (macos-latest)" },
-          { "context": "test (windows-latest)" }
+          { "context": "test (ubuntu-latest)" }
         ]
       }
     }

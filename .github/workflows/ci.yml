@@ -1,9 +1,10 @@
 name: ci
 
-# Runs on every pull request, and when started by hand from the Actions tab, on Linux, macOS and Windows.
+# On a pull request it runs the web checks and the Go checks on Linux. Started by hand from the Actions tab, or called by the release workflow, it runs the Go checks on Linux, macOS and Windows.
 on:
   pull_request:
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
@@ -61,7 +62,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: ${{ github.event_name == 'pull_request' && fromJSON('["ubuntu-latest"]') || fromJSON('["ubuntu-latest", "macos-latest", "windows-latest"]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     defaults:
@@ -95,7 +96,9 @@ jobs:
         if: runner.os == 'Linux'
         run: shellcheck install.sh
 
-      - name: Lint the Windows install script
-        if: runner.os == 'Windows'
+      - name: Lint the PowerShell install script
+        if: runner.os == 'Linux'
         shell: pwsh
-        run: Invoke-ScriptAnalyzer -Path install.ps1 -EnableExit
+        run: |
+          if (-not (Get-Module -ListAvailable PSScriptAnalyzer)) { Install-Module PSScriptAnalyzer -Scope CurrentUser -Force }
+          Invoke-ScriptAnalyzer -Path install.ps1 -EnableExit

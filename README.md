@@ -439,7 +439,7 @@ Build the binary with the web board embedded:
 make build
 ```
 
-Run `make hooks` once per clone. Before every push the hook checks the ticket files and lints the web board, and it refuses a direct push to `main` that changes anything outside `docs/`, `.diskette/` and the Markdown files at the root. Every other change goes through a pull request, which CI checks on Linux, macOS and Windows.
+Run `make hooks` once per clone. Before every push the hook checks the ticket files and lints the web board, and it refuses a direct push to `main` that changes anything outside `docs/`, `.diskette/` and the Markdown files at the root. Every other change goes through a pull request, which CI checks on Linux. A release is checked on Linux, macOS and Windows before it is built.
 
 Dependabot opens its weekly updates as pull requests, and a patch or minor update merges by itself once the checks pass. `main` takes a pull request only when it is up to date, so when several updates arrive together, each one left behind after the first merge needs the Update branch button on its pull request, or this comment:
 

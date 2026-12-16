@@ -21,7 +21,7 @@ Every error is one line on stderr and the script exits 1. The help flag of `inst
 
 ## How they are checked
 
-The `test` job of the pull request checks lints each script: ShellCheck on Linux for `install.sh`, and PSScriptAnalyzer on Windows for `install.ps1`.
+The `test` job of the pull request checks lints each script: ShellCheck for `install.sh`, and PSScriptAnalyzer for `install.ps1`. Both run on Linux, in `test (ubuntu-latest)` on a pull request.
 
 After every release is published, the `install` jobs of `release.yml` run both scripts twice against it, on the six platforms of the release. The second run proves that an install replaces an older one. The Windows job also checks that the fourth line of each run is the release's version.
 
