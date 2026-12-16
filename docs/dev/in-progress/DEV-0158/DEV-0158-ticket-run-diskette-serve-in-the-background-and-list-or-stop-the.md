@@ -6,7 +6,7 @@ reporter: lioneil
 labels: [cli]
 points: 5
 created: 2026-11-14T23:23:20+08:00
-updated: 2026-12-16T10:19:06+08:00
+updated: 2026-12-16T10:22:33+08:00
 parent: DEV-0157
 links: {blocks: [DEV-0159, DEV-0230]}
 rank: 152576
@@ -82,7 +82,7 @@ Unchanged: a background board watches the ticket files as a foreground one does.
 
 #### CLI, MCP and API parity
 
-CLI: `up`, `boards` and `down`; `serve` stays the foreground command. API: `GET /api/v1/servers` lists the registry for the app bar menu (DEV-0159), answered to requests from this machine only. MCP: N/A, the MCP tools run inside one board and an agent runs the CLI.
+CLI: `up`, `boards` and `down`; `serve` stays the foreground command. API: `POST /api/v1/shutdown`, with the board's stop secret, which `down` sends; `GET /api/v1/servers`, which lists the registry for the app bar menu, moved to DEV-0159 on 2026-12-16, since that menu is its only caller. MCP: N/A, the MCP tools run inside one board and an agent runs the CLI.
 
 #### Bulk operations
 

@@ -77,7 +77,7 @@ The list refreshes while the menu is open; a board started or stopped from the C
 
 #### CLI, MCP and API parity
 
-CLI: `diskette serve list` and `diskette serve stop` (DEV-0158). API: `GET /api/v1/servers` and a stop route, local requests only. MCP: N/A, the tools run inside one board.
+CLI: `diskette boards` and `diskette down` (DEV-0158). API: `GET /api/v1/servers`, which this ticket adds over DEV-0158's registry (moved here from DEV-0158 on 2026-12-16), and a stop that sends DEV-0158's `POST /api/v1/shutdown` to the chosen board, local requests only. MCP: N/A, the tools run inside one board.
 
 #### Bulk operations
 
