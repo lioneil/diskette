@@ -116,3 +116,13 @@ Under the project's testing effort, the update path is critical logic. `internal
 - Without `--version`, a release with no archive for this platform has no version to name, so the message is `the latest release has no archive for <GOOS>/<GOARCH>`, as `install.sh` says it.
 - The restart hint's check skips when the board registry file does not exist, so an update never creates the user's registry or `tray.lock`.
 - The Windows unit test holds the binary open by running a copy of the test binary as `diskette.exe`, since Go's `os.Open` does not allow a rename of the open file on Windows and only a running executable does.
+
+2026-12-16, from the whole-ticket review and a Windows CI run:
+
+- Each Windows rename in the swap retries every 100 ms for up to 10 seconds on a sharing violation or access denied. A CI run failed once on such an error, and a probe on a Windows runner renamed running and freshly written executables on the first try, so the error is a brief handle from another process, as Go's own toolchain retries for (`cmd/go/internal/robustio`).
+- The running binary is renamed aside to the first free name of `diskette.exe.old`, `diskette.exe.old.1`, `diskette.exe.old.2` and so on, since a process from an earlier update can still run the previous `.old`; the cleanup removes every `.old` and `.old.<n>` file it can.
+- The new binary is staged in a temporary file named `.diskette.new-*` in the binary's folder, so two updates at once cannot write the same file.
+- Downloads are capped at 1 MiB for `checksums.txt` and 512 MiB for the archive, and a whole request may take at most 10 minutes.
+- `--version` must be a release version with three numbers, such as `0.2.0` or `0.2.0-rc.1`; any other value is refused with `<value> is not a release version` and the hint `give a version such as 0.2.0 or 0.2.0-rc.1`, before any request.
+- When the Windows swap fails and putting the old binary back fails too, the hint names the aside file and says to rename it back or install again with `install.ps1`.
+- The restart hint has no unit test, since the project's testing effort covers critical logic and negative paths that matter; the Manual and the User Testing Guide check it.
