@@ -2,6 +2,7 @@ package cli
 
 import (
 	"encoding/json"
+	"io/fs"
 	"net/http"
 	"os"
 	"os/exec"
@@ -26,11 +27,23 @@ func TestUpBoardsDown(t *testing.T) {
 		out, err := cmd.CombinedOutput()
 		return string(out), err
 	}
+	// logs is what the boards wrote to their log files, to explain a failure.
+	logs := func() string {
+		var all strings.Builder
+		filepath.WalkDir(config, func(path string, d fs.DirEntry, err error) error {
+			if err == nil && !d.IsDir() && filepath.Ext(path) == ".log" {
+				data, _ := os.ReadFile(path)
+				all.WriteString("log " + path + ":\n" + string(data))
+			}
+			return nil
+		})
+		return all.String()
+	}
 	step := func(name string, args ...string) string {
 		t.Helper()
 		out, err := run(args...)
 		if err != nil {
-			t.Fatalf("%s: diskette %s failed: %v\n%s", name, strings.Join(args, " "), err, out)
+			t.Fatalf("%s: diskette %s failed: %v\n%s\n%s", name, strings.Join(args, " "), err, out, logs())
 		}
 		return out
 	}
@@ -72,6 +85,11 @@ func TestUpBoardsDown(t *testing.T) {
 	if _, ok := boards[0]["secret"]; ok {
 		t.Errorf("boards: the output holds a secret:\n%s", out)
 	}
+	// A board that outlives its terminal leads a session of its own, which a child of up does only when up detached it.
+	pid := int(boards[0]["pid"].(float64))
+	if !leadsOwnSession(pid) {
+		t.Errorf("boards: process %d does not lead a session of its own, so closing the terminal would stop it", pid)
+	}
 
 	client := &http.Client{Timeout: 2 * time.Second}
 	resp, err := client.Get(url + "/api/v1/meta")
@@ -83,9 +101,18 @@ func TestUpBoardsDown(t *testing.T) {
 		t.Fatalf("meta: status %d, want 200", resp.StatusCode)
 	}
 
+	began := time.Now()
 	out = step("down", "down")
 	if !strings.Contains(out, "stopped Up") {
 		t.Fatalf("down: no stopped line in the output:\n%s", out)
+	}
+	// down kills a board that has not stopped after downWait, so a slower down means the shutdown request did nothing.
+	if took := time.Since(began); took >= downWait {
+		t.Errorf("down: took %v, so the board stopped by being killed and not by the shutdown request\n%s", took, logs())
+	}
+	// Wait for the process to exit, so the folder holding its database can be removed.
+	for end := time.Now().Add(10 * time.Second); running(pid) && time.Now().Before(end); {
+		time.Sleep(50 * time.Millisecond)
 	}
 
 	out = step("boards after down", "boards", "--json")
