@@ -8,9 +8,10 @@ labels: [v1]
 points: 2
 sprint: SPRINT-0009
 created: 2026-12-15T21:24:18+08:00
-updated: 2026-12-15T21:24:34+08:00
+updated: 2026-12-16T09:48:29+08:00
 links: {relates: [DEV-0190, DEV-0191]}
 rank: 216064
+resolved: 2026-12-16T09:48:29+08:00
 ---
 
 ### Summary
@@ -31,10 +32,14 @@ Cut Diskette's first release, `v0.1.0`, which is the goal of SPRINT-0009. It goe
 
 ### Done when
 
-- [ ] Every other SPRINT-0009 ticket is done, and `main`'s checks pass on the commit to tag.
-- [ ] The `v0.1.0` tag is pushed with the user's go-ahead, and its `release.yml` run passes: the six smoke jobs, `publish` and the six install jobs.
-- [ ] https://github.com/lioneil/diskette/releases/tag/v0.1.0 lists the six archives and `checksums.txt` as the latest release.
-- [ ] The README's install command, run on this machine, installs a `diskette` that prints `diskette 0.1.0` for `--version`.
+- [x] Every other SPRINT-0009 ticket is done, and `main`'s checks pass on the commit to tag.
+- [x] The `v0.1.0` tag is pushed with the user's go-ahead, and its `release.yml` run passes: the six smoke jobs, `publish` and the six install jobs.
+- [x] https://github.com/lioneil/diskette/releases/tag/v0.1.0 lists the six archives and `checksums.txt` as the latest release.
+- [x] The README's install command, run on this machine, installs a `diskette` that prints `diskette 0.1.0` for `--version`.
+
+### Amendments
+
+- 2026-12-16: `ci.yml` run 49693423493 passed on `3f42f8d2` on Linux, macOS and Windows, and `v0.1.0` was tagged on that commit. Release run 49694232668 passed all 18 jobs: the four checks, `build`, the six smoke jobs, `publish` and the six install jobs. The install script was saved from the README's URL and run with `sh`, and it installed `~/.local/bin/diskette`, which prints `diskette 0.1.0`. The user turned immutable releases off before the release, and `docs/wiki/work/releases.md` says so.
 
 ### Out of Scope
 

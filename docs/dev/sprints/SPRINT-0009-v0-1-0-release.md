@@ -1,6 +1,6 @@
 ---
 name: v0.1.0 release
-state: active
+state: closed
 start: 2026-12-14
 end: 2026-12-20
 committed:
@@ -17,6 +17,20 @@ added:
   - {code: DEV-0241, points: 2, at: "2026-12-15T21:24:12+08:00"}
   - {code: DEV-0242, points: 2, at: "2026-12-15T21:24:18+08:00"}
   - {code: DEV-0244, points: 3, at: "2026-12-16T08:43:26+08:00"}
+closed: 2026-12-16T09:48:32+08:00
+completed:
+  - {code: DEV-0024, points: 3}
+  - {code: DEV-0068, points: 3}
+  - {code: DEV-0084, points: 3}
+  - {code: DEV-0189, points: 8}
+  - {code: DEV-0190, points: 8}
+  - {code: DEV-0191, points: 5}
+  - {code: DEV-0204, points: 3}
+  - {code: DEV-0233, points: 8}
+  - {code: DEV-0234, points: 2}
+  - {code: DEV-0241, points: 2}
+  - {code: DEV-0242, points: 2}
+  - {code: DEV-0244, points: 3}
 ---
 
 ## Goal
