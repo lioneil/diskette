@@ -32,6 +32,8 @@ var Version = "dev"
 
 // Execute runs the command line and returns the process exit code.
 func Execute(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
+	// A Windows update leaves the old binary beside the new one; remove it before anything else runs, --version and --help included.
+	cleanAfterUpdate()
 	a := &app{stdin: stdin, stdout: stdout, stderr: stderr}
 	root := &cobra.Command{
 		Use:           "diskette",
@@ -48,7 +50,7 @@ func Execute(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	root.SetFlagErrorFunc(func(c *cobra.Command, err error) error {
 		return fail.New(fail.Validation, err.Error(), "run "+c.CommandPath()+" --help")
 	})
-	root.AddCommand(a.initCmd(), a.newCmd(), a.showCmd(), a.findCmd(), a.editCmd(), a.moveCmd(), a.deleteCmd(), a.listCmd(), a.whoamiCmd(), a.teamCmd(), a.commentCmd(), a.linkCmd(), a.unlinkCmd(), a.docCmd(), a.sprintCmd(), a.reindexCmd(), a.renumberCmd(), a.doctorCmd(), a.checkCmd(), a.importCmd(), a.serveCmd(), a.upCmd(), a.boardsCmd(), a.downCmd(), a.trayCmd(), a.mcpCmd(), a.sequenceCmd())
+	root.AddCommand(a.initCmd(), a.newCmd(), a.showCmd(), a.findCmd(), a.editCmd(), a.moveCmd(), a.deleteCmd(), a.listCmd(), a.whoamiCmd(), a.teamCmd(), a.commentCmd(), a.linkCmd(), a.unlinkCmd(), a.docCmd(), a.sprintCmd(), a.reindexCmd(), a.renumberCmd(), a.doctorCmd(), a.checkCmd(), a.importCmd(), a.serveCmd(), a.upCmd(), a.boardsCmd(), a.downCmd(), a.trayCmd(), a.mcpCmd(), a.sequenceCmd(), a.selfUpdateCmd())
 	root.SetArgs(args)
 	root.SetIn(stdin)
 	root.SetOut(stdout)

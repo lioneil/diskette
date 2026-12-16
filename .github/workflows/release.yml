@@ -1,6 +1,6 @@
 name: release
 
-# Runs when a version tag such as v0.1.0 or v0.1.0-rc.1 is pushed. The checks job runs the web checks and the Go checks on Linux, macOS and Windows first, and nothing is built when one fails. The build job makes the archives, each smoke job runs one of them on a runner of its platform, and the publish job drafts the GitHub release, checks its files and then publishes it, and only when every smoke job passed. The install jobs then run the install scripts against the published release on the same six platforms. A run started by hand builds and smoke-tests the six archives as version 0.0.0-rehearsal and publishes nothing. The build job runs on a Mac because the macOS tray needs cgo.
+# Runs when a version tag such as v0.1.0 or v0.1.0-rc.1 is pushed. The checks job runs the web checks and the Go checks on Linux, macOS and Windows first, and nothing is built when one fails. The build job makes the archives, each smoke job runs one of them on a runner of its platform, and the publish job drafts the GitHub release, checks its files and then publishes it, and only when every smoke job passed. The install jobs then run the install scripts against the published release on the same six platforms. Each install job then runs the installed diskette's self-update to version 0.1.0 and checks the version it prints. A run started by hand builds and smoke-tests the six archives as version 0.0.0-rehearsal and publishes nothing. The build job runs on a Mac because the macOS tray needs cgo.
 on:
   push:
     tags: ['v*']
@@ -167,6 +167,14 @@ jobs:
           sh < install.sh
           test "$("$DISKETTE_INSTALL_DIR/diskette" --version)" = "diskette $version"
 
+      - name: Self-update (Unix)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          bin="$RUNNER_TEMP/bin/diskette"
+          "$bin" self-update --version 0.1.0
+          test "$("$bin" --version)" = "diskette 0.1.0"
+
       - name: Install (Windows)
         if: runner.os == 'Windows'
         shell: powershell
@@ -179,3 +187,13 @@ jobs:
               $out
               if ($out.Count -lt 4 -or $out[3] -ne "diskette $version") { throw "install run $run failed" }
           }
+
+      - name: Self-update (Windows)
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          $exe = Join-Path (Join-Path $env:RUNNER_TEMP 'bin') 'diskette.exe'
+          & $exe self-update --version 0.1.0
+          if ($LASTEXITCODE -ne 0) { throw "self-update failed" }
+          $out = & $exe --version
+          if ($out -ne 'diskette 0.1.0') { throw "expected diskette 0.1.0, got $out" }
