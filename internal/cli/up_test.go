@@ -51,7 +51,7 @@ func TestUpBoardsDown(t *testing.T) {
 	step("init", "init", "--key", "UP", "--name", "Up")
 	t.Cleanup(func() { run("down", "--all") })
 
-	out := step("up", "up", "--port", "0")
+	out := step("up", "up", "--no-tray", "--port", "0")
 	if !strings.Contains(out, "serving Up at http://localhost:") {
 		t.Fatalf("up: no serving line in the output:\n%s", out)
 	}

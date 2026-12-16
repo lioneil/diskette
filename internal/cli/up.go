@@ -14,6 +14,7 @@ import (
 
 	"github.com/lioneil/diskette/internal/config"
 	"github.com/lioneil/diskette/internal/fail"
+	"github.com/lioneil/diskette/internal/lock"
 	"github.com/lioneil/diskette/internal/userdb"
 )
 
@@ -34,10 +35,11 @@ func logPath(dir, key, folder string) string {
 
 func (a *app) upCmd() *cobra.Command {
 	var f serveFlags
+	var noTray bool
 	c := &cobra.Command{
 		Use:   "up",
 		Short: "Start the board in the background",
-		Long:  "Starts the board as diskette serve does, in the background, and returns once it answers, printing its address and the log file the board writes to. With a board already running for this project it prints that board's address and starts no second one. diskette boards lists the running boards and diskette down stops them. With --json it prints the board as diskette boards --json does.",
+		Long:  "Starts the board as diskette serve does, in the background, and returns once it answers, printing its address and the log file the board writes to. With a board already running for this project it prints that board's address and starts no second one. diskette boards lists the running boards and diskette down stops them. With --json it prints the board as diskette boards --json does. Once the board answers, up starts diskette tray in the background, unless --no-tray is given, the tray is already running, or this is a Linux session with no display and no session bus.",
 		Args:  args(0, "up [--host H [--allow-writes] | --http] [--port N] [--open]"),
 		RunE: func(c *cobra.Command, _ []string) error {
 			host, err := checkServeFlags(c, f.network, f.host, f.port)
@@ -85,11 +87,61 @@ func (a *app) upCmd() *cobra.Command {
 				a.info("log: " + path)
 			}
 			a.openIfAsked(f.browse, board.URL)
+			if !noTray {
+				a.startTray(dbPath)
+			}
 			return nil
 		},
 	}
 	f.register(c)
+	c.Flags().BoolVar(&noTray, "no-tray", false, "do not start the system tray")
 	return c
+}
+
+// startTray starts diskette tray in the background, with its log in logs/tray.log beside the board registry at dbPath.
+// It starts nothing, and says nothing, when the session has no desktop or a tray already runs. A tray that cannot start
+// is a warning, since the board is up.
+func (a *app) startTray(dbPath string) {
+	if !desktopAvailable() {
+		return
+	}
+	dir := filepath.Dir(dbPath)
+	held, got, err := lock.TryAcquire(filepath.Join(dir, "tray.lock"))
+	if err != nil {
+		a.warn("could not start the tray: " + err.Error())
+		return
+	}
+	if !got {
+		return
+	}
+	// The tray takes the lock itself, so up lets go of it before the tray starts.
+	held.Release()
+	exe, err := os.Executable()
+	if err != nil {
+		a.warn("could not start the tray: " + err.Error())
+		return
+	}
+	path := filepath.Join(dir, "logs", "tray.log")
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+		a.warn("could not start the tray: " + err.Error())
+		return
+	}
+	log, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0o600)
+	if err != nil {
+		a.warn("could not start the tray: " + err.Error())
+		return
+	}
+	defer log.Close()
+	child, err := startDetached(func() *exec.Cmd {
+		c := exec.Command(exe, "tray")
+		c.Stdout, c.Stderr = log, log
+		return c
+	})
+	if err != nil {
+		a.warn("could not start the tray: " + err.Error())
+		return
+	}
+	child.Process.Release()
 }
 
 // startOptions are the serve flags a board is started with. host is the address checkServeFlags returned.
