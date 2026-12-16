@@ -8,9 +8,10 @@ labels: [v1]
 points: 2
 sprint: SPRINT-0009
 created: 2026-12-15T21:24:12+08:00
-updated: 2026-12-16T09:21:45+08:00
+updated: 2026-12-16T09:30:13+08:00
 links: {relates: [DEV-0233]}
 rank: 215040
+resolved: 2026-12-16T09:30:13+08:00
 ---
 
 ### Summary
@@ -31,9 +32,13 @@ Take the README's seven screenshots again, now that the board's user menu is in 
 
 ### Done when
 
-- [ ] `docs/assets/img/screenshots/` holds the seven images taken again at 1440 by 900: `board.png`, `ticket.png`, `planning.png` and `tickets.png` in Retro Light, and `board-light.png`, `board-dark.png` and `board-retro-dark.png`.
-- [ ] Each shows the same view as before, with the round user menu button at the app bar's end and no user row in the sidebar.
-- [ ] The Inkwell seed script is committed in this ticket's folder.
+- [x] `docs/assets/img/screenshots/` holds the seven images taken again at 1440 by 900: `board.png`, `ticket.png`, `planning.png` and `tickets.png` in Retro Light, and `board-light.png`, `board-dark.png` and `board-retro-dark.png`.
+- [x] Each shows the same view as before, with the round user menu button at the app bar's end and no user row in the sidebar.
+- [x] The Inkwell seed script is committed in this ticket's folder.
+
+### Amendments
+
+- 2026-12-16: the seed script, `inkwell-seed.sh`, takes the diskette binary and a target folder. Where the old images were silent it chose values that keep every visible count: sprint 1 "Kickoff" (Nov 30 to Dec 6), the names Theo Park and Ines Alvarez, `INK-0017` "Share a notebook by link" (5 points, SPRINT-0003, in the Sharing epic), the comment text and `INK-0003`'s full title. The capture pinned the board's today to 2026-12-09 so the sprint dates read as before. The drawer's "No epic" glyph in `ticket.png` is the current build's icon.
 
 ### Out of Scope
 

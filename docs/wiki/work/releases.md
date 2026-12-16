@@ -50,7 +50,7 @@ git push origin :refs/tags/v0.1.0
 git tag -d v0.1.0
 ```
 
-The repository has immutable releases turned on, so a published release keeps its files and its tag for good. Deleting a published release frees nothing: GitHub refuses to create its tag again (`GH013`, creations being restricted). A fix after a published release takes the next version, such as `v0.1.1`, or the next candidate, such as `v0.1.0-rc.2`.
+A fix after a published release takes the next version, such as `v0.1.1`, or the next candidate, such as `v0.1.0-rc.2`. Immutable releases are turned off, so a published release can be deleted with its tag, but an installer may already have fetched it.
 
 ## Build one locally
 
