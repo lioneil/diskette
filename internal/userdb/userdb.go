@@ -1,6 +1,6 @@
 // Package userdb is this user's own database, diskette.sqlite in the diskette folder of the user's config folder,
 // readable by the user alone. It holds the bearer tokens agents send to diskette serve's MCP endpoint, one per project
-// folder and team handle.
+// folder and team handle. The database also holds the boards running on this machine.
 package userdb
 
 import (
@@ -9,6 +9,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"sort"
 	"time"
 
 	_ "modernc.org/sqlite"
@@ -51,7 +52,66 @@ func Open(path string) (*DB, error) {
 		db.Close()
 		return nil, err
 	}
+	if _, err := db.Exec(`CREATE TABLE IF NOT EXISTS boards (folder TEXT PRIMARY KEY, name TEXT NOT NULL, key TEXT NOT NULL, url TEXT NOT NULL, host TEXT NOT NULL, port INTEGER NOT NULL, pid INTEGER NOT NULL, started TEXT NOT NULL, secret TEXT NOT NULL, log TEXT NOT NULL)`); err != nil {
+		db.Close()
+		return nil, err
+	}
 	return &DB{db: db}, nil
+}
+
+// Board is a board running on this machine. Secret stops it and never leaves the database and the request that carries it.
+type Board struct {
+	Folder  string    `json:"folder"`
+	Name    string    `json:"name"`
+	Key     string    `json:"key"`
+	URL     string    `json:"url"`
+	Host    string    `json:"host"`
+	Port    int       `json:"port"`
+	PID     int       `json:"pid"`
+	Started time.Time `json:"started"`
+	Log     string    `json:"log,omitempty"`
+	Secret  string    `json:"-"`
+}
+
+// AddBoard records b, replacing the row of its folder.
+func (d *DB) AddBoard(b Board) error {
+	_, err := d.db.Exec(`INSERT INTO boards (folder, name, key, url, host, port, pid, started, secret, log) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+		ON CONFLICT (folder) DO UPDATE SET name = excluded.name, key = excluded.key, url = excluded.url, host = excluded.host, port = excluded.port, pid = excluded.pid, started = excluded.started, secret = excluded.secret, log = excluded.log`,
+		b.Folder, b.Name, b.Key, b.URL, b.Host, b.Port, b.PID, b.Started.Format(time.RFC3339Nano), b.Secret, b.Log)
+	return err
+}
+
+// Boards returns the recorded boards, the oldest start first.
+func (d *DB) Boards() ([]Board, error) {
+	rows, err := d.db.Query(`SELECT folder, name, key, url, host, port, pid, started, secret, log FROM boards`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var boards []Board
+	for rows.Next() {
+		var b Board
+		var started string
+		if err := rows.Scan(&b.Folder, &b.Name, &b.Key, &b.URL, &b.Host, &b.Port, &b.PID, &started, &b.Secret, &b.Log); err != nil {
+			return nil, err
+		}
+		if b.Started, err = time.Parse(time.RFC3339Nano, started); err != nil {
+			return nil, err
+		}
+		boards = append(boards, b)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	sort.SliceStable(boards, func(i, j int) bool { return boards[i].Started.Before(boards[j].Started) })
+	return boards, nil
+}
+
+// RemoveBoard deletes the row of folder when it still belongs to pid, so a board shutting down never removes the row of
+// the board that took its folder.
+func (d *DB) RemoveBoard(folder string, pid int) error {
+	_, err := d.db.Exec(`DELETE FROM boards WHERE folder = ? AND pid = ?`, folder, pid)
+	return err
 }
 
 func (d *DB) Close() error { return d.db.Close() }
