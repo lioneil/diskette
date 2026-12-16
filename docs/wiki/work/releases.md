@@ -4,7 +4,7 @@ A release is a version tag pushed to GitHub. The tag starts a workflow that buil
 
 ## How a release is built
 
-Pushing a tag that starts with `v` runs `.github/workflows/release.yml`. The `checks` job runs first: it calls `ci.yml`, which runs the web checks and the Go checks on Linux, macOS and Windows, and nothing is built when one fails. A failure there asks for a fix on `main`, then deleting the tag, locally and on GitHub, and pushing it again.
+Pushing a tag that starts with `v` runs `.github/workflows/release.yml`. The `checks` job runs first: it calls `ci.yml`, which runs the web checks and the Go checks on Linux, macOS and Windows, and nothing is built when one fails. The section [When a run fails](#when-a-run-fails) says how to recover.
 
 The `build` job runs GoReleaser, which builds the web board, generates the third-party notices and compiles six binaries (Linux, macOS and Windows, each for amd64 and arm64). Each binary goes into an archive with `LICENSE`, `README.md` and `THIRD-PARTY-NOTICES.txt`, and a `checksums.txt` file lists the SHA-256 of every archive.
 
@@ -14,7 +14,13 @@ After `publish`, six `install` jobs run the install scripts on the same six plat
 
 ## Cut a release
 
-1. Make sure `main` has the commit to release and its checks pass, then tag it and push the tag:
+1. Make sure `main` has the commit to release and its checks pass. The pull request checks of `main` run on Linux only, so start `ci.yml` by hand on `main` before tagging to see macOS and Windows:
+
+   ```
+   gh workflow run ci.yml --repo lioneil/diskette --ref main
+   ```
+
+   Then tag the commit and push the tag:
 
    ```
    git switch main
@@ -37,7 +43,7 @@ A tag with a hyphen, such as `v0.1.0-rc.1`, publishes as a pre-release, and the 
 
 ## When a run fails
 
-A failed smoke job stops `publish`, so no release exists and the tag can move. Fix the cause on a branch, merge it, then delete the tag and tag the fixed commit on `main`:
+A failed `checks` job, like a failed smoke job, stops the run before `publish`, so nothing is published and the tag can move. A job that GitHub never gave a runner ("The job was not acquired by Runner of type hosted") needs no fix and no new tag: re-run the failed jobs from the run's page in the Actions tab. A code failure is fixed on `main` and the tag is created again on the fixed commit. Fix the cause on a branch, merge it, then delete the tag and tag the fixed commit on `main`:
 
 ```
 git push origin :refs/tags/v0.1.0
