@@ -1,7 +1,8 @@
 <script setup>
 /**
  * A ticket's card in a lane: the first image in its body as a cover, its type, code, points, title, labels, sprint,
- * counts and assignee, linking to the ticket.
+ * counts and assignee, linking to the ticket. The sprint is left out while a sprint is active, since the board then
+ * lists only that sprint's tickets.
  * It opens the ticket's menu by a right click, the Menu key, Shift+F10 or a long press, and keeps a ring while that
  * menu is open. A writer selects it with a Ctrl, Command or Shift click, or with a tap at a phone width while a card
  * is selected; a selected card takes the accent fill and says "selected" to a screen reader alone.
@@ -22,6 +23,7 @@ import Sheet from '@/components/containers/Sheet.vue';
 import TypeGlyph from '@/components/ticket/TypeGlyph.vue';
 import VisuallyHidden from '@/components/display/VisuallyHidden.vue';
 import { useAvatar } from '@/composables/useAvatar.js';
+import { useBoardSprint } from '@/composables/useBoardSprint.js';
 import { useCardSelect } from '@/composables/useCardSelect.js';
 import { useComponentElement } from '@/composables/useComponentElement.js';
 import { useContextMenu } from '@/composables/useContextMenu.js';
@@ -39,6 +41,7 @@ const props = defineProps({
 const { code } = useTicketRoute();
 const { cap, count } = useFormat();
 const { isUsingSprints } = useSprintsSetting();
+const { sprint } = useBoardSprint();
 const { name } = useAvatar(() => props.ticket.assignee);
 
 const cardRef = useTemplateRef('card');
@@ -105,7 +108,7 @@ const { cover, onError: onCoverError } = useTicketCover(() => props.ticket);
           <Flex tag="span" align="center" gap="default" class="kanban-card-stats">
             <PriorityMark :level="ticket.priority" :text="ticket.priority" />
             <Flex
-              v-if="ticket.sprint && isUsingSprints"
+              v-if="ticket.sprint && isUsingSprints && !sprint"
               tag="span"
               align="center"
               gap="x-small"
