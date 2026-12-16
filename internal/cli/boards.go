@@ -77,9 +77,18 @@ func connectionRefused(err error) bool {
 	return errors.Is(err, syscall.ECONNREFUSED) || errors.Is(err, syscall.Errno(10061))
 }
 
-// probe asks b's meta endpoint which folder it serves, and waits 300 ms for the answer.
+// listProbeWait is how long a listing waits for a board's answer, so one stuck board cannot stall a command.
+const listProbeWait = 300 * time.Millisecond
+
+// probe asks b's meta endpoint which folder it serves, and waits listProbeWait for the answer.
 func probe(b userdb.Board) boardState {
-	client := &http.Client{Timeout: 300 * time.Millisecond}
+	return probeWithin(b, listProbeWait)
+}
+
+// probeWithin is probe with its own wait. The meta endpoint refreshes the board's index first, which takes the better
+// part of a second on a Windows runner, so a caller that knows the board is starting waits longer than a listing does.
+func probeWithin(b userdb.Board, wait time.Duration) boardState {
+	client := &http.Client{Timeout: wait}
 	resp, err := client.Get(probeURL(b) + "/api/v1/meta")
 	if err != nil {
 		if connectionRefused(err) {

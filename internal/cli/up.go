@@ -21,6 +21,10 @@ import (
 var upWait = 10 * time.Second
 var upPoll = 100 * time.Millisecond
 
+// upProbeWait is how long up waits for one answer from the board it started. A new board answers its first requests
+// slowly, and giving up on each answer after a listing's 300 ms would leave up waiting for one that never fits.
+const upProbeWait = 3 * time.Second
+
 // logPath is the log file of the board of the project in folder: logs/<key>-<id>.log in dir, where id is the first 8
 // hex digits of the SHA-256 of the folder.
 func logPath(dir, key, folder string) string {
@@ -185,7 +189,7 @@ func waitForBoard(db *userdb.DB, pid int, exited <-chan struct{}) (userdb.Board,
 	for {
 		if boards, err := db.Boards(); err == nil {
 			for _, b := range boards {
-				if b.PID == pid && probe(b) == answering {
+				if b.PID == pid && probeWithin(b, upProbeWait) == answering {
 					return b, boardUp
 				}
 			}
