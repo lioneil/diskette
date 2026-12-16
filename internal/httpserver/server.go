@@ -2,6 +2,7 @@
 package httpserver
 
 import (
+	"crypto/subtle"
 	"encoding/json"
 	"io/fs"
 	"net"
@@ -87,6 +88,22 @@ func New(svc *domain.Service, assets fs.FS) *Server {
 	s.mux.HandleFunc("GET /files/{path...}", s.file)
 	s.mux.HandleFunc("/", s.asset)
 	return s
+}
+
+// EnableShutdown answers POST /api/v1/shutdown with 202 and calls stop to a request that sends secret as its bearer
+// token, and with 403 to any other. Call it once, before serving; until then the route is not found, and a second call
+// panics on the duplicate route. A second request
+// while the first is still stopping the board calls stop again, so stop must be safe to call twice.
+func (s *Server) EnableShutdown(secret string, stop func()) {
+	s.mux.HandleFunc("POST /api/v1/shutdown", func(w http.ResponseWriter, r *http.Request) {
+		given, ok := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
+		if !ok || given == "" || subtle.ConstantTimeCompare([]byte(given), []byte(secret)) != 1 {
+			writeJSON(w, http.StatusForbidden, api.ErrorEnvelope{Error: api.Error{Code: "forbidden", Message: "this request may not stop the board", Hint: "run diskette down"}})
+			return
+		}
+		w.WriteHeader(http.StatusAccepted)
+		stop()
+	})
 }
 
 // ServeHTTP refuses a request whose Host or Origin is not this machine, against DNS rebinding and against other

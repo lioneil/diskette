@@ -6,7 +6,19 @@ import (
 	"regexp"
 	"runtime"
 	"testing"
+	"time"
 )
+
+// openTemp opens a database in a folder the test removes.
+func openTemp(t *testing.T) *DB {
+	t.Helper()
+	d, err := Open(filepath.Join(t.TempDir(), "diskette.sqlite"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { d.Close() })
+	return d
+}
 
 func TestATokenActsAsOneHandleInOneProject(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "diskette", "diskette.sqlite")
@@ -85,5 +97,48 @@ func TestOpenTightensAWiderDatabaseFile(t *testing.T) {
 		if info.Mode().Perm() != want {
 			t.Errorf("%s: mode %v, want %v", p, info.Mode().Perm(), want)
 		}
+	}
+}
+
+func TestAddBoardReplacesTheFolder(t *testing.T) {
+	d := openTemp(t)
+	b := Board{Folder: "/work/alpha", Name: "Alpha", Key: "AL", URL: "http://127.0.0.1:7713", Host: "127.0.0.1", Port: 7713, PID: 4127, Started: time.Now(), Secret: "old"}
+	if err := d.AddBoard(b); err != nil {
+		t.Fatal(err)
+	}
+	b.PID, b.Port, b.Secret = 9083, 7721, "new"
+	if err := d.AddBoard(b); err != nil {
+		t.Fatal(err)
+	}
+	got, err := d.Boards()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got) != 1 || got[0].PID != 9083 || got[0].Port != 7721 || got[0].Secret != "new" {
+		t.Fatalf("boards = %+v, want one row with pid 9083", got)
+	}
+}
+
+func TestRemoveBoardKeepsAnotherPID(t *testing.T) {
+	d := openTemp(t)
+	b := Board{Folder: "/work/alpha", Name: "Alpha", Key: "AL", URL: "http://127.0.0.1:7713", Host: "127.0.0.1", Port: 7713, PID: 4127, Started: time.Now(), Secret: "x"}
+	if err := d.AddBoard(b); err != nil {
+		t.Fatal(err)
+	}
+	b.PID = 9083
+	if err := d.AddBoard(b); err != nil {
+		t.Fatal(err)
+	}
+	if err := d.RemoveBoard(b.Folder, 4127); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := d.Boards(); len(got) != 1 {
+		t.Fatalf("a stale pid removed the new row: %+v", got)
+	}
+	if err := d.RemoveBoard(b.Folder, 9083); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := d.Boards(); len(got) != 0 {
+		t.Fatalf("row not removed: %+v", got)
 	}
 }

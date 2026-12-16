@@ -4,11 +4,15 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 
 	"github.com/lioneil/diskette/internal/gitseq"
 )
+
+// testBinary is the path of the diskette binary TestMain builds.
+var testBinary string
 
 // TestMain builds the diskette binary once and puts it first on PATH, so the merge driver git runs is the code under
 // test.
@@ -17,7 +21,15 @@ func TestMain(m *testing.M) {
 	if err != nil {
 		panic(err)
 	}
-	build := exec.Command("go", "build", "-o", filepath.Join(dir, "diskette"), "github.com/lioneil/diskette/cmd/diskette")
+	name := "diskette"
+	if runtime.GOOS == "windows" {
+		name += ".exe"
+	}
+	testBinary = filepath.Join(dir, name)
+	boardsDBPath = func() (string, error) {
+		return filepath.Join(dir, "config", "diskette", "diskette.sqlite"), nil
+	}
+	build := exec.Command("go", "build", "-o", testBinary, "github.com/lioneil/diskette/cmd/diskette")
 	if out, err := build.CombinedOutput(); err != nil {
 		os.RemoveAll(dir)
 		panic("build diskette: " + err.Error() + "\n" + string(out))
