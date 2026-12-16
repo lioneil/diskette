@@ -6,12 +6,13 @@ reporter: lioneil
 labels: [cli]
 points: 5
 created: 2026-11-14T23:23:20+08:00
-updated: 2026-12-16T11:15:21+08:00
+updated: 2026-12-16T11:46:05+08:00
 parent: DEV-0157
 links: {blocks: [DEV-0159, DEV-0230]}
 rank: 152576
 sprint: SPRINT-0010
 assignee: lioneil
+resolved: 2026-12-16T11:46:05+08:00
 ---
 
 `diskette up` starts a project's board in the background and gives the terminal back, printing the address it took; `diskette boards` shows every board running on this machine with its project, folder, address and port; `diskette down` stops one or all of them. Requested by the user on 2026-11-14 as `serve --background`, `serve list` and `serve stop`, and renamed on 2026-12-11 after Tailscale's `up` and `down`. Blocked by DEV-0126 (done): a board started in the background cannot be asked for another port, so it rolls to the next free one.
@@ -74,7 +75,7 @@ Unchanged: a background board serves read-only viewers on the network as a foreg
 
 #### Empty, loading and error states
 
-`boards` with nothing running prints `No boards are being served`. `down` with nothing to stop prints `No board is being served for <folder>` and exits 1. Errors read as the `serve` errors do.
+`boards` with nothing running prints `No boards are being served`. `down` with nothing to stop prints `No board is being served for <folder>` and exits 2, as other not-found errors do. Errors read as the `serve` errors do.
 
 #### Live updates
 
