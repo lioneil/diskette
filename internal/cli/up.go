@@ -29,16 +29,14 @@ func logPath(dir, key, folder string) string {
 }
 
 func (a *app) upCmd() *cobra.Command {
-	var host string
-	var port int
-	var network, browse, allowWrites bool
+	var f serveFlags
 	c := &cobra.Command{
 		Use:   "up",
 		Short: "Start the board in the background",
-		Long:  "Starts the board as diskette serve does, in the background, and returns once it answers, printing its address and the log file the board writes to. With a board already running for this project it prints that board's address and starts no second one. diskette boards lists the running boards and diskette down stops them.",
+		Long:  "Starts the board as diskette serve does, in the background, and returns once it answers, printing its address and the log file the board writes to. With a board already running for this project it prints that board's address and starts no second one. diskette boards lists the running boards and diskette down stops them. With --json it prints the board as diskette boards --json does.",
 		Args:  args(0, "up [--host H [--allow-writes] | --http] [--port N] [--open]"),
 		RunE: func(c *cobra.Command, _ []string) error {
-			host, err := checkServeFlags(c, network, host, port)
+			host, err := checkServeFlags(c, f.network, f.host, f.port)
 			if err != nil {
 				return err
 			}
@@ -51,11 +49,7 @@ func (a *app) upCmd() *cobra.Command {
 				return err
 			}
 			folder, name := cfg.Dir, cfg.Project.Name
-			dbPath, err := boardsDBPath()
-			if err != nil {
-				return err
-			}
-			db, err := userdb.Open(dbPath)
+			db, dbPath, err := openBoards()
 			if err != nil {
 				return err
 			}
@@ -65,100 +59,163 @@ func (a *app) upCmd() *cobra.Command {
 				return err
 			}
 			for _, b := range running {
-				if b.Folder == folder {
-					a.info(name + " is already served at " + b.URL)
-					return nil
+				if sameFolder(b.Folder, folder) {
+					return a.alreadyUp(name, b, f.browse)
 				}
 			}
 			exe, err := os.Executable()
 			if err != nil {
-				return err
+				return fail.New(fail.Internal, "could not find the diskette program: "+err.Error(), "run diskette serve to serve in this terminal")
 			}
 			path := logPath(filepath.Dir(dbPath), cfg.Project.Key, folder)
 			if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
-				return err
+				return fail.New(fail.Internal, "could not make the log folder: "+err.Error(), "check that "+filepath.Dir(path)+" can be written")
 			}
 			log, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0o600)
 			if err != nil {
-				return err
+				return fail.New(fail.Internal, "could not open the log file: "+err.Error(), "check that "+path+" can be written")
 			}
 			defer log.Close()
 			argv := []string{"serve"}
-			if network {
+			if f.network {
 				argv = append(argv, "--http")
 			} else {
 				argv = append(argv, "--host", host)
 			}
 			if c.Flags().Changed("port") {
-				argv = append(argv, "--port", strconv.Itoa(port))
+				argv = append(argv, "--port", strconv.Itoa(f.port))
 			}
-			if allowWrites {
+			if f.allowWrites {
 				argv = append(argv, "--allow-writes")
 			}
-			child := exec.Command(exe, argv...)
-			child.Dir = folder
-			child.Env = append(os.Environ(), "DISKETTE_LOG="+path)
-			child.Stdout, child.Stderr = log, log
-			detach(child)
-			if err := child.Start(); err != nil {
-				return fail.New(fail.Validation, "could not start the board: "+err.Error(), "run diskette serve")
+			newChild := func() *exec.Cmd {
+				child := exec.Command(exe, argv...)
+				child.Dir = folder
+				// A shell keeps PWD at the path the user typed, which can run through a symbolic link, and a child that finds
+				// its PWD does not name its folder falls back to the resolved path. Setting it makes the child register the
+				// same folder up looked for.
+				child.Env = append(os.Environ(), "DISKETTE_LOG="+path, "PWD="+folder)
+				child.Stdout, child.Stderr = log, log
+				return child
+			}
+			child, err := startDetached(newChild)
+			if err != nil {
+				return fail.New(fail.Internal, "could not start the board: "+err.Error(), "run diskette serve to serve in this terminal")
 			}
 			exited := make(chan struct{})
 			go func() {
 				child.Wait()
 				close(exited)
 			}()
-			board, ok := waitForBoard(db, folder, child.Process.Pid, exited)
-			if !ok {
+			board, outcome := waitForBoard(db, child.Process.Pid, exited)
+			switch outcome {
+			case boardUp:
+			case boardExited:
+				if url, ok := alreadyServedAt(path); ok {
+					other := runningBoard{Board: userdb.Board{Name: name, Folder: folder, URL: url}, Status: "answering"}
+					if boards, err := db.Boards(); err == nil {
+						for _, b := range boards {
+							if sameFolder(b.Folder, folder) {
+								other.Board = b
+							}
+						}
+					}
+					return a.alreadyUp(name, other, f.browse)
+				}
+				return startFailure(path, "the board stopped before it answered")
+			default:
 				child.Process.Kill()
 				<-exited
-				return startFailure(path)
+				return startFailure(path, "the board did not answer within "+strconv.Itoa(int(upWait/time.Second))+" seconds")
 			}
-			a.info("serving " + name + " at " + board.URL)
-			a.info("log: " + path)
-			if browse {
-				if err := openBrowser(board.URL); err != nil {
-					a.warn("could not open a browser: " + err.Error())
+			if a.json {
+				if err := a.printJSON(runningBoard{Board: board, Status: "answering"}); err != nil {
+					return err
 				}
+			} else {
+				a.info("serving " + name + " at " + board.URL)
+				a.info("log: " + path)
 			}
+			a.openIfAsked(f.browse, board.URL)
 			return nil
 		},
 	}
-	c.Flags().StringVar(&host, "host", "127.0.0.1", "the address to listen on, 0.0.0.0 for every interface")
-	c.Flags().IntVar(&port, "port", 0, "the port to listen on, 0 for any free one; without it, serve.port from .diskette/config.yml or 7700, or the next free port up to 19 above it")
-	c.Flags().BoolVar(&network, "http", false, "listen on every interface, the same as --host 0.0.0.0")
-	c.Flags().BoolVar(&browse, "open", false, "open the board in the default browser")
-	c.Flags().BoolVar(&allowWrites, "allow-writes", false, "let other devices on the network change tickets, with --host")
+	f.register(c)
 	return c
 }
 
-// waitForBoard polls until a live board of folder is held by process pid, which returns it, or until exited closes or
-// upWait passes, which returns false.
-func waitForBoard(db *userdb.DB, folder string, pid int, exited <-chan struct{}) (userdb.Board, bool) {
+// alreadyUp reports the board that already serves the project, and opens it when asked.
+func (a *app) alreadyUp(name string, b runningBoard, browse bool) error {
+	if a.json {
+		if err := a.printJSON(b); err != nil {
+			return err
+		}
+	} else {
+		a.info(name + " is already served at " + b.URL)
+	}
+	a.openIfAsked(browse, b.URL)
+	return nil
+}
+
+// openIfAsked opens url in the default browser when browse is set, and warns when it cannot.
+func (a *app) openIfAsked(browse bool, url string) {
+	if !browse {
+		return
+	}
+	if err := openBrowser(url); err != nil {
+		a.warn("could not open a browser: " + err.Error())
+	}
+}
+
+// outcome is how waitForBoard ended.
+type outcome int
+
+const (
+	boardUp outcome = iota
+	boardExited
+	boardTimedOut
+)
+
+// waitForBoard polls until the process pid has recorded a board and that board answers, which returns it, or until the
+// process exits or upWait passes. A board that answers slowly only delays the return.
+func waitForBoard(db *userdb.DB, pid int, exited <-chan struct{}) (userdb.Board, outcome) {
 	deadline := time.After(upWait)
 	tick := time.NewTicker(upPoll)
 	defer tick.Stop()
 	for {
-		if boards, err := liveBoards(db); err == nil {
+		if boards, err := db.Boards(); err == nil {
 			for _, b := range boards {
-				if b.Folder == folder && b.PID == pid {
-					return b, true
+				if b.PID == pid && probe(b) == answering {
+					return b, boardUp
 				}
 			}
 		}
 		select {
 		case <-exited:
-			return userdb.Board{}, false
+			return userdb.Board{}, boardExited
 		case <-deadline:
-			return userdb.Board{}, false
+			return userdb.Board{}, boardTimedOut
 		case <-tick.C:
 		}
 	}
 }
 
+// alreadyServedAt is the address in the log line "<name> is already served at <url>" that serve writes when another
+// board took the folder between up's check and serve's own, and whether the log has such a line.
+func alreadyServedAt(path string) (string, bool) {
+	data, _ := os.ReadFile(path)
+	for _, line := range strings.Split(string(data), "\n") {
+		if _, url, ok := strings.Cut(strings.TrimSpace(line), " is already served at "); ok {
+			return url, true
+		}
+	}
+	return "", false
+}
+
 // startFailure is the error up returns when the board did not start: the last error and hint serve wrote to the log, or
-// a pointer to the log when it wrote none.
-func startFailure(path string) error {
+// reason with a pointer to the log when it wrote none. A hint that tells the user to run diskette serve names diskette
+// up instead, since up is what they ran.
+func startFailure(path, reason string) error {
 	data, _ := os.ReadFile(path)
 	message, hint := "", ""
 	for _, line := range strings.Split(string(data), "\n") {
@@ -170,7 +227,10 @@ func startFailure(path string) error {
 		}
 	}
 	if message == "" {
-		return fail.New(fail.Validation, "the board did not answer within 10 seconds", "read "+path)
+		return fail.New(fail.Validation, reason, "read "+path)
+	}
+	if rest, ok := strings.CutPrefix(hint, "run diskette serve"); ok {
+		hint = "run diskette up" + rest
 	}
 	return fail.New(fail.Validation, message, hint)
 }

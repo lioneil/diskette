@@ -91,8 +91,9 @@ func New(svc *domain.Service, assets fs.FS) *Server {
 }
 
 // EnableShutdown answers POST /api/v1/shutdown with 202 and calls stop to a request that sends secret as its bearer
-// token, and with 403 to any other. Call it before serving; until then the route is not found. A second request while
-// the first is still stopping the board calls stop again, so stop must be safe to call twice.
+// token, and with 403 to any other. Call it once, before serving; until then the route is not found, and a second call
+// panics on the duplicate route. A second request
+// while the first is still stopping the board calls stop again, so stop must be safe to call twice.
 func (s *Server) EnableShutdown(secret string, stop func()) {
 	s.mux.HandleFunc("POST /api/v1/shutdown", func(w http.ResponseWriter, r *http.Request) {
 		given, ok := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")

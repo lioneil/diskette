@@ -9,9 +9,11 @@ import (
 	"net/netip"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
 	"sync"
+	"syscall"
 	"time"
 
 	"github.com/spf13/cobra"
@@ -24,70 +26,135 @@ import (
 // boardsDBPath is where the registry of running boards is kept. A test replaces it.
 var boardsDBPath = userdb.Path
 
-// probeURL is the address this machine reaches b by: loopback for a board bound to loopback or to every IPv4
-// interface, [::1] for one bound to every IPv6 interface, and its own host otherwise.
+// probeURL is the address this machine reaches b by: a board bound to a loopback address is reached on that address,
+// one bound to every IPv4 interface on 127.0.0.1, one bound to every IPv6 interface on [::1], and any other on its own
+// host.
 func probeURL(b userdb.Board) string {
 	host := b.Host
-	if addr, err := netip.ParseAddr(host); err == nil {
-		switch {
-		case addr.IsUnspecified() && addr.Is6():
+	if addr, err := netip.ParseAddr(host); err == nil && addr.IsUnspecified() {
+		if addr.Is6() {
 			host = "::1"
-		case addr.IsUnspecified() || addr.IsLoopback():
+		} else {
 			host = "127.0.0.1"
 		}
 	}
 	return "http://" + net.JoinHostPort(host, strconv.Itoa(b.Port))
 }
 
-// alive reports whether b still answers: its meta endpoint replies within 300 ms with the folder b was started in, so
-// a port that another project's board took after a crash does not count.
-func alive(b userdb.Board) bool {
+// resolveFolder is p with its symbolic links followed, or p cleaned when it cannot be resolved.
+func resolveFolder(p string) string {
+	if resolved, err := filepath.EvalSymlinks(p); err == nil {
+		return filepath.Clean(resolved)
+	}
+	return filepath.Clean(p)
+}
+
+// sameFolder reports whether a and b name the same folder: the same path once symbolic links are followed, and on
+// Windows with letter case ignored, as its file system does.
+func sameFolder(a, b string) bool {
+	a, b = resolveFolder(a), resolveFolder(b)
+	if runtime.GOOS == "windows" {
+		return strings.EqualFold(a, b)
+	}
+	return a == b
+}
+
+// boardState is what a probe learned about a recorded board.
+type boardState int
+
+const (
+	// answering: the board's meta endpoint replied with the folder the board was started in.
+	answering boardState = iota
+	// gone: nothing listens on the port, or what does is another project's board.
+	gone
+	// silent: the probe got no definite answer, as when a busy board replies after the probe gave up.
+	silent
+)
+
+// connectionRefused reports whether err says nothing listens on the address. Winsock reports WSAECONNREFUSED (10061),
+// which Go's syscall.ECONNREFUSED on Windows does not match.
+func connectionRefused(err error) bool {
+	return errors.Is(err, syscall.ECONNREFUSED) || errors.Is(err, syscall.Errno(10061))
+}
+
+// probe asks b's meta endpoint which folder it serves, and waits 300 ms for the answer.
+func probe(b userdb.Board) boardState {
 	client := &http.Client{Timeout: 300 * time.Millisecond}
 	resp, err := client.Get(probeURL(b) + "/api/v1/meta")
 	if err != nil {
-		return false
+		if connectionRefused(err) {
+			return gone
+		}
+		return silent
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
-		return false
+		return silent
 	}
 	var meta struct {
 		Dir string `json:"dir"`
 	}
 	if err := json.NewDecoder(resp.Body).Decode(&meta); err != nil {
-		return false
+		return silent
 	}
-	return filepath.Clean(meta.Dir) == filepath.Clean(b.Folder)
+	if !sameFolder(meta.Dir, b.Folder) {
+		return gone
+	}
+	return answering
 }
 
-// liveBoards probes every recorded board at once, deletes the rows of the ones that do not answer, and returns the rest
-// in start order.
-func liveBoards(db *userdb.DB) ([]userdb.Board, error) {
+// runningBoard is a recorded board that has not been found gone, with whether it answered the last probe.
+type runningBoard struct {
+	userdb.Board
+	// Status is "answering", or "not answering" for a board whose probe got no definite answer.
+	Status string `json:"status"`
+}
+
+// liveBoards probes every recorded board at once, deletes the rows of the boards that are gone, and returns the rest in
+// start order. A board that did not answer in time stays in the list, since a busy board is still running, and deleting
+// its row would leave it running where no command can find it.
+func liveBoards(db *userdb.DB) ([]runningBoard, error) {
 	boards, err := db.Boards()
 	if err != nil {
 		return nil, err
 	}
-	up := make([]bool, len(boards))
+	states := make([]boardState, len(boards))
 	var wg sync.WaitGroup
 	for i, b := range boards {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			up[i] = alive(b)
+			states[i] = probe(b)
 		}()
 	}
 	wg.Wait()
-	var live []userdb.Board
+	var live []runningBoard
 	for i, b := range boards {
-		if up[i] {
-			live = append(live, b)
-			continue
-		}
-		if err := db.RemoveBoard(b.Folder, b.PID); err != nil {
-			return nil, err
+		switch states[i] {
+		case answering:
+			live = append(live, runningBoard{b, "answering"})
+		case silent:
+			live = append(live, runningBoard{b, "not answering"})
+		default:
+			if err := db.RemoveBoard(b.Folder, b.PID); err != nil {
+				return nil, err
+			}
 		}
 	}
 	return live, nil
+}
+
+// openBoards opens the registry of running boards, and returns its path.
+func openBoards() (*userdb.DB, string, error) {
+	path, err := boardsDBPath()
+	if err != nil {
+		return nil, "", fail.New(fail.Internal, "could not find the list of running boards: "+err.Error(), "set HOME, or XDG_CONFIG_HOME on Linux")
+	}
+	db, err := userdb.Open(path)
+	if err != nil {
+		return nil, path, fail.New(fail.Internal, "could not open the list of running boards: "+err.Error(), "check that "+path+" can be read and written")
+	}
+	return db, path, nil
 }
 
 // since says how long before now t was, in the largest whole unit.
@@ -115,14 +182,10 @@ func (a *app) boardsCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:   "boards",
 		Short: "List the boards running on this machine",
-		Long:  "Lists the boards started by diskette serve or diskette up, from any folder. A board that no longer answers is dropped from the list.",
+		Long:  "Lists the boards started by diskette serve or diskette up, from any folder. A board that is gone is dropped from the list. A board that is running but did not answer in time shows not answering where its start time would be, and has the status not answering in JSON.",
 		Args:  args(0, "boards"),
 		RunE: func(*cobra.Command, []string) error {
-			path, err := boardsDBPath()
-			if err != nil {
-				return err
-			}
-			db, err := userdb.Open(path)
+			db, _, err := openBoards()
 			if err != nil {
 				return err
 			}
@@ -133,7 +196,7 @@ func (a *app) boardsCmd() *cobra.Command {
 			}
 			if a.json {
 				if boards == nil {
-					boards = []userdb.Board{}
+					boards = []runningBoard{}
 				}
 				return a.printJSON(boards)
 			}
@@ -144,7 +207,11 @@ func (a *app) boardsCmd() *cobra.Command {
 			rows := [][]string{{"NAME", "KEY", "URL", "PID", "STARTED", "FOLDER"}}
 			now := time.Now()
 			for _, b := range boards {
-				rows = append(rows, []string{b.Name, b.Key, b.URL, strconv.Itoa(b.PID), since(b.Started, now), b.Folder})
+				started := since(b.Started, now)
+				if b.Status != "answering" {
+					started = b.Status
+				}
+				rows = append(rows, []string{b.Name, b.Key, b.URL, strconv.Itoa(b.PID), started, b.Folder})
 			}
 			return writeRows(a.stdout, rows)
 		},
@@ -186,19 +253,19 @@ func (a *app) downCmd() *cobra.Command {
 					}
 					cfg, err := config.Find(wd)
 					if err != nil {
+						// config.Find words the missing project as "not a diskette project"; any other error is a config that
+						// could not be read, which the user needs to see.
+						if !strings.HasPrefix(err.Error(), "not a diskette project") {
+							return err
+						}
 						return fail.New(fail.Validation, "this folder is not in a diskette project", "run diskette down --all, or diskette down with a port or folder")
 					}
 					folder = cfg.Dir
 				}
-				folder = filepath.Clean(folder)
-				match = func(b userdb.Board) bool { return filepath.Clean(b.Folder) == folder }
-				target = folder
+				match = func(b userdb.Board) bool { return sameFolder(b.Folder, folder) }
+				target = filepath.Clean(folder)
 			}
-			path, err := boardsDBPath()
-			if err != nil {
-				return err
-			}
-			db, err := userdb.Open(path)
+			db, _, err := openBoards()
 			if err != nil {
 				return err
 			}
@@ -207,24 +274,33 @@ func (a *app) downCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			stopped := []userdb.Board{}
-			var failed []string
+			var matched []runningBoard
 			for _, b := range running {
-				if !match(b) {
-					continue
-				}
-				if err := stopBoard(db, b); err != nil {
-					failed = append(failed, b.Name+" at "+b.URL+": "+err.Error())
-					continue
-				}
-				stopped = append(stopped, b)
-				if !a.json {
-					a.info("stopped " + b.Name + " at " + b.URL)
+				if match(b.Board) {
+					matched = append(matched, b)
 				}
 			}
-			if a.json {
-				if err := a.printJSON(stopped); err != nil {
-					return err
+			// Each board gets its own wait, so a few stuck boards cost one wait in all.
+			errs := make([]error, len(matched))
+			var wg sync.WaitGroup
+			for i, b := range matched {
+				wg.Add(1)
+				go func() {
+					defer wg.Done()
+					errs[i] = stopBoard(db, b.Board)
+				}()
+			}
+			wg.Wait()
+			stopped := []userdb.Board{}
+			var failed []string
+			for i, b := range matched {
+				if errs[i] != nil {
+					failed = append(failed, b.Name+" at "+b.URL+": "+errs[i].Error())
+					continue
+				}
+				stopped = append(stopped, b.Board)
+				if !a.json {
+					a.info("stopped " + b.Name + " at " + b.URL)
 				}
 			}
 			if len(failed) > 0 {
@@ -236,6 +312,9 @@ func (a *app) downCmd() *cobra.Command {
 					message += " for " + target
 				}
 				return fail.New(fail.NotFound, message, "run diskette boards")
+			}
+			if a.json {
+				return a.printJSON(stopped)
 			}
 			return nil
 		},
@@ -257,8 +336,9 @@ func isPort(s string) bool {
 	return true
 }
 
-// stopBoard asks b to shut down with its secret, waits downWait for it to stop answering, then kills its process, and
-// removes its row.
+// stopBoard asks b to shut down with its secret, waits downWait for it to stop, then kills its process, and removes its
+// row. It kills only a board that accepted the request: any other answer means the process on that port may not be the
+// one the row names, and the pid may belong to something else by now.
 func stopBoard(db *userdb.DB, b userdb.Board) error {
 	req, err := http.NewRequest(http.MethodPost, probeURL(b)+"/api/v1/shutdown", nil)
 	if err != nil {
@@ -266,11 +346,19 @@ func stopBoard(db *userdb.DB, b userdb.Board) error {
 	}
 	req.Header.Set("Authorization", "Bearer "+b.Secret)
 	client := &http.Client{Timeout: 2 * time.Second}
-	if resp, err := client.Do(req); err == nil {
-		resp.Body.Close()
+	resp, err := client.Do(req)
+	if err != nil {
+		if connectionRefused(err) {
+			return db.RemoveBoard(b.Folder, b.PID)
+		}
+		return errors.New("the board did not answer the request to stop")
+	}
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusAccepted {
+		return fmt.Errorf("the board refused the request to stop, with status %d", resp.StatusCode)
 	}
 	deadline := time.Now().Add(downWait)
-	for alive(b) {
+	for probe(b) != gone {
 		if time.Now().After(deadline) {
 			proc, err := os.FindProcess(b.PID)
 			if err != nil {

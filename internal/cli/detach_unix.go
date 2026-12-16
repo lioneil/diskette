@@ -7,7 +7,9 @@ import (
 	"syscall"
 )
 
-// detach starts cmd in a session of its own, so closing the terminal does not stop it.
-func detach(cmd *exec.Cmd) {
+// startDetached starts the command newCmd makes in a session of its own, so closing the terminal does not stop it.
+func startDetached(newCmd func() *exec.Cmd) (*exec.Cmd, error) {
+	cmd := newCmd()
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
+	return cmd, cmd.Start()
 }

@@ -212,7 +212,7 @@ diskette serve --open
 
 The board opens at the address `serve` prints, `http://localhost:7700` unless that port is taken.
 
-To keep the terminal, start the board in the background with `diskette up`. It prints the same address and the path of its log. `diskette boards` lists every board running on this machine, and `diskette down` stops this project's board, and `diskette down --all` stops every one.
+To keep the terminal, start the board in the background with `diskette up`. It prints the same address and the path of its log. `diskette boards` lists every board running on this machine, and `diskette down` stops this project's board. `diskette down --all` stops every one.
 
 ```bash
 diskette up
