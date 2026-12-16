@@ -103,7 +103,7 @@ Once diskette is installed, it upgrades itself:
 diskette self-update
 ```
 
-It installs the latest release at the path you run it from, after checking the archive against the release's `checksums.txt`, and leaves the old diskette in place when anything fails. The `--version` flag installs a named release, such as `0.3.0-rc.1`, an older one included. Boards and the tray that run keep the old version until you restart them.
+It installs the latest release at the path you run it from, after checking the archive against the release's `checksums.txt`, and leaves the old diskette in place when anything fails. The `--version` flag installs a named release, such as `0.3.0-rc.1`, an older one included. Running boards and the tray keep the old version until they restart.
 
 Two environment variables change what it does:
 

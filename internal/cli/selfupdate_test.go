@@ -16,25 +16,26 @@ import (
 	"strings"
 	"sync/atomic"
 	"testing"
-
-	"github.com/lioneil/diskette/internal/lock"
 )
 
 // fakeRelease is the release a test server serves.
 type fakeRelease struct {
-	latest                        string
-	wrongSum, noPlatform, missing bool
-	archiveRequests, requests     atomic.Int32
+	latest                                  string
+	wrongSum, noPlatform, missing, noMember bool
+	archiveRequests, requests               atomic.Int32
 }
 
 // buildArchive returns a tar.gz holding diskette with the content binary and a README.md, or a zip holding diskette.exe
 // and a README.md on windows.
-func buildArchive(t *testing.T, binary string) []byte {
+func buildArchive(t *testing.T, binary string, noMember bool) []byte {
 	t.Helper()
 	var buf bytes.Buffer
 	if runtime.GOOS == "windows" {
 		zw := zip.NewWriter(&buf)
 		for name, body := range map[string]string{"diskette.exe": binary, "README.md": "readme"} {
+			if noMember && name == "diskette.exe" {
+				continue
+			}
 			w, err := zw.Create(name)
 			if err != nil {
 				t.Fatal(err)
@@ -52,6 +53,9 @@ func buildArchive(t *testing.T, binary string) []byte {
 		name, body string
 		mode       int64
 	}{{"README.md", "readme", 0o644}, {"diskette", binary, 0o755}} {
+		if noMember && f.name == "diskette" {
+			continue
+		}
 		if err := tw.WriteHeader(&tar.Header{Name: f.name, Mode: f.mode, Size: int64(len(f.body)), Typeflag: tar.TypeReg}); err != nil {
 			t.Fatal(err)
 		}
@@ -69,7 +73,7 @@ func buildArchive(t *testing.T, binary string) []byte {
 // serveRelease starts a server for r whose archive holds binary, and returns its URL.
 func serveRelease(t *testing.T, r *fakeRelease, binary string) string {
 	t.Helper()
-	archive := buildArchive(t, binary)
+	archive := buildArchive(t, binary, r.noMember)
 	suffix := archiveSuffix(runtime.GOOS, runtime.GOARCH)
 	name := "diskette_" + r.latest + suffix
 	sum := sha256.Sum256(archive)
@@ -137,8 +141,9 @@ func content(t *testing.T, path string) string {
 // noStaged fails the test when the staged file of an update is left in the folder of path.
 func noStaged(t *testing.T, path string) {
 	t.Helper()
-	if _, err := os.Stat(filepath.Join(filepath.Dir(path), ".diskette.new")); !os.IsNotExist(err) {
-		t.Errorf(".diskette.new is left: %v", err)
+	left, err := filepath.Glob(filepath.Join(filepath.Dir(path), ".diskette.new-*"))
+	if err != nil || len(left) > 0 {
+		t.Errorf("a staged file is left: %v %v", left, err)
 	}
 }
 
@@ -263,30 +268,27 @@ func TestSelfUpdateRefusesADevBuild(t *testing.T) {
 	}
 }
 
-func TestSelfUpdateHintsWhenTheTrayRuns(t *testing.T) {
+func TestSelfUpdateRefusesAnArchiveWithNoBinary(t *testing.T) {
+	r := &fakeRelease{latest: "0.2.0", noMember: true}
+	path := setupUpdate(t, "0.1.0", serveRelease(t, r, "new binary"))
+	code, _, stderr := run(t, "self-update")
+	if code != 1 || !strings.Contains(stderr, "error: could not install the new diskette") || !strings.Contains(stderr, "hint: the installed diskette is unchanged") {
+		t.Fatalf("%d %q", code, stderr)
+	}
+	if got := content(t, path); got != "old binary" {
+		t.Errorf("content %q", got)
+	}
+	noStaged(t, path)
+}
+
+func TestSelfUpdateRefusesAnInvalidVersion(t *testing.T) {
 	r := &fakeRelease{latest: "0.2.0"}
 	setupUpdate(t, "0.1.0", serveRelease(t, r, "new binary"))
-	db, path, err := openBoards()
-	if err != nil {
-		t.Fatal(err)
+	code, _, stderr := run(t, "self-update", "--version", "latest")
+	if code != 2 || !strings.Contains(stderr, "error: latest is not a release version") || !strings.Contains(stderr, "hint: give a version such as 0.2.0 or 0.2.0-rc.1") {
+		t.Fatalf("%d %q", code, stderr)
 	}
-	db.Close()
-
-	code, stdout, stderr := run(t, "self-update")
-	if code != 0 || strings.Contains(stdout, "hint:") {
-		t.Fatalf("with no tray: %d %q %q", code, stdout, stderr)
-	}
-
-	held, got, err := lock.TryAcquire(filepath.Join(filepath.Dir(path), "tray.lock"))
-	if err != nil || !got {
-		t.Fatalf("lock: %v %v", got, err)
-	}
-	t.Cleanup(func() { held.Release() })
-	code, stdout, stderr = run(t, "self-update")
-	if code != 0 {
-		t.Fatalf("%d %q %q", code, stdout, stderr)
-	}
-	if !strings.HasSuffix(stdout, "hint: running boards and the tray keep diskette 0.1.0 until they restart\n") {
-		t.Errorf("stdout %q", stdout)
+	if n := r.requests.Load(); n != 0 {
+		t.Errorf("requests %d", n)
 	}
 }

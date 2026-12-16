@@ -50,6 +50,32 @@ type release struct {
 // errNoRelease is the error fetch returns for an HTTP 404.
 var errNoRelease = errors.New("not found")
 
+// rollbackError is the error of a swap whose last rename failed and whose rollback failed too, so the binary is missing
+// and the old one is left at aside.
+type rollbackError struct {
+	aside string
+	err   error
+}
+
+func (e *rollbackError) Error() string { return e.err.Error() }
+func (e *rollbackError) Unwrap() error { return e.err }
+
+// Download caps: checksums.txt is a few KiB, an archive a few MiB.
+const (
+	maxChecksumsSize = 1 << 20
+	maxArchiveSize   = 512 << 20
+)
+
+// updateTimeout is how long a whole request, body included, may take.
+const updateTimeout = 10 * time.Minute
+
+// validRelease reports whether version, without its leading v, is a release version such as 0.2.0 or 0.2.0-rc.1.
+func validRelease(version string) bool {
+	core, _, _ := strings.Cut(version, "-")
+	return semver.IsValid("v"+version) && strings.Count(core, ".") == 2
+}
+
+// selfUpdateCmd is diskette self-update [--version V].
 func (a *app) selfUpdateCmd() *cobra.Command {
 	var requested string
 	c := &cobra.Command{
@@ -67,6 +93,9 @@ func (a *app) selfUpdateCmd() *cobra.Command {
 
 // selfUpdate runs the update steps for the version requested, or the latest release when requested is empty.
 func (a *app) selfUpdate(requested string) error {
+	if requested != "" && !validRelease(requested) {
+		return fail.New(fail.Validation, requested+" is not a release version", "give a version such as 0.2.0 or 0.2.0-rc.1")
+	}
 	if Version == "dev" {
 		return fail.New(fail.Validation, "this diskette was built from source", "run git pull and make build in its repository")
 	}
@@ -84,7 +113,7 @@ func (a *app) selfUpdate(requested string) error {
 	if requested != "" {
 		sumsURL = releasesURL + "/download/v" + requested + "/checksums.txt"
 	}
-	sums, err := fetch(client, sumsURL)
+	sums, err := fetch(client, sumsURL, maxChecksumsSize)
 	if err != nil {
 		return fetchError(err, requested)
 	}
@@ -111,7 +140,7 @@ func (a *app) selfUpdate(requested string) error {
 	}
 
 	a.info("Downloading diskette " + rel.version + " for " + runtime.GOOS + "/" + runtime.GOARCH)
-	data, err := fetch(client, releasesURL+"/download/v"+rel.version+"/"+rel.archive)
+	data, err := fetch(client, releasesURL+"/download/v"+rel.version+"/"+rel.archive, maxArchiveSize)
 	if err != nil {
 		return fetchError(err, rel.version)
 	}
@@ -119,12 +148,23 @@ func (a *app) selfUpdate(requested string) error {
 		return fail.New(fail.Internal, err.Error(), "run diskette self-update again; the installed diskette is unchanged")
 	}
 
-	staged := filepath.Join(dir, ".diskette.new")
+	stagedFile, err := os.CreateTemp(dir, ".diskette.new-*")
+	if err != nil {
+		return fail.New(fail.Internal, "could not install the new diskette: "+err.Error(), "the installed diskette is unchanged")
+	}
+	staged := stagedFile.Name()
 	defer os.Remove(staged)
+	if err := stagedFile.Close(); err != nil {
+		return fail.New(fail.Internal, "could not install the new diskette: "+err.Error(), "the installed diskette is unchanged")
+	}
 	if err := unpackBinary(data, runtime.GOOS, staged); err != nil {
 		return fail.New(fail.Internal, "could not install the new diskette: "+err.Error(), "the installed diskette is unchanged")
 	}
 	if err := swapBinary(staged, path); err != nil {
+		var lost *rollbackError
+		if errors.As(err, &lost) {
+			return fail.New(fail.Internal, "could not install the new diskette: "+err.Error(), "rename "+lost.aside+" back to "+path+", or install again with install.ps1")
+		}
 		return fail.New(fail.Internal, "could not install the new diskette: "+err.Error(), "the installed diskette is unchanged")
 	}
 
@@ -150,15 +190,17 @@ func fetchError(err error, version string) error {
 	return fail.New(fail.Internal, "could not reach GitHub: "+err.Error(), "check the connection and run diskette self-update again")
 }
 
-// newUpdateClient is an HTTP client whose requests wait at most updateResponseWait for the server's response.
+// newUpdateClient is an HTTP client whose requests wait at most updateResponseWait for the server's response and
+// updateTimeout in all.
 func newUpdateClient() *http.Client {
 	transport := http.DefaultTransport.(*http.Transport).Clone()
 	transport.ResponseHeaderTimeout = updateResponseWait
-	return &http.Client{Transport: transport}
+	return &http.Client{Transport: transport, Timeout: updateTimeout}
 }
 
-// fetch returns the body of url, errNoRelease for an HTTP 404, and another error for any other failure.
-func fetch(client *http.Client, url string) ([]byte, error) {
+// fetch returns the body of url, errNoRelease for an HTTP 404, and another error for any other failure, including a
+// body longer than limit bytes.
+func fetch(client *http.Client, url string, limit int64) ([]byte, error) {
 	resp, err := client.Get(url)
 	if err != nil {
 		return nil, err
@@ -166,7 +208,14 @@ func fetch(client *http.Client, url string) ([]byte, error) {
 	defer resp.Body.Close()
 	switch resp.StatusCode {
 	case http.StatusOK:
-		return io.ReadAll(resp.Body)
+		body, err := io.ReadAll(io.LimitReader(resp.Body, limit+1))
+		if err != nil {
+			return nil, err
+		}
+		if int64(len(body)) > limit {
+			return nil, fmt.Errorf("the download is larger than %d bytes", limit)
+		}
+		return body, nil
 	case http.StatusNotFound:
 		return nil, errNoRelease
 	default:
@@ -266,6 +315,10 @@ func unpackBinary(data []byte, goos, staged string) error {
 		out.Close()
 		return err
 	}
+	if err := out.Sync(); err != nil {
+		out.Close()
+		return err
+	}
 	if err := out.Close(); err != nil {
 		return err
 	}
@@ -309,7 +362,11 @@ func oldVersionRuns() bool {
 	if len(boards) > 0 {
 		return true
 	}
-	held, got, err := lock.TryAcquire(filepath.Join(filepath.Dir(dbPath), "tray.lock"))
+	lockPath := filepath.Join(filepath.Dir(dbPath), "tray.lock")
+	if _, err := os.Stat(lockPath); err != nil {
+		return false
+	}
+	held, got, err := lock.TryAcquire(lockPath)
 	if err != nil {
 		return false
 	}
