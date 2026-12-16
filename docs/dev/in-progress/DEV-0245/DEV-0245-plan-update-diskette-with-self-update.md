@@ -321,10 +321,14 @@ Every run uses a copy in `/tmp/claude-1000/s/755205061312/scratchpad/selfupdate`
    /tmp/claude-1000/s/755205061312/scratchpad/selfupdate/old/diskette --version
    ```
 
-4. Run the older copy again, which is now `0.1.0`, and expect `diskette 0.1.0 is already the latest release`:
+4. Build a copy stamped as the latest release (the updated older copy is now GitHub's real `0.1.0`, which has no `self-update`), run it, and expect `diskette 0.1.0 is already the latest release`; with `--version 0.1.0` expect `diskette 0.1.0 is already installed`:
 
    ```
-   env HOME=/tmp/claude-1000/s/755205061312/scratchpad/selfupdate/home XDG_CONFIG_HOME=/tmp/claude-1000/s/755205061312/scratchpad/selfupdate/config /tmp/claude-1000/s/755205061312/scratchpad/selfupdate/old/diskette self-update
+   go -C /storage/development/lioneil/diskette build -ldflags "-X github.com/lioneil/diskette/internal/cli.Version=0.1.0" -o /tmp/claude-1000/s/755205061312/scratchpad/selfupdate/same/diskette ./cmd/diskette
+   ```
+
+   ```
+   env HOME=/tmp/claude-1000/s/755205061312/scratchpad/selfupdate/home XDG_CONFIG_HOME=/tmp/claude-1000/s/755205061312/scratchpad/selfupdate/config /tmp/claude-1000/s/755205061312/scratchpad/selfupdate/same/diskette self-update
    ```
 
 5. Run the `0.2.0-local` copy and expect `diskette 0.2.0-local is newer than the latest release 0.1.0`, and its `--version` still `diskette 0.2.0-local`:
