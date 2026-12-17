@@ -30,7 +30,7 @@
     "@tiptap/pm": "3.35.1",
     "@tiptap/starter-kit": "3.35.1",
     "dompurify": "^3.5.1",
-    "marked": "18.4.0",
+    "marked": "18.4.1",
     "mermaid": "12.3.0",
     "sortablejs": "1.15.7",
     "vue": "3.5.44",
