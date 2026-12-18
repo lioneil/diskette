@@ -48,7 +48,7 @@ The tray icon and the notification icon are Diskette's hand-drawn mark (`docs/as
 - Extra rim: none, since the black outline keeps the icon readable on a dark panel, a light panel and a light notification card.
 - Notification icon: the tray icon. The tray's notifications already show `tray.Linux`, the bytes of `assets/tray/tray-22.png`, so the new art changes both.
 
-The macOS template becomes the mark's outline and label in black.
+The macOS template and the Windows icons are unchanged: the mockup showed only Linux panels.
 
 ### Additional information
 
