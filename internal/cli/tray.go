@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"bytes"
 	"errors"
 	"io/fs"
 	"os"
@@ -16,6 +17,7 @@ import (
 	"github.com/gen2brain/beeep"
 	"github.com/spf13/cobra"
 
+	appicon "github.com/lioneil/diskette/assets/app"
 	"github.com/lioneil/diskette/assets/tray"
 	"github.com/lioneil/diskette/internal/config"
 	"github.com/lioneil/diskette/internal/fail"
@@ -65,6 +67,7 @@ func (a *app) trayCmd() *cobra.Command {
 			}
 			// The desktop shows this name as the sender of each notification.
 			beeep.AppName = "Diskette"
+			notificationIcon = notifyIcon()
 			t := &trayMenu{db: db, dbPath: dbPath, poke: make(chan struct{}, 1), stop: make(chan struct{})}
 			if exe, err := os.Executable(); err == nil {
 				t.exe = exe
@@ -440,12 +443,38 @@ func (t *trayMenu) dropIfGone(b userdb.Board) bool {
 	return true
 }
 
+// notificationIcon is the path of the icon file the notifications show, empty when it could not be written.
+var notificationIcon string
+
+// notifyIcon writes the app icon to the user's cache folder, unless a file with the same bytes is already there, and
+// returns its absolute path. The notification server reads the icon from a file, and writing it from the binary
+// itself shows the icon for a build that is not installed. It returns the empty string on any error, so the
+// notifications are shown without an icon.
+func notifyIcon() string {
+	dir, err := os.UserCacheDir()
+	if err != nil {
+		return ""
+	}
+	dir = filepath.Join(dir, "diskette")
+	path := filepath.Join(dir, "notify-icon.png")
+	if have, err := os.ReadFile(path); err == nil && bytes.Equal(have, appicon.Icon) {
+		return path
+	}
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		return ""
+	}
+	if err := os.WriteFile(path, appicon.Icon, 0o644); err != nil {
+		return ""
+	}
+	return path
+}
+
 // notify shows a desktop notification titled title, whose body is reason and then hint, each as a sentence. GNOME
 // shows a body as one run of text, so the two are joined as sentences instead of lines. A tray with no way to
 // notify has nothing better to do, so a failure is ignored.
 func notify(title, reason, hint string) {
 	body := strings.TrimSpace(sentence(reason) + " " + sentence(hint))
-	_ = beeep.Notify(title, body, "")
+	_ = beeep.Notify(title, body, notificationIcon)
 }
 
 // trayTooltip is the tooltip of the icon for n running boards.

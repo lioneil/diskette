@@ -252,17 +252,17 @@ The whole feature is one slice: every part reads or writes the same `boards` and
 - Consumes: `func beeep.Notify(title, message string, icon any) error` from `github.com/gen2brain/beeep` v0.12.0. A `string` icon is sent as the D-Bus `app_icon`, made absolute when the file exists (`notify1` in `notify_unix.go`); a `[]byte` icon is sent only as the `image-data` hint, which GNOME shows in the body, so the header needs a path.
 - Produces: `var app.Icon []byte` in package `github.com/lioneil/diskette/assets/app`; `func notifyIcon() string` in `internal/cli/tray.go`.
 
-- [ ] **Step 1: Embed the app icon.** Create `assets/app/app.go`, mirroring `assets/tray/tray.go`: package `app`, a package comment `// Package app holds the app icon the tray's notifications show.`, and `//go:embed diskette-48.png` into `var Icon []byte` with the comment `// Icon is the Diskette app icon, 48 px.`
-- [ ] **Step 2: Write it once where the notification server can read it.** In `internal/cli/tray.go`, add `notifyIcon`, called once from `trayCmd` before `systray.Run` and stored in a package variable that `notify` reads. It writes `app.Icon` to `filepath.Join(os.UserCacheDir(), "diskette", "notify-icon.png")`, creating the folder with mode 0o700, unless a file with the same bytes is already there, and returns the absolute path; on any error it returns the empty string. `notify` passes that string to `beeep.Notify` in place of `""`.
-- [ ] **Step 3: Prove the header shows it.** Build to the scratchpad, start a scratch tray with `XDG_CONFIG_HOME` under the scratchpad, make a folder served before whose `.diskette/config.yml` is then deleted, click its Start over D-Bus, and take a screenshot of the open notification with `python3 -c "from PIL import ImageGrab; ImageGrab.grab(xdisplay=':1').save('<scratchpad>/notify.png')"`. Expect the Diskette icon in the header next to Diskette. If GNOME shows it only in the body, report it with the screenshot and stop: the header icon then needs the `desktop-entry` hint, which beeep does not send.
-- [ ] **Step 4: Build.** Run:
+- [x] **Step 1: Embed the app icon.** Create `assets/app/app.go`, mirroring `assets/tray/tray.go`: package `app`, a package comment `// Package app holds the app icon the tray's notifications show.`, and `//go:embed diskette-48.png` into `var Icon []byte` with the comment `// Icon is the Diskette app icon, 48 px.`
+- [x] **Step 2: Write it once where the notification server can read it.** In `internal/cli/tray.go`, add `notifyIcon`, called once from `trayCmd` before `systray.Run` and stored in a package variable that `notify` reads. It writes `app.Icon` to `filepath.Join(os.UserCacheDir(), "diskette", "notify-icon.png")`, creating the folder with mode 0o700, unless a file with the same bytes is already there, and returns the absolute path; on any error it returns the empty string. `notify` passes that string to `beeep.Notify` in place of `""`.
+- [x] **Step 3: Prove the header shows it.** Build to the scratchpad, start a scratch tray with `XDG_CONFIG_HOME` under the scratchpad, make a folder served before whose `.diskette/config.yml` is then deleted, click its Start over D-Bus, and take a screenshot of the open notification with `python3 -c "from PIL import ImageGrab; ImageGrab.grab(xdisplay=':1').save('<scratchpad>/notify.png')"`. Expect the Diskette icon in the header next to Diskette. If GNOME shows it only in the body, report it with the screenshot and stop: the header icon then needs the `desktop-entry` hint, which beeep does not send.
+- [x] **Step 4: Build.** Run:
 
   ```
   go build ./...
   go vet ./internal/cli/
   ```
 
-- [ ] **Step 5: Commit.**
+- [x] **Step 5: Commit.**
 
   ```
   git add assets/app/app.go internal/cli/tray.go
