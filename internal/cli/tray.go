@@ -445,7 +445,7 @@ func (t *trayMenu) dropIfGone(b userdb.Board) bool {
 // notificationIcon is the path of the icon file the notifications show, empty when it could not be written.
 var notificationIcon string
 
-// notifyIcon writes the Linux tray icon to the user's cache folder, unless a file with the same bytes is already
+// notifyIcon writes the 16 px Linux tray icon, the size GNOME draws in a notification's header, to the user's cache folder, unless a file with the same bytes is already
 // there, and returns its absolute path. The notification server reads the icon
 // from a file, and writing it from the binary itself shows the icon for a build that is not installed. It returns the
 // empty string on any error, so the notifications are shown without an icon.
@@ -456,13 +456,13 @@ func notifyIcon() string {
 	}
 	dir = filepath.Join(dir, "diskette")
 	path := filepath.Join(dir, "notify-icon.png")
-	if have, err := os.ReadFile(path); err == nil && bytes.Equal(have, tray.Linux) {
+	if have, err := os.ReadFile(path); err == nil && bytes.Equal(have, tray.Linux[0]) {
 		return path
 	}
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return ""
 	}
-	if err := os.WriteFile(path, tray.Linux, 0o644); err != nil {
+	if err := os.WriteFile(path, tray.Linux[0], 0o644); err != nil {
 		return ""
 	}
 	return path
@@ -514,7 +514,7 @@ func setTrayIcon() {
 			systray.SetIcon(tray.WindowsDark)
 		}
 	default:
-		systray.SetIcon(tray.Linux)
+		systray.SetIcons(tray.Linux...)
 	}
 }
 

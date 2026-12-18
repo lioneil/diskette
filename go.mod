@@ -52,4 +52,4 @@ require (
 	modernc.org/memory v1.12.1 // indirect
 )
 
-replace fyne.io/systray => github.com/lioneil/systray v1.12.3-diskette.2
+replace fyne.io/systray => github.com/lioneil/systray v1.12.3-diskette.3
