@@ -247,7 +247,7 @@ diskette boards
 diskette down
 ```
 
-`diskette up` also starts a system tray, once the board answers: one Diskette icon in the Linux panel, the macOS menu bar or the Windows taskbar. A left click opens its menu, which lists each running board with Open, Copy link and Stop, and under Not running the folders you served before with Start and Remove. The menu follows a board that starts or stops from a terminal within a few seconds. Tick Start at login in the menu, or run `diskette tray --login on`, and the tray starts when you log in; untick it, or run `diskette tray --login off`, to turn it off. One tray runs per user, and a second one says so and exits. A Linux session with no display, such as an SSH login, gets no tray.
+`diskette up` also starts a system tray, once the board answers: one Diskette icon in the Linux panel, the macOS menu bar or the Windows taskbar. A left click opens its menu, which lists each running board with Open, Copy link and Stop, and under Not running the folders you served before with Start and Remove. The menu follows a board that starts or stops from a terminal within a few seconds. The tray checks an entry when you click it, and removes one whose board or folder is gone. Tick Start at login in the menu, or run `diskette tray --login on`, and the tray starts when you log in; untick it, or run `diskette tray --login off`, to turn it off. One tray runs per user, and a second one says so and exits. A Linux session with no display, such as an SSH login, gets no tray.
 
 Start the tray by hand:
 
