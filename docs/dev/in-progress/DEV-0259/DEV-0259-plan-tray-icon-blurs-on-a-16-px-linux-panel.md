@@ -43,6 +43,7 @@ Classification: route (b). DEV-0230's AC-17 says the tray draws `tray-22.png` on
 - `systray_unix.go`: add `func SetIcons(icons ...[]byte)`, documented as "SetIcons sets the systray icon from several images of the same icon at different sizes. A Linux tray host picks the size its panel shows." It stores the images and sets `IconPixmap` to one `PX` per image that decodes, then emits `NewIcon` as `SetIcon` does. `SetIcon(b)` becomes `SetIcons(b)`. `createPropSpec` builds `IconPixmap` from the stored images. An image that fails to decode is left out, as `convertToPixels` logs it today.
 - `systray_darwin.go` and `systray_windows.go`: add `SetIcons`, which calls `SetIcon` with the first image, documented as "macOS and Windows take one image, so SetIcons sets the first."
 - Commit `fix: send every icon size to the Linux tray host`, merge into `diskette` with `merge: the icon sizes fix for Linux`, tag `v1.12.3-diskette.3`, push the branch, `diskette` and the tag.
+- Found while building: `argbForImage` in `systray_unix.go` took the low byte of each 16-bit premultiplied value `RGBA()` returns, so 49 of the 97 partly transparent pixels of the 16 px icon reached the panel as colored noise; the old pixel art had no partly transparent pixel. Branch `fix-nonpremultiplied-icon` on `v1.12.2` converts each pixel with `color.NRGBAModel`: commit `fix: send non-premultiplied pixels to the Linux tray host`, merged into `diskette` with `merge: the non-premultiplied icon fix for Linux`, tag `v1.12.3-diskette.4`, pushed.
 
 ### Task 2: Draw the Linux icons from the mark
 
@@ -54,12 +55,12 @@ Classification: route (b). DEV-0230's AC-17 says the tray draws `tray-22.png` on
 
 - `assets/tray/tray.go`: `Linux` becomes `[][]byte`, the 16, 22, 24, 32 and 48 px PNGs, smallest first, documented as "Linux holds the icon of a Linux panel at 16, 22, 24, 32 and 48 px, smallest first; the panel picks the size it shows."
 - `internal/cli/tray.go`: `systray.SetIcons(tray.Linux...)` in place of `systray.SetIcon(tray.Linux)`; `notifyIcon` writes `tray.Linux[0]`, the 16 px icon, the size GNOME draws in a notification's header.
-- `go.mod`: `replace fyne.io/systray => github.com/lioneil/systray v1.12.3-diskette.3`, then `go mod tidy`.
+- `go.mod`: `replace fyne.io/systray => github.com/lioneil/systray v1.12.3-diskette.4`, then `go mod tidy`.
 
 ### Task 4: Docs and specs
 
 - `docs/wiki/brand.md`: the Tray icons section says the Linux icons are the mark with a cream fill, a black outline and a white label, rendered per size from `assets/tray/source/mark-*.svg` with `render.html`; the pixel masters stay the source of the favicon, the macOS templates and the Windows icons. "Where the files are" names both.
-- `docs/wiki/tray.md`, "The fork": three fixes, the branch `fix-linux-icon-sizes`, and the tag `v1.12.3-diskette.3` in the `replace` line (the page still names `diskette.1`).
+- `docs/wiki/tray.md`, "The fork": five fixes, the branches `fix-menu-only-activation`, `fix-linux-icon-sizes` and `fix-nonpremultiplied-icon` beside the first two, and the tag `v1.12.3-diskette.4` in the `replace` line (the page still named `diskette.1`).
 - Done with this plan: DEV-0230's spec AC-17 and DEV-0204's spec AC-1 and AC-4 are amended for the Linux icons, each with an Amendments entry `bug DEV-0259`.
 
 ## Verification
@@ -72,7 +73,7 @@ Classification: route (b). DEV-0230's AC-17 says the tray draws `tray-22.png` on
 
 ## User Testing Guide
 
-*Unrehearsed.*
+*Unrehearsed: the user opted out in this session.*
 *Needs you: nothing.*
 
 ### Setup
