@@ -332,6 +332,86 @@ func (a *app) downCmd() *cobra.Command {
 	return c
 }
 
+func (a *app) forgetCmd() *cobra.Command {
+	return &cobra.Command{
+		Use:   "forget [FOLDER...]",
+		Short: "Remove folders from the list the tray offers to start",
+		Long:  "Removes folders from the list of folders served before, which the tray offers to start, or this project's folder when none is named. Every folder is checked before any is removed: a folder whose board is running, or that is not in the list, is refused and nothing is removed. diskette boards --all lists the folders.",
+		RunE: func(_ *cobra.Command, argv []string) error {
+			var folders []string
+			if len(argv) == 0 {
+				wd, err := os.Getwd()
+				if err != nil {
+					return err
+				}
+				cfg, err := config.Find(wd)
+				if err != nil {
+					// config.Find words the missing project as "not a diskette project"; any other error is a config that
+					// could not be read, which the user needs to see.
+					if !strings.HasPrefix(err.Error(), "not a diskette project") {
+						return err
+					}
+					return fail.New(fail.Validation, "this folder is not in a diskette project", "name a folder, or run diskette boards --all to list them")
+				}
+				folders = append(folders, filepath.Clean(cfg.Dir))
+			}
+			for _, arg := range argv {
+				abs, err := filepath.Abs(arg)
+				if err != nil {
+					return err
+				}
+				folders = append(folders, filepath.Clean(abs))
+			}
+			db, _, err := openBoards()
+			if err != nil {
+				return err
+			}
+			defer db.Close()
+			served, err := db.Folders()
+			if err != nil {
+				return err
+			}
+			running, err := liveBoards(db)
+			if err != nil {
+				return err
+			}
+			var kept []userdb.Folder
+			for _, folder := range folders {
+				// A running board's folder is also in the list, so the running check comes first.
+				for _, b := range running {
+					if sameFolder(b.Folder, folder) {
+						return fail.New(fail.Validation, b.Name+" is running at "+b.URL, "stop it first: diskette down "+folder)
+					}
+				}
+				found := false
+				for _, f := range served {
+					if sameFolder(f.Folder, folder) {
+						kept = append(kept, f)
+						found = true
+						break
+					}
+				}
+				if !found {
+					return fail.New(fail.NotFound, folder+" is not in the list of folders served before", "run diskette boards --all to list them")
+				}
+			}
+			// The stored path is removed, so a path through a symbolic link removes the right row.
+			for _, f := range kept {
+				if err := db.RemoveFolder(f.Folder); err != nil {
+					return err
+				}
+				if !a.json {
+					a.info("removed " + f.Name + " (" + f.Folder + ") from the tray")
+				}
+			}
+			if a.json {
+				return a.printJSON(kept)
+			}
+			return nil
+		},
+	}
+}
+
 // isPort reports whether s is only digits.
 func isPort(s string) bool {
 	if s == "" {

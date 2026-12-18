@@ -154,7 +154,7 @@ The whole feature is one slice: every part reads or writes the same `boards` and
 - Consumes: `func openBoards() (*userdb.DB, string, error)`; `func liveBoards(db *userdb.DB) ([]runningBoard, error)`; `func sameFolder(a, b string) bool`; `func config.Find(dir string) (*config.Config, error)`; `func (d *userdb.DB) Folders() ([]userdb.Folder, error)`; `func (d *userdb.DB) RemoveFolder(folder string) error`; `func fail.New(kind fail.Kind, message, hint string) error`; `func (a *app) info(message string)`; `func (a *app) printJSON(v any) error`.
 - Produces: `func (a *app) forgetCmd() *cobra.Command`.
 
-- [ ] **Step 1: Add the command.** After `downCmd` in `internal/cli/boards.go`, add `forgetCmd` with:
+- [x] **Step 1: Add the command.** After `downCmd` in `internal/cli/boards.go`, add `forgetCmd` with:
 
   ```
   Use:   "forget [FOLDER...]"
@@ -170,8 +170,8 @@ The whole feature is one slice: every part reads or writes the same `boards` and
   - otherwise keep the matched `userdb.Folder` row.
 
   The running check comes first, since a running board's folder is also in the list. With every folder kept, call `db.RemoveFolder(row.Folder)` for each kept row (the stored path, so a symbolic link or a Windows case difference removes the right row), and print `a.info("removed " + row.Name + " (" + row.Folder + ") from the tray")` for each, or with `a.json` print the kept rows as one JSON array. In the `folder` of the messages above, use the path as resolved (`filepath.Clean` of the absolute path), as `downCmd` uses `target`.
-- [ ] **Step 2: Register it.** In `internal/cli/root.go`, add `a.forgetCmd()` right after `a.downCmd()` in `root.AddCommand(...)`.
-- [ ] **Step 3: Build.** Run:
+- [x] **Step 2: Register it.** In `internal/cli/root.go`, add `a.forgetCmd()` right after `a.downCmd()` in `root.AddCommand(...)`.
+- [x] **Step 3: Build.** Run:
 
   ```
   go build ./...
@@ -179,7 +179,7 @@ The whole feature is one slice: every part reads or writes the same `boards` and
   ```
 
   Expect no output and exit 0.
-- [ ] **Step 4: Commit.**
+- [x] **Step 4: Commit.**
 
   ```
   git add internal/cli/boards.go internal/cli/root.go
