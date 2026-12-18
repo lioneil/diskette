@@ -200,9 +200,9 @@ The whole feature is one slice: every part reads or writes the same `boards` and
 - Consumes: `func liveBoards(db *userdb.DB) ([]runningBoard, error)`; `func (d *userdb.DB) Folders() ([]userdb.Folder, error)`; `func sameFolder(a, b string) bool`; `func writeRows(w io.Writer, rows [][]string) error`; the type `runningBoard struct { userdb.Board; Status string }`.
 - Produces: the type `servedFolder struct { userdb.Folder; Status string \`json:"status"\` }`, and the `--all` flag on `boardsCmd`.
 
-- [ ] **Step 1: Add the flag and the rows.** `boardsCmd` declares `var all bool` and `c.Flags().BoolVar(&all, "all", false, "also list the folders served before that no board runs")`, so it now builds `c` and returns it as `downCmd` does. With `all`, after `liveBoards`, read `db.Folders()` and keep each folder that no running board matches by `sameFolder`, in the order `Folders` returns, as `servedFolder{f, "not running"}`. JSON: print one `[]any` holding the running boards and then the kept folders, or `[]` when both are empty. Table: after the running rows, add `{f.Name, f.Key, "-", "-", "not running", f.Folder}` per kept folder. With no running board and no kept folder, print `No boards are being served` as today.
-- [ ] **Step 2: Update the help.** The Long text gains a last sentence: `With --all it also lists the folders served before that no board runs, the ones the tray offers to start, with not running where the start time would be.`
-- [ ] **Step 3: Build.** Run:
+- [x] **Step 1: Add the flag and the rows.** `boardsCmd` declares `var all bool` and `c.Flags().BoolVar(&all, "all", false, "also list the folders served before that no board runs")`, so it now builds `c` and returns it as `downCmd` does. With `all`, after `liveBoards`, read `db.Folders()` and keep each folder that no running board matches by `sameFolder`, in the order `Folders` returns, as `servedFolder{f, "not running"}`. JSON: print one `[]any` holding the running boards and then the kept folders, or `[]` when both are empty. Table: after the running rows, add `{f.Name, f.Key, "-", "-", "not running", f.Folder}` per kept folder. With no running board and no kept folder, print `No boards are being served` as today.
+- [x] **Step 2: Update the help.** The Long text gains a last sentence: `With --all it also lists the folders served before that no board runs, the ones the tray offers to start, with not running where the start time would be.`
+- [x] **Step 3: Build.** Run:
 
   ```
   go build ./...
@@ -210,7 +210,7 @@ The whole feature is one slice: every part reads or writes the same `boards` and
   ```
 
   Expect no output and exit 0.
-- [ ] **Step 4: Commit.**
+- [x] **Step 4: Commit.**
 
   ```
   git add internal/cli/boards.go

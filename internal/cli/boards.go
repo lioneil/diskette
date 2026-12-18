@@ -187,11 +187,19 @@ func since(t, now time.Time) string {
 	}
 }
 
+// servedFolder is a folder served before that no board runs, as boards --all lists it.
+type servedFolder struct {
+	userdb.Folder
+	// Status is always "not running".
+	Status string `json:"status"`
+}
+
 func (a *app) boardsCmd() *cobra.Command {
-	return &cobra.Command{
+	var all bool
+	c := &cobra.Command{
 		Use:   "boards",
 		Short: "List the boards running on this machine",
-		Long:  "Lists the boards started by diskette serve or diskette up, from any folder. A board that is gone is dropped from the list. A board that is running but did not answer in time shows not answering where its start time would be, and has the status not answering in JSON.",
+		Long:  "Lists the boards started by diskette serve or diskette up, from any folder. A board that is gone is dropped from the list. A board that is running but did not answer in time shows not answering where its start time would be, and has the status not answering in JSON. With --all it also lists the folders served before that no board runs, the ones the tray offers to start, with not running where the start time would be.",
 		Args:  args(0, "boards"),
 		RunE: func(*cobra.Command, []string) error {
 			db, _, err := openBoards()
@@ -203,13 +211,36 @@ func (a *app) boardsCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			if a.json {
-				if boards == nil {
-					boards = []runningBoard{}
+			var idle []servedFolder
+			if all {
+				folders, err := db.Folders()
+				if err != nil {
+					return err
 				}
-				return a.printJSON(boards)
+				for _, f := range folders {
+					running := false
+					for _, b := range boards {
+						if sameFolder(b.Folder, f.Folder) {
+							running = true
+							break
+						}
+					}
+					if !running {
+						idle = append(idle, servedFolder{f, "not running"})
+					}
+				}
 			}
-			if len(boards) == 0 {
+			if a.json {
+				list := []any{}
+				for _, b := range boards {
+					list = append(list, b)
+				}
+				for _, f := range idle {
+					list = append(list, f)
+				}
+				return a.printJSON(list)
+			}
+			if len(boards) == 0 && len(idle) == 0 {
 				a.info("No boards are being served")
 				return nil
 			}
@@ -222,9 +253,14 @@ func (a *app) boardsCmd() *cobra.Command {
 				}
 				rows = append(rows, []string{b.Name, b.Key, b.URL, strconv.Itoa(b.PID), started, b.Folder})
 			}
+			for _, f := range idle {
+				rows = append(rows, []string{f.Name, f.Key, "-", "-", "not running", f.Folder.Folder})
+			}
 			return writeRows(a.stdout, rows)
 		},
 	}
+	c.Flags().BoolVar(&all, "all", false, "also list the folders served before that no board runs")
+	return c
 }
 
 // downWait is how long down waits for a board to stop after asking it to, before it kills the process. A test replaces it.
