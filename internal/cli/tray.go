@@ -408,7 +408,7 @@ func (t *trayMenu) start(f userdb.Folder) {
 			notify("Could not remove "+f.Name, err.Error(), "run diskette forget "+f.Folder+" in a terminal")
 			return
 		}
-		notify("Could not start "+f.Name, f.Folder+" no longer holds a diskette project, so it was removed from the menu", "")
+		notify("Could not start "+f.Name, "The Diskette project is not found.", "")
 		return
 	}
 	if err == nil {
