@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -421,10 +422,12 @@ func (a *app) forgetCmd() *cobra.Command {
 				}
 				found := false
 				for _, f := range served {
-					if sameFolder(f.Folder, folder) {
+					if !sameFolder(f.Folder, folder) {
+						continue
+					}
+					found = true
+					if !slices.ContainsFunc(kept, func(k userdb.Folder) bool { return k.Folder == f.Folder }) {
 						kept = append(kept, f)
-						found = true
-						break
 					}
 				}
 				if !found {
