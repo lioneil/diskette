@@ -238,13 +238,31 @@ The whole feature is one slice: every part reads or writes the same `boards` and
 
 ### Testing
 
-- [ ] **Unit** · N/A: the project's Testing effort adds no test for this work; the existing `go test ./...` runs after sign-off.
-- [ ] **Feature** · N/A: same reason; `TestUpBoardsDown` keeps covering `boards --json` without `--all`.
-- [ ] **Verification** · Spec VP-1, VP-2, VP-3 and VP-4, driven by the Manual below (use the `verification` skill).
+- [x] **Unit** · N/A: the project's Testing effort adds no test for this work; the existing `go test ./...` runs after sign-off.
+- [x] **Feature** · N/A: same reason; `TestUpBoardsDown` keeps covering `boards --json` without `--all`.
+- [x] **Verification** · Spec VP-1, VP-2, VP-3 and VP-4, driven by the Manual below (use the `verification` skill).
+
+  Driven 2026-12-19 against a scratch tray over D-Bus; the Manual was corrected in 9 steps.
+
+  - AC-1: pass (VP-1)
+  - AC-2: pass (VP-1)
+  - AC-3: pass (VP-1)
+  - AC-4: pass (code read, VP-1)
+  - AC-5: pass (VP-2)
+  - AC-6: pass (VP-2)
+  - AC-7: pass (VP-2)
+  - AC-8: pass (VP-2)
+  - AC-9: pass (VP-2)
+  - AC-10: pass (VP-3)
+  - AC-11: pass (VP-3)
+  - AC-12: pass (VP-3)
+  - AC-13: pass (VP-3)
+  - AC-14: pass (VP-4)
+  - AC-15: pass (code read, VP-3)
 
 ##### Manual *(covers VP-1, VP-2, VP-3, VP-4)*
 
-The agent drives the tray over D-Bus, with a scratch config folder so the user's own tray and boards are untouched. A second Diskette icon shows in the panel while the scratch tray runs. Each step runs in a fresh shell, so each block sets `XDG_CONFIG_HOME` again and reads the tray's and the monitor's PIDs from `/tmp/dev0257/tray.pid` and `/tmp/dev0257/monitor.pid`.
+The agent drives the tray over D-Bus, with a scratch config folder so the user's own tray and boards are untouched. A second Diskette icon shows in the panel while the scratch tray runs. Each step runs in a fresh shell, so each block sets `XDG_CONFIG_HOME` again and reads the tray's and the monitor's PIDs from `/tmp/dev0257/tray.pid` and `/tmp/dev0257/monitor.pid`. Step 4 writes `/tmp/dev0257/tray.sh`, which lists the menu labels and clicks an item by its label, since the item ids change on every rebuild.
 
 1. Build the branch:
 
@@ -280,30 +298,48 @@ The agent drives the tray over D-Bus, with a scratch config folder so the user's
    done
    ```
 
-4. Start the scratch tray in the background, and read its menu labels from its bus name:
+4. Write the tray helper, start the scratch tray in the background, and read its menu labels:
 
    ```
+   cat > /tmp/dev0257/tray.sh <<'EOF'
+   #!/bin/bash
+   # usage: tray.sh labels | tray.sh click LABEL [N]   (the N-th item with that label in menu order, 1-based)
+   pid=$(cat /tmp/dev0257/tray.pid)
+   name=$(busctl --user list | awk -v pid=$pid '$2==pid {print $1}' | head -1)
+   call() { busctl --user call $name /StatusNotifierItem/menu com.canonical.dbusmenu "$@"; }
+   items() { call GetLayout iias 0 -- -1 1 label | python3 -c '
+   import re,sys
+   s=sys.stdin.read()
+   for m in re.finditer(r"\(ia\{sv\}av\) (\d+) \d+ (.*?)(?=\(ia\{sv\}av\) \d+ \d+ |$)",s):
+       l=re.search(r"\"label\" s \"((?:[^\"\\\\]|\\\\.)*)\"",m.group(2))
+       print(m.group(1), l.group(1) if l else ("-" if "separator" in m.group(2) else ""))
+   '; }
+   case $1 in
+    labels) items | awk '{ $1=""; print substr($0,2)}' | tr '\n' '|'; echo ;;
+    click) id=$(items | awk -v l="$2" -v n="${3:-1}" '{id=$1; $1=""; if (substr($0,2)==l && ++c==n) print id}')
+           echo "clicking $2 #${3:-1} id=$id"; call Event isvu $id clicked s "" 0 ;;
+   esac
+   EOF
+   chmod +x /tmp/dev0257/tray.sh
    export XDG_CONFIG_HOME=/tmp/dev0257/config
    nohup /tmp/dev0257/diskette tray > /tmp/dev0257/tray.log 2>&1 & echo $! > /tmp/dev0257/tray.pid
    sleep 3
-   name=$(busctl --user list | awk -v pid=$(cat /tmp/dev0257/tray.pid) '$2==pid {print $1}' | head -1)
-   busctl --user call $name /StatusNotifierItem/menu com.canonical.dbusmenu GetLayout iias 0 -- -1 1 label
+   /tmp/dev0257/tray.sh labels
    ```
 
-   Expect these labels, in order: `Alpha`, `Open`, `Copy link`, `Stop`, `Not running`, `Beta`, `Start`, `Remove`, `Gamma`, `Start`, `Remove`, `Delta`, `Start`, `Remove`, `Start at login`, `Quit`. Read the same layout with `1 enabled` in place of `1 label`, and expect `Not running` to carry `"enabled" b false`.
+   Expect these labels, in order, with a leading empty one for the menu root and `-` for each separator: `Alpha`, `Open`, `Copy link`, `Stop`, `-`, `Not running`, `Beta`, `Start`, `Remove`, `Gamma`, `Start`, `Remove`, `Delta`, `Start`, `Remove`, `-`, `Start at login`, `Quit`. Read the raw layout with `1 enabled` in place of `1 label` (`busctl --user call NAME /StatusNotifierItem/menu com.canonical.dbusmenu GetLayout iias 0 -- -1 1 enabled`, NAME being the tray's bus name from `busctl --user list`), and expect `Not running` to carry `"enabled" b false`. A read taken a few seconds after a click can list a submenu's title without its children; read again when that shows.
 
-5. Click Beta's Remove. Take the id of the `Remove` item under `Beta` from the `GetLayout` reply of step 4, and send the click:
+5. Click Beta's Remove, the first `Remove` item:
 
    ```
    export XDG_CONFIG_HOME=/tmp/dev0257/config
-   name=$(busctl --user list | awk -v pid=$(cat /tmp/dev0257/tray.pid) '$2==pid {print $1}' | head -1)
-   busctl --user call $name /StatusNotifierItem/menu com.canonical.dbusmenu Event isvu REMOVE_ID clicked s "" 0
+   /tmp/dev0257/tray.sh click Remove 1
    sleep 3
-   busctl --user call $name /StatusNotifierItem/menu com.canonical.dbusmenu GetLayout iias 0 -- -1 1 label
+   /tmp/dev0257/tray.sh labels
    sqlite3 /tmp/dev0257/config/diskette/diskette.sqlite "select name from folders"
    ```
 
-   Replace `REMOVE_ID` with that id. Expect `Beta` gone from the labels and from the `folders` query.
+   Expect `Beta` gone from the labels and from the `folders` query.
 
 6. List the folders:
 
@@ -359,8 +395,7 @@ The agent drives the tray over D-Bus, with a scratch config folder so the user's
    export XDG_CONFIG_HOME=/tmp/dev0257/config
    /tmp/dev0257/diskette forget /tmp/dev0257/gamma
    sleep 3
-   name=$(busctl --user list | awk -v pid=$(cat /tmp/dev0257/tray.pid) '$2==pid {print $1}' | head -1)
-   busctl --user call $name /StatusNotifierItem/menu com.canonical.dbusmenu GetLayout iias 0 -- -1 1 label
+   /tmp/dev0257/tray.sh labels
    ```
 
    Expect `removed Gamma (/tmp/dev0257/gamma) from the tray`, and `Gamma` gone from the tray labels.
@@ -387,54 +422,53 @@ The agent drives the tray over D-Bus, with a scratch config folder so the user's
     nohup dbus-monitor "interface='org.freedesktop.Notifications'" > /tmp/dev0257/notes.log 2>&1 & echo $! > /tmp/dev0257/monitor.pid
     kill -9 $(/tmp/dev0257/diskette boards --json | grep -o '"pid": *[0-9]*' | grep -o '[0-9]*$')
     sleep 20
-    name=$(busctl --user list | awk -v pid=$(cat /tmp/dev0257/tray.pid) '$2==pid {print $1}' | head -1)
-    busctl --user call $name /StatusNotifierItem/menu com.canonical.dbusmenu GetLayout iias 0 -- -1 1 label
+    /tmp/dev0257/tray.sh labels
     ```
 
     Expect `Alpha` still listed with `Open`, `Copy link` and `Stop`.
 
-12. Click Alpha's Open, with the id of its `Open` item from the layout of step 11:
+12. Click Alpha's Open:
 
     ```
     export XDG_CONFIG_HOME=/tmp/dev0257/config
-    name=$(busctl --user list | awk -v pid=$(cat /tmp/dev0257/tray.pid) '$2==pid {print $1}' | head -1)
-    busctl --user call $name /StatusNotifierItem/menu com.canonical.dbusmenu Event isvu OPEN_ID clicked s "" 0
+    /tmp/dev0257/tray.sh click Open 1
     sleep 3
-    cat /tmp/dev0257/notes.log
-    busctl --user call $name /StatusNotifierItem/menu com.canonical.dbusmenu GetLayout iias 0 -- -1 1 label
+    grep -A6 Notify /tmp/dev0257/notes.log
+    sleep 3
+    /tmp/dev0257/tray.sh labels
     ```
 
-    Replace `OPEN_ID` with that id. Expect a notification titled `Alpha is not running` in `notes.log`, with this body, no browser window, and `Alpha` listed under `Not running`:
+    Expect a notification titled `Alpha is not running` in `notes.log` (it shows twice: the tray's call and the notification daemon's), with this body, no browser window, and `Alpha` listed under `Not running`:
 
     ```
     It was removed from the running boards. Start it again from the menu.
     ```
 
-13. Click Alpha's Start under `Not running`, with the id of that `Start` item:
+13. Click Alpha's Start under `Not running`, the first `Start` item:
 
     ```
     export XDG_CONFIG_HOME=/tmp/dev0257/config
-    name=$(busctl --user list | awk -v pid=$(cat /tmp/dev0257/tray.pid) '$2==pid {print $1}' | head -1)
-    busctl --user call $name /StatusNotifierItem/menu com.canonical.dbusmenu Event isvu START_ID clicked s "" 0
+    /tmp/dev0257/tray.sh click Start 1
     sleep 8
-    busctl --user call $name /StatusNotifierItem/menu com.canonical.dbusmenu GetLayout iias 0 -- -1 1 label
+    /tmp/dev0257/tray.sh labels
     ```
 
-    Replace `START_ID` with that id. Expect Alpha back above the separator with `Open`, `Copy link` and `Stop`.
+    Expect Alpha back above the separator with `Open`, `Copy link` and `Stop`.
 
-14. Kill Alpha again and click its Stop, with the id of its `Stop` item from the layout of step 13:
+14. Kill Alpha again and click its Stop:
 
     ```
     export XDG_CONFIG_HOME=/tmp/dev0257/config
+    grep -c 'member=Notify' /tmp/dev0257/notes.log
     kill -9 $(/tmp/dev0257/diskette boards --json | grep -o '"pid": *[0-9]*' | grep -o '[0-9]*$')
-    name=$(busctl --user list | awk -v pid=$(cat /tmp/dev0257/tray.pid) '$2==pid {print $1}' | head -1)
-    busctl --user call $name /StatusNotifierItem/menu com.canonical.dbusmenu Event isvu STOP_ID clicked s "" 0
+    /tmp/dev0257/tray.sh click Stop 1
     sleep 3
-    cat /tmp/dev0257/notes.log
-    busctl --user call $name /StatusNotifierItem/menu com.canonical.dbusmenu GetLayout iias 0 -- -1 1 label
+    grep -c 'member=Notify' /tmp/dev0257/notes.log
+    sleep 3
+    /tmp/dev0257/tray.sh labels
     ```
 
-    Replace `STOP_ID` with that id. Expect `Alpha` under `Not running` and no new notification in `notes.log`.
+    Expect the two counts equal (no new notification), and `Alpha` under `Not running`.
 
 15. Delete Delta's configuration and wait:
 
@@ -442,24 +476,23 @@ The agent drives the tray over D-Bus, with a scratch config folder so the user's
     export XDG_CONFIG_HOME=/tmp/dev0257/config
     rm /tmp/dev0257/delta/.diskette/config.yml
     sleep 20
-    name=$(busctl --user list | awk -v pid=$(cat /tmp/dev0257/tray.pid) '$2==pid {print $1}' | head -1)
-    busctl --user call $name /StatusNotifierItem/menu com.canonical.dbusmenu GetLayout iias 0 -- -1 1 label
+    /tmp/dev0257/tray.sh labels
     ```
 
     Expect `Delta` still listed.
 
-16. Click Delta's Start, with the id of its `Start` item:
+16. Click Delta's Start, the second `Start` item (Alpha's is the first):
 
     ```
     export XDG_CONFIG_HOME=/tmp/dev0257/config
-    name=$(busctl --user list | awk -v pid=$(cat /tmp/dev0257/tray.pid) '$2==pid {print $1}' | head -1)
-    busctl --user call $name /StatusNotifierItem/menu com.canonical.dbusmenu Event isvu START_ID clicked s "" 0
+    /tmp/dev0257/tray.sh click Start 2
     sleep 3
-    cat /tmp/dev0257/notes.log
-    busctl --user call $name /StatusNotifierItem/menu com.canonical.dbusmenu GetLayout iias 0 -- -1 1 label
+    grep -A2 'Could not start' /tmp/dev0257/notes.log
+    sleep 2
+    /tmp/dev0257/tray.sh labels
     ```
 
-    Replace `START_ID` with that id. Expect the notification `Could not start Delta` with this body, and `Delta` gone from the labels:
+    Expect the notification `Could not start Delta` with this body, and `Delta` gone from the labels:
 
     ```
     /tmp/dev0257/delta no longer holds a diskette project, so it was removed from the menu.
