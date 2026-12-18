@@ -39,7 +39,7 @@ func (a *app) trayCmd() *cobra.Command {
 	c := &cobra.Command{
 		Use:   "tray",
 		Short: "Show the running boards in the system tray",
-		Long:  "Shows one Diskette icon in the system tray, in the foreground until Quit. Its menu lists each running board with Open, Copy link and Stop, and the folders served before with Start, and it refreshes within 2 seconds of a board starting or stopping. One tray runs per user: a second one says so and exits. On Linux the tray needs a tray host; on GNOME, install the AppIndicator extension. With --login on it writes an entry that starts the tray when you log in, and with --login off it removes it; the menu's Start at login item does the same.",
+		Long:  "Shows one Diskette icon in the system tray, in the foreground until Quit. Its menu lists each running board with Open, Copy link and Stop, and under Not running the folders served before with Start and Remove, and it refreshes within 2 seconds of a board starting or stopping. One tray runs per user: a second one says so and exits. On Linux the tray needs a tray host; on GNOME, install the AppIndicator extension. With --login on it writes an entry that starts the tray when you log in, and with --login off it removes it; the menu's Start at login item does the same.",
 		Args:  args(0, "tray [--login on|off]"),
 		RunE: func(c *cobra.Command, _ []string) error {
 			if c.Flags().Changed("login") {
@@ -232,8 +232,8 @@ func (t *trayMenu) refresh(force bool) {
 	t.rebuild(boards, folders)
 }
 
-// rebuild replaces the menu: each running board with Open, Copy link and Stop, the first folders served before that no
-// board runs with Start, a separator, the Start at login item and Quit.
+// rebuild replaces the menu: each running board with Open, Copy link and Stop, a Not running label and the first folders
+// served before that no board runs, each with Start and Remove, a separator, the Start at login item and Quit.
 func (t *trayMenu) rebuild(boards []userdb.Board, folders []userdb.Folder) {
 	t.loginMu.Lock()
 	systray.ResetMenu()
@@ -283,8 +283,13 @@ func (t *trayMenu) rebuild(boards []userdb.Board, folders []userdb.Folder) {
 	if len(boards) > 0 && len(offered) > 0 {
 		systray.AddSeparator()
 	}
+	if len(offered) > 0 {
+		systray.AddMenuItem("Not running", "").Disable()
+	}
 	for _, f := range offered {
-		t.listen(systray.AddMenuItem(menuLabel("Start "+f.Name), ""), done, func() { t.start(f) })
+		item := systray.AddMenuItem(menuLabel(f.Name), "")
+		t.listen(item.AddSubMenuItem("Start", ""), done, func() { t.start(f) })
+		t.listen(item.AddSubMenuItem("Remove", ""), done, func() { t.remove(f) })
 	}
 	if len(boards) == 0 && len(offered) == 0 {
 		systray.AddMenuItem("No boards yet: run diskette up in a project folder", "").Disable()
@@ -402,6 +407,14 @@ func (t *trayMenu) start(f userdb.Folder) {
 	}
 }
 
+// remove deletes the row of folder f, so the tray no longer offers it. listen asks the loop to read the rows again
+// when this returns, which rebuilds the menu without it.
+func (t *trayMenu) remove(f userdb.Folder) {
+	if err := t.db.RemoveFolder(f.Folder); err != nil {
+		notify("Could not remove "+f.Name, err.Error(), "run diskette forget "+f.Folder+" in a terminal")
+	}
+}
+
 // notify shows a desktop notification titled title, whose body is reason and then hint, each as a sentence. GNOME
 // shows a body as one run of text, so the two are joined as sentences instead of lines. A tray with no way to
 // notify has nothing better to do, so a failure is ignored.
@@ -418,9 +431,9 @@ func trayTooltip(n int) string {
 	return "Diskette: " + strconv.Itoa(n) + " boards running"
 }
 
-// boardTitle is the menu title of a running board: its name, key and address.
+// boardTitle is the menu title of a running board: its name.
 func boardTitle(b userdb.Board) string {
-	return menuLabel(b.Name + " (" + b.Key + ") " + b.URL)
+	return menuLabel(b.Name)
 }
 
 // menuLabel is s as a menu label that shows s as written. GTK menus on Linux read an underscore as the mark of a

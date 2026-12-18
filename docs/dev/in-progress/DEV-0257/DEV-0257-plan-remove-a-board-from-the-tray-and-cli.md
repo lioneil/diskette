@@ -60,9 +60,9 @@ The whole feature is one slice: every part reads or writes the same `boards` and
 - Consumes: `func (d *userdb.DB) RemoveFolder(folder string) error`; `func notify(title, reason, hint string)`; `func menuLabel(s string) string`; `func (t *trayMenu) listen(item *systray.MenuItem, done <-chan struct{}, handle func())`.
 - Produces: `func (t *trayMenu) remove(f userdb.Folder)`.
 
-- [ ] **Step 1: Title boards by name.** `boardTitle` returns `menuLabel(b.Name)`, with the comment `// boardTitle is the menu title of a running board: its project name.` This change is already in the working tree on the branch; keep it.
-- [ ] **Step 2: Build the stopped folders as submenus.** In `rebuild`, after the separator that follows the running boards, add `systray.AddMenuItem("Not running", "").Disable()` when `len(offered) > 0`. Replace the loop that adds `menuLabel("Start "+f.Name)` with one that adds `item := systray.AddMenuItem(menuLabel(f.Name), "")` and listens on `item.AddSubMenuItem("Start", "")` calling `t.start(f)` and on `item.AddSubMenuItem("Remove", "")` calling `t.remove(f)`. Update the `rebuild` doc comment to describe the new layout: running boards with Open, Copy link and Stop; a `Not running` label and the first folders served before that no board runs, each with Start and Remove; a separator; Start at login; Quit.
-- [ ] **Step 3: Add `remove`.** On `*trayMenu`, after `start`:
+- [x] **Step 1: Title boards by name.** `boardTitle` returns `menuLabel(b.Name)`, with the comment `// boardTitle is the menu title of a running board: its project name.` This change is already in the working tree on the branch; keep it.
+- [x] **Step 2: Build the stopped folders as submenus.** In `rebuild`, after the separator that follows the running boards, add `systray.AddMenuItem("Not running", "").Disable()` when `len(offered) > 0`. Replace the loop that adds `menuLabel("Start "+f.Name)` with one that adds `item := systray.AddMenuItem(menuLabel(f.Name), "")` and listens on `item.AddSubMenuItem("Start", "")` calling `t.start(f)` and on `item.AddSubMenuItem("Remove", "")` calling `t.remove(f)`. Update the `rebuild` doc comment to describe the new layout: running boards with Open, Copy link and Stop; a `Not running` label and the first folders served before that no board runs, each with Start and Remove; a separator; Start at login; Quit.
+- [x] **Step 3: Add `remove`.** On `*trayMenu`, after `start`:
 
   ```go
   // remove deletes the row of folder f, so the tray no longer offers it. listen asks the loop to read the rows again
@@ -74,8 +74,8 @@ The whole feature is one slice: every part reads or writes the same `boards` and
   }
   ```
 
-- [ ] **Step 4: Update the `tray` help.** In `trayCmd`, the Long text's second sentence becomes: `Its menu lists each running board with Open, Copy link and Stop, and under Not running the folders served before with Start and Remove, and it refreshes within 2 seconds of a board starting or stopping.`
-- [ ] **Step 5: Build.** Run:
+- [x] **Step 4: Update the `tray` help.** In `trayCmd`, the Long text's second sentence becomes: `Its menu lists each running board with Open, Copy link and Stop, and under Not running the folders served before with Start and Remove, and it refreshes within 2 seconds of a board starting or stopping.`
+- [x] **Step 5: Build.** Run:
 
   ```
   go build ./...
@@ -83,7 +83,7 @@ The whole feature is one slice: every part reads or writes the same `boards` and
   ```
 
   Expect no output and exit 0.
-- [ ] **Step 6: Commit.**
+- [x] **Step 6: Commit.**
 
   ```
   git add internal/cli/tray.go
