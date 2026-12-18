@@ -244,61 +244,266 @@ The whole feature is one slice: every part reads or writes the same `boards` and
 
 ##### Manual *(covers VP-1, VP-2, VP-3, VP-4)*
 
-The agent drives the tray over D-Bus, with a scratch config folder so the user's own tray and boards are untouched. A second Diskette icon shows in the panel while the scratch tray runs.
+The agent drives the tray over D-Bus, with a scratch config folder so the user's own tray and boards are untouched. A second Diskette icon shows in the panel while the scratch tray runs. Each step runs in a fresh shell, so each block sets `XDG_CONFIG_HOME` again and reads the tray's and the monitor's PIDs from `/tmp/dev0257/tray.pid` and `/tmp/dev0257/monitor.pid`.
 
-1. Build the branch and make four scratch projects:
+1. Build the branch:
 
    ```
    mkdir -p /tmp/dev0257
+   cd /storage/development/lioneil/diskette
    go build -o /tmp/dev0257/diskette ./cmd/diskette
+   ```
+
+2. Make the four scratch projects:
+
+   ```
    export XDG_CONFIG_HOME=/tmp/dev0257/config
    for p in alpha:AL:Alpha beta:BE:Beta gamma:GA:Gamma delta:DE:Delta; do
      IFS=: read dir key name <<< "$p"
      mkdir -p /tmp/dev0257/$dir
-     (cd /tmp/dev0257/$dir && /tmp/dev0257/diskette init --key $key --name $name)
+     cd /tmp/dev0257/$dir
+     /tmp/dev0257/diskette init --key $key --name $name
    done
    ```
 
-2. Serve each once so the list remembers it, then leave Alpha running:
+3. Serve each once so the list remembers it, then leave Alpha running:
 
    ```
-   for d in delta gamma beta alpha; do (cd /tmp/dev0257/$d && /tmp/dev0257/diskette up --no-tray); done
-   for d in delta gamma beta; do (cd /tmp/dev0257/$d && /tmp/dev0257/diskette down); done
+   export XDG_CONFIG_HOME=/tmp/dev0257/config
+   for d in delta gamma beta alpha; do
+     cd /tmp/dev0257/$d
+     /tmp/dev0257/diskette up --no-tray
+   done
+   for d in delta gamma beta; do
+     cd /tmp/dev0257/$d
+     /tmp/dev0257/diskette down
+   done
    ```
 
-3. Start the scratch tray in the background of the agent's shell (the agent stops it in step 14), find its bus name, and read the labels:
+4. Start the scratch tray in the background, and read its menu labels from its bus name:
 
    ```
-   /tmp/dev0257/diskette tray &
-   name=$(busctl --user list | awk -v pid=$! '$2==pid {print $1}' | head -1)
+   export XDG_CONFIG_HOME=/tmp/dev0257/config
+   nohup /tmp/dev0257/diskette tray > /tmp/dev0257/tray.log 2>&1 & echo $! > /tmp/dev0257/tray.pid
+   sleep 3
+   name=$(busctl --user list | awk -v pid=$(cat /tmp/dev0257/tray.pid) '$2==pid {print $1}' | head -1)
    busctl --user call $name /StatusNotifierItem/menu com.canonical.dbusmenu GetLayout iias 0 -- -1 1 label
    ```
 
-   Expect, in order: `Alpha`, `Open`, `Copy link`, `Stop`, `Not running`, `Beta`, `Start`, `Remove`, `Gamma`, `Start`, `Remove`, `Delta`, `Start`, `Remove`, `Start at login`, `Quit`. Expect `Not running` to carry `"enabled" b false` (read it with `1 enabled` in place of `1 label`).
-4. Click Beta's Remove: take the id of the `Remove` item under `Beta` from the `GetLayout` reply, then:
+   Expect these labels, in order: `Alpha`, `Open`, `Copy link`, `Stop`, `Not running`, `Beta`, `Start`, `Remove`, `Gamma`, `Start`, `Remove`, `Delta`, `Start`, `Remove`, `Start at login`, `Quit`. Read the same layout with `1 enabled` in place of `1 label`, and expect `Not running` to carry `"enabled" b false`.
+
+5. Click Beta's Remove. Take the id of the `Remove` item under `Beta` from the `GetLayout` reply of step 4, and send the click:
 
    ```
-   busctl --user call $name /StatusNotifierItem/menu com.canonical.dbusmenu Event isvu <that id> clicked s "" 0
+   export XDG_CONFIG_HOME=/tmp/dev0257/config
+   name=$(busctl --user list | awk -v pid=$(cat /tmp/dev0257/tray.pid) '$2==pid {print $1}' | head -1)
+   busctl --user call $name /StatusNotifierItem/menu com.canonical.dbusmenu Event isvu REMOVE_ID clicked s "" 0
+   sleep 3
+   busctl --user call $name /StatusNotifierItem/menu com.canonical.dbusmenu GetLayout iias 0 -- -1 1 label
+   sqlite3 /tmp/dev0257/config/diskette/diskette.sqlite "select name from folders"
    ```
 
-   Within 2 seconds, expect `Beta` gone from the labels and from `sqlite3 /tmp/dev0257/config/diskette/diskette.sqlite "select name from folders"`.
-5. Run `/tmp/dev0257/diskette boards --all`. Expect the Alpha row with its URL, PID and start time, then `Gamma GA - - not running /tmp/dev0257/gamma` and the Delta row the same way. Run it with `--json` and expect the two folder objects to carry `"status": "not running"` and a `served` time.
-6. Run `/tmp/dev0257/diskette forget /tmp/dev0257/alpha`. Expect exit 2, `Alpha is running at http://localhost:<port>` and the hint `Stop it first: diskette down /tmp/dev0257/alpha`.
-7. Run `/tmp/dev0257/diskette forget /tmp/dev0257/gamma /tmp/nothing`. Expect exit 2, `/tmp/nothing is not in the list of folders served before` and the hint `Run diskette boards --all to list them`; expect Gamma still in `boards --all`.
-8. Run `/tmp/dev0257/diskette forget /tmp/dev0257/gamma`. Expect `removed Gamma (/tmp/dev0257/gamma) from the tray`, and within 2 seconds `Gamma` gone from the tray labels.
-9. Run `cd /tmp && /tmp/dev0257/diskette forget`. Expect exit 2, `this folder is not in a diskette project` and the hint `Name a folder, or run diskette boards --all to list them`.
-10. Start `dbus-monitor "interface='org.freedesktop.Notifications'" > /tmp/dev0257/notes.log &` to record notifications. Kill Alpha's board with `kill -9 <pid from boards --json>`, wait 20 seconds, and read the labels: expect `Alpha` still listed with Open, Copy link and Stop.
-11. Click Alpha's Open. Expect a notification `Alpha is not running` with the body `It was removed from the running boards. Start it again from the menu.` in `notes.log`, no browser window, and within 2 seconds `Alpha` listed under `Not running`.
-12. Click Alpha's Start under `Not running`. Expect Alpha back above the separator with Open, Copy link and Stop within the board's start time. Kill it again with `kill -9`, click its Stop, and expect `Alpha` under `Not running` with no new notification in `notes.log`.
-13. Delete Delta's config with `rm /tmp/dev0257/delta/.diskette/config.yml`, wait 20 seconds, and expect `Delta` still listed. Click Delta's Start. Expect the notification `Could not start Delta` with the body `/tmp/dev0257/delta no longer holds a diskette project, so it was removed from the menu.` and `Delta` gone from the labels.
-14. Stop the tray with `kill %1` (or the tray's Quit through `Event`) and the monitor with `kill %2`.
-15. Run `cd /tmp/dev0257/alpha && /tmp/dev0257/diskette forget`. Expect `removed Alpha (/tmp/dev0257/alpha) from the tray`.
-16. Read `/tmp/dev0257/diskette tray --help`, `boards --help` and `forget --help`, `README.md` and `docs/wiki/tray.md`. Expect no 15-second check, and Remove, `forget`, `boards --all` and the name-only title described as built.
-17. Cleanup:
+   Replace `REMOVE_ID` with that id. Expect `Beta` gone from the labels and from the `folders` query.
+
+6. List the folders:
+
+   ```
+   export XDG_CONFIG_HOME=/tmp/dev0257/config
+   /tmp/dev0257/diskette boards --all
+   /tmp/dev0257/diskette boards --all --json
+   ```
+
+   Expect the Alpha row with its URL, PID and start time, then these two rows:
+
+   ```
+   Gamma  GA  -  -  not running  /tmp/dev0257/gamma
+   Delta  DE  -  -  not running  /tmp/dev0257/delta
+   ```
+
+   Expect the two folder objects of the JSON to carry `"status": "not running"` and a `served` time.
+
+7. Forget a running folder:
+
+   ```
+   export XDG_CONFIG_HOME=/tmp/dev0257/config
+   /tmp/dev0257/diskette forget /tmp/dev0257/alpha
+   ```
+
+   Expect exit 2 and:
+
+   ```
+   error: Alpha is running at http://localhost:PORT
+   hint: stop it first: diskette down /tmp/dev0257/alpha
+   ```
+
+8. Forget a folder and one that is not in the list:
+
+   ```
+   export XDG_CONFIG_HOME=/tmp/dev0257/config
+   /tmp/dev0257/diskette forget /tmp/dev0257/gamma /tmp/nothing
+   /tmp/dev0257/diskette boards --all
+   ```
+
+   Expect exit 2 from `forget` and:
+
+   ```
+   error: /tmp/nothing is not in the list of folders served before
+   hint: run diskette boards --all to list them
+   ```
+
+   Expect Gamma still in `boards --all`.
+
+9. Forget a folder:
+
+   ```
+   export XDG_CONFIG_HOME=/tmp/dev0257/config
+   /tmp/dev0257/diskette forget /tmp/dev0257/gamma
+   sleep 3
+   name=$(busctl --user list | awk -v pid=$(cat /tmp/dev0257/tray.pid) '$2==pid {print $1}' | head -1)
+   busctl --user call $name /StatusNotifierItem/menu com.canonical.dbusmenu GetLayout iias 0 -- -1 1 label
+   ```
+
+   Expect `removed Gamma (/tmp/dev0257/gamma) from the tray`, and `Gamma` gone from the tray labels.
+
+10. Forget with no folder, outside a project:
 
     ```
+    export XDG_CONFIG_HOME=/tmp/dev0257/config
+    cd /tmp
+    /tmp/dev0257/diskette forget
+    ```
+
+    Expect exit 2 and:
+
+    ```
+    error: this folder is not in a diskette project
+    hint: name a folder, or run diskette boards --all to list them
+    ```
+
+11. Record notifications, kill Alpha's board, and wait:
+
+    ```
+    export XDG_CONFIG_HOME=/tmp/dev0257/config
+    nohup dbus-monitor "interface='org.freedesktop.Notifications'" > /tmp/dev0257/notes.log 2>&1 & echo $! > /tmp/dev0257/monitor.pid
+    kill -9 $(/tmp/dev0257/diskette boards --json | grep -o '"pid": *[0-9]*' | grep -o '[0-9]*$')
+    sleep 20
+    name=$(busctl --user list | awk -v pid=$(cat /tmp/dev0257/tray.pid) '$2==pid {print $1}' | head -1)
+    busctl --user call $name /StatusNotifierItem/menu com.canonical.dbusmenu GetLayout iias 0 -- -1 1 label
+    ```
+
+    Expect `Alpha` still listed with `Open`, `Copy link` and `Stop`.
+
+12. Click Alpha's Open, with the id of its `Open` item from the layout of step 11:
+
+    ```
+    export XDG_CONFIG_HOME=/tmp/dev0257/config
+    name=$(busctl --user list | awk -v pid=$(cat /tmp/dev0257/tray.pid) '$2==pid {print $1}' | head -1)
+    busctl --user call $name /StatusNotifierItem/menu com.canonical.dbusmenu Event isvu OPEN_ID clicked s "" 0
+    sleep 3
+    cat /tmp/dev0257/notes.log
+    busctl --user call $name /StatusNotifierItem/menu com.canonical.dbusmenu GetLayout iias 0 -- -1 1 label
+    ```
+
+    Replace `OPEN_ID` with that id. Expect a notification titled `Alpha is not running` in `notes.log`, with this body, no browser window, and `Alpha` listed under `Not running`:
+
+    ```
+    It was removed from the running boards. Start it again from the menu.
+    ```
+
+13. Click Alpha's Start under `Not running`, with the id of that `Start` item:
+
+    ```
+    export XDG_CONFIG_HOME=/tmp/dev0257/config
+    name=$(busctl --user list | awk -v pid=$(cat /tmp/dev0257/tray.pid) '$2==pid {print $1}' | head -1)
+    busctl --user call $name /StatusNotifierItem/menu com.canonical.dbusmenu Event isvu START_ID clicked s "" 0
+    sleep 8
+    busctl --user call $name /StatusNotifierItem/menu com.canonical.dbusmenu GetLayout iias 0 -- -1 1 label
+    ```
+
+    Replace `START_ID` with that id. Expect Alpha back above the separator with `Open`, `Copy link` and `Stop`.
+
+14. Kill Alpha again and click its Stop, with the id of its `Stop` item from the layout of step 13:
+
+    ```
+    export XDG_CONFIG_HOME=/tmp/dev0257/config
+    kill -9 $(/tmp/dev0257/diskette boards --json | grep -o '"pid": *[0-9]*' | grep -o '[0-9]*$')
+    name=$(busctl --user list | awk -v pid=$(cat /tmp/dev0257/tray.pid) '$2==pid {print $1}' | head -1)
+    busctl --user call $name /StatusNotifierItem/menu com.canonical.dbusmenu Event isvu STOP_ID clicked s "" 0
+    sleep 3
+    cat /tmp/dev0257/notes.log
+    busctl --user call $name /StatusNotifierItem/menu com.canonical.dbusmenu GetLayout iias 0 -- -1 1 label
+    ```
+
+    Replace `STOP_ID` with that id. Expect `Alpha` under `Not running` and no new notification in `notes.log`.
+
+15. Delete Delta's configuration and wait:
+
+    ```
+    export XDG_CONFIG_HOME=/tmp/dev0257/config
+    rm /tmp/dev0257/delta/.diskette/config.yml
+    sleep 20
+    name=$(busctl --user list | awk -v pid=$(cat /tmp/dev0257/tray.pid) '$2==pid {print $1}' | head -1)
+    busctl --user call $name /StatusNotifierItem/menu com.canonical.dbusmenu GetLayout iias 0 -- -1 1 label
+    ```
+
+    Expect `Delta` still listed.
+
+16. Click Delta's Start, with the id of its `Start` item:
+
+    ```
+    export XDG_CONFIG_HOME=/tmp/dev0257/config
+    name=$(busctl --user list | awk -v pid=$(cat /tmp/dev0257/tray.pid) '$2==pid {print $1}' | head -1)
+    busctl --user call $name /StatusNotifierItem/menu com.canonical.dbusmenu Event isvu START_ID clicked s "" 0
+    sleep 3
+    cat /tmp/dev0257/notes.log
+    busctl --user call $name /StatusNotifierItem/menu com.canonical.dbusmenu GetLayout iias 0 -- -1 1 label
+    ```
+
+    Replace `START_ID` with that id. Expect the notification `Could not start Delta` with this body, and `Delta` gone from the labels:
+
+    ```
+    /tmp/dev0257/delta no longer holds a diskette project, so it was removed from the menu.
+    ```
+
+17. Stop the tray and the monitor by their PID files:
+
+    ```
+    kill $(cat /tmp/dev0257/tray.pid)
+    kill $(cat /tmp/dev0257/monitor.pid)
+    ```
+
+18. Forget Alpha from its folder:
+
+    ```
+    export XDG_CONFIG_HOME=/tmp/dev0257/config
+    cd /tmp/dev0257/alpha
+    /tmp/dev0257/diskette forget
+    ```
+
+    Expect:
+
+    ```
+    removed Alpha (/tmp/dev0257/alpha) from the tray
+    ```
+
+19. Read the help texts and the docs:
+
+    ```
+    /tmp/dev0257/diskette tray --help
+    /tmp/dev0257/diskette boards --help
+    /tmp/dev0257/diskette forget --help
+    cat /storage/development/lioneil/diskette/README.md /storage/development/lioneil/diskette/docs/wiki/tray.md
+    ```
+
+    Expect no 15-second check, and Remove, `forget`, `boards --all` and the name-only title described as built.
+
+20. Cleanup:
+
+    ```
+    export XDG_CONFIG_HOME=/tmp/dev0257/config
+    kill $(cat /tmp/dev0257/tray.pid) 2>/dev/null
+    kill $(cat /tmp/dev0257/monitor.pid) 2>/dev/null
     /tmp/dev0257/diskette down --all
-    unset XDG_CONFIG_HOME
     rm -rf /tmp/dev0257
     ```
 
@@ -324,9 +529,13 @@ The guide uses a scratch config folder, so your own tray and boards stay as they
    for p in alpha:AL:Alpha beta:BE:Beta gamma:GA:Gamma delta:DE:Delta; do
      IFS=: read dir key name <<< "$p"
      mkdir -p /tmp/dev0257/$dir
-     (cd /tmp/dev0257/$dir && /tmp/dev0257/diskette init --key $key --name $name)
+     cd /tmp/dev0257/$dir
+     /tmp/dev0257/diskette init --key $key --name $name
    done
-   for d in delta gamma beta alpha; do (cd /tmp/dev0257/$d && /tmp/dev0257/diskette up --no-tray); done
+   for d in delta gamma beta alpha; do
+     cd /tmp/dev0257/$d
+     /tmp/dev0257/diskette up --no-tray
+   done
    /tmp/dev0257/diskette down --all
    ```
 
@@ -349,11 +558,65 @@ The guide uses a scratch config folder, so your own tray and boards stay as they
 
 3. Open the menu of the new Diskette icon. Expect `Alpha` with the submenu Open, Copy link and Stop; a separator; a grayed-out `Not running`; then `Beta`, `Gamma` and `Delta` (the order they were served, newest first), each with the submenu Start and Remove.
 4. Choose Beta, then Remove. Expect Beta gone from the menu the next time you open it.
-5. In the first terminal, run `/tmp/dev0257/diskette boards --all`. Expect Alpha's row with its address, then Gamma and Delta with `-` for URL and PID and `not running` for STARTED.
-6. Run `/tmp/dev0257/diskette forget /tmp/dev0257/alpha`. Expect the error `Alpha is running at http://localhost:<port>` with the hint `Stop it first: diskette down /tmp/dev0257/alpha`.
-7. Run `/tmp/dev0257/diskette forget /tmp/dev0257/gamma /tmp/nothing`. Expect the error `/tmp/nothing is not in the list of folders served before`, and Gamma still in `boards --all`.
-8. Run `/tmp/dev0257/diskette forget /tmp/dev0257/gamma`. Expect `removed Gamma (/tmp/dev0257/gamma) from the tray`, and Gamma gone from the tray menu within 2 seconds.
-9. Run `(cd /tmp && /tmp/dev0257/diskette forget)`. Expect the error `this folder is not in a diskette project` with the hint `Name a folder, or run diskette boards --all to list them`.
+5. In the first terminal, list the folders:
+
+   ```
+   /tmp/dev0257/diskette boards --all
+   ```
+
+   Expect Alpha's row with its address, then Gamma and Delta with `-` for URL and PID and `not running` for STARTED.
+
+6. Forget a running folder:
+
+   ```
+   /tmp/dev0257/diskette forget /tmp/dev0257/alpha
+   ```
+
+   Expect:
+
+   ```
+   error: Alpha is running at http://localhost:PORT
+   hint: stop it first: diskette down /tmp/dev0257/alpha
+   ```
+
+7. Forget a folder and one that is not in the list:
+
+   ```
+   /tmp/dev0257/diskette forget /tmp/dev0257/gamma /tmp/nothing
+   ```
+
+   Expect this error, and Gamma still in `boards --all`:
+
+   ```
+   error: /tmp/nothing is not in the list of folders served before
+   ```
+
+8. Forget Gamma:
+
+   ```
+   /tmp/dev0257/diskette forget /tmp/dev0257/gamma
+   ```
+
+   Expect this line, and Gamma gone from the tray menu within 2 seconds:
+
+   ```
+   removed Gamma (/tmp/dev0257/gamma) from the tray
+   ```
+
+9. Forget with no folder, outside a project:
+
+   ```
+   cd /tmp
+   /tmp/dev0257/diskette forget
+   ```
+
+   Expect:
+
+   ```
+   error: this folder is not in a diskette project
+   hint: name a folder, or run diskette boards --all to list them
+   ```
+
 10. Kill Alpha's board without letting it clean up:
 
     ```
@@ -363,12 +626,54 @@ The guide uses a scratch config folder, so your own tray and boards stay as they
 11. Wait 20 seconds and open the tray menu. Expect Alpha still listed as running: the tray no longer checks on a timer.
 12. Choose Alpha, then Open. Expect no browser, a notification `Alpha is not running` saying it was removed from the running boards and can be started again from the menu, and Alpha under `Not running`.
 13. Choose Alpha under `Not running`, then Start. Expect Alpha back at the top with Open, Copy link and Stop. Kill it again with the command in step 10, then choose Alpha, then Stop. Expect Alpha under `Not running` and no notification.
-14. Delete Delta's configuration: `rm /tmp/dev0257/delta/.diskette/config.yml`. Expect Delta still in the menu.
-15. Choose Delta, then Start. Expect the notification `Could not start Delta` saying `/tmp/dev0257/delta no longer holds a diskette project, so it was removed from the menu`, and Delta gone from the menu.
-16. Run `(cd /tmp/dev0257/alpha && /tmp/dev0257/diskette forget)`. Expect `removed Alpha (/tmp/dev0257/alpha) from the tray`, and the menu down to `No boards yet: run diskette up in a project folder`.
-17. Run `/tmp/dev0257/diskette boards --all`. Expect `No boards are being served`.
-18. Run `/tmp/dev0257/diskette forget --help` and `/tmp/dev0257/diskette boards --help`. Expect `forget` described as removing folders from the list the tray offers to start, and `--all` listed on `boards`.
-19. Read `/tmp/dev0257/diskette tray --help`. Expect Remove under Not running and no 15-second check.
+14. Delete Delta's configuration. Expect Delta still in the menu.
+
+    ```
+    rm /tmp/dev0257/delta/.diskette/config.yml
+    ```
+
+15. Choose Delta, then Start. Expect the notification `Could not start Delta` saying that `/tmp/dev0257/delta` no longer holds a diskette project, so it was removed from the menu, and Delta gone from the menu.
+16. Forget Alpha from its folder:
+
+    ```
+    cd /tmp/dev0257/alpha
+    /tmp/dev0257/diskette forget
+    ```
+
+    Expect this line, and the menu down to `No boards yet: run diskette up in a project folder`:
+
+    ```
+    removed Alpha (/tmp/dev0257/alpha) from the tray
+    ```
+
+17. List the folders again:
+
+    ```
+    /tmp/dev0257/diskette boards --all
+    ```
+
+    Expect:
+
+    ```
+    No boards are being served
+    ```
+
+18. Read the help texts:
+
+    ```
+    /tmp/dev0257/diskette forget --help
+    /tmp/dev0257/diskette boards --help
+    ```
+
+    Expect `forget` described as removing folders from the list the tray offers to start, and `--all` listed on `boards`.
+
+19. Read the tray's help:
+
+    ```
+    /tmp/dev0257/diskette tray --help
+    ```
+
+    Expect Remove under Not running, the check on a click, and no 15-second check.
 
 ### Cleanup
 
