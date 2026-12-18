@@ -76,7 +76,7 @@ Actions: Open calls `openBrowser(b.URL)` (`internal/cli/serve.go`); Stop calls `
 
 ### Icons (`assets/tray`)
 
-The files DEV-0204 made are embedded with `go:embed` in a small package, and the tray picks the file per system as AC-17 says. Linux hands the library `tray-22.png`: a StatusNotifierItem host reports no size to the item, and the library's `SetIcon` (`systray_unix.go`) sends one pixmap in `IconPixmap`, so a panel at another size scales it. Windows picks the `.ico` by the taskbar theme read from `SystemUsesLightTheme` in the registry (the value that sets the taskbar's theme; `AppsUseLightTheme` sets the apps').
+The files DEV-0204 made are embedded with `go:embed` in a small package, and the tray picks the file per system as AC-17 says. Linux hands the library the five Linux PNGs, `tray-16.png` to `tray-48.png`, through `SetIcons`: a StatusNotifierItem host reports no size to the item, so the item sends one pixmap per size in `IconPixmap` and the panel picks the size it shows. Windows picks the `.ico` by the taskbar theme read from `SystemUsesLightTheme` in the registry (the value that sets the taskbar's theme; `AppsUseLightTheme` sets the apps').
 
 ### Linux tray host
 
