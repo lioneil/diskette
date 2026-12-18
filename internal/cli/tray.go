@@ -17,7 +17,6 @@ import (
 	"github.com/gen2brain/beeep"
 	"github.com/spf13/cobra"
 
-	appicon "github.com/lioneil/diskette/assets/app"
 	"github.com/lioneil/diskette/assets/tray"
 	"github.com/lioneil/diskette/internal/config"
 	"github.com/lioneil/diskette/internal/fail"
@@ -446,10 +445,10 @@ func (t *trayMenu) dropIfGone(b userdb.Board) bool {
 // notificationIcon is the path of the icon file the notifications show, empty when it could not be written.
 var notificationIcon string
 
-// notifyIcon writes the app icon to the user's cache folder, unless a file with the same bytes is already there, and
-// returns its absolute path. The notification server reads the icon from a file, and writing it from the binary
-// itself shows the icon for a build that is not installed. It returns the empty string on any error, so the
-// notifications are shown without an icon.
+// notifyIcon writes the Linux tray icon to the user's cache folder, unless a file with the same bytes is already
+// there, and returns its absolute path. The notification server reads the icon
+// from a file, and writing it from the binary itself shows the icon for a build that is not installed. It returns the
+// empty string on any error, so the notifications are shown without an icon.
 func notifyIcon() string {
 	dir, err := os.UserCacheDir()
 	if err != nil {
@@ -457,13 +456,13 @@ func notifyIcon() string {
 	}
 	dir = filepath.Join(dir, "diskette")
 	path := filepath.Join(dir, "notify-icon.png")
-	if have, err := os.ReadFile(path); err == nil && bytes.Equal(have, appicon.Icon) {
+	if have, err := os.ReadFile(path); err == nil && bytes.Equal(have, tray.Linux) {
 		return path
 	}
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return ""
 	}
-	if err := os.WriteFile(path, appicon.Icon, 0o644); err != nil {
+	if err := os.WriteFile(path, tray.Linux, 0o644); err != nil {
 		return ""
 	}
 	return path
