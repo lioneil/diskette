@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>Render the Linux tray icons and the macOS templates</title>
+<!-- Draws the cream fill and each master onto a canvas at its size and writes the PNG data URLs into the page. Run
+from assets/tray/source; the command decodes them into assets/tray:
+google-chrome --headless=new --allow-file-access-from-files --virtual-time-budget=5000 --dump-dom "file://$PWD/render.html" | python3 -c "import re,sys,base64;h=sys.stdin.read();e=re.findall(r'<pre id=.error.>([^<]*)',h);e and sys.exit(e[0]);[open('../'+n,'wb').write(base64.b64decode(d)) for n,d in re.findall(r'<pre id=.([^\x22]+).>data:image/png;base64,([^<]+)</pre>',h)]"
+-->
+<body>
+<script>
+// Each Linux file is its master with the cream fill under it. Each template is its master alone.
+const LINUX = [16, 22, 24, 32, 48];
+const TEMPLATES = { 16: 'trayTemplate.png', 32: 'trayTemplate@2x.png' };
+const CREAM = '#f2e9cf';
+// The hand-drawn top left corner of the outline is open, so a bridge closes it for the flood fill of the fill's mask.
+const BRIDGE = 'M16.5,4.5L7,10';
+const MASK_SIZE = 656;
+// The fill grows 3 units of the 164 unit view box under the outline, 12 px at MASK_SIZE.
+const MASK_GROW = 12;
+const VIEW_BOX = 164;
+
+// loadText reads a file beside this page; fetch refuses file URLs, so it uses a request.
+const loadText = (url) => new Promise((resolve, reject) => {
+  const request = new XMLHttpRequest();
+  request.open('GET', url);
+  request.onload = () => resolve(request.responseText);
+  request.onerror = () => reject(new Error(`${url} failed to load`));
+  request.send();
+});
+
+const loadImage = (svg) => new Promise((resolve, reject) => {
+  const image = new Image();
+  image.onload = () => resolve(image);
+  image.onerror = () => reject(new Error('an SVG failed to load'));
+  image.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+});
+
+const canvasOf = (size) => {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = size;
+  return canvas;
+};
+
+// insideMask returns a canvas that is opaque where the outline's inside is: every pixel the border cannot reach
+// without crossing the outline, grown by MASK_GROW pixels so the fill ends under the middle of the stroke.
+const insideMask = async (paths) => {
+  const n = MASK_SIZE;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${n}" height="${n}" viewBox="0 0 ${VIEW_BOX} ${VIEW_BOX}">`
+    + paths.map((d) => `<path d="${d}" fill="#000"/>`).join('')
+    + `<path d="${BRIDGE}" stroke="#000" stroke-width="6" stroke-linecap="round"/></svg>`;
+  const canvas = canvasOf(n);
+  const context = canvas.getContext('2d');
+  context.drawImage(await loadImage(svg), 0, 0);
+  const alpha = context.getImageData(0, 0, n, n).data;
+  const reached = new Uint8Array(n * n);
+  const queue = [];
+  const push = (p) => {
+    if (!reached[p] && alpha[p * 4 + 3] < 128) {
+      reached[p] = 1;
+      queue.push(p);
+    }
+  };
+  for (let i = 0; i < n; i++) {
+    push(i);
+    push((n - 1) * n + i);
+    push(i * n);
+    push(i * n + n - 1);
+  }
+  while (queue.length) {
+    const p = queue.pop();
+    const x = p % n;
+    if (x > 0) push(p - 1);
+    if (x < n - 1) push(p + 1);
+    if (p >= n) push(p - n);
+    if (p < n * (n - 1)) push(p + n);
+  }
+  let edge = [];
+  for (let p = 0; p < n * n; p++) if (reached[p]) edge.push(p);
+  for (let step = 0; step < MASK_GROW; step++) {
+    const next = [];
+    for (const p of edge) {
+      const x = p % n;
+      const y = (p - x) / n;
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          const qx = x + dx;
+          const qy = y + dy;
+          if (qx < 0 || qy < 0 || qx >= n || qy >= n) continue;
+          const q = qy * n + qx;
+          if (!reached[q]) {
+            reached[q] = 1;
+            next.push(q);
+          }
+        }
+      }
+    }
+    edge = next;
+  }
+  const image = context.createImageData(n, n);
+  for (let p = 0; p < n * n; p++) image.data[p * 4 + 3] = reached[p] ? 0 : 255;
+  context.clearRect(0, 0, n, n);
+  context.putImageData(image, 0, 0);
+  return canvas;
+};
+
+// tinted returns the mask filled with color.
+const tinted = (mask, color) => {
+  const canvas = canvasOf(mask.width);
+  const context = canvas.getContext('2d');
+  context.drawImage(mask, 0, 0);
+  context.globalCompositeOperation = 'source-in';
+  context.fillStyle = color;
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  return canvas;
+};
+
+// drawMaster draws the cream fill, when a mask is given, into the master's box, then the master over it. The box is
+// the master's nested viewport: its x, y and width.
+const drawMaster = async (name, size, mask) => {
+  const svg = await loadText(name);
+  const box = new DOMParser().parseFromString(svg, 'image/svg+xml').querySelector('svg svg');
+  const margin = Number(box.getAttribute('x'));
+  const canvas = canvasOf(size);
+  const context = canvas.getContext('2d');
+  context.imageSmoothingQuality = 'high';
+  if (mask) context.drawImage(tinted(mask, CREAM), margin, margin, size - margin * 2, size - margin * 2);
+  context.drawImage(await loadImage(svg), 0, 0, size, size);
+  return canvas.toDataURL('image/png');
+};
+
+const render = async () => {
+  const paths = [...new DOMParser().parseFromString(await loadText('mark-16.svg'), 'image/svg+xml').querySelectorAll('path')]
+    .map((path) => path.getAttribute('d'));
+  const mask = await insideMask(paths);
+  const rows = [];
+  for (const size of LINUX) rows.push([`tray-${size}.png`, await drawMaster(`mark-${size}.svg`, size, mask)]);
+  for (const [size, file] of Object.entries(TEMPLATES)) rows.push([file, await drawMaster(`template-${size}.svg`, Number(size), null)]);
+  return rows;
+};
+
+// show writes one result into the page as a pre element named id, which the decoder reads from the dumped page.
+const show = (id, text) => {
+  const element = document.createElement('pre');
+  element.id = id;
+  element.textContent = text;
+  document.body.append(element);
+};
+
+const main = async () => {
+  // The dumped page would repeat this file's comment and its command, which the decoder would read as a result.
+  const comments = document.createNodeIterator(document, NodeFilter.SHOW_COMMENT);
+  for (let node = comments.nextNode(); node; node = comments.nextNode()) node.remove();
+  try {
+    for (const [file, url] of await render()) show(file, url);
+  } catch (error) {
+    show('error', error.message);
+  }
+};
+
+main();
+</script>

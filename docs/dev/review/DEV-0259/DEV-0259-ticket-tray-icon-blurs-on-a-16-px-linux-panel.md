@@ -7,7 +7,7 @@ reporter: lioneil
 labels: [cli]
 points: 5
 created: 2026-12-19T02:42:12+08:00
-updated: 2026-12-19T04:30:15+08:00
+updated: 2026-12-19T04:59:58+08:00
 sprint: SPRINT-0010
 ---
 
@@ -40,15 +40,15 @@ Slack:           strokes 2 px #ffffff with a 1 px edge near 58 percent, rim #0e0
 
 ### Expected result
 
-The tray icon and the notification icon are Diskette's hand-drawn mark (`docs/assets/branding/diskette-mark-dark.svg`), drawn for each size the panel asks for, so a 16 px panel shows it with no gray smear. The user picked these in the mockup at `docs/dev/backlog/DEV-0259/mockup/index.html` on 2026-12-19:
+The tray icon and the notification icon are Diskette's hand-drawn mark (`docs/assets/branding/diskette-mark-dark.svg`), drawn for each size the panel asks for, so a 16 px panel shows it with no gray smear. The user picked these in the mockup at `mockup/index.html`, relative to this ticket's folder, on 2026-12-19:
 
 - Colors: a black outline on a cream fill (`#f2e9cf`), the fill reaching under the middle of the stroke and closing the mark's open top left corner.
 - Label: the seven rainbow bands become one white label.
 - Stroke weight: half a pixel heavier than the mark as drawn, about 1 px at 16 px, as Slack's outline is.
 - Extra rim: none, since the black outline keeps the icon readable on a dark panel, a light panel and a light notification card.
-- Notification icon: the tray icon. The tray's notifications already show `tray.Linux`, the bytes of `assets/tray/tray-22.png`, so the new art changes both.
+- Notification icon: the tray icon. The tray's notifications show the 16 px tray icon, so the new art changes both. GNOME 46 draws a notification's app icon in grayscale, so its header shows the floppy in gray.
 
-The macOS template becomes the mark's outline and label in black.
+The macOS template becomes the mark's outline and label in black, as the mockup says. The Windows icons are unchanged: the mockup did not show them.
 
 ### Additional information
 

@@ -7,7 +7,7 @@ Diskette's mark is a hand-drawn floppy disk with a seven-band rainbow label; the
 - `docs/assets/branding/source/`: the originals, byte for byte as delivered: `logo.alt.svg` (the plain mark), `logo.svg` (the mark on a tilted patch, unused so far) and `wordmark.svg`.
 - `docs/assets/branding/`: `diskette-mark-light.svg`, `diskette-mark-dark.svg`, `diskette-wordmark-light.svg` and `diskette-wordmark-dark.svg`, for a light or a dark background.
 - `web/public/`: `favicon.svg`, `favicon.ico` and `apple-touch-icon.png`, linked from `web/index.html`.
-- `assets/tray/`: the tray icons, and `source/` with the hand-drawn master of each size.
+- `assets/tray/`: the tray icons, and `source/` with the pixel master of each size and `mark-16.svg` to `mark-48.svg`, the hand-drawn mark drawn for each Linux size, `template-16.svg` and `template-32.svg`, the macOS templates, and `render.html`, the page that renders them.
 - `assets/app/`: the app icons, `diskette.svg` and its PNG renders.
 - `web/src/components/illustrations/IllustrationDiskette.vue`: the mark as a Vue component.
 - `docs/assets/branding/social-preview.png`: the repository's social preview, the card a shared link to it shows, uploaded in the repository's Settings, General, Social preview. Its source is `docs/assets/branding/social-preview/`: `social-preview.html`, the page it is rendered from, `wordmark.svg` and `board.png`.
@@ -75,21 +75,30 @@ The ICO lists `16x16`, `32x32` and `48x48`, and the PNG `180x180 srgb` with no a
 
 ## Tray icons
 
-The tray icon is the floppy disk in one color, with a striped label. Each size is drawn by hand on the pixel grid as one SVG path with `fill-rule="evenodd"` and `shape-rendering="crispEdges"`, with whole-number coordinates and no curves: the body from a 1 or 2 px margin, its top right corner cut in one pixel steps, the shutter hole at the top left of center with the slot a solid bar on its left, and the label window in the lower half with 1 px stripes inset 1 px from its sides, 2 px at 32 px. The stripe count grows with the size: 2 at 16 px, 3 at 20, 22 and 24 px, 5 at 32 px and 7 at 48 px.
+The Linux tray icon and the notification icon are the hand-drawn mark with a cream fill, a black outline `#020202` and a white label in place of the seven bands, drawn at 16, 22, 24, 32 and 48 px. The macOS templates are the same mark's outline and label in black `#000000`, with no fill, at 16 and 32 px. Every pixel of a template is black and only its alpha varies, so macOS tints it for the menu bar.
 
-The masters are `assets/tray/source/tray-16.svg`, `tray-20.svg`, `tray-22.svg`, `tray-24.svg`, `tray-32.svg` and `tray-48.svg`, drawn in black. Every tray file is rendered from them, so a change edits the drawing and never a PNG.
+`assets/tray/source/mark-16.svg`, `mark-22.svg`, `mark-24.svg`, `mark-32.svg` and `mark-48.svg` are the label and the outline of `assets/app/diskette.svg`, without its cream polygon. `template-16.svg` and `template-32.svg` are the same two shapes in black. Each master is one SVG with a nested viewport at the margin: 1 px, or 2 px from 32 px. The nested viewport clips the drawing to its box, so the margin is fully transparent. The label is one white rectangle in place of the bands. The outline is stroked half a pixel heavier than the mark as drawn, so it reads about 1 px: the stroke is `0.5 * 164 / (size - 2 * margin)` units of the 164 unit view box.
+
+The cream fill is made by `assets/tray/source/render.html`, in headless Chrome. It floods the area outside the outline from the border, with a bridge, the line `M16.5,4.5L7,10` at stroke width 6, closing the hand-drawn outline where it is open at the top left corner. It grows the reached area by 3 units, 12 px at the 656 px mask, so the fill ends under the middle of the stroke, and draws the mask in `#f2e9cf` into the master's box, then draws the master over it. The cream shows in the gap at the top left corner, where the outline is open. Run the command from `assets/tray/source`. It renders the five Linux PNGs and the two templates into `assets/tray`, and stops with a message when a master does not load:
+
+```
+google-chrome --headless=new --allow-file-access-from-files --virtual-time-budget=5000 --dump-dom "file://$PWD/render.html" | python3 -c "import re,sys,base64;h=sys.stdin.read();e=re.findall(r'<pre id=.error.>([^<]*)',h);e and sys.exit(e[0]);[open('../'+n,'wb').write(base64.b64decode(d)) for n,d in re.findall(r'<pre id=.([^\x22]+).>data:image/png;base64,([^<]+)</pre>',h)]"
+```
+
+The pixel masters below stay the source of the favicon and the Windows icons.
+
+The pixel floppy is the floppy disk in one color, with a striped label. Each size is drawn by hand on the pixel grid as one SVG path with `fill-rule="evenodd"` and `shape-rendering="crispEdges"`, with whole-number coordinates and no curves: the body from a 1 or 2 px margin, its top right corner cut in one pixel steps, the shutter hole at the top left of center with the slot a solid bar on its left, and the label window in the lower half with 1 px stripes inset 1 px from its sides, 2 px at 32 px. The stripe count grows with the size: 2 at 16 px, 3 at 20 and 24 px, 5 at 32 px and 7 at 48 px.
+
+The masters are `assets/tray/source/tray-16.svg`, `tray-20.svg`, `tray-24.svg`, `tray-32.svg` and `tray-48.svg`, drawn in black. The favicon frames and the Windows icons are rendered from them, so a change edits the drawing and never a PNG.
 
 | File | Sizes | Color |
 |---|---|---|
-| `trayTemplate.png`, `trayTemplate@2x.png` | 16, 32 | black `#000000` with alpha |
+| `trayTemplate.png`, `trayTemplate@2x.png` | 16, 32 | the mark's outline and label, black `#000000` with alpha |
 | `tray-light.ico` | 16, 20, 24, 32 | ink `#020202` |
 | `tray-dark.ico` | 16, 20, 24, 32 | cream `#f2e9cf` |
-| `tray.svg` | 16 px view box | cream `#f2e9cf` |
-| `tray-22.png`, `tray-24.png`, `tray-48.png` | 22, 24, 48 | cream `#f2e9cf` |
+| `tray-16.png`, `tray-22.png`, `tray-24.png`, `tray-32.png`, `tray-48.png` | 16, 22, 24, 32, 48 | the mark: cream fill, ink outline, white label |
 
-The macOS templates are black with alpha only, so macOS tints them for the menu bar. The Linux files are cream because the Ubuntu top bar is dark.
-
-Render each size as for the favicons, with the master's fill set to the color the file takes, then crop. Snap every pixel to fully opaque or fully transparent, so no gray edge remains:
+Render a pixel master as for the favicons, with the master's fill set to the color the file takes, then crop. Snap every pixel to fully opaque or fully transparent, so no gray edge remains. The snap is for the pixel masters only; the mark's PNGs keep their soft edges:
 
 ```
 google-chrome --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=1 --default-background-color=00000000 --window-size=200,200 --screenshot=shot-16.png file:///path/to/frame-16.html
@@ -102,7 +111,7 @@ Pack the ICO frames:
 convert frame-16.png frame-20.png frame-24.png frame-32.png tray-dark.ico
 ```
 
-`tray.svg` is `tray-16.svg` with its fill set to cream. Check the result:
+Check the result:
 
 ```
 identify assets/tray/*.png assets/tray/*.ico
@@ -111,8 +120,10 @@ identify assets/tray/*.png assets/tray/*.ico
 The list is:
 
 ```
+assets/tray/tray-16.png PNG 16x16
 assets/tray/tray-22.png PNG 22x22
 assets/tray/tray-24.png PNG 24x24
+assets/tray/tray-32.png PNG 32x32
 assets/tray/tray-48.png PNG 48x48
 assets/tray/trayTemplate@2x.png PNG 32x32
 assets/tray/trayTemplate.png PNG 16x16

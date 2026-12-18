@@ -36,10 +36,10 @@ The first three were picked on the check page in this ticket's `mockup/` folder 
 
 ## Acceptance Criteria
 
-- AC-1: Every tray drawing shall be variant C, drawn by hand at its own size with every edge on a whole pixel, at 16, 20, 22, 24, 32 and 48 px. (US-1, US-2, US-3)
+- AC-1: Every drawing of the Windows icons shall be variant C, drawn by hand at its own size with every edge on a whole pixel, at 16, 20, 24 and 32 px. The Linux tray icon shall be the hand-drawn mark with a cream fill `#f2e9cf`, a black outline `#020202` half a pixel heavier than the mark as drawn, and one white label in place of the bands, drawn at 16, 22, 24, 32 and 48 px. The macOS templates shall be the same mark's outline and label in black, with no fill, at 16 and 32 px. (US-1, US-2, US-3)
 - AC-2: `assets/tray/` shall hold `trayTemplate.png` at 16 by 16 px and `trayTemplate@2x.png` at 32 by 32 px, each holding only black pixels with alpha. (US-1)
 - AC-3: `assets/tray/` shall hold `tray-light.ico` with the glyph in ink `#020202` and `tray-dark.ico` with the glyph in cream `#f2e9cf`, each with frames of 16, 20, 24 and 32 px. (US-2)
-- AC-4: `assets/tray/` shall hold `tray.svg`, the 16 px drawing in cream with one fill, and `tray-22.png`, `tray-24.png` and `tray-48.png` in cream at those sizes. (US-3)
+- AC-4: `assets/tray/` shall hold `tray-16.png`, `tray-22.png`, `tray-24.png`, `tray-32.png` and `tray-48.png`, the Linux tray icon at those sizes, rendered from `source/mark-16.svg` to `source/mark-48.svg`. (US-3)
 - AC-5: `assets/app/` shall hold `diskette.svg` and `diskette-48.png`, `diskette-128.png` and `diskette-256.png`: the light mark with the line as drawn, over the cream disk body, transparent outside the disk. (US-4)
 - AC-6: When the user runs `make install`, the Makefile shall build the release binary and install it as `$(DESTDIR)$(BINDIR)/diskette` with mode 755, creating the folder when it is missing, with `PREFIX` defaulting to `$(HOME)/.local` and `BINDIR` to `$(PREFIX)/bin`. (US-5, US-6, US-7)
 - AC-7: When `make install` has installed the binary, it shall print `Installed` and the path, and if `BINDIR` is not on the PATH, it shall also print that the folder is not on the PATH and how to add it, and exit 0. (US-5)
@@ -55,13 +55,12 @@ Each size is one SVG path with `fill-rule="evenodd"` and `shape-rendering="crisp
 
 | File | Sizes | Color |
 |---|---|---|
-| `trayTemplate.png`, `trayTemplate@2x.png` | 16, 32 | black `#000000` with alpha |
+| `trayTemplate.png`, `trayTemplate@2x.png` | 16, 32 | the mark's outline and label, black `#000000` with alpha |
 | `tray-light.ico` | 16, 20, 24, 32 | ink `#020202` |
 | `tray-dark.ico` | 16, 20, 24, 32 | cream `#f2e9cf` |
-| `tray.svg` | 16 px view box | cream `#f2e9cf` |
-| `tray-22.png`, `tray-24.png`, `tray-48.png` | 22, 24, 48 | cream `#f2e9cf` |
+| `tray-16.png`, `tray-22.png`, `tray-24.png`, `tray-32.png`, `tray-48.png` | 16, 22, 24, 32, 48 | the mark: cream fill `#f2e9cf`, ink outline `#020202`, white label |
 
-The PNGs and ICO frames are rendered with headless Chrome at 1x on a transparent background and packed with ImageMagick, as `docs/wiki/brand.md` describes for the favicons. Every transparent pixel is fully transparent, with no gray edge, since the drawings have no curves.
+The ICO frames are rendered from the pixel drawings with headless Chrome at 1x on a transparent background and packed with ImageMagick, as `docs/wiki/brand.md` describes for the favicons. Every transparent pixel is fully transparent, with no gray edge, since the drawings have no curves. The Linux PNGs and the macOS templates are rendered from the mark with `assets/tray/source/render.html`, as the same page describes.
 
 ### App icons
 
@@ -131,3 +130,6 @@ No new test, under the project's testing effort: the change adds image files and
 
 - 2026-12-12, review: AC-8 changed from "remove `$(DESTDIR)$(BINDIR)/diskette`, print `Removed` and the path, and remove nothing else" to also print `No diskette in` and the folder when the file is not there. The whole-ticket review found `Removed` printed for a folder with no binary, which hides a forgotten `BINDIR`.
 - 2026-12-12, implementation: AC-10 changed from "the Ubuntu top bar and KDE panels" to "the Ubuntu top bar and a dark KDE panel". The Linux files are cream for dark panels, as the Decisions say, so a light KDE panel shows nothing the user picks between.
+- 2026-12-19, bug DEV-0259: AC-1 changed from "Every tray drawing shall be variant C, drawn by hand at its own size with every edge on a whole pixel, at 16, 20, 22, 24, 32 and 48 px" to variant C for the macOS templates and the Windows icons, and the hand-drawn mark with a cream fill, a black outline and a white label for the Linux tray icon. AC-4 changed from "`tray.svg`, the 16 px drawing in cream with one fill, and `tray-22.png`, `tray-24.png` and `tray-48.png` in cream" to the Linux tray icon in `tray.svg` and at 16, 22, 24, 32 and 48 px. A 16 px panel shrank the 22 px cream drawing into a gray smear, and the user picked the mark's art in DEV-0259's mockup.
+- 2026-12-19, review: AC-1 changed from variant C for "the macOS templates and the Windows icons" to variant C for the Windows icons, with the macOS templates drawn as the mark's outline and label in black. DEV-0259's approved mockup says the template becomes the mark's outline and label in black.
+- 2026-12-19, review: AC-4 changed from "`tray.svg`, the 16 px Linux tray icon, and" the five PNGs to the five PNGs rendered from `source/mark-16.svg` to `source/mark-48.svg`. Nothing reads `tray.svg`, and its drawing is `source/mark-16.svg`. The Design table and `check.html` name `tray-16.png` and the five PNGs in place of `tray.svg` and the cream PNGs.

@@ -3,10 +3,23 @@ package tray
 
 import _ "embed"
 
-// Linux is the icon of a Linux panel, 22 px.
-//
+//go:embed tray-16.png
+var linux16 []byte
+
 //go:embed tray-22.png
-var Linux []byte
+var linux22 []byte
+
+//go:embed tray-24.png
+var linux24 []byte
+
+//go:embed tray-32.png
+var linux32 []byte
+
+//go:embed tray-48.png
+var linux48 []byte
+
+// Linux holds the icon of a Linux panel at 16, 22, 24, 32 and 48 px, smallest first; the panel picks the size it shows.
+var Linux = [][]byte{linux16, linux22, linux24, linux32, linux48}
 
 // MacTemplate is the template icon of the macOS menu bar, 32 px for a Retina screen.
 //
