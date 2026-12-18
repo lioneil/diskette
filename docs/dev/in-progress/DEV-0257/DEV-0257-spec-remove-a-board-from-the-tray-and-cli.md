@@ -39,10 +39,10 @@ The tray remembers every folder a board was served from and offers Start for it,
 - AC-10: The tray shall check its boards and folders once when it starts and on no timer after that, and shall keep reading the `boards` and `folders` rows every 2 seconds. (US-4)
 - AC-11: When the user clicks Open or Copy link on a board whose probe finds it gone, the tray shall delete the board's row, skip the action, and show the notification `<name> is not running` with the body `It was removed from the running boards. Start it again from the menu.` (US-4)
 - AC-12: When the user clicks Stop on a board whose probe finds it gone, the tray shall delete the board's row and show no notification. (US-4)
-- AC-13: When the user clicks Start on a folder whose `.diskette/config.yml` is gone, the tray shall delete the folder's row and show the notification `Could not start <name>` with the body `<folder> no longer holds a diskette project, so it was removed from the menu.` (US-4)
+- AC-13: When the user clicks Start on a folder whose `.diskette/config.yml` is gone, the tray shall delete the folder's row and show the notification `Could not start <name>` with the body `The Diskette project is not found.` (US-4)
 - AC-14: The `--help` of `tray`, `boards` and `forget`, the README and `docs/wiki/tray.md` shall describe the menu, the checks on a click, `forget` and `boards --all` as built. (US-1, US-2, US-3, US-4)
 - AC-15: If the tray cannot delete the row of an entry it found gone, it shall show the notification `Could not remove <name>`, whose body is the error and then `Run diskette forget <folder> in a terminal.` for a folder or `Run diskette boards in a terminal.` for a board, in place of the notification that says the entry was removed. (US-4)
-- AC-16: Every desktop notification the tray shows shall carry the Diskette app icon, taken from the binary itself, so a tray started from any build shows it; if the icon cannot be written where the notification server can read it, the notification shall be shown without an icon, as before. (US-6)
+- AC-16: Every desktop notification the tray shows shall carry the Linux tray icon, taken from the binary itself, so a tray started from any build shows it; if the icon cannot be written where the notification server can read it, the notification shall be shown without an icon, as before. (US-6)
 
 ## Design
 
@@ -52,7 +52,7 @@ The tray remembers every folder a board was served from and offers Start for it,
 
 ### Checks on a click (`loop`, the handlers and `start` in `internal/cli/tray.go`)
 
-`loop` keeps its first `liveBoards(t.db)` and `pruneFolders(t.db)` and the 2-second `refresh` ticker, and loses the `probe` ticker and the `trayProbe` constant. The Open and Copy link handlers call a new `t.dropIfGone(b)` first: it returns true after `probe(b) == gone`, in which case it calls `t.db.RemoveBoard(b.Folder, b.PID)` and `notify(b.Name+" is not running", "it was removed from the running boards", "start it again from the menu")`, and the handler returns. A `silent` probe counts as running, as in `liveBoards`. The Stop handler checks `probe(b) == gone` first and then only removes the row; otherwise it calls `stopBoard` as today. `t.start(f)` checks `errors.Is(err, fs.ErrNotExist)` on the `config.Load` error, and then calls `t.db.RemoveFolder(f.Folder)` and `notify("Could not start "+f.Name, f.Folder+" no longer holds a diskette project, so it was removed from the menu", "")`. Any other error notifies as today.
+`loop` keeps its first `liveBoards(t.db)` and `pruneFolders(t.db)` and the 2-second `refresh` ticker, and loses the `probe` ticker and the `trayProbe` constant. The Open and Copy link handlers call a new `t.dropIfGone(b)` first: it returns true after `probe(b) == gone`, in which case it calls `t.db.RemoveBoard(b.Folder, b.PID)` and `notify(b.Name+" is not running", "it was removed from the running boards", "start it again from the menu")`, and the handler returns. A `silent` probe counts as running, as in `liveBoards`. The Stop handler checks `probe(b) == gone` first and then only removes the row; otherwise it calls `stopBoard` as today. `t.start(f)` checks `errors.Is(err, fs.ErrNotExist)` on the `config.Load` error, and then calls `t.db.RemoveFolder(f.Folder)` and `notify("Could not start "+f.Name, "The Diskette project is not found.", "")`. Any other error notifies as today.
 
 ### `diskette forget` (`forgetCmd` in `internal/cli/boards.go`)
 
@@ -89,8 +89,8 @@ The `tray` Long text names Remove and the checks on a click; the `boards` Long t
 ### VP-5: Notification icon (covers AC-16)
 
 - **Preconditions:** the branch built; a scratch tray as in VP-3, on GNOME 46 with the AppIndicator extension.
-- **Expectations:** a notification the scratch tray shows, such as `Could not start <name>`, has the Diskette icon in its header next to the name Diskette, in place of the generic placeholder.
-- **Verified when:** a screenshot of the open notification shows the Diskette icon in the header, and `dbus-monitor` shows the `Notify` call's `app_icon` argument as the absolute path of a PNG that exists.
+- **Expectations:** a notification the scratch tray shows, such as `Could not start <name>`, has the tray icon in its header next to the name Diskette, in place of the generic placeholder.
+- **Verified when:** a screenshot of the open notification shows the tray icon in the header, and `dbus-monitor` shows the `Notify` call's `app_icon` argument as the absolute path of a PNG that exists.
 
 ### VP-4: Documentation (covers AC-14)
 
@@ -103,4 +103,6 @@ The `tray` Long text names Remove and the checks on a click; the `boards` Long t
 - 2026-12-19, review: AC-5 changed from "it shall remove each from the list of folders served before" to "it shall remove from the list of folders served before every row that names each folder, through a symbolic link or not". `serve` records the folder as given, so one project served through a symbolic link and through its real path has two rows, and removing one left the project in the tray.
 - 2026-12-19, review: AC-15 added. The tray ignored a failed row delete and still said the entry was removed.
 - 2026-12-19, user: AC-16, US-6 and VP-5 added. The user asked for an icon on the tray's notifications, which showed GNOME's generic placeholder. `notify` in `internal/cli/tray.go` passed beeep an empty icon.
+- 2026-12-19, user: AC-13 changed from "with the body `<folder> no longer holds a diskette project, so it was removed from the menu.`" to "with the body `The Diskette project is not found.`". The user asked for a simpler message.
+- 2026-12-19, user: AC-16 changed from "the Diskette app icon" to "the Linux tray icon", and VP-5 with it. The user asked the notifications to reuse the tray icon in place of the rainbow app icon, so a new tray icon changes both.
 - 2026-12-19, review: VP-4's Verified when changed from "a read of each text" to a read of the texts together, since `boards --help` has no reason to name Remove.

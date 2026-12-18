@@ -82,7 +82,7 @@ Errors found on a click, each a system notification:
 ```
 Start on a folder that no longer holds a project:
   Could not start Alpha
-  /tmp/tray-demo/alpha no longer holds a diskette project, so it was removed from the menu.
+  The Diskette project is not found.
 
 Open or Copy link on a board that is no longer running:
   Arcadium is not running
