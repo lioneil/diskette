@@ -84,6 +84,7 @@ Classification: route (b). DEV-0230's AC-17 says the tray draws `tray-22.png` on
 - Re-tested: with the branch's binary, a scratch tray in the user's 16 px panel; a screenshot of the top bar shows the new icon's pixels equal to `tray-16.png` over `#131313`, with no scaling, and `busctl --user get-property` of the item's `IconPixmap` lists 16, 22, 24, 32 and 48 px.
 - A notification from the scratch tray shows the 16 px icon in its header, in gray (GNOME 46 draws a notification's app icon in grayscale). `dbus-monitor` shows the `Notify` call's `app_icon` is the file `notify-icon.png`, byte for byte `tray-16.png`.
 - No practical test: the symptom is a picture drawn by the panel.
+- Evidence, 2026-12-19, with the final build installed: the item's `IconPixmap` lists 16, 22, 24, 32 and 48 px; the panel's icon matches `tray-16.png` over `#131313` within 1 per channel; the five Linux PNGs match the mockup's `trayIcon` output with a largest channel difference of 0; every margin pixel of the PNGs and templates is transparent; the notification header showed a gray floppy, and its `app_icon` file is byte for byte `tray-16.png`.
 
 ## User Testing Guide
 
@@ -91,6 +92,8 @@ Classification: route (b). DEV-0230's AC-17 says the tray draws `tray-22.png` on
 *Needs you: nothing.*
 
 ### Setup
+
+Already run on 2026-12-19: `/tmp/dev0259/diskette` is built from the branch, and Gone is listed as not running.
 
 1. Build the branch's binary to a scratch folder and make a folder the scratch tray offers to start:
 
