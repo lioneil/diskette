@@ -57,12 +57,12 @@ A tray started from a terminal or by `up` calls `FreeConsole` once its messages 
 
 ## The fork
 
-The tray draws with `fyne.io/systray` v1.12.2, which needs three fixes here. On Windows the tray icon has to load at the small-icon size of the system. On macOS the activation policy has to be the accessory one, since a tray outside an app bundle has no `LSUIElement` key and macOS would show a Dock icon for it. On Linux the library sends the panel one pixmap, which a 16 px panel scales into a smear, so `SetIcons` sends one pixmap for each image it is given and the host picks the size. Each fix is small and is on its own branch of the fork, `fix-windows-small-icon`, `fix-macos-accessory-policy` and `fix-linux-icon-sizes`, for an upstream pull request.
+The tray draws with `fyne.io/systray` v1.12.2, which needs five fixes here. On Windows the tray icon has to load at the small-icon size of the system. On macOS the activation policy has to be the accessory one, since a tray outside an app bundle has no `LSUIElement` key and macOS would show a Dock icon for it. On Linux a tray with no tap handler leaves `Activate` and `SecondaryActivate` out of the item's introspection, so GNOME opens the menu on the first left click. On Linux the library sends the panel one pixmap, which a 16 px panel scales into a smear, so `SetIcons` sends one pixmap for each image it is given and the host picks the size. On Linux the library also took the low byte of each 16-bit premultiplied color, which turned every partly transparent pixel into colored noise, so it now converts each pixel to non-premultiplied 8-bit color. Each fix is small and is on its own branch of the fork, for an upstream pull request.
 
-`github.com/lioneil/systray` is the fork, with a branch for each fix, `fix-windows-small-icon`, `fix-macos-accessory-policy` and `fix-linux-icon-sizes`, and the branch `diskette` that holds them. The tag `v1.12.3-diskette.3` is the commit `go.mod` names:
+`github.com/lioneil/systray` is the fork, with a branch for each fix, `fix-windows-small-icon`, `fix-macos-accessory-policy`, `fix-menu-only-activation`, `fix-linux-icon-sizes` and `fix-nonpremultiplied-icon`, and the branch `diskette` that holds them all. The tag `v1.12.3-diskette.4` is the commit `go.mod` names:
 
 ```
-replace fyne.io/systray => github.com/lioneil/systray v1.12.3-diskette.3
+replace fyne.io/systray => github.com/lioneil/systray v1.12.3-diskette.4
 ```
 
 The fork keeps the module path `fyne.io/systray`, which Go requires of a replacement. The `replace` goes once upstream releases the fixes: change the `fyne.io/systray` requirement to that release and delete the line.
