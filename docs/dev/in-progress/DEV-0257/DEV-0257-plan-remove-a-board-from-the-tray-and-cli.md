@@ -39,7 +39,7 @@
 | US-1 | AC-2, AC-3, AC-4 | VP-1 | Task 1; User Testing Guide steps 3 and 4 |
 | US-2 | AC-5, AC-6, AC-7, AC-8, AC-9 | VP-2 | Tasks 3 and 4; User Testing Guide steps 5 to 9, 16 and 17 |
 | US-3 | AC-1 | VP-1 | Task 1; User Testing Guide step 3 |
-| US-4 | AC-10, AC-11, AC-12, AC-13 | VP-3 | Task 2; User Testing Guide steps 10 to 15 |
+| US-4 | AC-10, AC-11, AC-12, AC-13, AC-15 | VP-3 | Task 2; User Testing Guide steps 10 to 15 |
 | (all) | AC-14 | VP-4 | Tasks 1 to 5; User Testing Guide steps 18 and 19 |
 
 ## Phase 1: Remove, forget, boards --all and checks on a click
@@ -347,7 +347,7 @@ The guide uses a scratch config folder, so your own tray and boards stay as they
    /tmp/dev0257/diskette tray
    ```
 
-3. Open the menu of the new Diskette icon. Expect `Alpha` with the submenu Open, Copy link and Stop; a separator; a greyed `Not running`; then `Beta`, `Gamma` and `Delta` (the order they were served, newest first), each with the submenu Start and Remove.
+3. Open the menu of the new Diskette icon. Expect `Alpha` with the submenu Open, Copy link and Stop; a separator; a grayed-out `Not running`; then `Beta`, `Gamma` and `Delta` (the order they were served, newest first), each with the submenu Start and Remove.
 4. Choose Beta, then Remove. Expect Beta gone from the menu the next time you open it.
 5. In the first terminal, run `/tmp/dev0257/diskette boards --all`. Expect Alpha's row with its address, then Gamma and Delta with `-` for URL and PID and `not running` for STARTED.
 6. Run `/tmp/dev0257/diskette forget /tmp/dev0257/alpha`. Expect the error `Alpha is running at http://localhost:<port>` with the hint `Stop it first: diskette down /tmp/dev0257/alpha`.

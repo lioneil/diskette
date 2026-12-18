@@ -29,7 +29,7 @@ The tray remembers every folder a board was served from and offers Start for it,
 - AC-2: While a folder served before has no running board, the tray menu shall list it below a disabled `Not running` item, as a submenu titled with its project name that holds Start and Remove; the menu shall list at most 10 such folders, the most recently served first. (US-1)
 - AC-3: When the user clicks Remove, the tray shall delete that folder's row from the user database and rebuild the menu without it. (US-1)
 - AC-4: If Remove cannot delete the row, the tray shall show the notification `Could not remove <name>`, whose body is the error and then `Run diskette forget <folder> in a terminal.` (US-1)
-- AC-5: When `diskette forget` names folders and none is refused, it shall remove each from the list of folders served before and print `removed <name> (<folder>) from the tray` for each, or with `--json` print the removed folders as a JSON array of `{folder, name, key, served}`. (US-2)
+- AC-5: When `diskette forget` names folders and none is refused, it shall remove from the list of folders served before every row that names each folder, through a symbolic link or not, and print `removed <name> (<folder>) from the tray` for each, or with `--json` print the removed folders as a JSON array of `{folder, name, key, served}`. (US-2)
 - AC-6: When `diskette forget` names no folder, it shall act on the project the current folder is in; if the current folder is in no project, it shall exit 2 with `this folder is not in a diskette project` and the hint `name a folder, or run diskette boards --all to list them`. (US-2)
 - AC-7: If a named folder's board is running, `diskette forget` shall exit 2 with `<name> is running at <url>` and the hint `stop it first: diskette down <folder>`, and remove no folder. (US-2)
 - AC-8: If a named folder is not in the list of folders served before, `diskette forget` shall exit 2 with `<folder> is not in the list of folders served before` and the hint `run diskette boards --all to list them`, and remove no folder. (US-2)
@@ -39,6 +39,7 @@ The tray remembers every folder a board was served from and offers Start for it,
 - AC-12: When the user clicks Stop on a board whose probe finds it gone, the tray shall delete the board's row and show no notification. (US-4)
 - AC-13: When the user clicks Start on a folder whose `.diskette/config.yml` is gone, the tray shall delete the folder's row and show the notification `Could not start <name>` with the body `<folder> no longer holds a diskette project, so it was removed from the menu.` (US-4)
 - AC-14: The `--help` of `tray`, `boards` and `forget`, the README and `docs/wiki/tray.md` shall describe the menu, the checks on a click, `forget` and `boards --all` as built. (US-1, US-2, US-3, US-4)
+- AC-15: If the tray cannot delete the row of an entry it found gone, it shall show the notification `Could not remove <name>`, whose body is the error and then `Run diskette forget <folder> in a terminal.` for a folder or `Run diskette boards in a terminal.` for a board, in place of the notification that says the entry was removed. (US-4)
 
 ## Design
 
@@ -76,18 +77,20 @@ The `tray` Long text names Remove and the checks on a click; the `boards` Long t
 - **Expectations:** `boards --all` lists the running board and then the stopped folders with `not running`; `forget` on a stopped folder removes it; `forget` on the running board's folder, on an unknown folder, and on a mix of a good and an unknown folder each refuse and remove nothing; `forget` with no argument in a stopped project removes that project; `forget` with no argument outside any project gives the AC-6 error.
 - **Verified when:** each command's output, exit code and the `folders` rows after it match AC-5 to AC-9 word for word.
 
-### VP-3: Checks on a click (covers AC-10, AC-11, AC-12, AC-13)
+### VP-3: Checks on a click (covers AC-10, AC-11, AC-12, AC-13, AC-15)
 
 - **Preconditions:** the scratch tray from VP-1; a board in its menu whose process is then killed with `kill -9`, so its row stays; a stopped folder whose `.diskette/config.yml` is then deleted.
-- **Expectations:** the dead board stays in the menu while nobody clicks it (no 15-second check). Open on it removes it and shows `<name> is not running`; Stop on a second dead board removes it with no notification. Start on the folder with no config removes it and shows `Could not start <name>`.
+- **Expectations:** the dead board stays in the menu while nobody clicks it (no 15-second check). A row the tray cannot delete gives the AC-15 notification, checked by reading the code path, since a failing write needs a broken database. Open on it removes it and shows `<name> is not running`; Stop on a second dead board removes it with no notification. Start on the folder with no config removes it and shows `Could not start <name>`.
 - **Verified when:** the labels read over D-Bus still list the dead board 20 seconds after the kill; after each click, the labels and the `boards` and `folders` rows lose the entry within 2 seconds, and the notification text matches (read with `dbus-monitor` on `org.freedesktop.Notifications`, or seen on screen).
 
 ### VP-4: Documentation (covers AC-14)
 
 - **Preconditions:** the branch built.
-- **Expectations:** `diskette tray --help`, `diskette boards --help` and `diskette forget --help` describe the behaviour above; the README and `docs/wiki/tray.md` match it.
-- **Verified when:** a read of each text finds no mention of the 15-second check, names Remove, `forget` and `boards --all`, and describes the title as the project name.
+- **Expectations:** `diskette tray --help`, `diskette boards --help` and `diskette forget --help` describe the behavior above; the README and `docs/wiki/tray.md` match it.
+- **Verified when:** a read of the texts together finds no mention of the 15-second check; `tray --help`, the README and the wiki page name Remove, the checks on a click and the title as the project name; `forget --help` describes `forget`; `boards --help` names `--all`; the README and the wiki page name `forget` and `boards --all`.
 
 ## Amendments
 
-None yet.
+- 2026-12-19, review: AC-5 changed from "it shall remove each from the list of folders served before" to "it shall remove from the list of folders served before every row that names each folder, through a symbolic link or not". `serve` records the folder as given, so one project served through a symbolic link and through its real path has two rows, and removing one left the project in the tray.
+- 2026-12-19, review: AC-15 added. The tray ignored a failed row delete and still said the entry was removed.
+- 2026-12-19, review: VP-4's Verified when changed from "a read of each text" to a read of the texts together, since `boards --help` has no reason to name Remove.

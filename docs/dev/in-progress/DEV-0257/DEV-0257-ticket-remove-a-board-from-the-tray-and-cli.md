@@ -134,7 +134,7 @@ The `--help` of `tray`, `boards` (`--all`) and the new `forget`, the README's tr
 
 - Source: the user's request on 2026-12-19, after the tray kept three scratch folders from the Dec 16 rehearsals.
 - Design: the menu layout under Context menu entry; native menu, so no mockup.
-- Related: DEV-0230 (this amends its AC-8, the running board's title, and AC-12, which drops a gone folder on a timer), DEV-0157 (parent), DEV-0159.
+- Related: DEV-0230 (this amends its AC-8, the running board's title, AC-12, which drops a gone folder on a timer, and AC-14, which drops a dead board within 15 seconds), DEV-0157 (parent), DEV-0159.
 - The 15-second check today: `loop` in `internal/cli/tray.go` calls `liveBoards` (`internal/cli/boards.go`), which sends each board a request to `/api/v1/meta`; `read` in `internal/httpserver/server.go` runs `Index.Refresh` first, which stats every ticket file. The same tick calls `pruneFolders`, which runs `config.Load` on every remembered folder.
 - The name-only title is already in the working tree: `boardTitle` in `internal/cli/tray.go` returns the project name.
 - Checking a board on a click is one `probe` (`internal/cli/boards.go`) before Open or Copy link acts; a board found gone has its row removed with `RemoveBoard`. Start already runs `config.Load` and notifies on failure; a missing `config.yml` also removes the row with `RemoveFolder`.
