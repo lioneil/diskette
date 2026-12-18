@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -187,11 +188,19 @@ func since(t, now time.Time) string {
 	}
 }
 
+// servedFolder is a folder served before that no board runs, as boards --all lists it.
+type servedFolder struct {
+	userdb.Folder
+	// Status is always "not running".
+	Status string `json:"status"`
+}
+
 func (a *app) boardsCmd() *cobra.Command {
-	return &cobra.Command{
+	var all bool
+	c := &cobra.Command{
 		Use:   "boards",
 		Short: "List the boards running on this machine",
-		Long:  "Lists the boards started by diskette serve or diskette up, from any folder. A board that is gone is dropped from the list. A board that is running but did not answer in time shows not answering where its start time would be, and has the status not answering in JSON.",
+		Long:  "Lists the boards started by diskette serve or diskette up, from any folder. A board that is gone is dropped from the list. A board that is running but did not answer in time shows not answering where its start time would be, and has the status not answering in JSON. With --all it also lists the folders served before that no board runs, the ones the tray offers to start, with not running where the start time would be.",
 		Args:  args(0, "boards"),
 		RunE: func(*cobra.Command, []string) error {
 			db, _, err := openBoards()
@@ -203,13 +212,36 @@ func (a *app) boardsCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			if a.json {
-				if boards == nil {
-					boards = []runningBoard{}
+			var idle []servedFolder
+			if all {
+				folders, err := db.Folders()
+				if err != nil {
+					return err
 				}
-				return a.printJSON(boards)
+				for _, f := range folders {
+					running := false
+					for _, b := range boards {
+						if sameFolder(b.Folder, f.Folder) {
+							running = true
+							break
+						}
+					}
+					if !running {
+						idle = append(idle, servedFolder{f, "not running"})
+					}
+				}
 			}
-			if len(boards) == 0 {
+			if a.json {
+				list := []any{}
+				for _, b := range boards {
+					list = append(list, b)
+				}
+				for _, f := range idle {
+					list = append(list, f)
+				}
+				return a.printJSON(list)
+			}
+			if len(boards) == 0 && len(idle) == 0 {
 				a.info("No boards are being served")
 				return nil
 			}
@@ -222,13 +254,37 @@ func (a *app) boardsCmd() *cobra.Command {
 				}
 				rows = append(rows, []string{b.Name, b.Key, b.URL, strconv.Itoa(b.PID), started, b.Folder})
 			}
+			for _, f := range idle {
+				rows = append(rows, []string{f.Name, f.Key, "-", "-", "not running", f.Folder.Folder})
+			}
 			return writeRows(a.stdout, rows)
 		},
 	}
+	c.Flags().BoolVar(&all, "all", false, "also list the folders served before that no board runs")
+	return c
 }
 
 // downWait is how long down waits for a board to stop after asking it to, before it kills the process. A test replaces it.
 var downWait = 5 * time.Second
+
+// currentProject returns the folder of the diskette project that holds the working directory. Outside a project it
+// refuses with hint, which each command words for its own use.
+func currentProject(hint string) (string, error) {
+	wd, err := os.Getwd()
+	if err != nil {
+		return "", err
+	}
+	cfg, err := config.Find(wd)
+	if err != nil {
+		// config.Find words the missing project as "not a diskette project"; any other error is a config that could not
+		// be read, which the user needs to see.
+		if !strings.HasPrefix(err.Error(), "not a diskette project") {
+			return "", err
+		}
+		return "", fail.New(fail.Validation, "this folder is not in a diskette project", hint)
+	}
+	return cfg.Dir, nil
+}
 
 func (a *app) downCmd() *cobra.Command {
 	var all bool
@@ -256,20 +312,11 @@ func (a *app) downCmd() *cobra.Command {
 					}
 					folder = abs
 				} else {
-					wd, err := os.Getwd()
+					dir, err := currentProject("run diskette down --all, or diskette down with a port or folder")
 					if err != nil {
 						return err
 					}
-					cfg, err := config.Find(wd)
-					if err != nil {
-						// config.Find words the missing project as "not a diskette project"; any other error is a config that
-						// could not be read, which the user needs to see.
-						if !strings.HasPrefix(err.Error(), "not a diskette project") {
-							return err
-						}
-						return fail.New(fail.Validation, "this folder is not in a diskette project", "run diskette down --all, or diskette down with a port or folder")
-					}
-					folder = cfg.Dir
+					folder = dir
 				}
 				match = func(b userdb.Board) bool { return sameFolder(b.Folder, folder) }
 				target = filepath.Clean(folder)
@@ -330,6 +377,79 @@ func (a *app) downCmd() *cobra.Command {
 	}
 	c.Flags().BoolVar(&all, "all", false, "stop every running board")
 	return c
+}
+
+func (a *app) forgetCmd() *cobra.Command {
+	return &cobra.Command{
+		Use:   "forget [FOLDER...]",
+		Short: "Remove folders from the list the tray offers to start",
+		Long:  "Removes folders from the list of folders served before, which the tray offers to start, or this project's folder when none is named. Every folder is checked before any is removed: a folder whose board is running, or that is not in the list, is refused and nothing is removed. diskette boards --all lists the folders.",
+		RunE: func(_ *cobra.Command, argv []string) error {
+			var folders []string
+			if len(argv) == 0 {
+				dir, err := currentProject("name a folder, or run diskette boards --all to list them")
+				if err != nil {
+					return err
+				}
+				folders = append(folders, filepath.Clean(dir))
+			}
+			for _, arg := range argv {
+				abs, err := filepath.Abs(arg)
+				if err != nil {
+					return err
+				}
+				folders = append(folders, filepath.Clean(abs))
+			}
+			db, _, err := openBoards()
+			if err != nil {
+				return err
+			}
+			defer db.Close()
+			served, err := db.Folders()
+			if err != nil {
+				return err
+			}
+			running, err := liveBoards(db)
+			if err != nil {
+				return err
+			}
+			var kept []userdb.Folder
+			for _, folder := range folders {
+				// A running board's folder is also in the list, so the running check comes first.
+				for _, b := range running {
+					if sameFolder(b.Folder, folder) {
+						return fail.New(fail.Validation, b.Name+" is running at "+b.URL, "stop it first: diskette down "+folder)
+					}
+				}
+				found := false
+				for _, f := range served {
+					if !sameFolder(f.Folder, folder) {
+						continue
+					}
+					found = true
+					if !slices.ContainsFunc(kept, func(k userdb.Folder) bool { return k.Folder == f.Folder }) {
+						kept = append(kept, f)
+					}
+				}
+				if !found {
+					return fail.New(fail.NotFound, folder+" is not in the list of folders served before", "run diskette boards --all to list them")
+				}
+			}
+			// The stored path is removed, so a path through a symbolic link removes the right row.
+			for _, f := range kept {
+				if err := db.RemoveFolder(f.Folder); err != nil {
+					return err
+				}
+				if !a.json {
+					a.info("removed " + f.Name + " (" + f.Folder + ") from the tray")
+				}
+			}
+			if a.json {
+				return a.printJSON(kept)
+			}
+			return nil
+		},
+	}
 }
 
 // isPort reports whether s is only digits.

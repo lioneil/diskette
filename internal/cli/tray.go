@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"bytes"
 	"errors"
 	"io/fs"
 	"os"
@@ -23,13 +24,9 @@ import (
 	"github.com/lioneil/diskette/internal/userdb"
 )
 
-// trayRefresh is how often the tray reads the board and folder rows, and trayProbe how often it asks each board
-// whether it still answers. A board stopped from a terminal leaves its row at once, so it leaves the menu within
-// trayRefresh; a board that died leaves a row behind until the next probe.
-const (
-	trayRefresh = 2 * time.Second
-	trayProbe   = 15 * time.Second
-)
+// trayRefresh is how often the tray reads the board and folder rows. A board stopped from a terminal leaves its row at
+// once, so it leaves the menu within trayRefresh. An entry whose board or folder is gone is removed when it is clicked.
+const trayRefresh = 2 * time.Second
 
 // trayFolders is how many folders served before the menu offers to start.
 const trayFolders = 10
@@ -39,7 +36,7 @@ func (a *app) trayCmd() *cobra.Command {
 	c := &cobra.Command{
 		Use:   "tray",
 		Short: "Show the running boards in the system tray",
-		Long:  "Shows one Diskette icon in the system tray, in the foreground until Quit. Its menu lists each running board with Open, Copy link and Stop, and the folders served before with Start, and it refreshes within 2 seconds of a board starting or stopping. One tray runs per user: a second one says so and exits. On Linux the tray needs a tray host; on GNOME, install the AppIndicator extension. With --login on it writes an entry that starts the tray when you log in, and with --login off it removes it; the menu's Start at login item does the same.",
+		Long:  "Shows one Diskette icon in the system tray, in the foreground until Quit. Its menu lists each running board with Open, Copy link and Stop, and under Not running the folders served before with Start and Remove, it refreshes within 2 seconds of a board starting or stopping, and it checks an entry when you click it, removing one whose board or folder is gone. One tray runs per user: a second one says so and exits. On Linux the tray needs a tray host; on GNOME, install the AppIndicator extension. With --login on it writes an entry that starts the tray when you log in, and with --login off it removes it; the menu's Start at login item does the same.",
 		Args:  args(0, "tray [--login on|off]"),
 		RunE: func(c *cobra.Command, _ []string) error {
 			if c.Flags().Changed("login") {
@@ -69,6 +66,7 @@ func (a *app) trayCmd() *cobra.Command {
 			}
 			// The desktop shows this name as the sender of each notification.
 			beeep.AppName = "Diskette"
+			notificationIcon = notifyIcon()
 			t := &trayMenu{db: db, dbPath: dbPath, poke: make(chan struct{}, 1), stop: make(chan struct{})}
 			if exe, err := os.Executable(); err == nil {
 				t.exe = exe
@@ -172,12 +170,11 @@ func (t *trayMenu) ready() {
 	go t.loop()
 }
 
-// loop refreshes the menu every trayRefresh and on a poke, and probes the boards every trayProbe.
+// loop refreshes the menu every trayRefresh and on a poke. It checks the boards and folders once, when it starts, and
+// after that each click checks its own entry.
 func (t *trayMenu) loop() {
 	refresh := time.NewTicker(trayRefresh)
 	defer refresh.Stop()
-	probe := time.NewTicker(trayProbe)
-	defer probe.Stop()
 	// A tray started after a reboot finds rows of boards and folders that are gone, so it drops them before the first tick.
 	liveBoards(t.db)
 	pruneFolders(t.db)
@@ -197,11 +194,6 @@ func (t *trayMenu) loop() {
 			}
 			t.refresh(false)
 			t.syncLogin()
-		case <-probe.C:
-			// liveBoards deletes the rows of the boards that are gone, and pruneFolders those of the folders that are.
-			liveBoards(t.db)
-			pruneFolders(t.db)
-			t.refresh(false)
 		}
 	}
 }
@@ -232,8 +224,8 @@ func (t *trayMenu) refresh(force bool) {
 	t.rebuild(boards, folders)
 }
 
-// rebuild replaces the menu: each running board with Open, Copy link and Stop, the first folders served before that no
-// board runs with Start, a separator, the Start at login item and Quit.
+// rebuild replaces the menu: each running board with Open, Copy link and Stop, a Not running label and the first folders
+// served before that no board runs, each with Start and Remove, a separator, the Start at login item and Quit.
 func (t *trayMenu) rebuild(boards []userdb.Board, folders []userdb.Folder) {
 	t.loginMu.Lock()
 	systray.ResetMenu()
@@ -245,11 +237,17 @@ func (t *trayMenu) rebuild(boards []userdb.Board, folders []userdb.Folder) {
 	for _, b := range boards {
 		item := systray.AddMenuItem(boardTitle(b), "")
 		t.listen(item.AddSubMenuItem("Open", ""), done, func() {
+			if t.dropIfGone(b) {
+				return
+			}
 			if err := openBrowser(b.URL); err != nil {
 				notify("Could not open a browser", err.Error(), "open "+b.URL+" yourself")
 			}
 		})
 		t.listen(item.AddSubMenuItem("Copy link", ""), done, func() {
+			if t.dropIfGone(b) {
+				return
+			}
 			if err := clipboard.WriteAll(b.URL); err != nil {
 				reason := err.Error()
 				if clipboard.Unsupported {
@@ -259,6 +257,13 @@ func (t *trayMenu) rebuild(boards []userdb.Board, folders []userdb.Folder) {
 			}
 		})
 		t.listen(item.AddSubMenuItem("Stop", ""), done, func() {
+			// A board already gone has nothing to stop, so its row is removed with no notification.
+			if probe(b) == gone {
+				if err := t.db.RemoveBoard(b.Folder, b.PID); err != nil {
+					notify("Could not remove "+b.Name, err.Error(), "run diskette boards in a terminal")
+				}
+				return
+			}
 			if err := stopBoard(t.db, b); err != nil {
 				notify("Could not stop "+b.Name, err.Error(), "run diskette down "+b.Folder+" in a terminal")
 			}
@@ -283,8 +288,13 @@ func (t *trayMenu) rebuild(boards []userdb.Board, folders []userdb.Folder) {
 	if len(boards) > 0 && len(offered) > 0 {
 		systray.AddSeparator()
 	}
+	if len(offered) > 0 {
+		systray.AddMenuItem("Not running", "").Disable()
+	}
 	for _, f := range offered {
-		t.listen(systray.AddMenuItem(menuLabel("Start "+f.Name), ""), done, func() { t.start(f) })
+		item := systray.AddMenuItem(menuLabel(f.Name), "")
+		t.listen(item.AddSubMenuItem("Start", ""), done, func() { t.start(f) })
+		t.listen(item.AddSubMenuItem("Remove", ""), done, func() { t.remove(f) })
 	}
 	if len(boards) == 0 && len(offered) == 0 {
 		systray.AddMenuItem("No boards yet: run diskette up in a project folder", "").Disable()
@@ -393,6 +403,14 @@ func (t *trayMenu) start(f userdb.Folder) {
 		t.startingMu.Unlock()
 	}()
 	cfg, err := config.Load(f.Folder)
+	if errors.Is(err, fs.ErrNotExist) {
+		if err := t.db.RemoveFolder(f.Folder); err != nil {
+			notify("Could not remove "+f.Name, err.Error(), "run diskette forget "+f.Folder+" in a terminal")
+			return
+		}
+		notify("Could not start "+f.Name, "The Diskette project is not found.", "")
+		return
+	}
 	if err == nil {
 		_, _, err = startBoard(t.db, t.dbPath, cfg, startOptions{host: "127.0.0.1"})
 	}
@@ -402,12 +420,60 @@ func (t *trayMenu) start(f userdb.Folder) {
 	}
 }
 
+// remove deletes the row of folder f, so the tray no longer offers it. listen asks the loop to read the rows again
+// when this returns, which rebuilds the menu without it.
+func (t *trayMenu) remove(f userdb.Folder) {
+	if err := t.db.RemoveFolder(f.Folder); err != nil {
+		notify("Could not remove "+f.Name, err.Error(), "run diskette forget "+f.Folder+" in a terminal")
+	}
+}
+
+// dropIfGone reports whether b no longer answers at its address, and then removes its row and says so. A board that did
+// not answer in time counts as running, as in liveBoards, since a busy board is still there.
+func (t *trayMenu) dropIfGone(b userdb.Board) bool {
+	if probe(b) != gone {
+		return false
+	}
+	if err := t.db.RemoveBoard(b.Folder, b.PID); err != nil {
+		notify("Could not remove "+b.Name, err.Error(), "run diskette boards in a terminal")
+		return true
+	}
+	notify(b.Name+" is not running", "it was removed from the running boards", "start it again from the menu")
+	return true
+}
+
+// notificationIcon is the path of the icon file the notifications show, empty when it could not be written.
+var notificationIcon string
+
+// notifyIcon writes the Linux tray icon to the user's cache folder, unless a file with the same bytes is already
+// there, and returns its absolute path. The notification server reads the icon
+// from a file, and writing it from the binary itself shows the icon for a build that is not installed. It returns the
+// empty string on any error, so the notifications are shown without an icon.
+func notifyIcon() string {
+	dir, err := os.UserCacheDir()
+	if err != nil {
+		return ""
+	}
+	dir = filepath.Join(dir, "diskette")
+	path := filepath.Join(dir, "notify-icon.png")
+	if have, err := os.ReadFile(path); err == nil && bytes.Equal(have, tray.Linux) {
+		return path
+	}
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		return ""
+	}
+	if err := os.WriteFile(path, tray.Linux, 0o644); err != nil {
+		return ""
+	}
+	return path
+}
+
 // notify shows a desktop notification titled title, whose body is reason and then hint, each as a sentence. GNOME
 // shows a body as one run of text, so the two are joined as sentences instead of lines. A tray with no way to
 // notify has nothing better to do, so a failure is ignored.
 func notify(title, reason, hint string) {
 	body := strings.TrimSpace(sentence(reason) + " " + sentence(hint))
-	_ = beeep.Notify(title, body, "")
+	_ = beeep.Notify(title, body, notificationIcon)
 }
 
 // trayTooltip is the tooltip of the icon for n running boards.
@@ -418,9 +484,9 @@ func trayTooltip(n int) string {
 	return "Diskette: " + strconv.Itoa(n) + " boards running"
 }
 
-// boardTitle is the menu title of a running board: its name, key and address.
+// boardTitle is the menu title of a running board: its name.
 func boardTitle(b userdb.Board) string {
-	return menuLabel(b.Name + " (" + b.Key + ") " + b.URL)
+	return menuLabel(b.Name)
 }
 
 // menuLabel is s as a menu label that shows s as written. GTK menus on Linux read an underscore as the mark of a

@@ -5,10 +5,10 @@ priority: Medium
 assignee: lioneil
 reporter: lioneil
 labels: [cli]
-points: 5
+points: 8
 parent: DEV-0157
 created: 2026-12-19T02:14:36+08:00
-updated: 2026-12-19T02:16:25+08:00
+updated: 2026-12-19T04:09:52+08:00
 sprint: SPRINT-0010
 ---
 
@@ -82,7 +82,7 @@ Errors found on a click, each a system notification:
 ```
 Start on a folder that no longer holds a project:
   Could not start Alpha
-  /tmp/tray-demo/alpha no longer holds a diskette project, so it was removed from the menu.
+  The Diskette project is not found.
 
 Open or Copy link on a board that is no longer running:
   Arcadium is not running
@@ -95,7 +95,7 @@ CLI:
 
 ```
 diskette forget /tmp/tray-demo/alpha
-Removed Alpha (/tmp/tray-demo/alpha) from the tray
+removed Alpha (/tmp/tray-demo/alpha) from the tray
 
 diskette forget /storage/development/lioneil/arcadium
 error: Arcadium is running at http://localhost:7700
@@ -103,7 +103,7 @@ hint: stop it first: diskette down /storage/development/lioneil/arcadium
 
 diskette forget /tmp/nothing
 error: /tmp/nothing is not in the list of folders served before
-hint: diskette boards --all lists them
+hint: run diskette boards --all to list them
 ```
 
 #### Live updates
@@ -118,7 +118,7 @@ The tray drops its 15-second check of the boards and folders. It still checks ev
 
 #### Bulk operations
 
-`diskette forget` takes several folders. It removes each one it can, prints each refusal, and exits 1 when any folder was refused. The tray removes one entry at a time, as it starts and stops one board at a time.
+`diskette forget` takes several folders and checks every one before it removes any, as `diskette sprint add` checks every code: one refused folder exits 2 and leaves all of them in the list. The tray removes one entry at a time, as it starts and stops one board at a time.
 
 #### Documentation
 
@@ -134,7 +134,7 @@ The `--help` of `tray`, `boards` (`--all`) and the new `forget`, the README's tr
 
 - Source: the user's request on 2026-12-19, after the tray kept three scratch folders from the Dec 16 rehearsals.
 - Design: the menu layout under Context menu entry; native menu, so no mockup.
-- Related: DEV-0230 (this amends its AC-8, the running board's title, and AC-12, which drops a gone folder on a timer), DEV-0157 (parent), DEV-0159.
+- Related: DEV-0230 (this amends its AC-8, the running board's title, AC-12, which drops a gone folder on a timer, and AC-14, which drops a dead board within 15 seconds), DEV-0157 (parent), DEV-0159.
 - The 15-second check today: `loop` in `internal/cli/tray.go` calls `liveBoards` (`internal/cli/boards.go`), which sends each board a request to `/api/v1/meta`; `read` in `internal/httpserver/server.go` runs `Index.Refresh` first, which stats every ticket file. The same tick calls `pruneFolders`, which runs `config.Load` on every remembered folder.
 - The name-only title is already in the working tree: `boardTitle` in `internal/cli/tray.go` returns the project name.
 - Checking a board on a click is one `probe` (`internal/cli/boards.go`) before Open or Copy link acts; a board found gone has its row removed with `RemoveBoard`. Start already runs `config.Load` and notifies on failure; a missing `config.yml` also removes the row with `RemoveFolder`.
