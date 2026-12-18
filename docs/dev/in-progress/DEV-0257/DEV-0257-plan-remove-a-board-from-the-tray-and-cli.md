@@ -273,7 +273,7 @@ The whole feature is one slice: every part reads or writes the same `boards` and
 
 - [x] **Unit** · N/A: the project's Testing effort adds no test for this work; the existing `go test ./...` runs after sign-off.
 - [x] **Feature** · N/A: same reason; `TestUpBoardsDown` keeps covering `boards --json` without `--all`.
-- [ ] **Verification** · Spec VP-1, VP-2, VP-3, VP-4 and VP-5, driven by the Manual below (use the `verification` skill).
+- [x] **Verification** · Spec VP-1, VP-2, VP-3, VP-4 and VP-5, driven by the Manual below (use the `verification` skill).
 
   Driven 2026-12-19 against a scratch tray over D-Bus; the Manual was corrected in 9 steps.
 
@@ -289,10 +289,10 @@ The whole feature is one slice: every part reads or writes the same `boards` and
   - AC-10: pass (VP-3)
   - AC-11: pass (VP-3)
   - AC-12: pass (VP-3)
-  - AC-13: not yet verified (VP-3), the body changed
+  - AC-13: pass (VP-3)
   - AC-14: pass (VP-4)
   - AC-15: pass (code read, VP-3)
-  - AC-16: not yet verified (VP-5)
+  - AC-16: pass (VP-5)
 
 ##### Manual *(covers VP-1, VP-2, VP-3, VP-4)*
 
