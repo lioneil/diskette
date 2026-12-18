@@ -267,6 +267,25 @@ func (a *app) boardsCmd() *cobra.Command {
 // downWait is how long down waits for a board to stop after asking it to, before it kills the process. A test replaces it.
 var downWait = 5 * time.Second
 
+// currentProject returns the folder of the diskette project that holds the working directory. Outside a project it
+// refuses with hint, which each command words for its own use.
+func currentProject(hint string) (string, error) {
+	wd, err := os.Getwd()
+	if err != nil {
+		return "", err
+	}
+	cfg, err := config.Find(wd)
+	if err != nil {
+		// config.Find words the missing project as "not a diskette project"; any other error is a config that could not
+		// be read, which the user needs to see.
+		if !strings.HasPrefix(err.Error(), "not a diskette project") {
+			return "", err
+		}
+		return "", fail.New(fail.Validation, "this folder is not in a diskette project", hint)
+	}
+	return cfg.Dir, nil
+}
+
 func (a *app) downCmd() *cobra.Command {
 	var all bool
 	c := &cobra.Command{
@@ -293,20 +312,11 @@ func (a *app) downCmd() *cobra.Command {
 					}
 					folder = abs
 				} else {
-					wd, err := os.Getwd()
+					dir, err := currentProject("run diskette down --all, or diskette down with a port or folder")
 					if err != nil {
 						return err
 					}
-					cfg, err := config.Find(wd)
-					if err != nil {
-						// config.Find words the missing project as "not a diskette project"; any other error is a config that
-						// could not be read, which the user needs to see.
-						if !strings.HasPrefix(err.Error(), "not a diskette project") {
-							return err
-						}
-						return fail.New(fail.Validation, "this folder is not in a diskette project", "run diskette down --all, or diskette down with a port or folder")
-					}
-					folder = cfg.Dir
+					folder = dir
 				}
 				match = func(b userdb.Board) bool { return sameFolder(b.Folder, folder) }
 				target = filepath.Clean(folder)
@@ -377,20 +387,11 @@ func (a *app) forgetCmd() *cobra.Command {
 		RunE: func(_ *cobra.Command, argv []string) error {
 			var folders []string
 			if len(argv) == 0 {
-				wd, err := os.Getwd()
+				dir, err := currentProject("name a folder, or run diskette boards --all to list them")
 				if err != nil {
 					return err
 				}
-				cfg, err := config.Find(wd)
-				if err != nil {
-					// config.Find words the missing project as "not a diskette project"; any other error is a config that
-					// could not be read, which the user needs to see.
-					if !strings.HasPrefix(err.Error(), "not a diskette project") {
-						return err
-					}
-					return fail.New(fail.Validation, "this folder is not in a diskette project", "name a folder, or run diskette boards --all to list them")
-				}
-				folders = append(folders, filepath.Clean(cfg.Dir))
+				folders = append(folders, filepath.Clean(dir))
 			}
 			for _, arg := range argv {
 				abs, err := filepath.Abs(arg)
