@@ -37,7 +37,7 @@ The uninstall steps remove the entry: the script `install.sh` with the flag `--u
 
 The panel needs a tray host: a program on the session bus that owns `org.kde.StatusNotifierWatcher`. GNOME has none, so it needs the AppIndicator extension. With no host the tray prints the warning `no system tray is available`, with its hint, and goes on, because the library registers the icon when a host appears.
 
-`make install` and `install.sh` write a desktop file, `~/.local/share/applications/diskette.desktop`, whose `Exec` runs `diskette tray`, so a search of the desktop's apps finds Diskette. They also copy the app icons to `hicolor` at 48, 128 and 256 px and as an SVG, under `~/.local/share/icons`. The panel icon is the embedded `tray-22.png`, which the host scales to each panel size.
+`make install` and `install.sh` write a desktop file, `~/.local/share/applications/diskette.desktop`, whose `Exec` runs `diskette tray`, so a search of the desktop's apps finds Diskette. They also copy the app icons to `hicolor` at 48, 128 and 256 px and as an SVG, under `~/.local/share/icons`. The tray sends the panel the hand-drawn mark at 16, 22, 24, 32 and 48 px, and the host picks the size it shows, so a 16 px panel draws the 16 px icon with no scaling.
 
 Copy link uses `wl-copy`, `xclip` or `xsel`. Without one, the notification says to install one.
 
@@ -57,12 +57,12 @@ A tray started from a terminal or by `up` calls `FreeConsole` once its messages 
 
 ## The fork
 
-The tray draws with `fyne.io/systray` v1.12.2, which needs two fixes here. On Windows the tray icon has to load at the small-icon size of the system. On macOS the activation policy has to be the accessory one, since a tray outside an app bundle has no `LSUIElement` key and macOS would show a Dock icon for it. Each fix is small and is on its own branch of the fork, `fix-windows-small-icon` and `fix-macos-accessory-policy`, for an upstream pull request.
+The tray draws with `fyne.io/systray` v1.12.2, which needs three fixes here. On Windows the tray icon has to load at the small-icon size of the system. On macOS the activation policy has to be the accessory one, since a tray outside an app bundle has no `LSUIElement` key and macOS would show a Dock icon for it. On Linux the library sends the panel one pixmap, which a 16 px panel scales into a smear, so `SetIcons` sends one pixmap for each image it is given and the host picks the size. Each fix is small and is on its own branch of the fork, `fix-windows-small-icon`, `fix-macos-accessory-policy` and `fix-linux-icon-sizes`, for an upstream pull request.
 
-`github.com/lioneil/systray` is the fork, with a branch for each fix, `fix-windows-small-icon` and `fix-macos-accessory-policy`, and the branch `diskette` that holds both. The tag `v1.12.3-diskette.1` is the commit `go.mod` names:
+`github.com/lioneil/systray` is the fork, with a branch for each fix, `fix-windows-small-icon`, `fix-macos-accessory-policy` and `fix-linux-icon-sizes`, and the branch `diskette` that holds them. The tag `v1.12.3-diskette.3` is the commit `go.mod` names:
 
 ```
-replace fyne.io/systray => github.com/lioneil/systray v1.12.3-diskette.1
+replace fyne.io/systray => github.com/lioneil/systray v1.12.3-diskette.3
 ```
 
-The fork keeps the module path `fyne.io/systray`, which Go requires of a replacement. The `replace` goes once upstream releases both fixes: change the `fyne.io/systray` requirement to that release and delete the line.
+The fork keeps the module path `fyne.io/systray`, which Go requires of a replacement. The `replace` goes once upstream releases the fixes: change the `fyne.io/systray` requirement to that release and delete the line.
