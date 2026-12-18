@@ -8,7 +8,7 @@ labels: [cli]
 points: 5
 parent: DEV-0157
 created: 2026-12-19T02:14:36+08:00
-updated: 2026-12-19T02:16:25+08:00
+updated: 2026-12-19T02:17:40+08:00
 sprint: SPRINT-0010
 ---
 
@@ -95,7 +95,7 @@ CLI:
 
 ```
 diskette forget /tmp/tray-demo/alpha
-Removed Alpha (/tmp/tray-demo/alpha) from the tray
+removed Alpha (/tmp/tray-demo/alpha) from the tray
 
 diskette forget /storage/development/lioneil/arcadium
 error: Arcadium is running at http://localhost:7700
@@ -103,7 +103,7 @@ hint: stop it first: diskette down /storage/development/lioneil/arcadium
 
 diskette forget /tmp/nothing
 error: /tmp/nothing is not in the list of folders served before
-hint: diskette boards --all lists them
+hint: run diskette boards --all to list them
 ```
 
 #### Live updates
@@ -118,7 +118,7 @@ The tray drops its 15-second check of the boards and folders. It still checks ev
 
 #### Bulk operations
 
-`diskette forget` takes several folders. It removes each one it can, prints each refusal, and exits 1 when any folder was refused. The tray removes one entry at a time, as it starts and stops one board at a time.
+`diskette forget` takes several folders and checks every one before it removes any, as `diskette sprint add` checks every code: one refused folder exits 2 and leaves all of them in the list. The tray removes one entry at a time, as it starts and stops one board at a time.
 
 #### Documentation
 
