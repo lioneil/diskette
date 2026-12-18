@@ -104,8 +104,8 @@ The whole feature is one slice: every part reads or writes the same `boards` and
 - Consumes: `func probe(b userdb.Board) boardState` and the constant `gone` from `internal/cli/boards.go`; `func (d *userdb.DB) RemoveBoard(folder string, pid int) error`; `func (d *userdb.DB) RemoveFolder(folder string) error`; `func stopBoard(db *userdb.DB, b userdb.Board) error`; `func notify(title, reason, hint string)`.
 - Produces: `func (t *trayMenu) dropIfGone(b userdb.Board) bool`.
 
-- [ ] **Step 1: Drop the timer.** In the constants block, remove `trayProbe` and rewrite the comment to say that `trayRefresh` is how often the tray reads the board and folder rows, that a board stopped from a terminal leaves its row at once and so leaves the menu within `trayRefresh`, and that an entry whose board or folder is gone is removed when it is clicked. In `loop`, remove `probe := time.NewTicker(trayProbe)`, its `defer probe.Stop()` and the `case <-probe.C:` branch. The local `probe` variable shadowed the `probe` function, so removing it also frees that name in `loop`. Keep the first `liveBoards(t.db)`, `pruneFolders(t.db)` and `t.refresh(false)` before the `for`, and update the `loop` doc comment: `// loop refreshes the menu every trayRefresh and on a poke. It checks the boards and folders once, when it starts, and after that each click checks its own entry.`
-- [ ] **Step 2: Add `dropIfGone`.** On `*trayMenu`:
+- [x] **Step 1: Drop the timer.** In the constants block, remove `trayProbe` and rewrite the comment to say that `trayRefresh` is how often the tray reads the board and folder rows, that a board stopped from a terminal leaves its row at once and so leaves the menu within `trayRefresh`, and that an entry whose board or folder is gone is removed when it is clicked. In `loop`, remove `probe := time.NewTicker(trayProbe)`, its `defer probe.Stop()` and the `case <-probe.C:` branch. The local `probe` variable shadowed the `probe` function, so removing it also frees that name in `loop`. Keep the first `liveBoards(t.db)`, `pruneFolders(t.db)` and `t.refresh(false)` before the `for`, and update the `loop` doc comment: `// loop refreshes the menu every trayRefresh and on a poke. It checks the boards and folders once, when it starts, and after that each click checks its own entry.`
+- [x] **Step 2: Add `dropIfGone`.** On `*trayMenu`:
 
   ```go
   // dropIfGone reports whether b no longer answers at its address, and then removes its row and says so. A board that did
@@ -121,10 +121,10 @@ The whole feature is one slice: every part reads or writes the same `boards` and
   ```
 
   The name keeps clear of the `gone` constant in `internal/cli/boards.go`, which the body compares against.
-- [ ] **Step 3: Check on Open and Copy link.** In `rebuild`, the Open handler and the Copy link handler each start with `if t.dropIfGone(b) { return }`.
-- [ ] **Step 4: Check on Stop.** The Stop handler starts with `if probe(b) == gone { t.db.RemoveBoard(b.Folder, b.PID); return }`, with a comment that a board already gone has nothing to stop, so its row is removed with no notification. The rest is `stopBoard` as today.
-- [ ] **Step 5: Remove a gone folder on Start.** In `start`, after `cfg, err := config.Load(f.Folder)`, when `errors.Is(err, fs.ErrNotExist)`, call `t.db.RemoveFolder(f.Folder)`, then `notify("Could not start "+f.Name, f.Folder+" no longer holds a diskette project, so it was removed from the menu", "")` and return. Any other error keeps today's path. `errors` and `io/fs` are already imported for `pruneFolders`.
-- [ ] **Step 6: Build.** Run:
+- [x] **Step 3: Check on Open and Copy link.** In `rebuild`, the Open handler and the Copy link handler each start with `if t.dropIfGone(b) { return }`.
+- [x] **Step 4: Check on Stop.** The Stop handler starts with `if probe(b) == gone { t.db.RemoveBoard(b.Folder, b.PID); return }`, with a comment that a board already gone has nothing to stop, so its row is removed with no notification. The rest is `stopBoard` as today.
+- [x] **Step 5: Remove a gone folder on Start.** In `start`, after `cfg, err := config.Load(f.Folder)`, when `errors.Is(err, fs.ErrNotExist)`, call `t.db.RemoveFolder(f.Folder)`, then `notify("Could not start "+f.Name, f.Folder+" no longer holds a diskette project, so it was removed from the menu", "")` and return. Any other error keeps today's path. `errors` and `io/fs` are already imported for `pruneFolders`.
+- [x] **Step 6: Build.** Run:
 
   ```
   go build ./...
@@ -132,7 +132,7 @@ The whole feature is one slice: every part reads or writes the same `boards` and
   ```
 
   Expect no output and exit 0.
-- [ ] **Step 7: Commit.**
+- [x] **Step 7: Commit.**
 
   ```
   git add internal/cli/tray.go

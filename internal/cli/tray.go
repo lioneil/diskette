@@ -23,13 +23,9 @@ import (
 	"github.com/lioneil/diskette/internal/userdb"
 )
 
-// trayRefresh is how often the tray reads the board and folder rows, and trayProbe how often it asks each board
-// whether it still answers. A board stopped from a terminal leaves its row at once, so it leaves the menu within
-// trayRefresh; a board that died leaves a row behind until the next probe.
-const (
-	trayRefresh = 2 * time.Second
-	trayProbe   = 15 * time.Second
-)
+// trayRefresh is how often the tray reads the board and folder rows. A board stopped from a terminal leaves its row at
+// once, so it leaves the menu within trayRefresh. An entry whose board or folder is gone is removed when it is clicked.
+const trayRefresh = 2 * time.Second
 
 // trayFolders is how many folders served before the menu offers to start.
 const trayFolders = 10
@@ -172,12 +168,11 @@ func (t *trayMenu) ready() {
 	go t.loop()
 }
 
-// loop refreshes the menu every trayRefresh and on a poke, and probes the boards every trayProbe.
+// loop refreshes the menu every trayRefresh and on a poke. It checks the boards and folders once, when it starts, and
+// after that each click checks its own entry.
 func (t *trayMenu) loop() {
 	refresh := time.NewTicker(trayRefresh)
 	defer refresh.Stop()
-	probe := time.NewTicker(trayProbe)
-	defer probe.Stop()
 	// A tray started after a reboot finds rows of boards and folders that are gone, so it drops them before the first tick.
 	liveBoards(t.db)
 	pruneFolders(t.db)
@@ -197,11 +192,6 @@ func (t *trayMenu) loop() {
 			}
 			t.refresh(false)
 			t.syncLogin()
-		case <-probe.C:
-			// liveBoards deletes the rows of the boards that are gone, and pruneFolders those of the folders that are.
-			liveBoards(t.db)
-			pruneFolders(t.db)
-			t.refresh(false)
 		}
 	}
 }
@@ -245,11 +235,17 @@ func (t *trayMenu) rebuild(boards []userdb.Board, folders []userdb.Folder) {
 	for _, b := range boards {
 		item := systray.AddMenuItem(boardTitle(b), "")
 		t.listen(item.AddSubMenuItem("Open", ""), done, func() {
+			if t.dropIfGone(b) {
+				return
+			}
 			if err := openBrowser(b.URL); err != nil {
 				notify("Could not open a browser", err.Error(), "open "+b.URL+" yourself")
 			}
 		})
 		t.listen(item.AddSubMenuItem("Copy link", ""), done, func() {
+			if t.dropIfGone(b) {
+				return
+			}
 			if err := clipboard.WriteAll(b.URL); err != nil {
 				reason := err.Error()
 				if clipboard.Unsupported {
@@ -259,6 +255,11 @@ func (t *trayMenu) rebuild(boards []userdb.Board, folders []userdb.Folder) {
 			}
 		})
 		t.listen(item.AddSubMenuItem("Stop", ""), done, func() {
+			// A board already gone has nothing to stop, so its row is removed with no notification.
+			if probe(b) == gone {
+				t.db.RemoveBoard(b.Folder, b.PID)
+				return
+			}
 			if err := stopBoard(t.db, b); err != nil {
 				notify("Could not stop "+b.Name, err.Error(), "run diskette down "+b.Folder+" in a terminal")
 			}
@@ -398,6 +399,11 @@ func (t *trayMenu) start(f userdb.Folder) {
 		t.startingMu.Unlock()
 	}()
 	cfg, err := config.Load(f.Folder)
+	if errors.Is(err, fs.ErrNotExist) {
+		t.db.RemoveFolder(f.Folder)
+		notify("Could not start "+f.Name, f.Folder+" no longer holds a diskette project, so it was removed from the menu", "")
+		return
+	}
 	if err == nil {
 		_, _, err = startBoard(t.db, t.dbPath, cfg, startOptions{host: "127.0.0.1"})
 	}
@@ -413,6 +419,17 @@ func (t *trayMenu) remove(f userdb.Folder) {
 	if err := t.db.RemoveFolder(f.Folder); err != nil {
 		notify("Could not remove "+f.Name, err.Error(), "run diskette forget "+f.Folder+" in a terminal")
 	}
+}
+
+// dropIfGone reports whether b no longer answers at its address, and then removes its row and says so. A board that did
+// not answer in time counts as running, as in liveBoards, since a busy board is still there.
+func (t *trayMenu) dropIfGone(b userdb.Board) bool {
+	if probe(b) != gone {
+		return false
+	}
+	t.db.RemoveBoard(b.Folder, b.PID)
+	notify(b.Name+" is not running", "it was removed from the running boards", "start it again from the menu")
+	return true
 }
 
 // notify shows a desktop notification titled title, whose body is reason and then hint, each as a sentence. GNOME
