@@ -40,6 +40,7 @@
 | US-2 | AC-5, AC-6, AC-7, AC-8, AC-9 | VP-2 | Tasks 3 and 4; User Testing Guide steps 5 to 9, 16 and 17 |
 | US-3 | AC-1 | VP-1 | Task 1; User Testing Guide step 3 |
 | US-4 | AC-10, AC-11, AC-12, AC-13, AC-15 | VP-3 | Task 2; User Testing Guide steps 10 to 15 |
+| US-6 | AC-16 | VP-5 | Task 6; User Testing Guide step 15 |
 | (all) | AC-14 | VP-4 | Tasks 1 to 5; User Testing Guide steps 18 and 19 |
 
 ## Phase 1: Remove, forget, boards --all and checks on a click
@@ -236,11 +237,43 @@ The whole feature is one slice: every part reads or writes the same `boards` and
   git commit -m "docs: describe the tray's Remove, diskette forget and boards --all"
   ```
 
+### Task 6: Notification icon
+
+**Kind:** peripheral (a desktop notification's icon; the Testing effort adds no test)
+**Breaking cases:** a tray started from a binary built to `/tmp`, with no `make install`, must still show the icon (targets an icon looked up by theme name); a second tray start with the icon file already written must reuse it (targets a write that fails when the file exists).
+
+**Files:**
+
+- Create: `assets/app/app.go`
+- Modify: `internal/cli/tray.go`
+
+**Interfaces:**
+
+- Consumes: `func beeep.Notify(title, message string, icon any) error` from `github.com/gen2brain/beeep` v0.12.0. A `string` icon is sent as the D-Bus `app_icon`, made absolute when the file exists (`notify1` in `notify_unix.go`); a `[]byte` icon is sent only as the `image-data` hint, which GNOME shows in the body, so the header needs a path.
+- Produces: `var app.Icon []byte` in package `github.com/lioneil/diskette/assets/app`; `func notifyIcon() string` in `internal/cli/tray.go`.
+
+- [ ] **Step 1: Embed the app icon.** Create `assets/app/app.go`, mirroring `assets/tray/tray.go`: package `app`, a package comment `// Package app holds the app icon the tray's notifications show.`, and `//go:embed diskette-48.png` into `var Icon []byte` with the comment `// Icon is the Diskette app icon, 48 px.`
+- [ ] **Step 2: Write it once where the notification server can read it.** In `internal/cli/tray.go`, add `notifyIcon`, called once from `trayCmd` before `systray.Run` and stored in a package variable that `notify` reads. It writes `app.Icon` to `filepath.Join(os.UserCacheDir(), "diskette", "notify-icon.png")`, creating the folder with mode 0o700, unless a file with the same bytes is already there, and returns the absolute path; on any error it returns the empty string. `notify` passes that string to `beeep.Notify` in place of `""`.
+- [ ] **Step 3: Prove the header shows it.** Build to the scratchpad, start a scratch tray with `XDG_CONFIG_HOME` under the scratchpad, make a folder served before whose `.diskette/config.yml` is then deleted, click its Start over D-Bus, and take a screenshot of the open notification with `python3 -c "from PIL import ImageGrab; ImageGrab.grab(xdisplay=':1').save('<scratchpad>/notify.png')"`. Expect the Diskette icon in the header next to Diskette. If GNOME shows it only in the body, report it with the screenshot and stop: the header icon then needs the `desktop-entry` hint, which beeep does not send.
+- [ ] **Step 4: Build.** Run:
+
+  ```
+  go build ./...
+  go vet ./internal/cli/
+  ```
+
+- [ ] **Step 5: Commit.**
+
+  ```
+  git add assets/app/app.go internal/cli/tray.go
+  git commit -m "feat: show the Diskette icon on the tray's notifications"
+  ```
+
 ### Testing
 
 - [x] **Unit** · N/A: the project's Testing effort adds no test for this work; the existing `go test ./...` runs after sign-off.
 - [x] **Feature** · N/A: same reason; `TestUpBoardsDown` keeps covering `boards --json` without `--all`.
-- [x] **Verification** · Spec VP-1, VP-2, VP-3 and VP-4, driven by the Manual below (use the `verification` skill).
+- [ ] **Verification** · Spec VP-1, VP-2, VP-3, VP-4 and VP-5, driven by the Manual below (use the `verification` skill).
 
   Driven 2026-12-19 against a scratch tray over D-Bus; the Manual was corrected in 9 steps.
 
@@ -259,6 +292,7 @@ The whole feature is one slice: every part reads or writes the same `boards` and
   - AC-13: pass (VP-3)
   - AC-14: pass (VP-4)
   - AC-15: pass (code read, VP-3)
+  - AC-16: not yet verified (VP-5)
 
 ##### Manual *(covers VP-1, VP-2, VP-3, VP-4)*
 
@@ -542,6 +576,8 @@ The agent drives the tray over D-Bus, with a scratch config folder so the user's
 
 ## User Testing Guide
 
+*Rehearsed 2026-12-19: driven once, 2 steps corrected and re-driven.*
+
 *Needs you: Walkthrough steps 1 and 2 start a board and a tray in your terminals; nothing else.*
 
 The guide uses a scratch config folder, so your own tray and boards stay as they are. A second Diskette icon shows in your panel while the scratch tray runs: it is the one whose menu lists Alpha, Beta, Gamma and Delta.
@@ -622,6 +658,7 @@ The guide uses a scratch config folder, so your own tray and boards stay as they
 
    ```
    error: /tmp/nothing is not in the list of folders served before
+   hint: run diskette boards --all to list them
    ```
 
 8. Forget Gamma:
@@ -659,13 +696,15 @@ The guide uses a scratch config folder, so your own tray and boards stay as they
 11. Wait 20 seconds and open the tray menu. Expect Alpha still listed as running: the tray no longer checks on a timer.
 12. Choose Alpha, then Open. Expect no browser, a notification `Alpha is not running` saying it was removed from the running boards and can be started again from the menu, and Alpha under `Not running`.
 13. Choose Alpha under `Not running`, then Start. Expect Alpha back at the top with Open, Copy link and Stop. Kill it again with the command in step 10, then choose Alpha, then Stop. Expect Alpha under `Not running` and no notification.
-14. Delete Delta's configuration. Expect Delta still in the menu.
+14. Delete Delta's configuration:
 
     ```
     rm /tmp/dev0257/delta/.diskette/config.yml
     ```
 
-15. Choose Delta, then Start. Expect the notification `Could not start Delta` saying that `/tmp/dev0257/delta` no longer holds a diskette project, so it was removed from the menu, and Delta gone from the menu.
+    Expect Delta still in the menu.
+
+15. Choose Delta, then Start. Expect the notification `Could not start Delta`, with the Diskette icon in its header next to the name Diskette, saying that `/tmp/dev0257/delta` no longer holds a diskette project, so it was removed from the menu, and Delta gone from the menu.
 16. Forget Alpha from its folder:
 
     ```

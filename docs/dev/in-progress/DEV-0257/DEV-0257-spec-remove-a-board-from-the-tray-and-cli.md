@@ -21,6 +21,8 @@ The tray remembers every folder a board was served from and offers Start for it,
 
 **US-4. As someone who leaves the tray running all day**, _I want the tray to check an entry only when I click it, and to remove an entry it finds gone_, **so that** _an idle tray does no work and the menu still corrects itself_. Where: this ticket.
 
+**US-6. As someone who reads the tray's notifications**, _I want each one to show the Diskette icon_, **so that** _I can tell at a glance which app sent it_. Where: this ticket.
+
 **US-5. As someone who runs boards from the tray**, _I want to stop a running board from its submenu_, **so that** _it moves under Not running, where I can remove it_. Where: exists: `rebuild` and `stopBoard` in `internal/cli/tray.go` and `internal/cli/boards.go`.
 
 ## Acceptance Criteria
@@ -40,6 +42,7 @@ The tray remembers every folder a board was served from and offers Start for it,
 - AC-13: When the user clicks Start on a folder whose `.diskette/config.yml` is gone, the tray shall delete the folder's row and show the notification `Could not start <name>` with the body `<folder> no longer holds a diskette project, so it was removed from the menu.` (US-4)
 - AC-14: The `--help` of `tray`, `boards` and `forget`, the README and `docs/wiki/tray.md` shall describe the menu, the checks on a click, `forget` and `boards --all` as built. (US-1, US-2, US-3, US-4)
 - AC-15: If the tray cannot delete the row of an entry it found gone, it shall show the notification `Could not remove <name>`, whose body is the error and then `Run diskette forget <folder> in a terminal.` for a folder or `Run diskette boards in a terminal.` for a board, in place of the notification that says the entry was removed. (US-4)
+- AC-16: Every desktop notification the tray shows shall carry the Diskette app icon, taken from the binary itself, so a tray started from any build shows it; if the icon cannot be written where the notification server can read it, the notification shall be shown without an icon, as before. (US-6)
 
 ## Design
 
@@ -83,6 +86,12 @@ The `tray` Long text names Remove and the checks on a click; the `boards` Long t
 - **Expectations:** the dead board stays in the menu while nobody clicks it (no 15-second check). A row the tray cannot delete gives the AC-15 notification, checked by reading the code path, since a failing write needs a broken database. Open on it removes it and shows `<name> is not running`; Stop on a second dead board removes it with no notification. Start on the folder with no config removes it and shows `Could not start <name>`.
 - **Verified when:** the labels read over D-Bus still list the dead board 20 seconds after the kill; after each click, the labels and the `boards` and `folders` rows lose the entry within 2 seconds, and the notification text matches (read with `dbus-monitor` on `org.freedesktop.Notifications`, or seen on screen).
 
+### VP-5: Notification icon (covers AC-16)
+
+- **Preconditions:** the branch built; a scratch tray as in VP-3, on GNOME 46 with the AppIndicator extension.
+- **Expectations:** a notification the scratch tray shows, such as `Could not start <name>`, has the Diskette icon in its header next to the name Diskette, in place of the generic placeholder.
+- **Verified when:** a screenshot of the open notification shows the Diskette icon in the header, and `dbus-monitor` shows the `Notify` call's `app_icon` argument as the absolute path of a PNG that exists.
+
 ### VP-4: Documentation (covers AC-14)
 
 - **Preconditions:** the branch built.
@@ -93,4 +102,5 @@ The `tray` Long text names Remove and the checks on a click; the `boards` Long t
 
 - 2026-12-19, review: AC-5 changed from "it shall remove each from the list of folders served before" to "it shall remove from the list of folders served before every row that names each folder, through a symbolic link or not". `serve` records the folder as given, so one project served through a symbolic link and through its real path has two rows, and removing one left the project in the tray.
 - 2026-12-19, review: AC-15 added. The tray ignored a failed row delete and still said the entry was removed.
+- 2026-12-19, user: AC-16, US-6 and VP-5 added. The user asked for an icon on the tray's notifications, which showed GNOME's generic placeholder. `notify` in `internal/cli/tray.go` passed beeep an empty icon.
 - 2026-12-19, review: VP-4's Verified when changed from "a read of each text" to a read of the texts together, since `boards --help` has no reason to name Remove.
