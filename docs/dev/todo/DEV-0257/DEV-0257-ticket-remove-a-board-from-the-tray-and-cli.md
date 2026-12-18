@@ -8,7 +8,8 @@ labels: [cli]
 points: 5
 parent: DEV-0157
 created: 2026-12-19T02:14:36+08:00
-updated: 2026-12-19T02:14:36+08:00
+updated: 2026-12-19T02:16:25+08:00
+sprint: SPRINT-0010
 ---
 
 ### Goal
