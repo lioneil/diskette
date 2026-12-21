@@ -8,7 +8,8 @@ labels: [web]
 points: 1
 sprint: SPRINT-0010
 created: 2026-12-22T01:13:13+08:00
-updated: 2026-12-22T01:15:32+08:00
+updated: 2026-12-22T01:28:19+08:00
+resolved: 2026-12-22T01:28:19+08:00
 ---
 
 ### Goal
@@ -25,10 +26,10 @@ One icon for the app in the panel and in the browser, so the board's tab is easy
 
 ### Acceptance Criteria
 
-1. [ ] **When** the board is open in a browser, **then** the tab shows the Linux tray icon: the hand-drawn mark with a cream fill, an ink outline and a white label.
+1. [x] **When** the board is open in a browser, **then** the tab shows the Linux tray icon: the hand-drawn mark with a cream fill, an ink outline and a white label.
 2. [x] **Then** `web/public/favicon.ico` holds three frames, 16, 32 and 48 px, whose pixels are those of `assets/tray/tray-16.png`, `tray-32.png` and `tray-48.png`.
 3. [x] **Then** `web/index.html` links the ICO as the only icon of the tab, and `web/public/favicon.svg` is removed, so no browser picks the old pixel floppy.
-4. [ ] **Then** the tab shows the same icon in a light and a dark browser theme.
+4. [x] **Then** the tab shows the same icon in a light and a dark browser theme.
 
 ### Feature checklist
 
