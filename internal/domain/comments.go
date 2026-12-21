@@ -30,14 +30,16 @@ var (
 // comment never conflicts with an edit to the ticket.
 func (s *Service) Comment(code string, in NewComment) (api.Comment, error) {
 	var out api.Comment
+	// Me runs git twice when local.yml names no handle, which is slow on Windows, so it runs before the lock that
+	// every other writer waits on.
+	me, meErr := s.Me()
 	err := s.mutate(func() error {
 		t, err := s.Get(code)
 		if err != nil {
 			return err
 		}
-		me, err := s.Me()
-		if err != nil {
-			return err
+		if meErr != nil {
+			return meErr
 		}
 		if strings.TrimSpace(in.Text) == "" {
 			return fail.New(fail.Validation, "a comment needs text", "")

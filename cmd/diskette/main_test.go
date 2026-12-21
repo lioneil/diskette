@@ -45,11 +45,7 @@ func TestParallelCreatesMintDistinctCodes(t *testing.T) {
 		t.Fatalf("init: %v\n%s", err, out)
 	}
 
-	// On the Windows runner, twenty creates at once outlast the lock's five second wait.
 	n := 20
-	if runtime.GOOS == "windows" {
-		n = 6
-	}
 	codes, errs := make([]string, n), make([]error, n)
 	var wg sync.WaitGroup
 	for i := range n {
