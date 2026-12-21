@@ -49,6 +49,9 @@ func (s *Service) Create(in NewTicket) (api.Ticket, error) {
 	if err := first(checkTitle(in.Title), s.checkType(in.Type), checkPriority(in.Priority), s.checkAssignee(in.Assignee), checkDue(in.Due), checkPoints(in.Points), s.checkColumn(in.Column), s.checkKey(in.Key)); err != nil {
 		return api.Ticket{}, err
 	}
+	// Me runs git twice when local.yml names no handle, which is slow on Windows, so it runs before the lock that
+	// every other writer waits on.
+	me, meErr := s.Me()
 	pre, err := s.reserveAhead(in.Key)
 	if err != nil {
 		return api.Ticket{}, err
@@ -62,10 +65,10 @@ func (s *Service) Create(in NewTicket) (api.Ticket, error) {
 			return err
 		}
 		reporter := ""
-		if me, err := s.Me(); err == nil {
+		if meErr == nil {
 			reporter = me.Handle
-		} else if fail.As(err).Kind != fail.Validation {
-			return err
+		} else if fail.As(meErr).Kind != fail.Validation {
+			return meErr
 		}
 		var err error
 		if in.Sprint != "" {
