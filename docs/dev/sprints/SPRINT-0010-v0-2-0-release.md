@@ -2,7 +2,7 @@
 name: v0.2.0 release
 state: active
 start: 2026-12-16
-end: 2026-12-22
+end: 2026-12-27
 committed:
   - {code: DEV-0230, points: 5}
   - {code: DEV-0231, points: 2}
