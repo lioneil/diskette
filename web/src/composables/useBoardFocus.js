@@ -3,7 +3,7 @@ import { nextTick } from 'vue';
 /** The selector of the card drawn for a ticket code. */
 const cardSelector = (code) => `[data-card="${CSS.escape(code)}"]`;
 
-// A button of the lane of a column, found from the lane's list of cards.
+/** A button of the lane of a column, found from the lane's list of cards. */
 const laneButton = (column, selector) =>
   document
     .querySelector(`[data-column="${CSS.escape(column)}"]`)

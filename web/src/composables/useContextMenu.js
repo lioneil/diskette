@@ -20,6 +20,7 @@ export const useContextMenu = (menu, anchor, ignore) => {
     return a?.$el ?? a;
   };
 
+  /** Whether the event comes from a part of the region with a context menu of its own. */
   const isIgnored = (e) => Boolean(ignore && /** @type {Element} */ (e.target).closest(ignore));
 
   const onContextmenu = (e) => {

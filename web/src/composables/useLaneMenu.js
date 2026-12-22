@@ -51,9 +51,10 @@ export const useLaneMenu = (name, title) => {
     return list;
   });
 
-  // The button that had focus may be gone with the change, so focus goes to the one the lane now draws.
+  /** Focuses the button the lane now draws, since the one that had focus may be gone with the change. */
   const focusLane = (column) => (collapsed.has(column) ? focusToggle(column) : focusLaneActions(column));
 
+  /** Collapses every lane but this one, or opens them all again, then announces it and moves focus. */
   const toggleOthers = async (column) => {
     // Read before the change: a lane that is already alone opens every lane again.
     const isShowingEvery = isolated(column);
