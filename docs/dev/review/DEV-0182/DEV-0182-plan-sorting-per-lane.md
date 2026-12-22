@@ -19,6 +19,8 @@
 
 ## Code grounding
 
+- Create: `web/src/composables/useFolderStorage.js`: the reader and writer of one folder's entry under a storage key.
+  - Reuse: it replaces `readLanes` and `saveLanes`' own storage code in `useBoardView.js`. `useDrawerCollapse.js` and `usePlanningCollapse.js` have the same code inside them and are left as they are.
 - Create: `web/src/composables/useLaneSorts.js`: the lane picks and their storage, `laneSort` and `setLaneSort`, as `useDrawerCollapse.js` keeps its choices by project folder.
 - Modify: `web/src/composables/useBoardView.js`: `sortOf`, and the sort moved from the whole list into each lane in `viewColumns`.
   - Reuse: `sortTickets` and `compare` stay and are called per lane.
@@ -35,7 +37,7 @@
   - Props: `name` and `title`, as `LaneMenu.vue` declares them.
   - Reuse: `DropMenu` and `Button`. `SortControl.vue` does not fit: it draws its text and a chevron and steps its choice from the closed button.
   - Tier and composition: molecule, with no native element.
-  - Classes: `lane-sort-button`, for the accent color; nothing in `web/src` uses the name.
+  - Classes: `lane-sort-button`, for the open state, and `lane-sort-button-icon`, for the accent color; nothing else in `web/src` uses the names.
   - Icons: `IconArrowUpDown` exists.
 - Modify: `web/src/composables/useLaneMenu.js`: the Sort by row after Collapse lane, and its picks.
 - Modify: `web/src/components/board/KanbanColumn.vue`: `LaneSortButton` after the count, while the lane is open and has its own sort.
@@ -178,6 +180,7 @@ Confidence: high. Rejected: a sort stored in the config, since a sort is one per
 
 ## User Testing Guide
 
+*Rehearsed 2026-12-22: driven once, 3 steps corrected and re-driven.*
 *Needs you: Setup step 2, the board in your own terminal.*
 
 ### Setup
