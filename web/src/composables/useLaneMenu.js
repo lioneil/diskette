@@ -6,18 +6,9 @@ import IconUnfoldHorizontal from '@/components/icons/IconUnfoldHorizontal.vue';
 import { useAnnounce } from '@/composables/useAnnounce.js';
 import { useBoardFocus } from '@/composables/useBoardFocus.js';
 import { useBoardView } from '@/composables/useBoardView.js';
-import { useMediaQuery } from '@/composables/useMediaQuery.js';
+import { useLaneScroll } from '@/composables/useLaneScroll.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { useNewTicketModal } from '@/composables/useNewTicketModal.js';
-
-/** Resolves once no lane beside this one is still changing width. */
-const waitForLaneWidths = (lane) => {
-  // Only the width transitions count: an endless animation elsewhere on the board never finishes.
-  const widths = (lane.parentElement.getAnimations?.({ subtree: true }) ?? []).filter(
-    (a) => /** @type {CSSTransition} */ (a).transitionProperty === 'flex-basis',
-  );
-  return Promise.allSettled(widths.map((a) => a.finished));
-};
 
 /**
  * The menu of a board lane, the same from its ⋯ button and from the context menu gestures: Collapse other lanes (Show
@@ -38,7 +29,7 @@ export const useLaneMenu = (name, title) => {
   const { viewColumns, collapsed, isolated, isolateColumn, toggleColumn } = useBoardView();
   const { focusToggle, focusLaneActions } = useBoardFocus();
   const { open: openNewTicket } = useNewTicketModal();
-  const isMotionReduced = useMediaQuery('(prefers-reduced-motion: reduce)');
+  const { scrollToLane } = useLaneScroll();
 
   const isCollapsed = computed(() => collapsed.has(toValue(name)));
 
@@ -63,7 +54,7 @@ export const useLaneMenu = (name, title) => {
   /** Focuses the button the lane now draws, since the one that had focus may be gone with the change. */
   const focusLane = (column) => (collapsed.has(column) ? focusToggle(column) : focusLaneActions(column));
 
-  /** Collapses every lane but this one, or opens them all again, then announces it and moves focus. */
+  /** Collapses every lane but this one, or opens them all again, then announces it, moves focus and scrolls to the lane. */
   const toggleOthers = async (column) => {
     // Read before the change: a lane that is already alone opens every lane again.
     const isShowingEvery = isolated(column);
@@ -71,18 +62,10 @@ export const useLaneMenu = (name, title) => {
     announce(isShowingEvery ? 'Showing every lane' : `Showing only ${toValue(title)}`);
     // Focus moves first, so it never waits for the lanes to change width.
     await focusLane(column);
-    if (isShowingEvery) return;
-    const lane = document.getElementById(`col-${column}`);
-    if (!lane) return;
-    // A scroll made before the other lanes have narrowed aims at where this one was.
-    await waitForLaneWidths(lane);
-    // Another lane may have been opened during the wait.
-    if (!isolated(column)) return;
-    // A behavior set here overrides the stylesheet, so reduced motion is read in script.
-    const behavior = isMotionReduced.value ? 'auto' : 'smooth';
-    lane.scrollIntoView({ inline: 'start', block: 'nearest', behavior });
+    if (!isShowingEvery) await scrollToLane(column);
   };
 
+  /** Runs the picked item on the lane. */
   const pick = (key) => {
     const column = toValue(name);
     // The menu returns focus to its opener right after this call, so the pick runs a tick later: the focus it moves
