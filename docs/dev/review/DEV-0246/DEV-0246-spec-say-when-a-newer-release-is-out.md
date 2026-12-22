@@ -31,11 +31,12 @@ At most once a day, a diskette command run in a terminal asks GitHub which relea
 - AC-3: While the stored latest release is newer than the running version, the About modal shall show `Diskette <latest> is out: run diskette self-update` under the version, read again each time the modal opens. (US-2)
 - AC-4: When a command runs in a terminal and the last check started 24 hours ago or more, or never, diskette shall record the time and ask for the latest release once, in a process the command does not wait for. (US-1, US-3)
 - AC-5: While the last check started less than 24 hours ago, diskette shall make no request. (US-3)
-- AC-6: If the request fails or takes more than 30 seconds, then diskette shall print nothing and keep the stored answer. (US-3)
+- AC-6: If the request fails or takes more than 10 seconds, then diskette shall print nothing and keep the stored answer. (US-3)
 - AC-7: While the version is `dev`, or `CI` or `DISKETTE_NO_UPDATE_CHECK` is set to a value that is not empty, diskette shall make no request and show no notice, in the About modal too. (US-4, US-5)
 - AC-8: While stderr is not a terminal, diskette shall make no request and print no notice. (US-5)
 - AC-9: When `diskette mcp` runs, diskette shall make no request and print no notice. (US-5)
 - AC-10: Diskette shall compare versions as semver, so that `0.2.0-rc.1` is older than `0.2.0`. (US-1)
+- AC-11: If another process has the user database locked, then diskette shall skip the check and the `--version` notice within 200 milliseconds. (US-3)
 
 ## Design
 
@@ -63,11 +64,11 @@ The README's Installation section describes the notice and `DISKETTE_NO_UPDATE_C
 - **Expectations:** the second `--version`, `serve` and the About modal name the latest release; a build stamped with a newer version shows nothing.
 - **Verified when:** the three places show the notice with the older build and none does with the newer one.
 
-### VP-2: One quiet request a day (covers AC-4, AC-5, AC-6)
+### VP-2: One quiet request a day (covers AC-4, AC-5, AC-6, AC-11)
 
 - **Preconditions:** a build whose release address is a local server that counts requests, and one whose address does not answer.
 - **Expectations:** many commands make one request in 24 hours, and an unreachable address delays and prints nothing.
-- **Verified when:** the server's count is 1 after several commands and 2 after the recorded time is moved back 24 hours, and the commands take as long with the dead address as with the check turned off.
+- **Verified when:** the server's count is 1 after several commands and 2 after the recorded time is moved back 24 hours, and the commands take as long with the dead address as with the check turned off. With the database locked, `--version` ends within half a second.
 
 ### VP-3: Silence (covers AC-7, AC-8, AC-9)
 
@@ -77,4 +78,5 @@ The README's Installation section describes the notice and `DISKETTE_NO_UPDATE_C
 
 ## Amendments
 
-- 2026-12-22, implementation: AC-6 changed from "takes more than 2 seconds" to "takes more than 30 seconds". GitHub redirects the request twice, which took 2.7 seconds on the first real run, so a 2-second limit stored no answer. The request has its own process, so the longer limit delays nothing.
+- 2026-12-22, implementation: AC-6 changed from "takes more than 2 seconds" to "takes more than 10 seconds". GitHub redirects the request twice, which took 2.7 seconds on the first real run, so a 2-second limit stored no answer. The request has its own process, so the longer limit delays nothing.
+- 2026-12-22, review: AC-11 added. The check opened the database with the usual 5-second wait for a lock, which every command in a terminal would have inherited.
