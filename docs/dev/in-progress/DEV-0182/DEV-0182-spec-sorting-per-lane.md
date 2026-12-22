@@ -56,19 +56,19 @@ Settled at the design review on 2026-12-22:
 
 ## Design
 
-### Lane sorts in `useBoardView`
+### Lane sorts
 
-`useBoardView.js` holds the picked sorts by lane name beside `collapsed`, and exports `laneSort(name)`, the lane's own sort or null, `sortOf(name)`, the sort in effect, and `setLaneSort(name, field)`. A pick is a sort field or `board`, which a resolved lane needs so that following the board differs from having no pick. With no pick, a column with `resolved` gives `resolved` and any other follows `sort.field`.
+A new `web/src/composables/useLaneSorts.js` holds the picked sorts by lane name and their storage, and exports `laneSort(name)`, the lane's own sort or null, and `setLaneSort(name, field)`. `useBoardView.js` exports `sortOf(name)`, the sort in effect. A pick is a sort field or `board`, which a resolved lane needs so that following the board differs from having no pick. With no pick, a column with `resolved` gives `resolved` and any other follows `sort.field`.
 
-`viewColumns` filters once, groups, then sorts each lane by `sortOf`. The Done window and the sprint scope choose the tickets as they do now, and the sort orders what they leave. `resolved` joins the compared fields; it reads the done time through one parser shared with `isRecent` in `useDoneWindow.js`, which counts a bare date from local midnight. `SORT_FIELDS`, the board's own choices, does not gain it.
+`viewColumns` in `useBoardView.js` filters once, groups, then sorts each lane by `sortOf`. The Done window and the sprint scope choose the tickets as they do now, and the sort orders what they leave. `resolved` joins the compared fields; it reads the done time through one parser shared with `isRecent` in `useDoneWindow.js`, which counts a bare date from local midnight. `SORT_FIELDS`, the board's own choices, does not gain it.
 
 ### Storage
 
-A new key, `PREFERENCES.laneSorts` (`diskette.board.lane-sorts`), holds a map from project folder to a map from lane name to pick. It is restored and saved in the same watchers as the collapsed lanes, drops lanes the project no longer has, and leaves other folders' entries alone. Storage that cannot be written keeps the picks for the visit.
+A new key, `PREFERENCES.laneSorts` (`diskette.board.lane-sorts`), holds a map from project folder to a map from lane name to pick. It is restored and saved the way the collapsed lanes are, drops lanes the project no longer has, and leaves other folders' entries alone. Storage that cannot be written keeps the picks for the visit.
 
 ### `useLaneSort`
 
-A new `web/src/composables/useLaneSort.js` takes the lane's name and returns the submenu's rows, the label of the lane's own sort and the pick, with its announcement. The labels come from `useBoardSort.js`, so the rank order reads Planning order, or Board order while sprints are off. `useLaneMenu` adds the rows as Sort by with `IconArrowUpDown`, and the head's button opens the same rows.
+A new `web/src/composables/useLaneSort.js` takes the lane's name and returns the submenu's rows, the label of the lane's own sort and the pick, with its announcement. The labels come from `useLaneOrder.js`, a new composable the reorder moves share, which reads them from `useBoardSort.js`, so the rank order reads Planning order, or Board order while sprints are off. `useLaneMenu` adds the rows as Sort by with `IconArrowUpDown`, and the head's button opens the same rows.
 
 ### `LaneSortButton.vue`
 
@@ -111,4 +111,5 @@ No new test file. Existing tests change where a shared signature does. The sort 
 
 ## Amendments
 
-None yet.
+- 2026-12-22, review: no criterion changed. The lane sorts and their storage are in their own composable, because `useBoardView` already holds the board's filters and collapsed lanes.
+- 2026-12-22, review: no criterion changed. The head keeps its 8 px gap and the sort icon is 18 px, as the buttons beside it, where the mockup draws 6 px and 16 px.

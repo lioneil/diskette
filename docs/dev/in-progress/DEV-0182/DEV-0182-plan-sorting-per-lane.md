@@ -19,10 +19,11 @@
 
 ## Code grounding
 
-- Modify: `web/src/composables/useBoardView.js`: lane picks, `laneSort`, `sortOf`, `setLaneSort`, and the sort moved from the whole list into each lane in `viewColumns`.
+- Create: `web/src/composables/useLaneSorts.js`: the lane picks and their storage, `laneSort` and `setLaneSort`, as `useDrawerCollapse.js` keeps its choices by project folder.
+- Modify: `web/src/composables/useBoardView.js`: `sortOf`, and the sort moved from the whole list into each lane in `viewColumns`.
   - Reuse: `sortTickets` and `compare` stay and are called per lane.
-  - Composable state: module level, beside `collapsed`, watched in the existing `wire` in its detached `effectScope`.
-  - Storage: `PREFERENCES.laneSorts`, mirroring `readLanes` and `saveLanes`: other folders' entries are kept, and an unreadable value or a sort the lane does not offer gives the default.
+  - Composable state: the picks are at module level in `useLaneSorts.js`, watched in a `wire` in its own detached `effectScope`.
+  - Storage: `PREFERENCES.laneSorts`, saved by folder as the collapsed lanes are, through one shared reader and writer: other folders' entries are kept, and an unreadable value or a sort the lane does not offer gives the default.
   - Shared defaults: `sort` keeps its meaning, the board's sort, for `useBoardSort.js` and `BoardToolbar.vue`.
 - Modify: `web/src/composables/useDoneWindow.js`: export `resolvedAt(ticket)`, the time `isRecent` parses today.
 - Modify: `web/src/preferences.js`: `laneSorts: 'diskette.board.lane-sorts'`, commented "each lane's own sort, by project folder".
