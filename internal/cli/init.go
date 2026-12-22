@@ -37,7 +37,7 @@ func (a *app) initCmd() *cobra.Command {
 				return a.printJSON(map[string]string{"key": cfg.Project.Key, "root": cfg.Root})
 			}
 			a.logo()
-			fmt.Fprintf(a.stdout, "initialised %s in %s\n", cfg.Project.Key, cfg.Root)
+			a.info(fmt.Sprintf("initialised %s in %s", paintFor(a.stdout).paint(bold, cfg.Project.Key), cfg.Root))
 			return nil
 		},
 	}

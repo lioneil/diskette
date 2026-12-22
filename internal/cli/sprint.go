@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
-	"text/tabwriter"
 
 	"github.com/spf13/cobra"
 
@@ -72,7 +71,7 @@ func (a *app) sprintNewCmd() *cobra.Command {
 				if a.json {
 					return a.printJSON(sp)
 				}
-				fmt.Fprintf(a.stdout, "%s\t%s\n", sp.Code, sp.Path)
+				fmt.Fprintf(a.stdout, "%s\t%s\n", paintFor(a.stdout).paint(bold, sp.Code), sp.Path)
 				return nil
 			})
 		},
@@ -115,7 +114,7 @@ func (a *app) sprintEditCmd() *cobra.Command {
 				if a.json {
 					return a.printJSON(sp)
 				}
-				fmt.Fprintf(a.stdout, "%s\t%s\n", sp.Code, sp.Path)
+				fmt.Fprintf(a.stdout, "%s\t%s\n", paintFor(a.stdout).paint(bold, sp.Code), sp.Path)
 				return nil
 			})
 		},
@@ -145,7 +144,7 @@ func (a *app) sprintStartCmd() *cobra.Command {
 				if a.json {
 					return a.printJSON(sp)
 				}
-				fmt.Fprintf(a.stdout, "started %s, %s committed\n", sp.Code, count(sp.ScopePoints, "point"))
+				a.info(fmt.Sprintf("started %s, %s committed", paintFor(a.stdout).paint(bold, sp.Code), count(sp.ScopePoints, "point")))
 				return nil
 			})
 		},
@@ -169,7 +168,8 @@ func (a *app) sprintAddCmd() *cobra.Command {
 				if a.json {
 					return a.printJSON(sp)
 				}
-				fmt.Fprintf(a.stdout, "added %s to %s\n", strings.Join(argv[1:], ", "), sp.Code)
+				p := paintFor(a.stdout)
+				a.info(fmt.Sprintf("added %s to %s", p.paint(bold, strings.Join(argv[1:], ", ")), p.paint(bold, sp.Code)))
 				return nil
 			})
 		},
@@ -192,7 +192,7 @@ func (a *app) sprintRemoveCmd() *cobra.Command {
 				if a.json {
 					return a.printJSON(tickets)
 				}
-				fmt.Fprintf(a.stdout, "removed %s from their sprint\n", strings.Join(argv, ", "))
+				a.info("removed " + paintFor(a.stdout).paint(bold, strings.Join(argv, ", ")) + " from their sprint")
 				return nil
 			})
 		},
@@ -215,15 +215,16 @@ func (a *app) sprintCompleteCmd() *cobra.Command {
 				if a.json {
 					return a.printJSON(sp)
 				}
+				p := paintFor(a.stdout)
 				if len(sp.Moved) == 0 {
-					fmt.Fprintf(a.stdout, "completed %s: %s done, no tickets moved\n", sp.Code, count(sp.DonePoints, "point"))
+					a.info(fmt.Sprintf("completed %s: %s done, no tickets moved", p.paint(bold, sp.Code), count(sp.DonePoints, "point")))
 					return nil
 				}
-				to := sp.Moved[0].To
+				to := p.paint(bold, sp.Moved[0].To)
 				if to == "" {
 					to = "the backlog"
 				}
-				fmt.Fprintf(a.stdout, "completed %s: %s done, %s moved to %s\n", sp.Code, count(sp.DonePoints, "point"), count(len(sp.Moved), "ticket"), to)
+				a.info(fmt.Sprintf("completed %s: %s done, %s moved to %s", p.paint(bold, sp.Code), count(sp.DonePoints, "point"), count(len(sp.Moved), "ticket"), to))
 				return nil
 			})
 		},
@@ -249,7 +250,7 @@ func (a *app) sprintUseCmd(on bool) *cobra.Command {
 				if a.json {
 					return a.printJSON(settings)
 				}
-				fmt.Fprintf(a.stdout, "sprints are %s\n", state)
+				a.info("sprints are " + state)
 				return nil
 			})
 		},
@@ -274,7 +275,15 @@ func (a *app) sprintListCmd() *cobra.Command {
 				for _, sp := range sprints {
 					rows = append(rows, []string{sp.Code, sp.State, sp.Start, sp.End, fmt.Sprintf("%d/%d", sp.DonePoints, sp.ScopePoints), sp.Name})
 				}
-				return writeRows(a.stdout, rows)
+				return writeRows(a.stdout, rows, func(col int, cell string) string {
+					switch col {
+					case 0:
+						return bold
+					case 1:
+						return sprintStyle(cell)
+					}
+					return ""
+				})
 			})
 		},
 	}
@@ -296,17 +305,12 @@ func (a *app) sprintShowCmd() *cobra.Command {
 				if a.json {
 					return a.printJSON(sp)
 				}
-				w := tabwriter.NewWriter(a.stdout, 0, 0, 2, ' ', 0)
-				for _, field := range [][2]string{
-					{"code", sp.Code}, {"name", sp.Name}, {"state", sp.State}, {"start", sp.Start}, {"end", sp.End}, {"closed", sp.Closed},
-					{"points", fmt.Sprintf("%d/%d", sp.DonePoints, sp.ScopePoints)}, {"committed", tally(sp.Committed)}, {"added", tally(sp.Added)},
-					{"removed", tally(sp.Removed)}, {"completed", tally(sp.Completed)}, {"moved", tally(sp.Moved)}, {"path", sp.Path},
-				} {
-					if field[1] != "" {
-						fmt.Fprintf(w, "%s\t%s\n", field[0], field[1])
-					}
-				}
-				if err := w.Flush(); err != nil {
+				if err := writeFields(a.stdout, []field{
+					{"code", sp.Code, bold}, {"name", sp.Name, ""}, {"state", sp.State, sprintStyle(sp.State)}, {"start", sp.Start, ""},
+					{"end", sp.End, ""}, {"closed", sp.Closed, ""}, {"points", fmt.Sprintf("%d/%d", sp.DonePoints, sp.ScopePoints), ""},
+					{"committed", tally(sp.Committed), ""}, {"added", tally(sp.Added), ""}, {"removed", tally(sp.Removed), ""},
+					{"completed", tally(sp.Completed), ""}, {"moved", tally(sp.Moved), ""}, {"path", sp.Path, ""},
+				}); err != nil {
 					return err
 				}
 				fmt.Fprintf(a.stdout, "\n%s", sp.Body)
@@ -314,7 +318,7 @@ func (a *app) sprintShowCmd() *cobra.Command {
 					return nil
 				}
 				fmt.Fprintln(a.stdout)
-				return writeTable(a.stdout, sp.Tickets)
+				return writeTable(a.stdout, s.Config(), sp.Tickets)
 			})
 		},
 	}

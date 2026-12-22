@@ -257,7 +257,7 @@ func (a *app) boardsCmd() *cobra.Command {
 			for _, f := range idle {
 				rows = append(rows, []string{f.Name, f.Key, "-", "-", "not running", f.Folder.Folder})
 			}
-			return writeRows(a.stdout, rows)
+			return writeRows(a.stdout, rows, nil)
 		},
 	}
 	c.Flags().BoolVar(&all, "all", false, "also list the folders served before that no board runs")

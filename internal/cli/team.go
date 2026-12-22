@@ -33,7 +33,7 @@ func (a *app) teamCmd() *cobra.Command {
 			for _, m := range members {
 				rows = append(rows, []string{m.Handle, m.Name, m.Email, m.Kind})
 			}
-			return writeRows(a.stdout, rows)
+			return writeRows(a.stdout, rows, nil)
 		},
 	})
 	var m api.Member
@@ -59,7 +59,7 @@ func (a *app) teamCmd() *cobra.Command {
 			if a.json {
 				return a.printJSON(added)
 			}
-			fmt.Fprintf(a.stdout, "added %s (%s)\n", added.Handle, added.Name)
+			a.info(fmt.Sprintf("added %s (%s)", paintFor(a.stdout).paint(bold, added.Handle), added.Name))
 			return nil
 		},
 	}

@@ -7,6 +7,7 @@ import (
 	"io"
 	"os"
 	"strings"
+	"unicode"
 
 	"github.com/spf13/cobra"
 
@@ -44,7 +45,23 @@ func Execute(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		SilenceUsage:  true,
 	}
 	root.Version = Version
-	root.SetVersionTemplate("diskette {{.Version}}\n")
+	root.SetVersionTemplate("diskette " + paintFor(stdout).paint(green, "{{.Version}}") + "\n")
+	// Every command inherits the help function. It follows cobra's default one, with the usage text painted, and is not
+	// set without color, so plain help stays cobra's own.
+	if p := paintFor(stdout); p {
+		root.SetHelpFunc(func(c *cobra.Command, _ []string) {
+			text := c.Long
+			if text == "" {
+				text = c.Short
+			}
+			if text = strings.TrimRightFunc(text, unicode.IsSpace); text != "" {
+				fmt.Fprintf(c.OutOrStdout(), "%s\n\n", text)
+			}
+			if c.Runnable() || c.HasSubCommands() {
+				fmt.Fprint(c.OutOrStdout(), p.usage(c.UsageString()))
+			}
+		})
+	}
 	// Tab offers file names only where a command takes a path, which names its own completion.
 	root.CompletionOptions.SetDefaultShellCompDirective(cobra.ShellCompDirectiveNoFileComp)
 	root.PersistentFlags().BoolVar(&a.json, "json", false, "print JSON")

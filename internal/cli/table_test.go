@@ -6,11 +6,12 @@ import (
 	"testing"
 
 	"github.com/lioneil/diskette/internal/api"
+	"github.com/lioneil/diskette/internal/config"
 )
 
 func TestTableIsBorderlessAndAligned(t *testing.T) {
 	var out bytes.Buffer
-	err := writeTable(&out, []api.Ticket{
+	err := writeTable(&out, &config.Config{}, []api.Ticket{
 		{Code: "ABC-0001", Priority: "High", Column: "backlog", Assignee: "ada", Title: "Cache the config"},
 		{Code: "ABC-0002", Column: "todo", Title: "Ship it"},
 	})

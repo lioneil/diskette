@@ -25,10 +25,13 @@ func (a *app) reindexCmd() *cobra.Command {
 				if !isTerminal(a.stdin) {
 					return fail.New(fail.Validation, "reindex asks before it rebuilds, and stdin is not a terminal", "run diskette reindex --force")
 				}
-				fmt.Fprint(a.stdout, "Rebuild the index from the files? [y/N] ")
+				p := paintFor(a.stdout)
+				fmt.Fprintf(a.stdout, "%s %s ", p.paint(green, "Rebuild the index from the files?"), p.paint(yellow, "[y/N]"))
 				line, _ := bufio.NewReader(a.stdin).ReadString('\n')
+				// The question is not a block, so the next block needs a blank line above it.
+				a.badged = false
 				if answer := strings.ToLower(strings.TrimSpace(line)); answer != "y" && answer != "yes" {
-					fmt.Fprintln(a.stdout, "kept the index")
+					a.info("kept the index")
 					return nil
 				}
 			}
@@ -40,7 +43,7 @@ func (a *app) reindexCmd() *cobra.Command {
 				if a.json {
 					return a.printJSON(map[string]int{"indexed": n})
 				}
-				fmt.Fprintf(a.stdout, "indexed %s\n", count(n, "ticket"))
+				a.info("indexed " + count(n, "ticket"))
 				return nil
 			})
 		},

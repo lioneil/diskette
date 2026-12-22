@@ -38,13 +38,16 @@ func (a *app) renumberCmd() *cobra.Command {
 				if a.json {
 					return a.printJSON(r.Ticket)
 				}
-				fmt.Fprintf(a.stdout, "renumbered %s to %s\n", r.Old, r.Ticket.Code)
+				p := paintFor(a.stdout)
+				a.info(fmt.Sprintf("renumbered %s to %s", p.paint(bold, r.Old), p.paint(bold, r.Ticket.Code)))
+				var lines [][2]string
 				for _, path := range r.Left {
-					fmt.Fprintf(a.stdout, "left in the old folder: %s\n", path)
+					lines = append(lines, [2]string{"left in the old folder", path})
 				}
 				for _, path := range r.Mentions {
-					fmt.Fprintf(a.stdout, "still mentions %s: %s\n", r.Old, path)
+					lines = append(lines, [2]string{"still mentions " + r.Old, path})
 				}
+				a.details(lines)
 				return nil
 			})
 		},

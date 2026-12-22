@@ -35,7 +35,7 @@ func (a *app) newCmd() *cobra.Command {
 			if a.json {
 				return a.printJSON(t)
 			}
-			fmt.Fprintf(a.stdout, "%s\t%s\n", t.Code, t.Path)
+			fmt.Fprintf(a.stdout, "%s\t%s\n", paintFor(a.stdout).paint(bold, t.Code), t.Path)
 			return nil
 		},
 	}

@@ -17,12 +17,6 @@ const (
 	badgeError
 )
 
-const (
-	infoBadge  = "\x1b[97;44;1m"
-	warnBadge  = "\x1b[30;43;1m"
-	errorBadge = "\x1b[97;41;1m"
-)
-
 // sentence starts s with a capital and ends it with a full stop, for a badged line.
 func sentence(s string) string {
 	if s == "" {
@@ -69,21 +63,22 @@ func writeBadge(w io.Writer, color, first bool, kind badgeKind, message, hint st
 		}
 		return
 	}
+	p := painter(color)
 	var b strings.Builder
 	if first {
 		b.WriteString("\n")
 	}
 	switch kind {
 	case badgeInfo:
-		// An INFO line ends with an address, which a full stop would run into.
-		b.WriteString("  " + infoBadge + " INFO " + reset + " " + capital(message) + "\n")
+		// An INFO line may end with an address or a path, which a full stop would run into.
+		b.WriteString("  " + p.paint(infoBadge, " INFO ") + " " + capital(message) + "\n")
 	case badgeWarn:
-		b.WriteString("  " + warnBadge + " WARN " + reset + " " + sentence(message) + "\n")
+		b.WriteString("  " + p.paint(warnBadge, " WARN ") + " " + sentence(message) + "\n")
 	case badgeError:
-		b.WriteString("  " + errorBadge + " ERROR " + reset + " " + sentence(message) + "\n")
+		b.WriteString("  " + p.paint(errorBadge, " ERROR ") + " " + sentence(message) + "\n")
 	}
 	if hint != "" {
-		b.WriteString("\n  " + dim + capital(hint) + reset + "\n")
+		b.WriteString("\n  " + p.paint(dim, capital(hint)) + "\n")
 	}
 	b.WriteString("\n")
 	_, _ = io.WriteString(w, b.String())
@@ -103,6 +98,22 @@ func (a *app) info(message string) { a.badge(a.stdout, badgeInfo, message, "") }
 
 // infoHint prints a status line on stdout with a hint under it.
 func (a *app) infoHint(message, hint string) { a.badge(a.stdout, badgeInfo, message, hint) }
+
+// details prints the further lines of a result, each a label and its text. On a terminal they are indented under the
+// INFO block with the label dim, and followed by a blank line.
+func (a *app) details(lines [][2]string) {
+	p := paintFor(a.stdout)
+	indent := ""
+	if p {
+		indent = "  "
+	}
+	for _, l := range lines {
+		fmt.Fprintf(a.stdout, "%s%s %s\n", indent, p.paint(dim, l[0]+":"), l[1])
+	}
+	if p && len(lines) > 0 {
+		fmt.Fprintln(a.stdout)
+	}
+}
 
 // warn prints a warning on stderr.
 func (a *app) warn(message string) { a.badge(a.stderr, badgeWarn, message, "") }

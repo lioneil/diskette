@@ -31,7 +31,7 @@ func (a *app) listCmd() *cobra.Command {
 			if a.json {
 				return a.printJSON(tickets)
 			}
-			return writeTable(a.stdout, tickets)
+			return writeTable(a.stdout, s.Config(), tickets)
 		},
 	}
 	c.Flags().BoolVar(&all, "all", false, "include hidden columns such as archived")

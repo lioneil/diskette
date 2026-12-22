@@ -10,11 +10,11 @@ import (
 )
 
 func (a *app) linkCmd() *cobra.Command {
-	return a.linkCommand("link", "Record that a ticket blocks, relates to or duplicates another", "%s %s %s\n", (*domain.Service).Link)
+	return a.linkCommand("link", "Record that a ticket blocks, relates to or duplicates another", "%s %s %s", (*domain.Service).Link)
 }
 
 func (a *app) unlinkCmd() *cobra.Command {
-	return a.linkCommand("unlink", "Remove a link between two tickets", "removed %s %s %s\n", (*domain.Service).Unlink)
+	return a.linkCommand("unlink", "Remove a link between two tickets", "removed %s %s %s", (*domain.Service).Unlink)
 }
 
 // linkCommand builds link and unlink, which take the same arguments and print the first ticket's links with --json.
@@ -42,7 +42,8 @@ func (a *app) linkCommand(name, short, done string, do func(*domain.Service, str
 				}
 				return a.printJSON(d.Links)
 			}
-			fmt.Fprintf(a.stdout, done, argv[0], argv[1], argv[2])
+			p := paintFor(a.stdout)
+			a.info(fmt.Sprintf(done, p.paint(bold, argv[0]), argv[1], p.paint(bold, argv[2])))
 			return nil
 		},
 	}

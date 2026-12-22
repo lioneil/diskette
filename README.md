@@ -437,6 +437,12 @@ diskette --help
 diskette new --help
 ```
 
+On a terminal, the help and the output of the commands are colored. A pipe or a file gets plain text, and `NO_COLOR` set to any non-empty value turns color off:
+
+```bash
+NO_COLOR=1 diskette list
+```
+
 ## Configuration
 
 A project's shared settings are in `.diskette/config.yml`, which git shares with the team. `sprints: false` turns sprints off for everyone: `diskette sprint off` and `diskette sprint on` change it, as do the Use sprints switch in the board's Settings and the MCP tool `settings_update`. Without the key, sprints are on. `serve.port` sets the port `diskette serve` starts from, 7700 without the key, and `--port` overrides it for one run.

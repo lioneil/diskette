@@ -39,7 +39,7 @@ func (a *app) commentCmd() *cobra.Command {
 			if a.json {
 				return a.printJSON(c)
 			}
-			fmt.Fprintf(a.stdout, "%s\t%s\n", c.ID, c.Path)
+			fmt.Fprintf(a.stdout, "%s\t%s\n", paintFor(a.stdout).paint(bold, c.ID), c.Path)
 			return nil
 		},
 	}
