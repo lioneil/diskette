@@ -7,7 +7,7 @@ reporter: lioneil
 labels: [cli]
 points: 5
 created: 2026-12-16T10:06:17+08:00
-updated: 2026-12-16T10:07:46+08:00
+updated: 2026-12-22T19:04:08+08:00
 sprint: SPRINT-0010
 rank: 226304
 ---
@@ -30,18 +30,20 @@ Fewer typos and lookups on the commands people run most, and a CLI that installs
 - Commands and flags complete from cobra. Arguments complete from the project in the working directory, through each command's `ValidArgsFunction` and `RegisterFlagCompletionFunc`:
   - a ticket code (`show`, `find`, `move`, `edit`, `comment`, `link`, `unlink`, `delete`, `renumber`, `doc`), with its title as the description where the shell shows one;
   - a column (`move`'s second argument, `--column`), from `.diskette/config.yml`;
-  - a team handle (`--assignee`, `whoami`), from the team;
-  - a sprint code and `current` (`--sprint`, `sprint` subcommands);
-  - a link kind (`blocks`, `relates`, `duplicates`), a type and a priority from their fixed lists.
+  - a team handle (`--assignee`, `whoami`, `mcp --as`, `mcp token`), from the team;
+  - the sprints the command accepts, and `current` while a sprint is active (`--sprint`, `sprint` subcommands);
+  - a link kind (`blocks`, `relates`, `duplicates`), a type and a priority from their fixed lists;
+  - an epic (`--parent`), a label (`--label`), a project key (`--key`), a document kind (`doc`) and the `list` terms, such as `status=todo`.
+- Open tickets are offered first, and done or archived ones only when no open code matches the typed text.
 - Outside a project, completion offers commands and flags only, and prints no error.
-- Completion reads the index without refreshing it, so Tab stays fast in a large project.
+- Completion reads the index without refreshing it, so Tab stays fast in a large project. When the index lists no ticket, as in a fresh clone, Tab builds it once.
 - The install scripts change nothing: completion is set up by the user.
 
 ### Acceptance Criteria
 
 1. `diskette completion bash` (and `zsh`, `fish`, `powershell`) prints a script that, sourced in that shell, completes `diskette mo<Tab>` to `move`.
 2. In a project, `diskette move <Tab>` lists the open tickets' codes, and `diskette move DEV-0001 <Tab>` lists the columns.
-3. `--assignee <Tab>` lists the team's handles, and `--sprint <Tab>` lists `current` and the sprint codes.
+3. `--assignee <Tab>` lists the team's handles, and `--sprint <Tab>` lists `current` while a sprint is active and the codes of the sprints that are not closed.
 4. Outside a project, `diskette move <Tab>` offers nothing and prints nothing on the terminal.
 
 ### Feature checklist

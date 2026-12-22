@@ -10,6 +10,7 @@ sprint: SPRINT-0010
 created: 2026-12-16T21:51:25+08:00
 updated: 2026-12-16T21:51:25+08:00
 links: {relates: [DEV-0245]}
+rank: 230400
 ---
 
 ### Goal

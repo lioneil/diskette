@@ -25,7 +25,7 @@ As someone using Diskette from a terminal, I want its help and its output in col
 
 ### Acceptance Criteria
 
-1. [ ] **Given** a terminal without `NO_COLOR`, **when** the user runs `diskette --help` or `diskette <command> --help` (including `diskette sprint <command> --help`), **then** the section headings (Usage, Available Commands, Flags, Global Flags) are bold, command names and flag names are colored, and flag value types and defaults are dimmed.
+1. [ ] **Given** a terminal without `NO_COLOR`, **when** the user runs `diskette --help` or `diskette <command> --help` (including `diskette sprint <command> --help`), **then** the section headings (Usage, Available Commands, Flags, Global Flags) are yellow and command names and flag names are green, as Laravel Artisan colors them, and flag value types and defaults are dimmed.
 2. [ ] **Given** a terminal without `NO_COLOR`, **then** every command's human-readable output is colored with one shared palette: codes bold, field names in `show` and `sprint show` dimmed, statuses, priorities and sprint states each in a fixed color, and the existing badges unchanged.
 3. [ ] **Given** stdout or stderr is not a terminal (a pipe, a file, an agent's shell), or `NO_COLOR` is set to any non-empty value, **then** that stream gets no escape codes at all and its text is byte for byte what it is today.
 4. [ ] `--json` output never carries escape codes, on a terminal or not.
@@ -96,5 +96,6 @@ The README's CLI section gains a sentence: output is colored on a terminal, and 
 ### Additional Information
 
 - Asked for by the user on 2026-11-03: "diskette CLI output should be colored (diskette --help, diskette <command> --help, all)".
+- Asked for again by the user on 2026-12-22, with a screenshot of the plain white `diskette` help: Laravel Artisan is the primary inspiration for everything in the CLI.
 - The CLI uses cobra (`github.com/spf13/cobra`), whose `SetUsageTemplate`, `SetHelpTemplate` and `cobra.AddTemplateFunc` take the colored template.
 - Existing color: `internal/cli/table.go` (`bold`, `dim`, `terminal`) and `internal/cli/badge.go` (INFO, WARN, ERROR badges).
