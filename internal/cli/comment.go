@@ -16,6 +16,8 @@ func (a *app) commentCmd() *cobra.Command {
 		Short: "Add a comment to a ticket",
 		Long:  "Writes the comment as a file in the ticket's comments folder, by the handle diskette whoami prints. Text of - reads the comment from stdin.",
 		Args:  args(2, `comment CODE "text" [--reply-to ID]`),
+
+		ValidArgsFunction: positional(completeTicket),
 		RunE: func(_ *cobra.Command, argv []string) error {
 			text := argv[1]
 			if text == "-" {

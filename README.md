@@ -117,6 +117,32 @@ On Windows, set it in your PowerShell profile:
 $env:DISKETTE_NO_UPDATE_CHECK = "1"
 ```
 
+Tab completes commands, flags, ticket codes, columns, handles and sprints once your shell loads diskette's completion script. Add the line for your shell to its startup file; `diskette completion <shell> --help` describes other ways to load the script.
+
+For bash, in `~/.bashrc`, which needs the `bash-completion` package:
+
+```bash
+source <(diskette completion bash)
+```
+
+For zsh, in `~/.zshrc`, after `compinit`:
+
+```zsh
+source <(diskette completion zsh)
+```
+
+For fish, in `~/.config/fish/config.fish`:
+
+```fish
+diskette completion fish | source
+```
+
+For PowerShell, in your PowerShell profile:
+
+```powershell
+diskette completion powershell | Out-String | Invoke-Expression
+```
+
 Two environment variables change what the install script does:
 
 - `DISKETTE_VERSION` installs that version, such as `0.1.0`, in place of the latest one.

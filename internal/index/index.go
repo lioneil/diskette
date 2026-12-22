@@ -17,6 +17,8 @@ import (
 
 	"github.com/lioneil/diskette/internal/api"
 	"github.com/lioneil/diskette/internal/config"
+	"github.com/lioneil/diskette/internal/fail"
+	"github.com/lioneil/diskette/internal/lock"
 	"github.com/lioneil/diskette/internal/store"
 )
 
@@ -63,6 +65,10 @@ var errSchema = errors.New("index schema is not this version's")
 type Index struct {
 	db  *sql.DB
 	cfg *config.Config
+	// busy is how long a call waits for another process to release the database. A reopen keeps it.
+	busy time.Duration
+	// file is the database file this index opened, which tells Refresh whether another process has replaced it since.
+	file os.FileInfo
 }
 
 // Changes lists the codes a refresh found added, updated, removed or moved, and anything it skipped.
@@ -81,13 +87,46 @@ type Query struct {
 
 // Open opens the project's index. A database from another schema, or a corrupt one, is deleted and
 // rebuilt from the ticket files; any other error (a busy database, say) is returned and the files are kept.
-func Open(cfg *config.Config) (*Index, error) {
-	ix, err := open(cfg, statePath(cfg))
+func Open(cfg *config.Config) (*Index, error) { return openWaiting(cfg, 5*time.Second) }
+
+// OpenBriefly opens the index as Open does, but waits only briefly for another process to release it, for work that
+// can do without the index.
+func OpenBriefly(cfg *config.Config) (*Index, error) { return openWaiting(cfg, 50*time.Millisecond) }
+
+func openWaiting(cfg *config.Config, busy time.Duration) (*Index, error) {
+	l, err := lockFiles(cfg, busy)
+	if err != nil {
+		return nil, err
+	}
+	defer l.Release()
+	return openLocked(cfg, busy)
+}
+
+// openLocked opens the database, and deletes and rebuilds one of another schema or a corrupt one. The caller holds the
+// lock lockFiles takes.
+func openLocked(cfg *config.Config, busy time.Duration) (*Index, error) {
+	ix, err := open(cfg, statePath(cfg), busy)
 	if err == nil || !isRebuildable(err) {
 		return ix, err
 	}
 	removeState(statePath(cfg))
-	return open(cfg, statePath(cfg))
+	return open(cfg, statePath(cfg), busy)
+}
+
+// lockFiles takes the lock every open holds, waiting up to wait. Without it, two processes that both find a database
+// to rebuild delete it in turn, and the second deletes the new one while the first is using it.
+func lockFiles(cfg *config.Config, wait time.Duration) (*lock.Lock, error) {
+	deadline := time.Now().Add(wait)
+	for {
+		l, ok, err := lock.TryAcquire(statePath(cfg) + ".lock")
+		if err != nil || ok {
+			return l, err
+		}
+		if time.Now().After(deadline) {
+			return nil, fail.New(fail.LockBusy, "another diskette process is opening the index", "try again in a moment")
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
 }
 
 func statePath(cfg *config.Config) string { return filepath.Join(cfg.StateDir(), "state.sqlite") }
@@ -113,19 +152,23 @@ func isCorrupt(err error) bool {
 
 func isRebuildable(err error) bool { return errors.Is(err, errSchema) || isCorrupt(err) }
 
-func open(cfg *config.Config, path string) (*Index, error) {
-	dsn := "file:" + filepath.ToSlash(path) + "?_pragma=busy_timeout(5000)&_txlock=immediate"
+func open(cfg *config.Config, path string, busy time.Duration) (*Index, error) {
+	dsn := fmt.Sprintf("file:%s?_pragma=busy_timeout(%d)&_txlock=immediate", filepath.ToSlash(path), busy.Milliseconds())
 	db, err := sql.Open("sqlite", dsn)
 	if err != nil {
 		return nil, err
 	}
 	db.SetMaxOpenConns(1)
-	if err := enableWAL(db); err != nil {
+	if err := enableWAL(db, busy); err != nil {
 		db.Close()
 		return nil, err
 	}
-	ix := &Index{db: db, cfg: cfg}
+	ix := &Index{db: db, cfg: cfg, busy: busy}
 	if err := ix.ensureSchema(); err != nil {
+		db.Close()
+		return nil, err
+	}
+	if ix.file, err = os.Stat(path); err != nil {
 		db.Close()
 		return nil, err
 	}
@@ -134,9 +177,9 @@ func open(cfg *config.Config, path string) (*Index, error) {
 
 // enableWAL switches the database to write-ahead logging. SQLite needs an exclusive lock for the
 // switch and fails with SQLITE_BUSY at once, without calling the busy handler, when another process
-// holds the file, so processes opening a brand-new index together retry until the switch succeeds.
-func enableWAL(db *sql.DB) error {
-	deadline := time.Now().Add(5 * time.Second)
+// holds the file, so processes opening a brand-new index together retry until the switch succeeds or wait has passed.
+func enableWAL(db *sql.DB, wait time.Duration) error {
+	deadline := time.Now().Add(wait)
 	for {
 		_, err := db.Exec(`PRAGMA journal_mode = WAL`)
 		var se *sqlite.Error
@@ -194,9 +237,20 @@ func (ix *Index) Refresh() (Changes, error) {
 	if err == nil || !isCorrupt(err) {
 		return ch, err
 	}
+	l, err := lockFiles(ix.cfg, ix.busy)
+	if err != nil {
+		return Changes{}, err
+	}
+	defer l.Release()
+	// The files are compared before the close, because the system can give a deleted file's identity to a new one once
+	// nothing holds the old file open.
+	now, err := os.Stat(statePath(ix.cfg))
+	same := err == nil && os.SameFile(now, ix.file)
 	ix.db.Close()
-	removeState(statePath(ix.cfg))
-	fresh, err := open(ix.cfg, statePath(ix.cfg))
+	if same {
+		removeState(statePath(ix.cfg))
+	}
+	fresh, err := openLocked(ix.cfg, ix.busy)
 	if err != nil {
 		return Changes{}, err
 	}

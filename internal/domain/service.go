@@ -53,7 +53,21 @@ func Open(cfg *config.Config) (*Service, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &Service{cfg: cfg, ix: ix, Now: time.Now, GitEmail: func() string { return config.GitEmail(cfg.Dir) }, GitName: func() string { return config.GitName(cfg.Dir) }, MachineUser: config.MachineUser, Warn: func(string) {}, remote: &remoteState{}}, nil
+	return newService(cfg, ix), nil
+}
+
+// OpenBriefly opens the service as Open does, over an index that waits only briefly for another process, for work that
+// can do without it.
+func OpenBriefly(cfg *config.Config) (*Service, error) {
+	ix, err := index.OpenBriefly(cfg)
+	if err != nil {
+		return nil, err
+	}
+	return newService(cfg, ix), nil
+}
+
+func newService(cfg *config.Config, ix *index.Index) *Service {
+	return &Service{cfg: cfg, ix: ix, Now: time.Now, GitEmail: func() string { return config.GitEmail(cfg.Dir) }, GitName: func() string { return config.GitName(cfg.Dir) }, MachineUser: config.MachineUser, Warn: func(string) {}, remote: &remoteState{}}
 }
 
 func (s *Service) Close() error                             { return s.ix.Close() }

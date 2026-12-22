@@ -5,11 +5,12 @@ priority: Medium
 assignee: lioneil
 reporter: lioneil
 labels: [cli]
-points: 5
+points: 8
 created: 2026-12-16T10:06:17+08:00
-updated: 2026-12-22T19:04:08+08:00
+updated: 2026-12-22T20:54:08+08:00
 sprint: SPRINT-0010
 rank: 226304
+resolved: 2026-12-22T20:54:08+08:00
 ---
 
 ### Goal
@@ -45,6 +46,7 @@ Fewer typos and lookups on the commands people run most, and a CLI that installs
 2. In a project, `diskette move <Tab>` lists the open tickets' codes, and `diskette move DEV-0001 <Tab>` lists the columns.
 3. `--assignee <Tab>` lists the team's handles, and `--sprint <Tab>` lists `current` while a sprint is active and the codes of the sprints that are not closed.
 4. Outside a project, `diskette move <Tab>` offers nothing and prints nothing on the terminal.
+5. Several diskette commands started together on an index another version wrote, or a corrupt one, all succeed. Before, some failed with `disk I/O error (5898)`; the user added this bug to the ticket on 2026-12-22, because each Tab opens the index and makes it easier to meet.
 
 ### Feature checklist
 

@@ -293,6 +293,8 @@ func (a *app) downCmd() *cobra.Command {
 		Short: "Stop boards started by up or serve",
 		Long:  "Stops the board of this project, the board on a port, or the board of a folder, the way Ctrl+C stops diskette serve. --all stops every running board. A board that does not stop within 5 seconds is killed.",
 		Args:  maxArgs(1, "down [PORT|FOLDER] [--all]"),
+
+		ValidArgsFunction: positional(completeFolder),
 		RunE: func(_ *cobra.Command, argv []string) error {
 			var match func(userdb.Board) bool
 			target := ""
@@ -384,6 +386,8 @@ func (a *app) forgetCmd() *cobra.Command {
 		Use:   "forget [FOLDER...]",
 		Short: "Remove folders from the list the tray offers to start",
 		Long:  "Removes folders from the list of folders served before, which the tray offers to start, or this project's folder when none is named. Every folder is checked before any is removed: a folder whose board is running, or that is not in the list, is refused and nothing is removed. diskette boards --all lists the folders.",
+
+		ValidArgsFunction: completeFolder,
 		RunE: func(_ *cobra.Command, argv []string) error {
 			var folders []string
 			if len(argv) == 0 {
