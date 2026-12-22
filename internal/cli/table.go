@@ -90,33 +90,15 @@ func writeRows(w io.Writer, rows [][]string, style func(col int, cell string) st
 // field is one line of show: its name, its value and the value's style.
 type field struct{ name, value, style string }
 
-// writeFields prints one line per field with a value, the names padded to line the values up. Plain output goes through
-// tabwriter, which gives a tab or a line break in a value its own column or line. tabwriter counts color codes as width,
-// so a terminal pads the names here.
+// writeFields prints one line per field with a value, the names dim on a terminal without NO_COLOR and padded to line
+// the values up. tabwriter counts a color code as width, which moves no value, since every name has the same codes.
 func writeFields(w io.Writer, fields []field) error {
 	p := paintFor(w)
-	if !p {
-		tw := tabwriter.NewWriter(w, 0, 0, 2, ' ', 0)
-		for _, f := range fields {
-			if f.value != "" {
-				fmt.Fprintf(tw, "%s\t%s\n", f.name, f.value)
-			}
-		}
-		return tw.Flush()
-	}
-	width := 0
+	tw := tabwriter.NewWriter(w, 0, 0, 2, ' ', 0)
 	for _, f := range fields {
 		if f.value != "" {
-			width = max(width, utf8.RuneCountInString(f.name))
+			fmt.Fprintf(tw, "%s\t%s\n", p.paint(dim, f.name), p.paint(f.style, f.value))
 		}
 	}
-	var b strings.Builder
-	for _, f := range fields {
-		if f.value != "" {
-			gap := strings.Repeat(" ", width-utf8.RuneCountInString(f.name)+2)
-			b.WriteString(p.paint(dim, f.name) + gap + p.paint(f.style, f.value) + "\n")
-		}
-	}
-	_, err := io.WriteString(w, b.String())
-	return err
+	return tw.Flush()
 }

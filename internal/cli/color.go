@@ -28,7 +28,8 @@ const (
 	errorBadge = "\x1b[97;41;1m"
 )
 
-// terminal reports whether w takes color and its width: false and 0 unless w is a terminal and NO_COLOR is unset.
+// terminal reports whether w takes color and its width: false and 0 unless w is a terminal and NO_COLOR is unset or
+// empty.
 func terminal(w io.Writer) (bool, int) {
 	f, ok := w.(*os.File)
 	if !ok || os.Getenv("NO_COLOR") != "" || !term.IsTerminal(int(f.Fd())) {
