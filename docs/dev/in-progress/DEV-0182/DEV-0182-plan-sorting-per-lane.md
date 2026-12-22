@@ -166,7 +166,7 @@ Confidence: high. Rejected: a sort stored in the config, since a sort is one per
   ```
 
 - [x] **Feature** · N/A: no server or API change.
-- [ ] **Verification** · Spec VP-1, VP-2, VP-3, VP-4 and VP-5.
+- [x] **Verification** · Spec VP-1, VP-2, VP-3, VP-4 and VP-5.
 
 ##### Manual *(covers VP-1, VP-2, VP-3, VP-4, VP-5)*
 
@@ -227,18 +227,19 @@ Confidence: high. Rejected: a sort stored in the config, since a sort is one per
 4. Open Todo's menu, then Sort by. Expect "Same as the board" ticked, then Board order, Priority, Code and Recently updated.
 5. Pick Priority. Expect LN-0003, LN-0002, LN-0001 in Todo, the icon in its head, and the other lanes unchanged.
 6. Press the icon in Todo's head. Expect the same choices with Priority ticked. Press Escape.
-7. In Done's menu pick Sort by, then Same as the board. Expect LN-0004, LN-0005, LN-0006, LN-0007, no icon, and focus on Done's ellipsis button.
+7. In Done's menu pick Sort by, then Same as the board. Expect LN-0004, LN-0005, LN-0006, LN-0007, no icon in Done's head, and focus on Done's ellipsis button.
 8. Reload. Expect Todo still by Priority and Done still in the board's order. Set Done back to Recently done.
 9. Drag LN-0001 to the top of Todo. Expect it to return and the message "Sort Todo by Board order to reorder".
-10. Set Todo to Board order and the board's own sort, at the top right, to Priority. Drag LN-0003 to the top of Todo and expect it to stay there.
+10. In Todo's menu pick Sort by, then Board order. Set the board's own sort, the last control in the bar above the lanes, to Priority. Drag LN-0003 to the top of Todo and expect it to stay there.
 11. Drag LN-0002 from Todo to Done. Expect it at the top of Done.
-12. Check that sorting changes no file: run the command, change a few lane sorts, and run it again. Expect the same output:
+12. Check that sorting changes no file: run the command in `/tmp/lane-demo`, change a few lane sorts, and run it again. Expect the same output:
 
     ```
+    cd /tmp/lane-demo
     find docs/dev -name '*-ticket-*.md' | sort | xargs md5sum | md5sum
     ```
 
-13. Not in this build: a drag that switches a sorted lane to Board order, which is DEV-0205.
+Not in this build: a drag that switches a sorted lane to Board order, which is DEV-0205.
 
 ### Cleanup
 
