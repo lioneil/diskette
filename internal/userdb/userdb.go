@@ -1,7 +1,7 @@
 // Package userdb is this user's own database, diskette.sqlite in the diskette folder of the user's config folder,
-// readable by the user alone. It holds the bearer tokens agents send to diskette serve's MCP endpoint, one per project
-// folder and team handle. The database also holds the boards running on this machine, and remembers the folders that
-// were served.
+// closed to the machine's other users. It holds the bearer tokens agents send to diskette serve's MCP endpoint, one per
+// project folder and team handle. The database also holds the boards running on this machine, and remembers the folders
+// that were served.
 package userdb
 
 import (
@@ -28,9 +28,9 @@ func Path() (string, error) {
 }
 
 // Open opens the database at path, creating it, and its folder, then tightens both to be readable by this user alone,
-// even when they already existed with wider modes. Windows ignores the modes: there both inherit the access list of the
-// user's %AppData% folder, which grants access only to the user, SYSTEM and Administrators, and Open leaves a list
-// someone widened by hand as it is.
+// even when they already existed with wider modes. Windows ignores the modes: there a new folder and database inherit
+// the access list of the folder above. At the path Path returns that is %AppData%, which by default grants access only
+// to the user, SYSTEM and Administrators. Open leaves a list someone widened by hand as it is.
 func Open(path string) (*DB, error) {
 	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		return nil, err

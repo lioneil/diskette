@@ -56,6 +56,7 @@ func TestATokenActsAsOneHandleInOneProject(t *testing.T) {
 	checkPrivate(t, filepath.Dir(path), 0o700)
 }
 
+// On Windows the wider modes set here change no access list, so there the test checks only the inherited list.
 func TestOpenTightensAWiderDatabaseFile(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 	t.Setenv("HOME", t.TempDir())
