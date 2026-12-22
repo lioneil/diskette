@@ -6,6 +6,7 @@ import { useBoard } from './useBoard.js';
 import { useBoardEpics } from './useBoardEpics.js';
 import { useBoardSprint } from './useBoardSprint.js';
 import { useDoneWindow } from './useDoneWindow.js';
+import { useFolderStorage } from './useFolderStorage.js';
 import { useMeta } from './useMeta.js';
 
 const { matchesText } = useTicketMatch();
@@ -145,45 +146,26 @@ const collapsed = reactive(new Set());
 const openColumns = computed(() => viewColumns.value.filter((c) => !collapsed.has(c.name)));
 
 const { meta } = useMeta();
+const laneStorage = useFolderStorage(PREFERENCES.lanes);
+const sortStorage = useFolderStorage(PREFERENCES.laneSorts);
 let lanesRestored = false;
-
-/** Reads a saved map from project folder to what that folder keeps, empty when storage holds nothing readable. */
-const readFolders = (key) => {
-  try {
-    const saved = JSON.parse(localStorage.getItem(key) ?? 'null');
-    return saved && typeof saved === 'object' ? saved : {};
-  } catch {
-    return {};
-  }
-};
-
-/** Writes this folder's entry of a saved map and keeps the entries of other folders. */
-const saveFolder = (key, value) => {
-  const dir = meta.value?.dir;
-  if (!lanesRestored || !dir) return;
-  try {
-    localStorage.setItem(key, JSON.stringify({ ...readFolders(key), [dir]: value }));
-  } catch {
-    // storage may be full or blocked; the lanes just are not remembered
-  }
-};
 
 // Only the lanes the project still has are written, so a column removed and added again starts expanded and with its
 // default sort.
 const saveLanes = () => {
   const names = columns.value.filter((c) => collapsed.has(c.name)).map((c) => c.name);
-  saveFolder(PREFERENCES.lanes, names);
+  if (lanesRestored) laneStorage.saveFolder(meta.value?.dir, names);
 };
 
 /** Saves the picked sorts of the lanes the project has. */
 const saveLaneSorts = () => {
   const picked = columns.value.filter((c) => laneSorts.has(c.name)).map((c) => [c.name, laneSorts.get(c.name)]);
-  saveFolder(PREFERENCES.laneSorts, Object.fromEntries(picked));
+  if (lanesRestored) sortStorage.saveFolder(meta.value?.dir, Object.fromEntries(picked));
 };
 
 /** Collapses the lanes saved for this folder, and forgets the names of lanes that no longer exist. */
 const restoreLanes = (dir, cols) => {
-  const names = readFolders(PREFERENCES.lanes)[dir];
+  const names = laneStorage.readFolder(dir);
   if (!Array.isArray(names)) return;
   for (const c of cols) if (names.includes(c.name)) collapsed.add(c.name);
   saveLanes();
@@ -191,7 +173,7 @@ const restoreLanes = (dir, cols) => {
 
 /** Takes the sorts saved for this folder, and forgets those of lanes that no longer exist. */
 const restoreLaneSorts = (dir, cols) => {
-  const saved = readFolders(PREFERENCES.laneSorts)[dir];
+  const saved = sortStorage.readFolder(dir);
   for (const c of cols) {
     const pick = saved?.[c.name];
     if (typeof pick === 'string') laneSorts.set(c.name, pick);
