@@ -56,9 +56,10 @@ func Execute(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	root.SetIn(stdin)
 	root.SetOut(stdout)
 	root.SetErr(stderr)
-	// A Tab starts no release check. Find cannot tell: cobra adds its hidden command only as it runs, so Find gives root.
-	tab := len(args) > 0 && (args[0] == cobra.ShellCompRequestCmd || args[0] == cobra.ShellCompNoDescRequestCmd)
-	if c, _, err := root.Find(args); err == nil && !tab {
+	// A shell runs diskette completion each time it starts, which is no moment to look for a release. Find cannot tell:
+	// cobra adds that command only as it runs, so Find gives root.
+	startup := len(args) > 0 && args[0] == "completion"
+	if c, _, err := root.Find(args); err == nil && !startup {
 		a.startReleaseCheck(c)
 	}
 	if err := root.Execute(); err != nil {

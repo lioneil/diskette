@@ -228,10 +228,8 @@ var completeDocKind = fromService(func(s *domain.Service, _ []string, _ string) 
 	if _, err := indexed(s); err != nil {
 		return nil, err
 	}
-	used, err := s.DocKinds()
-	if err != nil {
-		return nil, err
-	}
+	// DocKinds fails when a ticket folder has moved since the last refresh, and spec and plan are offered even then.
+	used, _ := s.DocKinds()
 	kinds := []string{"spec", "plan"}
 	for _, kind := range used {
 		if !slices.Contains(kinds, kind) {
