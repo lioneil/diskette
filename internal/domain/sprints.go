@@ -183,6 +183,20 @@ func (s *Service) writeSprint(sp *store.Sprint) error {
 	return err
 }
 
+// SprintList lists every sprint as its file holds it, in code order, with no points or tickets filled in. It writes
+// nothing, where Sprints first logs scope changes.
+func (s *Service) SprintList() ([]api.Sprint, error) {
+	all, err := s.sprints()
+	if err != nil {
+		return nil, err
+	}
+	out := make([]api.Sprint, 0, len(all))
+	for _, sp := range all {
+		out = append(out, sp.API(s.cfg.Dir))
+	}
+	return out, nil
+}
+
 // Sprints lists every sprint with its points. Like every sprint command it first logs any scope change of the
 // active sprint that its file does not record yet.
 func (s *Service) Sprints() ([]api.Sprint, error) {

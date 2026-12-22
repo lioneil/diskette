@@ -11,7 +11,8 @@ import (
 	"github.com/lioneil/diskette/internal/store"
 )
 
-var priorities = []string{"Critical", "High", "Medium", "Low", "Trivial"}
+// Priorities are the five priorities, highest first.
+var Priorities = []string{"Critical", "High", "Medium", "Low", "Trivial"}
 
 func invalid(field, value string, options []string) error {
 	return fail.New(fail.Validation, fmt.Sprintf("%s %q is not valid", field, value), fail.Suggest(value, options))
@@ -34,13 +35,13 @@ func (s *Service) checkType(value string) error {
 // checkPriority accepts the five priorities and refuses a renamed old name with a hint naming its new name, because
 // the spelling suggestion would point Highest at High.
 func checkPriority(value string) error {
-	if slices.Contains(priorities, value) {
+	if slices.Contains(Priorities, value) {
 		return nil
 	}
 	if now, renamed := store.RenamedPriorities[value]; renamed {
 		return fail.New(fail.Validation, fmt.Sprintf("priority %q is not valid", value), "use "+now)
 	}
-	return invalid("priority", value, priorities)
+	return invalid("priority", value, Priorities)
 }
 
 func (s *Service) checkColumn(value string) error {
