@@ -131,12 +131,12 @@ const openColumns = computed(() => viewColumns.value.filter((c) => !collapsed.ha
 
 const { meta } = useMeta();
 const laneStorage = useFolderStorage(PREFERENCES.lanes);
-let lanesRestored = false;
+let isRestored = false;
 
 /** Saves the names of the collapsed lanes the project still has. */
 const saveLanes = () => {
   const names = columns.value.filter((c) => collapsed.has(c.name)).map((c) => c.name);
-  if (lanesRestored) laneStorage.saveFolder(meta.value?.dir, names);
+  if (isRestored) laneStorage.saveFolder(meta.value?.dir, names);
 };
 
 /** Collapses the lanes saved for this folder, and forgets the names of lanes that no longer exist. */
@@ -160,8 +160,8 @@ const wire = () => {
   watch(
     [() => meta.value?.dir, columns],
     ([dir, cols]) => {
-      if (lanesRestored || !dir || !cols.length) return;
-      lanesRestored = true;
+      if (isRestored || !dir || !cols.length) return;
+      isRestored = true;
       restoreLanes(dir, cols);
     },
     { immediate: true },
@@ -208,14 +208,13 @@ const isolateColumn = (name) => {
  *   DEFAULT_FILTERS: { type: string[], priority: string[], assignee: string[], label: string[], epic: string[] },
  *   NONE: string,
  *   PRIORITY_RANK: Record<string, number>,
- *   SORT_FIELDS: string[],
- * }} The filter text, the values chosen in each filter menu, the sort (its field is one of SORT_FIELDS), whether the
+ * }} The filter text, the values chosen in each filter menu, the sort (its field is one useLaneSorts lists), whether the
  *   board is filtering, the shown lanes (epics left out while the board hides them, and tickets outside the active sprint while one scopes the board) each with the tickets it lists, its
  *   total and how many a Done window hides, the names of the collapsed lanes (kept in this browser, per project
  *   folder), the shown lanes that are not collapsed, the function that collapses or opens a lane, whether a lane is the one left open, the function that
  *   collapses every lane but one (or opens them all again when it is already the only one open), the filters with
- *   nothing chosen, the filter value that selects tickets with no assignee, the rank of each priority
- *   name, and the sort fields. Each lane is sorted on its own: sortOf gives the sort in effect in a lane, which is its
+ *   nothing chosen, the filter value that selects tickets with no assignee, and the rank of each priority
+ *   name. Each lane is sorted on its own: sortOf gives the sort in effect in a lane, which is its
  *   own sort from useLaneSorts or, while it has none, the board's.
  */
 export const useBoardView = () => {
@@ -238,6 +237,5 @@ export const useBoardView = () => {
     DEFAULT_FILTERS,
     NONE,
     PRIORITY_RANK,
-    SORT_FIELDS,
   };
 };
