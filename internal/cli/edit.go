@@ -22,6 +22,8 @@ func (a *app) editCmd() *cobra.Command {
 		Use:   "edit CODE",
 		Short: "Change a ticket's fields or body",
 		Args:  args(1, "edit CODE [flags]"),
+
+		ValidArgsFunction: positional(completeTicket),
 		RunE: func(c *cobra.Command, argv []string) error {
 			f := c.Flags()
 			for _, field := range []struct {
@@ -111,5 +113,7 @@ func (a *app) editCmd() *cobra.Command {
 	f.StringVar(&body, "body", "", "new body text, or - to read it from stdin")
 	f.StringVar(&bodyFile, "body-file", "", "read the new body from a file")
 	f.StringVar(&e.ExpectedHash, "expected-hash", "", "refuse the edit unless the file still has this hash")
+	completeTicketFields(c)
+	completeFlag(c, "body-file", completeFile)
 	return c
 }

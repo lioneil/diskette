@@ -16,6 +16,8 @@ func (a *app) renumberCmd() *cobra.Command {
 		Short: "Give a ticket the next code",
 		Long:  "PATH is the path of a ticket file, which picks one of two tickets that share a code.",
 		Args:  args(1, "renumber CODE|PATH"),
+
+		ValidArgsFunction: completeRenumber,
 		RunE: func(_ *cobra.Command, argv []string) error {
 			ref := argv[0]
 			if strings.HasSuffix(ref, ".md") {

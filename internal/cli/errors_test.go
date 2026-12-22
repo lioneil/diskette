@@ -51,9 +51,6 @@ func TestExitCodesAndTheErrorShape(t *testing.T) {
 	if code, _, _ := run(t, "show", "ABC-0099"); code != 2 {
 		t.Errorf("unknown code: %d", code)
 	}
-	if code, _, _ := run(t, "completion", "bash"); code != 2 {
-		t.Errorf("completion command should not exist: %d", code)
-	}
 	if code, _, _ := run(t, "frobnicate"); code != 2 {
 		t.Errorf("unknown command: %d", code)
 	}

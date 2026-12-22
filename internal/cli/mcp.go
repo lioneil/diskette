@@ -44,6 +44,7 @@ func (a *app) mcpCmd() *cobra.Command {
 		},
 	}
 	c.Flags().StringVar(&as, "as", "", "the team handle the agent acts as")
+	completeFlag(c, "as", completeHandle)
 	c.AddCommand(a.mcpTokenCmd())
 	return c
 }
@@ -55,6 +56,8 @@ func (a *app) mcpTokenCmd() *cobra.Command {
 		Short: "Print the bearer token an agent sends to diskette serve's MCP endpoint",
 		Long:  "Prints the token that acts as HANDLE, which must be on the team, in this project, making one the first time. While diskette serve runs, an agent sends it as Authorization: Bearer TOKEN to /mcp. The token is kept in diskette.sqlite in your config folder, readable by you alone. --rotate replaces it, and the old one stops working. diskette serve reads the team when it starts, so restart it after adding or removing a handle; a rotated token takes effect at once.",
 		Args:  args(1, "mcp token HANDLE [--rotate]"),
+
+		ValidArgsFunction: positional(completeHandle),
 		RunE: func(_ *cobra.Command, argv []string) error {
 			return a.with(func(s *domain.Service) error {
 				if _, err := s.As(argv[0]); err != nil {

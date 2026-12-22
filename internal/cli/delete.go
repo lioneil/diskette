@@ -16,6 +16,8 @@ func (a *app) deleteCmd() *cobra.Command {
 		Use:   "delete CODE",
 		Short: "Archive a ticket, or remove its folder with --hard",
 		Args:  args(1, "delete CODE [--hard [--yes]]"),
+
+		ValidArgsFunction: positional(completeTicket),
 		RunE: func(_ *cobra.Command, argv []string) error {
 			code := argv[0]
 			s, err := a.fresh()

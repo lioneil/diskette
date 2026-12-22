@@ -50,5 +50,8 @@ func (a *app) newCmd() *cobra.Command {
 	f.StringArrayVar(&in.Labels, "label", nil, "label (repeatable)")
 	f.StringVar(&in.Key, "key", "", "the key the code starts with, one of project.keys in .diskette/config.yml (default project.key)")
 	f.StringVar(&in.Column, "column", "", "the column to start in, at the bottom of its lane (default the first)")
+	completeTicketFields(c)
+	completeFlag(c, "key", completeKey)
+	completeFlag(c, "column", completeColumn)
 	return c
 }

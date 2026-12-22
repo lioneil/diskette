@@ -45,7 +45,8 @@ func Execute(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	}
 	root.Version = Version
 	root.SetVersionTemplate("diskette {{.Version}}\n")
-	root.CompletionOptions.DisableDefaultCmd = true
+	// Tab offers file names only where a command takes a path, which names its own completion.
+	root.CompletionOptions.SetDefaultShellCompDirective(cobra.ShellCompDirectiveNoFileComp)
 	root.PersistentFlags().BoolVar(&a.json, "json", false, "print JSON")
 	root.SetFlagErrorFunc(func(c *cobra.Command, err error) error {
 		return fail.New(fail.Validation, err.Error(), "run "+c.CommandPath()+" --help")
@@ -55,7 +56,9 @@ func Execute(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	root.SetIn(stdin)
 	root.SetOut(stdout)
 	root.SetErr(stderr)
-	if c, _, err := root.Find(args); err == nil {
+	// A Tab starts no release check. Find cannot tell: cobra adds its hidden command only as it runs, so Find gives root.
+	tab := len(args) > 0 && (args[0] == cobra.ShellCompRequestCmd || args[0] == cobra.ShellCompNoDescRequestCmd)
+	if c, _, err := root.Find(args); err == nil && !tab {
 		a.startReleaseCheck(c)
 	}
 	if err := root.Execute(); err != nil {

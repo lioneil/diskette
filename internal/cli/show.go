@@ -17,6 +17,8 @@ func (a *app) showCmd() *cobra.Command {
 		Use:   "show CODE",
 		Short: "Print a ticket's fields, links, documents, body and comments",
 		Args:  args(1, "show CODE"),
+
+		ValidArgsFunction: positional(completeTicket),
 		RunE: func(_ *cobra.Command, argv []string) error {
 			s, err := a.fresh()
 			if err != nil {

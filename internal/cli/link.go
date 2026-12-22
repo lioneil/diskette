@@ -24,6 +24,8 @@ func (a *app) linkCommand(name, short, done string, do func(*domain.Service, str
 		Short: short,
 		Long:  "KIND is blocks, relates or duplicates. The link is written on the first ticket only.",
 		Args:  args(3, name+" CODE blocks|relates|duplicates CODE"),
+
+		ValidArgsFunction: positional(completeTicket, completeLinkKind, completeTicket),
 		RunE: func(_ *cobra.Command, argv []string) error {
 			s, err := a.service()
 			if err != nil {

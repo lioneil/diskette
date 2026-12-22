@@ -92,6 +92,8 @@ func (a *app) sprintEditCmd() *cobra.Command {
 		Short: "Change a sprint's name, goal or dates",
 		Long:  "Name and goal change in any state. Start and end change while the sprint is planned or active, and a closed sprint keeps its dates. An active sprint's start and end stay set, and its start stays on or before today. An empty --goal, --start or --end clears the field.",
 		Args:  args(1, "sprint edit SPRINT [--name TEXT] [--goal TEXT] [--start YYYY-MM-DD] [--end YYYY-MM-DD] [--expected-hash HASH]"),
+
+		ValidArgsFunction: positional(completeAnySprint),
 		RunE: func(c *cobra.Command, argv []string) error {
 			f := c.Flags()
 			for _, field := range []struct {
@@ -132,6 +134,8 @@ func (a *app) sprintStartCmd() *cobra.Command {
 		Use:   "start SPRINT",
 		Short: "Start a planned sprint and record the tickets it commits to",
 		Args:  args(1, "sprint start SPRINT"),
+
+		ValidArgsFunction: positional(completePlannedSprint),
 		RunE: func(_ *cobra.Command, argv []string) error {
 			return a.with(func(s *domain.Service) error {
 				sp, err := s.StartSprint(argv[0])
@@ -154,6 +158,8 @@ func (a *app) sprintAddCmd() *cobra.Command {
 		Short: "Put tickets in a sprint",
 		Long:  "Put tickets in a sprint. Every code is checked before any ticket changes, and an epic cannot join a sprint: put its tickets in it instead.",
 		Args:  minArgs(2, "sprint add SPRINT CODE..."),
+
+		ValidArgsFunction: completeSprintAdd,
 		RunE: func(_ *cobra.Command, argv []string) error {
 			return a.with(func(s *domain.Service) error {
 				sp, err := s.AddToSprint(argv[0], argv[1:])
@@ -175,6 +181,8 @@ func (a *app) sprintRemoveCmd() *cobra.Command {
 		Use:   "remove CODE...",
 		Short: "Take tickets out of their sprint",
 		Args:  minArgs(1, "sprint remove CODE..."),
+
+		ValidArgsFunction: completeSprintRemove,
 		RunE: func(_ *cobra.Command, argv []string) error {
 			return a.with(func(s *domain.Service) error {
 				tickets, err := s.RemoveFromSprint(argv)
@@ -196,6 +204,8 @@ func (a *app) sprintCompleteCmd() *cobra.Command {
 		Use:   "complete SPRINT",
 		Short: "Close the active sprint and move its open tickets to the next planned sprint",
 		Args:  args(1, "sprint complete SPRINT"),
+
+		ValidArgsFunction: positional(completeActiveSprint),
 		RunE: func(_ *cobra.Command, argv []string) error {
 			return a.with(func(s *domain.Service) error {
 				sp, err := s.CompleteSprint(argv[0])
@@ -275,6 +285,8 @@ func (a *app) sprintShowCmd() *cobra.Command {
 		Use:   "show SPRINT",
 		Short: "Print a sprint's fields, goal and tickets",
 		Args:  args(1, "sprint show SPRINT"),
+
+		ValidArgsFunction: positional(completeAnySprint),
 		RunE: func(_ *cobra.Command, argv []string) error {
 			return a.with(func(s *domain.Service) error {
 				sp, err := s.Sprint(argv[0])
