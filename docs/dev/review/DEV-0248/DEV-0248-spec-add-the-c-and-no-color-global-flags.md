@@ -62,7 +62,7 @@ Completion runs no `PersistentPreRunE`, so the function that finds the project f
 
 - **Preconditions:** two scratch projects, one reached through a symbolic link, and an empty folder, with the shell in none of them.
 - **Expectations:** each command acts on the folder `-C` names.
-- **Verified when:** `list`, `new --body-file`, `init` and `up` with `-C` give the same result as after `cd`, for a flag before and after the command, for two flags in a row, and for an empty value.
+- **Verified when:** `list`, `edit --body-file`, `init` and `up` with `-C` give the same result as after `cd`, for a flag before and after the command, for two flags in a row, and for an empty value.
 
 ### VP-2: Errors (covers AC-3, AC-4)
 
@@ -90,4 +90,9 @@ Completion runs no `PersistentPreRunE`, so the function that finds the project f
 
 ## Amendments
 
-None yet.
+- 2026-12-23, build: during completion, `-C<dir>` with no space is rewritten to `--dir=<dir>` before cobra reads the line. cobra takes it for a flag still waiting for its value and offered file names.
+- 2026-12-23, build: VP-1 uses `edit --body-file`, since `new` has no such flag.
+- 2026-12-23, review: a path that is under a file, such as `notes.md/shop`, says `cannot open folder` with the hint `check the path given to -C`.
+- 2026-12-23, review: a wrong `-C` folder also stops `diskette help <command>` and `diskette completion <shell>`, since both are commands. Only `--help` and `--version` print anyway.
+- 2026-12-23, review: after `-C`, Tab offers folders for `down` and `forget` from the shell's own folder, the same limit as for `--body-file`.
+- 2026-12-23, review: `--no-color` is not seen after a flag whose value is exactly `--`, as in `--title -- --no-color`, because the search stops at `--`. AC-6 does not cover that line.
