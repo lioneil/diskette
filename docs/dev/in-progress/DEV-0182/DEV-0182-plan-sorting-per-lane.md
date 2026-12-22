@@ -29,6 +29,7 @@
 - Create: `web/src/composables/useLaneSort.js`: a lane's rows, label and pick.
   - Reuse: labels from `useBoardSort.js`, whose `sortItems` already swaps in Board order while sprints are off; `useAnnounce.js` for the announcement. `useBoardSort` itself does not fit because it reads and writes the one board sort.
   - Events and docs: `@param` and `@returns`.
+- Create: `web/src/composables/useLaneOrder.js`: the sorts a lane offers, the shown name of the sort in effect and the sentence that refuses a reorder, shared by `useLaneSort.js` and the three ways to reorder.
 - Create: `web/src/components/board/LaneSortButton.vue`: the head's icon button and its menu.
   - Props: `name` and `title`, as `LaneMenu.vue` declares them.
   - Reuse: `DropMenu` and `Button`. `SortControl.vue` does not fit: it draws its text and a chevron and steps its choice from the closed button.
@@ -143,11 +144,11 @@ Confidence: high. Rejected: a sort stored in the config, since a sort is one per
 
 - Consumes: `sortOf(name): string`, `laneSort(name): string | null`, `useBoardSort().orderName`, `columnTitle(name)`.
 
-- [ ] **Step 1: Replace each `sort.field` read.** `drop` uses the lane it drops into, `e.to.dataset.column`; `moveWithin` uses `column`; the card menu uses `card.column`, and its hint takes the label of `sortOf(card.column)`.
-- [ ] **Step 2: Word the refusal** in the toast and the announcement: "Sort Done by Planning order to reorder" while `laneSort(column)` is not null, else today's "Switch to Planning order to reorder".
-- [ ] **Step 3: Search `web/src` for other reads of the board's `sort.field`** and confirm that only `useBoardSort.js` and `useBoardView.js` have one.
-- [ ] **Step 4: Run** `cd web && npx vitest run tests/useLaneSortable.test.js tests/useCardMoveKeys.test.js tests/useTicketContextMenu.test.js` and expect them to pass unchanged.
-- [ ] **Step 5: Commit.** `feat(web): reorder a lane by its own sort`
+- [x] **Step 1: Replace each `sort.field` read.** `drop` uses the lane it drops into, `e.to.dataset.column`; `moveWithin` uses `column`; the card menu uses `card.column`, and its hint takes the label of `sortOf(card.column)`.
+- [x] **Step 2: Word the refusal** in the toast and the announcement: "Sort Done by Planning order to reorder" while `laneSort(column)` is not null, else today's "Switch to Planning order to reorder".
+- [x] **Step 3: Search `web/src` for other reads of the board's `sort.field`** and confirm that only `useBoardSort.js` and `useBoardView.js` have one.
+- [x] **Step 4: Run** `cd web && npx vitest run tests/useLaneSortable.test.js tests/useCardMoveKeys.test.js tests/useTicketContextMenu.test.js` and expect them to pass unchanged.
+- [x] **Step 5: Commit.** `feat(web): reorder a lane by its own sort`
 
 **Covered by:** the three existing tests and User Testing Guide steps 9 to 11.
 
