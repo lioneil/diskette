@@ -77,12 +77,12 @@ const { onContextmenu, onKeydown } = useContextMenu(menu, anchor, '[data-card]')
     :data-collapsed="collapsed || undefined"
     :class="['kanban-column', { 'kanban-column-collapsed': collapsed }]"
     @contextmenu="onContextmenu"
+    @keydown="onKeydown"
   >
     <CardHeader
       :direction="collapsed ? 'column' : 'row'"
       :gap="collapsed ? 'default' : 'small'"
       :class="['kanban-column-head', { 'kanban-column-head-collapsed': collapsed }]"
-      @keydown="onKeydown"
     >
       <StatusDot :bg-color="columnDot(column.name)" />
       <h4 class="kanban-column-title">{{ title }}</h4>
