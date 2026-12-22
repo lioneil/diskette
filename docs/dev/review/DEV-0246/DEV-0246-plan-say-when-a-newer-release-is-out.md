@@ -9,7 +9,7 @@
 ## Global constraints
 
 - The notice is `diskette <latest> is out: run diskette self-update`, on stderr.
-- One request per 24 hours, 2 seconds at most, and every failure is silent.
+- One request per 24 hours, 10 seconds at most, and every failure is silent.
 - Nothing happens for a `dev` build, with `CI` or `DISKETTE_NO_UPDATE_CHECK` set, for `diskette mcp`, or in the terminal output when stderr is not a terminal.
 - No test is added: the notice is not critical business logic. The existing meta tests take the new field.
 
@@ -38,7 +38,7 @@
 |---|---|---|---|
 | US-1 | AC-1, AC-2, AC-4, AC-10 | VP-1, VP-2 | Task 1, walkthrough steps 1 to 3 |
 | US-2 | AC-3 | VP-1 | Task 2, walkthrough step 4 |
-| US-3 | AC-4, AC-5, AC-6 | VP-2 | Task 1, Manual steps 1 to 3 |
+| US-3 | AC-4, AC-5, AC-6, AC-11 | VP-2 | Task 1, Manual steps 1 to 3 |
 | US-4 | AC-7 | VP-3 | Task 1, walkthrough step 5 |
 | US-5 | AC-7, AC-8, AC-9 | VP-3 | Task 1, Manual step 4 |
 
@@ -49,23 +49,23 @@
 **Kind:** peripheral (a notice around the commands)
 **Breaking cases:** two commands started together must make one request; a recorded time in the future must not stop the checks.
 
-- [ ] Add the table and its three functions to `userdb`.
-- [ ] Add `releasecheck.go` and call it from `Execute` and `serve`.
-- [ ] Add `newer_version` to the meta.
+- [x] Add the table and its three functions to `userdb`.
+- [x] Add `releasecheck.go` and call it from `Execute` and `serve`.
+- [x] Add `newer_version` to the meta.
 
 ### Task 2: The About modal and the documentation
 
 **Kind:** peripheral
 **Breaking cases:** a failed meta fetch on open must leave the modal as it is.
 
-- [ ] Show the line and fetch the meta on open.
-- [ ] Describe the notice and `DISKETTE_NO_UPDATE_CHECK`.
+- [x] Show the line and fetch the meta on open.
+- [x] Describe the notice and `DISKETTE_NO_UPDATE_CHECK`.
 
 ### Testing
 
 - [x] **Unit** · N/A: Testing effort adds no test here.
 - [x] **Feature** · N/A: as above; the existing meta test takes the new field.
-- [ ] **Verification** · Spec VP-1, VP-2 and VP-3.
+- [x] **Verification** · Spec VP-1, VP-2 and VP-3.
 
 ##### Manual *(covers VP-2, VP-3)*
 
@@ -73,3 +73,66 @@
 2. Run ten commands in a terminal at the same time with a scratch `XDG_CONFIG_HOME`, and expect one request. Move the recorded time back 24 hours, run one more, and expect a second.
 3. Build with an address that does not answer, and expect a command to take as long as with `DISKETTE_NO_UPDATE_CHECK=1`.
 4. Run with `CI=1`, with `DISKETTE_NO_UPDATE_CHECK=1`, with a `dev` build, with stderr sent to a file and as `diskette mcp`, and expect no notice and no request.
+
+## User Testing Guide
+
+*Rehearsed 2026-12-22: driven once, 0 steps corrected and re-driven.*
+*Needs you: nothing. Setup is already run.*
+
+### Setup
+
+1. Build diskette as version 0.0.9, so that the published 0.1.0 is newer, and make a scratch project with its own config folder:
+
+   ```
+   cd /storage/development/lioneil/diskette
+   mkdir -p /tmp/newer-release/config /tmp/newer-release/project
+   go build -ldflags "-X github.com/lioneil/diskette/internal/cli.Version=0.0.9" -o /tmp/newer-release/diskette ./cmd/diskette
+   cd /tmp/newer-release/project
+   XDG_CONFIG_HOME=/tmp/newer-release/config ../diskette init --key ST --name Scratch
+   ```
+
+### Walkthrough *(covers VP-1, VP-3)*
+
+1. In a terminal, use the scratch config folder and project:
+
+   ```
+   export XDG_CONFIG_HOME=/tmp/newer-release/config
+   cd /tmp/newer-release/project
+   ```
+
+2. Ask for the version. The first run starts the check in the background and prints only the version:
+
+   ```
+   ../diskette --version
+   ```
+
+3. Wait 5 seconds and run it again. Expect a second line:
+
+   ```
+   diskette 0.0.9
+   diskette 0.1.0 is out: run diskette self-update
+   ```
+
+4. Start the board. Expect the notice under its address:
+
+   ```
+   ../diskette serve --port 17788
+   ```
+
+5. Open http://localhost:17788, open the user menu at the top right and choose About. Expect `Diskette 0.1.0 is out: run diskette self-update` under the version. Stop the board with Ctrl+C.
+
+6. Turn the check off for one run. Expect only `diskette 0.0.9`:
+
+   ```
+   DISKETTE_NO_UPDATE_CHECK=1 ../diskette --version
+   ```
+
+### Cleanup
+
+1. Leave the folder, drop the setting and delete the scratch files:
+
+   ```
+   cd ~
+   unset XDG_CONFIG_HOME
+   rm -r /tmp/newer-release
+   ```

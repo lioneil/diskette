@@ -102,8 +102,8 @@ func terminal(w io.Writer) (bool, int) {
 	return true, width
 }
 
-// isTerminal reports whether r is a terminal, so a command can ask a question on it.
-func isTerminal(r io.Reader) bool {
-	f, ok := r.(*os.File)
+// isTerminal reports whether stream, a reader or a writer, is a terminal, whatever NO_COLOR says.
+func isTerminal(stream any) bool {
+	f, ok := stream.(*os.File)
 	return ok && term.IsTerminal(int(f.Fd()))
 }

@@ -17,11 +17,12 @@ import { useMeta } from '@/composables/useMeta.js';
 
 /**
  * The About modal: the Diskette mark, a one-line description, and the running version, the license and the source
- * address. The Version row is left out when the server reports no version.
+ * address. The Version row is left out when the server reports no version, and says when a newer release is out.
  */
 const { isOpen, close } = useAboutModal();
 const { meta } = useMeta();
 const version = computed(() => meta.value?.version ?? '');
+const newerVersion = computed(() => meta.value?.newer_version ?? '');
 </script>
 
 <template>
@@ -38,7 +39,10 @@ const version = computed(() => meta.value?.version ?? '');
             <DescriptionList columns="auto auto" class="about-modal-facts">
               <template v-if="version">
                 <DescriptionTerm muted>Version</DescriptionTerm>
-                <DescriptionDetails>{{ version }}</DescriptionDetails>
+                <DescriptionDetails>
+                  {{ version }}
+                  <Block v-if="newerVersion">Diskette {{ newerVersion }} is out: run diskette self-update</Block>
+                </DescriptionDetails>
               </template>
               <DescriptionTerm muted>License</DescriptionTerm>
               <DescriptionDetails>

@@ -37,6 +37,8 @@ type Server struct {
 	// version is the release version the meta reports and the MCP servers name themselves with, set once by SetVersion
 	// before serving.
 	version string
+	// newerVersion returns the release newer than version, or an empty string, set once by SetNewerVersion before serving.
+	newerVersion func() string
 	// tokens finds the handle an MCP bearer token acts as, set once by EnableMCP before serving. agents holds the MCP
 	// server built for each handle, guarded by mu, and mcpHandler serves them over streamable HTTP.
 	tokens     func(token string) (string, bool, error)
@@ -60,6 +62,10 @@ func (s *Server) AllowWrites() { s.writes = true }
 // SetVersion sets the release version `/api/v1/meta` reports and the MCP server names itself with. Call it before
 // serving.
 func (s *Server) SetVersion(version string) { s.version = version }
+
+// SetNewerVersion sets the function `/api/v1/meta` calls at each request for the release newer than the running one,
+// which returns an empty string when none is known. Call it before serving.
+func (s *Server) SetNewerVersion(newer func() string) { s.newerVersion = newer }
 
 // New builds the server for svc, serving the SPA from assets.
 func New(svc *domain.Service, assets fs.FS) *Server {

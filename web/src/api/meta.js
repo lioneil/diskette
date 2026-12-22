@@ -44,6 +44,7 @@ import { json } from '@/api/client.js';
  * @property {boolean} can_write - Whether the board asking may change tickets.
  * @property {string} today - The server's date as YYYY-MM-DD, the day a sprint start fills in.
  * @property {string} [version] - The release version diskette --version prints, "dev" in a build without one, and missing from an older server.
+ * @property {string} [newer_version] - The latest release when it is newer than the running one, empty when none is known, and missing from an older server.
  */
 
 /**

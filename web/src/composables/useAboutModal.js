@@ -1,4 +1,5 @@
 import { computed } from 'vue';
+import { useMeta } from '@/composables/useMeta.js';
 import { useOverlay } from '@/composables/useOverlay.js';
 
 /**
@@ -6,12 +7,23 @@ import { useOverlay } from '@/composables/useOverlay.js';
  *
  * @returns {{
  *   isOpen: import('vue').ComputedRef<boolean>,
- *   open: () => void,
+ *   open: () => Promise<void>,
  *   close: () => void,
- * }} Whether the modal is open, the function that opens it, and the function that closes it.
+ * }} Whether the modal is open, the function that opens it and fetches the project's description
+ *   again, and the function that closes it.
  */
 export const useAboutModal = () => {
   const { active, open: openOverlay, close: closeOverlay } = useOverlay();
+  const { loadMeta } = useMeta();
   const isOpen = computed(() => active.value === 'about');
-  return { isOpen, open: () => openOverlay('about'), close: () => closeOverlay() };
+  const open = async () => {
+    openOverlay('about');
+    try {
+      // A board left open for days learns of a newer release here.
+      await loadMeta(true);
+    } catch {
+      // The modal keeps showing the description loaded before.
+    }
+  };
+  return { isOpen, open, close: () => closeOverlay() };
 };

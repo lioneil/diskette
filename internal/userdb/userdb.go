@@ -1,7 +1,7 @@
 // Package userdb is this user's own database, diskette.sqlite in the diskette folder of the user's config folder,
 // closed to the machine's other users. It holds the bearer tokens agents send to diskette serve's MCP endpoint, one per
 // project folder and team handle. The database also holds the boards running on this machine, and remembers the folders
-// that were served.
+// that were served, and when diskette last looked for a newer release and what it found.
 package userdb
 
 import (
@@ -11,6 +11,7 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strconv"
 	"time"
 
 	_ "modernc.org/sqlite"
@@ -31,7 +32,14 @@ func Path() (string, error) {
 // even when they already existed with wider modes. Windows ignores the modes: there a new folder and database inherit
 // the access list of the folder above. At the path Path returns that is %AppData%, which by default grants access only
 // to the user, SYSTEM and Administrators. Open leaves a list someone widened by hand as it is.
-func Open(path string) (*DB, error) {
+func Open(path string) (*DB, error) { return openWaiting(path, 5*time.Second) }
+
+// OpenBriefly is Open for work a command can do without: a call that finds the database locked by another process fails
+// within a twentieth of a second, where one of Open's waits up to 5 seconds.
+func OpenBriefly(path string) (*DB, error) { return openWaiting(path, 50*time.Millisecond) }
+
+// openWaiting is Open with busy as the longest a call waits for another process's lock.
+func openWaiting(path string, busy time.Duration) (*DB, error) {
 	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		return nil, err
 	}
@@ -46,7 +54,7 @@ func Open(path string) (*DB, error) {
 	if err := os.Chmod(filepath.Dir(path), 0o700); err != nil {
 		return nil, err
 	}
-	db, err := sql.Open("sqlite", "file:"+filepath.ToSlash(path)+"?_pragma=busy_timeout(5000)&_txlock=immediate")
+	db, err := sql.Open("sqlite", "file:"+filepath.ToSlash(path)+"?_pragma=busy_timeout("+strconv.FormatInt(busy.Milliseconds(), 10)+")&_txlock=immediate")
 	if err != nil {
 		return nil, err
 	}
@@ -60,6 +68,10 @@ func Open(path string) (*DB, error) {
 		return nil, err
 	}
 	if _, err := db.Exec(`CREATE TABLE IF NOT EXISTS folders (folder TEXT PRIMARY KEY, name TEXT NOT NULL, key TEXT NOT NULL, served TEXT NOT NULL)`); err != nil {
+		db.Close()
+		return nil, err
+	}
+	if _, err := db.Exec(`CREATE TABLE IF NOT EXISTS release_check (id INTEGER PRIMARY KEY CHECK (id = 1), started INTEGER NOT NULL, latest TEXT NOT NULL)`); err != nil {
 		db.Close()
 		return nil, err
 	}
@@ -168,6 +180,45 @@ func (d *DB) Folders() ([]Folder, error) {
 func (d *DB) RemoveFolder(folder string) error {
 	_, err := d.db.Exec(`DELETE FROM folders WHERE folder = ?`, folder)
 	return err
+}
+
+// ClaimReleaseCheck reports whether a check for a newer release is due, and records now as its start when it is. It is
+// due when none was recorded, when the last one started every or longer before now, and when the recorded start is after
+// now, as it is once a wrong clock was set right. Of two calls at the same time, one gets true.
+func (d *DB) ClaimReleaseCheck(now time.Time, every time.Duration) (bool, error) {
+	at, before := now.Unix(), now.Add(-every).Unix()
+	var started int64
+	err := d.db.QueryRow(`SELECT started FROM release_check`).Scan(&started)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return false, err
+	}
+	// Most calls end here, with no write.
+	if err == nil && started > before && started <= at {
+		return false, nil
+	}
+	res, err := d.db.Exec(`INSERT INTO release_check (id, started, latest) VALUES (1, ?, '')
+		ON CONFLICT (id) DO UPDATE SET started = excluded.started WHERE release_check.started <= ? OR release_check.started > ?`, at, before, at)
+	if err != nil {
+		return false, err
+	}
+	n, err := res.RowsAffected()
+	return n == 1, err
+}
+
+// SetLatestRelease records version as the latest release, which the claimed check found.
+func (d *DB) SetLatestRelease(version string) error {
+	_, err := d.db.Exec(`UPDATE release_check SET latest = ?`, version)
+	return err
+}
+
+// LatestRelease is the version the last check that got an answer found, and empty when none did.
+func (d *DB) LatestRelease() (string, error) {
+	var latest string
+	err := d.db.QueryRow(`SELECT latest FROM release_check`).Scan(&latest)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", nil
+	}
+	return latest, err
 }
 
 func (d *DB) Close() error { return d.db.Close() }
