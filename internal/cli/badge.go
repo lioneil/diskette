@@ -17,12 +17,6 @@ const (
 	badgeError
 )
 
-const (
-	infoBadge  = "\x1b[97;44;1m"
-	warnBadge  = "\x1b[30;43;1m"
-	errorBadge = "\x1b[97;41;1m"
-)
-
 // sentence starts s with a capital and ends it with a full stop, for a badged line.
 func sentence(s string) string {
 	if s == "" {
@@ -69,6 +63,7 @@ func writeBadge(w io.Writer, color, first bool, kind badgeKind, message, hint st
 		}
 		return
 	}
+	p := painter(color)
 	var b strings.Builder
 	if first {
 		b.WriteString("\n")
@@ -76,14 +71,14 @@ func writeBadge(w io.Writer, color, first bool, kind badgeKind, message, hint st
 	switch kind {
 	case badgeInfo:
 		// An INFO line ends with an address, which a full stop would run into.
-		b.WriteString("  " + infoBadge + " INFO " + reset + " " + capital(message) + "\n")
+		b.WriteString("  " + p.paint(infoBadge, " INFO ") + " " + capital(message) + "\n")
 	case badgeWarn:
-		b.WriteString("  " + warnBadge + " WARN " + reset + " " + sentence(message) + "\n")
+		b.WriteString("  " + p.paint(warnBadge, " WARN ") + " " + sentence(message) + "\n")
 	case badgeError:
-		b.WriteString("  " + errorBadge + " ERROR " + reset + " " + sentence(message) + "\n")
+		b.WriteString("  " + p.paint(errorBadge, " ERROR ") + " " + sentence(message) + "\n")
 	}
 	if hint != "" {
-		b.WriteString("\n  " + dim + capital(hint) + reset + "\n")
+		b.WriteString("\n  " + p.paint(dim, capital(hint)) + "\n")
 	}
 	b.WriteString("\n")
 	_, _ = io.WriteString(w, b.String())

@@ -243,10 +243,6 @@ func checkServeFlags(c *cobra.Command, network bool, host string, port int) (str
 	return host, nil
 }
 
-const (
-	yellow = "\x1b[33m"
-)
-
 const openWarning = "the board has no login, and anyone on your network can read every ticket"
 
 // editWarning is the warning that other devices can change tickets, as the handle this clone acts as. With no handle,
@@ -301,8 +297,8 @@ func (a *app) announce(name, url, notice string, warnings []string, newer string
 	if newer != "" {
 		a.badge(a.stderr, badgeInfo, newer, "")
 	}
-	if color, _ := terminal(a.stdout); color {
-		fmt.Fprintf(a.stdout, "  %sPress %sCtrl+C%s%s to stop the server.%s\n\n", dim, reset+yellow, reset, dim, reset)
+	if p := paintFor(a.stdout); p {
+		fmt.Fprintf(a.stdout, "  %s%s%s\n\n", p.paint(dim, "Press "), p.paint(yellow, "Ctrl+C"), p.paint(dim, " to stop the server."))
 	}
 }
 

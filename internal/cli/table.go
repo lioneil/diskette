@@ -2,21 +2,12 @@ package cli
 
 import (
 	"io"
-	"os"
 	"strconv"
 	"strings"
 	"unicode/utf8"
 
-	"golang.org/x/term"
-
 	"github.com/lioneil/diskette/internal/api"
 	"github.com/lioneil/diskette/internal/domain"
-)
-
-const (
-	bold  = "\x1b[1m"
-	dim   = "\x1b[2m"
-	reset = "\x1b[0m"
 )
 
 // writeTable prints tickets borderless: ID  P  STATUS  ASSIGNEE  TITLE. On a terminal without NO_COLOR,
@@ -87,23 +78,4 @@ func writeRows(w io.Writer, rows [][]string) error {
 	}
 	_, err := io.WriteString(w, b.String())
 	return err
-}
-
-// terminal reports whether w takes colour and its width: false and 0 unless w is a terminal and NO_COLOR is unset.
-func terminal(w io.Writer) (bool, int) {
-	f, ok := w.(*os.File)
-	if !ok || os.Getenv("NO_COLOR") != "" || !term.IsTerminal(int(f.Fd())) {
-		return false, 0
-	}
-	width, _, err := term.GetSize(int(f.Fd()))
-	if err != nil {
-		return true, 0
-	}
-	return true, width
-}
-
-// isTerminal reports whether stream, a reader or a writer, is a terminal, whatever NO_COLOR says.
-func isTerminal(stream any) bool {
-	f, ok := stream.(*os.File)
-	return ok && term.IsTerminal(int(f.Fd()))
 }
