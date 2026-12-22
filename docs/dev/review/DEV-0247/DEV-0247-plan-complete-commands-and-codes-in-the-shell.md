@@ -61,12 +61,12 @@ One slice: the scripts are of little use without the values, and both are checke
 - Consumes: `func open(cfg *config.Config, path string) (*Index, error)`, `func enableWAL(db *sql.DB) error`, `func (s *Service) sprints() ([]*store.Sprint, error)`, `func (sp *store.Sprint) API(dir string) api.Sprint`
 - Produces: `func index.OpenBriefly(cfg *config.Config) (*Index, error)`, `func domain.OpenBriefly(cfg *config.Config) (*Service, error)`, `func (s *Service) SprintList() ([]api.Sprint, error)`, `var domain.Priorities []string`
 
-- [ ] **Step 1: The index.** `Index` gains a `busy time.Duration` field. `open` and `enableWAL` take the wait, used for `busy_timeout` in the DSN and for `enableWAL`'s deadline. `Open` passes 5 seconds and `OpenBriefly` 50 milliseconds, both through one function that keeps the delete-and-rebuild of a corrupt or older database. `Refresh` reopens with `ix.busy`. The comment on `OpenBriefly` says it is for work that can do without the index.
-- [ ] **Step 2: The service.** `domain.Open` and `domain.OpenBriefly` share one constructor that takes the opened index.
-- [ ] **Step 3: The sprints.** `SprintList` returns every sprint in code order through `API(s.cfg.Dir)`, with no points or tickets filled in, and its comment says it writes nothing, where `Sprints` first logs scope changes.
-- [ ] **Step 4: The priorities.** Rename `priorities` to `Priorities` in `internal/domain`, with a comment: the five priorities, highest first.
-- [ ] **Step 5: Run** `go build ./...` and `go test ./internal/index ./internal/domain`. Expect no failures.
-- [ ] **Step 6: Commit** `refactor: open the index with a short wait`.
+- [x] **Step 1: The index.** `Index` gains a `busy time.Duration` field. `open` and `enableWAL` take the wait, used for `busy_timeout` in the DSN and for `enableWAL`'s deadline. `Open` passes 5 seconds and `OpenBriefly` 50 milliseconds, both through one function that keeps the delete-and-rebuild of a corrupt or older database. `Refresh` reopens with `ix.busy`. The comment on `OpenBriefly` says it is for work that can do without the index.
+- [x] **Step 2: The service.** `domain.Open` and `domain.OpenBriefly` share one constructor that takes the opened index.
+- [x] **Step 3: The sprints.** `SprintList` returns every sprint in code order through `API(s.cfg.Dir)`, with no points or tickets filled in, and its comment says it writes nothing, where `Sprints` first logs scope changes.
+- [x] **Step 4: The priorities.** Rename `priorities` to `Priorities` in `internal/domain`, with a comment: the five priorities, highest first.
+- [x] **Step 5: Run** `go build ./...` and `go test ./internal/index ./internal/domain`. Expect no failures.
+- [x] **Step 6: Commit** `refactor: open the index with a short wait`.
 
 ### Task 2: The completion functions
 
@@ -85,13 +85,13 @@ Covered by: User Testing Guide steps 2 to 13.
 - Consumes: `func domain.OpenBriefly(cfg *config.Config) (*domain.Service, error)`, `func (s *Service) SprintList() ([]api.Sprint, error)`, `var domain.Priorities []string`, `func (s *Service) List(q index.Query) ([]api.Ticket, error)`, `func (s *Service) Refresh() (index.Changes, error)`, `func (s *Service) DocKinds() ([]string, error)`, `var store.LinkKinds []string`, `var index.QueryKeys []string`
 - Produces: functions of cobra's type `cobra.CompletionFunc`, `func(cmd *cobra.Command, args []string, toComplete string) ([]cobra.Completion, cobra.ShellCompDirective)`
 
-- [ ] **Step 1: The root.** In `Execute`, replace `root.CompletionOptions.DisableDefaultCmd = true` with `root.CompletionOptions.SetDefaultShellCompDirective(cobra.ShellCompDirectiveNoFileComp)`. Delete the `completion` assertion in `internal/cli/errors_test.go`.
-- [ ] **Step 2: The helpers in `complete.go`.**
+- [x] **Step 1: The root.** In `Execute`, replace `root.CompletionOptions.DisableDefaultCmd = true` with `root.CompletionOptions.SetDefaultShellCompDirective(cobra.ShellCompDirectiveNoFileComp)`. Delete the `completion` assertion in `internal/cli/errors_test.go`.
+- [x] **Step 2: The helpers in `complete.go`.**
   - One helper opens the config with `os.Getwd` and `config.Find`, and one opens the service with `domain.OpenBriefly` on top of it. Any error returns no values and `ShellCompDirectiveNoFileComp`. The service is closed before returning.
   - One helper keeps the values that start with `toComplete` and pairs each with its description through `cobra.CompletionWithDesc`. Every ordered list returns `ShellCompDirectiveNoFileComp | ShellCompDirectiveKeepOrder`.
   - `positional(fns ...cobra.CompletionFunc) cobra.CompletionFunc` calls the function at `len(args)`, and offers nothing past the last one.
   - One helper registers a flag's function with `RegisterFlagCompletionFunc` and panics on its error, which only a misspelled flag name causes.
-- [ ] **Step 3: The tickets.** List with `index.Query{All: true}`. When the list is empty, call `Refresh` once and list again. Then apply this rule, with `keep` the command's own condition:
+- [x] **Step 3: The tickets.** List with `index.Query{All: true}`. When the list is empty, call `Refresh` once and list again. Then apply this rule, with `keep` the command's own condition:
 
   ```go
   // pick returns the open tickets whose codes start with typed, or, when there are none, the resolved and hidden ones
@@ -115,9 +115,9 @@ Covered by: User Testing Guide steps 2 to 13.
   }
   ```
 
-- [ ] **Step 4: The sprints.** Offer the sprints whose state the command accepts, with the name as the description, and `current`, described as the active sprint's code and name, first when a sprint is active and the command accepts an active one.
-- [ ] **Step 5: The `list` terms.** Without `=` in the typed text, offer each of `index.QueryKeys` followed by `=`, adding `ShellCompDirectiveNoSpace`. With it, offer `key=value` for the key's values: columns for `status` and `column`; types; priorities; handles and `me` for `assignee`; labels; `current`, `none` and every sprint for `sprint`. An unknown key offers nothing.
-- [ ] **Step 6: Wire the commands** as this table says. "Tickets" is any ticket under the rule in Step 3.
+- [x] **Step 4: The sprints.** Offer the sprints whose state the command accepts, with the name as the description, and `current`, described as the active sprint's code and name, first when a sprint is active and the command accepts an active one.
+- [x] **Step 5: The `list` terms.** Without `=` in the typed text, offer each of `index.QueryKeys` followed by `=`, adding `ShellCompDirectiveNoSpace`. With it, offer `key=value` for the key's values: columns for `status` and `column`; types; priorities; handles and `me` for `assignee`; labels; `current`, `none` and every sprint for `sprint`. An unknown key offers nothing.
+- [x] **Step 6: Wire the commands** as this table says. "Tickets" is any ticket under the rule in Step 3.
 
   | Command | Arguments | Flags |
   |---|---|---|
@@ -140,9 +140,9 @@ Covered by: User Testing Guide steps 2 to 13.
 
   The ticket field flags are `--type` (`cfg.Types`), `--priority` (`domain.Priorities`), `--assignee` (the team's handles with names), `--parent` (tickets of type `epic`), `--sprint` (active and planned sprints and `current`) and `--label` (the labels of every ticket, sorted, each once). `--body-file` returns `ShellCompDirectiveDefault`, and folders are `ShellCompDirectiveFilterDirs`.
 
-- [ ] **Step 7: Run it.** `go build -o ./diskette ./cmd/diskette`, then from the repository root `./diskette __complete move ''`, `./diskette __complete list status=`, `./diskette __complete new --sprint ''` and the same `move` line from `/`. Expect open codes with titles; `status=` followed by each column; `current` and unclosed sprints; and only the line `:4` on stdout from `/`.
-- [ ] **Step 8: Run** `go vet ./...` and `go test ./internal/cli`. Expect no failures.
-- [ ] **Step 9: Commit** `feat: complete commands and project values in the shell`.
+- [x] **Step 7: Run it.** `go build -o ./diskette ./cmd/diskette`, then from the repository root `./diskette __complete move ''`, `./diskette __complete list status=`, `./diskette __complete new --sprint ''` and the same `move` line from `/`. Expect open codes with titles; `status=` followed by each column; `current` and unclosed sprints; and only the line `:4` on stdout from `/`.
+- [x] **Step 8: Run** `go vet ./...` and `go test ./internal/cli`. Expect no failures.
+- [x] **Step 9: Commit** `feat: complete commands and project values in the shell`.
 
 ### Task 3: The README
 
@@ -155,14 +155,14 @@ Covered by: VP-1's run in the four shells.
 
 - Modify: `README.md`, Installation section, after the `DISKETTE_NO_UPDATE_CHECK` paragraphs and before the install script's two variables
 
-- [ ] **Step 1: Write it.** One short paragraph says Tab completes commands, flags, ticket codes, columns, handles and sprints once the shell loads diskette's script, and that `diskette completion <shell> --help` describes other ways to load it. Then one fenced block per shell with the line to add to its startup file: `source <(diskette completion bash)` in `~/.bashrc`, with a note that it needs the `bash-completion` package; `source <(diskette completion zsh)` in `~/.zshrc`, after `compinit`; `diskette completion fish | source` in `~/.config/fish/config.fish`; and `diskette completion powershell | Out-String | Invoke-Expression` in the PowerShell profile.
-- [ ] **Step 2: Commit** `docs: say how to turn on shell completion`.
+- [x] **Step 1: Write it.** One short paragraph says Tab completes commands, flags, ticket codes, columns, handles and sprints once the shell loads diskette's script, and that `diskette completion <shell> --help` describes other ways to load it. Then one fenced block per shell with the line to add to its startup file: `source <(diskette completion bash)` in `~/.bashrc`, with a note that it needs the `bash-completion` package; `source <(diskette completion zsh)` in `~/.zshrc`, after `compinit`; `diskette completion fish | source` in `~/.config/fish/config.fish`; and `diskette completion powershell | Out-String | Invoke-Expression` in the PowerShell profile.
+- [x] **Step 2: Commit** `docs: say how to turn on shell completion`.
 
 ### Testing
 
-- [ ] **Unit** · N/A: no new test under Testing effort; the existing Go suite runs after sign-off and in the pull request's checks.
-- [ ] **Feature** · N/A: completion is checked in real shells.
-- [ ] **Verification** · Spec VP-1, VP-2, VP-3 and VP-4.
+- [x] **Unit** · N/A: no new test under Testing effort; the existing Go suite runs after sign-off and in the pull request's checks.
+- [x] **Feature** · N/A: completion is checked in real shells.
+- [x] **Verification** · Spec VP-1 to VP-5. Bash, zsh 5.9, fish 3.6.0 and PowerShell on Linux were driven through a pseudo-terminal; PowerShell on Windows and every shell on macOS were not run. The index checks, the timings and Tab in bash were repeated after the index lock was added.
 
 ##### Manual *(covers VP-1, VP-2, VP-3, VP-4)*
 
@@ -178,6 +178,7 @@ Covered by: VP-1's run in the four shells.
 
 ## User Testing Guide
 
+*Rehearsed 2026-12-22: driven once, 0 steps corrected and re-driven.*
 *Needs you: nothing.*
 
 ### Setup

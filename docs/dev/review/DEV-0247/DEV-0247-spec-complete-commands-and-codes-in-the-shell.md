@@ -92,4 +92,7 @@ The README's Installation section gains one setup line per shell. `diskette comp
 
 ## Amendments
 
-None yet.
+- 2026-12-22, review: AC-12 has one exception. After a flag that does not parse, such as `move --index abc`, cobra returns its own directive and the shell offers file names. Changing that would mean replacing cobra's completion command.
+- 2026-12-22, review: AC-13 added at the user's request: When several diskette processes start together on an index of another schema version, or a corrupt one, diskette shall rebuild it once and every command shall succeed. Before, each process that found such an index deleted it without a lock, and one could delete the new file another was using, which failed with `disk I/O error (5898)`. Opening and rebuilding now hold a lock on `.diskette/state.sqlite.lock`, which every project's `.gitignore` already covers. The old file is still deleted and not altered in place, so a board running an older version keeps working on its own open copy. Covered by VP-5: with an old-schema index and then a corrupt one, six commands and four Tabs started together 25 times leave no failed command and a complete `diskette list`.
+- 2026-12-22, review: `diskette completion` starts no check for a newer release, because a shell runs it each time it starts.
+- 2026-12-22, review: `doc`'s kind still offers `spec` and `plan` when the kinds in use cannot be read, as after a ticket folder moved without a refresh of the index.
