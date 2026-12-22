@@ -5,9 +5,10 @@ priority: Medium
 reporter: lioneil
 points: 5
 created: 2026-11-03T08:38:48+08:00
-updated: 2026-12-22T23:20:57+08:00
+updated: 2026-12-23T00:01:22+08:00
 rank: 189952
 sprint: SPRINT-0010
+resolved: 2026-12-23T00:01:22+08:00
 ---
 
 Color every human-readable thing the `diskette` CLI prints on a terminal: `diskette --help`, each `diskette <command> --help`, and the output of every command. Today only `list`'s table (bold header and codes, dim status) and the INFO, WARN and ERROR badges are colored; the help text and the other commands print plain text.
@@ -26,13 +27,13 @@ As someone using Diskette from a terminal, I want its help and its output in col
 
 ### Acceptance Criteria
 
-1. [ ] **Given** a terminal without `NO_COLOR`, **when** the user runs `diskette --help` or `diskette <command> --help` (including `diskette sprint <command> --help`), **then** the section headings (Usage, Available Commands, Flags, Global Flags) are yellow and command names and flag names are green, as Laravel Artisan colors them, and flag value types and defaults are dimmed.
-2. [ ] **Given** a terminal without `NO_COLOR`, **then** every command's human-readable output is colored with one shared palette: codes bold, field names in `show` and `sprint show` dimmed, priorities and sprint states each in a fixed color, statuses colored by their column's position, results in INFO blocks, and the existing badges unchanged.
-3. [ ] **Given** stdout or stderr is not a terminal (a pipe, a file, an agent's shell), or `NO_COLOR` is set to any non-empty value, **then** that stream gets no escape codes at all and its text is byte for byte what it is today.
-4. [ ] `--json` output never carries escape codes, on a terminal or not.
-5. [ ] A wrong flag or a missing argument prints the ERROR block with its hint, as it does today. No usage text follows it, so there is none to color.
-6. [ ] The palette reads on both a dark and a light terminal background: it uses the terminal's own 16 colors, bold and dim, never a fixed 256-color or true-color value.
-7. [ ] One package-level helper decides whether a stream takes color and holds the palette; `table.go`, `badge.go` and the help all use it, so a later command gets color by calling it.
+1. [x] **Given** a terminal without `NO_COLOR`, **when** the user runs `diskette --help` or `diskette <command> --help` (including `diskette sprint <command> --help`), **then** the section headings (Usage, Available Commands, Flags, Global Flags) are yellow and command names and flag names are green, as Laravel Artisan colors them, and flag value types and defaults are dimmed.
+2. [x] **Given** a terminal without `NO_COLOR`, **then** every command's human-readable output is colored with one shared palette: codes bold, field names in `show` and `sprint show` dimmed, priorities and sprint states each in a fixed color, statuses colored by their column's position, results in INFO blocks, and the existing badges unchanged.
+3. [x] **Given** stdout or stderr is not a terminal (a pipe, a file, an agent's shell), or `NO_COLOR` is set to any non-empty value, **then** that stream gets no escape codes at all and its text is byte for byte what it is today.
+4. [x] `--json` output never carries escape codes, on a terminal or not.
+5. [x] A wrong flag or a missing argument prints the ERROR block with its hint, as it does today. No usage text follows it, so there is none to color.
+6. [x] The palette reads on both a dark and a light terminal background: it uses the terminal's own 16 colors, bold and dim, never a fixed 256-color or true-color value.
+7. [x] One package-level helper decides whether a stream takes color and holds the palette; `table.go`, `badge.go` and the help all use it, so a later command gets color by calling it.
 
 ### Feature checklist
 
