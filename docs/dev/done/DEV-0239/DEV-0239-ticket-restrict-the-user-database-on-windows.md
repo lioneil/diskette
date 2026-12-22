@@ -7,10 +7,11 @@ reporter: lioneil
 labels: [v1]
 points: 2
 created: 2026-12-15T10:02:09+08:00
-updated: 2026-12-22T14:40:00+08:00
+updated: 2026-12-22T15:20:02+08:00
 links: {relates: [DEV-0189]}
 sprint: SPRINT-0010
 rank: 220160
+resolved: 2026-12-22T15:20:02+08:00
 ---
 
 ### Summary
@@ -29,5 +30,11 @@ Keep the user database readable only by its user on Windows. `Open` in `internal
 
 ### Done when
 
-- [ ] On Windows, the user database and its folder grant access only to the user, SYSTEM and Administrators, shown by `icacls` on a CI run.
-- [ ] `TestOpenTightensAWiderDatabaseFile` and the mode loop in `TestATokenActsAsOneHandleInOneProject` check the Windows access list in place of skipping.
+- [x] On Windows, the user database and its folder grant access only to the user, SYSTEM and Administrators, shown by `icacls` on a CI run.
+- [x] `TestOpenTightensAWiderDatabaseFile` and the mode loop in `TestATokenActsAsOneHandleInOneProject` check the Windows access list in place of skipping.
+
+### Findings
+
+- A fresh `%AppData%\diskette` folder and its database grant access only to the user, SYSTEM and Administrators, as `icacls` printed on the `windows-latest` runner: https://github.com/lioneil/diskette/actions/runs/50993205960. `Open` therefore sets no access list, and its comment says what Windows does.
+- Both tests read the access list on Windows and pass there. A folder opened to Everyone on purpose fails the same check: https://github.com/lioneil/diskette/actions/runs/50993732279.
+- On Windows, `Open` leaves an access list someone widened by hand as it is. On Unix it restores the modes.

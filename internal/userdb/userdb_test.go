@@ -4,7 +4,6 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
-	"runtime"
 	"testing"
 	"time"
 )
@@ -53,21 +52,12 @@ func TestATokenActsAsOneHandleInOneProject(t *testing.T) {
 	if handle, ok, _ := d.Handle("/work/shop", rotated); !ok || handle != "claude" {
 		t.Errorf("rotated handle %q %v", handle, ok)
 	}
-	if runtime.GOOS == "windows" {
-		t.Log("Windows does not keep Unix file modes, so the mode checks are skipped")
-		return
-	}
-	for p, want := range map[string]os.FileMode{path: 0o600, filepath.Dir(path): 0o700} {
-		if info, err := os.Stat(p); err != nil || info.Mode().Perm() != want {
-			t.Errorf("%s: %v %v", p, info.Mode().Perm(), err)
-		}
-	}
+	checkPrivate(t, path, 0o600)
+	checkPrivate(t, filepath.Dir(path), 0o700)
 }
 
+// On Windows the wider modes set here change no access list, so there the test checks only the inherited list.
 func TestOpenTightensAWiderDatabaseFile(t *testing.T) {
-	if runtime.GOOS == "windows" {
-		t.Skip("Windows does not keep Unix file modes")
-	}
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
 	t.Setenv("HOME", t.TempDir())
 	dir := filepath.Join(t.TempDir(), "diskette")
@@ -89,15 +79,8 @@ func TestOpenTightensAWiderDatabaseFile(t *testing.T) {
 		t.Fatal(err)
 	}
 	d.Close()
-	for p, want := range map[string]os.FileMode{path: 0o600, dir: 0o700} {
-		info, err := os.Stat(p)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if info.Mode().Perm() != want {
-			t.Errorf("%s: mode %v, want %v", p, info.Mode().Perm(), want)
-		}
-	}
+	checkPrivate(t, path, 0o600)
+	checkPrivate(t, dir, 0o700)
 }
 
 func TestAddBoardReplacesTheFolder(t *testing.T) {
