@@ -71,8 +71,8 @@ Confidence: high. Rejected: a sort stored in the config, since a sort is one per
 - Consumes: `columns: { name: string, hidden?: boolean, resolved?: boolean }[]`, `sort.field`.
 - Produces: `laneSort(name): string | null` (the lane's own sort, its default included, or null while it follows the board), `sortOf(name): string`, `setLaneSort(name, field: string)` where `field` is a sort or `'board'`; `resolvedAt(ticket): number`, NaN when unreadable.
 
-- [ ] **Step 1: Take `resolvedAt` out of `isRecent`** and have `isRecent` call it.
-- [ ] **Step 2: Add the picks and the three functions.** The rule:
+- [x] **Step 1: Take `resolvedAt` out of `isRecent`** and have `isRecent` call it.
+- [x] **Step 2: Add the picks and the three functions.** The rule:
 
   ```
   pick = picks[name]
@@ -84,16 +84,16 @@ Confidence: high. Rejected: a sort stored in the config, since a sort is one per
   sortOf(name) = laneSort(name) ?? sort.field
   ```
 
-- [ ] **Step 3: Sort per lane.** `groupByColumn` receives the filtered tickets in rank order, and each lane's list is then sorted by `{ field: sortOf(name) }`. `compare` gains `resolved`: later times first, and an unreadable time after every readable one. Equal times return 0, so `sortTickets` keeps rank order.
-- [ ] **Step 4: Save and restore** beside the collapsed lanes, in the shape:
+- [x] **Step 3: Sort per lane.** `groupByColumn` receives the filtered tickets in rank order, and each lane's list is then sorted by `{ field: sortOf(name) }`. `compare` gains `resolved`: later times first, and an unreadable time after every readable one. Equal times return 0, so `sortTickets` keeps rank order.
+- [x] **Step 4: Save and restore** beside the collapsed lanes, in the shape:
 
   ```
   { "/work/a": { "todo": "priority", "done": "board" } }
   ```
 
   Saving writes only the lanes the project has.
-- [ ] **Step 5: Run the board's tests,** `cd web && npx vitest run tests/useBoardView tests/useDoneWindow.test.js`. A test that expects done tickets in rank order now needs the Recently done order; change its expectation and name each one in the report.
-- [ ] **Step 6: Commit.** `feat(web): sort each board lane on its own`
+- [x] **Step 5: Run the board's tests,** `cd web && npx vitest run tests/useBoardView tests/useDoneWindow.test.js`. A test that expects done tickets in rank order now needs the Recently done order; change its expectation and name each one in the report.
+- [x] **Step 6: Commit.** `feat(web): sort each board lane on its own`
 
 **Covered by:** the board's existing tests and User Testing Guide steps 1, 2, 5, 7 and 8. Under the repository's Testing effort rule no new case is added, since the sort writes nothing.
 
