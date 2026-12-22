@@ -21,10 +21,10 @@
   - Reuse: mirrors `useSprintMenu` in `useSprintMenu.js`. It calls `isolated`, `isolateColumn`, `toggleColumn` and `collapsed` of `useBoardView.js`, `open(column)` of `useNewTicketModal.js` (as `KanbanColumn.vue` does), `canWrite` of `useMeta.js` and `announce` of `useAnnounce.js`. A new composable is needed because no menu acts on a lane.
   - Events and docs: `@param` and `@returns`.
   - Composable state: none of its own.
-  - Tests: none; the rows are a short list, and `useBoardViewLanes.test.js` covers the collapsed lanes.
+  - Tests: none; the rows are a short list. `useBoardViewLanes.test.js` covers saving the collapsed lanes; no test calls `isolated` or `isolateColumn` once the sidebar list's tests go, and Testing effort asks for none.
 - Create: `web/src/components/board/LaneMenu.vue`: the lane's `DropMenu` and its button.
-  - Props: `name` (the lane's column name), `title` (its shown title) and `collapsed`. No factory in `web/src/props/` declares these; `KanbanColumn.vue` declares `collapsed` the same way.
-  - Reuse: `OverflowButton.vue` for the button and `DropMenu.vue` for the menu, as in `SprintGroup.vue`'s `#actions`.
+  - Props: `name` (the lane's column name) and `title` (its shown title). No factory in `web/src/props/` declares these. Whether the lane is collapsed comes from `useLaneMenu`, which reads it from `useBoardView`.
+  - Reuse: `OverflowButton.vue` for the button and `DropMenu.vue` for the menu, as in `SprintGroup.vue`'s `#actions`; `useDropMenuHandle` for what it exposes, as `EpicsMenu.vue` uses it; `useComponentElement` for the button's element.
   - Tier and composition: molecule made of a container and a control, with no native element.
   - Classes: none.
   - Events and docs: no emits; JSDoc on each prop. It exposes `show(el, from, at)` and `button`.
@@ -38,7 +38,8 @@
 - Modify: `web/src/composables/useBoardFocus.js`: add `focusLaneActions(column)`.
   - Reuse: `focusToggle` in the same file, whose lookup it shares.
 - Modify: `web/src/composables/useShortcutTable.js:32`: the Menu key row's label.
-- Modify: `web/src/composables/useColumnNavigation.js`: keep `total` only.
+- Rename: `web/src/composables/useColumnNavigation.js` to `useBoardCount.js`, keeping `total` only.
+- Modify: `web/src/components/sidebar/NavRow.vue`: remove the `href` anchor row, which only `SidebarColumns.vue` used.
   - Shared defaults: `Sidebar.vue` reads `total`; `SidebarColumns.vue` is the only reader of the rest, and nothing mounts it.
 - Delete: `web/src/components/sidebar/SidebarColumns.vue`, `web/tests/SidebarColumns.test.js`.
 - Test: `web/tests/useColumnNavigation.test.js`, `web/tests/useShortcutTable.test.js`: follow the changed exports and label.
@@ -51,7 +52,7 @@
 | US-1 | AC-1, AC-5 | VP-1, VP-2 | Tasks 1 and 2; guide step 2 |
 | US-2 | AC-2, AC-3 | VP-1 | Task 2; guide steps 3 and 4 |
 | US-3 | AC-4, AC-12, AC-13, AC-16 | VP-1, VP-2, VP-4 | Tasks 1, 2 and 3; guide steps 5 and 10 |
-| US-4 | AC-6, AC-7, AC-8, AC-9, AC-14 | VP-2 | Task 1; guide steps 6 to 8 |
+| US-4 | AC-6, AC-7, AC-8, AC-9, AC-14, AC-17, AC-18 | VP-2 | Task 1; guide steps 6 to 8 |
 | US-5 | AC-10 | VP-3 | Task 1; guide step 9 |
 | US-6 | AC-11 | VP-3 | Task 1; phase Manual step 4 |
 | US-7 | AC-15 | VP-4 | Task 2; guide step 11 |
@@ -140,10 +141,10 @@ Confidence: high. Every part mirrors one that ships today. Untested: focus after
 
 - Produces: `useColumnNavigation(): { total: ComputedRef<number> }`.
 
-- [ ] **Step 1:** Change the row's label to "Open the focused card's or lane's menu", and the label the test looks up.
-- [ ] **Step 2:** Delete the two sidebar files. Reduce `useColumnNavigation` to `total` with its docs and imports, drop the "jumping to a column" tests, and keep the counting tests on `total`. Search `web/src` for each removed name before removing it.
-- [ ] **Step 3:** Run `cd web && npx vitest run tests/useShortcutTable.test.js tests/useColumnNavigation.test.js tests/Sidebar.test.js` and expect them to pass.
-- [ ] **Step 4: Commit.** `refactor(web): remove the unmounted sidebar column list`
+- [x] **Step 1:** Change the row's label to "Open the focused card's or lane's menu", and the label the test looks up.
+- [x] **Step 2:** Delete the two sidebar files. Reduce `useColumnNavigation` to `total` with its docs and imports, drop the "jumping to a column" tests, and keep the counting tests on `total`. Search `web/src` for each removed name before removing it.
+- [x] **Step 3:** Run `cd web && npx vitest run tests/useShortcutTable.test.js tests/useColumnNavigation.test.js tests/Sidebar.test.js` and expect them to pass.
+- [x] **Step 4: Commit.** `refactor(web): remove the unmounted sidebar column list`
 
 ### Testing
 

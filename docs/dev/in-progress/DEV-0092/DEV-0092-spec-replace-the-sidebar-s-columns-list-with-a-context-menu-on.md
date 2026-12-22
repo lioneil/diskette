@@ -36,7 +36,7 @@ Settled at the design review on 2026-12-22:
 - AC-1: While a lane is open, its head shall show, after the collapse button, a button named "Lane actions for <Lane>" that opens the lane's menu under it. (US-1)
 - AC-2: When the user right-clicks a lane outside its cards, the board shall open that lane's menu at the pointer. (US-2)
 - AC-3: When the user right-clicks a card, the board shall open the card's menu alone. (US-2)
-- AC-4: When the user presses the Menu key or Shift+F10 on a control in a lane's head, the board shall open that lane's menu. (US-3)
+- AC-4: When the user presses the Menu key or Shift+F10 on a control in a lane's head or foot, the board shall open that lane's menu. (US-3)
 - AC-5: The menu shall list Collapse other lanes, Collapse lane, a separator and New ticket, in that order. (US-1)
 - AC-6: While the lane is the only one open, the first item shall read "Show every lane". (US-4)
 - AC-7: While the lane is collapsed, the second item shall read "Expand lane". (US-4)
@@ -49,6 +49,8 @@ Settled at the design review on 2026-12-22:
 - AC-14: When the user picks Collapse other lanes or Show every lane, the board shall announce "Showing only <Lane>" or "Showing every lane". (US-4)
 - AC-15: While the window is 760 px wide or less, the menu shall open as a bottom sheet. (US-7)
 - AC-16: The Keyboard shortcuts modal shall say in its board group that Menu or Shift+F10 opens the focused lane's menu as well as the focused card's. (US-3)
+- AC-17: While the board shows a single lane, the menu shall leave out the first item. (US-4)
+- AC-18: While the system asks for reduced motion, the board shall scroll to the lane with no animation. (US-4)
 
 ## Design
 
@@ -62,11 +64,11 @@ A new `web/src/components/board/LaneMenu.vue` holds the `DropMenu` (`role="menui
 
 ### `KanbanColumn.vue`
 
-The lane's root takes the `contextmenu` handler and ignores an event from inside a `[data-card]`, through a selector `useContextMenu` takes as its optional third argument, because the card's handler in `KanbanCard.vue` does not stop the event. The head alone takes the `keydown` handler. New icons: `IconFoldHorizontal` and `IconUnfoldHorizontal`, both Lucide.
+The lane's root takes the `contextmenu` handler and ignores an event from inside a `[data-card]`, through a selector `useContextMenu` takes as its optional third argument, because the card's handler in `KanbanCard.vue` does not stop the event. The root takes the `keydown` handler too, with the same exclusion, so the lane's head and foot both open the menu and return focus to the control that had it. New icons: `IconFoldHorizontal` and `IconUnfoldHorizontal`, both Lucide.
 
 ### Removal
 
-`SidebarColumns.vue` and `web/tests/SidebarColumns.test.js` are deleted. `useColumnNavigation.js` keeps `total`, which `Sidebar.vue` reads for the Board row's count, and its test keeps the cases for it.
+`SidebarColumns.vue` and `web/tests/SidebarColumns.test.js` are deleted. `useColumnNavigation.js` keeps only the total that `Sidebar.vue` reads for the Board row's count, so it becomes `useBoardCount.js`, and its test keeps the cases for the total. `NavRow.vue` loses its `href` anchor row, which only the deleted list used.
 
 ### Tests
 
@@ -79,7 +81,7 @@ No new test file. The existing tests for the lane and for `useColumnNavigation` 
 - **Expectations:** the button, a right click and the keys open the lane's menu; a right click on a card opens only the card's menu.
 - **Verified when:** each way opens one menu in a real browser, and Escape returns focus to the control that had it.
 
-### VP-2: Items and lanes (covers AC-5, AC-6, AC-7, AC-8, AC-9, AC-13, AC-14)
+### VP-2: Items and lanes (covers AC-5, AC-6, AC-7, AC-8, AC-9, AC-13, AC-14, AC-17, AC-18)
 - **Preconditions:** every lane open.
 - **Expectations:** the items collapse and open lanes, and their labels follow the lanes' state.
 - **Verified when:** the labels, the open lanes, the focus and the announcement match the criteria, and a reload keeps the collapsed lanes.
@@ -97,3 +99,6 @@ No new test file. The existing tests for the lane and for `useColumnNavigation` 
 ## Amendments
 
 - 2026-12-22, implementation: AC-8 changed from "scroll it to the board's left edge" to "scroll it as near to the board's left edge as the board can scroll". On a wide window the collapsed lanes and the open one fit, so there is nothing to scroll and the lane stays after the collapsed ones.
+- 2026-12-22, review: AC-4 changed from "in a lane's head" to "in a lane's head or foot". The browser opens the menu from the foot's buttons as well, and focus did not return to them.
+- 2026-12-22, review: AC-17 added. With one lane shown there are no other lanes to collapse, and the item only announced.
+- 2026-12-22, review: AC-18 added. The ticket asks for reduced motion, and a smooth scroll set in script ignores the stylesheet's rule.
