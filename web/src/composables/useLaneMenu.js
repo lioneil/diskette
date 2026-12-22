@@ -6,6 +6,7 @@ import IconUnfoldHorizontal from '@/components/icons/IconUnfoldHorizontal.vue';
 import { useAnnounce } from '@/composables/useAnnounce.js';
 import { useBoardFocus } from '@/composables/useBoardFocus.js';
 import { useBoardView } from '@/composables/useBoardView.js';
+import { useMediaQuery } from '@/composables/useMediaQuery.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { useNewTicketModal } from '@/composables/useNewTicketModal.js';
 
@@ -27,6 +28,7 @@ export const useLaneMenu = (name, title) => {
   const { collapsed, isolated, isolateColumn, toggleColumn } = useBoardView();
   const { focusToggle, focusLaneActions } = useBoardFocus();
   const { open: openNewTicket } = useNewTicketModal();
+  const isMotionReduced = useMediaQuery('(prefers-reduced-motion: reduce)');
 
   const items = computed(() => {
     const column = toValue(name);
@@ -51,9 +53,9 @@ export const useLaneMenu = (name, title) => {
     announce(isShowingEvery ? 'Showing every lane' : `Showing only ${toValue(title)}`);
     if (!isShowingEvery) {
       await nextTick();
-      document
-        .getElementById(`col-${column}`)
-        ?.scrollIntoView({ inline: 'start', block: 'nearest', behavior: 'smooth' });
+      // A behavior set here overrides the stylesheet, so reduced motion is read in script.
+      const behavior = isMotionReduced.value ? 'auto' : 'smooth';
+      document.getElementById(`col-${column}`)?.scrollIntoView({ inline: 'start', block: 'nearest', behavior });
     }
     await focusLane(column);
   };
