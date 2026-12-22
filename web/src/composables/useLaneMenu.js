@@ -12,8 +12,8 @@ import { useNewTicketModal } from '@/composables/useNewTicketModal.js';
 
 /**
  * The menu of a board lane, the same from its ⋯ button and from the context menu gestures: Collapse other lanes (Show
- * every lane while this one is the only one open), Collapse or Expand lane and, for a viewer with write access, New
- * ticket.
+ * every lane while this one is the only one open, and left out on a board with a single lane), Collapse or Expand lane
+ * and, for a viewer with write access, New ticket.
  *
  * @param {import('vue').MaybeRefOrGetter<string>} name - The lane's column name.
  * @param {import('vue').MaybeRefOrGetter<string>} title - The lane's shown title.
@@ -25,7 +25,7 @@ import { useNewTicketModal } from '@/composables/useNewTicketModal.js';
 export const useLaneMenu = (name, title) => {
   const { canWrite } = useMeta();
   const { announce } = useAnnounce();
-  const { collapsed, isolated, isolateColumn, toggleColumn } = useBoardView();
+  const { viewColumns, collapsed, isolated, isolateColumn, toggleColumn } = useBoardView();
   const { focusToggle, focusLaneActions } = useBoardFocus();
   const { open: openNewTicket } = useNewTicketModal();
   const isMotionReduced = useMediaQuery('(prefers-reduced-motion: reduce)');
@@ -34,11 +34,16 @@ export const useLaneMenu = (name, title) => {
     const column = toValue(name);
     /** @type {import('@/composables/useDropMenu.js').MenuItem[]} */
     const list = [
-      isolated(column)
-        ? { key: 'others', label: 'Show every lane', icon: IconUnfoldHorizontal }
-        : { key: 'others', label: 'Collapse other lanes', icon: IconFoldHorizontal },
       { key: 'fold', label: collapsed.has(column) ? 'Expand lane' : 'Collapse lane', icon: IconChevronsLeftRight },
     ];
+    // A board with a single lane has no other lanes to collapse.
+    if (viewColumns.value.length > 1) {
+      list.unshift(
+        isolated(column)
+          ? { key: 'others', label: 'Show every lane', icon: IconUnfoldHorizontal }
+          : { key: 'others', label: 'Collapse other lanes', icon: IconFoldHorizontal },
+      );
+    }
     if (canWrite.value) list.push({ separator: true }, { key: 'new', label: 'New ticket', icon: IconPlus });
     return list;
   });
