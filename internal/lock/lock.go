@@ -1,5 +1,5 @@
-// Package lock serialises writers with an exclusive lock on a file at a given path: the project's .diskette/lock and the
-// user's tray.lock.
+// Package lock serialises writers with an exclusive lock on a file at a given path: the project's .diskette/lock, the
+// .diskette/state.sqlite.lock held while the index opens, and the user's tray.lock.
 package lock
 
 import (
@@ -42,7 +42,8 @@ func TryAcquire(path string) (*Lock, bool, error) {
 	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		return nil, false, err
 	}
-	f := flock.New(path)
+	// Taking the lock needs only read access, so a lock file that root made does not shut the project's owner out.
+	f := flock.New(path, flock.SetPermissions(0o644))
 	ok, err := f.TryLock()
 	if err != nil {
 		return nil, false, err
