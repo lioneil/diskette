@@ -46,13 +46,13 @@ export const useLaneSortable = (list) => {
     e.item.remove();
     e.from.insertBefore(e.item, e.from.children[e.oldIndex] ?? null);
     if (e.from === e.to && (e.oldIndex === e.newIndex || refused)) return;
-    const manual = sortOf(column) === 'manual';
-    if (e.from === e.to && !manual) {
+    const isManual = sortOf(column) === 'manual';
+    if (e.from === e.to && !isManual) {
       toast(refusal(column), 'info');
       return;
     }
     const others = lane(column).filter((c) => c !== code);
-    await move(code, column, manual ? dropPosition(lane(column), code, { after, before }) : others.length);
+    await move(code, column, isManual ? dropPosition(lane(column), code, { after, before }) : others.length);
   };
 
   const onStart = () => {

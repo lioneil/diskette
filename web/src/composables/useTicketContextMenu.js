@@ -109,12 +109,12 @@ export const useTicketContextMenu = (menu = null) => {
         disabled: isBusy.value,
       });
       const lane = laneOf(card.column);
-      const sorted = sortOf(card.column) !== 'manual';
+      const isSorted = sortOf(card.column) !== 'manual';
       const hint = `Sorted by ${sortName(card.column)}. Sort by ${orderName.value.toLowerCase()} to reorder.`;
       const first = lane[0] === code;
       const last = lane.at(-1) === code;
       const edgeHint = (at, text) => {
-        if (sorted) return hint;
+        if (isSorted) return hint;
         return at ? text : undefined;
       };
       list.push(
@@ -133,14 +133,14 @@ export const useTicketContextMenu = (menu = null) => {
           key: 'top',
           label: 'Move to the top of its lane',
           icon: IconArrowUpDown,
-          disabled: sorted || first,
+          disabled: isSorted || first,
           hint: edgeHint(first, 'Already first'),
         },
         {
           key: 'bottom',
           label: 'Move to the bottom of its lane',
           icon: IconArrowUpDown,
-          disabled: sorted || last,
+          disabled: isSorted || last,
           hint: edgeHint(last, 'Already last'),
         },
         {
