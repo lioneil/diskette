@@ -7,13 +7,15 @@ import { useBoardEpics } from './useBoardEpics.js';
 import { useBoardSprint } from './useBoardSprint.js';
 import { useDoneWindow } from './useDoneWindow.js';
 import { useFolderStorage } from './useFolderStorage.js';
+import { useLaneSorts } from './useLaneSorts.js';
 import { useMeta } from './useMeta.js';
 
 const { matchesText } = useTicketMatch();
 const { NONE, PRIORITY_RANK, matchesFilters, compareCodes } = useTicketView();
 const { isShowingAll, windowStart, resolvedAt, isRecent } = useDoneWindow();
+// Called as this module loads, so the saved lane sorts are restored before anything reads a lane's sort.
+const { laneSort, SORT_FIELDS } = useLaneSorts();
 
-const SORT_FIELDS = ['manual', 'priority', 'code', 'updated'];
 const DEFAULT_FILTERS = { type: [], priority: [], assignee: [], label: [], epic: [] };
 const DEFAULT_SORT = { field: 'manual' };
 
@@ -105,31 +107,13 @@ const save = () => {
 
 restore();
 
-const { columns, ordered, isResolved } = useBoard();
+const { columns, ordered } = useBoard();
 
 const { isOnBoard } = useBoardEpics();
 const { sprint, isInScope } = useBoardSprint();
 
-// The sort picked for each lane, by column name: a sort field, or 'board' for one that follows the board's sort. They
-// are kept in this browser, per project folder.
-const laneSorts = reactive(new Map());
-
-/** Gives the lane's own sort, its default included, or null while the lane follows the board's sort. */
-const laneSort = (name) => {
-  const pick = laneSorts.get(name);
-  if (pick === 'board') return null;
-  if (SORT_FIELDS.includes(pick)) return pick;
-  // A resolved lane lists the newest finished first until a sort is picked for it.
-  return isResolved(name) ? 'resolved' : null;
-};
-
 /** Gives the sort in effect in a lane. */
 const sortOf = (name) => laneSort(name) ?? sort.field;
-
-/** Picks a lane's sort: a sort the lane offers, or 'board' to follow the board's sort. */
-const setLaneSort = (name, field) => {
-  laneSorts.set(name, field);
-};
 
 const viewColumns = computed(() => {
   const start = windowStart(Date.now());
@@ -147,7 +131,6 @@ const openColumns = computed(() => viewColumns.value.filter((c) => !collapsed.ha
 
 const { meta } = useMeta();
 const laneStorage = useFolderStorage(PREFERENCES.lanes);
-const sortStorage = useFolderStorage(PREFERENCES.laneSorts);
 let lanesRestored = false;
 
 // Only the lanes the project still has are written, so a column removed and added again starts expanded and with its
@@ -155,12 +138,6 @@ let lanesRestored = false;
 const saveLanes = () => {
   const names = columns.value.filter((c) => collapsed.has(c.name)).map((c) => c.name);
   if (lanesRestored) laneStorage.saveFolder(meta.value?.dir, names);
-};
-
-/** Saves the picked sorts of the lanes the project has. */
-const saveLaneSorts = () => {
-  const picked = columns.value.filter((c) => laneSorts.has(c.name)).map((c) => [c.name, laneSorts.get(c.name)]);
-  if (lanesRestored) sortStorage.saveFolder(meta.value?.dir, Object.fromEntries(picked));
 };
 
 /** Collapses the lanes saved for this folder, and forgets the names of lanes that no longer exist. */
@@ -171,16 +148,6 @@ const restoreLanes = (dir, cols) => {
   saveLanes();
 };
 
-/** Takes the sorts saved for this folder, and forgets those of lanes that no longer exist. */
-const restoreLaneSorts = (dir, cols) => {
-  const saved = sortStorage.readFolder(dir);
-  for (const c of cols) {
-    const pick = saved?.[c.name];
-    if (typeof pick === 'string') laneSorts.set(c.name, pick);
-  }
-  saveLaneSorts();
-};
-
 // The watchers are shared by every caller, so they run once, in a scope no component owns.
 /** @type {import('vue').EffectScope | undefined} */
 let scope;
@@ -189,21 +156,19 @@ let scope;
 const wire = () => {
   watch([filters, sort], save, { deep: true });
 
-  // Restores this folder's collapsed lanes and lane sorts once the folder and its columns are known. A malformed entry
-  // leaves every lane expanded and with its default sort.
+  // Restores this folder's collapsed lanes once the folder and its columns are known. A malformed entry leaves every
+  // lane expanded.
   watch(
     [() => meta.value?.dir, columns],
     ([dir, cols]) => {
       if (lanesRestored || !dir || !cols.length) return;
       lanesRestored = true;
       restoreLanes(dir, cols);
-      restoreLaneSorts(dir, cols);
     },
     { immediate: true },
   );
 
   watch(collapsed, saveLanes, { deep: true });
-  watch(laneSorts, saveLaneSorts, { deep: true });
 };
 
 const toggleColumn = (name) => {
@@ -240,9 +205,7 @@ const isolateColumn = (name) => {
  *   toggleColumn: (name: string) => void,
  *   isolated: (name: string) => boolean,
  *   isolateColumn: (name: string) => void,
- *   laneSort: (name: string) => string | null,
  *   sortOf: (name: string) => string,
- *   setLaneSort: (name: string, field: string) => void,
  *   DEFAULT_FILTERS: { type: string[], priority: string[], assignee: string[], label: string[], epic: string[] },
  *   NONE: string,
  *   PRIORITY_RANK: Record<string, number>,
@@ -253,9 +216,8 @@ const isolateColumn = (name) => {
  *   folder), the shown lanes that are not collapsed, the function that collapses or opens a lane, whether a lane is the one left open, the function that
  *   collapses every lane but one (or opens them all again when it is already the only one open), the filters with
  *   nothing chosen, the filter value that selects tickets with no assignee, the rank of each priority
- *   name, and the sort fields. Each lane is sorted on its own: laneSort gives a lane's own sort (null while it follows
- *   the board's), sortOf the sort in effect, and setLaneSort picks one, or 'board' to follow the board's. A resolved
- *   lane with no pick lists the newest resolved first, as the field 'resolved'.
+ *   name, and the sort fields. Each lane is sorted on its own: sortOf gives the sort in effect in a lane, which is its
+ *   own sort from useLaneSorts or, while it has none, the board's.
  */
 export const useBoardView = () => {
   if (!scope) {
@@ -273,9 +235,7 @@ export const useBoardView = () => {
     toggleColumn,
     isolated,
     isolateColumn,
-    laneSort,
     sortOf,
-    setLaneSort,
     DEFAULT_FILTERS,
     NONE,
     PRIORITY_RANK,

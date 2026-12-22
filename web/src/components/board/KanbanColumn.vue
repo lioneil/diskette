@@ -17,11 +17,11 @@ import List from '@/components/containers/List.vue';
 import ListItem from '@/components/containers/ListItem.vue';
 import StatusDot from '@/components/feedback/StatusDot.vue';
 import { useBoard } from '@/composables/useBoard.js';
-import { useBoardView } from '@/composables/useBoardView.js';
 import { useComponentElement } from '@/composables/useComponentElement.js';
 import { useContextMenu } from '@/composables/useContextMenu.js';
 import { useDoneLane } from '@/composables/useDoneLane.js';
 import { useLaneSortable } from '@/composables/useLaneSortable.js';
+import { useLaneSorts } from '@/composables/useLaneSorts.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { useNewTicketModal } from '@/composables/useNewTicketModal.js';
 
@@ -50,7 +50,7 @@ const emit = defineEmits(['toggle']);
 
 const { columnDot, columnTitle } = useBoard();
 const { canWrite } = useMeta();
-const { laneSort } = useBoardView();
+const { laneSort } = useLaneSorts();
 const { open } = useNewTicketModal();
 
 const title = computed(() => columnTitle(props.column.name));

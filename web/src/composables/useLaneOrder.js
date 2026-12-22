@@ -1,6 +1,7 @@
 import { useBoard } from '@/composables/useBoard.js';
 import { useBoardSort } from '@/composables/useBoardSort.js';
 import { useBoardView } from '@/composables/useBoardView.js';
+import { useLaneSorts } from '@/composables/useLaneSorts.js';
 
 // The sort only a resolved lane offers, listed after the board's own.
 const RECENTLY_DONE = { key: 'resolved', label: 'Recently done' };
@@ -19,7 +20,8 @@ const RECENTLY_DONE = { key: 'resolved', label: 'Recently done' };
 export const useLaneOrder = () => {
   const { columnTitle, isResolved } = useBoard();
   const { sortItems, orderName } = useBoardSort();
-  const { laneSort, sortOf } = useBoardView();
+  const { sortOf } = useBoardView();
+  const { laneSort } = useLaneSorts();
 
   /** Gives the sorts a lane offers. */
   const choicesFor = (column) => (isResolved(column) ? [...sortItems.value, RECENTLY_DONE] : sortItems.value);

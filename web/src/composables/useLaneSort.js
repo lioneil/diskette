@@ -1,8 +1,8 @@
 import { computed, nextTick, toValue } from 'vue';
 import { useAnnounce } from '@/composables/useAnnounce.js';
 import { useBoardFocus } from '@/composables/useBoardFocus.js';
-import { useBoardView } from '@/composables/useBoardView.js';
 import { useLaneOrder } from '@/composables/useLaneOrder.js';
+import { useLaneSorts } from '@/composables/useLaneSorts.js';
 
 /**
  * The sort choices of one board lane, the same in the lane's menu and under the button in its head: Same as the board,
@@ -18,7 +18,7 @@ import { useLaneOrder } from '@/composables/useLaneOrder.js';
  *   while the lane follows the board's) and the handler for the key of the picked row.
  */
 export const useLaneSort = (name, title) => {
-  const { laneSort, setLaneSort } = useBoardView();
+  const { laneSort, setLaneSort } = useLaneSorts();
   const { choicesFor } = useLaneOrder();
   const { announce } = useAnnounce();
   const { focusLaneActions } = useBoardFocus();
