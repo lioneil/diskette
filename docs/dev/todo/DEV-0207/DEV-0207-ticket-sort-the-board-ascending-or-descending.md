@@ -79,7 +79,7 @@ None.
 
 ### Out of Scope
 
-- A sort per lane, which DEV-0140 covers.
+- A sort per lane, which DEV-0182 covers.
 - Dragging or moving a card by keys while the Board is sorted descending: it follows the rule for any sort other than Board order (`useCardMoveKeys.js` and `useTicketContextMenu.js` check `sort.field !== 'manual'`), and Board order descending joins that rule.
 
 ### Additional information
