@@ -10,6 +10,7 @@ const SORT_FIELDS = ['manual', 'priority', 'code', 'updated'];
 
 // The sort picked for each lane, by column name: a sort field, or 'board' for one that follows the board's sort. They
 // are kept in this browser, per project folder.
+/** @type {Map<string, string>} */
 const laneSorts = reactive(new Map());
 
 const { columns, isResolved } = useBoard();

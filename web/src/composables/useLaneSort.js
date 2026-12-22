@@ -30,7 +30,12 @@ export const useLaneSort = (name, title) => {
   const items = computed(() => {
     const own = laneSort(toValue(name));
     /** Builds the radio row of one choice. */
-    const row = (key, text, checked) => ({ key: `sort:${key}`, label: text, role: 'menuitemradio', checked });
+    const row = (key, text, isChecked) => ({
+      key: `sort:${key}`,
+      label: text,
+      role: 'menuitemradio',
+      checked: isChecked,
+    });
     return [
       row('board', 'Same as the board', own === null),
       { separator: true },
