@@ -10,13 +10,13 @@ import IllustrationTickets from '@/components/illustrations/IllustrationTickets.
 import IllustrationReports from '@/components/illustrations/IllustrationReports.vue';
 import IllustrationWiki from '@/components/illustrations/IllustrationWiki.vue';
 import NavRow from '@/components/sidebar/NavRow.vue';
-import { useColumnNavigation } from '@/composables/useColumnNavigation.js';
+import { useBoardCount } from '@/composables/useBoardCount.js';
 import { useCurrentView } from '@/composables/useCurrentView.js';
 import { useSidebar } from '@/composables/useSidebar.js';
 import { useSprintsSetting } from '@/composables/useSprintsSetting.js';
 
 const { isPhone, closeSheet } = useSidebar();
-const { total } = useColumnNavigation();
+const { total } = useBoardCount();
 const { isUsingSprints } = useSprintsSetting();
 const { view } = useCurrentView();
 

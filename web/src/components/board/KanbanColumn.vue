@@ -11,11 +11,13 @@ import IconEye from '@/components/icons/IconEye.vue';
 import IconEyeOff from '@/components/icons/IconEyeOff.vue';
 import IconPlus from '@/components/icons/IconPlus.vue';
 import KanbanCard from './KanbanCard.vue';
+import LaneMenu from './LaneMenu.vue';
 import List from '@/components/containers/List.vue';
 import ListItem from '@/components/containers/ListItem.vue';
 import StatusDot from '@/components/feedback/StatusDot.vue';
 import { useBoard } from '@/composables/useBoard.js';
 import { useComponentElement } from '@/composables/useComponentElement.js';
+import { useContextMenu } from '@/composables/useContextMenu.js';
 import { useDoneLane } from '@/composables/useDoneLane.js';
 import { useLaneSortable } from '@/composables/useLaneSortable.js';
 import { useMeta } from '@/composables/useMeta.js';
@@ -57,6 +59,12 @@ const { isShowingAll, lane, windowed, emptyText, toggle } = useDoneLane(
 
 const list = useTemplateRef('list');
 useLaneSortable(useComponentElement(list));
+
+const menu = useTemplateRef('menu');
+const fold = useTemplateRef('fold');
+// A collapsed lane draws no menu button, so its menu opens on the fold button.
+const anchor = computed(() => (props.collapsed ? fold.value : menu.value?.button));
+const { onContextmenu, onKeydown } = useContextMenu(menu, anchor, '[data-card]');
 </script>
 
 <template>
@@ -68,6 +76,8 @@ useLaneSortable(useComponentElement(list));
     data-kanban-column
     :data-collapsed="collapsed || undefined"
     :class="['kanban-column', { 'kanban-column-collapsed': collapsed }]"
+    @contextmenu="onContextmenu"
+    @keydown="onKeydown"
   >
     <CardHeader
       :direction="collapsed ? 'column' : 'row'"
@@ -83,6 +93,7 @@ useLaneSortable(useComponentElement(list));
         >{{ windowed ? `${column.tickets.length} of ${column.total}` : column.tickets.length }}</Block
       >
       <Button
+        ref="fold"
         icon
         size="x-small"
         class="kanban-column-toggle"
@@ -93,6 +104,7 @@ useLaneSortable(useComponentElement(list));
       >
         <IconChevronsLeftRight />
       </Button>
+      <LaneMenu ref="menu" :name="column.name" :title="title" />
     </CardHeader>
     <List v-show="!collapsed" ref="list" gap="small" class="kanban-column-body" :data-column="column.name">
       <KanbanCard v-for="t in column.tickets" :key="t.code" :ticket="t" />

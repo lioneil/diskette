@@ -17,14 +17,15 @@
 
 ## Code grounding
 
+- Create: `web/src/composables/useLaneScroll.js`: the scroll to a lane once the others have collapsed.
 - Create: `web/src/composables/useLaneMenu.js`: the lane menu's rows and picks.
   - Reuse: mirrors `useSprintMenu` in `useSprintMenu.js`. It calls `isolated`, `isolateColumn`, `toggleColumn` and `collapsed` of `useBoardView.js`, `open(column)` of `useNewTicketModal.js` (as `KanbanColumn.vue` does), `canWrite` of `useMeta.js` and `announce` of `useAnnounce.js`. A new composable is needed because no menu acts on a lane.
   - Events and docs: `@param` and `@returns`.
   - Composable state: none of its own.
-  - Tests: none; the rows are a short list, and `useBoardViewLanes.test.js` covers the collapsed lanes.
+  - Tests: none; the rows are a short list. `useBoardViewLanes.test.js` covers saving the collapsed lanes; no test calls `isolated` or `isolateColumn` once the sidebar list's tests go, and Testing effort asks for none.
 - Create: `web/src/components/board/LaneMenu.vue`: the lane's `DropMenu` and its button.
-  - Props: `name` (the lane's column name), `title` (its shown title) and `collapsed`. No factory in `web/src/props/` declares these; `KanbanColumn.vue` declares `collapsed` the same way.
-  - Reuse: `OverflowButton.vue` for the button and `DropMenu.vue` for the menu, as in `SprintGroup.vue`'s `#actions`.
+  - Props: `name` (the lane's column name) and `title` (its shown title). No factory in `web/src/props/` declares these. Whether the lane is collapsed comes from `useLaneMenu`, which reads it from `useBoardView`.
+  - Reuse: `OverflowButton.vue` for the button and `DropMenu.vue` for the menu, as in `SprintGroup.vue`'s `#actions`; `useDropMenuHandle` for what it exposes, as `EpicsMenu.vue` uses it; `useComponentElement` for the button's element.
   - Tier and composition: molecule made of a container and a control, with no native element.
   - Classes: none.
   - Events and docs: no emits; JSDoc on each prop. It exposes `show(el, from, at)` and `button`.
@@ -33,10 +34,13 @@
 - Modify: `web/src/components/board/KanbanColumn.vue`: mount `LaneMenu` after the collapse button, and bind the gestures.
   - Reuse: `useContextMenu(menu, anchor)` in `useContextMenu.js`.
   - Classes: none added.
+- Modify: `web/src/composables/useContextMenu.js`: an optional `ignore` selector, so the lane leaves a card's right click to the card.
+  - Shared defaults: the other callers pass two arguments and behave as before.
 - Modify: `web/src/composables/useBoardFocus.js`: add `focusLaneActions(column)`.
   - Reuse: `focusToggle` in the same file, whose lookup it shares.
 - Modify: `web/src/composables/useShortcutTable.js:32`: the Menu key row's label.
-- Modify: `web/src/composables/useColumnNavigation.js`: keep `total` only.
+- Rename: `web/src/composables/useColumnNavigation.js` to `useBoardCount.js`, keeping `total` only.
+- Modify: `web/src/components/sidebar/NavRow.vue`: remove the `href` anchor row, which only `SidebarColumns.vue` used.
   - Shared defaults: `Sidebar.vue` reads `total`; `SidebarColumns.vue` is the only reader of the rest, and nothing mounts it.
 - Delete: `web/src/components/sidebar/SidebarColumns.vue`, `web/tests/SidebarColumns.test.js`.
 - Test: `web/tests/useColumnNavigation.test.js`, `web/tests/useShortcutTable.test.js`: follow the changed exports and label.
@@ -49,7 +53,7 @@
 | US-1 | AC-1, AC-5 | VP-1, VP-2 | Tasks 1 and 2; guide step 2 |
 | US-2 | AC-2, AC-3 | VP-1 | Task 2; guide steps 3 and 4 |
 | US-3 | AC-4, AC-12, AC-13, AC-16 | VP-1, VP-2, VP-4 | Tasks 1, 2 and 3; guide steps 5 and 10 |
-| US-4 | AC-6, AC-7, AC-8, AC-9, AC-14 | VP-2 | Task 1; guide steps 6 to 8 |
+| US-4 | AC-6, AC-7, AC-8, AC-9, AC-14, AC-17, AC-18 | VP-2 | Task 1; guide steps 6 to 8 |
 | US-5 | AC-10 | VP-3 | Task 1; guide step 9 |
 | US-6 | AC-11 | VP-3 | Task 1; phase Manual step 4 |
 | US-7 | AC-15 | VP-4 | Task 2; guide step 11 |
@@ -73,14 +77,14 @@ Confidence: high. Every part mirrors one that ships today. Untested: focus after
 - Consumes: `isolated(name): boolean`, `isolateColumn(name)`, `toggleColumn(name)`, `collapsed: Set<string>`; `focusToggle(column): Promise<void>`; `useNewTicketModal().open(column)`.
 - Produces: `useLaneMenu(name, title)`, both `MaybeRefOrGetter<string>`, returning `{ items: ComputedRef<MenuItem[]>, pick: (key: string) => void }`; `focusLaneActions(column): Promise<void>`, which focuses `[data-lane-actions]` in the lane.
 
-- [ ] **Step 1: Write the two icons** with these paths:
+- [x] **Step 1: Write the two icons** with these paths:
 
   ```
   fold-horizontal:   M2 12h6 | M22 12h-6 | M12 2v2 | M12 8v2 | M12 14v2 | M12 20v2 | m19 9-3 3 3 3 | m5 15 3-3-3-3
   unfold-horizontal: M16 12h6 | M8 12H2 | M12 2v2 | M12 8v2 | M12 14v2 | M12 20v2 | m19 15 3-3-3-3 | m5 9-3 3 3 3
   ```
 
-- [ ] **Step 2: Write `useLaneMenu`.** The rows, in order:
+- [x] **Step 2: Write `useLaneMenu`.** The rows, in order:
 
   ```
   others     Collapse other lanes (IconFoldHorizontal), or Show every lane (IconUnfoldHorizontal) while isolated(name)
@@ -91,7 +95,7 @@ Confidence: high. Every part mirrors one that ships today. Untested: focus after
 
   `pick` runs on `nextTick`, because `DropMenu` returns focus to its opener right after the pick. `others` calls `isolateColumn`, announces "Showing only <title>" or "Showing every lane", and scrolls `#col-<name>` to the board's left edge with `scrollIntoView({ inline: 'start', block: 'nearest' })` when the lane now stands alone. `others` and `fold` then call `focusToggle` when the lane is collapsed and `focusLaneActions` when it is open. `new` opens the modal.
 
-- [ ] **Step 3: Commit.** `feat(web): add the lane menu's actions`
+- [x] **Step 3: Commit.** `feat(web): add the lane menu's actions`
 
 **Covered by:** User Testing Guide steps 6 to 9.
 
@@ -110,7 +114,7 @@ Confidence: high. Every part mirrors one that ships today. Untested: focus after
 - Consumes: `useLaneMenu(name, title)` returning `{ items, pick }`; `useContextMenu(menu, anchor)` returning `{ onContextmenu, onKeydown }`, which calls `menu.show(anchor, from, at)`.
 - Produces: `LaneMenu` with props `name`, `title`, `collapsed`, exposing `show` and `button`.
 
-- [ ] **Step 1: Write `LaneMenu.vue`:**
+- [x] **Step 1: Write `LaneMenu.vue`:**
 
   ```
   DropMenu (items, role="menuitem", keep-open=false, aria-label="Lane actions for <title>", @pick)
@@ -118,9 +122,9 @@ Confidence: high. Every part mirrors one that ships today. Untested: focus after
       OverflowButton (v-if not collapsed, size="x-small", aria-label="Lane actions for <title>", title="Lane actions", data-lane-actions)
   ```
 
-- [ ] **Step 2: Wire `KanbanColumn.vue`.** `LaneMenu` follows the collapse button in `CardHeader`. The anchor given to `useContextMenu` is the menu's button, or the collapse button while the lane is collapsed. The `Card` root binds `contextmenu` through a handler that returns when `e.target.closest('[data-card]')` matches; `CardHeader` binds `keydown`.
-- [ ] **Step 3: Run the lane's test,** `cd web && npx vitest run tests/KanbanColumn.test.js`, and expect it to pass.
-- [ ] **Step 4: Commit.** `feat(web): give each board lane a context menu`
+- [x] **Step 2: Wire `KanbanColumn.vue`.** `LaneMenu` follows the collapse button in `CardHeader`. The anchor given to `useContextMenu` is the menu's button, or the collapse button while the lane is collapsed. The `Card` root binds `contextmenu` through a handler that returns when `e.target.closest('[data-card]')` matches; `CardHeader` binds `keydown`.
+- [x] **Step 3: Run the lane's test,** `cd web && npx vitest run tests/KanbanColumn.test.js`, and expect it to pass.
+- [x] **Step 4: Commit.** `feat(web): give each board lane a context menu`
 
 **Covered by:** User Testing Guide steps 2 to 5 and 11.
 
@@ -138,14 +142,14 @@ Confidence: high. Every part mirrors one that ships today. Untested: focus after
 
 - Produces: `useColumnNavigation(): { total: ComputedRef<number> }`.
 
-- [ ] **Step 1:** Change the row's label to "Open the focused card's or lane's menu", and the label the test looks up.
-- [ ] **Step 2:** Delete the two sidebar files. Reduce `useColumnNavigation` to `total` with its docs and imports, drop the "jumping to a column" tests, and keep the counting tests on `total`. Search `web/src` for each removed name before removing it.
-- [ ] **Step 3:** Run `cd web && npx vitest run tests/useShortcutTable.test.js tests/useColumnNavigation.test.js tests/Sidebar.test.js` and expect them to pass.
-- [ ] **Step 4: Commit.** `refactor(web): remove the unmounted sidebar column list`
+- [x] **Step 1:** Change the row's label to "Open the focused card's or lane's menu", and the label the test looks up.
+- [x] **Step 2:** Delete the two sidebar files. Reduce `useColumnNavigation` to `total` with its docs and imports, drop the "jumping to a column" tests, and keep the counting tests on `total`. Search `web/src` for each removed name before removing it.
+- [x] **Step 3:** Run `cd web && npx vitest run tests/useShortcutTable.test.js tests/useColumnNavigation.test.js tests/Sidebar.test.js` and expect them to pass.
+- [x] **Step 4: Commit.** `refactor(web): remove the unmounted sidebar column list`
 
 ### Testing
 
-- [ ] **Unit** · the full checks pass after the user signs off:
+- [x] **Unit** · the full checks pass after the user signs off:
 
   ```
   cd web
@@ -156,18 +160,19 @@ Confidence: high. Every part mirrors one that ships today. Untested: focus after
   ```
 
 - [x] **Feature** · N/A: no server or API change.
-- [ ] **Verification** · Spec VP-1, VP-2, VP-3 and VP-4.
+- [x] **Verification** · Spec VP-1, VP-2, VP-3 and VP-4.
 
 ##### Manual *(covers VP-1, VP-2, VP-3, VP-4)*
 
 1. Make the scratch project of the User Testing Guide's Setup and serve it in the foreground on port 7790.
 2. Drive the User Testing Guide's Walkthrough in headless Chrome at 1440 px in both themes.
 3. Repeat at 390 px, and expect `document.documentElement.scrollWidth` to equal the window's width.
-4. Serve with `./board serve --port 7790 --host 0.0.0.0`, open the board through the machine's network address, and expect a menu with only the two collapse rows, since a remote viewer has no write access.
+4. Serve with `./board serve --port 7790 --host 0.0.0.0` and open the board from another address, such as a second device or a proxy with its own source address, because the server gives its own machine write access through any address. Expect a menu with only the two collapse rows.
 5. Stop the server and remove `/tmp/lane-demo`.
 
 ## User Testing Guide
 
+*Rehearsed 2026-12-22: driven once, 2 steps corrected and re-driven.*
 *Needs you: Setup step 2, the board in your own terminal.*
 
 ### Setup
@@ -207,10 +212,10 @@ Confidence: high. Every part mirrors one that ships today. Untested: focus after
 
 1. Open http://localhost:7790/board.
 2. Press the ellipsis button at the right end of Todo's head. Expect Collapse other lanes, Collapse lane, a line and New ticket.
-3. Press Escape, then right-click the empty space under Todo's cards. Expect the same menu at the pointer.
+3. Press Escape, then right-click Todo's head. Expect the same menu at the pointer.
 4. Right-click the card LN-0001. Expect the card's menu alone.
-5. Press Escape, Tab to Todo's collapse button and press Shift+F10. Expect the lane's menu. Press Escape and expect focus back on the collapse button.
-6. In Todo's menu pick Collapse other lanes. Expect Todo open at the left edge, every other lane collapsed, and focus on Todo's ellipsis button.
+5. Press Escape. Focus is on the card, so press Shift+Tab until Todo's collapse button has it, then press Shift+F10. Expect the lane's menu. Press Escape and expect focus back on the collapse button. Do the same on New ticket at Todo's foot.
+6. In Todo's menu pick Collapse other lanes. Expect Todo open, every other lane collapsed, and focus on Todo's ellipsis button.
 7. Right-click the collapsed Done lane and pick Expand lane. Expect Done to open.
 8. Pick Collapse other lanes in Todo's menu, open it again and expect Show every lane as its first row. Pick it and expect every lane open.
 9. In In Progress's menu pick New ticket. Expect the New ticket modal with In Progress chosen. Close it.

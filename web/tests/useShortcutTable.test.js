@@ -52,7 +52,7 @@ describe('the shortcut table', () => {
       'New ticket',
       'Move between cards',
       'Move the focused card',
-      "Open the focused card's menu",
+      "Open the focused card's or lane's menu",
       'Open the focused ticket',
       'Close the ticket or a dialog',
       'Toggle the sidebar',
@@ -78,7 +78,7 @@ describe('the shortcut table', () => {
   });
 
   it('has no key on the menu row, so no handler of the table runs it', () => {
-    const row = visibleGroups(true)[0].rows.find((r) => r.label === "Open the focused card's menu");
+    const row = visibleGroups(true)[0].rows.find((r) => r.label === "Open the focused card's or lane's menu");
     expect(row.keys).toEqual(['Menu', 'or', 'Shift', 'F10']);
     expect(row).not.toHaveProperty('key');
     expect(row).not.toHaveProperty('action');
