@@ -1,9 +1,9 @@
 import { nextTick } from 'vue';
 
-/** The selector of the card drawn for a ticket code. */
+/** Builds the selector of the card drawn for a ticket code. */
 const cardSelector = (code) => `[data-card="${CSS.escape(code)}"]`;
 
-/** A button of the lane of a column, found from the lane's list of cards. */
+/** Finds a button in the lane of a column, starting from the lane's list of cards. */
 const laneButton = (column, selector) =>
   document
     .querySelector(`[data-column="${CSS.escape(column)}"]`)
@@ -23,7 +23,7 @@ const laneButton = (column, selector) =>
  *   function that focuses the fold button of a lane, and the function that focuses the button of a lane's menu.
  */
 export const useBoardFocus = () => {
-  // Focuses the card where it now is once the board has drawn it there.
+  /** Focuses the card where it now is once the board has drawn it there. */
   const focusCard = async (code) => {
     await nextTick();
     /** @type {HTMLElement | null} */
@@ -32,7 +32,7 @@ export const useBoardFocus = () => {
     el?.scrollIntoView({ block: 'nearest' });
   };
 
-  // Focuses the fold button of a lane, which stands in for a card the lane does not draw while it is collapsed.
+  /** Focuses the fold button of a lane, which stands in for a card the lane does not draw while it is collapsed. */
   const focusToggle = async (column) => {
     await nextTick();
     /** @type {HTMLElement | null | undefined} */
@@ -40,7 +40,7 @@ export const useBoardFocus = () => {
     el?.focus({ preventScroll: true });
   };
 
-  // Focuses the button that opens a lane's menu.
+  /** Focuses the button that opens a lane's menu. */
   const focusLaneActions = async (column) => {
     await nextTick();
     /** @type {HTMLElement | null | undefined} */

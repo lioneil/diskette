@@ -15,6 +15,7 @@ export const useBoardCount = () => {
   const { isInScope } = useBoardSprint();
 
   const columns = computed(() => all.value.filter((c) => !c.hidden));
+  /** Counts the tickets the board shows in a lane. */
   const countOf = (name) => tickets.value.filter((t) => t.column === name && isOnBoard(t) && isInScope(t)).length;
   const total = computed(() => columns.value.reduce((n, c) => n + countOf(c.name), 0));
 
