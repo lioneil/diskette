@@ -166,7 +166,7 @@ Confidence: high. Every part mirrors one that ships today. Untested: focus after
 1. Make the scratch project of the User Testing Guide's Setup and serve it in the foreground on port 7790.
 2. Drive the User Testing Guide's Walkthrough in headless Chrome at 1440 px in both themes.
 3. Repeat at 390 px, and expect `document.documentElement.scrollWidth` to equal the window's width.
-4. Serve with `./board serve --port 7790 --host 0.0.0.0`, open the board through the machine's network address, and expect a menu with only the two collapse rows, since a remote viewer has no write access.
+4. Serve with `./board serve --port 7790 --host 0.0.0.0` and open the board from another address, such as a second device or a proxy with its own source address, because the server gives its own machine write access through any address. Expect a menu with only the two collapse rows.
 5. Stop the server and remove `/tmp/lane-demo`.
 
 ## User Testing Guide
@@ -210,9 +210,9 @@ Confidence: high. Every part mirrors one that ships today. Untested: focus after
 
 1. Open http://localhost:7790/board.
 2. Press the ellipsis button at the right end of Todo's head. Expect Collapse other lanes, Collapse lane, a line and New ticket.
-3. Press Escape, then right-click the empty space under Todo's cards. Expect the same menu at the pointer.
+3. Press Escape, then right-click Todo's head. Expect the same menu at the pointer.
 4. Right-click the card LN-0001. Expect the card's menu alone.
-5. Press Escape, Tab to Todo's collapse button and press Shift+F10. Expect the lane's menu. Press Escape and expect focus back on the collapse button.
+5. Press Escape. Focus is on the card, so press Shift+Tab until Todo's collapse button has it, then press Shift+F10. Expect the lane's menu. Press Escape and expect focus back on the collapse button. Do the same on New ticket at Todo's foot.
 6. In Todo's menu pick Collapse other lanes. Expect Todo open, every other lane collapsed, and focus on Todo's ellipsis button.
 7. Right-click the collapsed Done lane and pick Expand lane. Expect Done to open.
 8. Pick Collapse other lanes in Todo's menu, open it again and expect Show every lane as its first row. Pick it and expect every lane open.

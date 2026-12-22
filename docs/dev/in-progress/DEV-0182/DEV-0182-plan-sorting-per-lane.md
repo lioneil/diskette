@@ -171,7 +171,7 @@ Confidence: high. Rejected: a sort stored in the config, since a sort is one per
 1. Make the scratch project of the User Testing Guide's Setup, remove the `resolved:` line from LN-0007's ticket file, and serve the board in the foreground on port 7790. Expect Done to list LN-0006, LN-0005, LN-0007 after "Show all done".
 2. Drive the User Testing Guide's Walkthrough in headless Chrome at 1440 px in both themes and at 390 px, reading the live region after each pick.
 3. Set the storage key `diskette.board.lane-sorts` to `not json`, reload, and expect Done in Recently done, Todo in the board's sort, and no console error.
-4. Serve with `--host 0.0.0.0`, open the board through the machine's network address, and expect Sort by to work and a drag to do nothing.
+4. Serve with `./board serve --port 7790 --host 0.0.0.0` and open the board from another address, such as a second device or a proxy with its own source address, because the server gives its own machine write access through any address. Expect Sort by to work and a drag to do nothing.
 5. Stop the server and remove `/tmp/lane-demo`.
 
 ## User Testing Guide

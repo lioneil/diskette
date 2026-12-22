@@ -44,7 +44,7 @@ Settled at the design review on 2026-12-22:
 - AC-9: When the user picks Show every lane, the board shall open every lane. (US-4)
 - AC-10: When the user picks New ticket, the board shall open the New ticket modal with that lane as its column. (US-5)
 - AC-11: While the board has no write access, the menu shall leave out the separator and New ticket. (US-6)
-- AC-12: When the user presses Escape in the menu, the board shall close it and return focus to the control that had it. (US-3)
+- AC-12: When the user presses Escape in the menu, the board shall close it and return focus to the control the menu was opened from, or to the lane's own button after a right click. (US-3)
 - AC-13: When a pick opens or collapses lanes, focus shall go to the lane's actions button, or to its Expand button when the lane is now collapsed. (US-3)
 - AC-14: When the user picks Collapse other lanes or Show every lane, the board shall announce "Showing only <Lane>" or "Showing every lane". (US-4)
 - AC-15: While the window is 760 px wide or less, the menu shall open as a bottom sheet. (US-7)
@@ -102,3 +102,4 @@ No new test file. The existing tests for the lane and for `useColumnNavigation` 
 - 2026-12-22, review: AC-4 changed from "in a lane's head" to "in a lane's head or foot". The browser opens the menu from the foot's buttons as well, and focus did not return to them.
 - 2026-12-22, review: AC-17 added. With one lane shown there are no other lanes to collapse, and the item only announced.
 - 2026-12-22, review: AC-18 added. The ticket asks for reduced motion, and a smooth scroll set in script ignores the stylesheet's rule.
+- 2026-12-22, review: AC-12 changed from "return focus to the control that had it" to "return focus to the control the menu was opened from, or to the lane's own button after a right click". The board's other context menus do the same after a right click.
