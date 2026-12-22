@@ -12,10 +12,12 @@ import IconEyeOff from '@/components/icons/IconEyeOff.vue';
 import IconPlus from '@/components/icons/IconPlus.vue';
 import KanbanCard from './KanbanCard.vue';
 import LaneMenu from './LaneMenu.vue';
+import LaneSortButton from './LaneSortButton.vue';
 import List from '@/components/containers/List.vue';
 import ListItem from '@/components/containers/ListItem.vue';
 import StatusDot from '@/components/feedback/StatusDot.vue';
 import { useBoard } from '@/composables/useBoard.js';
+import { useBoardView } from '@/composables/useBoardView.js';
 import { useComponentElement } from '@/composables/useComponentElement.js';
 import { useContextMenu } from '@/composables/useContextMenu.js';
 import { useDoneLane } from '@/composables/useDoneLane.js';
@@ -48,6 +50,7 @@ const emit = defineEmits(['toggle']);
 
 const { columnDot, columnTitle } = useBoard();
 const { canWrite } = useMeta();
+const { laneSort } = useBoardView();
 const { open } = useNewTicketModal();
 
 const title = computed(() => columnTitle(props.column.name));
@@ -92,6 +95,7 @@ const { onContextmenu, onKeydown } = useContextMenu(menu, anchor, '[data-card]')
         :aria-label="windowed ? `${column.tickets.length} of ${column.total} ${lane} tickets shown` : undefined"
         >{{ windowed ? `${column.tickets.length} of ${column.total}` : column.tickets.length }}</Block
       >
+      <LaneSortButton v-if="!collapsed && laneSort(column.name)" :name="column.name" :title="title" />
       <Button
         ref="fold"
         icon

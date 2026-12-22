@@ -1,4 +1,5 @@
 import { computed, nextTick, toValue } from 'vue';
+import IconArrowUpDown from '@/components/icons/IconArrowUpDown.vue';
 import IconChevronsLeftRight from '@/components/icons/IconChevronsLeftRight.vue';
 import IconFoldHorizontal from '@/components/icons/IconFoldHorizontal.vue';
 import IconPlus from '@/components/icons/IconPlus.vue';
@@ -7,13 +8,14 @@ import { useAnnounce } from '@/composables/useAnnounce.js';
 import { useBoardFocus } from '@/composables/useBoardFocus.js';
 import { useBoardView } from '@/composables/useBoardView.js';
 import { useLaneScroll } from '@/composables/useLaneScroll.js';
+import { useLaneSort } from '@/composables/useLaneSort.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { useNewTicketModal } from '@/composables/useNewTicketModal.js';
 
 /**
  * The menu of a board lane, the same from its ⋯ button and from the context menu gestures: Collapse other lanes (Show
- * every lane while this one is the only one open, and left out on a board with a single lane), Collapse or Expand lane
- * and, for a viewer with write access, New ticket.
+ * every lane while this one is the only one open, and left out on a board with a single lane), Collapse or Expand lane,
+ * Sort by with its submenu and, for a viewer with write access, New ticket.
  *
  * @param {import('vue').MaybeRefOrGetter<string>} name - The lane's column name.
  * @param {import('vue').MaybeRefOrGetter<string>} title - The lane's shown title.
@@ -30,6 +32,7 @@ export const useLaneMenu = (name, title) => {
   const { focusToggle, focusLaneActions } = useBoardFocus();
   const { open: openNewTicket } = useNewTicketModal();
   const { scrollToLane } = useLaneScroll();
+  const { items: sortRows, pick: pickSort } = useLaneSort(name, title);
 
   const isCollapsed = computed(() => collapsed.has(toValue(name)));
 
@@ -38,6 +41,13 @@ export const useLaneMenu = (name, title) => {
     /** @type {import('@/composables/useDropMenu.js').MenuItem[]} */
     const list = [
       { key: 'fold', label: isCollapsed.value ? 'Expand lane' : 'Collapse lane', icon: IconChevronsLeftRight },
+      {
+        key: 'sort',
+        label: 'Sort by',
+        icon: IconArrowUpDown,
+        submenu: sortRows.value,
+        submenuLabel: `Sort ${toValue(title)} by`,
+      },
     ];
     // A board with a single lane has no other lanes to collapse.
     if (viewColumns.value.length > 1) {
@@ -67,6 +77,11 @@ export const useLaneMenu = (name, title) => {
 
   /** Runs the picked item on the lane. */
   const pick = (key) => {
+    // A sort moves focus only when it must, and waits a tick for that itself.
+    if (key.startsWith('sort:')) {
+      pickSort(key);
+      return;
+    }
     const column = toValue(name);
     // The menu returns focus to its opener right after this call, so the pick runs a tick later: the focus it moves
     // then stays, and the New ticket modal remembers the opener as the control to return to.
