@@ -159,7 +159,7 @@ Confidence: high. Every part mirrors one that ships today. Untested: focus after
   ```
 
 - [x] **Feature** · N/A: no server or API change.
-- [ ] **Verification** · Spec VP-1, VP-2, VP-3 and VP-4.
+- [x] **Verification** · Spec VP-1, VP-2, VP-3 and VP-4.
 
 ##### Manual *(covers VP-1, VP-2, VP-3, VP-4)*
 
@@ -171,6 +171,7 @@ Confidence: high. Every part mirrors one that ships today. Untested: focus after
 
 ## User Testing Guide
 
+*Rehearsed 2026-12-22: driven once, 2 steps corrected and re-driven.*
 *Needs you: Setup step 2, the board in your own terminal.*
 
 ### Setup
