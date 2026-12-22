@@ -3,9 +3,11 @@
  * A lane's menu and the button that opens it. A collapsed lane draws no button, and its menu still opens through
  * `show`.
  */
-import { computed, useTemplateRef } from 'vue';
+import { useTemplateRef } from 'vue';
 import DropMenu from '@/components/containers/DropMenu.vue';
 import OverflowButton from '@/components/controls/OverflowButton.vue';
+import { useComponentElement } from '@/composables/useComponentElement.js';
+import { useDropMenuHandle } from '@/composables/useDropMenuHandle.js';
 import { useLaneMenu } from '@/composables/useLaneMenu.js';
 
 const props = defineProps({
@@ -23,9 +25,7 @@ const { items, pick } = useLaneMenu(
 );
 const menu = useTemplateRef('menu');
 const more = useTemplateRef('more');
-const show = computed(() => menu.value?.show);
-const button = computed(() => more.value?.$el ?? null);
-defineExpose({ show, button });
+defineExpose({ ...useDropMenuHandle(menu), button: useComponentElement(more) });
 </script>
 
 <template>
