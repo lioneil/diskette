@@ -20,16 +20,27 @@ const isShowingAll = ref(false);
 const windowStart = (now) => now - DAYS * DAY;
 
 /**
+ * The time a ticket was resolved.
+ *
+ * @param {{ resolved?: string }} ticket - The ticket to read.
+ * @returns {number} The resolved time in milliseconds, or NaN when the ticket has no readable one. A bare date counts
+ *   from local midnight.
+ */
+const resolvedAt = (ticket) => {
+  const value = ticket.resolved ?? '';
+  const day = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  return day ? new Date(Number(day[1]), Number(day[2]) - 1, Number(day[3])).getTime() : Date.parse(value);
+};
+
+/**
  * Whether a ticket was resolved at or after the start of the window.
  *
  * @param {{ resolved?: string }} ticket - The ticket to test.
  * @param {number} start - The start of the window in milliseconds.
- * @returns {boolean} False when the ticket has no readable resolved time. A bare date counts from local midnight.
+ * @returns {boolean} False when the ticket has no readable resolved time.
  */
 const isRecent = (ticket, start) => {
-  const value = ticket.resolved ?? '';
-  const day = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
-  const at = day ? new Date(Number(day[1]), Number(day[2]) - 1, Number(day[3])).getTime() : Date.parse(value);
+  const at = resolvedAt(ticket);
   return !Number.isNaN(at) && at >= start;
 };
 
@@ -40,7 +51,8 @@ const isRecent = (ticket, start) => {
  *   isShowingAll: import('vue').Ref<boolean>,
  *   DAYS: number,
  *   windowStart: (now: number) => number,
+ *   resolvedAt: (ticket: { resolved?: string }) => number,
  *   isRecent: (ticket: { resolved?: string }, start: number) => boolean,
- * }} The show all flag, the day count, and the two window calls.
+ * }} The show all flag, the day count, the two window calls, and the function that reads when a ticket was resolved.
  */
-export const useDoneWindow = () => ({ isShowingAll, DAYS, windowStart, isRecent });
+export const useDoneWindow = () => ({ isShowingAll, DAYS, windowStart, resolvedAt, isRecent });
