@@ -26,7 +26,7 @@ func (a *app) findCmd() *cobra.Command {
 			if a.json {
 				return a.printJSON(map[string]string{"code": t.Code, "column": t.Column, "path": t.Path})
 			}
-			fmt.Fprintf(a.stdout, "%s\t%s\n", t.Column, t.Path)
+			fmt.Fprintf(a.stdout, "%s\t%s\n", paintFor(a.stdout).paint(columnStyle(s.Config(), t.Column), t.Column), t.Path)
 			return nil
 		},
 	}

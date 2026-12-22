@@ -5,7 +5,6 @@ import (
 	"io"
 	"strconv"
 	"strings"
-	"text/tabwriter"
 
 	"github.com/spf13/cobra"
 
@@ -37,29 +36,28 @@ func (a *app) showCmd() *cobra.Command {
 			if t.Points != nil {
 				points = strconv.Itoa(*t.Points)
 			}
-			w := tabwriter.NewWriter(a.stdout, 0, 0, 2, ' ', 0)
-			for _, field := range [][2]string{
-				{"code", t.Code}, {"title", t.Title}, {"status", t.Column}, {"type", t.Type}, {"priority", t.Priority},
-				{"assignee", t.Assignee}, {"reporter", t.Reporter}, {"labels", strings.Join(t.Labels, ", ")}, {"points", points},
-				{"due", t.Due}, {"parent", t.Parent}, {"sprint", t.Sprint}, {"created", t.Created}, {"updated", t.Updated}, {"resolved", t.Resolved},
-				{"path", t.Path}, {"hash", t.Hash},
-			} {
-				if field[1] != "" {
-					fmt.Fprintf(w, "%s\t%s\n", field[0], field[1])
-				}
+			p := paintFor(a.stdout)
+			fields := []field{
+				{"code", t.Code, bold}, {"title", t.Title, ""}, {"status", t.Column, columnStyle(s.Config(), t.Column)}, {"type", t.Type, ""},
+				{"priority", t.Priority, priorityStyle(t.Priority)}, {"assignee", t.Assignee, ""}, {"reporter", t.Reporter, ""},
+				{"labels", strings.Join(t.Labels, ", "), ""}, {"points", points, ""}, {"due", t.Due, ""}, {"parent", t.Parent, bold},
+				{"sprint", t.Sprint, bold}, {"created", t.Created, ""}, {"updated", t.Updated, ""}, {"resolved", t.Resolved, ""},
+				{"path", t.Path, ""}, {"hash", t.Hash, ""},
 			}
 			for _, l := range d.Links {
-				fmt.Fprintf(w, "%s\t%s\n", strings.ReplaceAll(l.Kind, "-", " "), strings.TrimSpace(l.Code+" "+l.Title))
+				// Only the code of a link is bold, so it is painted here and the title stays plain.
+				value := p.paint(bold, l.Code) + strings.TrimPrefix(strings.TrimSpace(l.Code+" "+l.Title), l.Code)
+				fields = append(fields, field{strings.ReplaceAll(l.Kind, "-", " "), value, ""})
 			}
 			for _, doc := range d.Docs {
-				fmt.Fprintf(w, "%s\t%s\n", doc.Kind, doc.Path)
+				fields = append(fields, field{doc.Kind, doc.Path, ""})
 			}
-			if err := w.Flush(); err != nil {
+			if err := writeFields(a.stdout, fields); err != nil {
 				return err
 			}
 			fmt.Fprintf(a.stdout, "\n%s", t.Body)
 			if len(d.Comments) > 0 {
-				fmt.Fprint(a.stdout, "\nComments\n")
+				fmt.Fprintf(a.stdout, "\n%s\n", p.paint(yellow, "Comments"))
 				writeComments(a.stdout, d.Comments)
 			}
 			return nil
@@ -83,11 +81,12 @@ func writeComments(w io.Writer, comments []api.Comment) {
 			top = append(top, c)
 		}
 	}
+	p := paintFor(w)
 	var print func(cs []api.Comment, depth int)
 	print = func(cs []api.Comment, depth int) {
 		pad := strings.Repeat("  ", depth)
 		for _, c := range cs {
-			fmt.Fprintf(w, "\n%s%s  %s  %s\n", pad, c.Author, c.Created, c.ID)
+			fmt.Fprintf(w, "\n%s%s  %s  %s\n", pad, p.paint(bold, c.Author), p.paint(dim, c.Created), p.paint(dim, c.ID))
 			for _, line := range strings.Split(strings.TrimRight(c.Body, "\n"), "\n") {
 				fmt.Fprintf(w, "%s%s\n", pad, line)
 			}

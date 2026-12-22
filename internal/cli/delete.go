@@ -33,20 +33,23 @@ func (a *app) deleteCmd() *cobra.Command {
 				if a.json {
 					return a.printJSON(t)
 				}
-				fmt.Fprintf(a.stdout, "archived %s\n", t.Code)
+				a.info("archived " + paintFor(a.stdout).paint(bold, t.Code))
 				return nil
 			}
 			if _, err := s.Get(code); err != nil {
 				return err
 			}
+			p := paintFor(a.stdout)
 			if !yes {
 				if a.json {
 					return fail.New(fail.Validation, "delete --hard with --json needs --yes", "")
 				}
-				fmt.Fprintf(a.stdout, "Delete %s and its folder? [y/N] ", code)
+				fmt.Fprintf(a.stdout, "%s %s ", p.paint(green, "Delete "+code+" and its folder?"), p.paint(yellow, "[y/N]"))
 				line, _ := bufio.NewReader(a.stdin).ReadString('\n')
+				// The question is not a block, so the next block needs a blank line above it.
+				a.badged = false
 				if answer := strings.ToLower(strings.TrimSpace(line)); answer != "y" && answer != "yes" {
-					fmt.Fprintf(a.stdout, "kept %s\n", code)
+					a.info("kept " + p.paint(bold, code))
 					return nil
 				}
 			}
@@ -56,7 +59,7 @@ func (a *app) deleteCmd() *cobra.Command {
 			if a.json {
 				return a.printJSON(map[string]string{"deleted": code})
 			}
-			fmt.Fprintf(a.stdout, "deleted %s\n", code)
+			a.info("deleted " + p.paint(bold, code))
 			return nil
 		},
 	}

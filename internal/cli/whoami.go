@@ -49,9 +49,10 @@ func (a *app) whoamiCmd() *cobra.Command {
 				a.whoamiWarn(s, me)
 				return a.printJSON(me)
 			}
-			line := fmt.Sprintf("%s (%s)", me.Handle, me.Name)
+			p := paintFor(a.stdout)
+			line := fmt.Sprintf("%s (%s)", p.paint(bold, me.Handle), me.Name)
 			if phrase := whoamiSources[me.Source]; phrase != "" {
-				line += ", " + phrase
+				line += ", " + p.paint(dim, phrase)
 			}
 			fmt.Fprintln(a.stdout, line)
 			a.whoamiWarn(s, me)

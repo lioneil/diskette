@@ -62,22 +62,23 @@ func (a *app) writeProblems(problems []api.Problem) error {
 		}
 		return a.printJSON(problems)
 	}
+	paint := paintFor(a.stdout).paint
 	left := 0
 	for _, p := range problems {
 		where := p.Code
 		if where == "" && len(p.Paths) > 0 {
 			where = p.Paths[0]
 		}
-		line := p.Kind + "  " + where + "  " + p.Message
+		line := paint(yellow, p.Kind) + "  " + paint(bold, where) + "  " + p.Message
 		if p.Fixed {
-			line = "fixed " + line
+			line = paint(green, "fixed") + " " + line
 		} else {
 			left++
 		}
 		fmt.Fprintln(a.stdout, line)
 	}
 	if left == 0 {
-		fmt.Fprintln(a.stdout, "no problems")
+		fmt.Fprintln(a.stdout, paint(green, "no problems"))
 	}
 	return nil
 }

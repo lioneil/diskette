@@ -30,10 +30,12 @@ func (a *app) importCmd() *cobra.Command {
 			if a.json {
 				return a.printJSON(r)
 			}
-			fmt.Fprintf(a.stdout, "imported %s into %s\n", count(r.Tickets, "ticket"), r.Root)
+			a.info(fmt.Sprintf("imported %s into %s", count(r.Tickets, "ticket"), r.Root))
+			var lines [][2]string
 			for _, path := range r.Left {
-				fmt.Fprintf(a.stdout, "left in place: %s\n", path)
+				lines = append(lines, [2]string{"left in place", path})
 			}
+			a.details(lines)
 			return a.writeProblems(r.Problems)
 		},
 	}

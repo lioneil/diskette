@@ -33,7 +33,7 @@ An epic with tickets follows them through the columns: it stays in the first col
 			if a.json {
 				return a.printJSON(t)
 			}
-			fmt.Fprintf(a.stdout, "%s\t%s\n", t.Code, t.Path)
+			fmt.Fprintf(a.stdout, "%s\t%s\n", paintFor(a.stdout).paint(bold, t.Code), t.Path)
 			return nil
 		},
 	}
