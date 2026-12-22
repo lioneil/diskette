@@ -45,6 +45,10 @@ func (s *Server) refresh() error {
 	}
 	seen := make(map[string]folder, len(dirs))
 	for _, dir := range dirs {
+		// A second folder of a code may hold only what a branch switch left behind, so the one with the ticket counts.
+		if _, ok := seen[filepath.Base(dir)]; ok && !store.HoldsTicket(dir) {
+			continue
+		}
 		seen[filepath.Base(dir)] = fingerprint(dir)
 	}
 	last := s.folders

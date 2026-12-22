@@ -1,7 +1,9 @@
 package domain
 
 import (
+	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"slices"
@@ -90,10 +92,20 @@ func (s *Service) move(code, column string, pos *int) error {
 	}
 
 	path := t.Path
+	moves := mdlink.Moves{}
 	if cross {
 		if err := os.MkdirAll(filepath.Dir(target), 0o755); err != nil {
 			return err
 		}
+		absorbed, err := absorb(target, filepath.Dir(t.Path))
+		if err != nil {
+			return err
+		}
+		// An absorbed file ends where it started, so its links are not read as links from the ticket's old folder.
+		for _, file := range absorbed {
+			moves[file] = file
+		}
+		moves[filepath.Dir(t.Path)] = target
 		if err := store.Rename(filepath.Dir(t.Path), target); err != nil {
 			return err
 		}
@@ -110,7 +122,7 @@ func (s *Service) move(code, column string, pos *int) error {
 		}
 	}
 	if cross {
-		s.rewriteLinks(mdlink.Moves{filepath.Dir(t.Path): target})
+		s.rewriteLinks(moves)
 	}
 	return nil
 }
@@ -128,7 +140,9 @@ type pendingWrite struct {
 func (s *Service) prepareRelocate(t *store.Ticket, column string) (string, error) {
 	target := filepath.Join(s.cfg.TicketsDir(), column, t.Code)
 	if _, err := os.Stat(target); err == nil {
-		return "", fail.New(fail.Validation, t.Code+" already has a folder in "+column, "")
+		if err := s.checkLeftover(t, target); err != nil {
+			return "", err
+		}
 	}
 	d := t.Doc
 	switch from, to := s.cfg.IsResolved(t.Column), s.cfg.IsResolved(column); {
@@ -139,6 +153,73 @@ func (s *Service) prepareRelocate(t *store.Ticket, column string) (string, error
 	}
 	d.SetTime("updated", s.stamp())
 	return target, nil
+}
+
+// checkLeftover refuses a move to target, a folder that exists, unless it holds only files git ignores, left there by
+// a branch switch, none of which has the path of a file in the ticket's own folder.
+func (s *Service) checkLeftover(t *store.Ticket, target string) error {
+	column := filepath.Base(filepath.Dir(target))
+	if store.HoldsTicket(target) || !store.OnlyIgnored(s.cfg.Dir, target) {
+		return fail.New(fail.Validation, t.Code+" already has a folder in "+column, "run diskette doctor --fix")
+	}
+	own := filepath.Dir(t.Path)
+	return eachFile(target, func(rel string) error {
+		if _, err := os.Lstat(filepath.Join(own, rel)); !errors.Is(err, fs.ErrNotExist) {
+			return fail.New(fail.Validation, fmt.Sprintf("%s has %s in both %s and %s", t.Code, filepath.ToSlash(rel), t.Column, column), "rename or delete one of the two files, then move the ticket again")
+		}
+		return nil
+	})
+}
+
+// absorb moves the files of target into the ticket's own folder and deletes the emptied target, so the ticket's folder
+// can take its place. It returns the paths the files had in target. A target that does not exist is no error, and one
+// that gains a file meanwhile is kept and fails the move.
+func absorb(target, own string) ([]string, error) {
+	if _, err := os.Stat(target); errors.Is(err, fs.ErrNotExist) {
+		return nil, nil
+	}
+	var absorbed []string
+	err := eachFile(target, func(rel string) error {
+		dest := filepath.Join(own, rel)
+		if err := os.MkdirAll(filepath.Dir(dest), 0o755); err != nil {
+			return err
+		}
+		absorbed = append(absorbed, filepath.Join(target, rel))
+		return store.Rename(filepath.Join(target, rel), dest)
+	})
+	if err != nil {
+		return nil, err
+	}
+	var folders []string
+	err = filepath.WalkDir(target, func(path string, d fs.DirEntry, err error) error {
+		if err == nil && d.IsDir() {
+			folders = append(folders, path)
+		}
+		return err
+	})
+	if err != nil {
+		return nil, err
+	}
+	for _, folder := range slices.Backward(folders) {
+		if err := os.Remove(folder); err != nil {
+			return nil, err
+		}
+	}
+	return absorbed, nil
+}
+
+// eachFile calls do with the path of every file below folder, relative to it, and stops at the first error.
+func eachFile(folder string, do func(rel string) error) error {
+	return filepath.WalkDir(folder, func(path string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return err
+		}
+		rel, err := filepath.Rel(folder, path)
+		if err != nil {
+			return err
+		}
+		return do(rel)
+	})
 }
 
 // rankStep is the gap between the ranks Diskette assigns, so a ticket dropped between two others usually fits without
