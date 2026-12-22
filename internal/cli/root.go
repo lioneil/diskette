@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"slices"
 	"strings"
 	"unicode"
 
@@ -45,6 +46,10 @@ func Execute(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		SilenceUsage:  true,
 	}
 	root.Version = Version
+	// NO_COLOR is what every reader of color checks, and a process diskette starts inherits it.
+	if wantsNoColor(args) {
+		os.Setenv("NO_COLOR", "1")
+	}
 	root.SetVersionTemplate("diskette " + paintFor(stdout).paint(green, "{{.Version}}") + "\n")
 	// Every command inherits the help function. It follows cobra's default one, with the usage text painted, and is not
 	// set without color, so plain help stays cobra's own.
@@ -65,18 +70,26 @@ func Execute(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	// Tab offers file names only where a command takes a path, which names its own completion.
 	root.CompletionOptions.SetDefaultShellCompDirective(cobra.ShellCompDirectiveNoFileComp)
 	root.PersistentFlags().BoolVar(&a.json, "json", false, "print JSON")
+	root.PersistentFlags().StringArrayP("dir", "C", nil, "run as if started in `dir`")
+	root.PersistentFlags().Bool("no-color", false, "print without color, as NO_COLOR=1 does")
+	completeFlag(root, "dir", completeFolder)
+	// The folders are entered once cobra has checked the flags and arguments, and not for --help or --version.
+	root.PersistentPreRunE = func(c *cobra.Command, _ []string) error {
+		// __complete parses no flags of its own, so the list is empty there and projectConfig enters the folders.
+		dirs, _ := c.Flags().GetStringArray("dir")
+		return enterFolders(dirs)
+	}
 	root.SetFlagErrorFunc(func(c *cobra.Command, err error) error {
 		return fail.New(fail.Validation, err.Error(), "run "+c.CommandPath()+" --help")
 	})
 	root.AddCommand(a.initCmd(), a.newCmd(), a.showCmd(), a.findCmd(), a.editCmd(), a.moveCmd(), a.deleteCmd(), a.listCmd(), a.whoamiCmd(), a.teamCmd(), a.commentCmd(), a.linkCmd(), a.unlinkCmd(), a.docCmd(), a.sprintCmd(), a.reindexCmd(), a.renumberCmd(), a.doctorCmd(), a.checkCmd(), a.importCmd(), a.serveCmd(), a.upCmd(), a.boardsCmd(), a.downCmd(), a.forgetCmd(), a.trayCmd(), a.mcpCmd(), a.sequenceCmd(), a.selfUpdateCmd(), a.releaseCheckCmd())
-	root.SetArgs(args)
+	root.SetArgs(completionArgs(args))
 	root.SetIn(stdin)
 	root.SetOut(stdout)
 	root.SetErr(stderr)
 	// A shell runs diskette completion each time it starts, which is no moment to look for a release. Find cannot tell:
 	// cobra adds that command only as it runs, so Find gives root.
-	startup := len(args) > 0 && args[0] == "completion"
-	if c, _, err := root.Find(args); err == nil && !startup {
+	if c, _, err := root.Find(args); err == nil && !(c == root && slices.Contains(args, "completion")) {
 		a.startReleaseCheck(c)
 	}
 	if err := root.Execute(); err != nil {

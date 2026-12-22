@@ -5,11 +5,12 @@ priority: Medium
 assignee: lioneil
 reporter: lioneil
 labels: [cli]
-points: 2
+points: 3
 created: 2026-12-16T10:06:23+08:00
-updated: 2026-12-16T10:07:46+08:00
+updated: 2026-12-23T01:36:16+08:00
 sprint: SPRINT-0010
 rank: 227328
+resolved: 2026-12-23T01:36:16+08:00
 ---
 
 ### Goal

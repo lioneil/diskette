@@ -437,9 +437,16 @@ diskette --help
 diskette new --help
 ```
 
-On a terminal, the help and the output of the commands are colored. A pipe or a file gets plain text, and `NO_COLOR` set to any non-empty value turns color off:
+`-C <dir>`, or `--dir <dir>`, runs any command as if it started in that folder, and relative paths such as the file for `--body-file` are read from there:
 
 ```bash
+diskette -C ~/projects/shop list
+```
+
+On a terminal, the help and the output of the commands are colored. A pipe or a file gets plain text. `--no-color` turns color off for one run, and so does `NO_COLOR` set to any non-empty value:
+
+```bash
+diskette --no-color list
 NO_COLOR=1 diskette list
 ```
 
