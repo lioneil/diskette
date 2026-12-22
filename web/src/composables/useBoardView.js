@@ -133,8 +133,7 @@ const { meta } = useMeta();
 const laneStorage = useFolderStorage(PREFERENCES.lanes);
 let lanesRestored = false;
 
-// Only the lanes the project still has are written, so a column removed and added again starts expanded and with its
-// default sort.
+/** Saves the names of the collapsed lanes the project still has. */
 const saveLanes = () => {
   const names = columns.value.filter((c) => collapsed.has(c.name)).map((c) => c.name);
   if (lanesRestored) laneStorage.saveFolder(meta.value?.dir, names);
