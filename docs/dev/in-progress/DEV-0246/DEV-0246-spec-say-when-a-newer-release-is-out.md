@@ -31,7 +31,7 @@ At most once a day, a diskette command run in a terminal asks GitHub which relea
 - AC-3: While the stored latest release is newer than the running version, the About modal shall show `Diskette <latest> is out: run diskette self-update` under the version, read again each time the modal opens. (US-2)
 - AC-4: When a command runs in a terminal and the last check started 24 hours ago or more, or never, diskette shall record the time and ask for the latest release once, in a process the command does not wait for. (US-1, US-3)
 - AC-5: While the last check started less than 24 hours ago, diskette shall make no request. (US-3)
-- AC-6: If the request fails or takes more than 2 seconds, then diskette shall print nothing and keep the stored answer. (US-3)
+- AC-6: If the request fails or takes more than 30 seconds, then diskette shall print nothing and keep the stored answer. (US-3)
 - AC-7: While the version is `dev`, or `CI` or `DISKETTE_NO_UPDATE_CHECK` is set to a value that is not empty, diskette shall make no request and show no notice, in the About modal too. (US-4, US-5)
 - AC-8: While stderr is not a terminal, diskette shall make no request and print no notice. (US-5)
 - AC-9: When `diskette mcp` runs, diskette shall make no request and print no notice. (US-5)
@@ -77,4 +77,4 @@ The README's Installation section describes the notice and `DISKETTE_NO_UPDATE_C
 
 ## Amendments
 
-None yet.
+- 2026-12-22, implementation: AC-6 changed from "takes more than 2 seconds" to "takes more than 30 seconds". GitHub redirects the request twice, which took 2.7 seconds on the first real run, so a 2-second limit stored no answer. The request has its own process, so the longer limit delays nothing.

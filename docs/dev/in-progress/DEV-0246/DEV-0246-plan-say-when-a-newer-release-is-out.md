@@ -9,7 +9,7 @@
 ## Global constraints
 
 - The notice is `diskette <latest> is out: run diskette self-update`, on stderr.
-- One request per 24 hours, 2 seconds at most, and every failure is silent.
+- One request per 24 hours, 30 seconds at most, and every failure is silent.
 - Nothing happens for a `dev` build, with `CI` or `DISKETTE_NO_UPDATE_CHECK` set, for `diskette mcp`, or in the terminal output when stderr is not a terminal.
 - No test is added: the notice is not critical business logic. The existing meta tests take the new field.
 
