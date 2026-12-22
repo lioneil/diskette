@@ -112,9 +112,9 @@ Confidence: high. Rejected: a sort stored in the config, since a sort is one per
 - Consumes: `laneSort(name)`, `setLaneSort(name, field)`; `focusLaneActions(column): Promise<void>` in `useBoardFocus.js`; `useBoardSort().sortItems`, rows of `{ key, label, checked }`.
 - Produces: `useLaneSort(name, title)` returning `{ items: ComputedRef<MenuItem[]>, label: ComputedRef<string | null>, pick: (key: string) => void }`. Row keys are `sort:board`, `sort:manual`, `sort:priority`, `sort:code`, `sort:updated` and `sort:resolved`, so the lane menu can tell them from its own.
 
-- [ ] **Step 1: Write `useLaneSort`.** Each row has `role: 'menuitemradio'` and `checked`. `sort:resolved` is listed for a resolved column only. `pick` sets the sort, announces it and, when the lane now follows the board, focuses the actions button on the next tick.
-- [ ] **Step 2: Add Sort by to `useLaneMenu`** after `fold`: key `sort`, `IconArrowUpDown`, `submenu` the rows, `submenuLabel` "Sort <title> by". Picks that start with `sort:` go to `useLaneSort`.
-- [ ] **Step 3: Write `LaneSortButton.vue`:**
+- [x] **Step 1: Write `useLaneSort`.** Each row has `role: 'menuitemradio'` and `checked`. `sort:resolved` is listed for a resolved column only. `pick` sets the sort, announces it and, when the lane now follows the board, focuses the actions button on the next tick.
+- [x] **Step 2: Add Sort by to `useLaneMenu`** after `fold`: key `sort`, `IconArrowUpDown`, `submenu` the rows, `submenuLabel` "Sort <title> by". Picks that start with `sort:` go to `useLaneSort`.
+- [x] **Step 3: Write `LaneSortButton.vue`:**
 
   ```
   DropMenu (items, role="menuitemradio", keep-open=false, aria-label="Sort <title> by", @pick)
@@ -124,9 +124,9 @@ Confidence: high. Rejected: a sort stored in the config, since a sort is one per
   ```
 
   Its color is `var(--accent)`. The closed button's arrow keys do nothing, so `keys` is not bound.
-- [ ] **Step 4: Place it in `KanbanColumn.vue`** after the count, with `v-if` on an open lane whose `label` is not null.
-- [ ] **Step 5: Run** `cd web && npx vitest run tests/KanbanColumn.test.js` and expect it to pass.
-- [ ] **Step 6: Commit.** `feat(web): pick a lane's sort from its menu`
+- [x] **Step 4: Place it in `KanbanColumn.vue`** after the count, with `v-if` on an open lane whose `label` is not null.
+- [x] **Step 5: Run** `cd web && npx vitest run tests/KanbanColumn.test.js` and expect it to pass.
+- [x] **Step 6: Commit.** `feat(web): pick a lane's sort from its menu`
 
 **Covered by:** User Testing Guide steps 3 to 7.
 
