@@ -53,6 +53,7 @@ Settled at the design review on 2026-12-22:
 - AC-17: When a pick removes the lane's sort button, focus shall go to the lane's actions button. (US-7)
 - AC-18: While the board has no write access, a viewer shall still be able to sort lanes. (US-1)
 - AC-19: The board shall write no ticket file when a sort changes. (US-1)
+- AC-20: The lane's head shall show the ticket count as a badge right after the lane's title, with the buttons at the end of the head. (US-3)
 
 ## Design
 
@@ -94,7 +95,7 @@ No new test file. Existing tests change where a shared signature does. The sort 
 - **Expectations:** Done opens newest first, with the ticket that has no done time last.
 - **Verified when:** the order matches, and a ticket moved to Done from the CLI appears at the top.
 
-### VP-3: The head's button (covers AC-8, AC-9, AC-16, AC-17)
+### VP-3: The head's button (covers AC-8, AC-9, AC-16, AC-17, AC-20)
 - **Preconditions:** one lane with its own sort and one without.
 - **Expectations:** only the first shows the button, which opens its choices.
 - **Verified when:** the name, tooltip, announcement and focus match, at 1440 px and 390 px in both themes.
@@ -112,4 +113,6 @@ No new test file. Existing tests change where a shared signature does. The sort 
 ## Amendments
 
 - 2026-12-22, review: no criterion changed. The lane sorts and their storage are in their own composable, because `useBoardView` already holds the board's filters and collapsed lanes.
-- 2026-12-22, review: no criterion changed. The head keeps its 8 px gap and the sort icon is 18 px, as the buttons beside it, where the mockup draws 6 px and 16 px.
+- 2026-12-22, review: no criterion changed. The head keeps its 8 px gap, as today, where the mockup draws 6 px.
+- 2026-12-22, review: no criterion changed. The sort icon is 14 px, since at the 18 px of the buttons beside it, it looked larger than they do.
+- 2026-12-22, review: AC-20 added. The user asked for the count beside the title. A collapsed lane shows it with no pill, because "14 of 40" in one does not fit the rail.

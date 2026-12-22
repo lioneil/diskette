@@ -40,7 +40,7 @@
   - Classes: `lane-sort-button`, for the open state, and `lane-sort-button-icon`, for the accent color; nothing else in `web/src` uses the names.
   - Icons: `IconArrowUpDown` exists.
 - Modify: `web/src/composables/useLaneMenu.js`: the Sort by row after Collapse lane, and its picks.
-- Modify: `web/src/components/board/KanbanColumn.vue`: `LaneSortButton` after the count, while the lane is open and has its own sort.
+- Modify: `web/src/components/board/KanbanColumn.vue`: `LaneSortButton` after the count, while the lane is open and has its own sort; the count drawn by the shared `Badge` right after the title.
 - Modify: `web/src/composables/useLaneSortable.js` (`drop`), `useCardMoveKeys.js` (`moveWithin`) and `useTicketContextMenu.js` (`items`): read `sortOf(column)` in place of `sort.field`.
 - Tests: `useBoardViewRestore.test.js`, `useLaneSortable.test.js`, `useCardMoveKeys.test.js` and `useTicketContextMenu.test.js` set the board's sort on lanes with no pick, so they pass unchanged.
 - Layers: web board only. `resolved` already reaches the board on each ticket, as `isRecent` reads it.
@@ -51,7 +51,7 @@
 |---|---|---|---|
 | US-1 | AC-1, AC-3, AC-4, AC-18, AC-19 | VP-1, VP-5 | Tasks 1 and 2; guide steps 4, 5 and 12 |
 | US-2 | AC-2, AC-5, AC-6 | VP-1, VP-2 | Tasks 1 and 2; guide steps 1 and 2 |
-| US-3 | AC-8, AC-9 | VP-3 | Task 2; guide steps 3 and 6 |
+| US-3 | AC-8, AC-9, AC-20 | VP-3 | Task 2; guide steps 3 and 6 |
 | US-4 | AC-7 | VP-1 | Tasks 1 and 2; guide step 7 |
 | US-5 | AC-10, AC-11 | VP-4 | Task 1; guide step 8 and phase Manual step 3 |
 | US-6 | AC-12, AC-13, AC-14, AC-15 | VP-5 | Task 3; guide steps 9 to 11 |
@@ -157,7 +157,7 @@ Confidence: high. Rejected: a sort stored in the config, since a sort is one per
 
 ### Testing
 
-- [ ] **Unit** · the full checks pass after the user signs off:
+- [x] **Unit** · the full checks pass after the user signs off:
 
   ```
   cd web
