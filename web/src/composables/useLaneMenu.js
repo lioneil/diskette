@@ -10,6 +10,15 @@ import { useMediaQuery } from '@/composables/useMediaQuery.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { useNewTicketModal } from '@/composables/useNewTicketModal.js';
 
+/** Resolves once no lane beside this one is still changing width. */
+const waitForLaneWidths = (lane) => {
+  // Only the width transitions count: an endless animation elsewhere on the board never finishes.
+  const widths = (lane.parentElement.getAnimations?.({ subtree: true }) ?? []).filter(
+    (a) => /** @type {CSSTransition} */ (a).transitionProperty === 'flex-basis',
+  );
+  return Promise.allSettled(widths.map((a) => a.finished));
+};
+
 /**
  * The menu of a board lane, the same from its ⋯ button and from the context menu gestures: Collapse other lanes (Show
  * every lane while this one is the only one open, and left out on a board with a single lane), Collapse or Expand lane
@@ -60,13 +69,18 @@ export const useLaneMenu = (name, title) => {
     const isShowingEvery = isolated(column);
     isolateColumn(column);
     announce(isShowingEvery ? 'Showing every lane' : `Showing only ${toValue(title)}`);
-    if (!isShowingEvery) {
-      await nextTick();
-      // A behavior set here overrides the stylesheet, so reduced motion is read in script.
-      const behavior = isMotionReduced.value ? 'auto' : 'smooth';
-      document.getElementById(`col-${column}`)?.scrollIntoView({ inline: 'start', block: 'nearest', behavior });
-    }
+    // Focus moves first, so it never waits for the lanes to change width.
     await focusLane(column);
+    if (isShowingEvery) return;
+    const lane = document.getElementById(`col-${column}`);
+    if (!lane) return;
+    // A scroll made before the other lanes have narrowed aims at where this one was.
+    await waitForLaneWidths(lane);
+    // Another lane may have been opened during the wait.
+    if (!isolated(column)) return;
+    // A behavior set here overrides the stylesheet, so reduced motion is read in script.
+    const behavior = isMotionReduced.value ? 'auto' : 'smooth';
+    lane.scrollIntoView({ inline: 'start', block: 'nearest', behavior });
   };
 
   const pick = (key) => {
