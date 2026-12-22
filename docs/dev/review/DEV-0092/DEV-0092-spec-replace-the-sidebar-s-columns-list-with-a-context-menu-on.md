@@ -56,7 +56,7 @@ Settled at the design review on 2026-12-22:
 
 ### `useLaneMenu`
 
-A new `web/src/composables/useLaneMenu.js` takes the lane's name and returns `items` and `pick`, as `useSprintMenu.js` does for a sprint. It reads `collapsed`, `isolated`, `isolateColumn` and `toggleColumn` from `useBoardView`, `canWrite` from `useMeta` and `open` from `useNewTicketModal`. `isolateColumn` already does both halves of the first item: it opens every lane when the lane stands alone. `DropMenu` closes and returns focus right after a pick, so a pick runs on the next tick. The collapsed lanes stay saved per project folder by `saveLanes` in `useBoardView.js`.
+A new `web/src/composables/useLaneMenu.js` takes the lane's name and title and returns `items`, `pick` and `isCollapsed`, with the first two as `useSprintMenu.js` returns them for a sprint. It reads `viewColumns`, `collapsed`, `isolated`, `isolateColumn` and `toggleColumn` from `useBoardView`, `canWrite` from `useMeta` and `open` from `useNewTicketModal`. `isolateColumn` already does both halves of the first item: it opens every lane when the lane stands alone. `DropMenu` closes and returns focus right after a pick, so a pick runs on the next tick. The collapsed lanes stay saved per project folder by `saveLanes` in `useBoardView.js`. A new `web/src/composables/useLaneScroll.js` scrolls to the lane once the other lanes have collapsed.
 
 ### `LaneMenu.vue`
 

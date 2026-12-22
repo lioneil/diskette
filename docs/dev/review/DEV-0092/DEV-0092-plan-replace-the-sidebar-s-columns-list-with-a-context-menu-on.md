@@ -17,6 +17,7 @@
 
 ## Code grounding
 
+- Create: `web/src/composables/useLaneScroll.js`: the scroll to a lane once the others have collapsed.
 - Create: `web/src/composables/useLaneMenu.js`: the lane menu's rows and picks.
   - Reuse: mirrors `useSprintMenu` in `useSprintMenu.js`. It calls `isolated`, `isolateColumn`, `toggleColumn` and `collapsed` of `useBoardView.js`, `open(column)` of `useNewTicketModal.js` (as `KanbanColumn.vue` does), `canWrite` of `useMeta.js` and `announce` of `useAnnounce.js`. A new composable is needed because no menu acts on a lane.
   - Events and docs: `@param` and `@returns`.
@@ -148,7 +149,7 @@ Confidence: high. Every part mirrors one that ships today. Untested: focus after
 
 ### Testing
 
-- [ ] **Unit** · the full checks pass after the user signs off:
+- [x] **Unit** · the full checks pass after the user signs off:
 
   ```
   cd web
