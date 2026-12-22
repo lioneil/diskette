@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { useColumnNavigation } from '@/composables/useColumnNavigation.js';
+import { useBoardCount } from '@/composables/useBoardCount.js';
 import { useBoard } from '@/composables/useBoard.js';
 import { useBoardEpics } from '@/composables/useBoardEpics.js';
 import { useMeta } from '@/composables/useMeta.js';
@@ -20,13 +20,13 @@ describe('counting the board', () => {
   });
 
   it('counts the board without its epics while off', () => {
-    const { total } = useColumnNavigation();
+    const { total } = useBoardCount();
     expect(total.value).toBe(2);
   });
 
   it('counts epics while on', () => {
     useBoardEpics().isShowingEpics.value = true;
-    const { total } = useColumnNavigation();
+    const { total } = useBoardCount();
     expect(total.value).toBe(4);
   });
 
@@ -38,7 +38,7 @@ describe('counting the board', () => {
       { code: 'A-3', column: 'backlog', type: 'feature', sprint: 'SPRINT-0001' },
       { code: 'A-4', column: 'backlog', type: 'feature', sprint: 'SPRINT-0002' },
     ];
-    const { total } = useColumnNavigation();
+    const { total } = useBoardCount();
     expect(total.value).toBe(2);
     useSprints().sprints.value = [];
   });

@@ -9,7 +9,7 @@ import { useBoardSprint } from '@/composables/useBoardSprint.js';
  *
  * @returns {{ total: import('vue').ComputedRef<number> }} The ticket count of the board.
  */
-export const useColumnNavigation = () => {
+export const useBoardCount = () => {
   const { columns: all, tickets } = useBoard();
   const { isOnBoard } = useBoardEpics();
   const { isInScope } = useBoardSprint();
