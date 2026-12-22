@@ -27,3 +27,17 @@ func GitDates(path string) (time.Time, time.Time, bool) {
 	}
 	return first, last, true
 }
+
+// OnlyIgnored reports whether git ignores every file in folder, as in a ticket folder that a branch switch left behind
+// with nothing but its local documents. It is false when git is missing or dir, the project folder, is outside a
+// repository. git runs in dir, since a hook may set GIT_DIR relative to the project folder.
+func OnlyIgnored(dir, folder string) bool {
+	rel, err := filepath.Rel(dir, folder)
+	if err != nil {
+		return false
+	}
+	cmd := exec.Command("git", "ls-files", "--cached", "--others", "--exclude-standard", "--", ":(literal)"+filepath.ToSlash(rel))
+	cmd.Dir = dir
+	out, err := cmd.Output()
+	return err == nil && len(out) == 0
+}

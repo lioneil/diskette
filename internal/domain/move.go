@@ -1,7 +1,9 @@
 package domain
 
 import (
+	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"slices"
@@ -94,6 +96,9 @@ func (s *Service) move(code, column string, pos *int) error {
 		if err := os.MkdirAll(filepath.Dir(target), 0o755); err != nil {
 			return err
 		}
+		if err := absorb(target, filepath.Dir(t.Path)); err != nil {
+			return err
+		}
 		if err := store.Rename(filepath.Dir(t.Path), target); err != nil {
 			return err
 		}
@@ -127,8 +132,8 @@ type pendingWrite struct {
 // ticket keeps its place in the order. Nothing is renamed or written.
 func (s *Service) prepareRelocate(t *store.Ticket, column string) (string, error) {
 	target := filepath.Join(s.cfg.TicketsDir(), column, t.Code)
-	if _, err := os.Stat(target); err == nil {
-		return "", fail.New(fail.Validation, t.Code+" already has a folder in "+column, "")
+	if _, err := os.Stat(target); err == nil && !s.canAbsorb(target, filepath.Dir(t.Path)) {
+		return "", fail.New(fail.Validation, t.Code+" already has a folder in "+column, "move its files into the ticket's own folder, then delete it")
 	}
 	d := t.Doc
 	switch from, to := s.cfg.IsResolved(t.Column), s.cfg.IsResolved(column); {
@@ -139,6 +144,53 @@ func (s *Service) prepareRelocate(t *store.Ticket, column string) (string, error
 	}
 	d.SetTime("updated", s.stamp())
 	return target, nil
+}
+
+// canAbsorb reports whether the folder a ticket is moving to holds only files git ignores, left there by a branch
+// switch, none of which has the path of a file in the ticket's own folder.
+func (s *Service) canAbsorb(target, own string) bool {
+	if store.HoldsTicket(target) || !store.OnlyIgnored(s.cfg.Dir, target) {
+		return false
+	}
+	return eachFile(target, func(rel string) error {
+		if _, err := os.Lstat(filepath.Join(own, rel)); !errors.Is(err, fs.ErrNotExist) {
+			return fs.ErrExist
+		}
+		return nil
+	}) == nil
+}
+
+// absorb moves the files of target into the ticket's own folder and deletes target, so the ticket's folder can take its
+// place. A target that does not exist is no error.
+func absorb(target, own string) error {
+	if _, err := os.Stat(target); errors.Is(err, fs.ErrNotExist) {
+		return nil
+	}
+	err := eachFile(target, func(rel string) error {
+		dest := filepath.Join(own, rel)
+		if err := os.MkdirAll(filepath.Dir(dest), 0o755); err != nil {
+			return err
+		}
+		return store.Rename(filepath.Join(target, rel), dest)
+	})
+	if err != nil {
+		return err
+	}
+	return os.RemoveAll(target)
+}
+
+// eachFile calls do with the path of every file below folder, relative to it, and stops at the first error.
+func eachFile(folder string, do func(rel string) error) error {
+	return filepath.WalkDir(folder, func(path string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return err
+		}
+		rel, err := filepath.Rel(folder, path)
+		if err != nil {
+			return err
+		}
+		return do(rel)
+	})
 }
 
 // rankStep is the gap between the ranks Diskette assigns, so a ticket dropped between two others usually fits without

@@ -47,6 +47,7 @@ type scanner struct {
 	folders map[string][]string   // code to its folders, in column order
 	files   map[string][]string   // code to its ticket files
 	tickets map[string]*store.Doc // ticket file to its doc, for the files that parse
+	ignored []string              // folders beside a ticket's own folder that hold only files git ignores
 	found   []finding
 }
 
@@ -136,7 +137,25 @@ func (s *scanner) read() error {
 			s.tickets[path] = d
 		}
 	}
+	s.skipIgnored()
 	return nil
+}
+
+// skipIgnored takes out of folders each one that holds only files git ignores while another folder of its code holds
+// the ticket. A branch switch leaves such a folder behind, and its files belong to the ticket on the other branch.
+func (s *scanner) skipIgnored() {
+	for code, folders := range s.folders {
+		if len(folders) < 2 || len(s.files[code]) == 0 {
+			continue
+		}
+		s.folders[code] = slices.DeleteFunc(folders, func(folder string) bool {
+			skip := !store.HoldsTicket(folder) && store.OnlyIgnored(s.cfg.Dir, folder)
+			if skip {
+				s.ignored = append(s.ignored, folder)
+			}
+			return skip
+		})
+	}
 }
 
 // codes lists the codes of every ticket folder, in code order.
@@ -284,13 +303,19 @@ func highest(key string, codes []string) (int, string) {
 	return top, code
 }
 
-// links finds relative links in the scanned files that point at a path that does not exist.
+// links finds relative links in the scanned files that point at a path that does not exist. It leaves out the files in
+// an ignored folder, whose links are right on the branch that has the ticket there.
 func (s *scanner) links() error {
 	files, err := mdlink.Files(s.cfg.LinkRoots()...)
 	if err != nil {
 		return err
 	}
 	for _, file := range files {
+		if slices.ContainsFunc(s.ignored, func(folder string) bool {
+			return strings.HasPrefix(file, folder+string(filepath.Separator))
+		}) {
+			continue
+		}
 		data, err := os.ReadFile(file)
 		if err != nil {
 			return err

@@ -84,6 +84,30 @@ func TicketFolders(ticketsDir string, columns []string) ([]string, error) {
 	return out, nil
 }
 
+// filesIn lists the ticket files in one ticket folder, and none when the folder is gone.
+func filesIn(folder string) ([]string, error) {
+	entries, err := os.ReadDir(folder)
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	var out []string
+	for _, e := range entries {
+		if ok, _ := filepath.Match(filepath.Base(folder)+"-ticket-*.md", e.Name()); ok {
+			out = append(out, filepath.Join(folder, e.Name()))
+		}
+	}
+	return out, nil
+}
+
+// HoldsTicket reports whether a ticket folder has a ticket file.
+func HoldsTicket(folder string) bool {
+	files, err := filesIn(folder)
+	return err == nil && len(files) > 0
+}
+
 // TicketFiles lists the ticket files in the column folders under ticketsDir, as <column>/<code>/<code>-ticket-*.md.
 func TicketFiles(ticketsDir string, columns []string) ([]string, error) {
 	folders, err := TicketFolders(ticketsDir, columns)
@@ -92,18 +116,11 @@ func TicketFiles(ticketsDir string, columns []string) ([]string, error) {
 	}
 	var out []string
 	for _, folder := range folders {
-		files, err := os.ReadDir(folder)
-		if errors.Is(err, fs.ErrNotExist) {
-			continue
-		}
+		files, err := filesIn(folder)
 		if err != nil {
 			return nil, err
 		}
-		for _, file := range files {
-			if ok, _ := filepath.Match(filepath.Base(folder)+"-ticket-*.md", file.Name()); ok {
-				out = append(out, filepath.Join(folder, file.Name()))
-			}
-		}
+		out = append(out, files...)
 	}
 	return out, nil
 }
