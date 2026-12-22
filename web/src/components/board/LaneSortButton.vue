@@ -31,19 +31,22 @@ const { items, label, pick } = useLaneSort(
         :title="`Sorted by ${label}`"
         @click="toggle"
       >
-        <IconArrowUpDown />
+        <IconArrowUpDown class="lane-sort-button-icon" />
       </Button>
     </template>
   </DropMenu>
 </template>
 
 <style scoped>
-/* Doubled, so it wins over the button variant's color and still gives way to its hover */
-.lane-sort-button.lane-sort-button {
-  color: var(--accent);
-}
-.lane-sort-button.lane-sort-button[aria-expanded='true'] {
+.lane-sort-button[aria-expanded='true'] {
   background: var(--hover);
+}
+/* The icon takes the colors, so the accent never competes with the button variant's own color rules */
+.lane-sort-button-icon {
+  color: var(--accent);
+  transition: color var(--dur-slow) var(--ease);
+}
+.lane-sort-button:is(:hover, :active, [aria-expanded='true']) .lane-sort-button-icon {
   color: var(--text);
 }
 </style>
