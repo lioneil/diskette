@@ -178,25 +178,26 @@ Covered by: VP-1's run in the four shells.
 
 ## User Testing Guide
 
-*Rehearsed 2026-12-22: driven once, 0 steps corrected and re-driven.*
+*Rehearsed 2026-12-22: driven once, 1 step corrected and re-driven.*
 *Needs you: nothing.*
 
 ### Setup
 
-1. The repository's own `./diskette` is already built from the branch. To build it again, run this in `/storage/development/lioneil/diskette`:
+Both parts are done:
 
-   ```bash
-   make build
-   ```
+1. The branch's build is `./diskette` in the repository and `diskette` in `~/.local/bin`.
+2. `~/.bashrc` loads the completion script, so every new bash terminal has it.
+
+A terminal that was open before the setup needs closing. When Tab is pressed on `./diskette` before the script is loaded, bash remembers `./diskette` as a command with nothing to complete, and loading the script later in that terminal does not undo it.
 
 ### Walkthrough *(covers VP-1, VP-2, VP-3, VP-4)*
 
-Every step presses Tab and never Enter, so no ticket changes. Press Ctrl+U to clear the line between steps.
+Press Enter only for the `cd` commands. Every other step presses Tab and never Enter, so no ticket changes. Press Ctrl+U to clear the line between steps.
 
-1. In a new bash terminal in `/storage/development/lioneil/diskette`, turn completion on for that terminal:
+1. Open a new terminal and go to the repository:
 
    ```bash
-   source <(./diskette completion bash)
+   cd /storage/development/lioneil/diskette
    ```
 
 2. Type `./diskette mo` and press Tab. Expect `./diskette move `.
@@ -219,4 +220,4 @@ Every step presses Tab and never Enter, so no ticket changes. Press Ctrl+U to cl
 
 ### Cleanup
 
-1. Close the terminal. Completion was on in that terminal only.
+Nothing to clean up. To turn completion off, delete the `# Diskette` block at the end of `~/.bashrc`.
