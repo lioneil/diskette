@@ -1,12 +1,8 @@
 import { computed, nextTick, toValue } from 'vue';
 import { useAnnounce } from '@/composables/useAnnounce.js';
-import { useBoard } from '@/composables/useBoard.js';
 import { useBoardFocus } from '@/composables/useBoardFocus.js';
-import { useBoardSort } from '@/composables/useBoardSort.js';
 import { useBoardView } from '@/composables/useBoardView.js';
-
-// The sort only a resolved lane offers, listed after the board's own.
-const RECENTLY_DONE = { key: 'resolved', label: 'Recently done' };
+import { useLaneOrder } from '@/composables/useLaneOrder.js';
 
 /**
  * The sort choices of one board lane, the same in the lane's menu and under the button in its head: Same as the board,
@@ -23,12 +19,11 @@ const RECENTLY_DONE = { key: 'resolved', label: 'Recently done' };
  */
 export const useLaneSort = (name, title) => {
   const { laneSort, setLaneSort } = useBoardView();
-  const { sortItems } = useBoardSort();
-  const { isResolved } = useBoard();
+  const { choicesFor } = useLaneOrder();
   const { announce } = useAnnounce();
   const { focusLaneActions } = useBoardFocus();
 
-  const choices = computed(() => (isResolved(toValue(name)) ? [...sortItems.value, RECENTLY_DONE] : sortItems.value));
+  const choices = computed(() => choicesFor(toValue(name)));
 
   const label = computed(() => {
     const own = laneSort(toValue(name));
