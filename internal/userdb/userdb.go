@@ -28,7 +28,9 @@ func Path() (string, error) {
 }
 
 // Open opens the database at path, creating it, and its folder, then tightens both to be readable by this user alone,
-// even when they already existed with wider modes.
+// even when they already existed with wider modes. Windows ignores the modes: there both inherit the access list of the
+// user's %AppData% folder, which grants access only to the user, SYSTEM and Administrators, and Open leaves a list
+// someone widened by hand as it is.
 func Open(path string) (*DB, error) {
 	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		return nil, err
