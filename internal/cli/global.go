@@ -60,21 +60,32 @@ func folderError(dir string, err error) error {
 	return fail.New(fail.Internal, "cannot open folder "+dir, "check the path given to -C")
 }
 
-// completionArgs writes each -C<dir> of a line Tab completes as --dir=<dir>. cobra takes a short flag with its value
-// attached, when it is the last flag before the word Tab completes, for one still waiting for a value, and offers file
-// names.
-func completionArgs(args []string) []string {
-	if len(args) == 0 || (args[0] != cobra.ShellCompRequestCmd && args[0] != cobra.ShellCompNoDescRequestCmd) {
+// completionArgs rewrites each short flag with its value attached on a line Tab completes, as -tbug, in the long form,
+// --type=bug. cobra takes such a flag, when it is the last one before the word Tab completes, for a name it does not
+// know or for one still waiting for a value. The flags are those of the command the line names under root.
+func completionArgs(root *cobra.Command, args []string) []string {
+	if len(args) < 2 || (args[0] != cobra.ShellCompRequestCmd && args[0] != cobra.ShellCompNoDescRequestCmd) {
 		return args
 	}
 	out := slices.Clone(args)
 	// The last argument is the word being completed, which stays as typed.
-	for i, arg := range out[:len(out)-1] {
+	typed := out[1 : len(out)-1]
+	c, _, err := root.Find(typed)
+	if err != nil {
+		c = root
+	}
+	// Asking for the inherited flags adds them to c.Flags().
+	c.InheritedFlags()
+	for i, arg := range typed {
 		if arg == "--" {
 			break
 		}
-		if dir, ok := strings.CutPrefix(arg, "-C"); ok && dir != "" {
-			out[i] = "--dir=" + strings.TrimPrefix(dir, "=")
+		if len(arg) <= 2 || arg[0] != '-' {
+			continue
+		}
+		// A flag with a NoOptDefVal takes no value, so the letters after it are more flags.
+		if f := c.Flags().ShorthandLookup(arg[1:2]); f != nil && f.NoOptDefVal == "" {
+			typed[i] = "--" + f.Name + "=" + strings.TrimPrefix(arg[2:], "=")
 		}
 	}
 	return out
