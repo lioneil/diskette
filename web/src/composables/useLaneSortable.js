@@ -1,10 +1,10 @@
 import { onMounted, onScopeDispose, toValue, watch } from 'vue';
 import Sortable from 'sortablejs';
 import { useBoard } from '@/composables/useBoard.js';
-import { useBoardSort } from '@/composables/useBoardSort.js';
 import { useBoardView } from '@/composables/useBoardView.js';
 import { useDropPosition } from '@/composables/useDropPosition.js';
 import { useEpicProgress } from '@/composables/useEpicProgress.js';
+import { useLaneOrder } from '@/composables/useLaneOrder.js';
 import { useLiveUpdates } from '@/composables/useLiveUpdates.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { useTicketWrites } from '@/composables/useTicketWrites.js';
@@ -21,8 +21,8 @@ import { useToast } from '@/composables/useToast.js';
  */
 export const useLaneSortable = (list) => {
   const { ordered } = useBoard();
-  const { sort } = useBoardView();
-  const { orderName } = useBoardSort();
+  const { sortOf } = useBoardView();
+  const { refusal } = useLaneOrder();
   const { dropPosition } = useDropPosition();
   const { canWrite } = useMeta();
   const { move } = useTicketWrites();
@@ -46,13 +46,13 @@ export const useLaneSortable = (list) => {
     e.item.remove();
     e.from.insertBefore(e.item, e.from.children[e.oldIndex] ?? null);
     if (e.from === e.to && (e.oldIndex === e.newIndex || refused)) return;
-    const manual = sort.field === 'manual';
-    if (e.from === e.to && !manual) {
-      toast(`Switch to ${orderName.value} to reorder`, 'info');
+    const isManual = sortOf(column) === 'manual';
+    if (e.from === e.to && !isManual) {
+      toast(refusal(column), 'info');
       return;
     }
     const others = lane(column).filter((c) => c !== code);
-    await move(code, column, manual ? dropPosition(lane(column), code, { after, before }) : others.length);
+    await move(code, column, isManual ? dropPosition(lane(column), code, { after, before }) : others.length);
   };
 
   const onStart = () => {

@@ -22,6 +22,7 @@ import { useClipboard } from '@/composables/useClipboard.js';
 import { useEpicProgress } from '@/composables/useEpicProgress.js';
 import { useFieldMenus } from '@/composables/useFieldMenus.js';
 import { useFieldSaid } from '@/composables/useFieldSaid.js';
+import { useLaneOrder } from '@/composables/useLaneOrder.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { useTicketRemoval } from '@/composables/useTicketRemoval.js';
 import { useTicketRoute } from '@/composables/useTicketRoute.js';
@@ -69,8 +70,9 @@ export const useTicketContextMenu = (menu = null) => {
   const { cardSelector, focusCard, focusToggle } = useBoardFocus();
   const { isInScope } = useBoardSprint();
   const { canWrite, meta } = useMeta();
-  const { sortLabel, orderName } = useBoardSort();
-  const { sort, collapsed } = useBoardView();
+  const { orderName } = useBoardSort();
+  const { sortOf, collapsed } = useBoardView();
+  const { sortName } = useLaneOrder();
   const { columnOf } = useEpicProgress();
   const { laneItems, priorityItems, assigneeItems, radio } = useFieldMenus();
   const { said } = useFieldSaid();
@@ -107,12 +109,12 @@ export const useTicketContextMenu = (menu = null) => {
         disabled: isBusy.value,
       });
       const lane = laneOf(card.column);
-      const sorted = sort.field !== 'manual';
-      const hint = `Sorted by ${sortLabel.value}. Sort by ${orderName.value.toLowerCase()} to reorder.`;
+      const isSorted = sortOf(card.column) !== 'manual';
+      const hint = `Sorted by ${sortName(card.column)}. Sort by ${orderName.value.toLowerCase()} to reorder.`;
       const first = lane[0] === code;
       const last = lane.at(-1) === code;
       const edgeHint = (at, text) => {
-        if (sorted) return hint;
+        if (isSorted) return hint;
         return at ? text : undefined;
       };
       list.push(
@@ -131,14 +133,14 @@ export const useTicketContextMenu = (menu = null) => {
           key: 'top',
           label: 'Move to the top of its lane',
           icon: IconArrowUpDown,
-          disabled: sorted || first,
+          disabled: isSorted || first,
           hint: edgeHint(first, 'Already first'),
         },
         {
           key: 'bottom',
           label: 'Move to the bottom of its lane',
           icon: IconArrowUpDown,
-          disabled: sorted || last,
+          disabled: isSorted || last,
           hint: edgeHint(last, 'Already last'),
         },
         {

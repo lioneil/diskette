@@ -1,10 +1,10 @@
 import { nextTick } from 'vue';
 import { useAnnounce } from '@/composables/useAnnounce.js';
 import { useBoard } from '@/composables/useBoard.js';
-import { useBoardSort } from '@/composables/useBoardSort.js';
 import { useBoardView } from '@/composables/useBoardView.js';
 import { useDropPosition } from '@/composables/useDropPosition.js';
 import { useEpicProgress } from '@/composables/useEpicProgress.js';
+import { useLaneOrder } from '@/composables/useLaneOrder.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { useTicketWrites } from '@/composables/useTicketWrites.js';
 
@@ -22,8 +22,8 @@ const ARROWS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
  */
 export const useCardMoveKeys = () => {
   const { ordered, columnTitle } = useBoard();
-  const { sort, viewColumns, collapsed } = useBoardView();
-  const { orderName } = useBoardSort();
+  const { sortOf, viewColumns, collapsed } = useBoardView();
+  const { refusal } = useLaneOrder();
   const { dropPosition } = useDropPosition();
   const { canWrite } = useMeta();
   const { move } = useTicketWrites();
@@ -33,8 +33,8 @@ export const useCardMoveKeys = () => {
   const lane = (column) => ordered.value.filter((t) => t.column === column).map((t) => t.code);
 
   const moveWithin = (code, column, shown, key) => {
-    if (sort.field !== 'manual') {
-      announce(`Switch to ${orderName.value} to reorder`);
+    if (sortOf(column) !== 'manual') {
+      announce(refusal(column));
       return false;
     }
     const i = shown.indexOf(code);

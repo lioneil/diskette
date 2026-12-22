@@ -1,10 +1,10 @@
 <script setup>
 import { computed, useTemplateRef } from 'vue';
-import Block from '@/components/containers/Block.vue';
 import Button from '@/components/controls/Button.vue';
 import Card from '@/components/containers/Card.vue';
 import CardFooter from '@/components/containers/CardFooter.vue';
 import CardHeader from '@/components/containers/CardHeader.vue';
+import Badge from '@/components/feedback/Badge.vue';
 import EmptyMessage from '@/components/feedback/EmptyMessage.vue';
 import IconChevronsLeftRight from '@/components/icons/IconChevronsLeftRight.vue';
 import IconEye from '@/components/icons/IconEye.vue';
@@ -12,6 +12,7 @@ import IconEyeOff from '@/components/icons/IconEyeOff.vue';
 import IconPlus from '@/components/icons/IconPlus.vue';
 import KanbanCard from './KanbanCard.vue';
 import LaneMenu from './LaneMenu.vue';
+import LaneSortButton from './LaneSortButton.vue';
 import List from '@/components/containers/List.vue';
 import ListItem from '@/components/containers/ListItem.vue';
 import StatusDot from '@/components/feedback/StatusDot.vue';
@@ -20,6 +21,7 @@ import { useComponentElement } from '@/composables/useComponentElement.js';
 import { useContextMenu } from '@/composables/useContextMenu.js';
 import { useDoneLane } from '@/composables/useDoneLane.js';
 import { useLaneSortable } from '@/composables/useLaneSortable.js';
+import { useLaneSorts } from '@/composables/useLaneSorts.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { useNewTicketModal } from '@/composables/useNewTicketModal.js';
 
@@ -48,6 +50,7 @@ const emit = defineEmits(['toggle']);
 
 const { columnDot, columnTitle } = useBoard();
 const { canWrite } = useMeta();
+const { laneSort } = useLaneSorts();
 const { open } = useNewTicketModal();
 
 const title = computed(() => columnTitle(props.column.name));
@@ -86,12 +89,13 @@ const { onContextmenu, onKeydown } = useContextMenu(menu, anchor, '[data-card]')
     >
       <StatusDot :bg-color="columnDot(column.name)" />
       <h4 class="kanban-column-title">{{ title }}</h4>
-      <Block
-        tag="span"
+      <Badge
+        :variant="collapsed ? 'plain' : 'soft'"
         class="kanban-column-count"
         :aria-label="windowed ? `${column.tickets.length} of ${column.total} ${lane} tickets shown` : undefined"
-        >{{ windowed ? `${column.tickets.length} of ${column.total}` : column.tickets.length }}</Block
+        >{{ windowed ? `${column.tickets.length} of ${column.total}` : column.tickets.length }}</Badge
       >
+      <LaneSortButton v-if="!collapsed && laneSort(column.name)" :name="column.name" :title="title" />
       <Button
         ref="fold"
         icon
@@ -170,7 +174,6 @@ const { onContextmenu, onKeydown } = useContextMenu(menu, anchor, '[data-card]')
 
 .kanban-column-title {
   margin: 0;
-  flex: 1;
   min-width: 0;
   font-family: var(--font-sans);
   font-size: var(--fs-md);
@@ -187,10 +190,14 @@ const { onContextmenu, onKeydown } = useContextMenu(menu, anchor, '[data-card]')
 }
 
 .kanban-column-count {
-  font-size: var(--fs-xs);
-  font-variant-numeric: tabular-nums;
-  color: var(--text-dim);
   white-space: nowrap;
+}
+/* The count follows the title, and the space after it keeps the buttons at the end of the head */
+.kanban-column-head:not(.kanban-column-head-collapsed) .kanban-column-count {
+  margin-right: auto;
+}
+.kanban-column-head-collapsed .kanban-column-count {
+  color: var(--text-dim);
 }
 
 .kanban-column-toggle :deep(svg) {

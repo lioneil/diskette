@@ -6,12 +6,16 @@ import { useBoard } from './useBoard.js';
 import { useBoardEpics } from './useBoardEpics.js';
 import { useBoardSprint } from './useBoardSprint.js';
 import { useDoneWindow } from './useDoneWindow.js';
+import { useFolderStorage } from './useFolderStorage.js';
+import { useLaneSorts } from './useLaneSorts.js';
 import { useMeta } from './useMeta.js';
 
 const { matchesText } = useTicketMatch();
 const { NONE, PRIORITY_RANK, matchesFilters, compareCodes } = useTicketView();
+const { isShowingAll, windowStart, resolvedAt, isRecent } = useDoneWindow();
+// Called as this module loads, so the saved lane sorts are restored before anything reads a lane's sort.
+const { laneSort, SORT_FIELDS } = useLaneSorts();
 
-const SORT_FIELDS = ['manual', 'priority', 'code', 'updated'];
 const DEFAULT_FILTERS = { type: [], priority: [], assignee: [], label: [], epic: [] };
 const DEFAULT_SORT = { field: 'manual' };
 
@@ -23,18 +27,18 @@ const filterTickets = (tickets, text, filters) => {
   return tickets.filter((t) => matchesText(t, q) && matchesFilters(t, f));
 };
 
-// Negative timestamp, so ascending order is newest first. Unset sorts last.
-const updatedRank = (t) => {
-  const ms = Date.parse(t.updated || '');
-  return Number.isNaN(ms) ? Infinity : -ms;
-};
+// The sorts that list the newest first, each with the time it reads from a ticket.
+const TIMES = { updated: (t) => Date.parse(t.updated || ''), resolved: resolvedAt };
+
+/** Ranks a time by its negative, so ascending order is newest first and an unreadable time is last. */
+const newestRank = (ms) => (Number.isNaN(ms) ? Infinity : -ms);
 
 const compare = (field, a, b) => {
   if (field === 'priority') return (PRIORITY_RANK[a.priority] ?? NONE_RANK) - (PRIORITY_RANK[b.priority] ?? NONE_RANK);
   if (field === 'code') return compareCodes(a.code, b.code);
-  if (field === 'updated') {
-    const ra = updatedRank(a);
-    const rb = updatedRank(b);
+  if (Object.hasOwn(TIMES, field)) {
+    const ra = newestRank(TIMES[field](a));
+    const rb = newestRank(TIMES[field](b));
     if (ra === rb) return 0;
     return ra < rb ? -1 : 1;
   }
@@ -105,17 +109,18 @@ restore();
 
 const { columns, ordered } = useBoard();
 
-const { isShowingAll, windowStart, isRecent } = useDoneWindow();
-
 const { isOnBoard } = useBoardEpics();
 const { sprint, isInScope } = useBoardSprint();
+
+/** Gives the sort in effect in a lane. */
+const sortOf = (name) => laneSort(name) ?? sort.field;
 
 const viewColumns = computed(() => {
   const start = windowStart(Date.now());
   const recent = filtering.value || sprint.value ? null : (t) => isRecent(t, start);
   const onBoard = ordered.value.filter((t) => isOnBoard(t) && isInScope(t));
-  const sorted = sortTickets(filterTickets(onBoard, text.value, filters), sort);
-  return groupByColumn(sorted, columns.value, recent, isShowingAll.value);
+  const lanes = groupByColumn(filterTickets(onBoard, text.value, filters), columns.value, recent, isShowingAll.value);
+  return lanes.map((lane) => ({ ...lane, tickets: sortTickets(lane.tickets, { field: sortOf(lane.name) }) }));
 });
 
 // The collapsed lanes, by column name. They are kept in this browser, per project folder.
@@ -125,28 +130,21 @@ const collapsed = reactive(new Set());
 const openColumns = computed(() => viewColumns.value.filter((c) => !collapsed.has(c.name)));
 
 const { meta } = useMeta();
-let lanesRestored = false;
+const laneStorage = useFolderStorage(PREFERENCES.lanes);
+let isRestored = false;
 
-const readLanes = () => {
-  try {
-    const saved = JSON.parse(localStorage.getItem(PREFERENCES.lanes) ?? 'null');
-    return saved && typeof saved === 'object' ? saved : {};
-  } catch {
-    return {};
-  }
+/** Saves the names of the collapsed lanes the project still has. */
+const saveLanes = () => {
+  const names = columns.value.filter((c) => collapsed.has(c.name)).map((c) => c.name);
+  if (isRestored) laneStorage.saveFolder(meta.value?.dir, names);
 };
 
-// Writes this folder's entry with only the lanes the project still has, so a column removed and added again
-// starts expanded.
-const saveLanes = () => {
-  const dir = meta.value?.dir;
-  if (!lanesRestored || !dir) return;
-  const names = columns.value.filter((c) => collapsed.has(c.name)).map((c) => c.name);
-  try {
-    localStorage.setItem(PREFERENCES.lanes, JSON.stringify({ ...readLanes(), [dir]: names }));
-  } catch {
-    // storage may be full or blocked; the lanes just are not remembered
-  }
+/** Collapses the lanes saved for this folder, and forgets the names of lanes that no longer exist. */
+const restoreLanes = (dir, cols) => {
+  const names = laneStorage.readFolder(dir);
+  if (!Array.isArray(names)) return;
+  for (const c of cols) if (names.includes(c.name)) collapsed.add(c.name);
+  saveLanes();
 };
 
 // The watchers are shared by every caller, so they run once, in a scope no component owns.
@@ -157,17 +155,14 @@ let scope;
 const wire = () => {
   watch([filters, sort], save, { deep: true });
 
-  // Restores this folder's collapsed lanes once the folder and its columns are known. Names of lanes that no longer
-  // exist are dropped, and a malformed entry leaves every lane expanded.
+  // Restores this folder's collapsed lanes once the folder and its columns are known. A malformed entry leaves every
+  // lane expanded.
   watch(
     [() => meta.value?.dir, columns],
     ([dir, cols]) => {
-      if (lanesRestored || !dir || !cols.length) return;
-      lanesRestored = true;
-      const names = readLanes()[dir];
-      if (!Array.isArray(names)) return;
-      for (const c of cols) if (names.includes(c.name)) collapsed.add(c.name);
-      saveLanes();
+      if (isRestored || !dir || !cols.length) return;
+      isRestored = true;
+      restoreLanes(dir, cols);
     },
     { immediate: true },
   );
@@ -209,17 +204,18 @@ const isolateColumn = (name) => {
  *   toggleColumn: (name: string) => void,
  *   isolated: (name: string) => boolean,
  *   isolateColumn: (name: string) => void,
+ *   sortOf: (name: string) => string,
  *   DEFAULT_FILTERS: { type: string[], priority: string[], assignee: string[], label: string[], epic: string[] },
  *   NONE: string,
  *   PRIORITY_RANK: Record<string, number>,
- *   SORT_FIELDS: string[],
- * }} The filter text, the values chosen in each filter menu, the sort (its field is one of SORT_FIELDS), whether the
+ * }} The filter text, the values chosen in each filter menu, the sort (its field is one useLaneSorts lists), whether the
  *   board is filtering, the shown lanes (epics left out while the board hides them, and tickets outside the active sprint while one scopes the board) each with the tickets it lists, its
  *   total and how many a Done window hides, the names of the collapsed lanes (kept in this browser, per project
  *   folder), the shown lanes that are not collapsed, the function that collapses or opens a lane, whether a lane is the one left open, the function that
  *   collapses every lane but one (or opens them all again when it is already the only one open), the filters with
- *   nothing chosen, the filter value that selects tickets with no assignee, the rank of each priority
- *   name, and the sort fields.
+ *   nothing chosen, the filter value that selects tickets with no assignee, and the rank of each priority
+ *   name. Each lane is sorted on its own: sortOf gives the sort in effect in a lane, which is its
+ *   own sort from useLaneSorts or, while it has none, the board's.
  */
 export const useBoardView = () => {
   if (!scope) {
@@ -237,9 +233,9 @@ export const useBoardView = () => {
     toggleColumn,
     isolated,
     isolateColumn,
+    sortOf,
     DEFAULT_FILTERS,
     NONE,
     PRIORITY_RANK,
-    SORT_FIELDS,
   };
 };
