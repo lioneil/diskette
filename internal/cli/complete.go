@@ -49,8 +49,13 @@ func plain(values []string) []choice {
 	return out
 }
 
-// projectConfig loads the config of the project that contains the working directory.
-func projectConfig() (*config.Config, error) {
+// projectConfig loads the config of the project that contains the working directory, or the folder -C names. c is the
+// command Tab completes.
+func projectConfig(c *cobra.Command) (*config.Config, error) {
+	// Completion runs no PersistentPreRunE that sees the flags.
+	if err := enterFolders(completionFolders(c)); err != nil {
+		return nil, err
+	}
 	wd, err := os.Getwd()
 	if err != nil {
 		return nil, err
@@ -60,8 +65,8 @@ func projectConfig() (*config.Config, error) {
 
 // fromConfig completes with values the config holds, so it works while the index cannot be opened.
 func fromConfig(values func(cfg *config.Config) []choice) cobra.CompletionFunc {
-	return func(_ *cobra.Command, _ []string, toComplete string) ([]cobra.Completion, cobra.ShellCompDirective) {
-		cfg, err := projectConfig()
+	return func(c *cobra.Command, _ []string, toComplete string) ([]cobra.Completion, cobra.ShellCompDirective) {
+		cfg, err := projectConfig(c)
 		if err != nil {
 			return nothing()
 		}
@@ -72,8 +77,8 @@ func fromConfig(values func(cfg *config.Config) []choice) cobra.CompletionFunc {
 // fromService completes with values read through the project's service, which it opens without waiting for another
 // process and closes before it returns. args are the arguments already on the command line.
 func fromService(values func(s *domain.Service, args []string, typed string) ([]choice, error)) cobra.CompletionFunc {
-	return func(_ *cobra.Command, args []string, toComplete string) ([]cobra.Completion, cobra.ShellCompDirective) {
-		cfg, err := projectConfig()
+	return func(c *cobra.Command, args []string, toComplete string) ([]cobra.Completion, cobra.ShellCompDirective) {
+		cfg, err := projectConfig(c)
 		if err != nil {
 			return nothing()
 		}
