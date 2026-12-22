@@ -27,7 +27,7 @@ On a terminal, diskette's help and the output of every command are colored the w
 
 - AC-1: While stdout takes color, diskette shall print every help screen with its headings yellow, its command names and flag names green, and its flags' value types and defaults dim. (US-1)
 - AC-2: While stdout takes color, diskette shall print ticket and sprint codes and table headers bold, the field names of `show` and `sprint show` dim, and each status, priority and sprint state in the color the Design section gives it. (US-2)
-- AC-3: While stdout takes color, diskette shall print the result of a command that changes something as an INFO block, except the commands that print a path. (US-3)
+- AC-3: While stdout takes color, diskette shall print the result of a command that changes something as an INFO block, except the commands that print a path and `whoami`, `mcp token` and `doctor`. (US-3)
 - AC-4: If a stream is not a terminal, or `NO_COLOR` is set to a non-empty value, then diskette shall write no color code to that stream, and its text shall be byte for byte what it was before this work. (US-4)
 - AC-5: Diskette shall write no color code in `--json` output, in a completion script or in the values Tab reads. (US-4)
 - AC-6: Colored text shall line up in the same columns as plain text. (US-2)
@@ -95,4 +95,4 @@ A result goes through `app.info`, which prints an INFO block on a terminal and t
 
 ## Amendments
 
-None yet.
+- 2026-12-22, review: AC-3 names `whoami`, `mcp token` and `doctor` as exceptions. `whoami` prints who the clone acts as with or without a handle, `mcp token` prints a token to copy, and `doctor` prints a report.

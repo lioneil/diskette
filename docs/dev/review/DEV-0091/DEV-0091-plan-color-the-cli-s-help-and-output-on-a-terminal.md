@@ -22,7 +22,7 @@
   - Tests: `internal/cli/color_test.go`, core: plain output is what scripts and agents parse.
   - Layers: CLI only. The API and the MCP tools return JSON, and the board has its own styles.
 - Modify: `internal/cli/table.go`, `writeTable`, `writeRows`: paint through the painter; add `writeFields`.
-  - Reuse: `writeFields` replaces the two `tabwriter` blocks in `show.go` and `sprint.go`, because `tabwriter` counts color codes as width.
+  - Reuse: `writeFields` holds the `tabwriter` block that `show.go` and `sprint.go` each had. Every name has the same color codes, so their width in `tabwriter` moves no value.
   - Shared defaults: `writeTable` gains the config, so its callers in `list.go`, `sprint.go` and `table_test.go` change; `writeRows` gains a cell style, so its callers in `boards.go`, `team.go` and `sprint.go` change.
 - Modify: `internal/cli/badge.go`: its codes move out; add `details` for the lines under an INFO block.
 - Modify: `internal/cli/root.go`, `Execute`: the help function and the version template.
@@ -74,8 +74,8 @@ One slice: help and output share the painter, and a half-colored CLI is not wort
   func (p painter) usage(text string) string
   ```
 
-- [ ] **Step 1: The palette.** Move the codes, `terminal` and `isTerminal` into `color.go`, and add red `31`, green `32`, magenta `35` and cyan `36` beside yellow `33`. A style function returns the code, or `""` for plain.
-- [ ] **Step 2: The status rule.** `columnStyle` walks the config's columns so that the turn counts only the columns that take one:
+- [x] **Step 1: The palette.** Move the codes, `terminal` and `isTerminal` into `color.go`, and add red `31`, green `32`, magenta `35` and cyan `36` beside yellow `33`. A style function returns the code, or `""` for plain.
+- [x] **Step 2: The status rule.** `columnStyle` walks the config's columns so that the turn counts only the columns that take one:
 
   ```go
   func columnStyle(cfg *config.Config, column string) string {
@@ -102,12 +102,12 @@ One slice: help and output share the painter, and a half-colored CLI is not wort
   }
   ```
 
-- [ ] **Step 3: The usage painter.** `usage` goes line by line over cobra's usage text. A line that starts in the first column and ends with a colon, or is `Usage:`, is a heading, painted yellow. Under `Available Commands:`, the name after two spaces is green. Under `Flags:` and `Global Flags:`, the shorthand and the long name are green, a value type (one space after the name, then a word) is dim, and `(default ...)` or `(default: ...)` is dim. Every other line, and the closing `Use "..."` line, is unchanged. It changes no character of the text.
-- [ ] **Step 4: The help function.** In `Execute`, when stdout takes color, `root.SetHelpFunc` prints the trimmed long text, or the short one when there is no long one, and a blank line, then `usage(c.UsageString())` for a command that is runnable or has subcommands, as cobra's `defaultHelpFunc` in `command.go` does. When stdout takes no color, nothing is set. The version template paints the version green.
-- [ ] **Step 5: The existing users.** `badge.go` and `serve.go`'s `announce` use the painter and look as they do today.
-- [ ] **Step 6: The test.** `TestOutputOffATerminalHasNoColorCodes` in `color_test.go` uses `run` from `errors_test.go`. In a new project with a ticket, it runs `--help`, `serve --help`, `--version`, `list`, `show`, `check`, a `delete` and a wrong flag, and fails when stdout or stderr holds `\x1b`. Show it can fail: make `paintFor` return true, run it, quote the failure, and restore the line.
-- [ ] **Step 7: Run** `go build ./...`, `go vet ./internal/cli` and `go test ./internal/cli`. Expect no failures.
-- [ ] **Step 8: Commit** `feat: color the help on a terminal`.
+- [x] **Step 3: The usage painter.** `usage` goes line by line over cobra's usage text. A line that starts in the first column and ends with a colon, or is `Usage:`, is a heading, painted yellow. Under `Available Commands:`, the name after two spaces is green. Under `Flags:` and `Global Flags:`, the shorthand and the long name are green, a value type (one space after the name, then a word) is dim, and `(default ...)` or `(default: ...)` is dim. Every other line, and the closing `Use "..."` line, is unchanged. It changes no character of the text.
+- [x] **Step 4: The help function.** In `Execute`, when stdout takes color, `root.SetHelpFunc` prints the trimmed long text, or the short one when there is no long one, and a blank line, then `usage(c.UsageString())` for a command that is runnable or has subcommands, as cobra's `defaultHelpFunc` in `command.go` does. When stdout takes no color, nothing is set. The version template paints the version green.
+- [x] **Step 5: The existing users.** `badge.go` and `serve.go`'s `announce` use the painter and look as they do today.
+- [x] **Step 6: The test.** `TestOutputOffATerminalHasNoColorCodes` in `color_test.go` uses `run` from `errors_test.go`. In a new project with a ticket, it runs `--help`, `serve --help`, `--version`, `list`, `show`, `check`, a `delete` and a wrong flag, and fails when stdout or stderr holds `\x1b`. Show it can fail: make `paintFor` return true, run it, quote the failure, and restore the line.
+- [x] **Step 7: Run** `go build ./...`, `go vet ./internal/cli` and `go test ./internal/cli`. Expect no failures.
+- [x] **Step 8: Commit** `feat: color the help on a terminal`.
 
 ### Task 2: The output of every command
 
@@ -135,8 +135,8 @@ Covered by: User Testing Guide steps 5 to 14.
   func (a *app) details(lines [][2]string) // the lines under an INFO block, label and text
   ```
 
-- [ ] **Step 1: The helpers.** `writeFields` pads each name to the longest plus two spaces, counted in runes, which is what `tabwriter` prints today. `details` prints `label: text` as today without color, and with color prints each line indented two spaces with the label dim, then one blank line; it prints nothing for no lines.
-- [ ] **Step 2: Wire the commands.**
+- [x] **Step 1: The helpers.** `writeFields` prints through `tabwriter`, as `show` does today. `details` prints `label: text` as today without color, and with color prints each line indented two spaces with the label dim, then one blank line; it prints nothing for no lines.
+- [x] **Step 2: Wire the commands.**
 
   | Command | On a terminal |
   |---|---|
@@ -156,8 +156,8 @@ Covered by: User Testing Guide steps 5 to 14.
   | `import` | the result through `info`; `left in place` through `details`; then the problems as `check` prints them |
   | `delete --hard`, `reindex` questions | the question green, `[y/N]` yellow; `kept ...` through `info` |
 
-- [ ] **Step 3: Run** `go build ./...`, `go vet ./internal/cli`, `gofmt -l internal/cli` and `go test ./internal/cli`. Expect no failures and no listed file.
-- [ ] **Step 4: Commit** `feat: color the output of every command on a terminal`.
+- [x] **Step 3: Run** `go build ./...`, `go vet ./internal/cli`, `gofmt -l internal/cli` and `go test ./internal/cli`. Expect no failures and no listed file.
+- [x] **Step 4: Commit** `feat: color the output of every command on a terminal`.
 
 ### Task 3: The README
 
@@ -170,14 +170,14 @@ Covered by: User Testing Guide step 13.
 
 - Modify: `README.md`, Commands section, after the `--help` block
 
-- [ ] **Step 1: Write it.** One paragraph: on a terminal the help and the output are colored, a pipe or a file gets plain text, and `NO_COLOR=1` turns color off, with the command in a fenced block.
-- [ ] **Step 2: Commit** `docs: say how to turn color off`.
+- [x] **Step 1: Write it.** One paragraph: on a terminal the help and the output are colored, a pipe or a file gets plain text, and `NO_COLOR=1` turns color off, with the command in a fenced block.
+- [x] **Step 2: Commit** `docs: say how to turn color off`.
 
 ### Testing
 
-- [ ] **Unit** · `internal/cli/color_test.go`: output off a terminal has no color code; `table_test.go` and `badge_test.go` keep their expected text.
-- [ ] **Feature** · N/A: color is checked on a pseudo-terminal.
-- [ ] **Verification** · Spec VP-1 to VP-4.
+- [x] **Unit** · `internal/cli/color_test.go`: output off a terminal has no color code; `table_test.go` and `badge_test.go` keep their expected text.
+- [x] **Feature** · N/A: color is checked on a pseudo-terminal.
+- [x] **Verification** · Spec VP-1 to VP-4, on Linux. Colors on macOS and in Windows consoles were not checked.
 
 ##### Manual *(covers VP-1, VP-2, VP-3, VP-4)*
 
@@ -192,16 +192,107 @@ Covered by: User Testing Guide step 13.
 
 ## User Testing Guide
 
+*Rehearsed 2026-12-22: driven once, 0 steps corrected; step 6 gained a hint to scroll up.*
 *Needs you: nothing.*
 
 ### Setup
 
-To be filled at the rehearsal with the scratch project the walkthrough uses.
+The demo project is made and holds a copy of the branch's build as `./diskette`. To make it afresh, from any folder:
+
+```bash
+python3 /tmp/claude-1000/s/514520887544/scratchpad/color-demo-setup.py
+```
 
 ### Walkthrough *(covers VP-1, VP-2, VP-3)*
 
-To be filled at the rehearsal with the values of that project: help (steps 2 to 4), `list`, `show` and `sprint list` (steps 5 to 7), results and questions (steps 8 to 12), `NO_COLOR` and a pipe (steps 13 to 14).
+1. Open a terminal and go to the demo project. Every later step runs there:
+
+   ```bash
+   cd /tmp/claude-1000/s/514520887544/scratchpad/color-demo
+   ```
+
+2. Print the help. Expect yellow headings, and green command and flag names:
+
+   ```bash
+   ./diskette --help
+   ```
+
+3. Print one command's help. Expect the word `string` after `--key` and `--name`, and each `(default: ...)`, dim:
+
+   ```bash
+   ./diskette init --help
+   ```
+
+4. Print the help of a command with commands of its own. Expect the same colors:
+
+   ```bash
+   ./diskette sprint --help
+   ```
+
+5. List the tickets. Expect bold codes; `backlog` dim, `todo` yellow, `in-progress` cyan, `review` magenta and `done` green; in the P column, 1 red, 2 yellow, 3 plain, 4 and 5 dim; and every column lined up:
+
+   ```bash
+   ./diskette list
+   ```
+
+6. Show a ticket. Expect dim field names, a bold code, a cyan `in-progress`, a red `Critical`, and a yellow `Comments` heading with the author in bold. The output is about 60 lines, so scroll up to see the fields; the ticket's body between them is plain:
+
+   ```bash
+   ./diskette show ABC-0001
+   ```
+
+7. List the sprints. Expect `closed` dim, `active` green and `planned` yellow:
+
+   ```bash
+   ./diskette sprint list
+   ```
+
+8. Add a ticket to a sprint. Expect an INFO block that reads `Added ABC-0003 to SPRINT-0003`, with both codes bold:
+
+   ```bash
+   ./diskette sprint add SPRINT-0003 ABC-0003
+   ```
+
+9. Move a ticket. Expect one line, the code in bold and then the path:
+
+   ```bash
+   ./diskette move ABC-0003 review
+   ```
+
+10. Start to delete a ticket, then type `n` and press Enter. Expect a green question with a yellow `[y/N]`, and an INFO block that reads `Kept ABC-0006`:
+
+    ```bash
+    ./diskette delete ABC-0006 --hard
+    ```
+
+11. Use a flag that does not exist. Expect the ERROR block as it was before, with a dim hint:
+
+    ```bash
+    ./diskette list --nope
+    ```
+
+12. Check the files. Expect a green `no problems`:
+
+    ```bash
+    ./diskette check
+    ```
+
+13. Turn color off. Expect the list in plain text:
+
+    ```bash
+    NO_COLOR=1 ./diskette list
+    ```
+
+14. Send the list through a pipe. Expect plain text again:
+
+    ```bash
+    ./diskette list | cat
+    ```
 
 ### Cleanup
 
-To be filled at the rehearsal.
+Nothing to undo: the demo project is separate from every real one. To remove it, from any folder:
+
+```bash
+rm -r /tmp/claude-1000/s/514520887544/scratchpad/color-demo
+```
