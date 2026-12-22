@@ -33,6 +33,8 @@
 - Modify: `web/src/components/board/KanbanColumn.vue`: mount `LaneMenu` after the collapse button, and bind the gestures.
   - Reuse: `useContextMenu(menu, anchor)` in `useContextMenu.js`.
   - Classes: none added.
+- Modify: `web/src/composables/useContextMenu.js`: an optional `ignore` selector, so the lane leaves a card's right click to the card.
+  - Shared defaults: the other callers pass two arguments and behave as before.
 - Modify: `web/src/composables/useBoardFocus.js`: add `focusLaneActions(column)`.
   - Reuse: `focusToggle` in the same file, whose lookup it shares.
 - Modify: `web/src/composables/useShortcutTable.js:32`: the Menu key row's label.
@@ -73,14 +75,14 @@ Confidence: high. Every part mirrors one that ships today. Untested: focus after
 - Consumes: `isolated(name): boolean`, `isolateColumn(name)`, `toggleColumn(name)`, `collapsed: Set<string>`; `focusToggle(column): Promise<void>`; `useNewTicketModal().open(column)`.
 - Produces: `useLaneMenu(name, title)`, both `MaybeRefOrGetter<string>`, returning `{ items: ComputedRef<MenuItem[]>, pick: (key: string) => void }`; `focusLaneActions(column): Promise<void>`, which focuses `[data-lane-actions]` in the lane.
 
-- [ ] **Step 1: Write the two icons** with these paths:
+- [x] **Step 1: Write the two icons** with these paths:
 
   ```
   fold-horizontal:   M2 12h6 | M22 12h-6 | M12 2v2 | M12 8v2 | M12 14v2 | M12 20v2 | m19 9-3 3 3 3 | m5 15 3-3-3-3
   unfold-horizontal: M16 12h6 | M8 12H2 | M12 2v2 | M12 8v2 | M12 14v2 | M12 20v2 | m19 15 3-3-3-3 | m5 9-3 3 3 3
   ```
 
-- [ ] **Step 2: Write `useLaneMenu`.** The rows, in order:
+- [x] **Step 2: Write `useLaneMenu`.** The rows, in order:
 
   ```
   others     Collapse other lanes (IconFoldHorizontal), or Show every lane (IconUnfoldHorizontal) while isolated(name)
@@ -91,7 +93,7 @@ Confidence: high. Every part mirrors one that ships today. Untested: focus after
 
   `pick` runs on `nextTick`, because `DropMenu` returns focus to its opener right after the pick. `others` calls `isolateColumn`, announces "Showing only <title>" or "Showing every lane", and scrolls `#col-<name>` to the board's left edge with `scrollIntoView({ inline: 'start', block: 'nearest' })` when the lane now stands alone. `others` and `fold` then call `focusToggle` when the lane is collapsed and `focusLaneActions` when it is open. `new` opens the modal.
 
-- [ ] **Step 3: Commit.** `feat(web): add the lane menu's actions`
+- [x] **Step 3: Commit.** `feat(web): add the lane menu's actions`
 
 **Covered by:** User Testing Guide steps 6 to 9.
 
@@ -110,7 +112,7 @@ Confidence: high. Every part mirrors one that ships today. Untested: focus after
 - Consumes: `useLaneMenu(name, title)` returning `{ items, pick }`; `useContextMenu(menu, anchor)` returning `{ onContextmenu, onKeydown }`, which calls `menu.show(anchor, from, at)`.
 - Produces: `LaneMenu` with props `name`, `title`, `collapsed`, exposing `show` and `button`.
 
-- [ ] **Step 1: Write `LaneMenu.vue`:**
+- [x] **Step 1: Write `LaneMenu.vue`:**
 
   ```
   DropMenu (items, role="menuitem", keep-open=false, aria-label="Lane actions for <title>", @pick)
@@ -118,9 +120,9 @@ Confidence: high. Every part mirrors one that ships today. Untested: focus after
       OverflowButton (v-if not collapsed, size="x-small", aria-label="Lane actions for <title>", title="Lane actions", data-lane-actions)
   ```
 
-- [ ] **Step 2: Wire `KanbanColumn.vue`.** `LaneMenu` follows the collapse button in `CardHeader`. The anchor given to `useContextMenu` is the menu's button, or the collapse button while the lane is collapsed. The `Card` root binds `contextmenu` through a handler that returns when `e.target.closest('[data-card]')` matches; `CardHeader` binds `keydown`.
-- [ ] **Step 3: Run the lane's test,** `cd web && npx vitest run tests/KanbanColumn.test.js`, and expect it to pass.
-- [ ] **Step 4: Commit.** `feat(web): give each board lane a context menu`
+- [x] **Step 2: Wire `KanbanColumn.vue`.** `LaneMenu` follows the collapse button in `CardHeader`. The anchor given to `useContextMenu` is the menu's button, or the collapse button while the lane is collapsed. The `Card` root binds `contextmenu` through a handler that returns when `e.target.closest('[data-card]')` matches; `CardHeader` binds `keydown`.
+- [x] **Step 3: Run the lane's test,** `cd web && npx vitest run tests/KanbanColumn.test.js`, and expect it to pass.
+- [x] **Step 4: Commit.** `feat(web): give each board lane a context menu`
 
 **Covered by:** User Testing Guide steps 2 to 5 and 11.
 
@@ -210,7 +212,7 @@ Confidence: high. Every part mirrors one that ships today. Untested: focus after
 3. Press Escape, then right-click the empty space under Todo's cards. Expect the same menu at the pointer.
 4. Right-click the card LN-0001. Expect the card's menu alone.
 5. Press Escape, Tab to Todo's collapse button and press Shift+F10. Expect the lane's menu. Press Escape and expect focus back on the collapse button.
-6. In Todo's menu pick Collapse other lanes. Expect Todo open at the left edge, every other lane collapsed, and focus on Todo's ellipsis button.
+6. In Todo's menu pick Collapse other lanes. Expect Todo open, every other lane collapsed, and focus on Todo's ellipsis button.
 7. Right-click the collapsed Done lane and pick Expand lane. Expect Done to open.
 8. Pick Collapse other lanes in Todo's menu, open it again and expect Show every lane as its first row. Pick it and expect every lane open.
 9. In In Progress's menu pick New ticket. Expect the New ticket modal with In Progress chosen. Close it.

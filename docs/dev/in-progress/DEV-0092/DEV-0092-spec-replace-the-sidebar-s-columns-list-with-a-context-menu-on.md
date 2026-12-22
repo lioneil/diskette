@@ -40,7 +40,7 @@ Settled at the design review on 2026-12-22:
 - AC-5: The menu shall list Collapse other lanes, Collapse lane, a separator and New ticket, in that order. (US-1)
 - AC-6: While the lane is the only one open, the first item shall read "Show every lane". (US-4)
 - AC-7: While the lane is collapsed, the second item shall read "Expand lane". (US-4)
-- AC-8: When the user picks Collapse other lanes, the board shall leave only that lane open and scroll it to the board's left edge. (US-4)
+- AC-8: When the user picks Collapse other lanes, the board shall leave only that lane open and scroll it as near to the board's left edge as the board can scroll. (US-4)
 - AC-9: When the user picks Show every lane, the board shall open every lane. (US-4)
 - AC-10: When the user picks New ticket, the board shall open the New ticket modal with that lane as its column. (US-5)
 - AC-11: While the board has no write access, the menu shall leave out the separator and New ticket. (US-6)
@@ -62,7 +62,7 @@ A new `web/src/components/board/LaneMenu.vue` holds the `DropMenu` (`role="menui
 
 ### `KanbanColumn.vue`
 
-The lane's root takes the `contextmenu` handler and ignores an event from inside a `[data-card]`, because the card's handler in `KanbanCard.vue` does not stop the event. The head alone takes the `keydown` handler. New icons: `IconFoldHorizontal` and `IconUnfoldHorizontal`, both Lucide.
+The lane's root takes the `contextmenu` handler and ignores an event from inside a `[data-card]`, through a selector `useContextMenu` takes as its optional third argument, because the card's handler in `KanbanCard.vue` does not stop the event. The head alone takes the `keydown` handler. New icons: `IconFoldHorizontal` and `IconUnfoldHorizontal`, both Lucide.
 
 ### Removal
 
@@ -96,4 +96,4 @@ No new test file. The existing tests for the lane and for `useColumnNavigation` 
 
 ## Amendments
 
-None yet.
+- 2026-12-22, implementation: AC-8 changed from "scroll it to the board's left edge" to "scroll it as near to the board's left edge as the board can scroll". On a wide window the collapsed lanes and the open one fit, so there is nothing to scroll and the lane stays after the collapsed ones.
