@@ -20,7 +20,8 @@ import { useNewTicketModal } from '@/composables/useNewTicketModal.js';
  * @returns {{
  *   items: import('vue').ComputedRef<import('@/composables/useDropMenu.js').MenuItem[]>,
  *   pick: (key: string) => void,
- * }} The `DropMenu` items and the handler for the key of the picked one.
+ *   isCollapsed: import('vue').ComputedRef<boolean>,
+ * }} The `DropMenu` items, the handler for the key of the picked one and whether the lane is collapsed.
  */
 export const useLaneMenu = (name, title) => {
   const { canWrite } = useMeta();
@@ -30,11 +31,13 @@ export const useLaneMenu = (name, title) => {
   const { open: openNewTicket } = useNewTicketModal();
   const isMotionReduced = useMediaQuery('(prefers-reduced-motion: reduce)');
 
+  const isCollapsed = computed(() => collapsed.has(toValue(name)));
+
   const items = computed(() => {
     const column = toValue(name);
     /** @type {import('@/composables/useDropMenu.js').MenuItem[]} */
     const list = [
-      { key: 'fold', label: collapsed.has(column) ? 'Expand lane' : 'Collapse lane', icon: IconChevronsLeftRight },
+      { key: 'fold', label: isCollapsed.value ? 'Expand lane' : 'Collapse lane', icon: IconChevronsLeftRight },
     ];
     // A board with a single lane has no other lanes to collapse.
     if (viewColumns.value.length > 1) {
@@ -78,5 +81,5 @@ export const useLaneMenu = (name, title) => {
     });
   };
 
-  return { items, pick };
+  return { items, pick, isCollapsed };
 };

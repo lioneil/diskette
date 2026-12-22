@@ -15,11 +15,9 @@ const props = defineProps({
   name: { type: String, required: true },
   /** The lane's shown title. */
   title: { type: String, required: true },
-  /** Whether the lane is folded into a narrow rail. */
-  collapsed: { type: Boolean, default: false },
 });
 
-const { items, pick } = useLaneMenu(
+const { items, pick, isCollapsed } = useLaneMenu(
   () => props.name,
   () => props.title,
 );
@@ -39,7 +37,7 @@ defineExpose({ ...useDropMenuHandle(menu), button: useComponentElement(more) });
   >
     <template #trigger="{ open, toggle }">
       <OverflowButton
-        v-if="!collapsed"
+        v-if="!isCollapsed"
         ref="more"
         size="x-small"
         :aria-label="`Lane actions for ${title}`"

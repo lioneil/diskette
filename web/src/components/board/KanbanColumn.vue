@@ -104,7 +104,7 @@ const { onContextmenu, onKeydown } = useContextMenu(menu, anchor, '[data-card]')
       >
         <IconChevronsLeftRight />
       </Button>
-      <LaneMenu ref="menu" :name="column.name" :title="title" :collapsed="collapsed" />
+      <LaneMenu ref="menu" :name="column.name" :title="title" />
     </CardHeader>
     <List v-show="!collapsed" ref="list" gap="small" class="kanban-column-body" :data-column="column.name">
       <KanbanCard v-for="t in column.tickets" :key="t.code" :ticket="t" />
