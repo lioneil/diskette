@@ -73,7 +73,7 @@ func Execute(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	root.PersistentFlags().StringArrayP("dir", "C", nil, "run as if started in `dir`")
 	root.PersistentFlags().Bool("no-color", false, "print without color, as NO_COLOR=1 does")
 	completeFlag(root, "dir", completeFolder)
-	// The folders are entered once cobra has checked the flags and arguments, and not for help or the version.
+	// The folders are entered once cobra has checked the flags and arguments, and not for --help or --version.
 	root.PersistentPreRunE = func(c *cobra.Command, _ []string) error {
 		// __complete parses no flags of its own, so the list is empty there and projectConfig enters the folders.
 		dirs, _ := c.Flags().GetStringArray("dir")

@@ -22,36 +22,42 @@ func enterFolders(dirs []string) error {
 		if dir == "" {
 			continue
 		}
-		info, err := os.Stat(dir)
-		switch {
-		case errors.Is(err, fs.ErrNotExist):
-			return fail.New(fail.Internal, "no such folder "+dir, "check the path given to -C")
-		case err == nil && !info.IsDir():
+		if info, err := os.Stat(dir); err != nil {
+			return folderError(dir, err)
+		} else if !info.IsDir() {
 			return fail.New(fail.Internal, "not a folder: "+dir, "check the path given to -C")
 		}
-		denied := fail.New(fail.Internal, "cannot open folder "+dir, "check its permissions")
-		if err != nil {
-			return denied
-		}
 		// cd also sets PWD, and os.Getwd follows it, so a project reached through a symbolic link keeps the path the
-		// user gave. os.Getwd ignores a PWD that does not name the current folder, so a join that goes wrong through a
-		// link does no harm.
-		pwd := dir
+		// user gave. Clean and Join drop a .. with the name before it, which after a link names another folder. os.Getwd
+		// ignores such a PWD, since it does not name the current folder. Without Clean it would accept the path as typed,
+		// and the first command to clean it would leave for that other folder.
+		pwd := filepath.Clean(dir)
 		if !filepath.IsAbs(dir) {
 			wd, err := os.Getwd()
 			if err != nil {
-				return denied
+				return folderError(dir, err)
 			}
 			pwd = filepath.Join(wd, dir)
 		}
 		if err := os.Chdir(dir); err != nil {
-			return denied
+			return folderError(dir, err)
 		}
 		if err := os.Setenv("PWD", pwd); err != nil {
 			return err
 		}
 	}
 	return nil
+}
+
+// folderError says why the folder given to -C could not be entered.
+func folderError(dir string, err error) error {
+	switch {
+	case errors.Is(err, fs.ErrNotExist):
+		return fail.New(fail.Internal, "no such folder "+dir, "check the path given to -C")
+	case errors.Is(err, fs.ErrPermission):
+		return fail.New(fail.Internal, "cannot open folder "+dir, "check its permissions")
+	}
+	return fail.New(fail.Internal, "cannot open folder "+dir, "check the path given to -C")
 }
 
 // completionArgs writes each -C<dir> of a line Tab completes as --dir=<dir>. cobra takes a short flag with its value
