@@ -50,16 +50,23 @@ func Execute(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	root.SetFlagErrorFunc(func(c *cobra.Command, err error) error {
 		return fail.New(fail.Validation, err.Error(), "run "+c.CommandPath()+" --help")
 	})
-	root.AddCommand(a.initCmd(), a.newCmd(), a.showCmd(), a.findCmd(), a.editCmd(), a.moveCmd(), a.deleteCmd(), a.listCmd(), a.whoamiCmd(), a.teamCmd(), a.commentCmd(), a.linkCmd(), a.unlinkCmd(), a.docCmd(), a.sprintCmd(), a.reindexCmd(), a.renumberCmd(), a.doctorCmd(), a.checkCmd(), a.importCmd(), a.serveCmd(), a.upCmd(), a.boardsCmd(), a.downCmd(), a.forgetCmd(), a.trayCmd(), a.mcpCmd(), a.sequenceCmd(), a.selfUpdateCmd())
+	root.AddCommand(a.initCmd(), a.newCmd(), a.showCmd(), a.findCmd(), a.editCmd(), a.moveCmd(), a.deleteCmd(), a.listCmd(), a.whoamiCmd(), a.teamCmd(), a.commentCmd(), a.linkCmd(), a.unlinkCmd(), a.docCmd(), a.sprintCmd(), a.reindexCmd(), a.renumberCmd(), a.doctorCmd(), a.checkCmd(), a.importCmd(), a.serveCmd(), a.upCmd(), a.boardsCmd(), a.downCmd(), a.forgetCmd(), a.trayCmd(), a.mcpCmd(), a.sequenceCmd(), a.selfUpdateCmd(), a.releaseCheckCmd())
 	root.SetArgs(args)
 	root.SetIn(stdin)
 	root.SetOut(stdout)
 	root.SetErr(stderr)
+	if c, _, err := root.Find(args); err == nil {
+		a.startReleaseCheck(c)
+	}
 	if err := root.Execute(); err != nil {
 		if strings.HasPrefix(err.Error(), "unknown command") {
 			err = fail.New(fail.Validation, err.Error(), "run diskette --help")
 		}
 		return a.report(err)
+	}
+	// cobra prints the version itself and runs no command, so the notice follows here.
+	if root.Flags().Changed("version") {
+		a.versionNotice()
 	}
 	return a.exit
 }

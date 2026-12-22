@@ -43,6 +43,10 @@ After `publish`, six `install` jobs run the install scripts on the same six plat
 
 3. Open the releases page and check that it lists the seven files, and that the six install jobs of the run passed.
 
+## How users hear about it
+
+An installed diskette reads the latest release's `checksums.txt` at most once every 24 hours and then names the newer version in `diskette --version`, at `diskette serve` startup and in the About modal. A user therefore hears about a release within a day of their next command in a terminal. GitHub's latest release skips pre-releases, so a candidate is announced to nobody, and a user running one hears about the final release. The check is in `internal/cli/releasecheck.go`.
+
 ## Pre-releases
 
 A tag with a hyphen, such as `v0.1.0-rc.1`, publishes as a pre-release, and the release page marks it so. Its binary prints `0.1.0-rc.1` for `--version`.

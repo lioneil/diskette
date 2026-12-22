@@ -134,6 +134,9 @@ func (a *app) serveCmd() *cobra.Command {
 				shown := bound.String()
 				srv := httpserver.New(s, assets)
 				srv.SetVersion(Version)
+				if registry != nil {
+					srv.SetNewerVersion(func() string { return newerRelease(registry) })
+				}
 				srv.EnableMCP(tokenLookup(s.Config().Dir, a.stderr))
 				open := !bound.IP.IsLoopback()
 				edits := ""
@@ -167,7 +170,7 @@ func (a *app) serveCmd() *cobra.Command {
 				if tries > 1 && bound.Port != start {
 					notice = fmt.Sprintf("port %d is in use, so the board took port %d", start, bound.Port)
 				}
-				a.announce(s.Config().Project.Name, "http://"+shown, notice, warnings)
+				a.announce(s.Config().Project.Name, "http://"+shown, notice, warnings, a.releaseNotice(registry))
 				ctx, stop := serveContext()
 				secret := rand.Text()
 				srv.EnableShutdown(secret, stop)
@@ -285,8 +288,8 @@ func listenFrom(host string, port, tries int) (net.Listener, error) {
 }
 
 // announce draws the logo, then prints the board's address, the notice when the board took another port than the one it
-// started from, and the warnings, then on a terminal how to stop the server.
-func (a *app) announce(name, url, notice string, warnings []string) {
+// started from, the warnings and the newer release, if any, then on a terminal how to stop the server.
+func (a *app) announce(name, url, notice string, warnings []string, newer string) {
 	a.logo()
 	a.info("serving " + name + " at " + url)
 	if notice != "" {
@@ -294,6 +297,9 @@ func (a *app) announce(name, url, notice string, warnings []string) {
 	}
 	for _, w := range warnings {
 		a.warn(w)
+	}
+	if newer != "" {
+		a.badge(a.stderr, badgeInfo, newer, "")
 	}
 	if color, _ := terminal(a.stdout); color {
 		fmt.Fprintf(a.stdout, "  %sPress %sCtrl+C%s%s to stop the server.%s\n\n", dim, reset+yellow, reset, dim, reset)

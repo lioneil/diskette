@@ -156,19 +156,21 @@ type Column struct {
 // documents the project's tickets have, which the board offers when adding one. CanWrite reports whether the board
 // asking may change tickets. Today is the server's date as YYYY-MM-DD, the day StartSprint fills an unset start with.
 // Version is the release version `diskette --version` prints, `dev` in a build without one.
+// NewerVersion is the latest release when it is known to be newer than Version, and empty otherwise.
 type Meta struct {
-	Name     string   `json:"name"`
-	Key      string   `json:"key"`
-	Keys     []string `json:"keys"`
-	Dir      string   `json:"dir"`
-	Columns  []Column `json:"columns"`
-	Team     []Member `json:"team"`
-	Me       *Me      `json:"me"`
-	DocKinds []string `json:"doc_kinds"`
-	Sprints  bool     `json:"sprints"`
-	CanWrite bool     `json:"can_write"`
-	Today    string   `json:"today"`
-	Version  string   `json:"version"`
+	Name         string   `json:"name"`
+	Key          string   `json:"key"`
+	Keys         []string `json:"keys"`
+	Dir          string   `json:"dir"`
+	Columns      []Column `json:"columns"`
+	Team         []Member `json:"team"`
+	Me           *Me      `json:"me"`
+	DocKinds     []string `json:"doc_kinds"`
+	Sprints      bool     `json:"sprints"`
+	CanWrite     bool     `json:"can_write"`
+	Today        string   `json:"today"`
+	Version      string   `json:"version"`
+	NewerVersion string   `json:"newer_version"`
 }
 
 // Settings is the project settings a client can change.
