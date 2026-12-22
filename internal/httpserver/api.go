@@ -13,16 +13,18 @@ import (
 // its tickets have, whether the asking board may change tickets, the server's date, its version and the newer
 // release it knows of.
 func (s *Server) meta(w http.ResponseWriter, r *http.Request) {
+	// Asked before s.read takes the lock, so that a slow answer holds up no other request.
+	newer := ""
+	if s.newerVersion != nil {
+		newer = s.newerVersion()
+	}
 	s.read(w, func() (any, error) {
 		cfg := s.svc.Config()
 		columns := make([]api.Column, len(cfg.Workflow.Columns))
 		for i, name := range cfg.Workflow.Columns {
 			columns[i] = api.Column{Name: name, Resolved: cfg.IsResolved(name), Hidden: cfg.IsHidden(name), Started: cfg.IsStarted(name)}
 		}
-		m := api.Meta{Name: cfg.Project.Name, Key: cfg.Project.Key, Keys: cfg.Keys(), Dir: cfg.Dir, Columns: columns, Team: s.svc.Team(), CanWrite: s.canWrite(r), Today: s.svc.Now().Format("2006-01-02"), Version: s.version}
-		if s.newerVersion != nil {
-			m.NewerVersion = s.newerVersion()
-		}
+		m := api.Meta{Name: cfg.Project.Name, Key: cfg.Project.Key, Keys: cfg.Keys(), Dir: cfg.Dir, Columns: columns, Team: s.svc.Team(), CanWrite: s.canWrite(r), Today: s.svc.Now().Format("2006-01-02"), Version: s.version, NewerVersion: newer}
 		if me, err := s.svc.Me(); err == nil {
 			m.Me = &me
 		}

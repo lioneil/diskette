@@ -16,11 +16,11 @@ import (
 )
 
 // releaseCheckEvery is the least time between two checks for a newer release, and releaseCheckTimeout how long the
-// request of one may take. GitHub redirects the request twice, which takes about 3 seconds on a slow connection, and
-// nothing waits for it.
+// request of one may take. GitHub redirects the request twice, which takes about 3 seconds on a slow connection. No
+// command waits for it, but on Windows the install script cannot replace diskette.exe while the check runs from it.
 const (
 	releaseCheckEvery   = 24 * time.Hour
-	releaseCheckTimeout = 30 * time.Second
+	releaseCheckTimeout = 10 * time.Second
 )
 
 // releaseCheckOff reports whether diskette never looks for a newer release: in a build without a release version, in a
@@ -49,7 +49,7 @@ func (a *app) startReleaseCheck(c *cobra.Command) {
 	if err != nil {
 		return
 	}
-	db, err := userdb.Open(path)
+	db, err := userdb.OpenBriefly(path)
 	if err != nil {
 		return
 	}
@@ -64,7 +64,8 @@ func (a *app) startReleaseCheck(c *cobra.Command) {
 		return check
 	})
 	if err == nil {
-		child.Process.Release()
+		// serve can run for days, and a child nobody waits for would stay in its process list as a zombie.
+		go child.Wait()
 	}
 }
 
@@ -129,7 +130,11 @@ func (a *app) versionNotice() {
 	if releaseCheckOff() || !isTerminal(a.stderr) {
 		return
 	}
-	db, _, err := openBoards()
+	path, err := boardsDBPath()
+	if err != nil {
+		return
+	}
+	db, err := userdb.OpenBriefly(path)
 	if err != nil {
 		return
 	}

@@ -105,10 +105,16 @@ diskette self-update
 
 It installs the latest release at the path you run it from, after checking the archive against the release's `checksums.txt`, and leaves the old diskette in place when anything fails. The `--version` flag installs a named release, such as `0.3.0-rc.1`, an older one included. Running boards and the tray keep the old version until they restart.
 
-Diskette tells you when a newer release is out, in `diskette --version`, when `diskette serve` starts and in the web board's About window. To find out, a command you run in a terminal asks GitHub for the latest release at most once every 24 hours, in the background. Scripts, CI jobs and `diskette mcp` never ask. To turn the check and the notice off, set this in your shell profile:
+Diskette tells you when a newer release is out, in `diskette --version`, when `diskette serve` starts and in the web board's About window. To find out, a command you run in a terminal asks GitHub for the latest release at most once every 24 hours, in the background. CI jobs, `diskette mcp` and commands whose error output goes to a file or a pipe never ask. To turn the check and the notice off, set `DISKETTE_NO_UPDATE_CHECK` in your shell profile:
 
 ```bash
 export DISKETTE_NO_UPDATE_CHECK=1
+```
+
+On Windows, set it in your PowerShell profile:
+
+```powershell
+$env:DISKETTE_NO_UPDATE_CHECK = "1"
 ```
 
 Two environment variables change what the install script does:

@@ -11,6 +11,7 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strconv"
 	"time"
 
 	_ "modernc.org/sqlite"
@@ -31,7 +32,14 @@ func Path() (string, error) {
 // even when they already existed with wider modes. Windows ignores the modes: there a new folder and database inherit
 // the access list of the folder above. At the path Path returns that is %AppData%, which by default grants access only
 // to the user, SYSTEM and Administrators. Open leaves a list someone widened by hand as it is.
-func Open(path string) (*DB, error) {
+func Open(path string) (*DB, error) { return openWaiting(path, 5*time.Second) }
+
+// OpenBriefly is Open for work a command can do without: a call that finds the database locked by another process fails
+// within a twentieth of a second, where one of Open's waits up to 5 seconds.
+func OpenBriefly(path string) (*DB, error) { return openWaiting(path, 50*time.Millisecond) }
+
+// openWaiting is Open with busy as the longest a call waits for another process's lock.
+func openWaiting(path string, busy time.Duration) (*DB, error) {
 	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		return nil, err
 	}
@@ -46,7 +54,7 @@ func Open(path string) (*DB, error) {
 	if err := os.Chmod(filepath.Dir(path), 0o700); err != nil {
 		return nil, err
 	}
-	db, err := sql.Open("sqlite", "file:"+filepath.ToSlash(path)+"?_pragma=busy_timeout(5000)&_txlock=immediate")
+	db, err := sql.Open("sqlite", "file:"+filepath.ToSlash(path)+"?_pragma=busy_timeout("+strconv.FormatInt(busy.Milliseconds(), 10)+")&_txlock=immediate")
 	if err != nil {
 		return nil, err
 	}
