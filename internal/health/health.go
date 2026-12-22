@@ -28,8 +28,9 @@ var Kinds = []string{"parse", "split", "duplicate", "orphan", "sprint", "sequenc
 // finding is a problem with what a fix needs: the absolute paths behind Paths and, for a link, its target.
 type finding struct {
 	api.Problem
-	abs    []string
-	target string
+	abs     []string
+	target  string
+	ignored []string // folders whose files a link must not be pointed at
 }
 
 // Scan reads the files and returns every problem, in the order of Kinds.
@@ -116,6 +117,21 @@ func (s *scanner) read() error {
 	for _, folder := range folders {
 		code := filepath.Base(folder)
 		s.folders[code] = append(s.folders[code], folder)
+	}
+	files, err := store.TicketFiles(s.cfg.TicketsDir(), s.cfg.Workflow.Columns)
+	if err != nil {
+		return err
+	}
+	for _, path := range files {
+		code := filepath.Base(filepath.Dir(path))
+		s.files[code] = append(s.files[code], path)
+	}
+	s.skipIgnored()
+	for _, folder := range folders {
+		if slices.Contains(s.ignored, folder) {
+			continue
+		}
+		code := filepath.Base(folder)
 		comments, err := os.ReadDir(filepath.Join(folder, "comments"))
 		if err != nil && !errors.Is(err, os.ErrNotExist) {
 			return err
@@ -126,18 +142,11 @@ func (s *scanner) read() error {
 			}
 		}
 	}
-	files, err := store.TicketFiles(s.cfg.TicketsDir(), s.cfg.Workflow.Columns)
-	if err != nil {
-		return err
-	}
 	for _, path := range files {
-		code := filepath.Base(filepath.Dir(path))
-		s.files[code] = append(s.files[code], path)
-		if d := s.readDoc(code, path); d != nil {
+		if d := s.readDoc(filepath.Base(filepath.Dir(path)), path); d != nil {
 			s.tickets[path] = d
 		}
 	}
-	s.skipIgnored()
 	return nil
 }
 
@@ -311,9 +320,7 @@ func (s *scanner) links() error {
 		return err
 	}
 	for _, file := range files {
-		if slices.ContainsFunc(s.ignored, func(folder string) bool {
-			return strings.HasPrefix(file, folder+string(filepath.Separator))
-		}) {
+		if within(file, s.ignored) {
 			continue
 		}
 		data, err := os.ReadFile(file)
@@ -326,11 +333,19 @@ func (s *scanner) links() error {
 				continue
 			}
 			if _, err := os.Stat(filepath.Join(filepath.Dir(file), filepath.FromSlash(unescape(p)))); errors.Is(err, os.ErrNotExist) {
-				s.add("link", "", l.Target+" does not exist", file).target = l.Target
+				f := s.add("link", "", l.Target+" does not exist", file)
+				f.target, f.ignored = l.Target, s.ignored
 			}
 		}
 	}
 	return nil
+}
+
+// within reports whether the file at path is in one of folders.
+func within(path string, folders []string) bool {
+	return slices.ContainsFunc(folders, func(folder string) bool {
+		return strings.HasPrefix(path, folder+string(filepath.Separator))
+	})
 }
 
 // unescape percent-decodes the path of a link target, and keeps the raw path when it does not decode.

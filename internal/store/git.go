@@ -1,6 +1,9 @@
 package store
 
 import (
+	"bytes"
+	"errors"
+	"io/fs"
 	"os/exec"
 	"path/filepath"
 	"strings"
@@ -29,15 +32,32 @@ func GitDates(path string) (time.Time, time.Time, bool) {
 }
 
 // OnlyIgnored reports whether git ignores every file in folder, as in a ticket folder that a branch switch left behind
-// with nothing but its local documents. It is false when git is missing or dir, the project folder, is outside a
-// repository. git runs in dir, since a hook may set GIT_DIR relative to the project folder.
+// with nothing but its local documents. It is false when git cannot tell: git is missing, dir, the project folder, is
+// outside a repository, or folder is reached through a symlink. git runs in dir, since a hook may set GIT_DIR relative
+// to the project folder.
 func OnlyIgnored(dir, folder string) bool {
-	rel, err := filepath.Rel(dir, folder)
+	var paths strings.Builder
+	files := 0
+	err := filepath.WalkDir(folder, func(path string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return err
+		}
+		rel, err := filepath.Rel(dir, path)
+		files++
+		paths.WriteString(filepath.ToSlash(rel) + "\x00")
+		return err
+	})
 	if err != nil {
 		return false
 	}
-	cmd := exec.Command("git", "ls-files", "--cached", "--others", "--exclude-standard", "--", ":(literal)"+filepath.ToSlash(rel))
+	cmd := exec.Command("git", "check-ignore", "--stdin", "-z")
 	cmd.Dir = dir
+	cmd.Stdin = strings.NewReader(paths.String())
 	out, err := cmd.Output()
-	return err == nil && len(out) == 0
+	// check-ignore prints each path git ignores, and exits with 1 when it ignores none.
+	var exit *exec.ExitError
+	if err != nil && !(errors.As(err, &exit) && exit.ExitCode() == 1) {
+		return false
+	}
+	return bytes.Count(out, []byte{0}) == files
 }

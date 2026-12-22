@@ -48,7 +48,7 @@ func Fix(cfg *config.Config, renumber func(path string) (string, error)) ([]api.
 			case "gitignore":
 				message, err = moveIgnores(cfg)
 			case "link":
-				message, err = relink(cfg, f.abs[0], f.target)
+				message, err = relink(cfg, f)
 			case "priority":
 				message, err = renamePriority(f.abs[0])
 			case "order":
@@ -232,8 +232,10 @@ func moveIgnores(cfg *config.Config) (string, error) {
 }
 
 // relink points a broken link at the one scanned file with the target's file name or, failing that, the one with the
-// same kind and subject under another code. It changes nothing and returns "" when there is no single candidate.
-func relink(cfg *config.Config, file, target string) (string, error) {
+// same kind and subject under another code, leaving out the files in the link's ignored folders. It changes nothing and
+// returns "" when there is no single candidate.
+func relink(cfg *config.Config, link finding) (string, error) {
+	file, target := link.abs[0], link.target
 	files, err := mdlink.Files(cfg.LinkRoots()...)
 	if err != nil {
 		return "", err
@@ -243,6 +245,9 @@ func relink(cfg *config.Config, file, target string) (string, error) {
 	code, kind, subject, ok := store.SplitDocName(name)
 	var named, similar []string
 	for _, f := range files {
+		if within(f, link.ignored) {
+			continue
+		}
 		c, k, s, isDoc := store.SplitDocName(filepath.Base(f))
 		switch {
 		case filepath.Base(f) == name:
