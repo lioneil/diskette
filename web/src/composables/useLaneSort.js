@@ -19,16 +19,13 @@ import { useLaneSorts } from '@/composables/useLaneSorts.js';
  */
 export const useLaneSort = (name, title) => {
   const { laneSort, setLaneSort } = useLaneSorts();
-  const { choicesFor } = useLaneOrder();
+  const { choicesFor, sortName } = useLaneOrder();
   const { announce } = useAnnounce();
   const { focusLaneActions } = useBoardFocus();
 
   const choices = computed(() => choicesFor(toValue(name)));
 
-  const label = computed(() => {
-    const own = laneSort(toValue(name));
-    return choices.value.find((choice) => choice.key === own)?.label ?? null;
-  });
+  const label = computed(() => (laneSort(toValue(name)) ? sortName(toValue(name)) : null));
 
   const items = computed(() => {
     const own = laneSort(toValue(name));
