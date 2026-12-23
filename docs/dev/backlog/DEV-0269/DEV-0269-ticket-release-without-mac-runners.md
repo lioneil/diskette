@@ -35,7 +35,7 @@ Build the macOS binaries on Linux and take every Mac job out of a release, so a 
 - [ ] The release still has seven files: the six archives, with both macOS ones, and `checksums.txt`.
 - [ ] A run of `ci.yml` started by hand tests on Linux and Windows, and on macOS as well when its macOS option is on.
 - [ ] The Linux job of a pull request fails when the macOS code does not compile, shown once on a throwaway branch.
-- [ ] After 60 openings of its menu, the ported tray's memory has grown no more than the `v0.2.0` tray's. `scripts/tray-soak.sh` on the trial branch measures both.
+- [ ] The ported tray's memory levels off over 300 openings of its menu: the last 100 add at most 500 KB. When they add more, the cause is found before the tray ships. `scripts/tray-soak.sh` on the trial branch measures it once its count is raised from 60, in about 7 minutes on a Mac runner.
 - [ ] The two wiki pages describe the release and the tray as they are.
 
 ### Trial results
@@ -47,7 +47,7 @@ Run 51380045940 of the trial branch, on 2026-12-24, measured the memory on Intel
 | `v0.2.0` | 28,536 KB | 32,676 KB | 33,376 KB | 4,840 KB | 700 KB |
 | Ported | 30,096 KB | 34,468 KB | 35,496 KB | 5,400 KB | 1,028 KB |
 
-The ported tray grew 560 KB more over the 60 openings, so the memory line under Done when is not met as written. Both trays grow most in the first 10 openings and keep growing slowly after that.
+The ported tray grew 560 KB more over the 60 openings. Both trays grow most in the first 10 openings and keep growing slowly after that, by about 14 KB an opening for `v0.2.0` and 21 KB for the ported tray. 60 openings are too few to tell whether the growth stops, so Done when asks for 300.
 
 There is no memory result for Apple silicon. The step before it, `scripts/tray-trial.sh`, failed on the ported tray: it read the icon's position (`-1, 756`) before macOS had placed the icon in the menu bar, so its clicks missed. The pictures show the icon in place, and the tray's trace has no click. Before another run, make the script wait until the position is in the menu bar.
 
