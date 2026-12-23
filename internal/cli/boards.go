@@ -207,12 +207,38 @@ func idleFolders(folders []userdb.Folder, boards []userdb.Board) []userdb.Folder
 	return idle
 }
 
-// sortFolders puts folders in the order their boards start in: by name, then by path for projects that share a name.
-// A board takes the first free port, so a fixed order gives each project the same address from one day to the next.
-func sortFolders(folders []userdb.Folder) {
-	slices.SortFunc(folders, func(a, b userdb.Folder) int {
-		return cmp.Or(cmp.Compare(strings.ToLower(a.Name), strings.ToLower(b.Name)), cmp.Compare(a.Folder, b.Folder))
+// startOrder returns folders in the order their boards start in: the projects that set serve.port, then the others, each
+// by name and then by path. A board takes the first free port, so a project that sets none could take a port another one
+// sets, and among the rest a fixed order keeps the addresses the same as long as the same projects start.
+func startOrder(folders []userdb.Folder) []userdb.Folder {
+	rank := map[string]int{}
+	for _, f := range folders {
+		if cfg, err := config.Load(f.Folder); err != nil || cfg.Serve.Port == nil {
+			rank[f.Folder] = 1
+		}
+	}
+	return slices.SortedFunc(slices.Values(folders), func(a, b userdb.Folder) int {
+		return cmp.Or(
+			cmp.Compare(rank[a.Folder], rank[b.Folder]),
+			cmp.Compare(strings.ToLower(a.Name), strings.ToLower(b.Name)),
+			cmp.Compare(a.Folder, b.Folder),
+		)
 	})
+}
+
+// stillIdle reports whether f is still in the list of folders served before and no board runs it. Starting several boards
+// takes a while, in which the user can remove a project or start it on its own. A list that cannot be read counts as
+// unchanged.
+func stillIdle(db *userdb.DB, f userdb.Folder) bool {
+	folders, err := db.Folders()
+	if err != nil {
+		return true
+	}
+	boards, err := db.Boards()
+	if err != nil {
+		return true
+	}
+	return slices.ContainsFunc(idleFolders(folders, boards), func(i userdb.Folder) bool { return i.Folder == f.Folder })
 }
 
 func (a *app) boardsCmd() *cobra.Command {
@@ -239,9 +265,9 @@ func (a *app) boardsCmd() *cobra.Command {
 				if err != nil {
 					return err
 				}
-				running, err := db.Boards()
-				if err != nil {
-					return err
+				var running []userdb.Board
+				for _, b := range boards {
+					running = append(running, b.Board)
 				}
 				for _, f := range idleFolders(folders, running) {
 					idle = append(idle, servedFolder{f, "not running"})

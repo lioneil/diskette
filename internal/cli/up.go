@@ -42,14 +42,15 @@ func (a *app) upCmd() *cobra.Command {
 		Use:     "up",
 		Short:   "Start the board in the background",
 		Example: examples("diskette up", "diskette up --open", "diskette up --no-tray", "diskette up --all"),
-		Long:    "Starts the board as diskette serve does, in the background, and returns once it answers, printing its address and the log file the board writes to. With a board already running for this project it prints that board's address and starts no second one. diskette boards lists the running boards and diskette down stops them. With --json it prints the board as diskette boards --json does. Once the board answers, up starts diskette tray in the background, unless --no-tray is given, the tray is already running, or this is a Linux session with no display. With --all it starts, from any folder, the board of each project served before that is not running, one at a time in name order; a board that does not start is a warning, the others still start, and the command exits with an error. diskette boards --all lists those projects. --all takes no other flag that sets how a board is served.",
+		Long:    "Starts the board as diskette serve does, in the background, and returns once it answers, printing its address and the log file the board writes to. With a board already running for this project it prints that board's address and starts no second one. diskette boards lists the running boards and diskette down stops them. With --json it prints the board as diskette boards --json does. Once the board answers, up starts diskette tray in the background, unless --no-tray is given, the tray is already running, or this is a Linux session with no display. With --all it starts, from any folder, the board of each project served before that is not running, one at a time: first the projects that set serve.port, then the others, each in name order. diskette boards --all lists those projects, and one whose folder no longer holds a project is removed from that list. A board that does not start is a warning, the others still start, and the command exits with code 1. With --json it prints an array of the boards it started. --all takes no other flag that sets how a board is served.",
 		Args:    args(0, "up [--host H [--allow-writes] | --http] [--port N] [--open] [--no-tray] | up --all [--no-tray]"),
 		RunE: func(c *cobra.Command, _ []string) error {
 			if all {
 				// One port cannot serve several boards, and one command must not open every project to the network.
-				for _, name := range []string{"port", "host", "http", "allow-writes", "open"} {
+				for _, flag := range []string{"port N", "host H", "http", "allow-writes", "open"} {
+					name, _, _ := strings.Cut(flag, " ")
 					if c.Flags().Changed(name) {
-						return fail.New(fail.Validation, "--all and --"+name+" cannot be used together", "run diskette up --"+name+" in the project's folder")
+						return fail.New(fail.Validation, "--all and --"+name+" cannot be used together", "run diskette up --"+flag+" in the project's folder")
 					}
 				}
 				return a.upAll(noTray)
@@ -111,7 +112,7 @@ func (a *app) upCmd() *cobra.Command {
 	return c
 }
 
-// upAll starts the board of each folder served before that no board runs, one at a time in the order of sortFolders. A
+// upAll starts the board of each folder served before that no board runs, one at a time in the order of startOrder. A
 // folder that no longer holds a project leaves the list, and a board that does not start is a warning, so neither keeps
 // the others from starting.
 func (a *app) upAll(noTray bool) error {
@@ -135,49 +136,58 @@ func (a *app) upAll(noTray bool) error {
 	if err != nil {
 		return err
 	}
-	idle := idleFolders(folders, boards)
-	sortFolders(idle)
+	idle := startOrder(idleFolders(folders, boards))
 	if len(idle) == 0 && !a.json {
 		a.info("every board is already running")
 	}
 	up := []runningBoard{}
 	failed := 0
 	for _, f := range idle {
+		if !stillIdle(db, f) {
+			continue
+		}
 		cfg, err := config.Load(f.Folder)
 		if errors.Is(err, fs.ErrNotExist) {
 			if err := db.RemoveFolder(f.Folder); err != nil {
-				return err
+				a.badge(a.stderr, badgeWarn, "could not remove "+f.Name+" from the list: "+err.Error(), "run diskette forget "+f.Folder)
+				continue
 			}
 			a.warn(f.Name + " is no longer at " + f.Folder + ", so it was removed from the list")
 			continue
 		}
+		name := f.Name
 		var board userdb.Board
 		var started bool
 		if err == nil {
+			name = cfg.Project.Name
 			board, started, err = startBoard(db, dbPath, cfg, startOptions{host: "127.0.0.1"})
 		}
 		if err != nil {
 			e := fail.As(err)
-			a.badge(a.stderr, badgeWarn, "could not start "+f.Name+": "+e.Message, e.Hint)
+			a.badge(a.stderr, badgeWarn, "could not start "+name+": "+e.Message, e.Hint)
 			failed++
 			continue
 		}
-		up = append(up, runningBoard{Board: board, Status: "answering"})
+		if started {
+			up = append(up, runningBoard{Board: board, Status: "answering"})
+		}
 		switch {
 		case a.json:
 		case started:
-			a.info("serving " + f.Name + " at " + board.URL)
+			a.info("serving " + name + " at " + board.URL)
 		default:
-			a.info(f.Name + " is already served at " + board.URL)
-		}
-	}
-	if a.json {
-		if err := a.printJSON(up); err != nil {
-			return err
+			a.info(name + " is already served at " + board.URL)
 		}
 	}
 	if !noTray && len(running)+len(up) > 0 {
 		a.startTray(dbPath)
+	}
+	if a.json {
+		// The array is the whole output, so a failure sets the exit code and no error follows the array.
+		if failed > 0 {
+			a.exit = 1
+		}
+		return a.printJSON(up)
 	}
 	switch failed {
 	case 0:
