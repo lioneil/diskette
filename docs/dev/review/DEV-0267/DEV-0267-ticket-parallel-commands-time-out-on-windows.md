@@ -6,7 +6,7 @@ assignee: lioneil
 reporter: lioneil
 points: 3
 created: 2026-12-24T00:04:27+08:00
-updated: 2026-12-24T04:12:49+08:00
+updated: 2026-12-24T04:36:51+08:00
 links: {relates: [DEV-0238]}
 sprint: SPRINT-0011
 rank: 18755
@@ -49,8 +49,22 @@ Every create waits its turn and succeeds with a distinct code, as in the other r
 
 The message comes from `lockFiles` in `internal/index/index.go`. Every command that opens the index takes the lock `state.sqlite.lock` there, and `Open` waits up to 5 seconds for it. Commit `f19c7d7f` (#172) added this lock, so that two processes never delete and rebuild the same index.
 
-The cause is not confirmed. Three leads to measure first:
+Three leads to measure first (the result is under Root cause):
 
 - `lockFiles` tries the lock again every 5 ms and keeps no queue, so an unlucky process can lose to later ones until its 5 seconds run out.
 - The lock is held while `open` connects to SQLite, switches it to write-ahead logging in `enableWAL` and checks the schema. In a new project the first processes also create the tables. DEV-0238 measured file and process work as much slower on the Windows runner than on Linux.
 - Every failure seen so far was in a job that started with no build cache ("Cache is not found" in the setup-go step), so Go compiled the packages while the tests ran. Runs 51417879013 and 51418039130 failed the same test on 2026-12-24 with "another diskette process is writing", the message of `.diskette/lock`, and run 51417886755 failed `TestServeHostBeyondLoopbackWarns` in `internal/cli/serve_test.go`, which allows 3 seconds and took 5. Two runs with no cache passed (51296153498 and the second attempt of 51417886755), so a cold cache makes the failure likelier and does not always cause it. setup-go saves a cache only when the job passes, so a failed job leaves the next one cold as well. A change to `go.sum` starts a new cache.
+
+### Root cause
+
+Each command gives up after waiting 5 seconds for a lock, however many commands are ahead of it. On a Windows runner that compiles Go code at the same time, one hold of `.diskette/lock` averages up to 750 ms and one hold of `state.sqlite.lock` up to 700 ms, so twenty commands in a row need more than 5 seconds. Either lock can refuse a command, which is why both messages were seen. The second and third leads were right. The first was not: trying the write lock every 5 ms in place of every 50 ms left it unused for less time, and commands were still refused (run 51428447084).
+
+### Resolution
+
+Commands wait up to 30 seconds for either lock (`lock.Timeout` in `internal/lock/lock.go`, which `index.Open` now uses too), in [PR 186](https://github.com/lioneil/diskette/pull/186).
+
+- Same code with only the wait changed, on six loaded Windows runners (run 51429526128): 74 of 720 creates refused with 5 seconds, 0 of 720 with 30. The longest wait for one lock was 15.9 seconds.
+- Reproduced: `TestParallelCreatesMintDistinctCodes` on `main` with a compile running failed 14 of 36 times on `windows-latest` (run 51431510028).
+- Re-tested: the same test on the fix passed 36 of 36 times in the same run. The full checks passed on Linux and Windows (run 51431287468).
+
+The trade-off is a longer wait when a process hangs with a lock: a command reports it after 30 seconds, and a board that is saving can stop answering for as long. `diskette up` still gives up after 10 seconds, so with an index locked for longer it says that the board did not answer. `TestServeHostBeyondLoopbackWarns` has its own 3 second limit and is unchanged.
