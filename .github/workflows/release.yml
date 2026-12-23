@@ -45,7 +45,8 @@ jobs:
         with:
           distribution: goreleaser
           version: v2.20.6
-          args: release --clean --skip=publish${{ startsWith(github.ref, 'refs/tags/v') && '' || ' --snapshot' }}
+          # An empty string is false in an expression, so the flag comes first: X && '' || ' --snapshot' always gives the flag.
+          args: release --clean --skip=publish${{ !startsWith(github.ref, 'refs/tags/v') && ' --snapshot' || '' }}
 
       - name: Checksums
         run: shasum -a 256 -c checksums.txt
