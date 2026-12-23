@@ -1,6 +1,6 @@
 name: release
 
-# Runs when a version tag such as v0.1.0 or v0.1.0-rc.1 is pushed. The checks job runs the web checks and the Go checks on Linux, macOS and Windows first, and nothing is built when one fails. The build job makes the archives, each smoke job runs one of them on a runner of its platform, and the publish job drafts the GitHub release, checks its files and then publishes it, and only when every smoke job passed. The install jobs then run the install scripts against the published release on the same six platforms. Each install job then runs the installed diskette's self-update to version 0.1.0 and checks the version it prints. A run started by hand builds and smoke-tests the six archives as version 0.0.0-rehearsal and publishes nothing. The build job runs on a Mac because the macOS tray needs cgo.
+# Runs when a version tag such as v0.1.0 or v0.1.0-rc.1 is pushed. The checks job runs the web checks and the Go checks on Linux and Windows first, and nothing is built when one fails. The build job makes the six archives, each smoke job runs a Linux or Windows one on a runner of its platform, and the publish job drafts the GitHub release, checks its files and then publishes it, and only when every smoke job passed. The install jobs then run the install scripts against the published release on the same four platforms. Each install job then runs the installed diskette's self-update to version 0.1.0 and checks the version it prints. A run started by hand builds the six archives as version 0.0.0-rehearsal, smoke-tests the same four and publishes nothing. No job runs on a Mac, because GitHub is often short of Mac runners and a release would wait for one.
 on:
   push:
     tags: ['v*']
@@ -19,7 +19,7 @@ jobs:
 
   build:
     needs: checks
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     defaults:
       run:
@@ -71,8 +71,6 @@ jobs:
         include:
           - { target: linux_amd64, runner: ubuntu-latest }
           - { target: linux_arm64, runner: ubuntu-24.04-arm }
-          - { target: darwin_amd64, runner: macos-15-intel }
-          - { target: darwin_arm64, runner: macos-latest }
           - { target: windows_amd64, runner: windows-latest }
           - { target: windows_arm64, runner: windows-11-arm }
     runs-on: ${{ matrix.runner }}
@@ -148,8 +146,6 @@ jobs:
         include:
           - { target: linux_amd64, runner: ubuntu-latest }
           - { target: linux_arm64, runner: ubuntu-24.04-arm }
-          - { target: darwin_amd64, runner: macos-15-intel }
-          - { target: darwin_arm64, runner: macos-latest }
           - { target: windows_amd64, runner: windows-latest }
           - { target: windows_arm64, runner: windows-11-arm }
     runs-on: ${{ matrix.runner }}

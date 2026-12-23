@@ -7,25 +7,13 @@ before:
     - make web
     - scripts/notices.sh THIRD-PARTY-NOTICES.txt
 
-# The macOS tray is built with cgo, which a Mac runner does for both architectures with Apple clang. The other systems build without it.
 builds:
-  - id: diskette-pure
+  - id: diskette
     main: ./cmd/diskette
     binary: diskette
     env:
       - CGO_ENABLED=0
-    goos: [linux, windows]
-    goarch: [amd64, arm64]
-    flags:
-      - -trimpath
-    ldflags:
-      - -s -w -X github.com/lioneil/diskette/internal/cli.Version={{ .Version }}
-  - id: diskette-darwin
-    main: ./cmd/diskette
-    binary: diskette
-    env:
-      - CGO_ENABLED=1
-    goos: [darwin]
+    goos: [linux, darwin, windows]
     goarch: [amd64, arm64]
     flags:
       - -trimpath
