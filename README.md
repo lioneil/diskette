@@ -11,52 +11,52 @@
 ![MCP](https://img.shields.io/badge/MCP-server-705393)
 [![Latest release](https://img.shields.io/github/v/release/lioneil/diskette?include_prereleases)](https://github.com/lioneil/diskette/releases)
 
-<p><strong>A local-first issue tracker that keeps its tickets as markdown files in your git repo.</strong> It gives developers who manage their work in Git a kanban board, sprints, and a backlog, while its CLI and MCP server let AI agents work alongside them using the same tickets.</p>
+<p><strong>A local-first issue tracker that keeps its tickets as markdown files in your git repo.</strong> Diskette gives developers who manage their work in Git a kanban board, sprints and a backlog. AI agents work on the same tickets through its CLI and MCP server.</p>
 
 </div>
 
 <div align="center">
 
-[Features](#features) · [Screenshots](#screenshots) · [Installation](#installation) · [Usage](#usage) · [Connect an AI agent](#connect-an-ai-agent) · [How tickets are stored](#how-tickets-are-stored) · [Commands](#commands) · [Configuration](#configuration) · [For Single Developer](#for-single-developer) · [For Teams](#for-teams) · [Planned](#planned) · [Development](#development) · [License](#license)
+[Features](#features) · [Screenshots](#screenshots) · [Installation](#installation) · [Usage](#usage) · [Sharing the board](#sharing-the-board) · [Connect an AI agent](#connect-an-ai-agent) · [How tickets are stored](#how-tickets-are-stored) · [Commands](#commands) · [Configuration](#configuration) · [Working alone](#working-alone) · [Working as a team](#working-as-a-team) · [Planned](#planned) · [Development](#development) · [License](#license)
 
 </div>
 
 ## Features
 
-- **Tickets are files.** Each ticket is a markdown file with its specs, plans and documents in its own folder, so a ticket is reviewed, branched and merged with the code it describes.
-- **A web board in the binary.** `diskette serve` opens a kanban Board, a Planning page for sprints and the backlog, and a Tickets page with filters and sorting. The Planning page's Epics card shows each epic's progress, and an Epic filter narrows the Board, Tickets and Planning pages to one epic. Changes from the CLI, an agent or another browser appear live.
-- **A system tray.** `diskette up` also starts a tray icon in the Linux panel, the macOS menu bar or the Windows taskbar, whose menu opens, copies the link of, stops and starts boards.
-- **Themes.** The board follows your computer's light or dark setting, or you pick Light or Dark, or Retro Light or Retro Dark, whose colors come from the diskette logo.
-- **Sprints.** Plan, start and complete sprints from the CLI or the Planning page, and select several tickets to move them together. Projects that do not use sprints turn them off.
-- **A CLI for everything.** `new`, `edit`, `move`, `link`, `comment`, `list`, `show` and `sprint` cover the board from a terminal, and `--json` gives every command a machine-readable answer.
-- **An MCP server for AI agents.** `diskette mcp` serves the tickets to an agent on stdin and stdout, and `diskette serve` offers the same tools over HTTP.
-- **Built for teams.** Ticket codes are reserved on the git remote, so two clones never give out the same code, and `diskette doctor --fix` repairs what a merge leaves behind.
+- **Tickets are files.** Each ticket is a markdown file in its own folder, together with its specs, plans and documents. A ticket is reviewed, branched and merged with the code it describes.
+- **A web board is included.** `diskette serve` opens a kanban Board, a Planning page for sprints and epics, and a Tickets page with filters and sorting. Changes from the CLI, an agent or another browser appear immediately.
+- **The CLI covers the whole workflow.** You can create, edit, move, link and comment on tickets from a terminal, and manage sprints. Every command prints JSON with `--json`.
+- **AI agents connect over MCP.** Each agent works on the same tickets under its own handle.
+- **Sprints and epics are built in.** You can plan, start and complete sprints from the CLI or the Planning page, which also shows the progress of each epic. Sprints are optional.
+- **Ticket codes are safe for teams.** Each code is reserved on the git remote, which prevents duplicates between clones.
+- **A system tray manages your boards.** Its menu opens, starts and stops them on Linux, macOS and Windows.
+- **There are four themes.** The board follows the light or dark setting of your computer by default. Retro Light and Retro Dark use the colors of the Diskette logo.
 
 ### Screenshots
 
 <table>
   <tr>
     <td width="50%">
-      <a href="docs/assets/img/screenshots/board.png"><img src="docs/assets/img/screenshots/board.png" alt="The board with tickets in lanes" width="100%"></a>
+      <a href="docs/assets/img/screenshots/board.png"><img src="docs/assets/img/screenshots/board.png" alt="The Board in the Light theme, with tickets in the Todo, In progress, Review and Done lanes" width="100%"></a>
       <br>
-      <sub>The board: tickets in lanes, filtered by type, priority, assignee and label.</sub>
+      <sub>The Board shows the tickets of the active sprint in lanes.</sub>
     </td>
     <td width="50%">
-      <a href="docs/assets/img/screenshots/ticket.png"><img src="docs/assets/img/screenshots/ticket.png" alt="A ticket open beside the board" width="100%"></a>
+      <a href="docs/assets/img/screenshots/ticket.png"><img src="docs/assets/img/screenshots/ticket.png" alt="A ticket open beside the Board, showing its fields and its markdown body" width="100%"></a>
       <br>
-      <sub>A ticket opens beside the board with its fields, its markdown body and its comments.</sub>
+      <sub>A ticket opens beside the Board with its fields, description, links and comments.</sub>
     </td>
   </tr>
   <tr>
     <td width="50%">
-      <a href="docs/assets/img/screenshots/planning.png"><img src="docs/assets/img/screenshots/planning.png" alt="The Planning page with sprints and epics" width="100%"></a>
+      <a href="docs/assets/img/screenshots/planning.png"><img src="docs/assets/img/screenshots/planning.png" alt="The Planning page with an active sprint, a planned sprint and two epics" width="100%"></a>
       <br>
-      <sub>Planning: the active and planned sprints with their progress, and the epics beside them.</sub>
+      <sub>The Planning page shows the progress of each sprint and epic.</sub>
     </td>
     <td width="50%">
-      <a href="docs/assets/img/screenshots/tickets.png"><img src="docs/assets/img/screenshots/tickets.png" alt="The Tickets page, a sortable table" width="100%"></a>
+      <a href="docs/assets/img/screenshots/tickets.png"><img src="docs/assets/img/screenshots/tickets.png" alt="The Tickets page, a table of every ticket" width="100%"></a>
       <br>
-      <sub>Tickets: every ticket in one table, with filters and sortable columns.</sub>
+      <sub>The Tickets page lists every ticket in a table with filters and sorting.</sub>
     </td>
   </tr>
 </table>
@@ -64,48 +64,113 @@
 <table>
   <tr>
     <td width="33%">
-      <a href="docs/assets/img/screenshots/board-light.png"><img src="docs/assets/img/screenshots/board-light.png" alt="The board in the Light theme" width="100%"></a>
+      <a href="docs/assets/img/screenshots/board-dark.png"><img src="docs/assets/img/screenshots/board-dark.png" alt="The Board in the Dark theme" width="100%"></a>
       <br>
-      <sub>The board in the Light theme.</sub>
+      <sub>The Board in the Dark theme.</sub>
     </td>
     <td width="33%">
-      <a href="docs/assets/img/screenshots/board-dark.png"><img src="docs/assets/img/screenshots/board-dark.png" alt="The board in the Dark theme" width="100%"></a>
+      <a href="docs/assets/img/screenshots/board-retro-light.png"><img src="docs/assets/img/screenshots/board-retro-light.png" alt="The Board in the Retro Light theme" width="100%"></a>
       <br>
-      <sub>The board in the Dark theme.</sub>
+      <sub>The Board in the Retro Light theme.</sub>
     </td>
     <td width="33%">
-      <a href="docs/assets/img/screenshots/board-retro-dark.png"><img src="docs/assets/img/screenshots/board-retro-dark.png" alt="The board in the Retro Dark theme" width="100%"></a>
+      <a href="docs/assets/img/screenshots/board-retro-dark.png"><img src="docs/assets/img/screenshots/board-retro-dark.png" alt="The Board in the Retro Dark theme" width="100%"></a>
       <br>
-      <sub>The board in the Retro Dark theme.</sub>
+      <sub>The Board in the Retro Dark theme.</sub>
     </td>
   </tr>
 </table>
 
 ## Installation
 
-On Linux and macOS, run:
+On Linux and macOS:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/lioneil/diskette/main/install.sh | sh
 ```
 
-On Windows, run in PowerShell:
+On Windows, in PowerShell:
 
 ```powershell
 irm https://raw.githubusercontent.com/lioneil/diskette/main/install.ps1 | iex
 ```
 
-The script downloads the latest release for your system, checks it against the release's `checksums.txt` and installs `diskette` in `~/.local/bin`, or in `%LOCALAPPDATA%\Programs\diskette` on Windows. It changes no shell profile and no `PATH`, and when the folder is not on your `PATH`, it prints the folder to add. Run it again to upgrade.
+The script installs the latest release in `~/.local/bin`, or in `%LOCALAPPDATA%\Programs\diskette` on Windows, after verifying its checksum. It does not change your `PATH`. If the folder is missing from your `PATH`, the script prints the folder to add. You can also download the archives from the [releases page](https://github.com/lioneil/diskette/releases).
 
-Once diskette is installed, it upgrades itself:
+To upgrade to the latest release:
 
 ```bash
 diskette self-update
 ```
 
-It installs the latest release at the path you run it from, after checking the archive against the release's `checksums.txt`, and leaves the old diskette in place when anything fails. The `--version` flag installs a named release, such as `0.3.0-rc.1`, an older one included. After an update, boards started with `diskette up` or from the tray restart at the same address with the same write access, and the tray restarts itself, as it does after an upgrade with `install.sh` or `make install`. A board run with `diskette serve` in a terminal and an agent's `diskette mcp` keep the old version until you restart them. An upgrade with `install.sh` or `make install` restarts no boards: they take the new version when stopped with `diskette down` and started with `diskette up`.
+<details>
+<summary><strong>Installing another version or in another folder</strong></summary>
 
-Diskette tells you when a newer release is out, in `diskette --version`, when `diskette serve` starts and in the web board's About window. To find out, a command you run in a terminal asks GitHub for the latest release at most once every 24 hours, in the background. CI jobs, `diskette mcp` and commands whose error output goes to a file or a pipe never ask. To turn the check and the notice off, set `DISKETTE_NO_UPDATE_CHECK` in your shell profile:
+<br>
+
+The install script reads two environment variables:
+
+- `DISKETTE_VERSION` is the version to install, such as `0.1.0`.
+- `DISKETTE_INSTALL_DIR` is the folder to install in.
+
+On Linux and macOS, set the variable after the pipe:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/lioneil/diskette/main/install.sh | DISKETTE_VERSION=0.1.0 sh
+```
+
+On Windows, set the variable before the command:
+
+```powershell
+$env:DISKETTE_INSTALL_DIR = "C:\Tools\diskette"
+irm https://raw.githubusercontent.com/lioneil/diskette/main/install.ps1 | iex
+```
+
+</details>
+
+<details>
+<summary><strong>Setting up tab completion</strong></summary>
+
+<br>
+
+Diskette completes commands, flags, ticket codes, columns, handles and sprints with the Tab key. To set it up, add the line for your shell to its startup file. `diskette completion <shell> --help` describes the other options.
+
+For bash, add this to `~/.bashrc`. It requires the `bash-completion` package:
+
+```bash
+source <(diskette completion bash)
+```
+
+For zsh, add this to `~/.zshrc`, after `compinit`:
+
+```zsh
+source <(diskette completion zsh)
+```
+
+For fish, add this to `~/.config/fish/config.fish`:
+
+```fish
+diskette completion fish | source
+```
+
+For PowerShell, add this to your profile:
+
+```powershell
+diskette completion powershell | Out-String | Invoke-Expression
+```
+
+</details>
+
+<details>
+<summary><strong>How updates work</strong></summary>
+
+<br>
+
+`diskette self-update` verifies the checksum of the new release before it replaces the current one. If the update fails, the current version stays installed. To install a specific version, including an older one, use the `--version` flag. If you built Diskette from source, update it with `make install`.
+
+After `diskette self-update`, the tray and the boards in the background restart on the new version. A board started with `diskette serve` and an agent that uses `diskette mcp` keep the old version until you restart them. After an upgrade with `install.sh` or `make install`, only the tray restarts. Restart the boards with `diskette down` and `diskette up`.
+
+Diskette checks GitHub for a new release at most once every 24 hours, and only when you run a command in a terminal. It shows a notice in `diskette --version`, in `diskette serve` and in the About window of the board. To turn off the check, set this variable in your shell profile:
 
 ```bash
 export DISKETTE_NO_UPDATE_CHECK=1
@@ -117,77 +182,35 @@ On Windows, set it in your PowerShell profile:
 $env:DISKETTE_NO_UPDATE_CHECK = "1"
 ```
 
-Tab completes commands, flags, ticket codes, columns, handles and sprints once your shell loads diskette's completion script. Add the line for your shell to its startup file; `diskette completion <shell> --help` describes other ways to load the script.
+</details>
 
-For bash, in `~/.bashrc`, which needs the `bash-completion` package:
+<details>
+<summary><strong>Uninstalling</strong></summary>
 
-```bash
-source <(diskette completion bash)
-```
+<br>
 
-For zsh, in `~/.zshrc`, after `compinit`:
-
-```zsh
-source <(diskette completion zsh)
-```
-
-For fish, in `~/.config/fish/config.fish`:
-
-```fish
-diskette completion fish | source
-```
-
-For PowerShell, in your PowerShell profile:
-
-```powershell
-diskette completion powershell | Out-String | Invoke-Expression
-```
-
-Two environment variables change what the install script does:
-
-- `DISKETTE_VERSION` installs that version, such as `0.1.0`, in place of the latest one.
-- `DISKETTE_INSTALL_DIR` installs in that folder.
-
-On Linux and macOS, set them on the `sh` side of the pipe:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/lioneil/diskette/main/install.sh | DISKETTE_VERSION=0.1.0 sh
-```
-
-On Windows, set them before the command:
-
-```powershell
-$env:DISKETTE_INSTALL_DIR = "C:\Tools\diskette"
-irm https://raw.githubusercontent.com/lioneil/diskette/main/install.ps1 | iex
-```
-
-To remove Diskette, delete what the script installed:
-
-```bash
-diskette tray --login off
-rm ~/.local/bin/diskette
-```
-
-```powershell
-Remove-Item "$env:LOCALAPPDATA\Programs\diskette" -Recurse
-```
-
-The script also writes a launcher for the tray, so a search of your apps finds Diskette: a desktop file and icons under `~/.local/share` on Linux, `~/Applications/Diskette.app` on macOS, and a Diskette shortcut in the Start menu on Windows. To remove only the launcher and the login entry, and keep the binary, run:
+On Linux and macOS:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/lioneil/diskette/main/install.sh | sh -s -- --uninstall
+rm ~/.local/bin/diskette
 ```
+
+On Windows:
 
 ```powershell
 $env:DISKETTE_UNINSTALL = "1"
 irm https://raw.githubusercontent.com/lioneil/diskette/main/install.ps1 | iex
+Remove-Item "$env:LOCALAPPDATA\Programs\diskette" -Recurse
 ```
 
-Each release's archives and its `checksums.txt` are also on the [releases page](https://github.com/lioneil/diskette/releases).
+The script removes the app launcher and the login entry of the tray. The last line removes the binary.
 
-### Building from Source
+</details>
 
-Building needs git, make, Go 1.26 and Node.js 22 (the version in `.nvmrc`) with npm. Clone the repository and install:
+### Building from source
+
+You need git, make, Go 1.26, and Node.js 22 with npm. Clone the repository and install:
 
 ```bash
 git clone https://github.com/lioneil/diskette.git
@@ -195,62 +218,67 @@ cd diskette
 make install
 ```
 
-That builds the web board, embeds it in the binary and installs it in `~/.local/bin`. On Linux it also writes the desktop file and the icons under `~/.local/share`, which `make uninstall` removes. Ubuntu adds that folder to your `PATH` at login once it exists, so after the first install a new login finds `diskette`. On other systems, and until that login, the command prints how to add the folder when it is not on your `PATH`. To install in another folder, set `BINDIR`:
+This builds the web board and installs the binary in `~/.local/bin`. If the folder is missing from your `PATH`, the command prints how to add it. On Ubuntu, you only need to log in again.
+
+<details>
+<summary><strong>Other install options for a source build</strong></summary>
+
+<br>
+
+To install in another folder, set `BINDIR`:
 
 ```bash
 make install BINDIR="$HOME/.diskette"
 ```
 
-To install for every user of the machine, build the release binary and copy it as root:
+To uninstall, use the same `BINDIR` if you set one:
+
+```bash
+make uninstall
+```
+
+To install for every user of the machine:
 
 ```bash
 make release
 sudo install -m 755 diskette /usr/local/bin/diskette
 ```
 
-To remove the binary, run this, with the same `BINDIR` when you gave one:
-
-```bash
-make uninstall
-```
-
-When the folder holds no `diskette`, the command says so.
-
-To remove the copy for every user of the machine:
+To uninstall it for every user:
 
 ```bash
 sudo rm /usr/local/bin/diskette
 ```
 
+</details>
+
 ## Usage
 
-On a new or existing project:
+Set up Diskette in a new or existing project:
 
 ```bash
 diskette init
 ```
 
-You may specify the default key for the project:
+Every ticket code starts with the key of the project, such as `DEV`. You can choose the key during the setup:
 
 ```bash
 diskette init --key DEV
 ```
 
-File a ticket:
+Create a ticket:
 
 ```bash
 diskette new "Show the sprint goal on the board"
 ```
 
-It prints the new code and the path of the ticket's file:
+The command prints the code of the ticket and the path of its file:
 
 ```
 DEV-0001	docs/dev/backlog/DEV-0001/DEV-0001-ticket-show-the-sprint-goal-on-the-board.md
 ```
 
-In a repository with a remote, `new` reserves the code on the remote first, as [For Teams](#for-teams) describes.
-
-`new` and `edit` take a ticket's fields as flags, many with a one-letter form:
+You can set the fields of a ticket with flags. Most of them have a short form:
 
 ```bash
 diskette new "Fix the login form" -t bug -p High -l web
@@ -262,7 +290,7 @@ List the tickets:
 diskette list
 ```
 
-It prints one row per ticket:
+The command prints one row per ticket:
 
 ```
 ID        P  STATUS   ASSIGNEE  TITLE
@@ -270,59 +298,78 @@ DEV-0001  3  backlog            Show the sprint goal on the board
 DEV-0002  2  backlog            Fix the login form
 ```
 
-Open the web board in your browser:
+Open the web board:
 
 ```bash
 diskette serve --open
 ```
 
-The board opens at the address `serve` prints, `http://localhost:7700` unless that port is taken.
+The default address is `http://localhost:7700`. If the port is in use, Diskette takes the next free one and prints the address.
 
-To keep the terminal, start the board in the background with `diskette up`. It prints the same address and the path of its log. `diskette boards` lists every board running on this machine, and `diskette boards --all` adds the folders served before. `diskette down` stops this project's board, and `diskette down --all` stops every one. `diskette forget` removes a folder from the list of folders served before.
+### Running boards in the background
+
+`diskette up` starts the board in the background. It prints the address of the board and the path of its log file:
 
 ```bash
 diskette up
 ```
 
+List the boards running on your machine:
+
 ```bash
 diskette boards
 ```
+
+The `--all` flag also lists the projects you served before. To remove one from the list, use `diskette forget`.
+
+Stop the board of the current project, or every board with `--all`:
 
 ```bash
 diskette down
 ```
 
-`diskette up` also starts a system tray, once the board answers: one Diskette icon in the Linux panel, the macOS menu bar or the Windows taskbar. A left click opens its menu, which lists each running board with Open, Copy link and Stop, and under Not running the folders you served before with Start and Remove. The menu follows a board that starts or stops from a terminal within a few seconds. The tray checks an entry when you click it, and removes one whose board or folder is gone. Tick Start at login in the menu, or run `diskette tray --login on`, and the tray starts when you log in; untick it, or run `diskette tray --login off`, to turn it off. One tray runs per user, and a second one says so and exits. After `self-update`, `install.sh` or `make install` replaces diskette, the tray restarts itself on the new version. A Linux session with no display, such as an SSH login, gets no tray.
-
-Start the tray by hand:
-
-```bash
-diskette tray
-```
-
-Skip it for one run:
+`diskette up` also starts the system tray, where you can open, start and stop your boards. To start the tray when you log in, select Start at login in its menu. To start a board without the tray:
 
 ```bash
 diskette up --no-tray
 ```
 
-On GNOME, the panel has no tray, so install the AppIndicator extension to see the icon. The [tray page](docs/wiki/tray.md) has the details for each system.
+GNOME requires the AppIndicator extension to show the tray icon. The [tray page](docs/wiki/tray.md) describes each system in detail.
+
+### Sharing the board
+
+> [!WARNING]
+> **Do not host the board on the internet.** Diskette has no login. Anyone who can reach the board can read every ticket, and may be able to change them under your name. Share it only on a network you trust, such as your home or office network or a private VPN.
+
+By default, only your machine can open the board. A team does not need a shared board, because each member can run one from their own clone.
+
+To let other devices on your network read the board:
+
+```bash
+diskette serve --host 0.0.0.0
+```
+
+To let them change tickets as well, use `--http`. Diskette records their changes under your name:
+
+```bash
+diskette serve --http
+```
 
 ## Connect an AI agent
 
-An agent acts as a team handle, and `diskette mcp` refuses a handle that is not on the team. Add the handle once per project:
+Each agent needs a handle on the team. Add the handle once per project:
 
 ```bash
 diskette team add claude --agent --name Claude
 ```
 
-Register the server with Claude Code, run in the project folder:
+Then register the MCP server with Claude Code, from the project folder:
 
 ```bash
 claude mcp add diskette -- diskette mcp --as claude
 ```
 
-Many clients that start the server in the project folder read the same `mcpServers` shape. Running the same `claude mcp add` with the `--scope project` flag writes this `.mcp.json`:
+Other clients use a similar configuration. This is the `.mcp.json` that Claude Code writes with `--scope project`:
 
 ```json
 {
@@ -341,28 +388,28 @@ Many clients that start the server in the project folder read the same `mcpServe
 }
 ```
 
-An agent that cannot start `diskette mcp` in the project folder, or one on another machine, connects over HTTP to a running `diskette serve`, whose `/mcp` serves the same tools to an agent that sends the handle's token. If you registered the stdio server in this project, remove it first, since the two share the name:
+An agent on another machine, or one that cannot start `diskette mcp` in the project folder, can connect over HTTP while `diskette serve` is running. Both servers use the same name, so remove the first one if you registered it:
 
 ```bash
 claude mcp remove diskette
 ```
 
-Print the token, then register the HTTP server with Claude Code in its place:
+Print the token of the agent, then register the HTTP server:
 
 ```bash
 diskette mcp token claude
 claude mcp add --transport http diskette http://localhost:7700/mcp --header "Authorization: Bearer TOKEN"
 ```
 
-Replace TOKEN with the printed token, and use the address `serve` prints when it is not port 7700. `serve` reads the team when it starts, so restart it after a `team add`.
+Replace `TOKEN` with the printed token, and change the address if your board uses another port. If you add a handle while the board is running, restart the board.
 
-**Or simply ask your AI agent!** Tell it to set diskette up, and start using it today!
+You can also ask your AI agent to set up Diskette for you.
 
 ## How tickets are stored
 
-Each ticket is a folder named by its code, inside the folder of its column in `docs/dev/`. The folder holds the ticket's markdown file and its documents: `diskette doc DEV-0001 spec` adds a spec beside it. Moving a ticket moves its folder, so git shows the move in the same commit as the code.
+Each ticket has its own folder in `docs/dev/`, inside the folder of its column. The folder contains the ticket and its documents. For example, `diskette doc DEV-0001 spec` adds a spec to it. When you move a ticket, its folder moves too.
 
-This is a project after `init`, `whoami`, one ticket with a spec, and one sprint:
+This is a project with one ticket, its spec and one sprint:
 
 ```
 .diskette/
@@ -386,9 +433,22 @@ docs/dev/
     SPRINT-0001-first-sprint.md    written by diskette sprint new
 ```
 
-`init` also writes `.gitattributes` at the repository root, for the merge driver of `.diskette/sequence`, and `docs/dev/.gitignore`, which keeps every ticket's `artifacts/`, `sdd/` and `progress/` folders out of git. `diskette doc` adds the line for any other kind listed in `local_kinds` when it adds the first document of that kind. A column folder with one of those names would be ignored too. When the tickets folder is the repository root (`root: ./`), that file is the root `.gitignore`, and it gets only the lines for `progress/` and the other local kinds, so an `artifacts/` or `sdd/` folder elsewhere in the repository stays in git. A project made by an older diskette has a `/docs/dev/**/KIND/*` line in the root `.gitignore` for each local kind; `diskette check` reports it, and `diskette doctor --fix` moves it.
+<details>
+<summary><strong>Files that stay out of git</strong></summary>
 
-A ticket file starts with front matter, followed by a markdown body:
+<br>
+
+`diskette init` writes `docs/dev/.gitignore`, which keeps the `artifacts/`, `sdd/` and `progress/` folders of every ticket out of git. When you add a document of another kind listed in `local_kinds`, `diskette doc` adds that kind to the file. Avoid these names for your columns, because git would ignore them too.
+
+If your tickets folder is the root of the repository (`root: ./`), Diskette uses the root `.gitignore`. It leaves out `artifacts/` and `sdd/` there, because folders with those names elsewhere in the repository would be ignored too.
+
+Older versions of Diskette wrote these rules to the root `.gitignore`. `diskette check` reports them, and `diskette doctor --fix` moves them.
+
+`diskette init` also writes `.gitattributes`, which sets the merge driver of `.diskette/sequence`.
+
+</details>
+
+A ticket file has front matter and a markdown body:
 
 ```markdown
 ---
@@ -402,14 +462,14 @@ updated: 2026-12-15T06:02:48+08:00
 ### Goal
 ```
 
-You can edit the files by hand. Every command picks up a hand edit. `diskette check` reports a problem in the files, and `diskette reindex` rebuilds the local index if it is ever damaged.
+You can also edit the files by hand, and Diskette reads the changes on the next command. `diskette check` reports problems in the files. If the local index is damaged, `diskette reindex` rebuilds it.
 
 ## Commands
 
 | Command | What it does |
 |---|---|
-| `init` | Make the current folder a diskette project |
-| `import` | Turn the tracker layout in this folder into a diskette project |
+| `init` | Make the current folder a Diskette project |
+| `import` | Turn the tracker layout in this folder into a Diskette project |
 | `new` | Create a ticket |
 | `show` | Print a ticket's fields, links, documents, body and comments |
 | `list` | List tickets |
@@ -425,6 +485,7 @@ You can edit the files by hand. Every command picks up a hand edit. `diskette ch
 | `sprint` | Plan, start and complete sprints |
 | `team` | List the team or add to it |
 | `whoami` | Print the handle this clone acts as, or set it |
+| `completion` | Print the script that completes commands with Tab |
 | `serve` | Serve the web board on this machine |
 | `up` | Start the board in the background |
 | `boards` | List the boards running on this machine |
@@ -435,22 +496,22 @@ You can edit the files by hand. Every command picks up a hand edit. `diskette ch
 | `check` | Find problems in the ticket files and exit 1 when there is any |
 | `doctor` | Find problems in the ticket files, and repair the ones with one right answer with `--fix` |
 | `reindex` | Rebuild the index from the ticket files |
-| `self-update` | Replace diskette with the latest release, or the release `--version` names |
+| `self-update` | Replace Diskette with the latest release, or the release `--version` names |
 
-Every command lists its flags with `--help`:
+Every command describes its flags with `--help`:
 
 ```bash
 diskette --help
 diskette new --help
 ```
 
-`-C <dir>`, or `--dir <dir>`, runs any command as if it started in that folder, and relative paths such as the file for `--body-file` are read from there:
+To run a command in another folder, use `-C` or `--dir`. Relative paths in the command start from that folder:
 
 ```bash
 diskette -C ~/projects/shop list
 ```
 
-On a terminal, the help and the output of the commands are colored. A pipe or a file gets plain text. `--no-color` turns color off for one run, and so does `NO_COLOR` set to any non-empty value:
+The output is colored in a terminal and plain in a pipe or a file. To turn off the color, use `--no-color` or set `NO_COLOR`:
 
 ```bash
 diskette --no-color list
@@ -459,79 +520,92 @@ NO_COLOR=1 diskette list
 
 ## Configuration
 
-A project's shared settings are in `.diskette/config.yml`, which git shares with the team. `sprints: false` turns sprints off for everyone: `diskette sprint off` and `diskette sprint on` change it, as do the Use sprints switch in the board's Settings and the MCP tool `settings_update`. Without the key, sprints are on. `serve.port` sets the port `diskette serve` starts from, 7700 without the key, and `--port` overrides it for one run.
+The settings of a project are in `.diskette/config.yml`, which the team shares through git.
 
-While sprints are off, the web board hides its sprint UI: the Planning page with its sidebar row, G then P and the command palette's Go to Planning, the app bar's sprint chip, the Tickets page's Sprint filter, column and sort, the sprint code on cards, and the ticket's Sprint field. The Done column then shows the last 14 days. A `/planning` address opens the board. Sprints, their files and the sprint commands are unchanged, and turning sprints back on shows every part again.
+- `sprints` turns sprints on or off for everyone. It is on by default. You can also change it with `diskette sprint on` and `diskette sprint off`, or in the Settings of the board.
+- `serve.port` is the first port that `diskette serve` tries. The default is 7700, and the `--port` flag overrides it.
+- `sequence.remote` is the git remote that reserves the ticket codes. Set it to `off` to turn off the reservation.
 
-On the web board, with a sprint active, the board shows only that sprint's tickets and its Done column shows every ticket done in the sprint. With no active sprint, the board shows every ticket, its Done column shows the last 14 days, and Show all done at its foot shows the rest.
+When sprints are off, the board hides the Planning page and everything related to sprints. The sprint files are kept.
 
-## For Single Developer
+During an active sprint, the Board shows only the tickets of that sprint. Otherwise it shows every ticket, and the Done column shows the last 14 days. To see the older ones, select Show all done.
 
-Working alone, `diskette init` is all the setup a project needs. Without a git remote, diskette numbers tickets from `.diskette/sequence` alone. With a remote, each new ticket reserves its code there first, and setting `sequence.remote` to `off` in `.diskette/config.yml` skips that.
+## Working alone
 
-Diskette acts as you from the first command: the handle set with `diskette whoami HANDLE`, else the team member matching your git user, else a handle made from your git email or name, else your machine login. `diskette whoami` prints the handle and where it came from. `diskette init` puts your git user on the team when git has your email. To act as another handle, add it to the team and set it:
+The only setup is `diskette init`, and a git remote is optional. If the repository has a remote, Diskette reserves each ticket code on it. To turn that off, set `sequence.remote` to `off` in `.diskette/config.yml`.
+
+Diskette identifies you from your git user, and `diskette init` adds you to the team if git has your email. `diskette whoami` prints your handle and its source. To use another handle, add it to the team and select it:
 
 ```bash
 diskette team add ada --name "Ada Lovelace"
 diskette whoami ada
 ```
 
-## For Teams
+## Working as a team
 
-In a git repository with a remote, diskette reserves each new ticket code on the remote before it writes the ticket, so two clones never give out the same code, whichever branch each is on. The counter is a hidden ref, `refs/diskette/sequence`, which a plain `git fetch` leaves alone. Diskette picks the current branch's upstream remote, then `origin`, then the only remote. `sequence.remote` in `.diskette/config.yml` names another remote, or `off` turns reservation off.
+Diskette reserves each ticket code on the git remote before it creates the ticket. This prevents duplicates, even between branches. By default it uses the remote of the current branch, then `origin`. To use another remote, set `sequence.remote` in `.diskette/config.yml`.
 
-When the remote cannot be reached, diskette files the ticket from the local counter in `.diskette/sequence` and warns that the code is not reserved. If a teammate took the same code in the meantime, `diskette doctor` reports the duplicate after the merge, and `diskette doctor --fix` gives one of the two tickets a new code.
+If the remote is unreachable, Diskette still creates the ticket and warns that its code is not reserved. A teammate may then get the same code. After the merge, `diskette doctor` reports the duplicate, and `diskette doctor --fix` gives one of the tickets a new code.
 
-Run `diskette doctor --fix` once in each clone. It sets up the merge driver that resolves `.diskette/sequence` to the larger counter of each key, so a merge or a rebase in a clone resolves the file. `diskette init` and `diskette import` set it up in a new project.
+Each member should run this once in their clone. It sets up the merge driver that resolves conflicts in `.diskette/sequence`:
 
-A merge done on the server, such as GitHub's merge button, runs no merge driver, so a pull request can still show a conflict on `.diskette/sequence`. Merging the base branch into the branch locally resolves it.
+```bash
+diskette doctor --fix
+```
 
-Every teammate needs a diskette with this feature, since an older one mints codes without reserving them. The merge driver runs `diskette` from the PATH of the program that runs git, so a GUI client or an IDE without `diskette` on its PATH still shows the conflict. The commits of the hidden ref show in `git log --all` and in clients that list every ref.
+There are a few limitations:
+
+- GitHub does not run the merge driver, so a pull request can still show a conflict in `.diskette/sequence`. To resolve it, merge the base branch locally.
+- A git client or an IDE needs `diskette` on its `PATH` to run the merge driver.
+- Everyone needs a version of Diskette that reserves codes, because older ones do not.
+- The counter is a hidden git ref, `refs/diskette/sequence`. Its commits appear in `git log --all`.
 
 ## Planned
 
-These features are planned and are not in the binary yet:
+These features are not available yet:
 
-- Writing and editing comments from the board (today the board shows them, and `diskette comment` and the MCP tools write them).
-- A wiki of linked pages beside the tickets, with history and search.
-- A burndown chart for the active sprint and a report of committed and completed points.
-- An Epics page that lists each epic with its tickets, and a `parent=` term for `diskette list`.
-- Later: an AI chat on the board with your own API key.
+- Writing and editing comments from the board. For now, you can write them with `diskette comment` or through an agent.
+- A wiki next to the tickets, with history and search.
+- A burndown chart for the active sprint, and a report of committed and completed points.
+- An Epics page that lists each epic with its tickets, and an epic filter for `diskette list`.
+- An AI chat on the board that uses your own API key. This one comes later.
 
 ## Development
 
-Diskette is written in Go. The web board is a Vue 3 single-page app in `web/`, built with Vite and embedded in the binary. Run the Go tests:
+Diskette is written in Go. The web board is a Vue 3 app in `web/`, built with Vite and embedded in the binary.
+
+Run the Go tests:
 
 ```bash
 go test ./...
 ```
 
-Run the two Go checks CI runs:
+Run the Go checks. `gofmt` prints nothing when every file is formatted:
 
 ```bash
 go vet ./...
 gofmt -l $(go list -f '{{.Dir}}' ./...)
 ```
 
-`gofmt` prints nothing when every file is formatted.
-
-Serve a demo project and the web board with hot reload at <http://localhost:5173>. The demo project is `.dev/demo`, seeded on the first run, and its API answers on port 7710, so a board you serve on 7700 keeps running. Pass `DIR=` to serve another project:
+Start a demo project with hot reload at <http://localhost:5173>:
 
 ```bash
 make dev
 ```
 
+To use another project, set `DIR`:
+
 ```bash
 make dev DIR=/path/to/project
 ```
 
-Install the web dependencies, which the web tests and the pre-push hook need (`make install` already did):
+Install the web dependencies:
 
 ```bash
 npm --prefix web ci
 ```
 
-Run the web board's tests and linters:
+Run the web tests and linters:
 
 ```bash
 npm --prefix web test
@@ -541,28 +615,28 @@ npm --prefix web test
 npm --prefix web run lint
 ```
 
-Run the lint rules' own tests:
+Run the tests of the lint rules:
 
 ```bash
 npm --prefix web run lint:rules
 ```
 
-Build the binary with the web board embedded:
+Build the binary:
 
 ```bash
 make build
 ```
 
-Run `make hooks` once per clone. Before every push the hook checks the ticket files and lints the web board, and it refuses a direct push to `main` that changes anything outside `docs/`, `.diskette/` and the Markdown files at the root. Every other change goes through a pull request, which CI checks on Linux. A release is checked on Linux, macOS and Windows before it is built.
+Run `make hooks` once per clone. Before each push, the hook checks the ticket files and lints the web board. It allows a direct push to `main` only for `docs/`, `.diskette/` and the Markdown files at the root. Everything else needs a pull request.
 
-Dependabot opens its weekly updates as pull requests, and a patch or minor update merges by itself once the checks pass. `main` takes a pull request only when it is up to date, so when several updates arrive together, each one left behind after the first merge needs the Update branch button on its pull request, or this comment:
+Dependabot opens its updates as weekly pull requests. Patch and minor updates merge automatically once the checks pass. A pull request must be up to date with `main`, so when several updates arrive together, the remaining ones need the Update branch button or this comment:
 
 ```
 @dependabot rebase
 ```
 
-Pull requests follow `.github/pull_request_template.md`, and commit subjects follow Conventional Commits.
+Pull requests follow the template in `.github/pull_request_template.md`, and commit messages follow Conventional Commits.
 
 ## License
 
-Diskette is licensed under the GNU General Public License v3.0 only ([`LICENSE`](LICENSE)).
+Diskette is licensed under the [GNU General Public License v3.0](LICENSE) only.

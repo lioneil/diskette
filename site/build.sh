@@ -17,6 +17,6 @@ cp "$root/site/eb-garamond-license.txt" "$out/licenses/eb-garamond.txt"
 cp "$root/web/src/components/icons/LICENSE" "$out/licenses/lucide.txt"
 cp "$root/docs/assets/branding/diskette-wordmark-light.svg" "$root/docs/assets/branding/diskette-wordmark-dark.svg" \
   "$root/docs/assets/branding/social-preview.png" "$out/img/"
-for shot in board board-light board-dark board-retro-dark; do
+for shot in board board-dark board-retro-light board-retro-dark; do
   cp "$root/docs/assets/img/screenshots/$shot.png" "$out/img/"
 done

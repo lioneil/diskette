@@ -8,8 +8,9 @@ labels: [v1]
 points: 3
 sprint: SPRINT-0010
 created: 2026-12-23T12:18:54+08:00
-updated: 2026-12-23T12:19:07+08:00
+updated: 2026-12-23T15:21:33+08:00
 links: {relates: [DEV-0237]}
+resolved: 2026-12-23T15:21:33+08:00
 ---
 
 ### Summary
@@ -34,11 +35,16 @@ The README shows the Board, an open ticket, the Planning page and the Tickets pa
 
 ### Done when
 
-- [ ] The README's four large pictures show the Board, an open ticket, Planning and Tickets in the Light theme, taken from the current build.
-- [ ] No picture shows Coming Soon, and Reports, Wiki and Chat are ordinary sidebar links in each.
-- [ ] The theme row shows the Board in Dark, Retro Light and Retro Dark, each with a caption that names its theme.
-- [ ] Every command and claim in the README matches the current build, and the user has approved the text changes.
-- [ ] The project site shows the matching picture for each of its four themes.
+- [x] The README's four large pictures show the Board, an open ticket, Planning and Tickets in the Light theme, taken from the current build.
+- [x] No picture shows Coming Soon, and Reports, Wiki and Chat are ordinary sidebar links in each.
+- [x] The theme row shows the Board in Dark, Retro Light and Retro Dark, each with a caption that names its theme.
+- [x] Every command and claim in the README matches the current build, and the user has approved the text changes.
+- [x] The project site shows the matching picture for each of its four themes.
+
+### Amendments
+
+- 2026-12-23: the README warns against hosting the board on the internet, in a new Sharing the board section that also gives the two commands for sharing it on a local network.
+- 2026-12-23: the whole text is rewritten in the user's voice, semi-formal and without non-essential clauses. Details that few readers need are in sections that open with a click. The user approved the text.
 
 ### Out of Scope
 
