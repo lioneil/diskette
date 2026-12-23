@@ -21,7 +21,6 @@ import (
 	"golang.org/x/mod/semver"
 
 	"github.com/lioneil/diskette/internal/fail"
-	"github.com/lioneil/diskette/internal/lock"
 )
 
 // releasesPage is the project's releases page, which the hints of a missing release point to.
@@ -169,12 +168,10 @@ func (a *app) selfUpdate(requested string) error {
 		return fail.New(fail.Internal, "could not install the new diskette: "+err.Error(), "the installed diskette is unchanged")
 	}
 
-	message := "Updated diskette " + Version + " to " + rel.version
-	if oldVersionRuns() {
-		a.infoHint(message, "running boards and the tray keep diskette "+Version+" until they restart")
-	} else {
-		a.info(message)
-	}
+	a.info("Updated diskette " + Version + " to " + rel.version)
+	a.restartBoards(path, rel.version)
+	// diskette records no running mcp, so the line prints whether or not one runs.
+	a.info("boards run with diskette serve and agents using diskette mcp keep diskette " + Version + " until you restart them")
 	return nil
 }
 
@@ -338,42 +335,4 @@ func writableFolder(dir string) error {
 		return err
 	}
 	return os.Remove(name)
-}
-
-// oldVersionRuns reports whether a recorded board is running or a tray holds tray.lock. A failure to look says false.
-// It looks at nothing when the board registry does not exist, since a board or the tray creates it before it runs, and
-// an update must not create the registry or tray.lock.
-func oldVersionRuns() bool {
-	path, err := boardsDBPath()
-	if err != nil {
-		return false
-	}
-	if _, err := os.Stat(path); err != nil {
-		return false
-	}
-	db, dbPath, err := openBoards()
-	if err != nil {
-		return false
-	}
-	defer db.Close()
-	boards, err := liveBoards(db)
-	if err != nil {
-		return false
-	}
-	if len(boards) > 0 {
-		return true
-	}
-	lockPath := filepath.Join(filepath.Dir(dbPath), "tray.lock")
-	if _, err := os.Stat(lockPath); err != nil {
-		return false
-	}
-	held, got, err := lock.TryAcquire(lockPath)
-	if err != nil {
-		return false
-	}
-	if got {
-		held.Release()
-		return false
-	}
-	return true
 }

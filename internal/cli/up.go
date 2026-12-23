@@ -161,7 +161,7 @@ type startOptions struct {
 // caller's check and serve's own, that board and false; or an error.
 func startBoard(db *userdb.DB, dbPath string, cfg *config.Config, o startOptions) (userdb.Board, bool, error) {
 	folder, name := cfg.Dir, cfg.Project.Name
-	exe, err := os.Executable()
+	exe, err := selfPath()
 	if err != nil {
 		return userdb.Board{}, false, fail.New(fail.Internal, "could not find the diskette program: "+err.Error(), "run diskette serve to serve in this terminal")
 	}

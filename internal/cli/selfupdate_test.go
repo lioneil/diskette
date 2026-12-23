@@ -114,6 +114,10 @@ func setupUpdate(t *testing.T, running, url string) string {
 	t.Cleanup(func() { Version, releasesURL, selfPath, boardsDBPath = oldVersion, oldURL, oldSelf, oldDB })
 	dir := t.TempDir()
 	path := filepath.Join(dir, "diskette")
+	// Windows runs only a file with a program's extension.
+	if runtime.GOOS == "windows" {
+		path += ".exe"
+	}
 	if err := os.WriteFile(path, []byte("old binary"), 0o755); err != nil {
 		t.Fatal(err)
 	}

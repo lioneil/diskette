@@ -96,9 +96,6 @@ func (a *app) badge(w io.Writer, kind badgeKind, message, hint string) {
 // info prints a status line on stdout.
 func (a *app) info(message string) { a.badge(a.stdout, badgeInfo, message, "") }
 
-// infoHint prints a status line on stdout with a hint under it.
-func (a *app) infoHint(message, hint string) { a.badge(a.stdout, badgeInfo, message, hint) }
-
 // details prints the further lines of a result, each a label and its text. On a terminal they are indented under the
 // INFO block with the label dim, and followed by a blank line.
 func (a *app) details(lines [][2]string) {
