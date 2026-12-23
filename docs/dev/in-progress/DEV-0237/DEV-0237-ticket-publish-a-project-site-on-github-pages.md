@@ -46,6 +46,13 @@ Publish a one-page project site at https://lioneil.github.io/diskette/, the addr
 - [ ] Its `og:image` is the social preview image, and a pasted link shows it.
 - [ ] The repository's website field links to the site.
 
+### Amendments
+
+- 2026-12-23: the user reviews the actual page in place of a mockup.
+- 2026-12-23: the page shows the four themes, puts the install command first, and adds one example ticket whose lane and file path change together. The documentation link goes to the README until the wiki has pages (DEV-0236).
+- 2026-12-23: the wordmark files lose the outline around the letters, as in the original art, and the page's heading is in italic.
+- 2026-12-23: the four Board pictures are taken again with `capture-board.mjs` in this folder, with no Coming Soon label and with Reports, Wiki and Chat as ordinary sidebar links.
+
 ### Out of Scope
 
 - A live demo of the board.
