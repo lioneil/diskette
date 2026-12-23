@@ -38,6 +38,19 @@ Build the macOS binaries on Linux and take every Mac job out of a release, so a 
 - [ ] After 60 openings of its menu, the ported tray's memory has grown no more than the `v0.2.0` tray's. `scripts/tray-soak.sh` on the trial branch measures both.
 - [ ] The two wiki pages describe the release and the tray as they are.
 
+### Trial results
+
+Run 51380045940 of the trial branch, on 2026-12-24, measured the memory on Intel (macOS 15.8.3) with `scripts/tray-soak.sh`, once for each tray:
+
+| Tray | Before the first opening | After 10 | After 60 | Growth, 0 to 60 | Growth, 10 to 60 |
+|---|---|---|---|---|---|
+| `v0.2.0` | 28,536 KB | 32,676 KB | 33,376 KB | 4,840 KB | 700 KB |
+| Ported | 30,096 KB | 34,468 KB | 35,496 KB | 5,400 KB | 1,028 KB |
+
+The ported tray grew 560 KB more over the 60 openings, so the memory line under Done when is not met as written. Both trays grow most in the first 10 openings and keep growing slowly after that.
+
+There is no memory result for Apple silicon. The step before it, `scripts/tray-trial.sh`, failed on the ported tray: it read the icon's position (`-1, 756`) before macOS had placed the icon in the menu bar, so its clicks missed. The pictures show the icon in place, and the tray's trace has no click. Before another run, make the script wait until the position is in the menu bar.
+
 ### Out of Scope
 
 - The Windows jobs, which start within seconds. DEV-0267 is the flaky Windows test.
