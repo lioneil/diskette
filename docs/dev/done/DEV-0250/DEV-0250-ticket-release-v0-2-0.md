@@ -7,8 +7,9 @@ reporter: lioneil
 labels: [v1]
 points: 2
 created: 2026-12-16T10:07:29+08:00
-updated: 2026-12-23T17:17:52+08:00
+updated: 2026-12-24T00:13:00+08:00
 sprint: SPRINT-0010
+resolved: 2026-12-24T00:13:00+08:00
 ---
 
 ### Summary
@@ -28,10 +29,10 @@ Cut `v0.2.0`, the goal of SPRINT-0010, through the release pipeline, as `v0.1.0`
 
 ### Done when
 
-- [ ] Every other SPRINT-0010 ticket is done, and `main`'s checks pass on Linux, macOS and Windows on the commit to tag.
-- [ ] The `v0.2.0` tag is pushed with the user's go-ahead, and its `release.yml` run passes, including the install job's self-update step on all six platforms, which proves DEV-0245's AC-9 and the Windows swap of a running binary.
-- [ ] https://github.com/lioneil/diskette/releases/tag/v0.2.0 lists the six archives and `checksums.txt` as the latest release.
-- [ ] The README's install command, run on this machine, installs a `diskette` that prints `diskette 0.2.0` for `--version`, and `diskette self-update` then reports that `0.2.0` is already the latest release. (`v0.1.0` has no `self-update`, so it cannot be the starting point.)
+- [x] Every other SPRINT-0010 ticket is done (DEV-0266, an investigation, joined the sprint after the tag and is not part of the release), and `main`'s checks pass on Linux, macOS and Windows on the commit to tag.
+- [x] The `v0.2.0` tag is pushed with the user's go-ahead, and its `release.yml` run passes, including the install job's self-update step on all six platforms, which proves DEV-0245's AC-9 and the Windows swap of a running binary.
+- [x] https://github.com/lioneil/diskette/releases/tag/v0.2.0 lists the six archives and `checksums.txt` as the latest release.
+- [x] The README's install command, run on this machine, installs a `diskette` that prints `diskette 0.2.0` for `--version`, and `diskette self-update` then reports that `0.2.0` is already the latest release. (`v0.1.0` has no `self-update`, so it cannot be the starting point.)
 
 ### Out of Scope
 
