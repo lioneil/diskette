@@ -1,6 +1,6 @@
 ---
 name: v0.2.0 release
-state: active
+state: closed
 start: 2026-12-16
 end: 2026-12-27
 committed:
@@ -34,6 +34,34 @@ added:
   - {code: DEV-0263, points: 3, at: "2026-12-23T12:18:54+08:00"}
   - {code: DEV-0265, points: 3, at: "2026-12-23T16:49:51+08:00"}
   - {code: DEV-0266, points: 2, at: "2026-12-23T23:37:26+08:00"}
+closed: 2026-12-24T00:44:30+08:00
+completed:
+  - {code: DEV-0091, points: 5}
+  - {code: DEV-0092, points: 3}
+  - {code: DEV-0158, points: 5}
+  - {code: DEV-0182, points: 5}
+  - {code: DEV-0230, points: 8}
+  - {code: DEV-0231, points: 3}
+  - {code: DEV-0235, points: 2}
+  - {code: DEV-0237, points: 5}
+  - {code: DEV-0238, points: 3}
+  - {code: DEV-0239, points: 2}
+  - {code: DEV-0240, points: 2}
+  - {code: DEV-0245, points: 5}
+  - {code: DEV-0246, points: 3}
+  - {code: DEV-0247, points: 8}
+  - {code: DEV-0248, points: 3}
+  - {code: DEV-0249, points: 3}
+  - {code: DEV-0250, points: 2}
+  - {code: DEV-0252, points: 1}
+  - {code: DEV-0253, points: 1}
+  - {code: DEV-0255, points: 3}
+  - {code: DEV-0257, points: 8}
+  - {code: DEV-0259, points: 5}
+  - {code: DEV-0261, points: 1}
+  - {code: DEV-0263, points: 3}
+  - {code: DEV-0265, points: 3}
+  - {code: DEV-0266, points: 2}
 ---
 
 ## Goal
