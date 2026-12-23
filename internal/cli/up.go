@@ -3,6 +3,8 @@ package cli
 import (
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
+	"io/fs"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -35,14 +37,23 @@ func logPath(dir, key, folder string) string {
 
 func (a *app) upCmd() *cobra.Command {
 	var f serveFlags
-	var noTray bool
+	var all, noTray bool
 	c := &cobra.Command{
 		Use:     "up",
 		Short:   "Start the board in the background",
-		Example: examples("diskette up", "diskette up --open", "diskette up --no-tray"),
-		Long:    "Starts the board as diskette serve does, in the background, and returns once it answers, printing its address and the log file the board writes to. With a board already running for this project it prints that board's address and starts no second one. diskette boards lists the running boards and diskette down stops them. With --json it prints the board as diskette boards --json does. Once the board answers, up starts diskette tray in the background, unless --no-tray is given, the tray is already running, or this is a Linux session with no display.",
-		Args:    args(0, "up [--host H [--allow-writes] | --http] [--port N] [--open] [--no-tray]"),
+		Example: examples("diskette up", "diskette up --open", "diskette up --no-tray", "diskette up --all"),
+		Long:    "Starts the board as diskette serve does, in the background, and returns once it answers, printing its address and the log file the board writes to. With a board already running for this project it prints that board's address and starts no second one. diskette boards lists the running boards and diskette down stops them. With --json it prints the board as diskette boards --json does. Once the board answers, up starts diskette tray in the background, unless --no-tray is given, the tray is already running, or this is a Linux session with no display. With --all it starts, from any folder, the board of each project served before that is not running, one at a time in name order; a board that does not start is a warning, the others still start, and the command exits with an error. diskette boards --all lists those projects. --all takes no other flag that sets how a board is served.",
+		Args:    args(0, "up [--host H [--allow-writes] | --http] [--port N] [--open] [--no-tray] | up --all [--no-tray]"),
 		RunE: func(c *cobra.Command, _ []string) error {
+			if all {
+				// One port cannot serve several boards, and one command must not open every project to the network.
+				for _, name := range []string{"port", "host", "http", "allow-writes", "open"} {
+					if c.Flags().Changed(name) {
+						return fail.New(fail.Validation, "--all and --"+name+" cannot be used together", "run diskette up --"+name+" in the project's folder")
+					}
+				}
+				return a.upAll(noTray)
+			}
 			host, err := checkServeFlags(c, f.network, f.host, f.port)
 			if err != nil {
 				return err
@@ -95,8 +106,87 @@ func (a *app) upCmd() *cobra.Command {
 		},
 	}
 	f.register(c)
+	c.Flags().BoolVar(&all, "all", false, "start the board of every project served before")
 	c.Flags().BoolVar(&noTray, "no-tray", false, "do not start the system tray")
 	return c
+}
+
+// upAll starts the board of each folder served before that no board runs, one at a time in the order of sortFolders. A
+// folder that no longer holds a project leaves the list, and a board that does not start is a warning, so neither keeps
+// the others from starting.
+func (a *app) upAll(noTray bool) error {
+	db, dbPath, err := openBoards()
+	if err != nil {
+		return err
+	}
+	defer db.Close()
+	running, err := liveBoards(db)
+	if err != nil {
+		return err
+	}
+	folders, err := db.Folders()
+	if err != nil {
+		return err
+	}
+	if len(running) == 0 && len(folders) == 0 {
+		return fail.New(fail.NotFound, "no board has been served on this machine yet", "run diskette up in a project folder")
+	}
+	boards, err := db.Boards()
+	if err != nil {
+		return err
+	}
+	idle := idleFolders(folders, boards)
+	sortFolders(idle)
+	if len(idle) == 0 && !a.json {
+		a.info("every board is already running")
+	}
+	up := []runningBoard{}
+	failed := 0
+	for _, f := range idle {
+		cfg, err := config.Load(f.Folder)
+		if errors.Is(err, fs.ErrNotExist) {
+			if err := db.RemoveFolder(f.Folder); err != nil {
+				return err
+			}
+			a.warn(f.Name + " is no longer at " + f.Folder + ", so it was removed from the list")
+			continue
+		}
+		var board userdb.Board
+		var started bool
+		if err == nil {
+			board, started, err = startBoard(db, dbPath, cfg, startOptions{host: "127.0.0.1"})
+		}
+		if err != nil {
+			e := fail.As(err)
+			a.badge(a.stderr, badgeWarn, "could not start "+f.Name+": "+e.Message, e.Hint)
+			failed++
+			continue
+		}
+		up = append(up, runningBoard{Board: board, Status: "answering"})
+		switch {
+		case a.json:
+		case started:
+			a.info("serving " + f.Name + " at " + board.URL)
+		default:
+			a.info(f.Name + " is already served at " + board.URL)
+		}
+	}
+	if a.json {
+		if err := a.printJSON(up); err != nil {
+			return err
+		}
+	}
+	if !noTray && len(running)+len(up) > 0 {
+		a.startTray(dbPath)
+	}
+	switch failed {
+	case 0:
+		return nil
+	case 1:
+		return fail.New(fail.Internal, "1 board did not start", "")
+	default:
+		return fail.New(fail.Internal, strconv.Itoa(failed)+" boards did not start", "")
+	}
 }
 
 // startTray starts diskette tray in the background, with its log in logs/tray.log beside the board registry at dbPath.

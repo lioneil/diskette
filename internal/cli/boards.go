@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"cmp"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -195,6 +196,25 @@ type servedFolder struct {
 	Status string `json:"status"`
 }
 
+// idleFolders returns the folders that none of boards runs, in the order given.
+func idleFolders(folders []userdb.Folder, boards []userdb.Board) []userdb.Folder {
+	var idle []userdb.Folder
+	for _, f := range folders {
+		if !slices.ContainsFunc(boards, func(b userdb.Board) bool { return sameFolder(b.Folder, f.Folder) }) {
+			idle = append(idle, f)
+		}
+	}
+	return idle
+}
+
+// sortFolders puts folders in the order their boards start in: by name, then by path for projects that share a name.
+// A board takes the first free port, so a fixed order gives each project the same address from one day to the next.
+func sortFolders(folders []userdb.Folder) {
+	slices.SortFunc(folders, func(a, b userdb.Folder) int {
+		return cmp.Or(cmp.Compare(strings.ToLower(a.Name), strings.ToLower(b.Name)), cmp.Compare(a.Folder, b.Folder))
+	})
+}
+
 func (a *app) boardsCmd() *cobra.Command {
 	var all bool
 	c := &cobra.Command{
@@ -219,17 +239,12 @@ func (a *app) boardsCmd() *cobra.Command {
 				if err != nil {
 					return err
 				}
-				for _, f := range folders {
-					running := false
-					for _, b := range boards {
-						if sameFolder(b.Folder, f.Folder) {
-							running = true
-							break
-						}
-					}
-					if !running {
-						idle = append(idle, servedFolder{f, "not running"})
-					}
+				running, err := db.Boards()
+				if err != nil {
+					return err
+				}
+				for _, f := range idleFolders(folders, running) {
+					idle = append(idle, servedFolder{f, "not running"})
 				}
 			}
 			if a.json {
