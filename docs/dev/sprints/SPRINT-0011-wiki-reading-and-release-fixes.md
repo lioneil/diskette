@@ -1,8 +1,26 @@
 ---
 name: Wiki reading and release fixes
-state: planned
+state: active
 start: 2026-12-24
 end: 2026-12-31
+committed:
+  - {code: DEV-0123, points: 3}
+  - {code: DEV-0124, points: 5}
+  - {code: DEV-0135, points: 2}
+  - {code: DEV-0192, points: 5}
+  - {code: DEV-0193, points: 8}
+  - {code: DEV-0232, points: 3}
+  - {code: DEV-0236, points: 5}
+  - {code: DEV-0251, points: 2}
+  - {code: DEV-0254, points: 2}
+  - {code: DEV-0256, points: 1}
+  - {code: DEV-0258, points: 1}
+  - {code: DEV-0262, points: 2}
+  - {code: DEV-0264, points: 2}
+  - {code: DEV-0267, points: 3}
+  - {code: DEV-0268, points: 1}
+  - {code: DEV-0269, points: 3}
+  - {code: DEV-0270, points: 2}
 ---
 
 ## Goal
