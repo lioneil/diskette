@@ -91,3 +91,4 @@ cobra completes `-t <Tab>` by itself. With the value attached and a space after 
 - 2026-12-23, review: `diskette --version <command>` and `diskette -v <command>` printed the version and now fail with an unknown flag, since cobra finds the command first. `--version` and `-v` alone are unchanged.
 - 2026-12-23, review: `edit -l=` writes a label named `=`, since pflag takes a lone `=` after a letter as the value. `-l ""` clears the labels.
 - 2026-12-23, review: the help of `mcp` names its second example in place of repeating the command.
+- 2026-12-23, user review: `diskette --version` and `-v` draw the rainbow logo of `serve` above the version, on a terminal that takes color and is wide enough. A pipe, a narrow terminal and `--no-color` get the version line alone, as before.
