@@ -25,6 +25,7 @@ The sprint's progress is easier to read and more fun to watch, in both places th
 ### The approved design
 
 ```
+                 v
 =====(runner)----------- (flag)
 ```
 
@@ -32,14 +33,17 @@ The sprint's progress is easier to read and more fun to watch, in both places th
 - A round handle marks the end of the fill: 28 px across, a 3 px white ring with a soft shadow, and the bar's own color inside with the runner.
 - The handle stays inside the bar at 0% and at 100%, and slides forward as points are done.
 - The flag is after the right end of the bar.
+- In Retro Light and Retro Dark the runner is a rabbit.
+- A small caret above the bar marks today, in place of the line, with the same shadow as the handle. It moves on the handle's scale and rises over the handle as the two meet.
 
 ### Acceptance Criteria
 
 1. [ ] **Given** a sprint on the Planning page, **then** its bar shows the runner's handle at the end of the fill and the flag after the bar, as in the approved design.
 2. [ ] **Given** an active sprint, **when** the user opens the sprint popover from the app bar, **then** its bar shows the same handle and flag, and so does the bottom sheet that replaces the popover on a phone.
 3. [ ] At 0% the handle is at the start of the bar, and at 100% it is at the end, next to the flag. It never leaves the bar.
-4. [ ] The line that marks today can still be seen when the sprint is on pace, where the handle covers it in the trial.
+4. [ ] The caret that marks today is centered over the handle when the sprint is on pace, at any point of the bar, and both can be seen.
 5. [ ] The ring, the runner and the flag are clear in the light, dark, Retro Light and Retro Dark themes.
+6. [ ] In Retro Light and Retro Dark the handle shows a rabbit, and in the light and dark themes a running person. Changing the theme changes it at once.
 
 ### Feature checklist
 
@@ -66,15 +70,14 @@ The handle and the flag are decoration, hidden from screen readers. The text und
 #### Components and styling
 
 - `SprintProgress.vue` in `web/src/components/shells/` draws the bar in both places: `SprintGroup.vue` on the Planning page, and `SprintDetails.vue`, which `SprintChip.vue` shows in the popover and in the phone's bottom sheet.
-- The trial has a `race` prop that turns the handle on for the Planning page. With both places using it, the prop goes.
 - `ProgressBar.vue` is unchanged, so the epics' bars stay plain.
-- New icons: `IconRun.vue` (Tabler "run", since the trial took it from there; check Lucide first) and `IconFlag.vue` (Lucide "flag").
-- The trial writes the ring's white and the shadow as plain values. Use the design tokens where one fits.
-- The trial is the approved mockup for the Planning page. The user looks at the popover and the phone's sheet before the merge.
+- New icons, all from Lucide: `IconPersonRunning.vue` ("person-running"), `IconRabbit.vue` ("rabbit") and `IconFlag.vue` ("flag").
+- New tokens in `web/src/styles/imago-tokens.css`: `--handle-ring`, the ring's white, and `--shadow-handle`, the shadow of the handle and the caret.
+- The trial is the approved mockup.
 
 #### Responsive layout
 
-The bar and flag fit at 1440 px and at 390 px, with no sideways scroll. The trial passed both on the Planning page. The popover and the phone's sheet are narrower, so check them too.
+The bar and flag fit at 1440 px and at 390 px on the Planning page, in the popover and in the phone's sheet, with no sideways scroll.
 
 #### Read-only board
 
@@ -98,7 +101,7 @@ N/A
 
 #### Documentation
 
-None: no help text or wiki page describes the bar.
+The README's Planning screenshot, `docs/assets/img/screenshots/planning.png`, shows the bar and is taken again.
 
 ### Out of Scope
 
@@ -108,7 +111,7 @@ None: no help text or wiki page describes the bar.
 
 ### Additional information
 
-- Source: the user's request on 2026-12-24, after four rounds of the trial.
-- Design: the trial on the Planning page, approved on 2026-12-24.
+- Source: the user's request on 2026-12-24, after four rounds of the trial. The rabbit for the retro themes and the caret for today are the user's requests of the same day.
+- Design: the trial, approved on 2026-12-24, with the caret approved the same day.
 - Related: DEV-0120
-- Open questions: how the line for today shows when the handle covers it.
+- Open questions: none.
