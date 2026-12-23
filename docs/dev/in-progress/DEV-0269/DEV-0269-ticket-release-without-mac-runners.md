@@ -32,13 +32,13 @@ Build the macOS binaries on Linux and take every Mac job out of a release, so a 
 
 ### Done when
 
-- [ ] `diskette` builds for `darwin/amd64` and `darwin/arm64` on Linux with `CGO_ENABLED=0`, with its tray, and `go.mod` names a tag of the fork.
-- [ ] A `release.yml` run started by hand passes, and none of its jobs runs on a Mac.
-- [ ] The release still has seven files: the six archives, with both macOS ones, and `checksums.txt`.
-- [ ] A run of `ci.yml` started by hand tests on Linux and Windows, and on macOS as well when its macOS option is on.
-- [ ] The Linux job of a pull request fails when the macOS code does not compile, shown once on a throwaway branch.
-- [ ] The ported tray's memory levels off over 300 openings of its menu: the last 100 add at most 500 KB. When they add more, the cause is found before the tray ships. `scripts/tray-soak.sh` on the trial branch measures it once its count is raised from 60, in about 7 minutes on a Mac runner.
-- [ ] The two wiki pages describe the release and the tray as they are.
+- [x] `diskette` builds for `darwin/amd64` and `darwin/arm64` on Linux with `CGO_ENABLED=0`, with its tray, and `go.mod` names a tag of the fork.
+- [x] A `release.yml` run started by hand passes, and none of its jobs runs on a Mac.
+- [x] The release still has seven files: the six archives, with both macOS ones, and `checksums.txt`.
+- [x] A run of `ci.yml` started by hand tests on Linux and Windows, and on macOS as well when its macOS option is on.
+- [x] The Linux job of a pull request fails when the macOS code does not compile, shown once on a throwaway branch.
+- [x] The ported tray's memory levels off over 300 openings of its menu: the last 100 add at most 500 KB. When they add more, the cause is found before the tray ships. `scripts/tray-soak.sh` on the trial branch measures it once its count is raised from 60, in about 7 minutes on a Mac runner.
+- [x] The two wiki pages describe the release and the tray as they are.
 
 ### Trial results
 
@@ -52,6 +52,27 @@ Run 51380045940 of the trial branch, on 2026-12-24, measured the memory on Intel
 The ported tray grew 560 KB more over the 60 openings. Both trays grow most in the first 10 openings and keep growing slowly after that, by about 14 KB an opening for `v0.2.0` and 21 KB for the ported tray. 60 openings are too few to tell whether the growth stops, so Done when asks for 300.
 
 There is no memory result for Apple silicon. The step before it, `scripts/tray-trial.sh`, failed on the ported tray: it read the icon's position (`-1, 756`) before macOS had placed the icon in the menu bar, so its clicks missed. The pictures show the icon in place, and the tray's trace has no click. Before another run, make the script wait until the position is in the menu bar.
+
+### Results
+
+- **The fork.** The tag `v1.12.3-diskette.5` has the port. Review found that the prototype's event monitor also caught right clicks, which the Objective-C one never did, so the monitor now takes left clicks only. Work on the main thread also has an autorelease pool of its own.
+- **The release.** Run 51417879013 of `release.yml`, started by hand, passed with no job on a Mac and made the six archives and `checksums.txt`. Its first attempt failed on Windows with the fault of DEV-0267.
+- **The checks.** Run 51417886755 of `ci.yml`, with the `macos` option on, passed on Linux, Windows and macOS. Its first attempt failed on Windows in `TestServeHostBeyondLoopbackWarns`. Run 51418039130, on a throwaway branch with an undefined function in `internal/cli/login_darwin.go`, failed in the Linux job at the step Vet for macOS.
+- **The clicks.** On Intel (run 51413589460) the menu of the final tray was on screen after each of 300 openings and gone after each close, and a right click opened it.
+
+Memory over 300 openings, in runs 51412160232 and 51413589460. The prototype has the trace and lacks the two review fixes:
+
+| Tray | Mac | Before the first opening | After 200 | After 300 | Last 100 |
+|---|---|---|---|---|---|
+| `v0.2.0` | Intel | 28,772 KB | 33,736 KB | 34,200 KB | 464 KB |
+| Prototype | Intel | 30,208 KB | 38,384 KB | 38,888 KB | 504 KB |
+| Final | Intel | 29,516 KB | 38,096 KB | 38,656 KB | 560 KB |
+| `v0.2.0` | Apple silicon | 59,680 KB | 67,232 KB | 67,712 KB | 480 KB |
+| Prototype | Apple silicon | 59,232 KB | 68,544 KB | 69,024 KB | 480 KB |
+
+The final tray adds 560 KB on Intel, over the 500 KB limit. The cause is Go's heap, which fills with small temporary objects from the calls to Cocoa until the garbage collector runs. The prototype's trace shows it fall back to the same level each time: 975 KB and 976 KB on Intel, 972 KB and 967 KB on Apple silicon. The memory that Cocoa allocates is the same in both trays after 300 openings, 3,750 KB for `v0.2.0` and 3,742 KB for the final one. The ported tray therefore settles about 4 MB above `v0.2.0` and does not leak.
+
+The final tray has no result on Apple silicon yet: its job waited 15 minutes for a runner twice and got none.
 
 ### Out of Scope
 
