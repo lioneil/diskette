@@ -3,12 +3,70 @@ package cli
 import (
 	"os"
 	"os/exec"
+	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/lioneil/diskette/internal/userdb"
 )
+
+// TestProgramFileSeesAReplacement replaces a program file as self-update does on this system. The new file has the old
+// one's size and modification time, so only its identity tells them apart at first.
+func TestProgramFileSeesAReplacement(t *testing.T) {
+	dir := t.TempDir()
+	path, staged := filepath.Join(dir, "diskette"), filepath.Join(dir, "staged")
+	write := func(path, content string) {
+		t.Helper()
+		if err := os.WriteFile(path, []byte(content), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write(path, "old")
+	program, err := newProgramFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := func(replaced bool, when string) {
+		t.Helper()
+		if program.replaced() != replaced {
+			t.Errorf("%s: replaced is %v", when, !replaced)
+		}
+	}
+	want(false, "at startup")
+
+	info, err := os.Stat(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	write(staged, "new")
+	if err := os.Chtimes(staged, info.ModTime(), info.ModTime()); err != nil {
+		t.Fatal(err)
+	}
+	if err := swapBinary(staged, path); err != nil {
+		t.Fatal(err)
+	}
+	want(true, "after the swap")
+	program.refuse()
+	want(false, "after refusing it")
+
+	// Windows keeps no executable bit, so a change of mode is only there to see elsewhere.
+	if runtime.GOOS != "windows" {
+		if err := os.Chmod(path, 0o700); err != nil {
+			t.Fatal(err)
+		}
+		want(true, "after its mode changed")
+		program.refuse()
+	}
+	write(path, "newer content")
+	want(true, "after its content changed")
+
+	if err := os.Remove(path); err != nil {
+		t.Fatal(err)
+	}
+	want(false, "with no file")
+}
 
 // TestSelfUpdateRestartsBoards starts two boards open to the network, one of which lets other devices change tickets,
 // and checks that both come back from an update as they were, each in a new process.

@@ -117,20 +117,25 @@ func (a *app) startTray(dbPath string) {
 	}
 	// The tray takes the lock itself, so up lets go of it before the tray starts.
 	held.Release()
+	if err := startTrayProcess(dir); err != nil {
+		a.warn("could not start the tray: " + err.Error())
+	}
+}
+
+// startTrayProcess starts diskette tray in the background from the program this process was started from, with its log
+// in logs/tray.log in dir.
+func startTrayProcess(dir string) error {
 	exe, err := os.Executable()
 	if err != nil {
-		a.warn("could not start the tray: " + err.Error())
-		return
+		return err
 	}
 	path := filepath.Join(dir, "logs", "tray.log")
 	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
-		a.warn("could not start the tray: " + err.Error())
-		return
+		return err
 	}
 	log, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0o600)
 	if err != nil {
-		a.warn("could not start the tray: " + err.Error())
-		return
+		return err
 	}
 	defer log.Close()
 	child, err := startDetached(func() *exec.Cmd {
@@ -141,10 +146,10 @@ func (a *app) startTray(dbPath string) {
 		return c
 	})
 	if err != nil {
-		a.warn("could not start the tray: " + err.Error())
-		return
+		return err
 	}
 	child.Process.Release()
+	return nil
 }
 
 // startOptions are the serve flags a board is started with. host is the address checkServeFlags returned.

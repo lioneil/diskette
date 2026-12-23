@@ -37,6 +37,45 @@ func hasCommand(exe, name string) bool {
 	return cmd.Wait() == nil && strings.Contains(out.String(), "diskette "+name)
 }
 
+// programFile watches the file a process was started from, to tell when another program has taken its place.
+type programFile struct {
+	path string
+	// start is the file at startup, seen the one replaced last looked at, and refused the one refuse remembered.
+	start, seen, refused os.FileInfo
+}
+
+// newProgramFile remembers the file at path as the one the process runs.
+func newProgramFile(path string) (*programFile, error) {
+	info, err := os.Stat(path)
+	if err != nil {
+		return nil, err
+	}
+	// On Windows os.Stat keeps only the path, and os.SameFile reads the file's identity on its first call. Without this
+	// call that read would come after a replacement, and would name the new file.
+	os.SameFile(info, info)
+	return &programFile{path: path, start: info}, nil
+}
+
+// sameProgram reports whether a and b describe one unchanged file. The mode counts because an install can finish by
+// making the file executable, which changes neither its size nor its modification time.
+func sameProgram(a, b os.FileInfo) bool {
+	return os.SameFile(a, b) && a.Size() == b.Size() && a.ModTime().Equal(b.ModTime()) && a.Mode() == b.Mode()
+}
+
+// replaced reports whether the file at the path is another than the one at startup and than the one refused. A missing
+// file says false, since a replacement is under way.
+func (p *programFile) replaced() bool {
+	info, err := os.Stat(p.path)
+	if err != nil || sameProgram(info, p.start) || (p.refused != nil && sameProgram(info, p.refused)) {
+		return false
+	}
+	p.seen = info
+	return true
+}
+
+// refuse makes replaced pass over the file it last looked at, so a file that changed while it was tried is tried again.
+func (p *programFile) refuse() { p.refused = p.seen }
+
 // restartBoards stops each background board and starts it again with the program at exe, which holds version, at the same
 // address and with the same write access. A board with no log file was started by serve in a terminal, and is left
 // alone. A board that cannot be restarted is a warning, since the update itself is done.

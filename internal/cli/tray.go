@@ -68,9 +68,12 @@ func (a *app) trayCmd() *cobra.Command {
 			// The desktop shows this name as the sender of each notification.
 			beeep.AppName = "Diskette"
 			notificationIcon = notifyIcon()
-			t := &trayMenu{db: db, dbPath: dbPath, poke: make(chan struct{}, 1), stop: make(chan struct{})}
+			t := &trayMenu{db: db, dbPath: dbPath, lock: l, warn: a.warn, poke: make(chan struct{}, 1), stop: make(chan struct{})}
 			if exe, err := os.Executable(); err == nil {
 				t.exe = exe
+				if program, err := newProgramFile(exe); err == nil {
+					t.program = program
+				}
 			}
 			// The messages above need the console, so it is left only now, when nothing more is printed.
 			freeConsole()
@@ -143,6 +146,13 @@ func loginHint(path string) string {
 type trayMenu struct {
 	db     *userdb.DB
 	dbPath string
+	// lock is tray.lock, which the tray holds while it runs.
+	lock *lock.Lock
+	// program is the file this tray was started from. It is nil when the file could not be found, and then the tray never
+	// restarts itself.
+	program *programFile
+	// warn prints a warning on the tray's stderr, which is its log when up started it.
+	warn func(string)
 	// poke asks the loop to read the rows now, which a handler does when it finishes.
 	poke chan struct{}
 	stop chan struct{}
@@ -195,8 +205,50 @@ func (t *trayMenu) loop() {
 			}
 			t.refresh(false)
 			t.syncLogin()
+			if t.restart() {
+				return
+			}
 		}
 	}
+}
+
+// restart starts a new tray in place of this one when the program file was replaced, and reports whether this one quits.
+// A new tray is a new process, since this one running the new program would keep the boards it started as children that
+// nothing waits for.
+func (t *trayMenu) restart() bool {
+	if t.program == nil || !t.program.replaced() {
+		return false
+	}
+	// A half-copied or broken program, or a release with no tray, leaves this tray running.
+	if !hasCommand(t.program.path, "tray") {
+		t.program.refuse()
+		return false
+	}
+	// Quitting would lose the failure notification of a Start that is still running, so the tray looks again later. This
+	// is checked after the trial, during which a Start can be clicked.
+	t.startingMu.Lock()
+	starting := len(t.starting) > 0
+	t.startingMu.Unlock()
+	if starting {
+		return false
+	}
+	// The new tray takes the lock itself.
+	t.lock.Release()
+	dir := filepath.Dir(t.dbPath)
+	if err := startTrayProcess(dir); err != nil {
+		t.warn("could not restart the tray: " + err.Error())
+		held, got, err := lock.TryAcquire(filepath.Join(dir, "tray.lock"))
+		if got {
+			t.lock = held
+		}
+		// A lock that is no longer free means another tray runs, and this one quits.
+		if got || err != nil {
+			t.program.refuse()
+			return false
+		}
+	}
+	systray.Quit()
+	return true
 }
 
 // refresh reads the rows and rebuilds the menu when they differ from the last build, or when force is set.
