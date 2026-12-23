@@ -13,6 +13,7 @@ import (
 
 	"github.com/lioneil/diskette/internal/api"
 	"github.com/lioneil/diskette/internal/config"
+	"github.com/lioneil/diskette/internal/lock"
 )
 
 func setup(t *testing.T) (*config.Config, *Index) {
@@ -241,6 +242,9 @@ func TestOpenKeepsADatabaseThatIsBusy(t *testing.T) {
 	if _, err := tx.Exec(`UPDATE meta SET value = value`); err != nil {
 		t.Fatal(err)
 	}
+	was := lock.Timeout
+	lock.Timeout = 200 * time.Millisecond
+	t.Cleanup(func() { lock.Timeout = was })
 	other, err := Open(cfg)
 	if err == nil {
 		other.Close()

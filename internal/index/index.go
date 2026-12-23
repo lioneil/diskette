@@ -87,7 +87,7 @@ type Query struct {
 
 // Open opens the project's index. A database from another schema, or a corrupt one, is deleted and
 // rebuilt from the ticket files; any other error (a busy database, say) is returned and the files are kept.
-func Open(cfg *config.Config) (*Index, error) { return openWaiting(cfg, 5*time.Second) }
+func Open(cfg *config.Config) (*Index, error) { return openWaiting(cfg, lock.Timeout) }
 
 // OpenBriefly opens the index as Open does, but waits only briefly for another process to release it, for work that
 // can do without the index.
