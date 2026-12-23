@@ -7,7 +7,7 @@ import { useTheme } from '@/composables/useTheme.js';
 let app;
 let root;
 
-// Mounts the progress with 3 of 8 points done and no time tick.
+// Mounts the progress with 3 of 8 points done and no caret.
 function mount() {
   root = document.createElement('div');
   app = createApp(SprintProgress, {

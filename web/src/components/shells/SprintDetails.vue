@@ -9,7 +9,7 @@ import { useSprintDetails } from '@/composables/useSprintDetails.js';
 
 /**
  * A sprint's details, the same in the app bar's popover and in the phone's bottom sheet. The bar is how many of the
- * sprint's points are done; the tick on it is how much of its time has gone, so a bar short of its tick is behind
+ * sprint's points are done; the caret over it is how much of its time has gone, so a runner short of the caret is behind
  * pace. The button opens the Planning page and closes the details.
  */
 const props = defineProps({

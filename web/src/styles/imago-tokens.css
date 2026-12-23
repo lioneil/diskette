@@ -131,6 +131,8 @@
   --shadow-float: 0 12px 32px rgba(0, 0, 0, 0.16);
   --shadow-dialog: 0 16px 40px rgba(0, 0, 0, 0.22);
   --shadow-panel: 2px 0 14px rgba(0, 0, 0, 0.16);
+  --shadow-handle: 0 1px 4px rgba(0, 0, 0, 0.35); /* ext: a round handle on a bar */
+  --handle-ring: #ffffff; /* ext: the ring of that handle, white in every theme */
 
   /* Motion (ext) */
   --dur-instant: 120ms; /* hover tints, row highlights */
