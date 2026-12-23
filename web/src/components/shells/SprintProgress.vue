@@ -11,10 +11,9 @@ import { useSprintDetails } from '@/composables/useSprintDetails.js';
 import { useTheme } from '@/composables/useTheme.js';
 
 /**
- * A sprint's progress: the bar is how many of its points are done, the caret over it is how much of its time has gone, so
- * a bar short of its caret is behind pace, and the numbers say the same in text. A runner, or a rabbit in
- * the retro themes, marks the end of the fill on the way to the flag after the bar. The bar, the runner and the flag
- * are decorative.
+ * A sprint's progress: the bar is how many of its points are done. A runner, or a rabbit in the retro themes, marks the
+ * end of the fill on the way to the flag after the bar. The caret over the bar is how much of the sprint's time has
+ * gone, so a runner short of the caret is behind pace. All of them are decorative: the numbers say the same in text.
  */
 const props = defineProps({
   /** The sprint: `done_points` and `scope_points`. */
@@ -40,7 +39,9 @@ const runner = computed(() => (isRetro.value ? IconRabbit : IconPersonRunning));
       >
         <ProgressBar :model-value="done" :color="color" :height="8" />
         <Sheet tag="span" :color="color" rounded="pill" class="sprint-progress-handle">
-          <component :is="runner" size="default" />
+          <Flex tag="span" gap="none">
+            <component :is="runner" size="default" />
+          </Flex>
         </Sheet>
       </Block>
       <IconFlag size="large" />
@@ -65,37 +66,49 @@ const runner = computed(() => (isRetro.value ? IconRabbit : IconPersonRunning));
   display: block;
   flex: 1;
   container-type: inline-size;
+
+  --sprint-progress-handle-size: 28px;
 }
 /* The handle covers the end of the fill and stays inside the track at both ends */
 .sprint-progress-handle {
   position: absolute;
   z-index: 1;
   top: 50%;
-  left: calc(var(--sprint-progress-done) * (100% - 28px));
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
+  left: calc(var(--sprint-progress-done) * (100% - var(--sprint-progress-handle-size)));
+  width: var(--sprint-progress-handle-size);
+  height: var(--sprint-progress-handle-size);
+  padding: 3px;
   border: 3px solid var(--handle-ring);
   box-shadow: var(--shadow-handle);
   transform: translateY(-50%);
   transition: left 0.3s var(--ease-out);
 }
 /* The caret above the bar marks how much of the sprint's time has gone. It rests just above the bar and rises over the
-   handle as the two meet, so both show when the sprint is on pace. It moves on the handle's scale, so on pace the two line up. */
+   handle as the two meet, so both show when the sprint is on pace. It moves on the handle's scale, so on pace the two
+   line up. */
 .sprint-progress-track-paced::after {
-  --caret-gap: calc((var(--sprint-progress-pace) - var(--sprint-progress-done)) * (100cqw - 28px));
-  --caret-lift: clamp(0px, 22px - max(var(--caret-gap), -1 * var(--caret-gap)), 10px);
+  --caret-gap: calc(
+    (var(--sprint-progress-pace) - var(--sprint-progress-done)) * (100cqw - var(--sprint-progress-handle-size))
+  );
+  --caret-reach: calc(var(--sprint-progress-handle-size) / 2 + 8px);
+  --caret-lift: clamp(
+    0px,
+    var(--caret-reach) - max(var(--caret-gap), -1 * var(--caret-gap)),
+    var(--sprint-progress-handle-size) / 2 - 4px
+  );
 
   content: '';
   position: absolute;
   top: calc(-8px - var(--caret-lift));
-  left: calc(14px + var(--sprint-progress-pace) * (100% - 28px));
+  left: calc(
+    var(--sprint-progress-handle-size) / 2 + var(--sprint-progress-pace) * (100% - var(--sprint-progress-handle-size))
+  );
   margin-left: -6px;
   border: 6px solid transparent;
   border-top-color: var(--text-dim);
   border-bottom-width: 0;
   filter: drop-shadow(var(--shadow-handle));
+  transition: top 0.3s var(--ease-out);
 }
 .sprint-progress-numbers {
   font-size: var(--fs-sm);
