@@ -14,7 +14,7 @@
 
 ## Code grounding
 
-- Modify: `internal/cli/boards.go`: new `idleFolders` and `sortFolders`; `boardsCmd` uses `idleFolders`.
+- Modify: `internal/cli/boards.go`: new `idleFolders`, `startOrder` and `stillIdle`; `boardsCmd` uses `idleFolders`.
   - Reuse: `sameFolder`; the loops in `boardsCmd` and `trayMenu.rebuild` that this replaces.
   - Shared defaults: `boards --all` keeps its order, the most recently served first.
 - Modify: `internal/cli/up.go`: `upCmd` gets `--all`, handled by a new `upAll`.
@@ -48,11 +48,11 @@
 **Interfaces:**
 
 - Consumes: `startBoard(db *userdb.DB, dbPath string, cfg *config.Config, o startOptions) (userdb.Board, bool, error)`; `liveBoards(db *userdb.DB) ([]runningBoard, error)`
-- Produces: `idleFolders(folders []userdb.Folder, boards []userdb.Board) []userdb.Folder`; `sortFolders(folders []userdb.Folder)`; `(a *app) upAll(noTray bool) error`
+- Produces: `idleFolders(folders []userdb.Folder, boards []userdb.Board) []userdb.Folder`; `startOrder(folders []userdb.Folder) []userdb.Folder`; `stillIdle(db *userdb.DB, f userdb.Folder) bool`; `(a *app) upAll(noTray bool) error`
 
-- [ ] **Step 1:** Add the helpers and use `idleFolders` in `boardsCmd`.
-- [ ] **Step 2:** Add the flag, its refusals and `upAll`, with the messages of the spec's Design.
-- [ ] **Step 3:** Commit. `feat: start every board with diskette up --all`
+- [x] **Step 1:** Add the helpers and use `idleFolders` in `boardsCmd`.
+- [x] **Step 2:** Add the flag, its refusals and `upAll`, with the messages of the spec's Design.
+- [x] **Step 3:** Commit. `feat: start every board with diskette up --all`
 
 ### Task 2: The tray items
 
@@ -65,26 +65,26 @@
 
 **Interfaces:**
 
-- Consumes: `idleFolders`, `sortFolders`, `(t *trayMenu) start(f userdb.Folder)`
-- Produces: `(t *trayMenu) startAll(folders []userdb.Folder)`; `(t *trayMenu) stopAll(boards []userdb.Board)`; `(t *trayMenu) stopRunning(b userdb.Board)`
+- Consumes: `idleFolders`, `startOrder`, `stillIdle`, `(t *trayMenu) start(f userdb.Folder)`
+- Produces: `(t *trayMenu) startAll(folders []userdb.Folder)`; `(t *trayMenu) stopAll()`; `(t *trayMenu) stopRunning(b userdb.Board)`
 
-- [ ] **Step 1:** Move the Stop closure to `stopRunning`, unchanged.
-- [ ] **Step 2:** Add `startAll`, guarded by an `atomic.Bool` on `trayMenu`, and `stopAll`; add both items to `rebuild`.
-- [ ] **Step 3:** Commit. `feat: start and stop every board from the tray`
+- [x] **Step 1:** Move the Stop closure to `stopRunning`, unchanged.
+- [x] **Step 2:** Add `startAll`, guarded by a mutex on `trayMenu`, and `stopAll`; add both items to `rebuild`.
+- [x] **Step 3:** Commit. `feat: start and stop every board from the tray`
 
 ### Task 3: Documentation
 
 **Kind:** peripheral
 **Breaking cases:** N/A: text only.
 
-- [ ] **Step 1:** Update the `Long` help of `up` and `tray`, the README and `docs/wiki/tray.md`.
-- [ ] **Step 2:** Commit with the task it describes, or as `docs: describe starting and stopping every board`.
+- [x] **Step 1:** Update the `Long` help of `up` and `tray`, the README and `docs/wiki/tray.md`.
+- [x] **Step 2:** Commit with the task it describes, or as `docs: describe starting and stopping every board`.
 
 ### Testing
 
-- [ ] **Unit** · N/A: `TestUpBoardsDown` covers starting and stopping a board, and the project adds a test only for a repeated regression or critical logic.
-- [ ] **Feature** · N/A: same reason.
-- [ ] **Verification** · VP-1, VP-2 and VP-3.
+- [x] **Unit** · N/A: `TestUpBoardsDown` covers starting and stopping a board, and the project adds a test only for a repeated regression or critical logic.
+- [x] **Feature** · N/A: same reason.
+- [x] **Verification** · VP-1, VP-2 and VP-3.
 
 ##### Manual *(covers VP-1, VP-2, VP-3)*
 
@@ -92,9 +92,9 @@ The User Testing Guide below is the procedure.
 
 ## User Testing Guide
 
-*Not yet rehearsed.*
+*Rehearsed 2026-12-23: driven once, 6 steps corrected and re-driven.*
 
-*Needs you: Walkthrough step 1 starts a tray in your terminal; nothing else.*
+*Needs you: clicking the menu of the scratch tray in your panel.*
 
 The guide uses a scratch config folder, so your own tray and boards stay as they are. A second Diskette icon shows in your panel while the scratch tray runs: it is the one whose menu lists Alpha, Beta and Gamma.
 
@@ -114,13 +114,13 @@ The guide uses a scratch config folder, so your own tray and boards stay as they
 
 ### Walkthrough *(covers VP-1, VP-2, VP-3)*
 
-1. In a first terminal, in any folder, start the scratch tray. It stays in the foreground:
+1. In a first terminal, in any folder, start the scratch tray. It stays in the foreground and prints nothing:
 
    ```
    XDG_CONFIG_HOME=/tmp/dev0265/config /tmp/dev0265/diskette tray
    ```
 
-2. Open the menu of the new Diskette icon. Expect Alpha, Beta and Gamma under `Not running`, then `Start all`, and no `Stop all`.
+2. Open the menu of the new Diskette icon. Expect Alpha, Beta and Gamma under `Not running`, the most recently served first, then `Start all`, and no `Stop all`.
 3. Choose `Start all`. Expect the three boards at the top of the menu within a few seconds, then `Stop all`, and no `Not running` list.
 4. In a second terminal, in any folder, list the boards:
 
@@ -130,7 +130,7 @@ The guide uses a scratch config folder, so your own tray and boards stay as they
 
    Expect Alpha, Beta and Gamma with ports that rise in that order.
 
-5. In the tray, choose Alpha, then Stop. Expect Alpha under `Not running` with no `Start all`, since one project is listed, and `Stop all` still under Beta and Gamma.
+5. In the tray, choose Alpha, then Stop. Expect Alpha under `Not running` with no `Start all`, since only one project is there, and `Stop all` still below Beta and Gamma.
 6. Choose `Stop all`. Expect all three under `Not running`, with `Start all`.
 7. In the second terminal, start them all:
 
@@ -146,7 +146,7 @@ The guide uses a scratch config folder, so your own tray and boards stay as they
    serving Gamma at http://localhost:PORT
    ```
 
-8. Run the same command again:
+8. In the second terminal, run the same command again:
 
    ```
    XDG_CONFIG_HOME=/tmp/dev0265/config /tmp/dev0265/diskette up --all
@@ -158,7 +158,7 @@ The guide uses a scratch config folder, so your own tray and boards stay as they
    every board is already running
    ```
 
-9. Try a port with it:
+9. In the second terminal, try a port with it:
 
    ```
    XDG_CONFIG_HOME=/tmp/dev0265/config /tmp/dev0265/diskette up --all --port 8000
@@ -168,20 +168,34 @@ The guide uses a scratch config folder, so your own tray and boards stay as they
 
    ```
    error: --all and --port cannot be used together
-   hint: run diskette up --port in the project's folder
+   hint: run diskette up --port N in the project's folder
    ```
 
-10. Stop every board, then break Beta's configuration:
+10. In the second terminal, stop every board, and expect three `stopped` lines:
 
     ```
     XDG_CONFIG_HOME=/tmp/dev0265/config /tmp/dev0265/diskette down --all
     ```
 
+11. In the second terminal, give Gamma a port of its own. The command prints nothing:
+
+    ```
+    cp /tmp/dev0265/gamma-port.yml /tmp/dev0265/gamma/.diskette/config.yml
+    ```
+
+12. In the second terminal, start them all. Expect Gamma first, at `http://localhost:7790`, then Alpha and Beta:
+
+    ```
+    XDG_CONFIG_HOME=/tmp/dev0265/config /tmp/dev0265/diskette up --all
+    ```
+
+13. In the tray, choose `Stop all`. Then, in the second terminal, break Beta's configuration. The command prints nothing:
+
     ```
     cp /tmp/dev0265/broken.yml /tmp/dev0265/beta/.diskette/config.yml
     ```
 
-11. In the tray, choose `Start all`. Expect a notification `Could not start Beta`, and Alpha and Gamma running.
+14. In the tray, choose `Start all`. Expect a notification `Could not start Beta`, and Alpha and Gamma running.
 
 ### Cleanup
 

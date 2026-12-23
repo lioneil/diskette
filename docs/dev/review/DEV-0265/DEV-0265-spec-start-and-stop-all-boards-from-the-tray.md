@@ -93,4 +93,7 @@ Start all calls the handler of each project's own Start in turn, and Stop all ca
 
 ## Amendments
 
-None yet.
+- 2026-12-23, review, changes the order of AC-1 and AC-5: the projects that set `serve.port` start first, then the others, each in name order. In plain name order, a project with no port of its own could take the port another one sets.
+- 2026-12-23, review: Start all and `up --all` skip a project that was removed or started on its own since they began, and Stop all ends a Start all that still runs, after the board it is starting, and stops that board too.
+- 2026-12-23, review, narrows AC-6: with `--json`, `up --all` prints the array of the boards it started and exits 1, with the reasons on stderr, so that stdout holds one JSON document.
+- 2026-12-23, review: the hints of AC-9 name the value a flag takes, as in `run diskette up --port N in the project's folder`.
