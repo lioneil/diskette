@@ -13,10 +13,11 @@ import (
 func (a *app) doctorCmd() *cobra.Command {
 	var fix bool
 	c := &cobra.Command{
-		Use:   "doctor",
-		Short: "Find problems in the ticket files, and repair the ones with one right answer with --fix",
-		Long:  "Find problems in the ticket files, and repair the ones with one right answer with --fix. --fix also migrates a repository to the one rank order, and separates tickets that share a rank. --fix also sets up the merge driver for .diskette/sequence in this clone. --fix also moves the old lines for local ticket folders from the root .gitignore to the tickets folder's .gitignore.",
-		Args:  args(0, "doctor [--fix]"),
+		Use:     "doctor",
+		Short:   "Find problems in the ticket files, and repair the ones with one right answer with --fix",
+		Example: examples("diskette doctor", "diskette doctor --fix"),
+		Long:    "Find problems in the ticket files, and repair the ones with one right answer with --fix. --fix also migrates a repository to the one rank order, and separates tickets that share a rank. --fix also sets up the merge driver for .diskette/sequence in this clone. --fix also moves the old lines for local ticket folders from the root .gitignore to the tickets folder's .gitignore.",
+		Args:    args(0, "doctor [--fix]"),
 		RunE: func(*cobra.Command, []string) error {
 			return a.with(func(s *domain.Service) error {
 				problems, err := s.Doctor(fix)
@@ -33,9 +34,10 @@ func (a *app) doctorCmd() *cobra.Command {
 
 func (a *app) checkCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:   "check",
-		Short: "Find problems in the ticket files and exit 1 when there is any",
-		Args:  args(0, "check"),
+		Use:     "check",
+		Short:   "Find problems in the ticket files and exit 1 when there is any",
+		Example: examples("diskette check"),
+		Args:    args(0, "check"),
 		RunE: func(*cobra.Command, []string) error {
 			return a.with(func(s *domain.Service) error {
 				problems, err := s.Doctor(false)

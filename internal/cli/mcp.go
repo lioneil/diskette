@@ -21,10 +21,11 @@ import (
 func (a *app) mcpCmd() *cobra.Command {
 	var as string
 	c := &cobra.Command{
-		Use:   "mcp --as HANDLE",
-		Short: "Serve the tickets to an AI agent over MCP on stdin and stdout",
-		Long:  "Runs an MCP server on stdin and stdout until the agent disconnects. HANDLE, which must be on the team, is the reporter of the tickets the agent creates, the author of its comments and me in its searches. Register it with an agent, for example: claude mcp add diskette -- diskette mcp --as claude",
-		Args:  args(0, "mcp --as HANDLE"),
+		Use:     "mcp --as HANDLE",
+		Short:   "Serve the tickets to an AI agent over MCP on stdin and stdout",
+		Example: examples("diskette mcp --as claude", "claude mcp add diskette -- diskette mcp --as claude"),
+		Long:    "Runs an MCP server on stdin and stdout until the agent disconnects. HANDLE, which must be on the team, is the reporter of the tickets the agent creates, the author of its comments and me in its searches. Register it with an agent, for example: claude mcp add diskette -- diskette mcp --as claude",
+		Args:    args(0, "mcp --as HANDLE"),
 		RunE: func(c *cobra.Command, _ []string) error {
 			if as == "" {
 				return fail.New(fail.Validation, "mcp needs --as HANDLE", "run diskette team list to see the handles")
@@ -52,10 +53,11 @@ func (a *app) mcpCmd() *cobra.Command {
 func (a *app) mcpTokenCmd() *cobra.Command {
 	var rotate bool
 	c := &cobra.Command{
-		Use:   "token HANDLE",
-		Short: "Print the bearer token an agent sends to diskette serve's MCP endpoint",
-		Long:  "Prints the token that acts as HANDLE, which must be on the team, in this project, making one the first time. While diskette serve runs, an agent sends it as Authorization: Bearer TOKEN to /mcp. The token is kept in diskette.sqlite in your config folder, readable by you alone. --rotate replaces it, and the old one stops working. diskette serve reads the team when it starts, so restart it after adding or removing a handle; a rotated token takes effect at once.",
-		Args:  args(1, "mcp token HANDLE [--rotate]"),
+		Use:     "token HANDLE",
+		Short:   "Print the bearer token an agent sends to diskette serve's MCP endpoint",
+		Example: examples("diskette mcp token claude", "diskette mcp token claude --rotate"),
+		Long:    "Prints the token that acts as HANDLE, which must be on the team, in this project, making one the first time. While diskette serve runs, an agent sends it as Authorization: Bearer TOKEN to /mcp. The token is kept in diskette.sqlite in your config folder, readable by you alone. --rotate replaces it, and the old one stops working. diskette serve reads the team when it starts, so restart it after adding or removing a handle; a rotated token takes effect at once.",
+		Args:    args(1, "mcp token HANDLE [--rotate]"),
 
 		ValidArgsFunction: positional(completeHandle),
 		RunE: func(_ *cobra.Command, argv []string) error {

@@ -9,9 +9,10 @@ import (
 func (a *app) listCmd() *cobra.Command {
 	var all bool
 	c := &cobra.Command{
-		Use:   "list [QUERY...]",
-		Short: "List tickets",
-		Long:  "Each QUERY term is key=value (status, column, type, priority, assignee, label, sprint) or free text. sprint=current names the active sprint, sprint=none the tickets in no sprint and assignee=me the handle diskette whoami prints. Repeating a key matches any of its values; different keys must all match. Tickets list in one order: by rank, then by code, with unranked tickets last.",
+		Use:     "list [QUERY...]",
+		Short:   "List tickets",
+		Example: examples("diskette list", "diskette list status=in-progress assignee=me", "diskette list sprint=current type=bug"),
+		Long:    "Each QUERY term is key=value (status, column, type, priority, assignee, label, sprint) or free text. sprint=current names the active sprint, sprint=none the tickets in no sprint and assignee=me the handle diskette whoami prints. Repeating a key matches any of its values; different keys must all match. Tickets list in one order: by rank, then by code, with unranked tickets last.",
 
 		ValidArgsFunction: completeQuery,
 		RunE: func(_ *cobra.Command, argv []string) error {

@@ -12,9 +12,10 @@ func (a *app) newCmd() *cobra.Command {
 	var in domain.NewTicket
 	var points int
 	c := &cobra.Command{
-		Use:   `new "Title"`,
-		Short: "Create a ticket under the default key, or the one --key names, in the first column, or the one --column names",
-		Args:  args(1, `new "Title" [flags]`),
+		Use:     `new "Title"`,
+		Short:   "Create a ticket under the default key, or the one --key names, in the first column, or the one --column names",
+		Example: examples(`diskette new "Fix login"`, `diskette new "Fix login" -t bug -p High -a mara`, `diskette new "Add dark mode" -l web -s current`),
+		Args:    args(1, `new "Title" [flags]`),
 		RunE: func(c *cobra.Command, argv []string) error {
 			in.Title = argv[0]
 			if c.Flags().Changed("points") {

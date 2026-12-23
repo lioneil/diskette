@@ -13,9 +13,10 @@ import (
 
 func (a *app) showCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:   "show CODE",
-		Short: "Print a ticket's fields, links, documents, body and comments",
-		Args:  args(1, "show CODE"),
+		Use:     "show CODE",
+		Short:   "Print a ticket's fields, links, documents, body and comments",
+		Example: examples("diskette show DEV-0001", "diskette show DEV-0001 --json"),
+		Args:    args(1, "show CODE"),
 
 		ValidArgsFunction: positional(completeTicket),
 		RunE: func(_ *cobra.Command, argv []string) error {

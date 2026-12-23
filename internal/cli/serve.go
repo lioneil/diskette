@@ -72,10 +72,11 @@ func (f *serveFlags) register(c *cobra.Command) {
 func (a *app) serveCmd() *cobra.Command {
 	var f serveFlags
 	c := &cobra.Command{
-		Use:   "serve",
-		Short: "Serve the web board on this machine",
-		Long:  "Serves the web board and its JSON API on 127.0.0.1 until interrupted. --port 0 takes a free port. Without --port it listens on serve.port from .diskette/config.yml, else 7700, or on the next free port up to 19 above it when that port is taken. The board has no login: --host 0.0.0.0, :: or a LAN address opens it to your network and prints a warning, and --http is short for --host 0.0.0.0. Only this machine can change tickets unless --http is given, or --host with --allow-writes, and then other devices change them as this clone's handle. --open opens the board in the default browser. /mcp serves the MCP tools over HTTP to an agent that sends a token from diskette mcp token.",
-		Args:  args(0, "serve [--host H [--allow-writes] | --http] [--port N] [--open]"),
+		Use:     "serve",
+		Short:   "Serve the web board on this machine",
+		Example: examples("diskette serve", "diskette serve --open", "diskette serve --port 8080"),
+		Long:    "Serves the web board and its JSON API on 127.0.0.1 until interrupted. --port 0 takes a free port. Without --port it listens on serve.port from .diskette/config.yml, else 7700, or on the next free port up to 19 above it when that port is taken. The board has no login: --host 0.0.0.0, :: or a LAN address opens it to your network and prints a warning, and --http is short for --host 0.0.0.0. Only this machine can change tickets unless --http is given, or --host with --allow-writes, and then other devices change them as this clone's handle. --open opens the board in the default browser. /mcp serves the MCP tools over HTTP to an agent that sends a token from diskette mcp token.",
+		Args:    args(0, "serve [--host H [--allow-writes] | --http] [--port N] [--open]"),
 		RunE: func(c *cobra.Command, _ []string) error {
 			host, err := checkServeFlags(c, f.network, f.host, f.port)
 			if err != nil {

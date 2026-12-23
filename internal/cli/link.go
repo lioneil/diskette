@@ -20,10 +20,11 @@ func (a *app) unlinkCmd() *cobra.Command {
 // linkCommand builds link and unlink, which take the same arguments and print the first ticket's links with --json.
 func (a *app) linkCommand(name, short, done string, do func(*domain.Service, string, string, string) (api.Ticket, error)) *cobra.Command {
 	return &cobra.Command{
-		Use:   name + " CODE KIND CODE",
-		Short: short,
-		Long:  "KIND is blocks, relates or duplicates. The link is written on the first ticket only.",
-		Args:  args(3, name+" CODE blocks|relates|duplicates CODE"),
+		Use:     name + " CODE KIND CODE",
+		Short:   short,
+		Example: examples("diskette "+name+" DEV-0001 blocks DEV-0002", "diskette "+name+" DEV-0001 relates DEV-0003"),
+		Long:    "KIND is blocks, relates or duplicates. The link is written on the first ticket only.",
+		Args:    args(3, name+" CODE blocks|relates|duplicates CODE"),
 
 		ValidArgsFunction: positional(completeTicket, completeLinkKind, completeTicket),
 		RunE: func(_ *cobra.Command, argv []string) error {

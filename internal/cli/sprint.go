@@ -13,11 +13,12 @@ import (
 
 func (a *app) sprintCmd() *cobra.Command {
 	sprint := &cobra.Command{
-		Use:   "sprint",
-		Short: "Plan, start and complete sprints",
-		Long:  "Wherever a command takes SPRINT, current names the active sprint.",
-		Args:  args(0, "sprint new|edit|start|add|remove|complete|on|off|list|show"),
-		RunE:  func(c *cobra.Command, _ []string) error { return c.Help() },
+		Use:     "sprint",
+		Short:   "Plan, start and complete sprints",
+		Example: examples(`diskette sprint new "Login week"`, "diskette sprint add SPRINT-0001 DEV-0001 DEV-0002", "diskette sprint start SPRINT-0001"),
+		Long:    "Wherever a command takes SPRINT, current names the active sprint.",
+		Args:    args(0, "sprint new|edit|start|add|remove|complete|on|off|list|show"),
+		RunE:    func(c *cobra.Command, _ []string) error { return c.Help() },
 	}
 	sprint.AddCommand(a.sprintNewCmd(), a.sprintEditCmd(), a.sprintStartCmd(), a.sprintAddCmd(), a.sprintRemoveCmd(), a.sprintCompleteCmd(), a.sprintUseCmd(true), a.sprintUseCmd(false), a.sprintListCmd(), a.sprintShowCmd())
 	return sprint
@@ -58,9 +59,10 @@ func tally(entries []api.SprintEntry) string {
 func (a *app) sprintNewCmd() *cobra.Command {
 	var in domain.SprintInput
 	c := &cobra.Command{
-		Use:   `new "Name"`,
-		Short: "Plan a sprint",
-		Args:  args(1, `sprint new "Name" [--goal TEXT] [--start YYYY-MM-DD] [--end YYYY-MM-DD]`),
+		Use:     `new "Name"`,
+		Short:   "Plan a sprint",
+		Example: examples(`diskette sprint new "Login week"`, `diskette sprint new "Login week" --goal "Everyone can log in"`),
+		Args:    args(1, `sprint new "Name" [--goal TEXT] [--start YYYY-MM-DD] [--end YYYY-MM-DD]`),
 		RunE: func(_ *cobra.Command, argv []string) error {
 			in.Name = argv[0]
 			return a.with(func(s *domain.Service) error {
@@ -87,10 +89,11 @@ func (a *app) sprintEditCmd() *cobra.Command {
 	var name, goal, start, end string
 	var e domain.SprintEdit
 	c := &cobra.Command{
-		Use:   "edit SPRINT",
-		Short: "Change a sprint's name, goal or dates",
-		Long:  "Name and goal change in any state. Start and end change while the sprint is planned or active, and a closed sprint keeps its dates. An active sprint's start and end stay set, and its start stays on or before today. An empty --goal, --start or --end clears the field.",
-		Args:  args(1, "sprint edit SPRINT [--name TEXT] [--goal TEXT] [--start YYYY-MM-DD] [--end YYYY-MM-DD] [--expected-hash HASH]"),
+		Use:     "edit SPRINT",
+		Short:   "Change a sprint's name, goal or dates",
+		Example: examples(`diskette sprint edit SPRINT-0001 --name "Login week"`, `diskette sprint edit current --goal "Everyone can log in"`),
+		Long:    "Name and goal change in any state. Start and end change while the sprint is planned or active, and a closed sprint keeps its dates. An active sprint's start and end stay set, and its start stays on or before today. An empty --goal, --start or --end clears the field.",
+		Args:    args(1, "sprint edit SPRINT [--name TEXT] [--goal TEXT] [--start YYYY-MM-DD] [--end YYYY-MM-DD] [--expected-hash HASH]"),
 
 		ValidArgsFunction: positional(completeAnySprint),
 		RunE: func(c *cobra.Command, argv []string) error {
@@ -130,9 +133,10 @@ func (a *app) sprintEditCmd() *cobra.Command {
 
 func (a *app) sprintStartCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:   "start SPRINT",
-		Short: "Start a planned sprint and record the tickets it commits to",
-		Args:  args(1, "sprint start SPRINT"),
+		Use:     "start SPRINT",
+		Short:   "Start a planned sprint and record the tickets it commits to",
+		Example: examples("diskette sprint start SPRINT-0001"),
+		Args:    args(1, "sprint start SPRINT"),
 
 		ValidArgsFunction: positional(completePlannedSprint),
 		RunE: func(_ *cobra.Command, argv []string) error {
@@ -153,10 +157,11 @@ func (a *app) sprintStartCmd() *cobra.Command {
 
 func (a *app) sprintAddCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:   "add SPRINT CODE...",
-		Short: "Put tickets in a sprint",
-		Long:  "Put tickets in a sprint. Every code is checked before any ticket changes, and an epic cannot join a sprint: put its tickets in it instead.",
-		Args:  minArgs(2, "sprint add SPRINT CODE..."),
+		Use:     "add SPRINT CODE...",
+		Short:   "Put tickets in a sprint",
+		Example: examples("diskette sprint add SPRINT-0001 DEV-0001", "diskette sprint add current DEV-0001 DEV-0002"),
+		Long:    "Put tickets in a sprint. Every code is checked before any ticket changes, and an epic cannot join a sprint: put its tickets in it instead.",
+		Args:    minArgs(2, "sprint add SPRINT CODE..."),
 
 		ValidArgsFunction: completeSprintAdd,
 		RunE: func(_ *cobra.Command, argv []string) error {
@@ -178,9 +183,10 @@ func (a *app) sprintAddCmd() *cobra.Command {
 
 func (a *app) sprintRemoveCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:   "remove CODE...",
-		Short: "Take tickets out of their sprint",
-		Args:  minArgs(1, "sprint remove CODE..."),
+		Use:     "remove CODE...",
+		Short:   "Take tickets out of their sprint",
+		Example: examples("diskette sprint remove DEV-0001", "diskette sprint remove DEV-0001 DEV-0002"),
+		Args:    minArgs(1, "sprint remove CODE..."),
 
 		ValidArgsFunction: completeSprintRemove,
 		RunE: func(_ *cobra.Command, argv []string) error {
@@ -201,9 +207,10 @@ func (a *app) sprintRemoveCmd() *cobra.Command {
 
 func (a *app) sprintCompleteCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:   "complete SPRINT",
-		Short: "Close the active sprint and move its open tickets to the next planned sprint",
-		Args:  args(1, "sprint complete SPRINT"),
+		Use:     "complete SPRINT",
+		Short:   "Close the active sprint and move its open tickets to the next planned sprint",
+		Example: examples("diskette sprint complete current"),
+		Args:    args(1, "sprint complete SPRINT"),
 
 		ValidArgsFunction: positional(completeActiveSprint),
 		RunE: func(_ *cobra.Command, argv []string) error {
@@ -237,10 +244,11 @@ func (a *app) sprintUseCmd(on bool) *cobra.Command {
 		state, long = "on", "Turn sprints on for the whole project, saved as sprints: true in .diskette/config.yml."
 	}
 	return &cobra.Command{
-		Use:   state,
-		Short: "Turn sprints " + state + " for the whole project",
-		Long:  long,
-		Args:  args(0, "sprint "+state),
+		Use:     state,
+		Short:   "Turn sprints " + state + " for the whole project",
+		Example: examples("diskette sprint " + state),
+		Long:    long,
+		Args:    args(0, "sprint "+state),
 		RunE: func(*cobra.Command, []string) error {
 			return a.with(func(s *domain.Service) error {
 				settings, err := s.SetSettings(domain.SettingsEdit{Sprints: &on})
@@ -259,9 +267,10 @@ func (a *app) sprintUseCmd(on bool) *cobra.Command {
 
 func (a *app) sprintListCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:   "list",
-		Short: "List the sprints",
-		Args:  args(0, "sprint list"),
+		Use:     "list",
+		Short:   "List the sprints",
+		Example: examples("diskette sprint list"),
+		Args:    args(0, "sprint list"),
 		RunE: func(*cobra.Command, []string) error {
 			return a.with(func(s *domain.Service) error {
 				sprints, err := s.Sprints()
@@ -291,9 +300,10 @@ func (a *app) sprintListCmd() *cobra.Command {
 
 func (a *app) sprintShowCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:   "show SPRINT",
-		Short: "Print a sprint's fields, goal and tickets",
-		Args:  args(1, "sprint show SPRINT"),
+		Use:     "show SPRINT",
+		Short:   "Print a sprint's fields, goal and tickets",
+		Example: examples("diskette sprint show current", "diskette sprint show SPRINT-0001"),
+		Args:    args(1, "sprint show SPRINT"),
 
 		ValidArgsFunction: positional(completeAnySprint),
 		RunE: func(_ *cobra.Command, argv []string) error {

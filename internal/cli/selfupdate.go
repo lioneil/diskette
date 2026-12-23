@@ -79,10 +79,11 @@ func validRelease(version string) bool {
 func (a *app) selfUpdateCmd() *cobra.Command {
 	var requested string
 	c := &cobra.Command{
-		Use:   "self-update",
-		Short: "Replace diskette with the latest release",
-		Long:  "Installs the latest release of diskette, or the release --version names (older ones and release candidates included), at the path it runs from. It checks the archive's SHA-256 against the release's checksums.txt, and refuses a source build, a folder it cannot write to and a bad download with the installed diskette left as it was. Running boards and the tray keep the old version until they restart.",
-		Args:  args(0, "self-update [--version V]"),
+		Use:     "self-update",
+		Short:   "Replace diskette with the latest release",
+		Example: examples("diskette self-update", "diskette self-update --version 0.1.0"),
+		Long:    "Installs the latest release of diskette, or the release --version names (older ones and release candidates included), at the path it runs from. It checks the archive's SHA-256 against the release's checksums.txt, and refuses a source build, a folder it cannot write to and a bad download with the installed diskette left as it was. Running boards and the tray keep the old version until they restart.",
+		Args:    args(0, "self-update [--version V]"),
 		RunE: func(_ *cobra.Command, _ []string) error {
 			return a.selfUpdate(strings.TrimPrefix(requested, "v"))
 		},

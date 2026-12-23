@@ -19,9 +19,10 @@ func (a *app) editCmd() *cobra.Command {
 	var labels []string
 	var e domain.Edit
 	c := &cobra.Command{
-		Use:   "edit CODE",
-		Short: "Change a ticket's fields or body",
-		Args:  args(1, "edit CODE [flags]"),
+		Use:     "edit CODE",
+		Short:   "Change a ticket's fields or body",
+		Example: examples("diskette edit DEV-0001 -p High", "diskette edit DEV-0001 -a mara -s current", `diskette edit DEV-0001 --title "Fix the login form" --points 3`),
+		Args:    args(1, "edit CODE [flags]"),
 
 		ValidArgsFunction: positional(completeTicket),
 		RunE: func(c *cobra.Command, argv []string) error {

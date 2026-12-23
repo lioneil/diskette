@@ -40,6 +40,7 @@ func Execute(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	root := &cobra.Command{
 		Use:           "diskette",
 		Short:         "A local-first issue tracker that keeps tickets as markdown files",
+		Example:       examples("diskette init", `diskette new "First ticket"`, "diskette serve --open"),
 		Args:          cobra.NoArgs,
 		RunE:          func(c *cobra.Command, _ []string) error { return c.Help() },
 		SilenceErrors: true,
@@ -73,6 +74,13 @@ func Execute(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	root.PersistentFlags().StringArrayP("dir", "C", nil, "run as if started in `dir`")
 	root.PersistentFlags().Bool("no-color", false, "print without color, as NO_COLOR=1 does")
 	completeFlag(root, "dir", completeFolder)
+	// cobra adds its own help and version flags only where none exists, with a text that names the command. The
+	// annotation is what stops Tab offering values after one of them.
+	root.PersistentFlags().BoolP("help", "h", false, "show help")
+	root.Flags().BoolP("version", "v", false, "print the version")
+	byCobra := map[string][]string{cobra.FlagSetByCobraAnnotation: {"true"}}
+	root.PersistentFlags().Lookup("help").Annotations = byCobra
+	root.Flags().Lookup("version").Annotations = byCobra
 	// The folders are entered once cobra has checked the flags and arguments, and not for --help or --version.
 	root.PersistentPreRunE = func(c *cobra.Command, _ []string) error {
 		// __complete parses no flags of its own, so the list is empty there and projectConfig enters the folders.
@@ -125,6 +133,9 @@ func (a *app) encode(v any) error {
 	enc.SetEscapeHTML(false)
 	return enc.Encode(v)
 }
+
+// examples is the text of a command's Examples section: each line indented as cobra indents its usage lines.
+func examples(lines ...string) string { return "  " + strings.Join(lines, "\n  ") }
 
 // args checks the number of positional arguments and reports a mismatch as a validation error.
 func args(n int, usage string) cobra.PositionalArgs {
