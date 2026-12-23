@@ -8,8 +8,6 @@ API_PORT ?= 7710
 PREFIX ?= $(HOME)/.local
 BINDIR ?= $(PREFIX)/bin
 DATADIR ?= $(PREFIX)/share
-# The macOS tray needs cgo, and a build without it has no tray code, so a release on a Mac builds with cgo.
-CGO ?= $(if $(filter Darwin,$(shell uname -s)),1,0)
 # The version make release stamps for --version. A tag build gets the tag's version from GoReleaser.
 VERSION ?= dev
 
@@ -36,7 +34,7 @@ hooks:
 
 # A release leaves out debug info and local paths, and stamps VERSION. Panics still print function names and line numbers.
 release: web
-	CGO_ENABLED=$(CGO) go build -trimpath -ldflags "-s -w -X github.com/lioneil/diskette/internal/cli.Version=$(VERSION)" -o diskette ./cmd/diskette
+	CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X github.com/lioneil/diskette/internal/cli.Version=$(VERSION)" -o diskette ./cmd/diskette
 
 # Builds the release binary and installs it in BINDIR, under DESTDIR when it is set.
 install: release

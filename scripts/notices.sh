@@ -24,19 +24,14 @@ go mod download
 
 # go-licenses stops the script for a linked module with no license or an unknown one. Its save is not read: a reciprocal
 # license makes it copy the module's source, so the texts come from the module folders below.
-# The macOS tray backend has no Go files without cgo, so the darwin pass sets it; neither tool compiles anything.
 for os in linux darwin windows; do
-	cgo=0
-	[ "$os" = darwin ] && cgo=1
-	GOOS="$os" CGO_ENABLED="$cgo" "$tmp/bin/go-licenses" save ./cmd/diskette \
+	GOOS="$os" CGO_ENABLED=0 "$tmp/bin/go-licenses" save ./cmd/diskette \
 		--ignore github.com/lioneil/diskette --save_path "$tmp/go-$os"
 done
 
 # Each system links its own modules, so the modules of all three are listed, once each, with their folders in the module cache.
 for os in linux darwin windows; do
-	cgo=0
-	[ "$os" = darwin ] && cgo=1
-	GOOS="$os" CGO_ENABLED="$cgo" go list -deps -f '{{with .Module}}{{if not .Main}}{{.Path}} {{.Version}} {{.Dir}}{{end}}{{end}}' ./cmd/diskette
+	GOOS="$os" CGO_ENABLED=0 go list -deps -f '{{with .Module}}{{if not .Main}}{{.Path}} {{.Version}} {{.Dir}}{{end}}{{end}}' ./cmd/diskette
 done | sort -u >"$tmp/modules.txt"
 
 rule="$(printf '=%.0s' $(seq 1 78))"

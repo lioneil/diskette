@@ -1,9 +1,14 @@
 name: ci
 
-# On a pull request it runs the web checks and the Go checks on Linux. Started by hand from the Actions tab, or called by the release workflow, it runs the Go checks on Linux, macOS and Windows.
+# On a pull request it runs the web checks and the Go checks on Linux. Started by hand from the Actions tab, or called by the release workflow, it runs the Go checks on Linux and Windows. A run started by hand also takes macOS when its macos option is on, for a change to macOS code such as the tray or Start at login.
 on:
   pull_request:
   workflow_dispatch:
+    inputs:
+      macos:
+        description: Test on macOS as well
+        type: boolean
+        default: false
   workflow_call:
 
 permissions:
@@ -62,9 +67,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ github.event_name == 'pull_request' && fromJSON('["ubuntu-latest"]') || fromJSON('["ubuntu-latest", "macos-latest", "windows-latest"]') }}
+        os: ${{ github.event_name == 'pull_request' && fromJSON('["ubuntu-latest"]') || (inputs.macos && fromJSON('["ubuntu-latest", "windows-latest", "macos-latest"]') || fromJSON('["ubuntu-latest", "windows-latest"]')) }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
+    env:
+      # A release is built without cgo, so the tests run without it too.
+      CGO_ENABLED: 0
     defaults:
       run:
         shell: bash
@@ -85,6 +93,13 @@ jobs:
 
       - name: Vet
         run: go vet ./...
+
+      # No pull request runs on a Mac, so macOS code that does not compile fails here.
+      - name: Vet for macOS
+        if: runner.os == 'Linux'
+        run: |
+          GOOS=darwin GOARCH=amd64 go vet ./...
+          GOOS=darwin GOARCH=arm64 go vet ./...
 
       - name: Test
         run: go test ./...

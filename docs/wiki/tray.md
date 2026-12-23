@@ -58,7 +58,7 @@ The menu bar icon is a template image, `trayTemplate@2x.png`, which the menu bar
 
 `install.sh` writes `~/Applications/Diskette.app`. Its executable is a two-line shell script that runs `diskette tray`, and its `Info.plist` sets `LSUIElement`, so a tray started from Spotlight has no Dock icon. A tray that `up` starts is not inside a bundle and has no `Info.plist`. The fork sets the accessory activation policy at launch, which keeps that tray out of the Dock as well.
 
-The macOS backend is Cocoa through cgo, and a build without cgo has no tray code. Release binaries for macOS are built with cgo on a Mac runner, and they link the system frameworks dynamically.
+The macOS backend calls Cocoa from Go through `github.com/ebitengine/purego`, which loads AppKit when the tray starts, so it needs no cgo and a Linux machine can build it.
 
 ## Windows
 
@@ -68,12 +68,14 @@ A tray started from a terminal or by `up` calls `FreeConsole` once its messages 
 
 ## The fork
 
-The tray draws with `fyne.io/systray` v1.12.2, which needs five fixes here. On Windows the tray icon has to load at the small-icon size of the system. On macOS the activation policy has to be the accessory one, since a tray outside an app bundle has no `LSUIElement` key and macOS would show a Dock icon for it. On Linux a tray with no tap handler leaves `Activate` and `SecondaryActivate` out of the item's introspection, so GNOME opens the menu on the first left click. On Linux the library sends the panel one pixmap, which a 16 px panel scales into a smear, so `SetIcons` sends one pixmap for each image it is given and the host picks the size. On Linux the library also took the low byte of each 16-bit premultiplied color, which turned every partly transparent pixel into colored noise, so it now converts each pixel to non-premultiplied 8-bit color. Each fix is small and is on its own branch of the fork, for an upstream pull request.
+The tray draws with `fyne.io/systray` v1.12.2, which needs five fixes and one port here. On Windows the tray icon has to load at the small-icon size of the system. On macOS the activation policy has to be the accessory one, since a tray outside an app bundle has no `LSUIElement` key and macOS would show a Dock icon for it. On Linux a tray with no tap handler leaves `Activate` and `SecondaryActivate` out of the item's introspection, so GNOME opens the menu on the first left click. On Linux the library sends the panel one pixmap, which a 16 px panel scales into a smear, so `SetIcons` sends one pixmap for each image it is given and the host picks the size. On Linux the library also took the low byte of each 16-bit premultiplied color, which turned every partly transparent pixel into colored noise, so it now converts each pixel to non-premultiplied 8-bit color. Each fix is small and is on its own branch of the fork, for an upstream pull request.
 
-`github.com/lioneil/systray` is the fork, with a branch for each fix, `fix-windows-small-icon`, `fix-macos-accessory-policy`, `fix-menu-only-activation`, `fix-linux-icon-sizes` and `fix-nonpremultiplied-icon`, and the branch `diskette` that holds them all. The tag `v1.12.3-diskette.4` is the commit `go.mod` names:
+The port replaces the Objective-C of the macOS backend (`systray_darwin.m`, built with cgo) with Go, in `systray_objc_darwin.go`. It lets a Linux runner build the macOS binaries, since the terms of Apple's SDK allow the Cocoa headers on Apple computers only. A later upstream change to `systray_darwin.m` has to be ported by hand.
+
+`github.com/lioneil/systray` is the fork, with a branch for each fix, `fix-windows-small-icon`, `fix-macos-accessory-policy`, `fix-menu-only-activation`, `fix-linux-icon-sizes` and `fix-nonpremultiplied-icon`, and the branch `diskette` that holds them all and the port. The tag `v1.12.3-diskette.5` is the commit `go.mod` names:
 
 ```
-replace fyne.io/systray => github.com/lioneil/systray v1.12.3-diskette.4
+replace fyne.io/systray => github.com/lioneil/systray v1.12.3-diskette.5
 ```
 
-The fork keeps the module path `fyne.io/systray`, which Go requires of a replacement. The `replace` goes once upstream releases the fixes: change the `fyne.io/systray` requirement to that release and delete the line.
+The fork keeps the module path `fyne.io/systray`, which Go requires of a replacement. The `replace` goes once upstream releases the fixes and a macOS backend without cgo: change the `fyne.io/systray` requirement to that release and delete the line.

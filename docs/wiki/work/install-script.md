@@ -44,7 +44,7 @@ Every error is one line on stderr and the script exits 1. The help flag of `inst
 
 The `test` job of the pull request checks lints each script: ShellCheck for `install.sh`, and PSScriptAnalyzer for `install.ps1`. Both run on Linux, in `test (ubuntu-latest)` on a pull request.
 
-After every release is published, the `install` jobs of `release.yml` run both scripts twice against it, on the six platforms of the release. The second run proves that an install replaces an older one. The Windows job also checks that the fourth line of each run is the release's version.
+After every release is published, the `install` jobs of `release.yml` run both scripts twice against it, on Linux and Windows, each for amd64 and arm64. No job runs `install.sh` on a Mac, so try a change to its macOS part on one. The second run proves that an install replaces an older one. The Windows job also checks that the fourth line of each run is the release's version.
 
 ## Test a change by hand
 
