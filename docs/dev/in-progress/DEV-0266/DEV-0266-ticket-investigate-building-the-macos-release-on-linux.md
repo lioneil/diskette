@@ -6,8 +6,9 @@ assignee: lioneil
 reporter: lioneil
 points: 2
 created: 2026-12-23T23:34:59+08:00
-updated: 2026-12-23T23:37:35+08:00
+updated: 2026-12-24T00:32:40+08:00
 sprint: SPRINT-0010
+links: {blocks: [DEV-0269]}
 ---
 
 ### Summary
