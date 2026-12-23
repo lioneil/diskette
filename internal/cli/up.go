@@ -118,19 +118,23 @@ func (a *app) startTray(dbPath string) {
 	// The tray takes the lock itself, so up lets go of it before the tray starts.
 	held.Release()
 	exe, err := os.Executable()
+	if err == nil {
+		err = startTrayProcess(exe, dir)
+	}
 	if err != nil {
 		a.warn("could not start the tray: " + err.Error())
-		return
 	}
+}
+
+// startTrayProcess starts diskette tray in the background from the program at exe, with its log in logs/tray.log in dir.
+func startTrayProcess(exe, dir string) error {
 	path := filepath.Join(dir, "logs", "tray.log")
 	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
-		a.warn("could not start the tray: " + err.Error())
-		return
+		return err
 	}
 	log, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0o600)
 	if err != nil {
-		a.warn("could not start the tray: " + err.Error())
-		return
+		return err
 	}
 	defer log.Close()
 	child, err := startDetached(func() *exec.Cmd {
@@ -141,10 +145,10 @@ func (a *app) startTray(dbPath string) {
 		return c
 	})
 	if err != nil {
-		a.warn("could not start the tray: " + err.Error())
-		return
+		return err
 	}
 	child.Process.Release()
+	return nil
 }
 
 // startOptions are the serve flags a board is started with. host is the address checkServeFlags returned.
@@ -161,7 +165,7 @@ type startOptions struct {
 // caller's check and serve's own, that board and false; or an error.
 func startBoard(db *userdb.DB, dbPath string, cfg *config.Config, o startOptions) (userdb.Board, bool, error) {
 	folder, name := cfg.Dir, cfg.Project.Name
-	exe, err := os.Executable()
+	exe, err := selfPath()
 	if err != nil {
 		return userdb.Board{}, false, fail.New(fail.Internal, "could not find the diskette program: "+err.Error(), "run diskette serve to serve in this terminal")
 	}

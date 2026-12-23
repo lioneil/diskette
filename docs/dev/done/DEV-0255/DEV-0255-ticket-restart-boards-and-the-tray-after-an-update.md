@@ -8,9 +8,10 @@ labels: [v1]
 points: 3
 sprint: SPRINT-0010
 created: 2026-12-16T21:51:25+08:00
-updated: 2026-12-16T21:51:25+08:00
+updated: 2026-12-23T10:45:50+08:00
 links: {relates: [DEV-0245]}
 rank: 230400
+resolved: 2026-12-23T10:45:50+08:00
 ---
 
 ### Goal
@@ -27,16 +28,16 @@ An update takes effect at once for everything the user has running, so fixes rea
 
 ### Approach
 
-- A board's row in the user database records the serve flags it was started with, `--http` and `--allow-writes`, beside the host and port it already records.
-- After `diskette self-update` replaces the binary, it restarts each background board, a board whose row has a log path (only `up` and the tray's Start set one), with the existing `stopBoard` and `startBoard` in `internal/cli/up.go`, at the recorded host, port and flags. It prints `restarted <name> at <url>` for each. A board that does not come back is a `warning:` line naming `diskette up` in its folder, and the update stays.
-- The tray checks on each 2-second refresh whether its binary file was replaced, with `os.SameFile` against the file it saw at startup. On Linux and macOS it runs the new binary in place with `syscall.Exec`, so its process stays the same and launchd keeps a login tray alive; on Windows it starts a new tray as `startTray` does and exits. This also covers upgrades by `install.sh`, `install.ps1` and `make install`.
-- A board run in a terminal with `diskette serve` and an agent's `diskette mcp` are left running: self-update's restart hint names them.
+- A board's row in the user database records whether other devices can change its tickets, beside the host and port it already records. `--http` is `--host 0.0.0.0 --allow-writes`, so the one value covers both flags.
+- After `diskette self-update` replaces the binary, it restarts each background board, a board whose row has a log path (only `up` and the tray's Start set one), with the existing `stopBoard` in `internal/cli/boards.go` and `startBoard` in `internal/cli/up.go`, at the recorded host, port and write access. It prints `restarted <name> at <url>` for each. A board that does not come back is a `warning:` line with a hint to run `diskette up` in its folder, and the update stays.
+- The tray checks on each 2-second refresh whether its binary file was replaced, against the file it saw at startup. It checks that the new binary runs `diskette tray --help`, starts a new tray as `startTray` does and exits, on every system. This also covers upgrades by `install.sh` and `make install`.
+- A board run in a terminal with `diskette serve` and an agent's `diskette mcp` are left running, and the last line of the update says so.
 
 ### Acceptance Criteria
 
 1. With two boards started by `diskette up`, one on a chosen port and one with `--host` and `--allow-writes`, `diskette self-update` restarts both on the new version at the same addresses, ports and write access.
 2. A board that fails to restart is reported with a `warning:` line and a hint to run `diskette up` in its folder; the update and the other boards are unaffected.
-3. A running tray restarts on the new version within 4 seconds of its binary being replaced, by `self-update` or by an install script, on Linux, macOS and Windows, including a tray started at login.
+3. A running tray restarts on the new version within 4 seconds of its binary being replaced, by `self-update` on Linux, macOS and Windows or by `install.sh` or `make install` on Linux and macOS, including a tray started at login.
 4. A `diskette serve` in a terminal and a `diskette mcp` keep running, and the success output says they still run the old version.
 
 ### Feature checklist
@@ -75,7 +76,7 @@ A board restarted with `--allow-writes` keeps it, and one without stays read-onl
 
 #### Empty, loading and error states
 
-No background board and no tray: nothing restarts and nothing extra is printed. A board that fails to restart: a `warning:` and a `hint:` line. A tray that cannot start its replacement on Windows: it writes the error to `logs/tray.log` and keeps running the old version.
+No background board: nothing restarts, and the update prints its result and the line about terminal boards and agents, since diskette records no running `mcp`. A board that fails to restart: a `warning:` and a `hint:` line. A tray that cannot start its replacement keeps running the old version and writes the error to its log.
 
 #### Live updates
 
@@ -97,10 +98,11 @@ N/A: every background board restarts in one run.
 
 - Restarting a `diskette serve` run in a terminal, or an agent's `diskette mcp`.
 - Restarting boards after an upgrade by an install script; the tray restarts itself either way.
+- An upgrade by `install.ps1` while the tray or a board runs, which the script refuses until DEV-0251.
 
 ### Additional information
 
 - Source: the user's choice in the DEV-0245 design session of 2026-12-16 to restart running boards and the tray, split out of DEV-0245 at the 8-point mark.
 - Design: N/A, a CLI command and tray behavior.
 - Related: DEV-0245 (self-update), DEV-0251 (the Windows install script with a running tray), DEV-0254 (the tray runs in the background by default).
-- Open questions: whether `os.SameFile` tells the renamed `.exe` from its replacement on Windows; the plan proves it on a Windows runner before relying on it.
+- Open questions: none. `os.Stat` on Windows reads a file's identity only when `os.SameFile` first needs it, so the tray reads it at startup; a test proves it on a Windows runner.

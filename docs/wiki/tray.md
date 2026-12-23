@@ -14,6 +14,16 @@ The tray runs in the foreground until Quit. `up` starts it in the background thr
 - **Failures.** A failed Start, Stop, Remove, Copy link or Open shows a desktop notification from the app `Diskette`, titled with what failed ("Could not start <name>", "Could not remove <name>"). The body is the reason and then the hint, each as a sentence, since GNOME shows a body as one run of text.
 - **Clicks.** A left click opens the menu on every system, so the tray sets no tap handler. After a handler finishes, the loop reads the rows again at once. The listeners of the old items stop when the menu is rebuilt, and when the library closes a removed item's channel.
 
+## Restarting after an upgrade
+
+The tray restarts itself when the file it was started from is replaced, whether by `diskette self-update`, `install.sh` or `make install`.
+
+- **The file check.** At startup the tray keeps the identity, size, modification time and mode of its program file, and each 2-second refresh compares them with the file at that path. A missing file means a replacement is under way, so the tray looks again at the next refresh. The mode is compared because an install can finish by making the file executable, which changes neither the size nor the modification time.
+- **The identity at startup.** On Windows `os.Stat` keeps only the path, and `os.SameFile` reads the identity on its first call. The tray makes that call when it starts, since a first call after a replacement would read the new file.
+- **The trial run.** Before it quits, the tray runs `diskette tray --help` with the new file and requires exit code 0 and the words `diskette tray` in the output. The output is read because release 0.1.0 has no tray and prints its general help with exit code 0. A file that runs and fails is refused too: the tray keeps running and tries it again only after it changes. A file that cannot be started, or does not finish within 5 seconds, is tried again at the next refresh. While a menu action such as Start or Stop is still running, the tray waits for it, so a failed one still shows its notification.
+- **The lock.** The tray releases `tray.lock` before it starts the new tray, which takes the lock itself. When the start fails, the tray takes the lock back, writes the reason to its log and goes on. When it cannot take the lock back, because another tray holds it or the attempt fails, it quits.
+- **A new process.** The tray starts the new one through `startDetached` and quits, on every system. Running the new program in the same process would keep the boards the tray started as children that nothing waits for, so each would stay as a dead entry after it stops.
+
 ## Start at login
 
 The menu's Start at login item is a check item, and the flag `--login` does the same from a terminal:
