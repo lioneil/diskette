@@ -92,3 +92,8 @@ To restart, the tray releases `tray.lock`, starts the new tray, and quits. When 
 ## Amendments
 
 - 2026-12-23, plan: the approved sketch showed the last line as a `hint:`. A hint belongs to the message above it, which could be a board's warning, so it prints as a line of its own.
+- 2026-12-23, build: the tray's file check also compares the file mode. `install` makes the file executable after it writes it, which changes neither the size nor the modification time.
+- 2026-12-23, review: an update run with `sudo` restarts no board and says so. A board restarted by root would write the project's files as root.
+- 2026-12-23, review, replaces the hint of AC-3: a stopped board's hint is the full `diskette up` command with its host, port and write access, and a board that still runs gets `diskette down` before it.
+- 2026-12-23, review, narrows AC-6: a new file that could not be started, or did not finish in time, is tried again at the next refresh. A file that ran and has no `tray` is tried again only when it changes.
+- 2026-12-23, review: the tray waits for every menu action that is still running before it restarts, so a Stop keeps its notification too.
