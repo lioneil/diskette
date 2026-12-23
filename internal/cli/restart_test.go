@@ -113,6 +113,9 @@ func TestSelfUpdateRestartsBoards(t *testing.T) {
 			for end := time.Now().Add(10 * time.Second); running(pid) && time.Now().Before(end); {
 				time.Sleep(50 * time.Millisecond)
 			}
+			if running(pid) {
+				t.Errorf("process %d still runs after its board was stopped", pid)
+			}
 		}
 	})
 	diskette(writable, "init", "--key", "RW", "--name", "Writable")
