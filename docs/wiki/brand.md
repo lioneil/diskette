@@ -20,8 +20,8 @@ The outline is ink `#020202` on a light background and cream `#f2e9cf`, the patc
 
 - **Clean-up, every SVG.** Drop the XML declaration, the DOCTYPE, the editor's `serif` namespace, `xmlns:xlink` and `xml:space`; replace `width="100%" height="100%"` with the view box's size; drop the `_clip1` clip path, whose rectangle clips nothing; give the three outline paths an explicit fill.
 - **Dark mark.** The light mark with the outline fill set to cream.
-- **Letter edge, both wordmarks.** The letters are a clip path over the bands. The clip path's outline is drawn again with `fill: none`, an ink stroke of 5 and round joins, inside the letters' transform group and before the clipped bands, so only the stroke's outer half shows. The clip path's id is `wordmark-letters`.
-- **Dark wordmark.** The light wordmark with a cream edge under the ink: the three disk outline paths again, cream filled with an 8 unit cream stroke, placed before the band group so the bands cover it inside the label window; and the letters' outline again with a cream stroke of 9 before the letter edge.
+- **Letters, both wordmarks.** The letters are a clip path over the bands, with no outline, as in the original. The clip path's id is `wordmark-letters`.
+- **Dark wordmark.** The light wordmark with a cream edge under the ink: the three disk outline paths again, cream filled with an 8 unit cream stroke, placed before the band group so the bands cover it inside the label window.
 - **`favicon.ico`.** The Linux tray icon: `assets/tray/tray-16.png`, `tray-32.png` and `tray-48.png` packed as they are, so the tab shows the drawing made for its size. It is the only icon of the tab: an SVG would draw one master at every size, and no SVG draws the tray's cream fill, which `render.html` makes by a flood fill. The cream fill keeps it visible on a dark tab strip and the ink outline on a light one.
 - **`apple-touch-icon.png`.** A 180 px cream square with the mark as drawn at 74% of its width, centered, and no transparency, because iOS fills transparent pixels with black.
 
@@ -29,7 +29,7 @@ The outline is ink `#020202` on a light background and cream `#f2e9cf`, the patc
 
 The card is a 1280 by 640 page, `docs/assets/branding/social-preview/social-preview.html`: the wordmark on cream with a dot grain, the line "Tickets as markdown files in your git repo" in URW Gothic Demi, and a browser window at `localhost:7700` showing the board, running off the bottom edge over seven rainbow bands tilted 8 degrees. The bands are SVG rectangles, since a rotated CSS gradient leaves stepped edges.
 
-- **`wordmark.svg`.** The light wordmark without its five cream patches, which clash with the grain, and without the letter edge, whose path is kept with `display: none`. A cream polygon, `46,36 134,33 172,66 180,92 180,184 170,190 46,191 42,178`, fills the disk inside its outline, so the grain does not show through it.
+- **`wordmark.svg`.** The light wordmark without its five cream patches, which clash with the grain, and with an unused outline path of the letters, hidden with `display: none`. A cream polygon, `46,36 134,33 172,66 180,92 180,184 170,190 46,191 42,178`, fills the disk inside its outline, so the grain does not show through it.
 - **`board.png`.** The Board of the Inkwell demo project in Retro Light, 1440 by 900 CSS px at device scale 2, with the Backlog lane collapsed, and Reports, Wiki and Chat shown as ordinary sidebar links in place of the Coming Soon group. `docs/dev/done/DEV-0241/inkwell-seed.sh` builds the project, and `docs/dev/done/DEV-0235/capture.mjs` takes the picture over the DevTools protocol, setting localStorage before the page loads and editing the sidebar before the capture.
 - **The tagline's font.** URW Gothic is in the `fonts-urw-base35` package on Debian and Ubuntu; the page names it with `local()`, and Arial Black is the fallback.
 
