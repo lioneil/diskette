@@ -10,6 +10,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"fyne.io/systray"
@@ -37,7 +38,7 @@ func (a *app) trayCmd() *cobra.Command {
 		Use:     "tray",
 		Short:   "Show the running boards in the system tray",
 		Example: examples("diskette tray", "diskette tray --login on"),
-		Long:    "Shows one Diskette icon in the system tray, in the foreground until Quit. Its menu lists each running board with Open, Copy link and Stop, and under Not running the folders served before with Start and Remove, it refreshes within 2 seconds of a board starting or stopping, and it checks an entry when you click it, removing one whose board or folder is gone. One tray runs per user: a second one says so and exits. On Linux the tray needs a tray host; on GNOME, install the AppIndicator extension. With --login on it writes an entry that starts the tray when you log in, and with --login off it removes it; the menu's Start at login item does the same. After an upgrade replaces diskette, the tray restarts itself on the new version.",
+		Long:    "Shows one Diskette icon in the system tray, in the foreground until Quit. Its menu lists each running board with Open, Copy link and Stop, and under Not running the folders served before with Start and Remove, it refreshes within 2 seconds of a board starting or stopping, and it checks an entry when you click it, removing one whose board or folder is gone. One tray runs per user: a second one says so and exits. On Linux the tray needs a tray host; on GNOME, install the AppIndicator extension. With --login on it writes an entry that starts the tray when you log in, and with --login off it removes it; the menu's Start at login item does the same. After self-update, install.sh or make install replaces diskette, the tray restarts itself on the new version.",
 		Args:    args(0, "tray [--login on|off]"),
 		RunE: func(c *cobra.Command, _ []string) error {
 			if c.Flags().Changed("login") {
@@ -163,6 +164,8 @@ type trayMenu struct {
 	// starting holds the folders whose Start is running, under startingMu.
 	starting   map[string]bool
 	startingMu sync.Mutex
+	// handling counts the menu handlers that are running.
+	handling atomic.Int32
 	// exe is the path of this binary, which the login entry runs. It is empty when the path could not be found.
 	exe string
 	// login and loginItem are the state of the Start at login item, under loginMu. The library's update skips an item
@@ -219,30 +222,29 @@ func (t *trayMenu) restart() bool {
 	if t.program == nil || !t.program.replaced() {
 		return false
 	}
-	// A half-copied or broken program, or a release with no tray, leaves this tray running.
-	if !hasCommand(t.program.path, "tray") {
+	// A half-copied or broken program, or a release with no tray, leaves this tray running. A program that could not be
+	// tried is not refused, so the next refresh tries it again.
+	has, err := hasCommand(t.program.path, "tray")
+	if err != nil {
+		return false
+	}
+	if !has {
 		t.program.refuse()
 		return false
 	}
-	// Quitting would lose the failure notification of a Start that is still running, so the tray looks again later. This
-	// is checked after the trial, during which a Start can be clicked.
-	t.startingMu.Lock()
-	starting := len(t.starting) > 0
-	t.startingMu.Unlock()
-	if starting {
+	// Quitting would cut off a menu action that is still running, such as a Start or a Stop, and lose its failure
+	// notification, so the tray looks again later. This is checked after the trial, during which an item can be clicked.
+	if t.handling.Load() > 0 {
 		return false
 	}
 	// The new tray takes the lock itself.
 	t.lock.Release()
 	dir := filepath.Dir(t.dbPath)
-	if err := startTrayProcess(dir); err != nil {
+	if err := startTrayProcess(t.program.path, dir); err != nil {
 		t.warn("could not restart the tray: " + err.Error())
-		held, got, err := lock.TryAcquire(filepath.Join(dir, "tray.lock"))
-		if got {
+		// Without the lock this tray cannot tell that it is the only one, so it quits.
+		if held, got, _ := lock.TryAcquire(filepath.Join(dir, "tray.lock")); got {
 			t.lock = held
-		}
-		// A lock that is no longer free means another tray runs, and this one quits.
-		if got || err != nil {
 			t.program.refuse()
 			return false
 		}
@@ -373,8 +375,10 @@ func (t *trayMenu) listen(item *systray.MenuItem, done <-chan struct{}, handle f
 				if !ok {
 					return
 				}
+				t.handling.Add(1)
 				go func() {
 					handle()
+					t.handling.Add(-1)
 					select {
 					case t.poke <- struct{}{}:
 					default:

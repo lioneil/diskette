@@ -4,15 +4,18 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"fmt"
 	"io/fs"
 	"os"
 	"os/exec"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
 
 	"github.com/lioneil/diskette/internal/config"
 	"github.com/lioneil/diskette/internal/fail"
+	"github.com/lioneil/diskette/internal/userdb"
 )
 
 // trialWait is how long hasCommand lets a new program run before it kills it.
@@ -20,8 +23,9 @@ const trialWait = 5 * time.Second
 
 // hasCommand reports whether the program at exe runs and has the command name, by asking it for that command's help. The
 // exit code alone does not tell: release 0.1.0 prints its general help and exits 0 for a command it does not have, so
-// the output has to name the command. A broken or half-copied program fails too.
-func hasCommand(exe, name string) bool {
+// the output has to name the command. A program that runs and fails has no such command either. The error says the
+// program could not be started or did not finish in time, which tells nothing about its commands.
+func hasCommand(exe, name string) (bool, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), trialWait)
 	defer cancel()
 	var out bytes.Buffer
@@ -32,9 +36,20 @@ func hasCommand(exe, name string) bool {
 		return c
 	})
 	if err != nil {
-		return false
+		return false, err
 	}
-	return cmd.Wait() == nil && strings.Contains(out.String(), "diskette "+name)
+	err = cmd.Wait()
+	if err != nil && ctx.Err() != nil {
+		return false, fmt.Errorf("it did not finish within %d seconds", int(trialWait/time.Second))
+	}
+	var exit *exec.ExitError
+	if errors.As(err, &exit) {
+		return false, nil
+	}
+	if err != nil {
+		return false, err
+	}
+	return strings.Contains(out.String(), "diskette "+name), nil
 }
 
 // programFile watches the file a process was started from, to tell when another program has taken its place.
@@ -80,24 +95,32 @@ func (p *programFile) refuse() { p.refused = p.seen }
 // address and with the same write access. A board with no log file was started by serve in a terminal, and is left
 // alone. A board that cannot be restarted is a warning, since the update itself is done.
 func (a *app) restartBoards(exe, version string) {
+	const restartByHand = "run diskette down and then diskette up in each project"
+	// A board restarted by root would write the project's files as root, and sudo may point HOME at another user's
+	// registry.
+	if user := os.Getenv("SUDO_UID"); os.Geteuid() == 0 && user != "" && user != "0" {
+		a.badge(a.stderr, badgeWarn, "this update ran with sudo, so running boards keep diskette "+Version, restartByHand+", without sudo")
+		return
+	}
 	// A board creates the registry before it runs, and an update must not create it.
 	if path, err := boardsDBPath(); err != nil {
 		return
 	} else if _, err := os.Stat(path); errors.Is(err, fs.ErrNotExist) {
 		return
 	}
-	unread := func(err error) {
-		a.badge(a.stderr, badgeWarn, "could not restart the running boards: "+err.Error(), "run diskette down and diskette up in each project")
+	unread := func(reason, hint string) {
+		a.badge(a.stderr, badgeWarn, "could not restart the running boards: "+reason, hint)
 	}
 	db, dbPath, err := openBoards()
 	if err != nil {
-		unread(err)
+		e := fail.As(err)
+		unread(e.Message, e.Hint)
 		return
 	}
 	defer db.Close()
 	live, err := liveBoards(db)
 	if err != nil {
-		unread(err)
+		unread(err.Error(), restartByHand)
 		return
 	}
 	var boards []runningBoard
@@ -110,13 +133,19 @@ func (a *app) restartBoards(exe, version string) {
 		return
 	}
 	// A release with no up could not start a board again once it is stopped.
-	if !hasCommand(exe, "up") {
+	has, err := hasCommand(exe, "up")
+	if err != nil {
+		a.badge(a.stderr, badgeWarn, "could not try diskette "+version+", so running boards keep diskette "+Version+": "+err.Error(), restartByHand)
+		return
+	}
+	if !has {
 		a.warn("diskette " + version + " cannot start boards in the background, so the running ones keep diskette " + Version)
 		return
 	}
 	// Each board gets its own wait, so a few slow boards cost one wait in all.
 	urls := make([]string, len(boards))
 	errs := make([]error, len(boards))
+	stopped := make([]bool, len(boards))
 	var wg sync.WaitGroup
 	for i, b := range boards {
 		wg.Add(1)
@@ -132,16 +161,33 @@ func (a *app) restartBoards(exe, version string) {
 				errs[i] = err
 				return
 			}
+			stopped[i] = true
 			started, _, err := startBoard(db, dbPath, cfg, startOptions{host: b.Host, port: b.Port, portSet: true, allowWrites: b.AllowWrites})
 			urls[i], errs[i] = started.URL, err
 		}()
 	}
 	wg.Wait()
 	for i, b := range boards {
-		if errs[i] != nil {
-			a.badge(a.stderr, badgeWarn, "could not restart "+b.Name+": "+fail.As(errs[i]).Message, "run diskette up in "+b.Folder)
-			continue
+		switch {
+		case errs[i] == nil:
+			a.info("restarted " + b.Name + " at " + urls[i])
+		case stopped[i]:
+			a.badge(a.stderr, badgeWarn, "could not restart "+b.Name+": "+fail.As(errs[i]).Message, "in "+b.Folder+", run "+startCommand(b.Board))
+		default:
+			a.badge(a.stderr, badgeWarn, "could not restart "+b.Name+", which keeps diskette "+Version+": "+fail.As(errs[i]).Message, "in "+b.Folder+", run diskette down and then "+startCommand(b.Board))
 		}
-		a.info("restarted " + b.Name + " at " + urls[i])
 	}
+}
+
+// startCommand is the diskette up command that starts b again at its address and with its write access.
+func startCommand(b userdb.Board) string {
+	command := "diskette up"
+	if b.Host != "127.0.0.1" {
+		command += " --host " + b.Host
+	}
+	command += " --port " + strconv.Itoa(b.Port)
+	if b.AllowWrites {
+		command += " --allow-writes"
+	}
+	return command
 }

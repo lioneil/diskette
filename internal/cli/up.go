@@ -117,18 +117,17 @@ func (a *app) startTray(dbPath string) {
 	}
 	// The tray takes the lock itself, so up lets go of it before the tray starts.
 	held.Release()
-	if err := startTrayProcess(dir); err != nil {
+	exe, err := os.Executable()
+	if err == nil {
+		err = startTrayProcess(exe, dir)
+	}
+	if err != nil {
 		a.warn("could not start the tray: " + err.Error())
 	}
 }
 
-// startTrayProcess starts diskette tray in the background from the program this process was started from, with its log
-// in logs/tray.log in dir.
-func startTrayProcess(dir string) error {
-	exe, err := os.Executable()
-	if err != nil {
-		return err
-	}
+// startTrayProcess starts diskette tray in the background from the program at exe, with its log in logs/tray.log in dir.
+func startTrayProcess(exe, dir string) error {
 	path := filepath.Join(dir, "logs", "tray.log")
 	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		return err

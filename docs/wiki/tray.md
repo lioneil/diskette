@@ -16,12 +16,12 @@ The tray runs in the foreground until Quit. `up` starts it in the background thr
 
 ## Restarting after an upgrade
 
-The tray restarts itself when the file it was started from is replaced, whether by `diskette self-update`, an install script or `make install`.
+The tray restarts itself when the file it was started from is replaced, whether by `diskette self-update`, `install.sh` or `make install`.
 
 - **The file check.** At startup the tray keeps the identity, size, modification time and mode of its program file, and each 2-second refresh compares them with the file at that path. A missing file means a replacement is under way, so the tray looks again at the next refresh. The mode is compared because an install can finish by making the file executable, which changes neither the size nor the modification time.
 - **The identity at startup.** On Windows `os.Stat` keeps only the path, and `os.SameFile` reads the identity on its first call. The tray makes that call when it starts, since a first call after a replacement would read the new file.
-- **The trial run.** Before it quits, the tray runs `diskette tray --help` with the new file and requires exit code 0 and the words `diskette tray` in the output. The output is read because release 0.1.0 has no tray and prints its general help with exit code 0. A half-copied or broken file fails the trial too. The tray keeps running and tries the file again only after it changes. While a Start from the menu is still running, the tray waits for it, so a failed Start still shows its notification.
-- **The lock.** The tray releases `tray.lock` before it starts the new tray, which takes the lock itself. When the start fails, the tray takes the lock back, writes the reason to its log and goes on. A lock it cannot take back belongs to another tray, so it quits.
+- **The trial run.** Before it quits, the tray runs `diskette tray --help` with the new file and requires exit code 0 and the words `diskette tray` in the output. The output is read because release 0.1.0 has no tray and prints its general help with exit code 0. A file that runs and fails is refused too: the tray keeps running and tries it again only after it changes. A file that cannot be started, or does not finish within 5 seconds, is tried again at the next refresh. While a menu action such as Start or Stop is still running, the tray waits for it, so a failed one still shows its notification.
+- **The lock.** The tray releases `tray.lock` before it starts the new tray, which takes the lock itself. When the start fails, the tray takes the lock back, writes the reason to its log and goes on. When it cannot take the lock back, because another tray holds it or the attempt fails, it quits.
 - **A new process.** The tray starts the new one through `startDetached` and quits, on every system. Running the new program in the same process would keep the boards the tray started as children that nothing waits for, so each would stay as a dead entry after it stops.
 
 ## Start at login

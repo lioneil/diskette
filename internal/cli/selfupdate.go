@@ -81,7 +81,7 @@ func (a *app) selfUpdateCmd() *cobra.Command {
 		Use:     "self-update",
 		Short:   "Replace diskette with the latest release",
 		Example: examples("diskette self-update", "diskette self-update --version 0.2.0"),
-		Long:    "Installs the latest release of diskette, or the release --version names (older ones and release candidates included), at the path it runs from. It checks the archive's SHA-256 against the release's checksums.txt, and refuses a source build, a folder it cannot write to and a bad download with the installed diskette left as it was. After an update, boards started with diskette up or from the tray restart at the same address with the same write access, and the tray restarts itself, as it does after any upgrade. A board run with diskette serve in a terminal and an agent's diskette mcp keep the old version until you restart them.",
+		Long:    "Installs the latest release of diskette, or the release --version names (older ones and release candidates included), at the path it runs from. It checks the archive's SHA-256 against the release's checksums.txt, and refuses a source build, a folder it cannot write to and a bad download with the installed diskette left as it was. After an update, boards started with diskette up or from the tray restart at the same address with the same write access, and the tray restarts itself, as it does after an upgrade with install.sh or make install. A board run with diskette serve in a terminal and an agent's diskette mcp keep the old version until you restart them.",
 		Args:    args(0, "self-update [--version V]"),
 		RunE: func(_ *cobra.Command, _ []string) error {
 			return a.selfUpdate(strings.TrimPrefix(requested, "v"))

@@ -153,5 +153,11 @@ func TestSelfUpdateRestartsBoards(t *testing.T) {
 		if probeWithin(now, upProbeWait) != answering {
 			t.Errorf("%s does not answer at %s", now.Name, now.URL)
 		}
+		if line := "restarted " + now.Name + " at " + now.URL + "\n"; !strings.Contains(stdout, line) {
+			t.Errorf("no line %q in %q", line, stdout)
+		}
+	}
+	if last := "boards run with diskette serve and agents using diskette mcp keep diskette 0.1.0 until you restart them\n"; !strings.HasSuffix(stdout, last) {
+		t.Errorf("the output does not end with %q: %q", last, stdout)
 	}
 }
