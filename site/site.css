@@ -1,0 +1,680 @@
+/* The project site. Colors, type sizes, radii and shadows are the web board's tokens, from imago-tokens.css and
+   retro-tokens.css, which build.sh copies beside this file. */
+@font-face {
+  font-family: 'EB Garamond';
+  src: url('../fonts/eb-garamond-latin-wght-normal.woff2') format('woff2');
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 17px/1.6 var(--font-sans);
+  transition: background var(--dur) var(--ease);
+}
+h1,
+h2,
+h3,
+p,
+ol,
+pre,
+fieldset {
+  margin: 0;
+  padding: 0;
+}
+fieldset {
+  border: 0;
+  min-width: 0;
+}
+h1,
+h2,
+h3 {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  color: var(--heading);
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(30px, 3.3vw, 44px);
+  line-height: 1.14;
+  letter-spacing: -0.01em;
+}
+h2 {
+  font-size: clamp(28px, 2.8vw, 38px);
+  line-height: 1.15;
+}
+h3 {
+  font-size: 23px;
+  line-height: 1.3;
+}
+a {
+  color: var(--accent);
+  text-underline-offset: 3px;
+}
+a:hover {
+  color: var(--accent-hover);
+}
+code,
+pre {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+}
+:focus-visible {
+  outline: var(--focus-width) solid var(--accent);
+  outline-offset: var(--focus-offset);
+}
+[hidden] {
+  display: none !important;
+}
+
+.page-width {
+  width: min(1200px, 100% - 48px);
+  margin-inline: auto;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.skip-link {
+  position: absolute;
+  left: 24px;
+  top: -80px;
+  z-index: 1;
+  padding: 10px 16px;
+  border-radius: var(--radius-btn);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.skip-link:focus {
+  top: 12px;
+  color: var(--on-accent);
+}
+
+.site-header {
+  padding-top: 24px;
+}
+.site-header nav {
+  display: flex;
+  justify-content: flex-end;
+  gap: 28px;
+  font-size: 15px;
+}
+.site-header a {
+  padding-block: 6px;
+  color: var(--text-dim);
+  text-decoration: none;
+}
+.site-header a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+/* The claim and the install command on the left, the ticket that proves the claim on the right */
+.intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 72px;
+  align-items: center;
+  padding-block: 32px 88px;
+}
+.wordmark {
+  display: block;
+  width: min(430px, 100%);
+  height: auto;
+  margin-bottom: 28px;
+}
+.wordmark-dark {
+  display: none;
+}
+[data-theme$='dark'] .wordmark-light {
+  display: none;
+}
+[data-theme$='dark'] .wordmark-dark {
+  display: block;
+}
+.lead {
+  max-width: 34em;
+  margin-top: 18px;
+  font-size: 18px;
+}
+
+/* A row of radios drawn as the board's segmented buttons */
+.segments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.segments label {
+  position: relative;
+  cursor: pointer;
+}
+.segments input,
+.lanes input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: inherit;
+}
+.segments span {
+  display: block;
+  padding: 7px 12px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-btn);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--text-dim);
+}
+.segments label:hover span {
+  background: var(--hover);
+  color: var(--text);
+}
+.segments :checked + span {
+  border-color: var(--border-strong);
+  background: var(--hover);
+  color: var(--accent);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+.segments :focus-visible + span,
+.lanes :focus-visible + span {
+  outline: var(--focus-width) solid var(--accent);
+  outline-offset: var(--focus-offset);
+}
+/* Inside the lane header, which has no room around it */
+.lanes :focus-visible + span {
+  outline-offset: -4px;
+}
+
+.install {
+  margin-top: 30px;
+}
+.command {
+  position: relative;
+  margin-top: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.command code {
+  display: block;
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.command-label {
+  font-size: 14px;
+  color: var(--text-dim);
+}
+/* With the switch shown, the chosen system is named there */
+[data-install-switch]:not([hidden]) ~ .command {
+  padding-right: 88px;
+}
+[data-install-switch]:not([hidden]) ~ .command .command-label {
+  display: none;
+}
+.copy {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  min-width: 68px;
+  padding: 7px 12px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-btn);
+  background: var(--accent);
+  color: var(--on-accent);
+  font: 600 14px/1.3 var(--font-sans);
+  cursor: pointer;
+}
+.copy:hover {
+  filter: var(--hover-filter);
+}
+
+/* One ticket, drawn as the board's card above its own file */
+.ticket {
+  --card-width: 268px;
+  --lane: 1;
+}
+.ticket[data-lane='todo'] {
+  --lane: 0;
+}
+.ticket[data-lane='review'] {
+  --lane: 2;
+}
+.ticket[data-lane='done'] {
+  --lane: 3;
+}
+.lanes {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border: 1px solid var(--border);
+  border-bottom: 0;
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: var(--surface-2);
+}
+.lanes label {
+  position: relative;
+  cursor: pointer;
+}
+.lanes:disabled label {
+  cursor: default;
+}
+.lanes span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 11px 4px;
+  border-radius: var(--radius-control);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+.lanes span::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--lane-color);
+}
+.lanes:enabled label:hover span,
+.lanes :checked + span {
+  color: var(--text);
+}
+.lanes :checked + span {
+  text-decoration: underline;
+  text-decoration-color: var(--lane-color);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 8px;
+}
+.lane-todo {
+  --lane-color: var(--lane-todo);
+}
+.lane-in-progress {
+  --lane-color: var(--lane-in-progress);
+}
+.lane-review {
+  --lane-color: var(--lane-review);
+}
+.lane-done {
+  --lane-color: var(--lane-done);
+}
+.track {
+  padding: 8px 12px 22px;
+  border: 1px solid var(--border);
+  border-block: 0;
+  background: var(--surface-2);
+  container-type: inline-size;
+}
+.card {
+  width: var(--card-width);
+  max-width: 100%;
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+  transform: translateX(calc((100cqw - var(--card-width)) / 3 * var(--lane)));
+  transition: transform 320ms var(--ease-out);
+}
+.card svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.card-top,
+.card-meta {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-dim);
+}
+.card-type {
+  color: var(--error);
+}
+.card-points {
+  margin-left: auto;
+  min-width: 20px;
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  background: var(--hover);
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+}
+.card-title {
+  font-size: 14.5px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.card-label {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: var(--radius-xs);
+  background: var(--label-violet-soft, var(--accent-soft));
+  color: var(--label-violet, var(--accent));
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.card p:has(> .card-label) {
+  line-height: 1;
+}
+.card-priority {
+  color: var(--priority-critical);
+}
+.card-meta strong {
+  font-weight: 600;
+  color: var(--text);
+}
+.card-avatar {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-left: auto;
+  border-radius: 50%;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.file {
+  border: 1px solid var(--border-strong);
+  border-radius: 0 0 var(--radius) var(--radius);
+  background: var(--surface);
+  overflow: hidden;
+}
+.file-path {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+  font: 13px/1.6 var(--font-mono);
+  color: var(--text-dim);
+  overflow-wrap: anywhere;
+}
+.file-path mark {
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+}
+.file pre {
+  padding: 14px 16px 16px;
+  white-space: pre-wrap;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.file pre code {
+  font-size: inherit;
+}
+.file .key {
+  color: var(--text-dim);
+}
+.file .heading {
+  color: var(--heading);
+  font-weight: 700;
+}
+.ticket-note {
+  margin-top: 16px;
+  font-size: 16px;
+}
+
+/* The bands cross the page once, behind the board */
+.board {
+  position: relative;
+  padding-block: 48px 96px;
+  overflow: hidden;
+}
+.bands {
+  position: absolute;
+  inset: 90px 0 0;
+  width: 100%;
+  height: calc(100% - 90px);
+}
+.board > .page-width {
+  position: relative;
+}
+.board-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px 40px;
+  margin-bottom: 28px;
+}
+.board-head p {
+  max-width: 36em;
+  margin-top: 8px;
+}
+.window {
+  border: 2px solid var(--brand-ink);
+  border-radius: var(--radius);
+  background: var(--bg);
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(2, 2, 2, 0.28);
+}
+.window-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border-bottom: 1.5px solid var(--brand-ink);
+  background: var(--hover);
+}
+.window-dot {
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid #020202;
+  border-radius: 50%;
+  background: var(--brand-band-5);
+}
+.window-dot:nth-child(2) {
+  background: var(--brand-band-3);
+}
+.window-dot:nth-child(3) {
+  background: var(--brand-band-1);
+}
+.window-address {
+  flex: 0 1 340px;
+  margin-left: 14px;
+  padding: 1px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text-dim);
+  font-size: 13px;
+}
+/* The screenshot's lower part is empty lanes, so the window ends under the last card */
+.window-body {
+  aspect-ratio: 1440 / 690;
+  overflow: hidden;
+}
+.window-body img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.audience {
+  padding-block: 40px;
+}
+.audience-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 48px;
+  margin-top: 32px;
+}
+.audience-list p {
+  margin-top: 8px;
+}
+.audience-list code {
+  color: var(--heading);
+  white-space: nowrap;
+}
+
+.start {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 32px 48px;
+  padding-block: 64px 96px;
+}
+.start h2 + p {
+  margin-top: 12px;
+}
+.start ol {
+  display: grid;
+  gap: 24px;
+  padding-left: 1.4em;
+}
+.start li::marker {
+  font-family: var(--font-serif);
+  font-size: 1.3em;
+  font-weight: 600;
+  color: var(--accent);
+}
+.start li {
+  padding-left: 8px;
+}
+.start pre {
+  margin-top: 8px;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-btn);
+  background: var(--surface);
+  font-size: 14.5px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.start pre code {
+  font-size: inherit;
+}
+
+.site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 32px;
+  padding-block: 28px 40px;
+  border-top: 1px solid var(--border);
+  font-size: 15px;
+  color: var(--text-dim);
+}
+
+/* Without the script, the token files still follow the system, and so does the wordmark */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .wordmark-light {
+    display: none;
+  }
+  :root:not([data-theme]) .wordmark-dark {
+    display: block;
+  }
+}
+
+@media (max-width: 960px) {
+  .intro {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 56px;
+    padding-bottom: 56px;
+  }
+  .ticket {
+    max-width: 620px;
+  }
+  .audience-list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    max-width: 620px;
+  }
+  .start {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .page-width {
+    width: calc(100% - 36px);
+  }
+  .site-header {
+    padding-top: 14px;
+  }
+  .site-header nav {
+    justify-content: flex-start;
+    gap: 22px;
+  }
+  .site-header a {
+    padding-block: 10px;
+  }
+  .segments span {
+    padding-block: 10px;
+  }
+  /* The button goes under the command, so the address keeps its line */
+  [data-install-switch]:not([hidden]) ~ .command {
+    padding-right: 16px;
+  }
+  .copy {
+    position: static;
+    width: 100%;
+    margin-top: 12px;
+    padding-block: 11px;
+  }
+  .ticket {
+    --card-width: 224px;
+  }
+  .lanes span {
+    gap: 5px;
+    padding-block: 13px;
+    font-size: 13px;
+  }
+  .board {
+    padding-block: 40px 72px;
+  }
+  /* The lanes stay readable: the window shows the board from its first full lane */
+  .window-body {
+    aspect-ratio: auto;
+    height: 440px;
+  }
+  .window-body img {
+    width: 1080px;
+    max-width: none;
+    margin-left: -228px;
+  }
+  .audience {
+    padding-block: 24px;
+  }
+  .start {
+    padding-block: 40px 64px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
+}

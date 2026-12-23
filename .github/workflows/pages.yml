@@ -1,0 +1,48 @@
+name: pages
+
+# Publishes the project site at https://lioneil.github.io/diskette/ when the page, or a file site/build.sh copies into it, changes on main. A run can also be started by hand. The repository's Pages source has to be GitHub Actions.
+on:
+  push:
+    branches: [main]
+    paths:
+      - site/**
+      - .github/workflows/pages.yml
+      - web/public/**
+      - web/src/styles/imago-tokens.css
+      - web/src/styles/retro-tokens.css
+      - docs/assets/branding/**
+      - docs/assets/img/screenshots/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - run: sh site/build.sh _site
+
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+      - id: deployment
+        uses: actions/deploy-pages@v5
