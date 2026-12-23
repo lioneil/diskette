@@ -250,7 +250,7 @@ DEV-0001	docs/dev/backlog/DEV-0001/DEV-0001-ticket-show-the-sprint-goal-on-the-b
 
 In a repository with a remote, `new` reserves the code on the remote first, as [For Teams](#for-teams) describes.
 
-`new` and `edit` take a ticket's fields as flags, most with a one-letter form:
+`new` and `edit` take a ticket's fields as flags, many with a one-letter form:
 
 ```bash
 diskette new "Fix the login form" -t bug -p High -l web

@@ -70,10 +70,8 @@ func completionArgs(root *cobra.Command, args []string) []string {
 	out := slices.Clone(args)
 	// The last argument is the word being completed, which stays as typed.
 	typed := out[1 : len(out)-1]
-	c, _, err := root.Find(typed)
-	if err != nil {
-		c = root
-	}
+	// Find gives root for an unknown command. It fails only for a root with no Args, and this one has cobra.NoArgs.
+	c, _, _ := root.Find(typed)
 	// Asking for the inherited flags adds them to c.Flags().
 	c.InheritedFlags()
 	for i, arg := range typed {

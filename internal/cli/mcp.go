@@ -24,7 +24,7 @@ func (a *app) mcpCmd() *cobra.Command {
 		Use:     "mcp --as HANDLE",
 		Short:   "Serve the tickets to an AI agent over MCP on stdin and stdout",
 		Example: examples("diskette mcp --as claude", "claude mcp add diskette -- diskette mcp --as claude"),
-		Long:    "Runs an MCP server on stdin and stdout until the agent disconnects. HANDLE, which must be on the team, is the reporter of the tickets the agent creates, the author of its comments and me in its searches. Register it with an agent, for example: claude mcp add diskette -- diskette mcp --as claude",
+		Long:    "Runs an MCP server on stdin and stdout until the agent disconnects. HANDLE, which must be on the team, is the reporter of the tickets the agent creates, the author of its comments and me in its searches. Register it with an agent, as the second example does with Claude Code.",
 		Args:    args(0, "mcp --as HANDLE"),
 		RunE: func(c *cobra.Command, _ []string) error {
 			if as == "" {
