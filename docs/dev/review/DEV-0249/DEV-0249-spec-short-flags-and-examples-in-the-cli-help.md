@@ -85,4 +85,9 @@ cobra completes `-t <Tab>` by itself. With the value attached and a space after 
 
 ## Amendments
 
-None yet.
+- 2026-12-23, build: `sprint off` shows `diskette sprint off`, its own use.
+- 2026-12-23, build: cobra's own sentences in the help of `help` and `completion` still hold `help for`. VP-4 covers the flag descriptions.
+- 2026-12-23, review: the `self-update` example names 0.2.0. Release 0.1.0 has no `self-update`, so installing it would leave a diskette that cannot update itself. Until 0.2.0 is released the line fails and replaces nothing.
+- 2026-12-23, review: `diskette --version <command>` and `diskette -v <command>` printed the version and now fail with an unknown flag, since cobra finds the command first. `--version` and `-v` alone are unchanged.
+- 2026-12-23, review: `edit -l=` writes a label named `=`, since pflag takes a lone `=` after a letter as the value. `-l ""` clears the labels.
+- 2026-12-23, review: the help of `mcp` names its second example in place of repeating the command.

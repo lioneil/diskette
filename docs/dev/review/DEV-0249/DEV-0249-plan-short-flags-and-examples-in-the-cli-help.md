@@ -54,10 +54,10 @@ Confidence: high. The failure on an attached value was seen with the current bin
 - Consumes: `func completionArgs(args []string) []string`
 - Produces: `func completionArgs(root *cobra.Command, args []string) []string`
 
-- [ ] **Step 1: The flags.** On both commands: `type` `t`, `priority` `p`, `assignee` `a`, `label` `l`, `sprint` `s`. On `new` also `column` `c` and `key` `k`. Usage texts stay as they are.
-- [ ] **Step 2: `completionArgs`.** Find the command the line names with `root.Find` on the arguments after `__complete`, without the word being completed. For each argument before the last, up to `--`: when it is one dash, a letter and more text, and the letter is a short flag of that command or one it inherits, and the flag takes a value (`NoOptDefVal` is empty), write `--<name>=<value>`, with one leading `=` of the value dropped. This covers `-C`, so its special case goes. When `Find` fails, use the root. Update the function's comment.
-- [ ] **Step 3: Run** `go build -o <scratch>/diskette ./cmd/diskette`, `go vet ./internal/cli`, `gofmt -l internal/cli` and `go test ./internal/cli ./cmd/diskette`, then VP-1 and VP-2.
-- [ ] **Step 4: Commit** `feat: add short flags to new and edit`.
+- [x] **Step 1: The flags.** On both commands: `type` `t`, `priority` `p`, `assignee` `a`, `label` `l`, `sprint` `s`. On `new` also `column` `c` and `key` `k`. Usage texts stay as they are.
+- [x] **Step 2: `completionArgs`.** Find the command the line names with `root.Find` on the arguments after `__complete`, without the word being completed. For each argument before the last, up to `--`: when it is one dash, a letter and more text, and the letter is a short flag of that command or one it inherits, and the flag takes a value (`NoOptDefVal` is empty), write `--<name>=<value>`, with one leading `=` of the value dropped. This covers `-C`, so its special case goes. `Find` gives the root for an unknown command. Update the function's comment.
+- [x] **Step 3: Run** `go build -o <scratch>/diskette ./cmd/diskette`, `go vet ./internal/cli`, `gofmt -l internal/cli` and `go test ./internal/cli ./cmd/diskette`, then VP-1 and VP-2.
+- [x] **Step 4: Commit** `feat: add short flags to new and edit`.
 
 ### Task 2: Examples and wording
 
@@ -68,8 +68,8 @@ Confidence: high. The failure on an attached value was seen with the current bin
 
 - Modify: `internal/cli/root.go` and every file that builds a visible command
 
-- [ ] **Step 1: The help and version flags.** Define `help`, short `h`, as a persistent flag of the root with the text `show help`, and `version`, short `v`, as a flag of the root with the text `print the version`, both with cobra's annotation.
-- [ ] **Step 2: The examples.** Set `Example` on each command to exactly these lines, each with two spaces before it and no newline after the last. `link` and `unlink` share a builder, so theirs are made from `name`.
+- [x] **Step 1: The help and version flags.** Define `help`, short `h`, as a persistent flag of the root with the text `show help`, and `version`, short `v`, as a flag of the root with the text `print the version`, both with cobra's annotation.
+- [x] **Step 2: The examples.** Set `Example` on each command to exactly these lines, each with two spaces before it and no newline after the last. `link` and `unlink` share a builder, so theirs are made from `name`.
 
   ```
   (root)
@@ -172,8 +172,11 @@ Confidence: high. The failure on an attached value was seen with the current bin
   sprint complete
   diskette sprint complete current
 
-  sprint on, sprint off
+  sprint on
   diskette sprint on
+
+  sprint off
+  diskette sprint off
 
   sprint list
   diskette sprint list
@@ -230,12 +233,12 @@ Confidence: high. The failure on an attached value was seen with the current bin
 
   self-update
   diskette self-update
-  diskette self-update --version 0.1.0
+  diskette self-update --version 0.2.0
   ```
 
   The first line of each block above names the command and is not part of its text. The hidden commands get none.
-- [ ] **Step 3: Run** the checks of Task 1, then VP-3 and the wording part of VP-4. An example that fails is reported with its error and a proposed replacement.
-- [ ] **Step 4: Commit** `feat: show examples in every command's help`.
+- [x] **Step 3: Run** the checks of Task 1, then VP-3 and the wording part of VP-4. An example that fails is reported with its error and a proposed replacement.
+- [x] **Step 4: Commit** `feat: show examples in every command's help`.
 
 ### Task 3: The README
 
@@ -248,20 +251,20 @@ Covered by: VP-4.
 
 - Modify: `README.md`, Usage section
 
-- [ ] **Step 1: Write it.** After the paragraph on reserving codes and before `List the tickets:`, one sentence that `new` and `edit` take a ticket's fields as flags, most with a one-letter form, and this block:
+- [x] **Step 1: Write it.** After the paragraph on reserving codes and before `List the tickets:`, one sentence that `new` and `edit` take a ticket's fields as flags, many with a one-letter form, and this block:
 
   ```bash
   diskette new "Fix the login form" -t bug -p High -l web
   ```
 
   The list shown after `diskette list` holds one ticket, so check that it still follows from the commands above it, and add the second row, copied from a real run, if it does not.
-- [ ] **Step 2: Commit** `docs: show the short flags in the README`.
+- [x] **Step 2: Commit** `docs: show the short flags in the README`.
 
 ### Testing
 
-- [ ] **Unit** · N/A: Testing effort adds no test here. The existing suite covers the commands and the painted help.
-- [ ] **Feature** · N/A: the built binary is run by hand.
-- [ ] **Verification** · Spec VP-1 to VP-4.
+- [x] **Unit** · N/A: Testing effort adds no test here. The existing suite covers the commands and the painted help.
+- [x] **Feature** · N/A: the built binary is run by hand.
+- [x] **Verification** · Spec VP-1 to VP-4.
 
 ##### Manual *(covers VP-1, VP-2, VP-3, VP-4)*
 
@@ -275,6 +278,7 @@ Covered by: VP-4.
 
 ## User Testing Guide
 
+*Rehearsed 2026-12-23: driven once, every step matched; steps 3 and 8 reworded to the output the drive showed.*
 *Needs you: nothing.*
 
 ### Setup
@@ -299,7 +303,7 @@ python3 /tmp/claude-1000/s/514520887544/scratchpad/short-demo-setup.py
    diskette --help
    ```
 
-3. Print the help of `new`. Expect three examples, and a letter beside seven of the flags:
+3. Print the help of `new`. Expect three examples, and under `Flags:` a letter beside seven of the ten:
 
    ```bash
    diskette new --help
@@ -329,7 +333,7 @@ python3 /tmp/claude-1000/s/514520887544/scratchpad/short-demo-setup.py
    diskette show DEV-0004
    ```
 
-8. Type this line without pressing Enter, with a space at its end, then press Tab until the priorities are listed. Press Ctrl+C after it:
+8. Type this line without pressing Enter, with a space at its end, then press Tab twice. Expect `Critical`, `High`, `Medium`, `Low` and `Trivial`. Press Ctrl+C after it:
 
    ```bash
    diskette edit DEV-0004 -tbug -p 
