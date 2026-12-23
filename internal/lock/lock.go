@@ -14,9 +14,9 @@ import (
 	"github.com/lioneil/diskette/internal/fail"
 )
 
-// Timeout is how long a command waits for another process to release a lock before giving up. Commands started together
-// take the lock in turn, and on a busy Windows machine each can hold it for most of a second, so the wait covers a queue
-// of about twenty.
+// Timeout is how long each wait for the project's lock or for the index lasts before the command gives up. Commands
+// started together hold a lock one at a time, and on a busy Windows machine each can hold it for most of a second, so
+// the wait leaves room for about twenty of them.
 var Timeout = 30 * time.Second
 
 type Lock struct {
