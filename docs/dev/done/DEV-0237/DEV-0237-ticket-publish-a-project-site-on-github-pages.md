@@ -8,10 +8,11 @@ labels: [v1]
 points: 5
 parent: DEV-0173
 created: 2026-12-15T09:44:30+08:00
-updated: 2026-12-23T12:40:34+08:00
+updated: 2026-12-23T15:00:13+08:00
 links: {relates: [DEV-0235, DEV-0236, DEV-0191]}
 sprint: SPRINT-0010
 rank: 229376
+resolved: 2026-12-23T15:00:13+08:00
 ---
 
 ### Summary
@@ -41,10 +42,10 @@ Publish a one-page project site at https://lioneil.github.io/diskette/, the addr
 
 ### Done when
 
-- [ ] https://lioneil.github.io/diskette/ serves the approved page, deployed by `pages.yml` from `main`.
+- [x] https://lioneil.github.io/diskette/ serves the approved page, deployed by `pages.yml` from `main`.
 - [x] The page works at 1440 px and 390 px with no sideways scroll, in light and dark, with AA contrast in both.
 - [ ] Its `og:image` is the social preview image, and a pasted link shows it.
-- [ ] The repository's website field links to the site.
+- [x] The repository's website field links to the site.
 
 ### Amendments
 
@@ -53,6 +54,7 @@ Publish a one-page project site at https://lioneil.github.io/diskette/, the addr
 - 2026-12-23: the wordmark files lose the outline around the letters, as in the original art, and the page's heading is in italic.
 - 2026-12-23: the four Board pictures are taken again with `capture-board.mjs` in this folder, with no Coming Soon label and with Reports, Wiki and Chat as ordinary sidebar links.
 - 2026-12-23: the user approved the page. The review's fixes added a line about the PATH under Your first ticket, and `--as claude` to the MCP command. GitHub Pages is on, with GitHub Actions as its source. The live address, the pasted link and the website field are checked after the merge, and the ticket closes then.
+- 2026-12-23: the page is live, and the website field links to it. The live page has the preview tags, and its preview image loads. No link has been pasted into a chat app or a social site yet, so that line stays open.
 
 ### Out of Scope
 
