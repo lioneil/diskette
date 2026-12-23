@@ -322,13 +322,19 @@ diskette boards
 
 The `--all` flag also lists the projects you served before. To remove one from the list, use `diskette forget`.
 
+Start the board of every project on that list, from any folder:
+
+```bash
+diskette up --all
+```
+
 Stop the board of the current project, or every board with `--all`:
 
 ```bash
 diskette down
 ```
 
-`diskette up` also starts the system tray, where you can open, start and stop your boards. To start the tray when you log in, select Start at login in its menu. To start a board without the tray:
+`diskette up` also starts the system tray, where you can open, start and stop your boards, one at a time or all together. To start the tray when you log in, select Start at login in its menu. To start a board without the tray:
 
 ```bash
 diskette up --no-tray

@@ -9,7 +9,8 @@ points: 3
 parent: DEV-0157
 sprint: SPRINT-0010
 created: 2026-12-23T16:49:51+08:00
-updated: 2026-12-23T16:49:51+08:00
+updated: 2026-12-23T17:12:50+08:00
+resolved: 2026-12-23T17:12:50+08:00
 ---
 
 ### Goal

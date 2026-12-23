@@ -38,7 +38,7 @@ func (a *app) trayCmd() *cobra.Command {
 		Use:     "tray",
 		Short:   "Show the running boards in the system tray",
 		Example: examples("diskette tray", "diskette tray --login on"),
-		Long:    "Shows one Diskette icon in the system tray, in the foreground until Quit. Its menu lists each running board with Open, Copy link and Stop, and under Not running the folders served before with Start and Remove, it refreshes within 2 seconds of a board starting or stopping, and it checks an entry when you click it, removing one whose board or folder is gone. One tray runs per user: a second one says so and exits. On Linux the tray needs a tray host; on GNOME, install the AppIndicator extension. With --login on it writes an entry that starts the tray when you log in, and with --login off it removes it; the menu's Start at login item does the same. After self-update, install.sh or make install replaces diskette, the tray restarts itself on the new version.",
+		Long:    "Shows one Diskette icon in the system tray, in the foreground until Quit. Its menu lists each running board with Open, Copy link and Stop, and under Not running the folders served before with Start and Remove. Stop all stops every running board and Start all starts every project listed under Not running, one at a time: first the projects that set serve.port, then the others, each in name order. Each of the two shows when its list has two or more. The menu refreshes within 2 seconds of a board starting or stopping, and it checks an entry when you click it, removing one whose board or folder is gone. One tray runs per user: a second one says so and exits. On Linux the tray needs a tray host; on GNOME, install the AppIndicator extension. With --login on it writes an entry that starts the tray when you log in, and with --login off it removes it; the menu's Start at login item does the same. After self-update, install.sh or make install replaces diskette, the tray restarts itself on the new version.",
 		Args:    args(0, "tray [--login on|off]"),
 		RunE: func(c *cobra.Command, _ []string) error {
 			if c.Flags().Changed("login") {
@@ -164,6 +164,9 @@ type trayMenu struct {
 	// starting holds the folders whose Start is running, under startingMu.
 	starting   map[string]bool
 	startingMu sync.Mutex
+	// startingAll is held while Start all runs, and stopStarting tells it to start no further board.
+	startingAll  sync.Mutex
+	stopStarting atomic.Bool
 	// handling counts the menu handlers that are running.
 	handling atomic.Int32
 	// exe is the path of this binary, which the login entry runs. It is empty when the path could not be found.
@@ -279,9 +282,13 @@ func (t *trayMenu) refresh(force bool) {
 	t.rebuild(boards, folders)
 }
 
-// rebuild replaces the menu: each running board with Open, Copy link and Stop, a Not running label and the first folders
-// served before that no board runs, each with Start and Remove, a separator, the Start at login item and Quit.
+// rebuild replaces the menu: each running board with Open, Copy link and Stop, then Stop all; a Not running label and the
+// first folders served before that no board runs, each with Start and Remove, then Start all; a separator, the Start at
+// login item and Quit.
 func (t *trayMenu) rebuild(boards []userdb.Board, folders []userdb.Folder) {
+	// This reads each folder from the disk, which can be slow, so it comes before the old menu goes.
+	offered := idleFolders(folders, boards)
+	offered = offered[:min(len(offered), trayFolders)]
 	t.loginMu.Lock()
 	systray.ResetMenu()
 	if t.done != nil {
@@ -311,34 +318,11 @@ func (t *trayMenu) rebuild(boards []userdb.Board, folders []userdb.Folder) {
 				notify("Could not copy the link", reason, "on Linux, install wl-copy, xclip or xsel")
 			}
 		})
-		t.listen(item.AddSubMenuItem("Stop", ""), done, func() {
-			// A board already gone has nothing to stop, so its row is removed with no notification.
-			if probe(b) == gone {
-				if err := t.db.RemoveBoard(b.Folder, b.PID); err != nil {
-					notify("Could not remove "+b.Name, err.Error(), "run diskette boards in a terminal")
-				}
-				return
-			}
-			if err := stopBoard(t.db, b); err != nil {
-				notify("Could not stop "+b.Name, err.Error(), "run diskette down "+b.Folder+" in a terminal")
-			}
-		})
+		t.listen(item.AddSubMenuItem("Stop", ""), done, func() { t.stopRunning(b) })
 	}
-	var offered []userdb.Folder
-	for _, f := range folders {
-		if len(offered) == trayFolders {
-			break
-		}
-		running := false
-		for _, b := range boards {
-			if sameFolder(b.Folder, f.Folder) {
-				running = true
-				break
-			}
-		}
-		if !running {
-			offered = append(offered, f)
-		}
+	// With one entry in a list, the entry's own Start or Stop does the same.
+	if len(boards) > 1 {
+		t.listen(systray.AddMenuItem("Stop all", ""), done, t.stopAll)
 	}
 	if len(boards) > 0 && len(offered) > 0 {
 		systray.AddSeparator()
@@ -350,6 +334,9 @@ func (t *trayMenu) rebuild(boards []userdb.Board, folders []userdb.Folder) {
 		item := systray.AddMenuItem(menuLabel(f.Name), "")
 		t.listen(item.AddSubMenuItem("Start", ""), done, func() { t.start(f) })
 		t.listen(item.AddSubMenuItem("Remove", ""), done, func() { t.remove(f) })
+	}
+	if len(offered) > 1 {
+		t.listen(systray.AddMenuItem("Start all", ""), done, func() { t.startAll(offered) })
 	}
 	if len(boards) == 0 && len(offered) == 0 {
 		systray.AddMenuItem("No boards yet: run diskette up in a project folder", "").Disable()
@@ -475,6 +462,59 @@ func (t *trayMenu) start(f userdb.Folder) {
 		e := fail.As(err)
 		notify("Could not start "+f.Name, e.Message, e.Hint)
 	}
+}
+
+// startAll starts the boards of folders one at a time, in the order of startOrder, until Stop all is clicked. A second
+// click while the first still runs does nothing, since it would start later boards ahead of their turn.
+func (t *trayMenu) startAll(folders []userdb.Folder) {
+	if !t.startingAll.TryLock() {
+		return
+	}
+	defer t.startingAll.Unlock()
+	t.stopStarting.Store(false)
+	for _, f := range startOrder(folders) {
+		if t.stopStarting.Load() {
+			return
+		}
+		if stillIdle(t.db, f) {
+			t.start(f)
+		}
+	}
+}
+
+// stopRunning stops board b. A board already gone has nothing to stop, so its row is removed with no notification.
+func (t *trayMenu) stopRunning(b userdb.Board) {
+	if probe(b) == gone {
+		if err := t.db.RemoveBoard(b.Folder, b.PID); err != nil {
+			notify("Could not remove "+b.Name, err.Error(), "run diskette boards in a terminal")
+		}
+		return
+	}
+	if err := stopBoard(t.db, b); err != nil {
+		notify("Could not stop "+b.Name, err.Error(), "run diskette down "+b.Folder+" in a terminal")
+	}
+}
+
+// stopAll ends a Start all that still runs, then stops every board at the same time, so a few stuck boards cost one wait
+// in all. It waits for the board Start all is starting and reads the boards after that, since the menu can be older.
+func (t *trayMenu) stopAll() {
+	t.stopStarting.Store(true)
+	t.startingAll.Lock()
+	t.startingAll.Unlock()
+	boards, err := t.db.Boards()
+	if err != nil {
+		notify("Could not stop the boards", err.Error(), "run diskette down --all in a terminal")
+		return
+	}
+	var wg sync.WaitGroup
+	for _, b := range boards {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			t.stopRunning(b)
+		}()
+	}
+	wg.Wait()
 }
 
 // remove deletes the row of folder f, so the tray no longer offers it. listen asks the loop to read the rows again
