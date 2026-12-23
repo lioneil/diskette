@@ -51,7 +51,7 @@ func Execute(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	if wantsNoColor(args) {
 		os.Setenv("NO_COLOR", "1")
 	}
-	root.SetVersionTemplate("diskette " + paintFor(stdout).paint(green, "{{.Version}}") + "\n")
+	root.SetVersionTemplate(logoText(stdout) + "diskette " + paintFor(stdout).paint(green, "{{.Version}}") + "\n")
 	// Every command inherits the help function. It follows cobra's default one, with the usage text painted, and is not
 	// set without color, so plain help stays cobra's own.
 	if p := paintFor(stdout); p {
