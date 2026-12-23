@@ -37,7 +37,7 @@ func (a *app) trayCmd() *cobra.Command {
 		Use:     "tray",
 		Short:   "Show the running boards in the system tray",
 		Example: examples("diskette tray", "diskette tray --login on"),
-		Long:    "Shows one Diskette icon in the system tray, in the foreground until Quit. Its menu lists each running board with Open, Copy link and Stop, and under Not running the folders served before with Start and Remove, it refreshes within 2 seconds of a board starting or stopping, and it checks an entry when you click it, removing one whose board or folder is gone. One tray runs per user: a second one says so and exits. On Linux the tray needs a tray host; on GNOME, install the AppIndicator extension. With --login on it writes an entry that starts the tray when you log in, and with --login off it removes it; the menu's Start at login item does the same.",
+		Long:    "Shows one Diskette icon in the system tray, in the foreground until Quit. Its menu lists each running board with Open, Copy link and Stop, and under Not running the folders served before with Start and Remove, it refreshes within 2 seconds of a board starting or stopping, and it checks an entry when you click it, removing one whose board or folder is gone. One tray runs per user: a second one says so and exits. On Linux the tray needs a tray host; on GNOME, install the AppIndicator extension. With --login on it writes an entry that starts the tray when you log in, and with --login off it removes it; the menu's Start at login item does the same. After an upgrade replaces diskette, the tray restarts itself on the new version.",
 		Args:    args(0, "tray [--login on|off]"),
 		RunE: func(c *cobra.Command, _ []string) error {
 			if c.Flags().Changed("login") {
