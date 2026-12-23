@@ -54,11 +54,11 @@ Frontmatter fields and their order on creation: `title`, `type`, `priority`, `as
 
 ### lock
 
-`lock.Acquire(project)` takes an exclusive `gofrs/flock` lock on `.diskette/lock`, retrying for 5 s before failing with the lock-busy error. Every mutation holds it from validation to the index update. Reads never take it.
+`lock.Acquire(project)` takes an exclusive `gofrs/flock` lock on `.diskette/lock`, retrying for 30 s before failing with the lock-busy error. Every mutation holds it from validation to the index update. Reads never take it.
 
 ### index
 
-`index` manages `.diskette/state.sqlite`, opened with `modernc.org/sqlite` in WAL mode with a 5 s busy timeout.
+`index` manages `.diskette/state.sqlite`, opened with `modernc.org/sqlite` in WAL mode with a 30 s busy timeout.
 
 - **Schema.** `meta(key, value)` holds the schema version. `tickets` has one row per code with every frontmatter field, the column, the path, the file's mtime in nanoseconds, its size and its hash. `labels(code, label)`. `tickets_fts` is an FTS5 table over title and body, keyed by the ticket row.
 - **Refresh.** `Refresh()` globs `<root>/*/*/*-ticket-*.md`, compares each file's path, mtime and size with the index, re-parses changed files, deletes rows whose file is gone, and returns the changes as `Changes{Added, Updated, Removed, Moved []string}` (codes). Every read command calls it first, so edits made in an editor or by an agent appear in the next read. The web board's live updates (DEV-0004) poll the same call. A file that fails to parse is skipped with a warning on stderr naming it. A code found in two folders keeps the newest file in the index and prints a warning naming both paths; DEV-0011's `doctor` resolves it.
@@ -110,7 +110,7 @@ Built-in templates per type are embedded in the binary. `feature` and `bug` are 
 |---|---|---|
 | `validation` | 2 | Bad field value, unknown column, type, handle or query key, reserved name, unknown ticket code (`not_found` is reported with this exit too), `init` in a project. |
 | `conflict` | 3 | `--expected-hash` or the hash read at the start of the command differs from the file's current hash. |
-| `lock_busy` | 4 | The lock was not acquired within 5 s; message `another diskette process is writing`. |
+| `lock_busy` | 4 | The lock was not acquired within 30 s; message `another diskette process is writing`. |
 | `stale` | 1 | `check` found `DEVELOPMENT.md` out of date. |
 | `internal` | 1 | Anything else, including running outside a project. |
 
@@ -142,7 +142,7 @@ Comments, links, `doc`, roster commands, `whoami` and `reporter` defaulting (DEV
 6. Editing a ticket keeps its field order, comments and unknown fields; a ticket whose title contains `: ` unquoted lists correctly and is valid YAML after an edit.
 7. `list` filters by status, type, priority, assignee and label, matches free text, hides hidden columns unless asked, and prints the borderless table or JSON.
 8. `diskette build` writes the board, and `diskette check` exits 1 when it is stale and 0 after a build.
-9. A validation error exits 2 with a nearest-match hint, a stale `--expected-hash` exits 3, a held lock exits 4 after 5 s, and `--json` prints the error shape.
+9. A validation error exits 2 with a nearest-match hint, a stale `--expected-hash` exits 3, a held lock exits 4 after 30 s, and `--json` prints the error shape.
 
 ## Verification Plan
 
@@ -158,8 +158,8 @@ Comments, links, `doc`, roster commands, `whoami` and `reporter` defaulting (DEV
 
 **VP-3: Concurrency and the lock (AC 4, AC 9)**
 - Preconditions: a built binary and an initialised temp project.
-- Expectations: parallel creates never collide; a writer waiting on a held lock gives up after 5 s.
-- Verified when: the concurrency test reports twenty distinct codes and `sequence` at 20, and a `new` run while another process holds `.diskette/lock` exits 4 after about 5 s.
+- Expectations: parallel creates never collide; a writer waiting on a held lock gives up after 30 s.
+- Verified when: the concurrency test reports twenty distinct codes and `sequence` at 20, and a `new` run while another process holds `.diskette/lock` exits 4 after about 30 s.
 
 **VP-4: External edits and the index (AC 5)**
 - Preconditions: an initialised project with three tickets.
@@ -170,3 +170,7 @@ Comments, links, `doc`, roster commands, `whoami` and `reporter` defaulting (DEV
 - Preconditions: an initialised project with tickets across columns, types, priorities, assignees and labels, one of them archived.
 - Expectations: each filter and free-text query returns the matching set; the archived ticket appears only with `--all` or `status=archived`; `build` and `check` agree; errors use the documented codes and shape.
 - Verified when: the `list`, `build`, `check` and error testscript cases pass, `diskette check` exits 1 after a `new` and 0 after `diskette build`, and `diskette edit ABC-0001 --priority Hihg --json` exits 2 with `{"error":{"code":"validation",...,"hint":...}}` on stdout.
+
+## Amendments
+
+- 2026-12-24, DEV-0267: the wait for `.diskette/lock` and the index's busy timeout are 30 s, where they were 5 s. Twenty commands started at once on a busy Windows machine need more than 5 s.

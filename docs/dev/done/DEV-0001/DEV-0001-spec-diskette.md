@@ -214,7 +214,7 @@ Every interface reports errors as `{error: {code, message, hint}}`.
 |---|---|---|---|
 | Validation: unknown handle, bad column, reserved name | 2 | 422 | The hint suggests the nearest valid value. |
 | Hash conflict on write | 3 | 409 | Returns the current hash and content. |
-| Lock busy after 5 s | 4 | 503 | Message: another diskette process is writing. |
+| Lock busy after 30 s | 4 | 503 | Message: another diskette process is writing. |
 | Anything else | 1 | 500 | |
 
 A file that fails to parse, or a code found in two folders, flags that ticket and leaves the rest of the board working; `doctor` lists it and `check` fails on it. A schema mismatch or SQLite error in `state.sqlite` triggers an index rebuild. A failing notifier or hook never fails the move that fired it.
@@ -285,3 +285,7 @@ A file that fails to parse, or a code found in two folders, flags that ticket an
 - Preconditions: agent-kit after the cutover sub-project.
 - Expectations: `install.sh` installs no tracker runtime; the `track` skill and guidance name Diskette's commands.
 - Verified when: a fresh agent-kit install has no `tracker` launcher, and a session following the `track` skill files and moves a ticket with Diskette.
+
+## Amendments
+
+- 2026-12-24, DEV-0267: the wait for a busy lock is 30 s, where it was 5 s. Twenty commands started at once on a busy Windows machine need more than 5 s.
