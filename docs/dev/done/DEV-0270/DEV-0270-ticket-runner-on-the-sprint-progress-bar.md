@@ -6,8 +6,9 @@ assignee: lioneil
 reporter: lioneil
 points: 2
 created: 2026-12-24T01:51:07+08:00
-updated: 2026-12-24T01:51:44+08:00
+updated: 2026-12-24T02:32:51+08:00
 sprint: SPRINT-0011
+resolved: 2026-12-24T02:32:51+08:00
 ---
 
 ### Goal
@@ -38,12 +39,12 @@ The sprint's progress is easier to read and more fun to watch, in both places th
 
 ### Acceptance Criteria
 
-1. [ ] **Given** a sprint on the Planning page, **then** its bar shows the runner's handle at the end of the fill and the flag after the bar, as in the approved design.
-2. [ ] **Given** an active sprint, **when** the user opens the sprint popover from the app bar, **then** its bar shows the same handle and flag, and so does the bottom sheet that replaces the popover on a phone.
-3. [ ] At 0% the handle is at the start of the bar, and at 100% it is at the end, next to the flag. It never leaves the bar.
-4. [ ] The caret that marks today is centered over the handle when the sprint is on pace, at any point of the bar, and both can be seen.
-5. [ ] The ring, the runner and the flag are clear in the light, dark, Retro Light and Retro Dark themes.
-6. [ ] In Retro Light and Retro Dark the handle shows a rabbit, and in the light and dark themes a running person. Changing the theme changes it at once.
+1. [x] **Given** a sprint on the Planning page, **then** its bar shows the runner's handle at the end of the fill and the flag after the bar, as in the approved design.
+2. [x] **Given** an active sprint, **when** the user opens the sprint popover from the app bar, **then** its bar shows the same handle and flag, and so does the bottom sheet that replaces the popover on a phone.
+3. [x] At 0% the handle is at the start of the bar, and at 100% it is at the end, next to the flag. It never leaves the bar.
+4. [x] The caret that marks today is centered over the handle when the sprint is on pace, at any point of the bar, and both can be seen.
+5. [x] The ring, the runner and the flag are clear in the light, dark, Retro Light and Retro Dark themes.
+6. [x] In Retro Light and Retro Dark the handle shows a rabbit, and in the light and dark themes a running person. Changing the theme changes it at once.
 
 ### Feature checklist
 
