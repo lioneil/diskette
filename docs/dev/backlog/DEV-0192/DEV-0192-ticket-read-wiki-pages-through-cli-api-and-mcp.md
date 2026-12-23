@@ -8,9 +8,10 @@ labels: [v1, wiki]
 points: 5
 parent: DEV-0005
 created: 2026-11-26T19:24:13+08:00
-updated: 2026-11-26T19:24:40+08:00
+updated: 2026-12-24T01:13:38+08:00
 links: {blocks: [DEV-0193]}
-rank: 176128
+rank: 18998
+sprint: SPRINT-0011
 ---
 
 ### Goal

@@ -6,8 +6,10 @@ assignee: lioneil
 reporter: lioneil
 points: 3
 created: 2026-12-24T00:04:27+08:00
-updated: 2026-12-24T00:04:46+08:00
+updated: 2026-12-24T01:13:38+08:00
 links: {relates: [DEV-0238]}
+sprint: SPRINT-0011
+rank: 18755
 ---
 
 ### Description

@@ -6,8 +6,9 @@ reporter: lioneil
 labels: [web]
 points: 3
 created: 2026-11-05T14:45:46+08:00
-updated: 2026-11-08T23:52:12+08:00
-rank: 21219
+updated: 2026-12-24T01:31:57+08:00
+rank: 18921
+sprint: SPRINT-0011
 ---
 
 Set one order for attributes on a Vue template tag, enforced and auto-fixed by ESLint, so a tag reads the same in every file. The order goes in `codrasil/coding` as a global standard first, and then `web/` adopts it. The user chose the order on 2026-11-05.

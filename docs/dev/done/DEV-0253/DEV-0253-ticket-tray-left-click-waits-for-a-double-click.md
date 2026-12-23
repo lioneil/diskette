@@ -9,6 +9,7 @@ sprint: SPRINT-0010
 created: 2026-12-16T19:30:05+08:00
 updated: 2026-12-16T20:15:58+08:00
 resolved: 2026-12-16T20:15:58+08:00
+rank: 234496
 ---
 
 ### Description

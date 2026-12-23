@@ -8,9 +8,10 @@ labels: [v1]
 points: 5
 parent: DEV-0173
 created: 2026-12-15T09:44:22+08:00
-updated: 2026-12-16T10:19:06+08:00
+updated: 2026-12-24T01:13:38+08:00
 links: {relates: [DEV-0084]}
-rank: 218112
+rank: 19255
+sprint: SPRINT-0011
 ---
 
 ### Summary
