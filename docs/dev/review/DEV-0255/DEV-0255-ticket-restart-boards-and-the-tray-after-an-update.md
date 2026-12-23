@@ -8,7 +8,7 @@ labels: [v1]
 points: 3
 sprint: SPRINT-0010
 created: 2026-12-16T21:51:25+08:00
-updated: 2026-12-23T09:24:53+08:00
+updated: 2026-12-23T10:19:38+08:00
 links: {relates: [DEV-0245]}
 rank: 230400
 ---
