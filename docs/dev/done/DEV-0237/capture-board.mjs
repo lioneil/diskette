@@ -1,9 +1,10 @@
-// Takes the four Board pictures of docs/assets/img/screenshots/ from a running board of the Inkwell demo project, which
-// docs/dev/done/DEV-0241/inkwell-seed.sh builds.
+// Takes the pictures of docs/assets/img/screenshots/ from a running board of the Inkwell demo project, which
+// docs/dev/done/DEV-0241/inkwell-seed.sh builds: the Board in four themes, and an open ticket, Planning and Tickets in Light.
 //
 //   node capture-board.mjs <board-url> <output-folder>
 //
-// Each is 1440 by 900 at device scale 1, with today pinned to 2026-12-09 and the Backlog lane collapsed. Reports, Wiki
+// Each is 1440 by 900 at device scale 1, with today pinned to 2026-12-09 and the Backlog lane collapsed. The times in the
+// server's answers move back by the same amount, so a ticket's Updated time stays in the past. Reports, Wiki
 // and Chat are shown as ordinary sidebar links: the Coming Soon label goes, and their rows join the main nav.
 import { spawn } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -13,10 +14,13 @@ import { setTimeout as sleep } from 'node:timers/promises';
 
 const [base, folder] = process.argv.slice(2);
 const SHOTS = {
-  'board.png': 'retro-light',
-  'board-light.png': 'light',
-  'board-dark.png': 'dark',
-  'board-retro-dark.png': 'retro-dark',
+  'board.png': { path: '/board', theme: 'light' },
+  'ticket.png': { path: '/board/INK-0009', theme: 'light' },
+  'planning.png': { path: '/planning', theme: 'light' },
+  'tickets.png': { path: '/tickets', theme: 'light' },
+  'board-dark.png': { path: '/board', theme: 'dark' },
+  'board-retro-light.png': { path: '/board', theme: 'retro-light' },
+  'board-retro-dark.png': { path: '/board', theme: 'retro-dark' },
 };
 const port = 9334;
 
@@ -37,9 +41,12 @@ const seed = (theme) => `(() => {
   const realFetch = globalThis.fetch;
   globalThis.fetch = async (...args) => {
     const response = await realFetch(...args);
-    if (!response.url.endsWith('/api/v1/meta')) return response;
-    const meta = await response.json();
-    return new Response(JSON.stringify({ ...meta, today: '2026-12-09' }), { status: response.status, headers: response.headers });
+    if (!response.headers.get('content-type')?.includes('json')) return response;
+    const text = (await response.text()).replace(/"(\\d{4}-\\d\\d-\\d\\dT[^"]+)"/g, (_, time) =>
+      JSON.stringify(new RealDate(RealDate.parse(time) + offset).toISOString()),
+    );
+    const body = response.url.endsWith('/api/v1/meta') ? JSON.stringify({ ...JSON.parse(text), today: '2026-12-09' }) : text;
+    return new Response(body, { status: response.status, headers: response.headers });
   };
 })();`;
 
@@ -112,10 +119,10 @@ try {
 
   await send('Page.enable');
   await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
-  for (const [file, theme] of Object.entries(SHOTS)) {
+  for (const [file, { path, theme }] of Object.entries(SHOTS)) {
     await send('Storage.clearDataForOrigin', { origin: new URL(base).origin, storageTypes: 'local_storage' });
     const { identifier } = await send('Page.addScriptToEvaluateOnNewDocument', { source: seed(theme) });
-    await send('Page.navigate', { url: new URL('/board', base).href });
+    await send('Page.navigate', { url: new URL(path, base).href });
     await sleep(3000);
     const { result, exceptionDetails } = await send('Runtime.evaluate', { expression: prepare, awaitPromise: true, returnByValue: true });
     if (exceptionDetails) throw new Error(exceptionDetails.exception?.description ?? exceptionDetails.text);

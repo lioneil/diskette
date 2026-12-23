@@ -51,9 +51,9 @@ for (const block of document.querySelectorAll('[data-copy]')) {
 
 // The theme: the page and the screenshot change together. It follows the system until the visitor picks one.
 const SHOTS = {
-  light: 'img/board-light.png',
+  light: 'img/board.png',
   dark: 'img/board-dark.png',
-  'retro-light': 'img/board.png',
+  'retro-light': 'img/board-retro-light.png',
   'retro-dark': 'img/board-retro-dark.png',
 };
 const themes = document.querySelector('[data-theme-switch]');
