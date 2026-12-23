@@ -63,7 +63,11 @@ func openWaiting(path string, busy time.Duration) (*DB, error) {
 		db.Close()
 		return nil, err
 	}
-	if _, err := db.Exec(`CREATE TABLE IF NOT EXISTS boards (folder TEXT PRIMARY KEY, name TEXT NOT NULL, key TEXT NOT NULL, url TEXT NOT NULL, host TEXT NOT NULL, port INTEGER NOT NULL, pid INTEGER NOT NULL, started TEXT NOT NULL, secret TEXT NOT NULL, log TEXT NOT NULL)`); err != nil {
+	if _, err := db.Exec(`CREATE TABLE IF NOT EXISTS boards (folder TEXT PRIMARY KEY, name TEXT NOT NULL, key TEXT NOT NULL, url TEXT NOT NULL, host TEXT NOT NULL, port INTEGER NOT NULL, pid INTEGER NOT NULL, started TEXT NOT NULL, secret TEXT NOT NULL, log TEXT NOT NULL, allow_writes INTEGER NOT NULL DEFAULT 0)`); err != nil {
+		db.Close()
+		return nil, err
+	}
+	if err := addAllowWrites(db); err != nil {
 		db.Close()
 		return nil, err
 	}
@@ -78,7 +82,31 @@ func openWaiting(path string, busy time.Duration) (*DB, error) {
 	return &DB{db: db}, nil
 }
 
+// addAllowWrites adds the column allow_writes to a boards table made without it. Several diskette processes can open the
+// database at once, so it looks again inside a transaction that holds the write lock before it alters the table. The
+// first look takes no lock, so that an open of an up-to-date database never waits for a writer.
+func addAllowWrites(db *sql.DB) error {
+	const count = `SELECT COUNT(*) FROM pragma_table_info('boards') WHERE name = 'allow_writes'`
+	var n int
+	if err := db.QueryRow(count).Scan(&n); err != nil || n > 0 {
+		return err
+	}
+	tx, err := db.Begin()
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	if err := tx.QueryRow(count).Scan(&n); err != nil || n > 0 {
+		return err
+	}
+	if _, err := tx.Exec(`ALTER TABLE boards ADD COLUMN allow_writes INTEGER NOT NULL DEFAULT 0`); err != nil {
+		return err
+	}
+	return tx.Commit()
+}
+
 // Board is a board running on this machine. Secret stops it and never leaves the database and the request that carries it.
+// AllowWrites records that serve was told to let other devices change tickets, so a restarted board keeps the same access.
 type Board struct {
 	Folder  string    `json:"folder"`
 	Name    string    `json:"name"`
@@ -90,19 +118,21 @@ type Board struct {
 	Started time.Time `json:"started"`
 	Log     string    `json:"log,omitempty"`
 	Secret  string    `json:"-"`
+
+	AllowWrites bool `json:"-"`
 }
 
 // AddBoard records b, replacing the row of its folder.
 func (d *DB) AddBoard(b Board) error {
-	_, err := d.db.Exec(`INSERT INTO boards (folder, name, key, url, host, port, pid, started, secret, log) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-		ON CONFLICT (folder) DO UPDATE SET name = excluded.name, key = excluded.key, url = excluded.url, host = excluded.host, port = excluded.port, pid = excluded.pid, started = excluded.started, secret = excluded.secret, log = excluded.log`,
-		b.Folder, b.Name, b.Key, b.URL, b.Host, b.Port, b.PID, b.Started.Format(time.RFC3339Nano), b.Secret, b.Log)
+	_, err := d.db.Exec(`INSERT INTO boards (folder, name, key, url, host, port, pid, started, secret, log, allow_writes) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+		ON CONFLICT (folder) DO UPDATE SET name = excluded.name, key = excluded.key, url = excluded.url, host = excluded.host, port = excluded.port, pid = excluded.pid, started = excluded.started, secret = excluded.secret, log = excluded.log, allow_writes = excluded.allow_writes`,
+		b.Folder, b.Name, b.Key, b.URL, b.Host, b.Port, b.PID, b.Started.Format(time.RFC3339Nano), b.Secret, b.Log, b.AllowWrites)
 	return err
 }
 
 // Boards returns the recorded boards, the oldest start first.
 func (d *DB) Boards() ([]Board, error) {
-	rows, err := d.db.Query(`SELECT folder, name, key, url, host, port, pid, started, secret, log FROM boards`)
+	rows, err := d.db.Query(`SELECT folder, name, key, url, host, port, pid, started, secret, log, allow_writes FROM boards`)
 	if err != nil {
 		return nil, err
 	}
@@ -111,7 +141,7 @@ func (d *DB) Boards() ([]Board, error) {
 	for rows.Next() {
 		var b Board
 		var started string
-		if err := rows.Scan(&b.Folder, &b.Name, &b.Key, &b.URL, &b.Host, &b.Port, &b.PID, &started, &b.Secret, &b.Log); err != nil {
+		if err := rows.Scan(&b.Folder, &b.Name, &b.Key, &b.URL, &b.Host, &b.Port, &b.PID, &started, &b.Secret, &b.Log, &b.AllowWrites); err != nil {
 			return nil, err
 		}
 		if b.Started, err = time.Parse(time.RFC3339Nano, started); err != nil {

@@ -179,7 +179,7 @@ func (a *app) serveCmd() *cobra.Command {
 					err := registry.AddBoard(userdb.Board{
 						Folder: folder, Name: name, Key: s.Config().Project.Key, URL: "http://" + shown,
 						Host: host, Port: bound.Port, PID: os.Getpid(), Started: time.Now(),
-						Log: os.Getenv("DISKETTE_LOG"), Secret: secret,
+						Log: os.Getenv("DISKETTE_LOG"), Secret: secret, AllowWrites: network || allowWrites,
 					})
 					if err != nil {
 						a.warn("could not record this board in the list of running boards: " + err.Error())
