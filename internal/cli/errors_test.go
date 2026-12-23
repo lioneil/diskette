@@ -55,8 +55,9 @@ func TestExitCodesAndTheErrorShape(t *testing.T) {
 		t.Errorf("unknown command: %d", code)
 	}
 
+	was := lock.Timeout
 	lock.Timeout = 200 * time.Millisecond
-	t.Cleanup(func() { lock.Timeout = 5 * time.Second })
+	t.Cleanup(func() { lock.Timeout = was })
 	held, err := lock.Acquire(filepath.Join(dir, ".diskette"))
 	if err != nil {
 		t.Fatal(err)

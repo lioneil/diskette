@@ -9,8 +9,9 @@ import (
 
 func TestASecondWriterWaitsThenGivesUp(t *testing.T) {
 	dir := t.TempDir()
+	was := Timeout
 	Timeout = 200 * time.Millisecond
-	t.Cleanup(func() { Timeout = 5 * time.Second })
+	t.Cleanup(func() { Timeout = was })
 
 	held, err := Acquire(dir)
 	if err != nil {

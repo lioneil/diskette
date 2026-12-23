@@ -14,8 +14,10 @@ import (
 	"github.com/lioneil/diskette/internal/fail"
 )
 
-// Timeout is how long Acquire waits for another writer before giving up.
-var Timeout = 5 * time.Second
+// Timeout is how long a command waits for another process to release a lock before giving up. Commands started together
+// take the lock in turn, and on a busy Windows machine each can hold it for most of a second, so the wait covers a queue
+// of about twenty.
+var Timeout = 30 * time.Second
 
 type Lock struct {
 	f *flock.Flock
