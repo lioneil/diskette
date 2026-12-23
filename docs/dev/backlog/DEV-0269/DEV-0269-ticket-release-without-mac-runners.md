@@ -11,7 +11,7 @@ updated: 2026-12-24T00:32:27+08:00
 
 ### Summary
 
-Build the macOS binaries on Linux and take every Mac job out of a release, so a release never waits for a Mac runner. Windows keeps its jobs. DEV-0266 is the investigation behind this ticket, and this work starts once DEV-0266 records its decision.
+Build the macOS binaries on Linux and take every Mac job out of a release, so a release never waits for a Mac runner. Windows keeps its jobs. DEV-0266 is the investigation behind this ticket.
 
 ### Impact
 
@@ -35,6 +35,7 @@ Build the macOS binaries on Linux and take every Mac job out of a release, so a 
 - [ ] The release still has seven files: the six archives, with both macOS ones, and `checksums.txt`.
 - [ ] A run of `ci.yml` started by hand still tests on Linux, macOS and Windows.
 - [ ] The Linux job of a pull request fails when the macOS code does not compile, shown once on a throwaway branch.
+- [ ] After 60 openings of its menu, the ported tray's memory has grown no more than the `v0.2.0` tray's. `scripts/tray-soak.sh` on the trial branch measures both.
 - [ ] The two wiki pages describe the release and the tray as they are.
 
 ### Out of Scope
