@@ -24,23 +24,28 @@ systems.querySelector(`[value="${system}"]`).checked = true;
 showSystem(system);
 systems.addEventListener('change', (event) => showSystem(event.target.value));
 
+// Every command gets a copy button, whose icon turns into a check once the command is copied.
 const status = document.querySelector('[data-copy-status]');
-for (const button of document.querySelectorAll('.copy')) {
-  const command = button.parentElement.querySelector('code');
-  button.hidden = false;
+const template = document.querySelector('[data-copy-button]');
+for (const block of document.querySelectorAll('[data-copy]')) {
+  const command = block.querySelector('code');
+  block.append(template.content.cloneNode(true));
+  const button = block.querySelector('.copy');
+  button.setAttribute('aria-describedby', command.id);
+  let timer;
   button.addEventListener('click', async () => {
+    clearTimeout(timer);
     try {
       await navigator.clipboard.writeText(command.textContent);
-      button.textContent = 'Copied';
+      button.classList.add('copy-done');
       status.textContent = 'Command copied';
     } catch {
       // The clipboard is blocked, so select the command for the visitor to copy.
       getSelection().selectAllChildren(command);
-      button.textContent = 'Selected';
       status.textContent = 'Command selected. Copy it with your keyboard.';
     }
-    setTimeout(() => {
-      button.textContent = 'Copy';
+    timer = setTimeout(() => {
+      button.classList.remove('copy-done');
       status.textContent = '';
     }, 2000);
   });

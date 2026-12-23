@@ -229,26 +229,41 @@ pre {
 }
 /* With the switch shown, the chosen system is named there */
 [data-install-switch]:not([hidden]) ~ .command {
-  padding-right: 88px;
+  padding-right: 60px;
 }
 [data-install-switch]:not([hidden]) ~ .command .command-label {
   display: none;
 }
 .copy {
   position: absolute;
-  top: 10px;
-  right: 10px;
-  min-width: 68px;
-  padding: 7px 12px;
-  border: 1px solid transparent;
+  top: 7px;
+  right: 7px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
   border-radius: var(--radius-btn);
-  background: var(--accent);
-  color: var(--on-accent);
-  font: 600 14px/1.3 var(--font-sans);
+  background: none;
+  color: var(--text-dim);
   cursor: pointer;
 }
 .copy:hover {
-  filter: var(--hover-filter);
+  background: var(--hover);
+  color: var(--text);
+}
+.copy svg {
+  width: 18px;
+  height: 18px;
+}
+.copy-icon-done,
+.copy-done .copy-icon {
+  display: none;
+}
+.copy-done .copy-icon-done {
+  display: block;
+  color: var(--success);
 }
 
 /* One ticket, drawn as the board's card above its own file */
@@ -343,7 +358,8 @@ pre {
   transition: transform 320ms var(--ease-out);
 }
 .card svg,
-.audience-list svg {
+.audience-list svg,
+.copy svg {
   flex: none;
   width: 14px;
   height: 14px;
@@ -580,9 +596,12 @@ pre {
 .start li {
   padding-left: 8px;
 }
-.start pre {
+.step-command {
+  position: relative;
   margin-top: 8px;
-  padding: 12px 16px;
+}
+.start pre {
+  padding: 12px 60px 12px 16px;
   border: 1px solid var(--border);
   border-radius: var(--radius-btn);
   background: var(--surface);
@@ -651,15 +670,18 @@ pre {
   .segments span {
     padding-block: 10px;
   }
-  /* The button goes under the command, so the address keeps its line */
+  /* Small enough for the address to keep its line beside the copy button */
+  .command code {
+    font-size: 13px;
+  }
   [data-install-switch]:not([hidden]) ~ .command {
-    padding-right: 16px;
+    padding-right: 48px;
   }
   .copy {
-    position: static;
-    width: 100%;
-    margin-top: 12px;
-    padding-block: 11px;
+    top: 4px;
+    right: 4px;
+    width: 42px;
+    height: 42px;
   }
   .ticket {
     --card-width: 224px;
