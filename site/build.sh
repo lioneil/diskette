@@ -12,7 +12,7 @@ mkdir -p "$out/css" "$out/fonts" "$out/img"
 cp "$root/site/index.html" "$root/site/site.js" "$out/"
 cp "$root/web/public/favicon.ico" "$root/web/public/apple-touch-icon.png" "$out/"
 cp "$root/site/site.css" "$root/web/src/styles/imago-tokens.css" "$root/web/src/styles/retro-tokens.css" "$out/css/"
-cp "$root/web/public/fonts/eb-garamond-latin-wght-normal.woff2" "$out/fonts/"
+cp "$root/web/public/fonts/eb-garamond-latin-wght-normal.woff2" "$root/site/eb-garamond-latin-wght-italic.woff2" "$out/fonts/"
 cp "$root/docs/assets/branding/diskette-wordmark-light.svg" "$root/docs/assets/branding/diskette-wordmark-dark.svg" \
   "$root/docs/assets/branding/social-preview.png" "$out/img/"
 for shot in board board-light board-dark board-retro-dark; do
