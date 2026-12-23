@@ -61,8 +61,8 @@
           <div class="install">
             <fieldset class="segments" data-install-switch hidden>
               <legend class="visually-hidden">Your system</legend>
-              <label><input type="radio" name="system" value="unix" checked /><span>Linux and macOS</span></label>
-              <label><input type="radio" name="system" value="windows" /><span>Windows</span></label>
+              <label><input type="radio" autocomplete="off" name="system" value="unix" checked /><span>Linux and macOS</span></label>
+              <label><input type="radio" autocomplete="off" name="system" value="windows" /><span>Windows</span></label>
             </fieldset>
             <div class="command" data-system="unix" data-copy>
               <p class="command-label">Linux and macOS</p>
@@ -78,17 +78,18 @@
         <div class="ticket" data-lane="in-progress">
           <fieldset class="lanes" disabled>
             <legend class="visually-hidden">Move ticket INK-0009 to a lane</legend>
-            <label class="lane-todo"><input type="radio" name="lane" value="todo" /><span>Todo</span></label>
+            <label class="lane-todo"><input type="radio" autocomplete="off" name="lane" value="todo" /><span>Todo</span></label>
             <label class="lane-in-progress"
-              ><input type="radio" name="lane" value="in-progress" checked /><span>In progress</span></label
+              ><input type="radio" autocomplete="off" name="lane" value="in-progress" checked /><span>In progress</span></label
             >
-            <label class="lane-review"><input type="radio" name="lane" value="review" /><span>Review</span></label>
-            <label class="lane-done"><input type="radio" name="lane" value="done" /><span>Done</span></label>
+            <label class="lane-review"><input type="radio" autocomplete="off" name="lane" value="review" /><span>Review</span></label>
+            <label class="lane-done"><input type="radio" autocomplete="off" name="lane" value="done" /><span>Done</span></label>
           </fieldset>
 
           <div class="track">
             <div class="card">
               <p class="card-top">
+                <!-- Lucide "bug", https://lucide.dev/icons/bug -->
                 <svg class="card-type" viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M12 20v-9" />
                   <path d="M14 7a4 4 0 0 1 4 4v3a6 6 0 0 1-12 0v-3a4 4 0 0 1 4-4z" />
@@ -109,6 +110,7 @@
               <p class="card-title">Note content disappears after a rename</p>
               <p><span class="card-label">editor</span></p>
               <p class="card-meta">
+                <!-- Lucide "diamond" (https://lucide.dev/icons/diamond) with the exclamation mark of "circle-alert" (https://lucide.dev/icons/circle-alert) -->
                 <svg class="card-priority" viewBox="0 0 24 24" aria-hidden="true">
                   <path
                     d="M2.7 10.3a2.41 2.41 0 0 0 0 3.41l7.59 7.59a2.41 2.41 0 0 0 3.41 0l7.59-7.59a2.41 2.41 0 0 0 0-3.41l-7.59-7.59a2.41 2.41 0 0 0-3.41 0Z"
@@ -150,13 +152,13 @@ Renaming a note in the sidebar sometimes empties its body.</code></pre>
       <section class="board" aria-labelledby="board-title">
         <svg class="bands" viewBox="0 0 1440 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
           <g transform="rotate(-8 720 400)">
-            <rect x="-400" y="288" width="2240" height="32" fill="#4c994f" />
-            <rect x="-400" y="320" width="2240" height="32" fill="#87bc46" />
-            <rect x="-400" y="352" width="2240" height="32" fill="#f9c327" />
-            <rect x="-400" y="384" width="2240" height="32" fill="#e07b29" />
-            <rect x="-400" y="416" width="2240" height="32" fill="#c5424d" />
-            <rect x="-400" y="448" width="2240" height="32" fill="#824983" />
-            <rect x="-400" y="480" width="2240" height="32" fill="#705393" />
+            <rect x="-400" y="288" width="2240" height="32" style="fill: var(--brand-band-1)" />
+            <rect x="-400" y="320" width="2240" height="32" style="fill: var(--brand-band-2)" />
+            <rect x="-400" y="352" width="2240" height="32" style="fill: var(--brand-band-3)" />
+            <rect x="-400" y="384" width="2240" height="32" style="fill: var(--brand-band-4)" />
+            <rect x="-400" y="416" width="2240" height="32" style="fill: var(--brand-band-5)" />
+            <rect x="-400" y="448" width="2240" height="32" style="fill: var(--brand-band-6)" />
+            <rect x="-400" y="480" width="2240" height="32" style="fill: var(--brand-band-7)" />
           </g>
         </svg>
         <div class="page-width board-head">
@@ -166,10 +168,10 @@ Renaming a note in the sidebar sometimes empties its body.</code></pre>
           </div>
           <fieldset class="segments" data-theme-switch hidden>
             <legend class="visually-hidden">Theme</legend>
-            <label><input type="radio" name="theme" value="light" /><span>Light</span></label>
-            <label><input type="radio" name="theme" value="dark" /><span>Dark</span></label>
-            <label><input type="radio" name="theme" value="retro-light" /><span>Retro Light</span></label>
-            <label><input type="radio" name="theme" value="retro-dark" /><span>Retro Dark</span></label>
+            <label><input type="radio" autocomplete="off" name="theme" value="light" /><span>Light</span></label>
+            <label><input type="radio" autocomplete="off" name="theme" value="dark" /><span>Dark</span></label>
+            <label><input type="radio" autocomplete="off" name="theme" value="retro-light" /><span>Retro Light</span></label>
+            <label><input type="radio" autocomplete="off" name="theme" value="retro-dark" /><span>Retro Dark</span></label>
           </fieldset>
         </div>
         <div class="page-width">
@@ -241,7 +243,7 @@ Renaming a note in the sidebar sometimes empties its body.</code></pre>
               With AI agents
             </h3>
             <p>
-              An agent joins the team under its own handle and connects with <code>diskette mcp</code>. Its changes are
+              An agent joins the team under its own handle and connects with <code>diskette mcp --as claude</code>. Its changes are
               files in git, so you can review them like any other.
             </p>
           </div>
@@ -255,6 +257,7 @@ Renaming a note in the sidebar sometimes empties its body.</code></pre>
             The <a href="https://github.com/lioneil/diskette#usage">documentation</a> covers sprints, teams, agents and
             every command.
           </p>
+          <p>If your shell can’t find <code>diskette</code>, add the folder the installer printed to your PATH.</p>
         </div>
         <ol>
           <li>

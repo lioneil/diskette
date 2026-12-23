@@ -579,7 +579,7 @@ pre {
   gap: 32px 48px;
   padding-block: 64px 96px;
 }
-.start h2 + p {
+.start h2 ~ p {
   margin-top: 12px;
 }
 .start ol {

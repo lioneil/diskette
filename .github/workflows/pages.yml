@@ -8,6 +8,7 @@ on:
       - site/**
       - .github/workflows/pages.yml
       - web/public/**
+      - web/src/components/icons/LICENSE
       - web/src/styles/imago-tokens.css
       - web/src/styles/retro-tokens.css
       - docs/assets/branding/**

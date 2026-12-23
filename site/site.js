@@ -10,8 +10,6 @@ const showLane = (lane) => {
   ticket.querySelector('[data-lane-name]').textContent = lane;
 };
 lanes.addEventListener('change', (event) => showLane(event.target.value));
-// A browser restores the chosen radio when the page is reloaded.
-showLane(lanes.querySelector(':checked').value);
 
 // The install command: one system at a time, the visitor's own first.
 const systems = document.querySelector('[data-install-switch]');
