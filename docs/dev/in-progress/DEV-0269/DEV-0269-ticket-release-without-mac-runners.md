@@ -58,7 +58,7 @@ There is no memory result for Apple silicon. The step before it, `scripts/tray-t
 - **The fork.** The tag `v1.12.3-diskette.5` has the port. Review found that the prototype's event monitor also caught right clicks, which the Objective-C one never did, so the monitor now takes left clicks only. Work on the main thread also has an autorelease pool of its own.
 - **The release.** Run 51417879013 of `release.yml`, started by hand, passed with no job on a Mac and made the six archives and `checksums.txt`. Its first attempt failed on Windows with the fault of DEV-0267.
 - **The checks.** Run 51417886755 of `ci.yml`, with the `macos` option on, passed on Linux, Windows and macOS. Its first attempt failed on Windows in `TestServeHostBeyondLoopbackWarns`. Run 51418039130, on a throwaway branch with an undefined function in `internal/cli/login_darwin.go`, failed in the Linux job at the step Vet for macOS.
-- **The clicks.** On Intel (run 51413589460) the menu of the final tray was on screen after each of 300 openings and gone after each close, and a right click opened it.
+- **The clicks.** On Intel and on Apple silicon (run 51413589460) the menu of the final tray was on screen after each of 300 openings and gone after each close, and a right click opened it.
 
 Memory over 300 openings, in runs 51412160232 and 51413589460. The prototype has the trace and lacks the two review fixes:
 
@@ -69,10 +69,9 @@ Memory over 300 openings, in runs 51412160232 and 51413589460. The prototype has
 | Final | Intel | 29,516 KB | 38,096 KB | 38,656 KB | 560 KB |
 | `v0.2.0` | Apple silicon | 59,680 KB | 67,232 KB | 67,712 KB | 480 KB |
 | Prototype | Apple silicon | 59,232 KB | 68,544 KB | 69,024 KB | 480 KB |
+| Final | Apple silicon | 58,928 KB | 68,016 KB | 68,256 KB | 240 KB |
 
-The final tray adds 560 KB on Intel, over the 500 KB limit. The cause is Go's heap, which fills with small temporary objects from the calls to Cocoa until the garbage collector runs. The prototype's trace shows it fall back to the same level each time: 975 KB and 976 KB on Intel, 972 KB and 967 KB on Apple silicon. The memory that Cocoa allocates is the same in both trays after 300 openings, 3,750 KB for `v0.2.0` and 3,742 KB for the final one. The ported tray therefore settles about 4 MB above `v0.2.0` and does not leak.
-
-The final tray has no result on Apple silicon yet: its job waited 15 minutes for a runner twice and got none.
+The final tray adds 560 KB on Intel, over the 500 KB limit. The cause is Go's heap, which fills with small temporary objects from the calls to Cocoa until the garbage collector runs. The prototype's trace shows it fall back to the same level each time: 975 KB and 976 KB on Intel, 972 KB and 967 KB on Apple silicon. The memory that Cocoa allocates is the same in both trays after 300 openings, 3,750 KB for `v0.2.0` and 3,742 KB for the final one. The ported tray therefore does not leak. After 300 openings it is about 4 MB above `v0.2.0` on Intel and 0.5 MB above it on Apple silicon.
 
 ### Out of Scope
 
