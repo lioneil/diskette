@@ -12,10 +12,11 @@ import (
 func (a *app) commentCmd() *cobra.Command {
 	var replyTo string
 	c := &cobra.Command{
-		Use:   `comment CODE "text"`,
-		Short: "Add a comment to a ticket",
-		Long:  "Writes the comment as a file in the ticket's comments folder, by the handle diskette whoami prints. Text of - reads the comment from stdin.",
-		Args:  args(2, `comment CODE "text" [--reply-to ID]`),
+		Use:     `comment CODE "text"`,
+		Short:   "Add a comment to a ticket",
+		Example: examples(`diskette comment DEV-0001 "Fixed the login form"`, "git log -1 --format=%B | diskette comment DEV-0001 -"),
+		Long:    "Writes the comment as a file in the ticket's comments folder, by the handle diskette whoami prints. Text of - reads the comment from stdin.",
+		Args:    args(2, `comment CODE "text" [--reply-to ID]`),
 
 		ValidArgsFunction: positional(completeTicket),
 		RunE: func(_ *cobra.Command, argv []string) error {

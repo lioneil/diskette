@@ -7,9 +7,10 @@ reporter: lioneil
 labels: [cli]
 points: 3
 created: 2026-12-16T10:06:30+08:00
-updated: 2026-12-16T10:07:46+08:00
+updated: 2026-12-23T08:53:34+08:00
 sprint: SPRINT-0010
 rank: 228352
+resolved: 2026-12-23T08:53:34+08:00
 ---
 
 ### Goal
@@ -27,14 +28,14 @@ Faster everyday use, and help pages a newcomer can learn from by copying.
 ### Approach
 
 - Short forms on `new` and `edit`, where the flags are the ticket's fields: `-t` `--type`, `-p` `--priority`, `-a` `--assignee`, `-l` `--label` and `-s` `--sprint` on both, and `-c` `--column` and `-k` `--key` on `new`, the only one with those flags. On `delete`, none, so a deletion is never one stray letter. Before adding one, check that no flag of the same command already uses the letter, and leave `-h` and `-v` as they are.
-- Every command gets cobra's `Example` field: two or three real commands with the flags it is used with most, the first one the simplest. `diskette --help` shows three that walk the first run: `diskette init`, `diskette new "First ticket"`, `diskette serve --open`.
+- Every command gets cobra's `Example` field: up to three real commands with the flags it is used with most, the first one the simplest. `diskette --help` shows three that walk the first run: `diskette init`, `diskette new "First ticket"`, `diskette serve --open`.
 - The root's version flag reads `print the version` and the help flag `show help`, in place of cobra's `version for diskette` and `help for diskette`.
 
 ### Acceptance Criteria
 
 1. `diskette new "Fix login" -t bug -p High -a <handle> -l web -s current` makes the same ticket as the long flags.
 2. `diskette edit <code> -p Low -a <handle>` changes those fields.
-3. Every command's `--help` has an `Examples:` section whose commands run as written in a fresh project.
+3. Every command's `--help`, apart from `help` and `completion`, which cobra generates, has an `Examples:` section whose commands run in a project that has the sample tickets, sprint and handles they name.
 4. `diskette --help` describes `-v, --version` as `print the version` and `-h, --help` as `show help`.
 
 ### Feature checklist

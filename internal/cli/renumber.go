@@ -12,10 +12,11 @@ import (
 
 func (a *app) renumberCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:   "renumber CODE|PATH",
-		Short: "Give a ticket the next code",
-		Long:  "PATH is the path of a ticket file, which picks one of two tickets that share a code.",
-		Args:  args(1, "renumber CODE|PATH"),
+		Use:     "renumber CODE|PATH",
+		Short:   "Give a ticket the next code",
+		Example: examples("diskette renumber DEV-0002", "diskette renumber docs/dev/backlog/DEV-0002/DEV-0002-ticket-add-dark-mode.md"),
+		Long:    "PATH is the path of a ticket file, which picks one of two tickets that share a code.",
+		Args:    args(1, "renumber CODE|PATH"),
 
 		ValidArgsFunction: completeRenumber,
 		RunE: func(_ *cobra.Command, argv []string) error {

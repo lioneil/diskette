@@ -24,10 +24,11 @@ var shellDoubleQuoted = strings.NewReplacer(`\`, `\\`, `"`, `\"`, `$`, `\$`, "`"
 
 func (a *app) whoamiCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:   "whoami [HANDLE]",
-		Short: "Print the handle this clone acts as, or set it",
-		Long:  "Without HANDLE, prints the handle this clone acts as and where it came from: the handle set for this clone, else the team member whose email is git's user.email or whose name is git's user.name, else a handle made from git's user.email or user.name, else one made from the machine login. A handle made from git or the login is never written to a file, and no ticket can be assigned to it until it is on the team. With HANDLE, which must be on the team, sets it in .diskette/local.yml, which git ignores.",
-		Args:  maxArgs(1, "whoami [HANDLE]"),
+		Use:     "whoami [HANDLE]",
+		Short:   "Print the handle this clone acts as, or set it",
+		Example: examples("diskette whoami", "diskette whoami mara"),
+		Long:    "Without HANDLE, prints the handle this clone acts as and where it came from: the handle set for this clone, else the team member whose email is git's user.email or whose name is git's user.name, else a handle made from git's user.email or user.name, else one made from the machine login. A handle made from git or the login is never written to a file, and no ticket can be assigned to it until it is on the team. With HANDLE, which must be on the team, sets it in .diskette/local.yml, which git ignores.",
+		Args:    maxArgs(1, "whoami [HANDLE]"),
 
 		ValidArgsFunction: positional(completeHandle),
 		RunE: func(_ *cobra.Command, argv []string) error {

@@ -198,10 +198,11 @@ type servedFolder struct {
 func (a *app) boardsCmd() *cobra.Command {
 	var all bool
 	c := &cobra.Command{
-		Use:   "boards",
-		Short: "List the boards running on this machine",
-		Long:  "Lists the boards started by diskette serve or diskette up, from any folder. A board that is gone is dropped from the list. A board that is running but did not answer in time shows not answering where its start time would be, and has the status not answering in JSON. With --all it also lists the folders served before that no board runs, the ones the tray offers to start, with not running where the start time would be.",
-		Args:  args(0, "boards"),
+		Use:     "boards",
+		Short:   "List the boards running on this machine",
+		Example: examples("diskette boards", "diskette boards --all"),
+		Long:    "Lists the boards started by diskette serve or diskette up, from any folder. A board that is gone is dropped from the list. A board that is running but did not answer in time shows not answering where its start time would be, and has the status not answering in JSON. With --all it also lists the folders served before that no board runs, the ones the tray offers to start, with not running where the start time would be.",
+		Args:    args(0, "boards"),
 		RunE: func(*cobra.Command, []string) error {
 			db, _, err := openBoards()
 			if err != nil {
@@ -289,10 +290,11 @@ func currentProject(hint string) (string, error) {
 func (a *app) downCmd() *cobra.Command {
 	var all bool
 	c := &cobra.Command{
-		Use:   "down [PORT|FOLDER]",
-		Short: "Stop boards started by up or serve",
-		Long:  "Stops the board of this project, the board on a port, or the board of a folder, the way Ctrl+C stops diskette serve. --all stops every running board. A board that does not stop within 5 seconds is killed.",
-		Args:  maxArgs(1, "down [PORT|FOLDER] [--all]"),
+		Use:     "down [PORT|FOLDER]",
+		Short:   "Stop boards started by up or serve",
+		Example: examples("diskette down", "diskette down 7700", "diskette down --all"),
+		Long:    "Stops the board of this project, the board on a port, or the board of a folder, the way Ctrl+C stops diskette serve. --all stops every running board. A board that does not stop within 5 seconds is killed.",
+		Args:    maxArgs(1, "down [PORT|FOLDER] [--all]"),
 
 		ValidArgsFunction: positional(completeFolder),
 		RunE: func(_ *cobra.Command, argv []string) error {
@@ -383,9 +385,10 @@ func (a *app) downCmd() *cobra.Command {
 
 func (a *app) forgetCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:   "forget [FOLDER...]",
-		Short: "Remove folders from the list the tray offers to start",
-		Long:  "Removes folders from the list of folders served before, which the tray offers to start, or this project's folder when none is named. Every folder is checked before any is removed: a folder whose board is running, or that is not in the list, is refused and nothing is removed. diskette boards --all lists the folders.",
+		Use:     "forget [FOLDER...]",
+		Short:   "Remove folders from the list the tray offers to start",
+		Example: examples("diskette forget", "diskette forget ~/projects/shop"),
+		Long:    "Removes folders from the list of folders served before, which the tray offers to start, or this project's folder when none is named. Every folder is checked before any is removed: a folder whose board is running, or that is not in the list, is refused and nothing is removed. diskette boards --all lists the folders.",
 
 		ValidArgsFunction: completeFolder,
 		RunE: func(_ *cobra.Command, argv []string) error {

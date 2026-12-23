@@ -14,9 +14,10 @@ import (
 func (a *app) reindexCmd() *cobra.Command {
 	var force bool
 	c := &cobra.Command{
-		Use:   "reindex",
-		Short: "Rebuild the index from the ticket files",
-		Args:  args(0, "reindex [--force]"),
+		Use:     "reindex",
+		Short:   "Rebuild the index from the ticket files",
+		Example: examples("diskette reindex", "diskette reindex --force"),
+		Args:    args(0, "reindex [--force]"),
 		RunE: func(*cobra.Command, []string) error {
 			if !force {
 				if a.json {

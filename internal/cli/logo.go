@@ -34,9 +34,18 @@ func (a *app) logo() {
 	if a.json {
 		return
 	}
-	color, width := terminal(a.stdout)
+	if text := logoText(a.stdout); text != "" {
+		_, _ = io.WriteString(a.stdout, text)
+		a.badged = true
+	}
+}
+
+// logoText is the rainbow logo and a blank line under it, or empty when w is not a terminal that takes color and is
+// wide enough.
+func logoText(w io.Writer) string {
+	color, width := terminal(w)
 	if !color || (width > 0 && width < logoWidth) {
-		return
+		return ""
 	}
 	colorterm := os.Getenv("COLORTERM")
 	truecolor := colorterm == "truecolor" || colorterm == "24bit"
@@ -51,8 +60,7 @@ func (a *app) logo() {
 		b.WriteString(fg(logoColors[r*(len(logoColors)-1)/(len(logoWord)-1)]) + word + reset + "\n")
 	}
 	b.WriteString("\n")
-	_, _ = io.WriteString(a.stdout, b.String())
-	a.badged = true
+	return b.String()
 }
 
 // nearestXterm returns the index in the 256-color palette closest to c, from the 6x6x6 cube and the 24 grays.

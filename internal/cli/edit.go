@@ -19,9 +19,10 @@ func (a *app) editCmd() *cobra.Command {
 	var labels []string
 	var e domain.Edit
 	c := &cobra.Command{
-		Use:   "edit CODE",
-		Short: "Change a ticket's fields or body",
-		Args:  args(1, "edit CODE [flags]"),
+		Use:     "edit CODE",
+		Short:   "Change a ticket's fields or body",
+		Example: examples("diskette edit DEV-0001 -p High", "diskette edit DEV-0001 -a mara -s current", `diskette edit DEV-0001 --title "Fix the login form" --points 3`),
+		Args:    args(1, "edit CODE [flags]"),
 
 		ValidArgsFunction: positional(completeTicket),
 		RunE: func(c *cobra.Command, argv []string) error {
@@ -101,15 +102,15 @@ func (a *app) editCmd() *cobra.Command {
 	}
 	f := c.Flags()
 	f.StringVar(&title, "title", "", "new title")
-	f.StringVar(&typ, "type", "", "feature, task, bug or epic")
-	f.StringVar(&priority, "priority", "", "Critical, High, Medium, Low or Trivial")
-	f.StringVar(&assignee, "assignee", "", "team handle, or empty to clear")
+	f.StringVarP(&typ, "type", "t", "", "feature, task, bug or epic")
+	f.StringVarP(&priority, "priority", "p", "", "Critical, High, Medium, Low or Trivial")
+	f.StringVarP(&assignee, "assignee", "a", "", "team handle, or empty to clear")
 	f.StringVar(&points, "points", "", "story points, or empty to clear")
 	f.IntVar(&position, "position", 0, "0-based place in the ticket's sprint, or in the backlog when it has no sprint; epics are not counted")
 	f.StringVar(&due, "due", "", "due date, YYYY-MM-DD, or empty to clear")
 	f.StringVar(&parent, "parent", "", "code of the parent epic, or empty to clear")
-	f.StringVar(&sprint, "sprint", "", "sprint code, current for the active sprint, or empty to clear; an epic cannot join one")
-	f.StringArrayVar(&labels, "label", nil, "label (repeatable); replaces the labels, and --label \"\" clears them")
+	f.StringVarP(&sprint, "sprint", "s", "", "sprint code, current for the active sprint, or empty to clear; an epic cannot join one")
+	f.StringArrayVarP(&labels, "label", "l", nil, "label (repeatable); replaces the labels, and --label \"\" clears them")
 	f.StringVar(&body, "body", "", "new body text, or - to read it from stdin")
 	f.StringVar(&bodyFile, "body-file", "", "read the new body from a file")
 	f.StringVar(&e.ExpectedHash, "expected-hash", "", "refuse the edit unless the file still has this hash")

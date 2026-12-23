@@ -10,15 +10,17 @@ import (
 
 func (a *app) teamCmd() *cobra.Command {
 	team := &cobra.Command{
-		Use:   "team",
-		Short: "List the team or add to it",
-		Args:  args(0, "team list | team add HANDLE"),
-		RunE:  func(c *cobra.Command, _ []string) error { return c.Help() },
+		Use:     "team",
+		Short:   "List the team or add to it",
+		Example: examples("diskette team list", `diskette team add mara --name "Mara Silva"`),
+		Args:    args(0, "team list | team add HANDLE"),
+		RunE:    func(c *cobra.Command, _ []string) error { return c.Help() },
 	}
 	team.AddCommand(&cobra.Command{
-		Use:   "list",
-		Short: "List the people and agents on the team",
-		Args:  args(0, "team list"),
+		Use:     "list",
+		Short:   "List the people and agents on the team",
+		Example: examples("diskette team list"),
+		Args:    args(0, "team list"),
 		RunE: func(*cobra.Command, []string) error {
 			s, err := a.service()
 			if err != nil {
@@ -39,9 +41,10 @@ func (a *app) teamCmd() *cobra.Command {
 	var m api.Member
 	var agent bool
 	add := &cobra.Command{
-		Use:   "add HANDLE",
-		Short: "Add a person or agent to the team",
-		Args:  args(1, `team add HANDLE [--name "Name"] [--email EMAIL] [--agent]`),
+		Use:     "add HANDLE",
+		Short:   "Add a person or agent to the team",
+		Example: examples(`diskette team add mara --name "Mara Silva"`, "diskette team add claude --agent --name Claude"),
+		Args:    args(1, `team add HANDLE [--name "Name"] [--email EMAIL] [--agent]`),
 		RunE: func(_ *cobra.Command, argv []string) error {
 			m.Handle = argv[0]
 			if agent {

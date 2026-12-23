@@ -8,9 +8,10 @@ import (
 
 func (a *app) findCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:   "find CODE",
-		Short: "Print a ticket's column and path",
-		Args:  args(1, "find CODE"),
+		Use:     "find CODE",
+		Short:   "Print a ticket's column and path",
+		Example: examples("diskette find DEV-0001"),
+		Args:    args(1, "find CODE"),
 
 		ValidArgsFunction: positional(completeTicket),
 		RunE: func(_ *cobra.Command, argv []string) error {

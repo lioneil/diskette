@@ -14,10 +14,11 @@ import (
 func (a *app) initCmd() *cobra.Command {
 	var key, name string
 	c := &cobra.Command{
-		Use:   "init [--key KEY] [--name NAME]",
-		Short: "Make the current folder a diskette project",
-		Long:  "Make the current folder a diskette project. Without --key, the key is the first letter of each word of the folder's name, or the first three characters of a one-word name, and DEV when that is not a valid key. In a git repository it also sets up the merge driver that resolves .diskette/sequence to the larger counter of each key.",
-		Args:  args(0, "init [--key KEY] [--name NAME]"),
+		Use:     "init [--key KEY] [--name NAME]",
+		Short:   "Make the current folder a diskette project",
+		Example: examples("diskette init", `diskette init --key DEV --name "My shop"`),
+		Long:    "Make the current folder a diskette project. Without --key, the key is the first letter of each word of the folder's name, or the first three characters of a one-word name, and DEV when that is not a valid key. In a git repository it also sets up the merge driver that resolves .diskette/sequence to the larger counter of each key.",
+		Args:    args(0, "init [--key KEY] [--name NAME]"),
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			wd, err := os.Getwd()
 			if err != nil {
