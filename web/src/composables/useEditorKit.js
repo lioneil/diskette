@@ -139,7 +139,7 @@ const starterKit = () =>
 
 const extensions = () => [
   ...starterKit(),
-  TableKit,
+  TableKit.configure({ table: { renderWrapper: true } }),
   TaskList,
   TaskItem.configure({ nested: true }),
   Hint,

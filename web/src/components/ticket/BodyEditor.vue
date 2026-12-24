@@ -466,9 +466,14 @@ const conflicted = computed(() => session.state.value === 'conflict');
   background: var(--accent-soft);
 }
 /* Tables, quotes and dividers read the same in the editor as in the rendered description */
-.body-editor-visual :deep(table) {
-  border-collapse: collapse;
+/* Tiptap wraps each table in a div, which scrolls a wide one sideways */
+.body-editor-visual :deep(div:has(> table)) {
   margin: 0 0 10px;
+  overflow-x: auto;
+}
+.body-editor-visual :deep(table) {
+  width: 100%;
+  border-collapse: collapse;
   font-size: var(--fs-md);
 }
 .body-editor-visual :deep(th),
@@ -476,6 +481,7 @@ const conflicted = computed(() => session.state.value === 'conflict');
   border: 1px solid var(--border-strong);
   padding: 4px 10px;
   text-align: left;
+  overflow-wrap: break-word;
 }
 .body-editor-visual :deep(th) {
   background: var(--surface-2);
