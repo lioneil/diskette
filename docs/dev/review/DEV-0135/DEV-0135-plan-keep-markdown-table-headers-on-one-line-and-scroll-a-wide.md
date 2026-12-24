@@ -25,7 +25,7 @@
   - Reuse: `SlideGroup.vue`, as `TicketBreadcrumbs.vue` uses it.
   - Classes: the box is reached as `div:has(> table)`, because `.tableWrapper` is Tiptap's name and `local/class-name-prefix` would need an exception for it.
 - Modify: `web/src/composables/useBodyEditor.js`: `showTool` scrolls a focused tool into view.
-- Modify: `web/src/components/containers/SlideGroup.vue`: the scroller takes `tabindex="-1"`, and its padding leaves room for the focus ring.
+- Modify: `web/src/components/containers/SlideGroup.vue`: the scroller takes `tabindex="-1"`, its padding leaves room for the focus ring, and its fades reach the scroller's edge.
   - Shared defaults: `TicketBreadcrumbs.vue` is the other caller; its row keeps its size.
 - Modify: `web/src/composables/useFocusTrap.js`: a Tab stop the browser makes inside the container counts as inside.
   - Shared defaults: the ticket drawer, `Modal`, the Epics sheet and the sprint sheet use it.
@@ -81,6 +81,7 @@ N/A: the User Testing Guide covers both.
 
 ## User Testing Guide
 
+*Rehearsed 2026-12-24: driven once, 3 steps corrected and re-driven.*
 *Needs you: starting the server (Walkthrough step 1).*
 
 ### Setup
@@ -103,11 +104,11 @@ Already run. `/tmp/tables-demo` holds a board with two tickets, and `diskette` i
 6. Drag the drawer's left edge until the first table fits. Expect its scroll bar to go away.
 7. Make the drawer narrow again and click the text "Text between the tables." Expect the editor to open with the wide table inside its frame.
 8. Type a word in that line and press Save. Expect the word in the text and both tables unchanged.
-9. Open the editor again. Expect the toolbar on one row, with the last tools faded beside the Visual and Markdown switcher.
-10. Press Shift+Tab until a tool has the focus ring, then press Right until the last tool. Expect each tool to scroll fully into view.
-11. Click the Markdown switcher, then press Tab three times. Expect the focus on the source, then Cancel, then Save. Press Cancel.
+9. Click the same text again to open the editor. Expect the toolbar on one row, with the last tools faded beside the Visual and Markdown switcher.
+10. Press Shift+Tab until a tool has the focus ring, then press Right until Divider. Expect each tool to scroll fully into view. Undo and Redo are off until something is typed, so the arrows skip them.
+11. Click the Markdown switcher. Expect the focus on the source. Press Tab twice, and expect the focus on Cancel, then Save. Press Cancel.
 12. Open http://127.0.0.1:7795/board/TB-0002. Press Tab until the wide code block has the focus ring, then once more. Expect the focus on the link under it.
-13. Make the window about 390 px wide and open http://127.0.0.1:7795/board/TB-0001. Expect the table to scroll in its box and the page not to scroll sideways.
+13. Press F12, then Ctrl+Shift+M, set the width to 390, and open http://127.0.0.1:7795/board/TB-0001. Expect the table to scroll in its box and the page not to scroll sideways.
 
 ### Cleanup
 

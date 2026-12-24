@@ -6,7 +6,7 @@ reporter: lioneil
 labels: [web, Quality of Life]
 points: 3
 created: 2026-11-06T16:41:40+08:00
-updated: 2026-12-24T18:34:49+08:00
+updated: 2026-12-24T18:40:07+08:00
 rank: 19076
 sprint: SPRINT-0011
 ---
@@ -27,12 +27,12 @@ As someone reading a ticket, comment or document with a table, I want its header
 
 ### Acceptance Criteria
 
-1. [ ] **Given** a Markdown table in a ticket description, a comment or a document, **then** every header cell (`th`) shows its text on one line.
-2. [ ] Body cells (`td`) wrap at word boundaries only; a single word longer than its cell, such as a long path or URL, may still break.
-3. [ ] **Given** a table wider than the column it is in, **then** the table scrolls sideways inside its own box, and the drawer, the reading margin and the page do not scroll sideways.
-4. [ ] **Given** a table narrower than its column, **then** it looks as it does today, with no scroll bar.
-5. [ ] The scrolling table can be reached and scrolled from the keyboard: it is focusable, shows the focus ring, and Left and Right scroll it.
-6. [ ] The description editor's Visual mode shows tables the same way: headers on one line, and a wide table scrolls sideways inside the editor.
+1. [x] **Given** a Markdown table in a ticket description, a comment or a document, **then** every header cell (`th`) shows its text on one line.
+2. [x] Body cells (`td`) wrap at word boundaries only; a single word longer than its cell, such as a long path or URL, may still break.
+3. [x] **Given** a table wider than the column it is in, **then** the table scrolls sideways inside its own box, and the drawer, the reading margin and the page do not scroll sideways.
+4. [x] **Given** a table narrower than its column, **then** it looks as it does today, with no scroll bar.
+5. [x] The scrolling table can be reached and scrolled from the keyboard: it is focusable, shows the focus ring, and Left and Right scroll it.
+6. [x] The description editor's Visual mode shows tables the same way: headers on one line, and a wide table scrolls sideways inside the editor.
 7. [x] The mockup at `progress/mockup/` is approved before the change is built.
 
 ### Feature checklist
@@ -101,3 +101,5 @@ None: no help text, README or wiki page describes table rendering.
 - Related: DEV-0049 (documents in the reading margin), where a wide table is narrowest.
 - Since DEV-0118 the headers stay on one line and each rendered table has a scroll box. The `.dk-md` names in this ticket are now `.markdown` in `Markdown.vue` and `.body-editor-prose` in `BodyEditor.vue`. The spec lists what is left.
 - Mockup approved 2026-12-24: long paths break at hyphens only.
+- Added 2026-12-24 at the user's request: the description editor's toolbar stays on one row, and its tools scroll beside the Visual and Markdown switcher.
+- Fixed with it: Tab went back to the top of the drawer after a wide code block, in `useFocusTrap.js`.
