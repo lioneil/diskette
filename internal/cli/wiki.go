@@ -14,7 +14,7 @@ func (a *app) wikiCmd() *cobra.Command {
 		Use:     "wiki",
 		Short:   "Read the wiki pages under docs/wiki",
 		Example: examples("diskette wiki list", "diskette wiki show coding/home"),
-		Long:    "The pages are the Markdown files under docs/wiki. PAGE is a file's path under that folder with / and without .md, such as coding/home. The names home, sidebar and footer at the top of docs/wiki are reserved for the wiki's home page, sidebar and footer.",
+		Long:    "The pages are the Markdown files under docs/wiki. PAGE is a file's path under that folder with / and without .md, such as coding/home. Files and folders whose names start with a dot are not pages. The names home, sidebar and footer at the top of docs/wiki are reserved for the wiki's home page, sidebar and footer.",
 		Args:    args(0, "wiki list|show"),
 		RunE:    func(c *cobra.Command, _ []string) error { return c.Help() },
 	}

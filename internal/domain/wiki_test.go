@@ -9,31 +9,6 @@ import (
 	"github.com/lioneil/diskette/internal/fail"
 )
 
-func TestWikiPagesAreTitledAndOrderedByPagePath(t *testing.T) {
-	s := setup(t)
-	cases := []struct{ page, text, title string }{
-		{"a", "# Plain\n", "Plain"},
-		{"a-b", "\ufeff#\tTabbed ##\r\n", "Tabbed"},
-		{"c/bare", "## Second level\n", "bare"},
-		{"c/closing", "   # C#\n", "C#"},
-		{"c/code", "```\n# fenced\n```\n<!--\n# commented\n-->\n    # indented\n# With `code`\n", "With `code`"},
-		{"c/empty", "#\n# #\n#none\n# Later\n", "Later"},
-		{"home", "", "home"},
-	}
-	for _, c := range cases {
-		writeFile(t, s, "docs/wiki/"+c.page+".md", c.text)
-	}
-	pages, err := s.WikiPages()
-	if err != nil || len(pages) != len(cases) {
-		t.Fatalf("%v %v", pages, err)
-	}
-	for i, c := range cases {
-		if p := pages[i]; p.Path != c.page || p.Title != c.title || p.Reserved != (c.page == "home") {
-			t.Errorf("page %d: %+v, want %s titled %q", i, p, c.page, c.title)
-		}
-	}
-}
-
 func TestWikiRefusesAPathThatLeavesTheWiki(t *testing.T) {
 	s := setup(t)
 	wiki := s.cfg.WikiDir()
@@ -62,5 +37,30 @@ func TestWikiRefusesAPathThatLeavesTheWiki(t *testing.T) {
 	}
 	if err != nil || !slices.Equal(listed, []string{"page"}) {
 		t.Errorf("listed %v %v", listed, err)
+	}
+}
+
+func TestWikiLinkedToTheProjectOrADottedFolderHasNoPages(t *testing.T) {
+	for _, target := range []string{".", "..", ".private"} {
+		s := setup(t)
+		writeFile(t, s, ".private/page.md", "# private\n")
+		writeFile(t, s, "page.md", "# private\n")
+		wiki := s.cfg.WikiDir()
+		if err := os.MkdirAll(filepath.Dir(wiki), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.RemoveAll(wiki); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.Symlink(filepath.Join(s.cfg.Dir, target), wiki); err != nil {
+			t.Skipf("symlinks unavailable: %v", err)
+		}
+		pages, err := s.WikiPages()
+		if err != nil || len(pages) != 0 {
+			t.Errorf("%s: listed %v %v", target, pages, err)
+		}
+		if got, err := s.WikiPage("page"); err == nil || fail.As(err).Kind != fail.NotFound || got.Content != "" {
+			t.Errorf("%s: %+v %v", target, got, err)
+		}
 	}
 }

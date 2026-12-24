@@ -21,29 +21,17 @@ import (
 // The pages of the wiki are the Markdown files under docs/wiki, read from the files on every call so a change made in
 // an editor is seen at once. A page path is the file's path under that folder, with / and without .md.
 
-// WikiPages lists the pages that can be read, in page path order.
+// WikiPages lists the pages, in page path order. A page that cannot be read is left out, so that one bad file never hides
+// the rest.
 func (s *Service) WikiPages() ([]api.WikiPage, error) {
+	paths, err := s.pagePaths()
+	if err != nil {
+		return nil, err
+	}
 	out := []api.WikiPage{}
-	// The walk does not follow a root that is itself a symlink, so it starts at the folder the link names.
-	wiki, _, err := resolve(s.cfg.WikiDir())
-	if errors.Is(err, fs.ErrNotExist) {
-		return out, nil
-	}
-	if err != nil {
-		return nil, err
-	}
-	files, err := mdlink.Files(wiki)
-	if err != nil {
-		return nil, err
-	}
-	for _, file := range files {
-		rel, err := filepath.Rel(wiki, file)
-		if err != nil {
-			return nil, err
-		}
-		p, err := s.readPage(strings.TrimSuffix(filepath.ToSlash(rel), ".md"))
-		// A file no page path can name is left out, as is one that vanished since the walk.
-		if errors.Is(err, fs.ErrNotExist) || err != nil && fail.As(err).Kind == fail.Validation {
+	for _, page := range paths {
+		p, err := s.readPage(page)
+		if errors.Is(err, fs.ErrNotExist) || errors.Is(err, fs.ErrPermission) || err != nil && fail.As(err).Kind == fail.Validation {
 			continue
 		}
 		if err != nil {
@@ -51,28 +39,68 @@ func (s *Service) WikiPages() ([]api.WikiPage, error) {
 		}
 		out = append(out, p.WikiPage)
 	}
-	// The files are in file path order, where a-b.md comes before a.md.
-	slices.SortFunc(out, func(a, b api.WikiPage) int { return strings.Compare(a.Path, b.Path) })
 	return out, nil
 }
 
 // WikiPage reads one page with its text and the hash of its bytes.
 func (s *Service) WikiPage(page string) (api.WikiContent, error) {
 	p, err := s.readPage(page)
-	if !errors.Is(err, fs.ErrNotExist) {
-		return p, err
+	if err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return api.WikiContent{}, err
 	}
-	// The hint only helps, so a listing that fails leaves the page not found.
-	pages, _ := s.WikiPages()
-	paths := make([]string, len(pages))
-	for i, other := range pages {
-		paths[i] = other.Path
+	paths, listErr := s.pagePaths()
+	if listErr != nil {
+		return api.WikiContent{}, listErr
+	}
+	// A disk that ignores case opens home.md for HOME, and a symlinked folder gives its pages a second path. Only the
+	// path the walk finds names the page, so each page has one.
+	if err == nil && slices.Contains(paths, page) {
+		return p, nil
 	}
 	hint := fail.Suggest(page, paths)
 	if hint == "" {
 		hint = "run diskette wiki list"
 	}
 	return api.WikiContent{}, fail.New(fail.NotFound, "Page not found: "+page, hint)
+}
+
+// pagePaths walks the wiki for the paths of its Markdown files, sorted. It enters no dotted folder and no symlinked
+// one, and passes over a folder it may not read.
+func (s *Service) pagePaths() ([]string, error) {
+	wiki, err := s.wikiRoot()
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	var out []string
+	err = filepath.WalkDir(wiki, func(name string, d fs.DirEntry, err error) error {
+		if err != nil {
+			if name != wiki && (errors.Is(err, fs.ErrPermission) || errors.Is(err, fs.ErrNotExist)) {
+				return nil
+			}
+			return err
+		}
+		if name != wiki && strings.HasPrefix(d.Name(), ".") {
+			if d.IsDir() {
+				return filepath.SkipDir
+			}
+			return nil
+		}
+		if d.IsDir() || !strings.HasSuffix(d.Name(), ".md") {
+			return nil
+		}
+		rel, err := filepath.Rel(wiki, name)
+		if err != nil {
+			return err
+		}
+		out = append(out, strings.TrimSuffix(filepath.ToSlash(rel), ".md"))
+		return nil
+	})
+	// The walk is in file path order, where a-b.md comes before a.md.
+	slices.Sort(out)
+	return out, err
 }
 
 // readPage reads a page. Its error is fs.ErrNotExist when there is no such page.
@@ -110,7 +138,7 @@ func (s *Service) wikiFile(page string) (string, fs.FileInfo, error) {
 	if err != nil || strings.Contains(page, `\`) || dotted(page) {
 		return "", nil, refused
 	}
-	wiki, _, err := resolve(s.cfg.WikiDir())
+	wiki, err := s.wikiRoot()
 	if err != nil {
 		return "", nil, err
 	}
@@ -129,20 +157,40 @@ func (s *Service) wikiFile(page string) (string, fs.FileInfo, error) {
 	return file, info, nil
 }
 
+// wikiRoot is the folder docs/wiki is, with its symlinks followed. A link to the project folder, to a folder holding it or
+// to a dotted folder in it would show files that are no pages, such as the ones in .diskette, so it counts as no wiki.
+func (s *Service) wikiRoot() (string, error) {
+	wiki, _, err := resolve(s.cfg.WikiDir())
+	if err != nil {
+		return "", err
+	}
+	project, err := filepath.EvalSymlinks(s.cfg.Dir)
+	if err != nil {
+		return "", err
+	}
+	if up, err := filepath.Rel(wiki, project); err == nil && filepath.IsLocal(up) {
+		return "", fs.ErrNotExist
+	}
+	if in, err := filepath.Rel(project, wiki); err == nil && filepath.IsLocal(in) && dotted(filepath.ToSlash(in)) {
+		return "", fs.ErrNotExist
+	}
+	return wiki, nil
+}
+
 // resolve follows the symlinks of name and describes what it reaches, without opening it. Its error is fs.ErrNotExist
 // when name reaches nothing.
 func resolve(name string) (string, fs.FileInfo, error) {
 	info, err := os.Stat(name)
-	if err == nil {
-		name, err = filepath.EvalSymlinks(name)
-	}
 	if err != nil {
 		if unreachable(err) {
 			err = fs.ErrNotExist
 		}
 		return "", nil, err
 	}
-	return name, info, nil
+	// EvalSymlinks fails below a Windows junction that Stat can follow. That error is returned as it is, so the wiki of a
+	// project reached through one never looks empty.
+	name, err = filepath.EvalSymlinks(name)
+	return name, info, err
 }
 
 // unreachable reports whether err says a path names nothing: a missing file, a path through a file, a symlink loop or
