@@ -1,0 +1,54 @@
+<script setup>
+import Block from '@/components/containers/Block.vue';
+import Sheet from '@/components/containers/Sheet.vue';
+import Divider from '@/components/display/Divider.vue';
+import Markdown from '@/components/document/Markdown.vue';
+import WikiPageTree from '@/components/wiki/WikiPageTree.vue';
+import { useWikiLinks } from '@/composables/useWikiLinks.js';
+import { useWikiRail } from '@/composables/useWikiRail.js';
+
+/** The wiki's own sidebar page, where it has one, above the tree of every page. */
+
+/**
+ * `pick` is sent when a row of the tree has opened its page, and `escape` when Escape was pressed in the tree.
+ *
+ * @type {{
+ *   (e: 'pick'): void,
+ *   (e: 'escape'): void,
+ * }}
+ */
+const emit = defineEmits(['pick', 'escape']);
+
+const { sidebar } = useWikiRail();
+const { root, paths } = useWikiLinks();
+</script>
+
+<template>
+  <Sheet aria-label="Wiki pages" border="e" class="wiki-rail" tag="nav">
+    <template v-if="sidebar && paths">
+      <Block class="wiki-rail-sidebar">
+        <Markdown :pages="paths" :root="root" :source="sidebar.content" path="docs/wiki/sidebar.md" size="small" />
+      </Block>
+      <Divider class="wiki-rail-divider" />
+    </template>
+    <WikiPageTree @escape="emit('escape')" @pick="emit('pick')" />
+  </Sheet>
+</template>
+
+<style scoped>
+.wiki-rail {
+  flex-shrink: 0;
+  width: 240px;
+  overflow-y: auto;
+  padding: 14px 8px 24px;
+  box-sizing: border-box;
+}
+
+.wiki-rail-sidebar {
+  padding: 0 8px 12px;
+}
+
+.wiki-rail-divider {
+  margin-bottom: 8px;
+}
+</style>

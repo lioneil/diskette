@@ -1,0 +1,42 @@
+<script setup>
+import List from '@/components/containers/List.vue';
+import WikiPageTreeRow from '@/components/wiki/WikiPageTreeRow.vue';
+import { useWikiTree } from '@/composables/useWikiTree.js';
+
+/** The tree of every page of the wiki, which is one Tab stop with the arrow keys moving inside it. */
+
+/**
+ * `pick` is sent when a row has opened its page, and `escape` when Escape was pressed in the tree.
+ *
+ * @type {{
+ *   (e: 'pick'): void,
+ *   (e: 'escape'): void,
+ * }}
+ */
+const emit = defineEmits(['pick', 'escape']);
+
+const { childrenOf, onClick, onKeydown, onFocusin } = useWikiTree(
+  () => emit('pick'),
+  () => emit('escape'),
+);
+</script>
+
+<template>
+  <List
+    aria-label="Pages"
+    class="wiki-page-tree"
+    gap="none"
+    role="tree"
+    @click="onClick"
+    @focusin="onFocusin"
+    @keydown="onKeydown"
+  >
+    <WikiPageTreeRow v-for="row in childrenOf('')" :key="row.key" :row="row" />
+  </List>
+</template>
+
+<style scoped>
+.wiki-page-tree {
+  gap: 2px;
+}
+</style>

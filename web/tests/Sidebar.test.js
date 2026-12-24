@@ -66,7 +66,7 @@ describe('Sidebar', () => {
   it('links Tickets after Planning and marks it current on /tickets and /tickets/DEV-0042', async () => {
     await mount('/tickets');
     const links = [...root.querySelectorAll('nav[aria-label="Views"] a')].map((a) => a.getAttribute('href'));
-    expect(links).toEqual(['/board', '/planning', '/tickets']);
+    expect(links).toEqual(['/board', '/planning', '/tickets', '/wiki']);
     expect(root.querySelector('a[href="/tickets"]').getAttribute('aria-current')).toBe('page');
     expect(root.querySelector('a[href="/planning"]').getAttribute('aria-current')).toBeNull();
     app.unmount();
@@ -78,7 +78,7 @@ describe('Sidebar', () => {
   it('leaves out the Planning row while sprints are off', async () => {
     await mount('/board', { sprints: false });
     const links = [...root.querySelectorAll('nav[aria-label="Views"] a')].map((a) => a.getAttribute('href'));
-    expect(links).toEqual(['/board', '/tickets']);
+    expect(links).toEqual(['/board', '/tickets', '/wiki']);
   });
 
   it("names each view's shortcut in its row's title", async () => {
@@ -87,6 +87,7 @@ describe('Sidebar', () => {
     expect(title('/board')).toBe('Board (G then B)');
     expect(title('/planning')).toBe('Planning (G then P)');
     expect(title('/tickets')).toBe('Tickets (G then T)');
+    expect(title('/wiki')).toBe('Wiki (G then W)');
     expect(root.querySelector('[aria-disabled="true"]').getAttribute('title')).toBe('Comes with sprint planning');
   });
 

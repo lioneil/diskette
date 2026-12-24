@@ -120,7 +120,7 @@ describe('the shortcut table', () => {
   it('leaves out the sprint rows while sprints are off', () => {
     const groups = visibleGroups(true, false);
     expect(groups.map((g) => g.title)).toEqual(['On the board', 'Go to', 'Selection', 'In the ticket drawer']);
-    expect(groups[1].rows.map((r) => r.label)).toEqual(['Open Tickets', 'Open the board']);
+    expect(groups[1].rows.map((r) => r.label)).toEqual(['Open Tickets', 'Open the board', 'Open the wiki']);
     expect(groups[3].rows.map((r) => r.label)).not.toContain('Change the sprint');
   });
 
@@ -190,6 +190,7 @@ describe('the Go to and Planning page groups', () => {
       ['G', 'then', 'P'],
       ['G', 'then', 'T'],
       ['G', 'then', 'B'],
+      ['G', 'then', 'W'],
     ]);
     expect(findRow('planning', key('n'))?.action).toBe('planSprint');
     expect(visibleGroups(true)[2].rows.map((r) => r.keys)).toEqual([
