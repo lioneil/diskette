@@ -8,8 +8,10 @@ The Markdown files under `docs/wiki/` become pages: `diskette wiki list` and `di
 - **The list and the page share their fields.** `WikiContent` embeds `WikiPage` and adds `hash` and `content`, so a page read alone also has its title, its modified time and its `reserved` flag, which the board's page header needs.
 - **The modified time is the file's, in the field `updated`.** It is written as `modified` in `internal/domain/sprints.go` writes it. Git history was rejected: it is slow for a whole list and knows nothing of an unsaved edit.
 - **Pages are sorted by page path.** `mdlink.Files` sorts by file path, where `a-b.md` comes before `a.md`; the service sorts again on the path without `.md`.
-- **The list holds only pages that can be read.** A Markdown file whose name or folder starts with a dot or holds a backslash, a broken symlink and a symlink that leaves the wiki are left out, since `wiki show` would refuse or miss them.
-- **The title keeps its inline Markdown.** The heading's text is returned as written, without the `#` marks around it. The heading is an ATX one (`# Title`).
+- **The list holds only pages that can be read.** A Markdown file whose name or folder starts with a dot or holds a backslash, a broken symlink and a symlink that leaves the wiki are left out, since `wiki show` would refuse or miss them. A page or a folder the user may not read is left out too, so one bad file never hides the rest; `wiki show` of that page gives the system's permission error (exit 1).
+- **The title keeps its inline Markdown.** The heading's text is returned as written, without the `#` marks around it. The heading is an ATX one (`# Title`), and a `#` line in YAML frontmatter is not a heading.
+- **Each page has one path.** Only the path the walk finds names a page, so a page behind a symlinked folder, or `HOME` for `home.md` on a disk that ignores case, is not found.
+- **`docs/wiki` may be a symlink, with limits.** A link to the project folder, to a folder that holds it, or to a dotted folder inside it counts as no wiki, since it would show files `/files/` refuses.
 - **The hint has a fallback.** `fail.Suggest` names a page within three edits; when there is none, the hint is `run diskette wiki list`.
 
 ## User Stories
@@ -25,7 +27,7 @@ The Markdown files under `docs/wiki/` become pages: `diskette wiki list` and `di
 ## Acceptance Criteria
 
 - AC-1: When `diskette wiki list` runs, it shall print one row per page with its path, its modified time and its title, in path order, and with `--json` an array of `{path, title, updated, reserved}`. (US-1)
-- AC-2: The service shall title a page with the text of its first level-one heading outside a code fence or an HTML comment, and with its file name without `.md` or its folder when it has none. (US-1, US-2, US-3)
+- AC-2: The service shall title a page with the text of its first level-one heading outside frontmatter, a code fence or an HTML comment, and with its file name without `.md` or its folder when it has none. (US-1, US-2, US-3)
 - AC-3: When `diskette wiki show PAGE` runs, it shall print the file's text as it is, and with `--json` the object `{path, title, updated, reserved, hash, content}`, where `hash` is `store.HashBytes` of the file. (US-1)
 - AC-4: The service shall set `reserved` to true for `home`, `sidebar` and `footer` at the top of `docs/wiki/`, and to false for every other page. (US-1, US-2, US-3)
 - AC-5: If a page does not exist, the read shall fail with the not-found error `Page not found: <page>` (exit 2, HTTP 404), whose hint is `did you mean <page>?` or, with no page within three edits, `run diskette wiki list`. (US-1, US-2, US-3)
@@ -39,7 +41,7 @@ The Markdown files under `docs/wiki/` become pages: `diskette wiki list` and `di
 
 ### Page service (`internal/domain/wiki.go`)
 
-`WikiPages() ([]api.WikiPage, error)` lists the pages and `WikiPage(page string) (api.WikiContent, error)` reads one. Both take each page through one private function that checks the path, resolves symlinks on the file and on `docs/wiki/`, and returns the file to read, so a listed page is always a readable one. `config.WikiDir()` names the folder, and `LinkRoots` uses it.
+`WikiPages() ([]api.WikiPage, error)` lists the pages and `WikiPage(page string) (api.WikiContent, error)` reads one. Both take each page through one private function that checks the path, resolves symlinks on the file and on `docs/wiki/`, and returns the file to read, so a listed page is always a readable one. A second one walks the folder for the page paths, and enters no dotted or symlinked folder. `config.WikiDir()` names the folder, and `LinkRoots` uses it.
 
 ### HTTP (`internal/httpserver`)
 
@@ -59,4 +61,4 @@ Two `GET` handlers in `api.go` call the service through `s.read`. Go's mux answe
 
 ## Amendments
 
-None yet.
+- 2026-12-24, whole-ticket review: AC-2 changed to pass over frontmatter. Decisions added for unreadable files, one path per page and a symlinked `docs/wiki`, after the review showed one unreadable file failing the whole list and a linked wiki folder showing files the board keeps private.

@@ -16,7 +16,7 @@
 
 - Create: `internal/domain/wiki.go`: the page rules, `WikiPages` and `WikiPage`.
   - Reuse: `mdlink.Files` (`internal/mdlink/mdlink.go`) lists the files; `store.HashBytes` hashes; `fail.New` and `fail.Suggest` make the errors; the symlink check mirrors `file` and `within` in `internal/httpserver/files.go`, which are in another package and answer not found where this answers validation; the time format mirrors `modified` in `internal/domain/sprints.go`.
-  - Tests: refused paths are a negative path that matters, so `internal/domain/wiki_test.go` is added with that case and the title and order rules in one table.
+  - Tests: refused paths are a negative path that matters, so `internal/domain/wiki_test.go` is added with that case and the symlinked wiki folder.
   - Layers: the server, API, CLI and MCP change; the web board does not, since its page is a separate piece of work.
 - Create: `internal/cli/wiki.go`: `wikiCmd`, `wikiListCmd`, `wikiShowCmd`.
   - Reuse: `sprintCmd`, `with` and `sprintListCmd` (`internal/cli/sprint.go`), `writeRows` (`internal/cli/table.go`), `a.info` as `boardsCmd` uses it for an empty list.
@@ -43,16 +43,18 @@
 **Kind:** core: later wiki work and every interface depend on the page rules.
 **Breaking cases:** a symlink that leaves the wiki returns a private file; a `..` path over HTTP is redirected and answered as another route.
 
-- [ ] **Step 1: Service.** `config.WikiDir`, `mdlink.Title`, the two shapes, `internal/domain/wiki.go` and its test.
-- [ ] **Step 2: Interfaces.** The commands with completion, the two routes with the unclean path case, the two tools, and the rows in the shape tests.
-- [ ] **Step 3: Commit.** `feat: read wiki pages through the CLI, API and MCP`
+- [x] **Step 1: Service.** `config.WikiDir`, `mdlink.Title`, the two shapes, `internal/domain/wiki.go` and its test.
+- [x] **Step 2: Interfaces.** The commands with completion, the two routes with the unclean path case, the two tools, and the rows in the shape tests.
+- [x] **Step 3: Commit.** `feat: read wiki pages through the CLI, API and MCP`
 
 ### Testing
 
-- [ ] **Unit** · `go test ./...`, `go vet ./...` and the linter pass
-- [ ] **Verification** · VP-1 driven with the built binary
+- [x] **Unit** · `go test ./...`, `go vet ./...` and the linter pass
+- [x] **Verification** · VP-1 driven with the built binary
 
 ## User Testing Guide
+
+*Rehearsed 2026-12-24: driven once, 1 step corrected and re-driven.*
 
 *Needs you: nothing.*
 
@@ -94,8 +96,8 @@
    Expect the error with its hint:
 
    ```
-   Page not found: coding/vue/componnts
-   did you mean coding/vue/components?
+   error: Page not found: coding/vue/componnts
+   hint: did you mean coding/vue/components?
    ```
 
 5. Ask for a file outside the wiki, and expect `Page path is not allowed`:

@@ -110,5 +110,6 @@ N/A: pages are created and edited one at a time, and a selection makes no sense 
 - Source: DEV-0005; DEV-0001 spec "Wiki" ("create, edit, rename ... and delete in the browser"), "Concurrency" (content-hash checks on writes) and "Interfaces" (`wiki_write`).
 - Where: `internal/domain/wiki.go`, `internal/httpserver/writes.go` (the pattern is `doc` and `edit`), `internal/mcpserver/tools.go` (`docWrite`), `web/src/components/ticket/BodyEditor.vue`, `web/src/composables/useEditSession.js`, `web/src/composables/useBodyEditor.js`, `web/src/api/wiki.js`.
 - Design: mockup needed, as above.
+- A page that is not valid UTF-8 reads with its invalid bytes replaced, while its hash is of the original bytes, so a write that sends the hash back would lose them. `WritePage` refuses to replace such a page.
 - Related: DEV-0035 (writing comments from the board, which also adds an editor use), DEV-0016 (board edits tickets).
 - Open questions: none. The editor's Markdown fidelity is a risk: `useBodyEditor` is built for ticket bodies, and a page with tables, task lists or HTML must survive a round trip without rewriting. The ticket's first task proves it on the 33 pages in `docs/wiki/` before the UI is built.
