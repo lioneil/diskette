@@ -59,7 +59,7 @@
 
 ### Web: components
 
-The shapes are fixed with the mockup, and this list is updated in the same commit when the approved mockup differs.
+The user approved the mockup on 2026-12-24, and the ticket stays at 8 points. The rail is 240 px wide, the page column 804 px with 40 px sides, and the outline is at the right edge with its menu opening to the left.
 
 - Create: `web/src/pages/wiki/[...path].vue`: renders `WikiMainWindow` and calls `useRecentRecorder`, as `web/src/pages/tickets/[code].vue` does.
 - Create: `web/src/components/wiki/WikiMainWindow.vue`: the header, the rail, the page and the ticket drawer.
@@ -113,10 +113,10 @@ The mockup settles what is built in Phase 3. The page events are independent of 
 
 - Create: `docs/dev/in-progress/DEV-0193/progress/mockup/index.html`, `mockup.js` and `styles/`, starting from the token files in `docs/dev/done/DEV-0233/mockup/styles/`
 
-- [ ] **Step 1:** Build one page with a switch for each state: a page with the rail and `sidebar.md`; the rail without `sidebar.md`; a page with a footer, an outline, a wide table and a missing link; a row's menu; "No home page yet"; "No wiki pages yet"; "Page not found"; "This page was deleted"; the failed load; and the ticket drawer over a page. Each shows at 1440 px and 390 px in Light, Dark, Retro Light and Retro Dark. The text is this repo's own `docs/wiki/coding/vue/components.md` and page list.
-- [ ] **Step 2:** Load it in a headless browser, and check for no script error and no sideways scroll at 390 px.
-- [ ] **Step 3:** Show it to the user, apply their changes, and record the approval date in the spec.
-- [ ] **Step 4:** Write the approved component shapes into Code grounding, and set the ticket's points again if the rounds changed its size.
+- [x] **Step 1:** Build one page with a switch for each state: a page with the rail and `sidebar.md`; the rail without `sidebar.md`; a page with a footer, an outline, a wide table and a missing link; a row's menu; "No home page yet"; "No wiki pages yet"; "Page not found"; "This page was deleted"; the failed load; and the ticket drawer over a page. Each shows at 1440 px and 390 px in Light, Dark, Retro Light and Retro Dark. The text is this repo's own `docs/wiki/coding/vue/components.md` and page list.
+- [x] **Step 2:** Load it in a headless browser, and check for no script error and no sideways scroll at 390 px.
+- [x] **Step 3:** Show it to the user, apply their changes, and record the approval date in the spec.
+- [x] **Step 4:** Write the approved component shapes into Code grounding, and set the ticket's points again if the rounds changed its size.
 
 ### Task 2: Page events
 
@@ -316,7 +316,7 @@ Starts when the user has approved the mockup.
   - the sidebar row `Wiki` with the title `Wiki (G then W)` after Tickets, and no Wiki entry in `later`;
   - the row `{ keys: ['G', 'then', 'W'], label: 'Open the wiki', sequence: ['g', 'w'], action: 'wiki' }` in the Go to group;
   - the command `Go to the wiki` after `Go to Tickets`.
-- [ ] **Step 3:** Build the tree from the page paths by the rules of AC-8 and AC-9, with a folder labelled by its folder name and a page by its title. Opening a page expands the folders above it without saving that as a choice.
+- [ ] **Step 3:** Build the tree from the page paths by the rules of AC-8 and AC-9, with a page labelled by its title, a folder by its README's title, and a folder with no README by its folder name. Opening a page expands the folders above it without saving that as a choice.
 - [ ] **Step 4:** Add the keys. Up, Down, Home and End move over the visible rows without wrapping. Right expands a closed folder, then moves to its first row. Left collapses an open folder, then moves to its parent. Enter opens the row's page, or toggles a folder that has none. Escape focuses the page's heading.
 - [ ] **Step 5:** Add the row menu, by right click, Menu and Shift+F10. Copy link gives the board's address with `routeFor(path)`, and Copy file path gives `docs/wiki/<path>.md` to `copyPath`. A folder with no README has no menu.
 - [ ] **Step 6:** Add the Pages button and sheet at 760 px and narrower. Picking a page closes the sheet and focuses the heading. Closing it another way focuses the Pages button. While it is open, G then W, Shift+F and the plain keys do nothing.
@@ -382,7 +382,7 @@ The agent does this before the hand-off: builds `./diskette` from the branch wit
 
 - `docs/wiki/home.md`: links to `work/releases.md`, `work/README.md`, `work/releases.md#after-the-release` and `missing.md`, an image `assets/logo.svg`, and links to WK-0001 and to its spec.
 - `docs/wiki/sidebar.md`, `docs/wiki/footer.md` and `docs/wiki/README.md`.
-- `docs/wiki/work/README.md`, and `docs/wiki/work/releases.md` with ten headings, a wide table and the heading "After the release" near its end.
+- `docs/wiki/work/README.md` with the title "How we work", and `docs/wiki/work/releases.md` with ten headings, a wide table and the heading "After the release" near its end.
 - `docs/wiki/work/deep/no-heading.md`, which has no level-one heading.
 - Ticket WK-0001, whose description links to `docs/wiki/work/releases.md`, with a spec.
 
@@ -397,12 +397,12 @@ The agent does this before the hand-off: builds `./diskette` from the branch wit
 
 2. Open http://127.0.0.1:7796/board and press G, then W. Expect the address `/wiki` and the text of `home.md`.
 3. Press `?`. Expect "Open the wiki" with G then W under Go to. Press Escape.
-4. Look at the rail. Expect the text of `sidebar.md`, then the tree with the `work` folder first.
-5. Click the chevron of `work`. Expect its pages to show, and the open page to stay.
-6. Click the name `work`. Expect the text of `work/README.md` at `/wiki/work`.
-7. Collapse `work`, open `/wiki`, and reload the browser. Expect `work` to be collapsed.
+4. Look at the rail. Expect the text of `sidebar.md`, then the tree with the folder "How we work" first.
+5. Click the chevron of "How we work". Expect its pages to show, and the open page to stay.
+6. Click the name "How we work". Expect the text of `work/README.md` at `/wiki/work`.
+7. Collapse "How we work", open `/wiki`, and reload the browser. Expect the folder to be collapsed.
 8. Open the Releases page from the tree. Expect its title, its last change, an outline and the text of `footer.md` at the end.
-9. Open the page `no-heading` in `work/deep`. Expect `no-heading` as the title above the text.
+9. Expand the folder `deep` under "How we work" and open the page `no-heading`. Expect `no-heading` as the title above the text.
 10. Open `/wiki` and click the link to the Releases page. Expect the page to open in the same tab.
 11. Scroll halfway down, click a link in the text, then press the browser's Back button. Expect the Releases page at the same place.
 12. Open `/wiki` and click the link to "After the release". Expect that heading at the top of the page.

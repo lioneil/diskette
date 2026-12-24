@@ -1,6 +1,6 @@
 # Read the wiki on the board
 
-The board gets a Wiki page that shows the Markdown files under `docs/wiki/` as readable pages, with a home page, a tree of every page, an optional sidebar and footer, working links and live updates. Every page has its own address. The user approved the design on 2026-12-24.
+The board gets a Wiki page that shows the Markdown files under `docs/wiki/` as readable pages, with a home page, a tree of every page, an optional sidebar and footer, working links and live updates. Every page has its own address. The user approved the design and the mockup on 2026-12-24.
 
 ## Decisions
 
@@ -47,7 +47,7 @@ The board gets a Wiki page that shows the Markdown files under `docs/wiki/` as r
 ### The rail
 
 - AC-8: The tree shall list every page except the top-level `sidebar` and `footer`, with folders first and then pages by title at each level. (US-3)
-- AC-9: The tree shall show a folder's `README.md` as the folder's own row, whose name opens the page and whose chevron expands the folder. (US-3)
+- AC-9: The tree shall show a folder's `README.md` as the folder's own row, labelled with that page's title, whose name opens the page and whose chevron expands the folder. A folder with no README shall show its folder name, and clicking the name shall expand it. (US-3)
 - AC-10: When a page opens, the tree shall expand the folders above it and mark its row with `aria-current="page"`. (US-3)
 - AC-11: When the user collapses a folder, the board shall keep it collapsed after a reload, for that project only. (US-3)
 - AC-12: Where `sidebar.md` exists, the rail shall show it above the tree. (US-3)
@@ -114,7 +114,7 @@ The board gets a Wiki page that shows the Markdown files under `docs/wiki/` as r
 
 `components/wiki/` holds `WikiMainWindow` (the header, the rail, the page and the states), `WikiRail` (`sidebar.md` and the tree), `WikiPageTree` and `WikiPage` (the text, the last change, the footer and the outline). They reuse `Markdown` at its reading size, `OutlineRail`, `Sheet`, `EmptyState`, `SkeletonLines`, `RelativeTime` and `DropMenu` with `useContextMenu`. The outline names its group "Page", where `useOutline` says "Ticket" today. Collapsed folders are stored through `useFolderStorage` under a new `PREFERENCES` key.
 
-The user approves a static mockup before any of these is built.
+The approved mockup sets the layout, sizes and copy of these components.
 
 ### Documentation
 
@@ -155,3 +155,4 @@ The README describes the wiki among its features, and its Planned section keeps 
 ## Amendments
 
 - 2026-12-24, planning: AC-36 added. US-5 promises a return to the reader's place, and the page scrolls in its own element, which the browser does not restore.
+- 2026-12-24, implementation: AC-9 changed to name each folder row's label, as the approved mockup settled it: the README's title, or the folder name when there is no README.
