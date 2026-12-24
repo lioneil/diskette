@@ -43,6 +43,7 @@
 - Create: `web/src/composables/useWikiScroll.js`: the scroll position of each history entry.
   - Reuse: `useBoardScroll.js` serves the board's lanes only.
 - Create: `web/src/composables/useWikiDrawerFocus.js`: the focus after the ticket drawer closes, mirroring `useTicketsDrawerFocus.js`.
+- Create: `web/src/composables/useTicketOf.js`: the open ticket's code for any route location, which `useTicketRoute.js` and `useEditGuard.js` share. `local/composable-shape` allows one export per composable file.
 - Modify: `web/src/composables/useTicketRoute.js`: on `/wiki` the ticket is the `ticket` query value.
 - Modify: `web/src/composables/useCurrentView.js`: the `wiki` view.
   - Shared defaults: `Sidebar.vue`, `usePlanningRedirect.js`, `useDocumentTitle.js`, `useCommands.js`, `useShortcuts.js` and `useTicketRoute.js` read it, and compare it with a named view.
@@ -150,21 +151,21 @@ The mockup settles what is built in Phase 3. The page events are independent of 
   }
   ```
 
-- [ ] **Step 1:** Add `WikiStamps`. It leaves out a page that `WikiPages` would leave out, and returns an empty map for a project with no wiki.
-- [ ] **Step 2:** Add `Page` to `Event` and extend its comment: a page event has an empty code.
-- [ ] **Step 3:** In `refresh`, take the stamps and announce `added`, `updated` and `removed` pages in path order after the sprints. The first refresh only records them. When `WikiStamps` fails, keep the last stamps and announce nothing, so tickets still refresh. An added or updated page carries the hash `WikiPage` returns, and an empty hash when it cannot be read.
-- [ ] **Step 4:** Run the Go tests:
+- [x] **Step 1:** Add `WikiStamps`. It leaves out a page that `WikiPages` would leave out, and returns an empty map for a project with no wiki.
+- [x] **Step 2:** Add `Page` to `Event` and extend its comment: a page event has an empty code.
+- [x] **Step 3:** In `refresh`, take the stamps and announce `added`, `updated` and `removed` pages in path order after the sprints. The first refresh only records them. When `WikiStamps` fails, keep the last stamps and announce nothing, so tickets still refresh. An added or updated page carries the hash `WikiPage` returns, and an empty hash when it cannot be read.
+- [x] **Step 4:** Run the Go tests:
 
   ```
   go test ./internal/...
   ```
 
-- [ ] **Step 5:** Commit: `feat: announce wiki page changes on the event stream`.
+- [x] **Step 5:** Commit: `feat: announce wiki page changes on the event stream`.
 
 ### Testing
 
-- [ ] **Unit** · N/A: Testing effort adds no test for this, and the existing event tests cover the unchanged events.
-- [ ] **Feature** · `internal/httpserver/events_test.go` passes unchanged.
+- [x] **Unit** · N/A: Testing effort adds no test for this, and the existing event tests cover the unchanged events.
+- [x] **Feature** · `internal/httpserver/events_test.go` passes unchanged.
 - [ ] **Verification** · the Manual, which proves the server half of Spec VP-4.
 
 ##### Manual *(covers the server half of VP-4)*
@@ -209,24 +210,25 @@ Everything here has no look of its own, so it does not wait for the mockup.
 
 **Files:**
 
+- Create: `web/src/composables/useTicketOf.js`
 - Modify: `web/src/composables/useCurrentView.js`, `web/src/composables/useTicketRoute.js`, `web/src/composables/useEditGuard.js`
 - Test: `web/tests/useTicketRoute.test.js`
 
 **Interfaces:**
 
-- Produces: `useCurrentView()` whose `view` may be `'wiki'`; `useTicketRoute()` with the same `{ code, isOpen, open, close }`; an exported `ticketOf(route)` in `useTicketRoute.js`, which returns the open ticket's code for any route location, or an empty string.
+- Produces: `useCurrentView()` whose `view` may be `'wiki'`; `useTicketRoute()` with the same `{ code, isOpen, open, close }`; `useTicketOf()` in `web/src/composables/useTicketOf.js` with `{ isWiki, ticketOf }`, where `isWiki(route)` is the one place that knows the wiki's path pattern and `ticketOf(route)` returns the open ticket's code for any route location, or an empty string.
 
-- [ ] **Step 1:** Read `/wiki` and `/wiki/...` as `wiki` in `useCurrentView`, and `/wikis` as the board.
-- [ ] **Step 2:** Add `ticketOf`: under `/wiki` it returns `query.ticket` when that is a string, and elsewhere `params.code`. On the wiki, `open(code)` pushes the same path and hash with `{ ticket: code }`, and `close()` pushes the same path and hash with no query.
-- [ ] **Step 3:** In `useEditGuard`, compare `ticketOf(to)` with `ticketOf(from)`, and also ask when the path under `/wiki` changes, since that closes the drawer.
-- [ ] **Step 4:** Extend `useTicketRoute.test.js`: `/wiki/work/releases` is the wiki view; `open` and `close` on it push the addresses of Step 2; the code is read from the query there, and a `ticket` query on `/board` is ignored.
-- [ ] **Step 5:** Show that each new test can fail: break the line it covers, run it, and restore the line.
+- [x] **Step 1:** Read `/wiki` and `/wiki/...` as `wiki` in `useCurrentView`, and `/wikis` as the board.
+- [x] **Step 2:** Add `ticketOf`: under `/wiki` it returns `query.ticket` when that is a string, and elsewhere `params.code`. On the wiki, `open(code)` pushes the same path and hash with `{ ticket: code }`, and `close()` pushes the same path and hash with no query.
+- [x] **Step 3:** In `useEditGuard`, compare `ticketOf(to)` with `ticketOf(from)`, and also ask when the path under `/wiki` changes, since that closes the drawer.
+- [x] **Step 4:** Extend `useTicketRoute.test.js`: `/wiki/work/releases` is the wiki view; `open` and `close` on it push the addresses of Step 2; the code is read from the query there, and a `ticket` query on `/board` is ignored.
+- [x] **Step 5:** Show that each new test can fail: break the line it covers, run it, and restore the line.
 
   ```
   npm --prefix web test -- useTicketRoute
   ```
 
-- [ ] **Step 6:** Commit: `feat(web): open a ticket over a wiki page`.
+- [x] **Step 6:** Commit: `feat(web): open a ticket over a wiki page`.
 
 ### Task 4: Pages, live updates and links
 
