@@ -33,7 +33,7 @@ As someone reading a ticket, comment or document with a table, I want its header
 4. [ ] **Given** a table narrower than its column, **then** it looks as it does today, with no scroll bar.
 5. [ ] The scrolling table can be reached and scrolled from the keyboard: it is focusable, shows the focus ring, and Left and Right scroll it.
 6. [ ] The description editor's Visual mode shows tables the same way: headers on one line, and a wide table scrolls sideways inside the editor.
-7. [ ] The mockup at `progress/mockup/` is approved before the change is built.
+7. [x] The mockup at `progress/mockup/` is approved before the change is built.
 
 ### Feature checklist
 
@@ -99,3 +99,5 @@ None: no help text, README or wiki page describes table rendering.
 
 - Related: DEV-0108 migrates the document components, `Markdown.vue` among them, to the style guide; whichever ships second carries the other's rules into its classes.
 - Related: DEV-0049 (documents in the reading margin), where a wide table is narrowest.
+- Since DEV-0118 the headers stay on one line and each rendered table has a scroll box. The `.dk-md` names in this ticket are now `.markdown` in `Markdown.vue` and `.body-editor-prose` in `BodyEditor.vue`. The spec lists what is left.
+- Mockup approved 2026-12-24: long paths break at hyphens only.
