@@ -41,13 +41,14 @@ const { moreStart, moreEnd } = useSlideGroup(useComponentElement(scroller));
   display: none;
 }
 
+/* Each fade reaches as far out as the scroller's margin */
 .slide-group::before,
 .slide-group::after {
   content: '';
   position: absolute;
   top: 0;
   bottom: 0;
-  width: 28px;
+  width: 32px;
   pointer-events: none;
   z-index: 1;
   opacity: 0;
@@ -55,12 +56,12 @@ const { moreStart, moreEnd } = useSlideGroup(useComponentElement(scroller));
 }
 
 .slide-group::before {
-  left: 0;
+  left: -4px;
   background: linear-gradient(to right, var(--surface), transparent);
 }
 
 .slide-group::after {
-  right: 0;
+  right: -4px;
   background: linear-gradient(to left, var(--surface), transparent);
 }
 

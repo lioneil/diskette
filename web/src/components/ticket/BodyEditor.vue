@@ -322,8 +322,8 @@ const conflicted = computed(() => session.state.value === 'conflict');
   height: 30px;
   border-radius: var(--radius-control);
   transition-duration: var(--dur-instant);
-  /* As wide as SlideGroup's edge fade, so a tool focused from the keyboard scrolls clear of it */
-  scroll-margin-inline: 28px;
+  /* The width of SlideGroup's edge fade and the focus ring, so a focused tool scrolls clear of the fade */
+  scroll-margin-inline: 36px;
 }
 .body-editor-segment {
   flex: none;
