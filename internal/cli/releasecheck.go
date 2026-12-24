@@ -17,7 +17,7 @@ import (
 
 // releaseCheckEvery is the least time between two checks for a newer release, and releaseCheckTimeout how long the
 // request of one may take. GitHub redirects the request twice, which takes about 3 seconds on a slow connection. No
-// command waits for it, but on Windows the install script cannot replace diskette.exe while the check runs from it.
+// command waits for it.
 const (
 	releaseCheckEvery   = 24 * time.Hour
 	releaseCheckTimeout = 10 * time.Second

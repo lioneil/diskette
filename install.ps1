@@ -32,6 +32,23 @@ irm https://raw.githubusercontent.com/lioneil/diskette/main/install.ps1 | iex
         }
     }
 
+    # Renames $From to $To, and tries again for up to 10 seconds while another process, such as a virus scanner, holds the file.
+    function Move-Binary {
+        param([string]$From, [string]$To)
+        $deadline = (Get-Date).AddSeconds(10)
+        while ($true) {
+            try {
+                [IO.File]::Move($From, $To)
+                return
+            } catch [IO.FileNotFoundException] {
+                throw
+            } catch [IO.IOException], [UnauthorizedAccessException] {
+                if ((Get-Date) -ge $deadline) { throw }
+                Start-Sleep -Milliseconds 100
+            }
+        }
+    }
+
     $releases = 'https://github.com/lioneil/diskette/releases'
     $tmp = $null
     $staged = $null
@@ -133,20 +150,41 @@ irm https://raw.githubusercontent.com/lioneil/diskette/main/install.ps1 | iex
         } catch {
             throw "Cannot write to ${dir}: run again with DISKETTE_INSTALL_DIR set to a folder you own"
         }
+        # Windows refuses to overwrite a program that is running, and allows renaming it. A copy from an earlier upgrade may still run, so the old one takes the first free name of .old, .old.1, .old.2 and so on, which diskette removes on a later run.
+        $aside = $null
         try {
             if (Test-Path -LiteralPath $exe) {
-                [IO.File]::Replace($staged, $exe, [NullString]::Value)
-            } else {
-                [IO.File]::Move($staged, $exe)
+                $aside = "$exe.old"
+                for ($n = 1; ; $n++) {
+                    Remove-Item -LiteralPath $aside -Force -ErrorAction SilentlyContinue
+                    if (-not (Test-Path -LiteralPath $aside)) { break }
+                    $aside = "$exe.old.$n"
+                }
+                Move-Binary -From $exe -To $aside
             }
-        } catch [IO.IOException], [UnauthorizedAccessException] {
-            throw "Cannot replace ${exe}: close every running diskette and run again"
+            Move-Binary -From $staged -To $exe
+        } catch {
+            $cause = $_.Exception.GetBaseException().Message
+            if ($aside -and -not (Test-Path -LiteralPath $exe)) {
+                try { Move-Binary -From $aside -To $exe } catch { throw "Cannot replace ${exe}: the old version is at $aside, run again to install the new one" }
+            }
+            throw "Cannot replace ${exe}: $cause"
+        } finally {
+            # Ctrl+C skips the catch block and runs this one.
+            if ($aside -and -not (Test-Path -LiteralPath $exe)) { Move-Item -LiteralPath $aside -Destination $exe -ErrorAction SilentlyContinue }
         }
 
         Write-Output "Installed $exe"
         $printed = & $exe --version
         if ($LASTEXITCODE -ne 0) { throw "$exe did not run" }
         Write-Output $printed
+
+        # A copy that still runs cannot be removed. Earlier versions of this script left copies named ~RF<hex>.TMP when they replaced a running program.
+        $old = @(Get-ChildItem -LiteralPath $dir -Force | Where-Object { $_.Name -match '^diskette\.exe(\.old(\.\d+)?|~RF[0-9a-f]+\.TMP)$' })
+        $old | Remove-Item -Force -ErrorAction SilentlyContinue
+        if ($old | Where-Object { Test-Path -LiteralPath $_.FullName }) {
+            Write-Output 'Running boards and agents using diskette mcp keep the old version until you restart them. The tray restarts itself.'
+        }
 
         # Saving over an existing shortcut replaces it. The minimized window hides the console that a Start menu launch gives the tray, which closes it itself.
         $link = (New-Object -ComObject WScript.Shell).CreateShortcut($shortcut)

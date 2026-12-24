@@ -168,7 +168,7 @@ diskette completion powershell | Out-String | Invoke-Expression
 
 `diskette self-update` verifies the checksum of the new release before it replaces the current one. If the update fails, the current version stays installed. To install a specific version, including an older one, use the `--version` flag. If you built Diskette from source, update it with `make install`.
 
-After `diskette self-update`, the tray and the boards in the background restart on the new version. A board started with `diskette serve` and an agent that uses `diskette mcp` keep the old version until you restart them. After an upgrade with `install.sh` or `make install`, only the tray restarts. Restart the boards with `diskette down` and `diskette up`.
+After `diskette self-update`, the tray and the boards in the background restart on the new version. A board started with `diskette serve` and an agent that uses `diskette mcp` keep the old version until you restart them. After an upgrade with `install.sh`, `install.ps1` or `make install`, only the tray restarts. Restart the boards with `diskette down` and `diskette up`.
 
 Diskette checks GitHub for a new release at most once every 24 hours, and only when you run a command in a terminal. It shows a notice in `diskette --version`, in `diskette serve` and in the About window of the board. To turn off the check, set this variable in your shell profile:
 

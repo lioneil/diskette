@@ -17,7 +17,7 @@ The tray runs in the foreground until Quit. `up` starts it in the background thr
 
 ## Restarting after an upgrade
 
-The tray restarts itself when the file it was started from is replaced, whether by `diskette self-update`, `install.sh` or `make install`.
+The tray restarts itself when the file it was started from is replaced, whether by `diskette self-update`, `install.sh`, `install.ps1` or `make install`.
 
 - **The file check.** At startup the tray keeps the identity, size, modification time and mode of its program file, and each 2-second refresh compares them with the file at that path. A missing file means a replacement is under way, so the tray looks again at the next refresh. The mode is compared because an install can finish by making the file executable, which changes neither the size nor the modification time.
 - **The identity at startup.** On Windows `os.Stat` keeps only the path, and `os.SameFile` reads the identity on its first call. The tray makes that call when it starts, since a first call after a replacement would read the new file.
