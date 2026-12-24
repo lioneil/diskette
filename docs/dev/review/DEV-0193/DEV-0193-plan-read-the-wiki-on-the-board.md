@@ -370,9 +370,9 @@ Starts when the user has approved the mockup.
 
 ### Testing
 
-- [ ] **Unit** · the existing web tests pass, with the changed assertions of Task 5.
-- [ ] **Feature** · N/A: no server change in this phase.
-- [ ] **Verification** · Spec VP-1, VP-2, VP-3, VP-4 and VP-5
+- [x] **Unit** · the existing web tests pass, with the changed assertions of Task 5.
+- [x] **Feature** · N/A: no server change in this phase.
+- [x] **Verification** · Spec VP-1, VP-2, VP-3, VP-4 and VP-5
 
 ##### Manual *(covers VP-1 to VP-5)*
 
@@ -380,7 +380,7 @@ N/A: the User Testing Guide covers them, and its rehearsal is the proof.
 
 ## User Testing Guide
 
-*Rehearsal pending: it runs on the finished build, before the ticket moves to review.*
+*Rehearsed 2026-12-24: driven once, 7 steps corrected and re-driven.*
 *Needs you: nothing.*
 
 ### Setup
@@ -389,14 +389,14 @@ The agent does this before the hand-off: builds `./diskette` from the branch wit
 
 - `docs/wiki/home.md`: links to `work/releases.md`, `work/README.md`, `work/releases.md#after-the-release` and `missing.md`, an image `assets/logo.svg`, and links to WK-0001 and to its spec.
 - `docs/wiki/sidebar.md`, `docs/wiki/footer.md` and `docs/wiki/README.md`.
-- `docs/wiki/work/README.md` with the title "How we work", and `docs/wiki/work/releases.md` with ten headings, a wide table and the heading "After the release" near its end.
+- `docs/wiki/work/README.md` with the title "How we work", and `docs/wiki/work/releases.md` with ten headings, a wide table and the heading "After the release" near its end, with a screen of text under it.
 - `docs/wiki/work/diagram.md`, with a Mermaid diagram above its sections.
 - `docs/wiki/work/deep/no-heading.md`, which has no level-one heading.
 - Ticket WK-0001, whose description links to `docs/wiki/work/releases.md`, with a spec.
 
 ### Walkthrough *(covers VP-1 to VP-5)*
 
-1. Start the board, and leave it running:
+1. The board is running already. If http://127.0.0.1:7796 does not open, start it:
 
    ```
    cd /tmp/wiki-demo
@@ -410,9 +410,9 @@ The agent does this before the hand-off: builds `./diskette` from the branch wit
 6. Reload the browser. Expect the folder to be collapsed still.
 7. Click the name "How we work". Expect the text of `work/README.md` at `/wiki/work`.
 8. Expand "How we work" and open the Releases page from the tree. Expect its title, its last change, an outline and the text of `footer.md` at the end.
-9. Expand the folder `deep` under "How we work" and open the page `no-heading`. Expect `no-heading` as the title above the text.
+9. Under "How we work", the folder `deep` is open. Click `no-heading` in it. Expect `no-heading` as the title above the text.
 10. Open `/wiki` and click the link to the Releases page. Expect the page to open in the same tab.
-11. Scroll halfway down, click a link in the text, then press the browser's Back button. Expect the Releases page at the same place.
+11. Scroll until "The How we work page has the rest." is on screen, click "How we work" in it, then press the browser's Back button. Expect the Releases page at the same place.
 12. Open `/wiki` and click the link to "After the release". Expect that heading at the top of the page.
 13. Go back to `/wiki`. Expect the logo to show, and the link to the missing page to be plain text. Rest the pointer on it, and expect "Page not found".
 14. Click the link to WK-0001. Expect the drawer over the page and `?ticket=WK-0001` in the address.
@@ -424,8 +424,8 @@ The agent does this before the hand-off: builds `./diskette` from the branch wit
 20. Open that page and delete its file. Expect "This page was deleted".
 21. Rename `docs/wiki/home.md` to `docs/wiki/start.md` and open `/wiki`. Expect the text of `docs/wiki/README.md`.
 22. Rename `docs/wiki/README.md` to `docs/wiki/readme-old.md` and reload. Expect "No home page yet". Rename both files back.
-23. Press Tab until a row of the tree has the focus ring. Press Down, Right, Left, End and Home, and expect the focus to follow. Press Enter, and expect the row's page with the focus on its heading.
-24. Press F12, then Ctrl+Shift+M, and set the width to 390. Expect a Pages button and no rail, and no sideways scroll on the Releases page.
+23. Press Tab until a row of the tree has the focus ring. Press Home, Down, Right, Left, End and Home, and expect the focus on "How we work", `deep`, `no-heading`, `deep`, "Welcome" and "How we work". Press Enter, and expect that page with the focus on its heading.
+24. Open the Releases page from the tree. Press F12, then Ctrl+Shift+M, and set the width to 390. Expect a Pages button and no rail, and no sideways scroll on the Releases page.
 25. Press Pages and pick a page. Expect the sheet to close and the page to open.
 26. Close the browser's tools, open `/wiki` and click "After the release" in the rail. Expect that heading at the top of the page.
 27. Scroll to the top and click the same link again. Expect the heading at the top of the page again.
