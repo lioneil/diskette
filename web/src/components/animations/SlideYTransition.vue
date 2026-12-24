@@ -1,5 +1,5 @@
 <template>
-  <Transition mode="out-in" enter-active-class="slide-y-transition-entering">
+  <Transition enter-active-class="slide-y-transition-entering" mode="out-in">
     <slot />
   </Transition>
 </template>

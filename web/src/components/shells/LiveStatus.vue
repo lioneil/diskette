@@ -17,16 +17,16 @@ const { isRinging } = useLivePulse();
 <template>
   <Sheet
     id="live"
-    tag="span"
-    :color="isConnected ? 'success' : 'error'"
-    variant="soft"
-    rounded="icon-x-small"
-    :class="['live-status', { 'live-status-pulse': isRinging }]"
-    role="status"
     :aria-label="isConnected ? 'Live' : 'Offline'"
+    :class="['live-status', { 'live-status-pulse': isRinging }]"
+    :color="isConnected ? 'success' : 'error'"
     :title="isConnected ? 'Watching the ticket files for changes' : 'The connection to diskette serve is down'"
+    role="status"
+    rounded="icon-x-small"
+    tag="span"
+    variant="soft"
   >
-    <Flex tag="span" align="center" justify="center" class="live-status-icon">
+    <Flex align="center" class="live-status-icon" justify="center" tag="span">
       <IconRadioTower v-if="isConnected" size="default" />
       <IconUnplug v-else size="default" />
     </Flex>

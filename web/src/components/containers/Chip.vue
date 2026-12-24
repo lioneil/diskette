@@ -31,22 +31,22 @@ const { variantClass } = useVariant(props, 'chip');
 
 <template>
   <Sheet
-    tag="span"
+    :class="['chip', variantClass, `chip-${props.size}`, { 'chip-closable': props.closable }]"
     :color="color"
     :variant="variant"
     rounded="x-small"
-    :class="['chip', variantClass, `chip-${props.size}`, { 'chip-closable': props.closable }]"
+    tag="span"
   >
-    <Flex tag="span" inline align="center" gap="none">
+    <Flex align="center" gap="none" inline tag="span">
       <slot />
       <Button
         v-if="props.closable"
-        unstyled
-        class="chip-close"
         :aria-label="props.closeLabel"
+        class="chip-close"
+        unstyled
         @click="emit('click:close', $event)"
       >
-        <Flex tag="span" align="center" justify="center" class="chip-close-icon"><IconX size="x-small" /></Flex>
+        <Flex align="center" class="chip-close-icon" justify="center" tag="span"><IconX size="x-small" /></Flex>
       </Button>
     </Flex>
   </Sheet>

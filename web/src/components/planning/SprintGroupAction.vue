@@ -35,12 +35,12 @@ const emit = defineEmits(['start', 'complete']);
 <template>
   <template v-if="props.state === 'planned'">
     <Button
-      variant="solid"
-      :class="{ 'sprint-group-action-block': props.block }"
-      :aria-disabled="props.reason || props.busy ? 'true' : undefined"
       :aria-busy="props.busy || undefined"
       :aria-describedby="props.reason ? props.describedBy : undefined"
+      :aria-disabled="props.reason || props.busy ? 'true' : undefined"
+      :class="{ 'sprint-group-action-block': props.block }"
       :title="props.reason || undefined"
+      variant="solid"
       @click="emit('start')"
     >
       <IconZap size="small" />
@@ -50,11 +50,11 @@ const emit = defineEmits(['start', 'complete']);
   </template>
   <Button
     v-else
+    :aria-busy="props.busy || undefined"
+    :aria-disabled="props.busy ? 'true' : undefined"
+    :class="{ 'sprint-group-action-block': props.block }"
     color="primary"
     variant="solid"
-    :class="{ 'sprint-group-action-block': props.block }"
-    :aria-disabled="props.busy ? 'true' : undefined"
-    :aria-busy="props.busy || undefined"
     @click="emit('complete')"
   >
     <IconCheckCheck size="small" />

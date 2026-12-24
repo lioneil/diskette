@@ -15,7 +15,7 @@ const { isFiltering, matchText } = usePlanningFilter();
 </script>
 
 <template>
-  <Block v-if="isFiltering && matchText(group)" tag="span" class="planning-match">{{ matchText(group) }}</Block>
+  <Block v-if="isFiltering && matchText(group)" class="planning-match" tag="span">{{ matchText(group) }}</Block>
 </template>
 
 <style scoped>

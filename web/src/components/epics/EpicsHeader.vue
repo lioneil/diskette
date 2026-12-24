@@ -46,9 +46,9 @@ const { canWrite } = useMeta();
     <SearchHeader
       ref="search"
       v-model="query"
+      :hide-button="!props.canSearch"
       aria-label="Search epics"
       shortcut="Shift+F"
-      :hide-button="!props.canSearch"
     >
       <h2 class="epics-header-title">Epics</h2>
       <Badge v-if="props.state !== 'loading' && props.state !== 'error'" data-epics-count>{{
@@ -57,11 +57,11 @@ const { canWrite } = useMeta();
       <template #append>
         <Button
           v-if="canWrite && props.state !== 'loading' && props.state !== 'error'"
-          icon
-          aria-label="New epic"
           aria-keyshortcuts="Shift+N"
-          title="New epic"
+          aria-label="New epic"
           data-epics-new
+          icon
+          title="New epic"
           @click="emit('new')"
         >
           <IconPlus size="default" />

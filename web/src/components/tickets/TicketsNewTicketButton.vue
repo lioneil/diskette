@@ -20,13 +20,13 @@ const isPhone = useMediaQuery('(max-width: 760px)');
 <template>
   <Button
     v-if="canWrite && state === 'ready'"
-    color="primary"
-    variant="solid"
-    :size="isPhone ? 'default' : 'small'"
     :icon="isPhone"
-    aria-label="New ticket"
-    title="New ticket (c)"
+    :size="isPhone ? 'default' : 'small'"
     aria-keyshortcuts="C"
+    aria-label="New ticket"
+    color="primary"
+    title="New ticket (c)"
+    variant="solid"
     @click="open('')"
   >
     <IconPlus size="default" />

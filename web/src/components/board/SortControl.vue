@@ -45,34 +45,34 @@ const isPhone = useMediaQuery('(max-width: 760px)');
 
 <template>
   <DropMenu
-    :items="items"
     :item-title="itemTitle"
     :item-value="itemValue"
-    role="menuitemradio"
+    :items="items"
     :keep-open="false"
     :name="name"
+    role="menuitemradio"
     @pick="emit('pick', $event)"
     @step="emit('step', $event)"
   >
     <template #trigger="{ open, toggle, keys }">
       <Button
-        size="small"
-        class="sort-control-button"
-        aria-haspopup="menu"
         :aria-expanded="open"
         :aria-label="direction ? `Sort by ${text}, ${direction === 'asc' ? 'ascending' : 'descending'}` : undefined"
         :disabled="disabled"
+        aria-haspopup="menu"
+        class="sort-control-button"
+        size="small"
         @click="toggle"
         @keydown="keys"
       >
-        <IconArrowUpDown size="default" class="sort-control-icon" />
+        <IconArrowUpDown class="sort-control-icon" size="default" />
         <template v-if="!isPhone">{{ text }}</template>
         <VisuallyHidden v-else>{{ text }}</VisuallyHidden>
         <component
           :is="direction === 'asc' ? IconArrowUp : IconArrowDown"
           v-if="direction"
-          size="default"
           class="sort-control-direction"
+          size="default"
         />
         <IconChevronDown size="small" />
       </Button>

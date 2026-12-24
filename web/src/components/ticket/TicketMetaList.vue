@@ -18,12 +18,12 @@ const template = computed(() => TEMPLATES[props.columns] ?? TEMPLATES[2]);
 
 <template>
   <DescriptionList
-    size="small"
-    align="center"
-    gap="x-small"
-    column-gap="small"
     :columns="template"
+    align="center"
     class="ticket-meta-list"
+    column-gap="small"
+    gap="x-small"
+    size="small"
   >
     <slot />
   </DescriptionList>

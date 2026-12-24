@@ -34,9 +34,9 @@ const TYPE_CLASS = {
 
 <template>
   <Flex
-    tag="span"
-    inline
     :class="['type-glyph', props.disabled ? 'type-glyph-disabled' : TYPE_CLASS[props.ticketType]]"
+    inline
+    tag="span"
   >
     <component :is="TYPE_ICON[props.ticketType] || IconSquareCheck" :size="props.size" />
   </Flex>

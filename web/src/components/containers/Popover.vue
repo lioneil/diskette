@@ -34,20 +34,20 @@ const panelStyle = computed(() => ({
 <template>
   <Sheet
     v-if="props.open"
-    border
-    border-color="strong"
-    rounded="float"
-    elevation="float"
-    data-popover="popover"
     :class="['popover', { 'popover-with-arrow': props.arrow !== undefined, 'popover-above': props.above }]"
     :style="panelStyle"
+    border
+    border-color="strong"
+    data-popover="popover"
+    elevation="float"
+    rounded="float"
   >
     <Block
       v-if="props.arrow !== undefined"
-      tag="span"
-      class="popover-arrow"
-      aria-hidden="true"
       :style="{ left: `${props.arrow}px` }"
+      aria-hidden="true"
+      class="popover-arrow"
+      tag="span"
     />
     <Flex direction="column">
       <slot />

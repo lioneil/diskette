@@ -14,7 +14,7 @@ const { items, pick, current } = usePlanningRowMenuItems(menu);
 </script>
 
 <template>
-  <DropMenu ref="menu" :items="items(current)" role="menuitem" :keep-open="false" @pick="pick">
+  <DropMenu ref="menu" :items="items(current)" :keep-open="false" role="menuitem" @pick="pick">
     <template #priority="{ item }"><PriorityMark :level="item.prio" /></template>
   </DropMenu>
 </template>

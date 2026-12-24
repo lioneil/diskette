@@ -37,45 +37,45 @@ const isWide = useMediaQuery('(min-width: 761px)');
 </script>
 
 <template>
-  <Modal aria-label="Command palette" location="top" :sheet="false" :max-width="640" @close="close">
+  <Modal :max-width="640" :sheet="false" aria-label="Command palette" location="top" @close="close">
     <ModalHeader>
       <SearchInput
         v-model="query"
-        size="large"
-        variant="plain"
-        autofocus
-        :shortcut="false"
-        :placeholder="commandMode ? 'Type a command' : 'Search tickets by code or title'"
-        aria-label="Search tickets, or type > for commands"
-        role="combobox"
-        aria-expanded="true"
-        aria-controls="pal-list"
-        aria-autocomplete="list"
         :aria-activedescendant="items.length ? `pal-o-${selected}` : undefined"
+        :placeholder="commandMode ? 'Type a command' : 'Search tickets by code or title'"
+        :shortcut="false"
+        aria-autocomplete="list"
+        aria-controls="pal-list"
+        aria-expanded="true"
+        aria-label="Search tickets, or type > for commands"
+        autofocus
+        role="combobox"
+        size="large"
         spellcheck="false"
+        variant="plain"
         @keydown="onKeydown"
       >
         <template #prepend>
           <IconSearch />
           <Sheet
             v-if="commandMode"
-            tag="span"
-            bg-color="primary-soft"
-            rounded="x-small"
-            role="img"
             aria-label="Commands"
-            title="Commands"
+            bg-color="primary-soft"
             class="command-palette-dialog-mode"
+            role="img"
+            rounded="x-small"
+            tag="span"
+            title="Commands"
           >
-            <Flex tag="span" align="center" justify="center" class="command-palette-dialog-mode-glyph">
+            <Flex align="center" class="command-palette-dialog-mode-glyph" justify="center" tag="span">
               <IconSquareTerminal size="default" />
             </Flex>
           </Sheet>
         </template>
       </SearchInput>
     </ModalHeader>
-    <ModalBody id="pal-list" role="listbox" aria-label="Results" class="command-palette-dialog-list">
-      <SectionLabel v-if="!commandMode && items.length" role="presentation" class="command-palette-dialog-group">{{
+    <ModalBody id="pal-list" aria-label="Results" class="command-palette-dialog-list" role="listbox">
+      <SectionLabel v-if="!commandMode && items.length" class="command-palette-dialog-group" role="presentation">{{
         group
       }}</SectionLabel>
       <template v-if="commandMode">
@@ -83,16 +83,16 @@ const isWide = useMediaQuery('(min-width: 761px)');
           v-for="(c, i) in commandItems"
           :id="`pal-o-${i}`"
           :key="c.label"
-          unstyled
+          :aria-selected="i === selected"
           class="command-palette-dialog-row"
           role="option"
           tabindex="-1"
-          :aria-selected="i === selected"
-          @mousemove="select(i)"
+          unstyled
           @click="runAt(i)"
+          @mousemove="select(i)"
         >
-          <Flex tag="span" align="center" gap="small">
-            <component :is="c.icon" size="default" class="command-palette-dialog-row-icon" />
+          <Flex align="center" gap="small" tag="span">
+            <component :is="c.icon" class="command-palette-dialog-row-icon" size="default" />
             <HighlightedText :parts="parts(c.label, term)" class="command-palette-dialog-row-title" />
             <KeyCombo :keys="c.kbd || []" class="command-palette-dialog-row-meta" />
           </Flex>
@@ -104,13 +104,13 @@ const isWide = useMediaQuery('(min-width: 761px)');
           v-for="(t, i) in ticketItems"
           :id="`pal-o-${i}`"
           :key="t.code"
-          unstyled
+          :aria-selected="i === selected"
           class="command-palette-dialog-row"
           role="option"
           tabindex="-1"
-          :aria-selected="i === selected"
-          @mousemove="select(i)"
+          unstyled
           @click="runAt(i)"
+          @mousemove="select(i)"
         >
           <TicketLine :ticket="t">
             <template #code>
@@ -140,7 +140,7 @@ const isWide = useMediaQuery('(min-width: 761px)');
       <template #icon><IconSquareTerminal size="large" /></template>
     </Banner>
     <ModalFooter v-if="isWide" justify="start">
-      <Flex wrap align="center" gap="large">
+      <Flex align="center" gap="large" wrap>
         <KeyHint>
           <template #keys><KeyCombo :keys="['↑', '↓']" /></template>
           Move

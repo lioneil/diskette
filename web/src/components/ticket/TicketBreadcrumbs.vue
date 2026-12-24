@@ -60,69 +60,69 @@ defineExpose({ open });
 
 <template>
   <SlideGroup :key="ticket.code" class="ticket-breadcrumbs">
-    <Block tag="nav" aria-label="Ticket location" @focusout="flushStep">
-      <List tag="ol" direction="row" gap="x-small">
+    <Block aria-label="Ticket location" tag="nav" @focusout="flushStep">
+      <List direction="row" gap="x-small" tag="ol">
         <template v-if="!isEpic">
-          <Flex tag="li" align="center" gap="none">
+          <Flex align="center" gap="none" tag="li">
             <FieldChip
               ref="epicChip"
-              field="epic"
-              variant="ghost"
-              shortcut="Shift+E"
-              open-on-arrow
-              :class="['ticket-breadcrumbs-crumb', { 'ticket-breadcrumbs-unset': !ticket.parent }]"
               :aria-label="epic.label"
+              :class="['ticket-breadcrumbs-crumb', { 'ticket-breadcrumbs-unset': !ticket.parent }]"
               :items="epicItems"
-              searchable
-              search-aria-label="Search epics"
-              :to="epicLink"
               :read-only="!epicItems && !epicLink"
+              :to="epicLink"
+              field="epic"
+              open-on-arrow
+              search-aria-label="Search epics"
+              searchable
+              shortcut="Shift+E"
+              variant="ghost"
               @pick="pick('epic', $event)"
             >
-              <template #prepend><TypeGlyph ticket-type="epic" size="default" :disabled="!ticket.parent" /></template>
+              <template #prepend><TypeGlyph :disabled="!ticket.parent" size="default" ticket-type="epic" /></template>
               {{ epic.code || 'No epic' }}
             </FieldChip>
           </Flex>
-          <Flex tag="li" align="center" gap="none" class="ticket-breadcrumbs-separator" aria-hidden="true"
+          <Flex align="center" aria-hidden="true" class="ticket-breadcrumbs-separator" gap="none" tag="li"
             ><IconChevronRight size="small"
           /></Flex>
           <template v-if="isUsingSprints">
-            <Flex tag="li" align="center" gap="none">
+            <Flex align="center" gap="none" tag="li">
               <FieldChip
                 ref="sprintChip"
-                field="sprint"
-                variant="ghost"
-                shortcut="S"
-                open-on-arrow
-                :class="['ticket-breadcrumbs-crumb', { 'ticket-breadcrumbs-unset': !ticket.sprint }]"
                 :aria-label="sprint.label"
+                :class="['ticket-breadcrumbs-crumb', { 'ticket-breadcrumbs-unset': !ticket.sprint }]"
                 :items="sprintItems"
-                :to="sprintLink"
                 :read-only="!sprintItems && !sprintLink"
+                :to="sprintLink"
+                field="sprint"
+                open-on-arrow
+                shortcut="S"
+                variant="ghost"
                 @pick="pick('sprint', $event)"
               >
                 <template #prepend><IconTimer size="small" /></template>
                 {{ sprint.code || 'No sprint' }}
               </FieldChip>
             </Flex>
-            <Flex tag="li" align="center" gap="none" class="ticket-breadcrumbs-separator" aria-hidden="true"
+            <Flex align="center" aria-hidden="true" class="ticket-breadcrumbs-separator" gap="none" tag="li"
               ><IconChevronRight size="small"
             /></Flex>
           </template>
         </template>
-        <Flex tag="li" align="center" gap="none" aria-current="page">
-          <Flex tag="span" inline align="center" gap="x-small" class="ticket-breadcrumbs-crumb ticket-breadcrumbs-code">
+        <Flex align="center" aria-current="page" gap="none" tag="li">
+          <Flex align="center" class="ticket-breadcrumbs-crumb ticket-breadcrumbs-code" gap="x-small" inline tag="span">
             <TicketTypeMenu
               ref="typeMenu"
-              :ticket-type="ticket.type"
-              :items="typeItems"
               :aria-label="type.label"
+              :items="typeItems"
+              :ticket-type="ticket.type"
               shortcut="T"
               @pick="pick('type', $event)"
               @step="step"
             />
             {{ ticket.code }}
-            <CopyButton size="x-small" title="Copy code" aria-label="Copy the ticket code" :copy="copy" />
+            <CopyButton :copy="copy" aria-label="Copy the ticket code" size="x-small" title="Copy code" />
           </Flex>
         </Flex>
       </List>

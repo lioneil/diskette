@@ -1,15 +1,15 @@
 <!-- Lucide "fold-horizontal", https://lucide.dev/icons/fold-horizontal -->
 <template>
   <svg
-    width="1em"
-    height="1em"
-    viewBox="0 0 24 24"
+    aria-hidden="true"
     fill="none"
+    height="1em"
     stroke="currentColor"
-    stroke-width="2"
     stroke-linecap="round"
     stroke-linejoin="round"
-    aria-hidden="true"
+    stroke-width="2"
+    viewBox="0 0 24 24"
+    width="1em"
   >
     <path d="M2 12h6" />
     <path d="M22 12h-6" />

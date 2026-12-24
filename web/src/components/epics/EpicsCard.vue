@@ -74,70 +74,70 @@ const { isWorking, retry } = useRetryButton(() => emit('retry'));
 <template>
   <Card
     ref="card"
-    :tag="props.sheet ? 'div' : 'aside'"
+    :aria-busy="props.state === 'loading'"
+    :aria-label="props.sheet ? undefined : 'Epics'"
     :border="!props.sheet"
     :rounded="props.sheet ? 'none' : 'default'"
-    :aria-label="props.sheet ? undefined : 'Epics'"
-    :aria-busy="props.state === 'loading'"
+    :tag="props.sheet ? 'div' : 'aside'"
     class="epics-card"
   >
     <EpicsHeader
       ref="header"
       v-model="query"
-      :state="props.state"
-      :count="epics.length"
       :can-search="canSearch"
-      @new="onNew"
+      :count="epics.length"
+      :state="props.state"
       @keydown="onHeaderKeydown"
+      @new="onNew"
     >
       <template #actions><slot name="actions" /></template>
     </EpicsHeader>
     <CardBody class="epics-card-scroll">
-      <Flex v-if="props.state === 'loading'" direction="column" gap="default" aria-hidden="true">
+      <Flex v-if="props.state === 'loading'" aria-hidden="true" direction="column" gap="default">
         <SkeletonLines v-for="n in 3" :key="n" :widths="['100%', '70%']" />
       </Flex>
       <EmptyState v-else-if="props.state === 'error'" text="Cannot load the sprints.">
         <template #actions>
-          <Button variant="solid" :disabled="isWorking" :aria-busy="isWorking" @click="retry">Retry</Button>
+          <Button :aria-busy="isWorking" :disabled="isWorking" variant="solid" @click="retry">Retry</Button>
         </template>
       </EmptyState>
       <EmptyMessage v-else-if="none" centered>No epics yet.</EmptyMessage>
       <EmptyMessage v-else-if="hasNoMatch" centered>No epics match</EmptyMessage>
-      <Block v-else @keydown="onKeydown" @focusin="onFocusin">
-        <List role="list" aria-label="Epics" gap="x-small" data-epic-list>
+      <Block v-else @focusin="onFocusin" @keydown="onKeydown">
+        <List aria-label="Epics" data-epic-list gap="x-small" role="list">
           <EpicsItem
             v-for="e in open"
             :key="e.code"
             :epic="e"
-            :tabbable="isTabbable(e.code)"
             :menu-open="isOpenFor(e.code)"
-            @open="onOpen"
+            :tabbable="isTabbable(e.code)"
             @menu="showFor"
+            @open="onOpen"
             @toggle-menu="toggleFor"
           />
         </List>
         <Button
           v-if="done.length"
-          variant="ghost"
-          size="x-small"
-          class="epics-card-done"
-          :aria-expanded="doneShown"
           :aria-controls="id"
+          :aria-expanded="doneShown"
+          class="epics-card-done"
+          size="x-small"
+          variant="ghost"
           @click="toggleDone"
         >
           <IconChevronDown size="small" />
           Done
           <Badge>{{ done.length }}</Badge>
         </Button>
-        <List v-if="done.length && doneShown" :id="id" role="list" aria-label="Done epics" gap="x-small" data-epic-list>
+        <List v-if="done.length && doneShown" :id="id" aria-label="Done epics" data-epic-list gap="x-small" role="list">
           <EpicsItem
             v-for="e in done"
             :key="e.code"
             :epic="e"
-            :tabbable="isTabbable(e.code)"
             :menu-open="isOpenFor(e.code)"
-            @open="onOpen"
+            :tabbable="isTabbable(e.code)"
             @menu="showFor"
+            @open="onOpen"
             @toggle-menu="toggleFor"
           />
         </List>

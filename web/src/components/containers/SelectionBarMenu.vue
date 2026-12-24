@@ -37,21 +37,21 @@ defineOptions({ inheritAttrs: false });
 
 <template>
   <DropMenu
-    :items="props.items"
     :item-title="props.itemTitle"
     :item-value="props.itemValue"
-    role="menuitem"
+    :items="props.items"
     :keep-open="false"
+    role="menuitem"
     v-bind="$attrs"
     @pick="emit('pick', $event)"
   >
     <template #trigger="{ open, toggle }">
       <SelectionBarAction
-        :text="props.text"
-        :icon-only="props.iconOnly"
-        :disabled="props.disabled"
-        aria-haspopup="menu"
         :aria-expanded="open"
+        :disabled="props.disabled"
+        :icon-only="props.iconOnly"
+        :text="props.text"
+        aria-haspopup="menu"
         @click="toggle"
       >
         <template #icon><slot name="icon" /></template>

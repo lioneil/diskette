@@ -12,8 +12,8 @@ const { meta } = useMeta();
 </script>
 
 <template>
-  <router-link v-if="meta" class="brand" to="/board" :aria-label="`${meta.name} board, key ${meta.key}`">
-    <Flex tag="span" align="center" gap="small">
+  <router-link v-if="meta" :aria-label="`${meta.name} board, key ${meta.key}`" class="brand" to="/board">
+    <Flex align="center" gap="small" tag="span">
       <strong class="brand-name">{{ meta.name }}</strong>
       <TicketKeyBadge :text="meta.key" />
     </Flex>

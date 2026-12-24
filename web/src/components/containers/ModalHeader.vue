@@ -16,10 +16,10 @@ const { close, closable, autofocusClose, flush, titleId } = useModal();
 </script>
 
 <template>
-  <Flex align="center" justify="space-between" :class="['modal-header', { flushed: flush }]">
+  <Flex :class="['modal-header', { flushed: flush }]" align="center" justify="space-between">
     <h2 v-if="props.title" :id="titleId" class="modal-header-title">{{ props.title }}</h2>
     <slot />
-    <Button v-if="closable" v-autofocus="autofocusClose" icon aria-label="Close" @click="close()">
+    <Button v-if="closable" v-autofocus="autofocusClose" aria-label="Close" icon @click="close()">
       <IconX />
     </Button>
   </Flex>

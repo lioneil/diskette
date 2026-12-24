@@ -12,18 +12,18 @@ const { meta, canWrite } = useMeta();
 <template>
   <Sheet
     v-if="meta && !canWrite"
-    tag="span"
-    color="warning"
-    variant="soft"
-    rounded="pill"
-    class="read-only-badge"
-    role="img"
     aria-label="Read-only: only the machine serving this board can change tickets"
+    class="read-only-badge"
+    color="warning"
+    role="img"
+    rounded="pill"
+    tag="span"
     title="Only the machine serving this board can change tickets"
+    variant="soft"
   >
-    <Flex tag="span" align="center" gap="x-small" class="read-only-badge-content">
+    <Flex align="center" class="read-only-badge-content" gap="x-small" tag="span">
       <IconLock size="small" />
-      <Block tag="span" class="read-only-badge-label">Read-only</Block>
+      <Block class="read-only-badge-label" tag="span">Read-only</Block>
     </Flex>
   </Sheet>
 </template>

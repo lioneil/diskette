@@ -19,11 +19,11 @@ const { menu } = useEpicFilter(model);
 <template>
   <FilterPopover
     v-model="model"
-    :text="menu.label"
-    :options="menu.options"
-    searchable
-    search-aria-label="Search epics"
-    :no-data-text="menu.noDataText"
     :disabled="disabled"
+    :no-data-text="menu.noDataText"
+    :options="menu.options"
+    :text="menu.label"
+    search-aria-label="Search epics"
+    searchable
   />
 </template>

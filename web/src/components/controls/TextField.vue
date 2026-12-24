@@ -53,29 +53,29 @@ const { describedBy, showsHint } = useDescribedBy({ hintId, hasHint, errorId, is
 
 <template>
   <Grid
-    gap="x-small"
-    :template="$slots.append ? 'minmax(0, 1fr) max-content' : ''"
-    v-bind="rootAttrs"
     :class="[
       'text-field',
       `text-field-size-${props.size}`,
       { 'text-field-invalid': isInvalid, 'text-field-appended': $slots.append, 'text-field-labelled': props.label },
     ]"
+    :template="$slots.append ? 'minmax(0, 1fr) max-content' : ''"
+    gap="x-small"
+    v-bind="rootAttrs"
   >
     <ControlLabel v-if="props.label" :for="controlId" :required="props.required">{{ props.label }}</ControlLabel>
-    <ControlField :invalid="isInvalid" :disabled="props.disabled">
+    <ControlField :disabled="props.disabled" :invalid="isInvalid">
       <input
         v-bind="elementAttrs"
         :id="controlId"
         v-model="model"
         v-autofocus="props.autofocus"
-        class="text-field-input"
-        :type="props.type"
-        :placeholder="props.placeholder"
-        :disabled="props.disabled"
-        :required="props.required"
-        :aria-invalid="isInvalid ? 'true' : undefined"
         :aria-describedby="describedBy"
+        :aria-invalid="isInvalid ? 'true' : undefined"
+        :disabled="props.disabled"
+        :placeholder="props.placeholder"
+        :required="props.required"
+        :type="props.type"
+        class="text-field-input"
         @keydown.enter="onEnter"
         @keydown.esc="onEscape"
       />
@@ -83,13 +83,13 @@ const { describedBy, showsHint } = useDescribedBy({ hintId, hasHint, errorId, is
     <Block v-if="$slots.append" class="text-field-append"><slot name="append" /></Block>
     <ControlDetails
       v-if="hasDetails"
-      :messages="messages"
       :error-id="errorId"
       :hint="props.hint"
       :hint-id="hintId"
       :invalid="isInvalid"
-      :shows-hint="showsHint"
+      :messages="messages"
       :reserved="reservesDetails"
+      :shows-hint="showsHint"
     />
   </Grid>
 </template>

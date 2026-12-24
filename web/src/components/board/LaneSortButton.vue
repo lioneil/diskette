@@ -19,19 +19,19 @@ const { items, label, pick } = useLaneSort(
 </script>
 
 <template>
-  <DropMenu :items="items" role="menuitemradio" :keep-open="false" :aria-label="`Sort ${title} by`" @pick="pick">
+  <DropMenu :aria-label="`Sort ${title} by`" :items="items" :keep-open="false" role="menuitemradio" @pick="pick">
     <template #trigger="{ open, toggle }">
       <Button
-        icon
-        size="x-small"
-        class="lane-sort-button"
-        aria-haspopup="menu"
         :aria-expanded="open"
         :aria-label="`Sorted by ${label}`"
         :title="`Sorted by ${label}`"
+        aria-haspopup="menu"
+        class="lane-sort-button"
+        icon
+        size="x-small"
         @click="toggle"
       >
-        <IconArrowUpDown size="small" class="lane-sort-button-icon" />
+        <IconArrowUpDown class="lane-sort-button-icon" size="small" />
       </Button>
     </template>
   </DropMenu>

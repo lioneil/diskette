@@ -15,20 +15,20 @@ const { isOpen, code, kinds, newKind, error, selected, pick, submit, close, sele
 <template>
   <Teleport to="body">
     <FadeTransition>
-      <Modal v-if="isOpen" :title="`Add a document to ${code}`" :max-width="440" @close="close">
+      <Modal v-if="isOpen" :max-width="440" :title="`Add a document to ${code}`" @close="close">
         <ModalBody>
           <template v-if="kinds.length">
             <p id="add-doc-help">Pick a document type. Arrow keys move, Enter picks.</p>
             <Sheet
+              :aria-activedescendant="`doc-kind-${selected}`"
+              aria-labelledby="add-doc-help"
               bg-color="bg"
               border
               border-color="strong"
-              rounded="control"
-              role="listbox"
-              tabindex="0"
-              aria-labelledby="add-doc-help"
-              :aria-activedescendant="`doc-kind-${selected}`"
               class="add-document-modal-kinds"
+              role="listbox"
+              rounded="control"
+              tabindex="0"
               @keydown="onKeydown"
             >
               <Flex direction="column" gap="x-small">
@@ -36,15 +36,15 @@ const { isOpen, code, kinds, newKind, error, selected, pick, submit, close, sele
                   v-for="(k, i) in kinds"
                   :id="`doc-kind-${i}`"
                   :key="k"
+                  :aria-selected="i === selected"
                   align="center"
+                  class="add-document-modal-kind"
                   gap="small"
                   role="option"
-                  :aria-selected="i === selected"
-                  class="add-document-modal-kind"
-                  @mousemove="select(i)"
                   @click="pick(k)"
+                  @mousemove="select(i)"
                 >
-                  <IconFileText size="large" class="add-document-modal-kind-icon" />{{
+                  <IconFileText class="add-document-modal-kind-icon" size="large" />{{
                     k.charAt(0).toUpperCase() + k.slice(1)
                   }}
                 </Flex>
@@ -54,12 +54,12 @@ const { isOpen, code, kinds, newKind, error, selected, pick, submit, close, sele
           <p v-else>{{ code }} has every document type in the list.</p>
           <TextField
             v-model="newKind"
-            autofocus
-            label="New document type"
-            hint="Name a new type, such as runbook."
             :error-messages="error"
-            autocomplete="off"
             autocapitalize="off"
+            autocomplete="off"
+            autofocus
+            hint="Name a new type, such as runbook."
+            label="New document type"
             spellcheck="false"
             @commit="submit"
           >

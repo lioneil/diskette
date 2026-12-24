@@ -34,26 +34,26 @@ const me = computed(() => meta.value?.me);
     <FadeTransition>
       <Modal
         v-if="isOpen"
-        title="Settings"
         :max-width="640"
         max-height="min(860px, calc(100dvh - 40px))"
+        title="Settings"
         @close="close"
       >
         <ModalBody>
           <Flex direction="column">
             <SettingsSection
-              title="Appearance"
               text="Choose the board's colors. System follows your computer's light or dark setting. Retro Light and Retro Dark take their colors from the diskette logo."
+              title="Appearance"
             >
               <SettingsCard v-slot="{ titleId }" title="Theme">
                 <SelectField
                   id="settings-modal-theme"
-                  name="Theme"
-                  autofocus
-                  hide-details
                   :aria-labelledby="`${titleId} settings-modal-theme`"
                   :items="themeItems"
                   :value="current.label"
+                  autofocus
+                  hide-details
+                  name="Theme"
                   @pick="setTheme"
                   @step="setTheme"
                 >
@@ -61,16 +61,16 @@ const me = computed(() => meta.value?.me);
                 </SelectField>
               </SettingsCard>
             </SettingsSection>
-            <SettingsSection title="Board" text="Choose which tickets the lanes show.">
+            <SettingsSection text="Choose which tickets the lanes show." title="Board">
               <SettingsCard title="Epics">
                 <Switch
                   v-model="isShowingEpics"
-                  label="Show epics on the board"
                   :hint="
                     isUsingSprints
                       ? `Epics show while no sprint is active. The Planning page's Epics card lists every epic.`
                       : 'The Tickets page lists every epic.'
                   "
+                  label="Show epics on the board"
                 />
               </SettingsCard>
             </SettingsSection>

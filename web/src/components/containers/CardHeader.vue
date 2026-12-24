@@ -13,7 +13,7 @@ const props = defineProps({
 </script>
 
 <template>
-  <Flex align="center" gap="small" class="card-header">
+  <Flex align="center" class="card-header" gap="small">
     <strong v-if="props.title" class="card-header-title">{{ props.title }}</strong>
     <slot />
   </Flex>

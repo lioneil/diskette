@@ -10,8 +10,8 @@ const props = defineProps({
 <template>
   <component
     :is="props.header ? 'th' : 'td'"
-    class="table-cell"
     :scope="props.header && props.scope ? props.scope : undefined"
+    class="table-cell"
   >
     <slot />
   </component>

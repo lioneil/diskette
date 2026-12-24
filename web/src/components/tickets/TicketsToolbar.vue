@@ -27,33 +27,33 @@ const isPhone = useMediaQuery('(max-width: 760px)');
 
 <template>
   <Flex
-    align="center"
-    gap="x-small"
-    class="tickets-toolbar"
-    :role="isPhone ? undefined : 'toolbar'"
     :aria-label="isPhone ? undefined : 'Filter and sort'"
+    :role="isPhone ? undefined : 'toolbar'"
+    align="center"
+    class="tickets-toolbar"
+    gap="x-small"
   >
-    <FilterSortMenu v-if="isPhone" :items="items" :count="count" :disabled="!canFilter" @pick="pick" />
+    <FilterSortMenu v-if="isPhone" :count="count" :disabled="!canFilter" :items="items" @pick="pick" />
     <template v-else>
-      <Flex align="center" gap="x-small" class="tickets-toolbar-filters">
+      <Flex align="center" class="tickets-toolbar-filters" gap="x-small">
         <FilterPopover
           v-for="m in menus"
           :key="m.key"
           v-model="filters[m.key]"
-          :text="m.label"
-          :options="m.options"
-          :no-data-text="m.noDataText"
-          :searchable="m.searchable"
-          :search-aria-label="m.searchAriaLabel"
           :disabled="!canFilter"
+          :no-data-text="m.noDataText"
+          :options="m.options"
+          :search-aria-label="m.searchAriaLabel"
+          :searchable="m.searchable"
+          :text="m.label"
         />
         <EpicFilter v-model="filters.epic" :disabled="!canFilter" />
       </Flex>
-      <Button v-if="anyMenuFilter" size="small" class="tickets-toolbar-clear" :disabled="!canFilter" @click="clear">
+      <Button v-if="anyMenuFilter" :disabled="!canFilter" class="tickets-toolbar-clear" size="small" @click="clear">
         <IconX size="default" /> Clear
       </Button>
-      <Divider vertical strong aria-hidden="true" class="tickets-toolbar-divider" />
-      <Switch v-model="archived" label="Show archived" hide-details class="tickets-toolbar-archived" />
+      <Divider aria-hidden="true" class="tickets-toolbar-divider" strong vertical />
+      <Switch v-model="archived" class="tickets-toolbar-archived" hide-details label="Show archived" />
     </template>
   </Flex>
 </template>

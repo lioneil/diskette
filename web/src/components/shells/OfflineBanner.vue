@@ -18,11 +18,11 @@ const { isWorking, retry } = useRetryButton(() => emit('retry'));
 </script>
 
 <template>
-  <Banner color="error" title="Diskette server is offline." point-at="live">
+  <Banner color="error" point-at="live" title="Diskette server is offline.">
     <template #icon><IconUnplug size="large" /></template>
     <template #actions>
-      <Button color="error" size="x-small" :disabled="isWorking" :aria-busy="isWorking" @click="retry">
-        <IconRefreshCw size="small" :class="{ 'offline-banner-retry-icon-spinning': isWorking }" />
+      <Button :aria-busy="isWorking" :disabled="isWorking" color="error" size="x-small" @click="retry">
+        <IconRefreshCw :class="{ 'offline-banner-retry-icon-spinning': isWorking }" size="small" />
         {{ isWorking ? 'Retrying…' : 'Retry now' }}
       </Button>
     </template>

@@ -16,11 +16,11 @@ const props = defineProps({
 
 <template>
   <Button
-    icon
+    :aria-keyshortcuts="props.shortcut || undefined"
     :aria-label="props.ariaLabel"
     :title="props.shortcut ? `${props.ariaLabel} (${props.shortcut})` : props.ariaLabel"
-    :aria-keyshortcuts="props.shortcut || undefined"
     data-component="SearchHeaderButton"
+    icon
   >
     <IconSearch />
   </Button>

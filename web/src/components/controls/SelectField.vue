@@ -62,23 +62,23 @@ const { describedBy, showsHint } = useDescribedBy({ hintId, hasHint, errorId, is
 
 <template>
   <Grid
-    gap="x-small"
-    :template="props.inline ? 'auto auto' : ''"
-    v-bind="rootAttrs"
     :class="['select-field', { 'select-field-invalid': isInvalid, 'select-field-inline': props.inline }]"
+    :template="props.inline ? 'auto auto' : ''"
+    gap="x-small"
+    v-bind="rootAttrs"
   >
-    <ControlLabel v-if="props.label" :id="`${controlId}-label`" :inline="props.inline" :for="controlId">{{
+    <ControlLabel v-if="props.label" :id="`${controlId}-label`" :for="controlId" :inline="props.inline">{{
       props.label
     }}</ControlLabel>
     <DropMenu
-      :items="props.items"
       :item-title="props.itemTitle"
       :item-value="props.itemValue"
-      :searchable="props.searchable"
-      :search-aria-label="props.searchAriaLabel"
-      role="menuitemradio"
+      :items="props.items"
       :keep-open="false"
       :name="props.name"
+      :search-aria-label="props.searchAriaLabel"
+      :searchable="props.searchable"
+      role="menuitemradio"
       @pick="emit('pick', $event)"
       @step="emit('step', $event)"
     >
@@ -86,33 +86,33 @@ const { describedBy, showsHint } = useDescribedBy({ hintId, hasHint, errorId, is
         <SelectButton
           v-bind="elementAttrs"
           :id="controlId"
-          :expanded="open"
-          :value="props.value"
-          :size="props.size"
+          :aria-describedby="describedBy"
+          :aria-invalid="isInvalid ? 'true' : undefined"
+          :aria-labelledby="props.label ? `${controlId}-label ${controlId}` : elementAttrs['aria-labelledby']"
           :autofocus="props.autofocus"
           :disabled="props.disabled"
+          :expanded="open"
           :invalid="isInvalid"
-          :aria-labelledby="props.label ? `${controlId}-label ${controlId}` : elementAttrs['aria-labelledby']"
-          :aria-invalid="isInvalid ? 'true' : undefined"
-          :aria-describedby="describedBy"
+          :size="props.size"
+          :value="props.value"
           @click="toggle"
           @keydown="keys"
         >
           <slot name="prepend" />
         </SelectButton>
       </template>
-      <template v-if="$slots.type" #type="{ item }"><slot name="type" :item="item" /></template>
-      <template v-if="$slots.priority" #priority="{ item }"><slot name="priority" :item="item" /></template>
+      <template v-if="$slots.type" #type="{ item }"><slot :item="item" name="type" /></template>
+      <template v-if="$slots.priority" #priority="{ item }"><slot :item="item" name="priority" /></template>
     </DropMenu>
     <ControlDetails
       v-if="hasDetails"
-      :messages="messages"
       :error-id="errorId"
       :hint="props.hint"
       :hint-id="hintId"
       :invalid="isInvalid"
-      :shows-hint="showsHint"
+      :messages="messages"
       :reserved="reservesDetails"
+      :shows-hint="showsHint"
     />
   </Grid>
 </template>

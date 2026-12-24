@@ -29,21 +29,21 @@ defineExpose({ ...useDropMenuHandle(menu), button: useComponentElement(more) });
 <template>
   <DropMenu
     ref="menu"
-    :items="items"
-    role="menuitem"
-    :keep-open="false"
     :aria-label="`Lane actions for ${title}`"
+    :items="items"
+    :keep-open="false"
+    role="menuitem"
     @pick="pick"
   >
     <template #trigger="{ open, toggle }">
       <OverflowButton
         v-if="!isCollapsed"
         ref="more"
-        size="x-small"
         :aria-label="`Lane actions for ${title}`"
-        title="Lane actions"
-        data-lane-actions
         :expanded="open"
+        data-lane-actions
+        size="x-small"
+        title="Lane actions"
         @click="toggle"
       />
     </template>

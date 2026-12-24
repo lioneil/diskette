@@ -13,7 +13,7 @@ const props = defineProps({
 </script>
 
 <template>
-  <Button icon aria-haspopup="menu" :aria-expanded="props.expanded">
+  <Button :aria-expanded="props.expanded" aria-haspopup="menu" icon>
     <IconEllipsis />
   </Button>
 </template>

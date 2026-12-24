@@ -28,15 +28,15 @@ const stripe = computed(() => labelStripe(props.text));
 <template>
   <Chip
     :class="{ 'label-chip-striped': stripe }"
+    :closable="props.closable"
+    :close-label="`Remove label ${props.text}`"
+    :color="labelColor(props.text)"
+    :size="props.size"
     :style="
       stripe
         ? { '--label-stripe': `var(--label-${stripe})`, '--label-stripe-soft': `var(--label-${stripe}-soft)` }
         : undefined
     "
-    :color="labelColor(props.text)"
-    :size="props.size"
-    :closable="props.closable"
-    :close-label="`Remove label ${props.text}`"
     @click:close="emit('close')"
   >
     {{ props.text }}

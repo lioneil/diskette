@@ -54,6 +54,7 @@ const sizeClasses = {
 <template>
   <component
     :is="props.to ? 'router-link' : props.href ? 'a' : 'button'"
+    :aria-pressed="props.active === undefined ? undefined : String(props.active)"
     :class="
       props.unstyled
         ? null
@@ -66,7 +67,6 @@ const sizeClasses = {
           ]
     "
     v-bind="{ ...colorAttrs, ...link }"
-    :aria-pressed="props.active === undefined ? undefined : String(props.active)"
     :type="props.to || props.href ? undefined : props.type"
   >
     <slot />

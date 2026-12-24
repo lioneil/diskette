@@ -30,13 +30,13 @@ const { active, days, label, isOpen, isPhone, pos, toggle, close, leave, keydown
   <template v-if="active">
     <Button
       ref="chip"
-      icon
-      size="x-small"
-      aria-haspopup="dialog"
-      :aria-expanded="isOpen"
       :aria-controls="isOpen ? 'sprint-details' : undefined"
+      :aria-expanded="isOpen"
       :aria-label="label"
       :title="label"
+      aria-haspopup="dialog"
+      icon
+      size="x-small"
       @click="toggle()"
     >
       <IconTimer :class="{ 'sprint-chip-icon-late': days.late }" />
@@ -47,35 +47,35 @@ const { active, days, label, isOpen, isPhone, pos, toggle, close, leave, keydown
           v-if="!isPhone"
           id="sprint-details"
           ref="popoverBox"
-          open
-          class="sprint-chip-popover"
-          role="dialog"
-          :aria-label="`Sprint ${active.name}`"
-          :top="pos.top"
-          :left="pos.left"
-          :arrow="pos.arrow"
           :above="pos.above"
-          @keydown="keydown"
+          :aria-label="`Sprint ${active.name}`"
+          :arrow="pos.arrow"
+          :left="pos.left"
+          :top="pos.top"
+          class="sprint-chip-popover"
+          open
+          role="dialog"
           @focusout="leave"
+          @keydown="keydown"
         >
-          <SprintDetails :sprint="active" :days="days" @navigate="close(true)" />
+          <SprintDetails :days="days" :sprint="active" @navigate="close(true)" />
         </Popover>
         <template v-else>
           <Scrim @close="close(true)" />
           <Sheet
             id="sprint-details"
             ref="sheetBox"
+            :aria-label="`Sprint ${active.name}`"
+            aria-modal="true"
             bg-color="surface"
             border="t"
-            rounded="dialog"
             class="sprint-chip-sheet"
             role="dialog"
-            aria-modal="true"
-            :aria-label="`Sprint ${active.name}`"
+            rounded="dialog"
           >
             <Flex direction="column" gap="large">
               <SheetGrabber />
-              <SprintDetails :sprint="active" :days="days" @navigate="close(true)" />
+              <SprintDetails :days="days" :sprint="active" @navigate="close(true)" />
             </Flex>
           </Sheet>
         </template>

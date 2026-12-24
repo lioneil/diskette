@@ -27,7 +27,7 @@ const { isUsingSprints } = useSprintsSetting();
 </script>
 
 <template>
-  <Flex direction="column" gap="none" class="default-layout" :inert="isAnyOpen">
+  <Flex :inert="isAnyOpen" class="default-layout" direction="column" gap="none">
     <AppBar>
       <template #prepend>
         <SidebarToggle />
@@ -44,17 +44,17 @@ const { isUsingSprints } = useSprintsSetting();
     <FadeTransition>
       <OfflineBanner v-if="!isConnected" @retry="retry()" />
     </FadeTransition>
-    <Flex gap="none" class="default-layout-body">
+    <Flex class="default-layout-body" gap="none">
       <FadeTransition>
         <Sidebar v-if="shown" :inert="ticketOpen" />
       </FadeTransition>
       <Flex
         id="main"
-        tag="main"
+        :inert="ticketOpen || (isPhone && shown)"
+        class="default-layout-main"
         direction="column"
         gap="none"
-        class="default-layout-main"
-        :inert="ticketOpen || (isPhone && shown)"
+        tag="main"
       >
         <slot />
       </Flex>

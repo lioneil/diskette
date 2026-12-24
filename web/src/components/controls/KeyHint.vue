@@ -5,7 +5,7 @@ import Flex from '@/components/containers/Flex.vue';
 </script>
 
 <template>
-  <Flex tag="span" inline align="center" gap="small" class="key-hint">
+  <Flex align="center" class="key-hint" gap="small" inline tag="span">
     <slot name="keys" />
     <slot />
   </Flex>

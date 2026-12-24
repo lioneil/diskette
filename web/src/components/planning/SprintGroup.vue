@@ -62,49 +62,49 @@ const empty = computed(() => (isFiltering.value && rows.value.length ? 'No ticke
 
 <template>
   <Card
-    tag="article"
+    :aria-labelledby="`${id}-name`"
     :class="['sprint-group', { 'sprint-group-active': sprint.state === 'active' }]"
     :data-group="sprint.code"
-    :aria-labelledby="`${id}-name`"
+    tag="article"
   >
     <PlanningGroupHeader
       :id="`${id}-name`"
-      :title="sprint.name"
       :collapsed="collapsed"
       :controls="`${id}-rows`"
-      :toggle-aria-label="`Tickets of ${sprint.name}`"
       :tag="closed ? 'h3' : 'h2'"
-      @toggle="toggle(sprint)"
+      :title="sprint.name"
+      :toggle-aria-label="`Tickets of ${sprint.name}`"
       @contextmenu="onContextmenu"
       @keydown="onKeydown"
+      @toggle="toggle(sprint)"
     >
       <template #sub>
         <Badge>{{ sprint.code }}</Badge>
         <Badge :color="sprint.state === 'active' ? 'primary' : 'default'">{{ stateText }}</Badge>
         <Block tag="span">{{ dates }}</Block>
-        <Block tag="span" :class="{ 'sprint-group-would': tally.would }">{{ tally.text }}</Block>
+        <Block :class="{ 'sprint-group-would': tally.would }" tag="span">{{ tally.text }}</Block>
         <PlanningMatch :group="sprint" />
       </template>
       <template #actions>
         <SprintGroupAction
           v-if="hasAction && !isPhone"
-          :state="sprint.state"
-          :reason="startReason"
           :busy="busy"
           :described-by="`${id}-why`"
-          @start="start"
+          :reason="startReason"
+          :state="sprint.state"
           @complete="complete"
+          @start="start"
         />
         <Button
           v-if="hasAction"
-          icon
           :aria-label="`New ticket in ${sprint.name}`"
+          icon
           title="New ticket"
           @click="newTicketIn(sprint.code)"
         >
           <IconPlus size="default" />
         </Button>
-        <DropMenu ref="menu" :items="items" role="menuitem" :keep-open="false" @pick="pick">
+        <DropMenu ref="menu" :items="items" :keep-open="false" role="menuitem" @pick="pick">
           <template #trigger="{ open, toggle: openMenu }">
             <OverflowButton ref="more" :aria-label="`Actions for ${sprint.code}`" :expanded="open" @click="openMenu" />
           </template>
@@ -114,16 +114,16 @@ const empty = computed(() => (isFiltering.value && rows.value.length ? 'No ticke
     <CardBody class="sprint-group-body">
       <Flex direction="column" gap="default">
         <p v-if="sprint.goal" class="sprint-group-goal">{{ sprint.goal }}</p>
-        <SprintProgress :sprint="sprint" :days="days" />
+        <SprintProgress :days="days" :sprint="sprint" />
         <Flex v-if="hasAction && isPhone" gap="none" @contextmenu="onContextmenu" @keydown="onKeydown">
           <SprintGroupAction
-            block
-            :state="sprint.state"
-            :reason="startReason"
             :busy="busy"
             :described-by="`${id}-why`"
-            @start="start"
+            :reason="startReason"
+            :state="sprint.state"
+            block
             @complete="complete"
+            @start="start"
           />
         </Flex>
       </Flex>
@@ -131,13 +131,13 @@ const empty = computed(() => (isFiltering.value && rows.value.length ? 'No ticke
     <PlanningRows
       v-if="!collapsed"
       :id="`${id}-rows`"
+      :done-from="doneFrom(shownRows)"
+      :draggable="takesDrops"
+      :empty="empty"
+      :group="sprint.code"
+      :handle="canWrite && takesDrops"
       :items="shownRows"
       :list="closed ? 'closed' : 'main'"
-      :handle="canWrite && takesDrops"
-      :group="sprint.code"
-      :draggable="takesDrops"
-      :done-from="doneFrom(shownRows)"
-      :empty="empty"
     />
   </Card>
 </template>

@@ -17,15 +17,15 @@ const percent = computed(() => Math.min(100, Math.max(0, props.modelValue)));
 
 <template>
   <div
+    :aria-valuenow="props.indeterminate ? undefined : percent"
     :class="['progress-bar', { 'progress-bar-indeterminate': props.indeterminate }]"
     :data-color="props.color"
-    role="progressbar"
-    aria-valuemin="0"
-    aria-valuemax="100"
-    :aria-valuenow="props.indeterminate ? undefined : percent"
     :style="{ height: `${props.height}px` }"
+    aria-valuemax="100"
+    aria-valuemin="0"
+    role="progressbar"
   >
-    <div class="progress-bar-fill" :style="props.indeterminate ? undefined : { width: `${percent}%` }"></div>
+    <div :style="props.indeterminate ? undefined : { width: `${percent}%` }" class="progress-bar-fill"></div>
   </div>
 </template>
 

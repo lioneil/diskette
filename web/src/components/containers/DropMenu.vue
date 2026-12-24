@@ -120,7 +120,7 @@ defineExpose({ show, hide, open: isOpen });
 </script>
 
 <template>
-  <slot name="trigger" :open="isOpen" :toggle="toggle" :keys="triggerKeydown" />
+  <slot :keys="triggerKeydown" :open="isOpen" :toggle="toggle" name="trigger" />
   <Teleport to="body">
     <FadeTransition>
       <Scrim v-if="isOpen && isPhone" class="drop-menu-scrim" />
@@ -129,47 +129,47 @@ defineExpose({ show, hide, open: isOpen });
       <Sheet
         v-if="isOpen"
         ref="panelSheet"
-        border
+        :aria-label="searchable ? undefined : ariaLabel || undefined"
         :border-color="isPhone ? 'default' : 'strong'"
-        :rounded="isPhone ? 'dialog' : 'button'"
-        elevation="float"
         :class="[
           'drop-menu',
           { 'drop-menu-actions': role === 'menuitem', 'drop-menu-phone': isPhone, 'drop-menu-searchable': searchable },
         ]"
         :role="searchable ? undefined : 'menu'"
-        data-popover="menu"
-        :aria-label="searchable ? undefined : ariaLabel || undefined"
+        :rounded="isPhone ? 'dialog' : 'button'"
         :style="
           isPhone
             ? undefined
             : { top: pos.top + 'px', left: pos.left + 'px', maxHeight: pos.maxHeight + 'px', maxWidth: cap }
         "
+        border
+        data-popover="menu"
+        elevation="float"
         @keydown="keydown"
       >
-        <Flex direction="column" gap="none" :class="{ 'drop-menu-body': searchable }">
+        <Flex :class="{ 'drop-menu-body': searchable }" direction="column" gap="none">
           <SheetGrabber v-if="isPhone" />
           <SearchInput
             v-if="searchable"
             v-model="query"
-            size="small"
-            clearable
-            :shortcut="false"
             :aria-label="searchAriaLabel"
             :placeholder="searchAriaLabel"
+            :shortcut="false"
             class="drop-menu-search"
+            clearable
+            size="small"
           />
-          <DropMenuList :scrolls="searchable" :aria-label="ariaLabel">
+          <DropMenuList :aria-label="ariaLabel" :scrolls="searchable">
             <Block v-if="$slots['prepend-item']" role="presentation"
-              ><slot name="prepend-item" :phone="isPhone"
+              ><slot :phone="isPhone" name="prepend-item"
             /></Block>
             <template v-if="hasNoMatches && role === 'menuitemradio'">
               <DropMenuRow
-                :row="{ label: 'No matches' }"
-                title="No matches"
-                role="presentation"
                 :phone="isPhone"
+                :row="{ label: 'No matches' }"
                 class="drop-menu-empty"
+                role="presentation"
+                title="No matches"
               />
               <Divider v-if="itemRows.length" class="drop-menu-separator" role="separator" />
             </template>
@@ -188,50 +188,50 @@ defineExpose({ show, hide, open: isOpen });
               <Divider v-if="row.raw.separator" class="drop-menu-separator" role="separator" />
               <Flex
                 v-else-if="row.raw.heading"
-                align="baseline"
-                gap="small"
-                class="drop-menu-heading"
-                role="presentation"
                 :title="row.raw.detail || undefined"
+                align="baseline"
+                class="drop-menu-heading"
+                gap="small"
+                role="presentation"
               >
-                <Flex tag="span" class="drop-menu-heading-label">{{ row.title }}</Flex>
-                <Flex v-if="row.raw.detail" tag="span" class="drop-menu-heading-detail">{{ row.raw.detail }}</Flex>
+                <Flex class="drop-menu-heading-label" tag="span">{{ row.title }}</Flex>
+                <Flex v-if="row.raw.detail" class="drop-menu-heading-detail" tag="span">{{ row.raw.detail }}</Flex>
               </Flex>
               <DropMenuRow
                 v-else
+                :actions="role === 'menuitem'"
+                :expanded="row.raw.submenu ? sub === i : undefined"
+                :lead="role === 'menuitem' || hasGlyph"
+                :phone="isPhone"
+                :role="row.raw.role || role"
                 :row="row.raw"
                 :title="row.title"
-                :role="row.raw.role || role"
-                :lead="role === 'menuitem' || hasGlyph"
-                :actions="role === 'menuitem'"
-                :phone="isPhone"
-                :expanded="row.raw.submenu ? sub === i : undefined"
                 @click="pick(i)"
                 @mouseenter="hoverItem(i)"
               >
-                <template #type="{ item }"><slot name="type" :item="item" /></template>
-                <template #priority="{ item }"><slot name="priority" :item="item" /></template>
-                <template #lead="{ item }"><slot name="lead" :item="item" /></template>
+                <template #type="{ item }"><slot :item="item" name="type" /></template>
+                <template #priority="{ item }"><slot :item="item" name="priority" /></template>
+                <template #lead="{ item }"><slot :item="item" name="lead" /></template>
               </DropMenuRow>
             </template>
             <template v-if="hasNoMatches && role !== 'menuitemradio'">
               <Divider v-if="itemRows.length" class="drop-menu-separator" role="separator" />
               <DropMenuRow
-                :row="{ label: 'No matches' }"
-                title="No matches"
-                role="presentation"
                 :phone="isPhone"
+                :row="{ label: 'No matches' }"
                 class="drop-menu-empty"
+                role="presentation"
+                title="No matches"
               />
             </template>
             <DropMenuRow
               v-if="!items.length"
+              :phone="isPhone"
               :row="{ label: noDataText }"
               :title="noDataText"
-              role="menuitem"
-              :phone="isPhone"
-              class="drop-menu-empty"
               aria-disabled="true"
+              class="drop-menu-empty"
+              role="menuitem"
             />
           </DropMenuList>
         </Flex>
@@ -241,16 +241,16 @@ defineExpose({ show, hide, open: isOpen });
       <Sheet
         v-if="isOpen && !isPhone && items[sub]?.submenu"
         ref="subPanelSheet"
-        border
-        border-color="strong"
-        rounded="button"
-        elevation="float"
-        class="drop-menu drop-menu-submenu"
-        role="menu"
-        data-popover="menu"
         :aria-label="items[sub].submenuLabel"
         :data-side="subPos.side"
         :style="{ top: subPos.top + 'px', left: subPos.left + 'px' }"
+        border
+        border-color="strong"
+        class="drop-menu drop-menu-submenu"
+        data-popover="menu"
+        elevation="float"
+        role="menu"
+        rounded="button"
         @keydown="keydown"
         @mouseenter="hoverSub"
       >
@@ -259,15 +259,15 @@ defineExpose({ show, hide, open: isOpen });
             <Divider v-if="subRow.raw.separator" class="drop-menu-separator" role="separator" />
             <DropMenuRow
               v-else
+              :lead="subHasGlyph"
+              :role="subRow.raw.role || 'menuitem'"
               :row="subRow.raw"
               :title="subRow.title"
-              :role="subRow.raw.role || 'menuitem'"
-              :lead="subHasGlyph"
               @click="pickSub(j)"
             >
-              <template #type="{ item }"><slot name="type" :item="item" /></template>
-              <template #priority="{ item }"><slot name="priority" :item="item" /></template>
-              <template #lead="{ item }"><slot name="lead" :item="item" /></template>
+              <template #type="{ item }"><slot :item="item" name="type" /></template>
+              <template #priority="{ item }"><slot :item="item" name="priority" /></template>
+              <template #lead="{ item }"><slot :item="item" name="lead" /></template>
             </DropMenuRow>
           </template>
         </Flex>

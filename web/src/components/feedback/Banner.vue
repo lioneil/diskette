@@ -37,22 +37,22 @@ const caretStyle = useCaretTo(useComponentElement(root), props.pointAt);
 <template>
   <Sheet
     ref="root"
-    :color="color"
-    :variant="variant"
-    rounded="none"
     :border="divider"
+    :class="['banner', variantClass, { 'banner-pointing': pointAt, 'banner-inset': inset }]"
+    :color="color"
     :role="role"
     :style="caretStyle"
-    :class="['banner', variantClass, { 'banner-pointing': pointAt, 'banner-inset': inset }]"
+    :variant="variant"
+    rounded="none"
   >
-    <Flex align="start" gap="default" class="banner-row">
+    <Flex align="start" class="banner-row" gap="default">
       <slot name="icon" />
-      <Flex direction="column" gap="x-small" class="banner-text">
+      <Flex class="banner-text" direction="column" gap="x-small">
         <strong class="banner-title">{{ title }}</strong>
         <p v-if="body" class="banner-body">{{ body }}</p>
         <slot />
       </Flex>
-      <Flex v-if="$slots.actions" gap="small" class="banner-actions"><slot name="actions" /></Flex>
+      <Flex v-if="$slots.actions" class="banner-actions" gap="small"><slot name="actions" /></Flex>
     </Flex>
   </Sheet>
 </template>

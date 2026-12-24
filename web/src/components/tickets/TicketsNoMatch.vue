@@ -10,8 +10,8 @@ const { clearAll } = useTicketsView();
 </script>
 
 <template>
-  <Flex direction="column" align="center" gap="small">
-    <Block tag="p" class="tickets-no-match-text">No tickets match</Block>
+  <Flex align="center" direction="column" gap="small">
+    <Block class="tickets-no-match-text" tag="p">No tickets match</Block>
     <Button variant="outline" @click="clearAll">Clear filters</Button>
   </Flex>
 </template>

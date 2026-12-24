@@ -13,15 +13,15 @@ const { handle, buttonLabel, menuLabel, items, pick } = useUserMenuDropdown();
 </script>
 
 <template>
-  <DropMenu :items="items" role="menuitem" :keep-open="false" :aria-label="menuLabel" @pick="pick">
+  <DropMenu :aria-label="menuLabel" :items="items" :keep-open="false" role="menuitem" @pick="pick">
     <template #trigger="{ open, toggle, keys }">
       <Button
-        icon
-        size="x-small"
-        rounded="pill"
+        :aria-expanded="open"
         :aria-label="buttonLabel"
         aria-haspopup="menu"
-        :aria-expanded="open"
+        icon
+        rounded="pill"
+        size="x-small"
         title="User menu"
         @click="toggle"
         @keydown="keys"

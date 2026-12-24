@@ -119,32 +119,32 @@ useDrawerShortcuts({
 <template>
   <DrawerPanel
     ref="drawer"
-    tag="aside"
-    class="item-detail"
-    :class="{ 'item-detail-moving': stack.moving.value }"
-    role="dialog"
-    aria-modal="true"
-    data-drawer="ticket"
     :aria-label="`Ticket ${code}`"
-    :style="stack.style.value"
-    :panel="stack.ticket"
-    handle-aria-label="Resize the ticket panel"
-    :margin="stack.beside.value ? null : stack.margin"
     :border="isPhone ? 't' : 's'"
+    :class="{ 'item-detail-moving': stack.moving.value }"
     :handles="!stack.cover.value && !isPhone"
+    :margin="stack.beside.value ? null : stack.margin"
+    :panel="stack.ticket"
+    :style="stack.style.value"
+    aria-modal="true"
+    class="item-detail"
+    data-drawer="ticket"
+    handle-aria-label="Resize the ticket panel"
+    role="dialog"
+    tag="aside"
   >
-    <Block class="item-detail-view" data-ticket-view :inert="stack.cover.value">
+    <Block :inert="stack.cover.value" class="item-detail-view" data-ticket-view>
       <SheetGrabber v-if="isPhone" />
       <DrawerHeader>
-        <TicketBreadcrumbs v-if="shown" ref="crumbs" :ticket="shown" :writes="writes" :copy="copyCode" />
-        <Block v-else tag="span" class="item-detail-code">{{ code }}</Block>
+        <TicketBreadcrumbs v-if="shown" ref="crumbs" :copy="copyCode" :ticket="shown" :writes="writes" />
+        <Block v-else class="item-detail-code" tag="span">{{ code }}</Block>
         <Button
           v-if="spec"
-          icon
           :active="documents.isOpen(spec.path)"
-          aria-label="Read the spec"
-          title="Read the spec (R)"
           aria-keyshortcuts="R"
+          aria-label="Read the spec"
+          icon
+          title="Read the spec (R)"
           @click="documents.toggle(spec.path)"
         >
           <IconNotebookPen />
@@ -159,11 +159,11 @@ useDrawerShortcuts({
         <EmptyState v-if="isNotFound" :icon="IconSearch" :title="`No ticket ${code}`">
           No ticket has this code. It may never have existed.
           <template #actions>
-            <Button variant="solid" size="small" to="/board">Back to the board</Button>
+            <Button size="small" to="/board" variant="solid">Back to the board</Button>
           </template>
         </EmptyState>
-        <Banner v-else-if="error" color="error" inset :title="error.message" :body="error.hint" />
-        <SkeletonLines v-else-if="!shown" class="item-detail-loading" aria-busy="true" title />
+        <Banner v-else-if="error" :body="error.hint" :title="error.message" color="error" inset />
+        <SkeletonLines v-else-if="!shown" aria-busy="true" class="item-detail-loading" title />
         <template v-else>
           <PageBody :placement="layout.placement.value">
             <template #header>
@@ -172,33 +172,33 @@ useDrawerShortcuts({
             <template #aside>
               <TicketMeta
                 ref="fields"
-                :ticket="shown"
-                :writes="writes"
                 :columns="layout.columns.value"
+                :ticket="shown"
                 :variant="layout.placement.value === 'pane' ? 'plain' : 'solid'"
+                :writes="writes"
               />
             </template>
-            <BodyEditor ref="description" :ticket="shown" :writes="writes" :root="root" :scroller="bodyEl" />
+            <BodyEditor ref="description" :root="root" :scroller="bodyEl" :ticket="shown" :writes="writes" />
             <template #footer>
-              <Block v-if="shown.links?.length || canWrite" tag="section" class="item-detail-section">
-                <TicketLinks :items="shown.links || []" :code="shown.code" :writes="writes" />
+              <Block v-if="shown.links?.length || canWrite" class="item-detail-section" tag="section">
+                <TicketLinks :code="shown.code" :items="shown.links || []" :writes="writes" />
               </Block>
-              <Block v-if="shown.type === 'epic'" tag="section" class="item-detail-section">
+              <Block v-if="shown.type === 'epic'" class="item-detail-section" tag="section">
                 <EpicTickets :epic="shown" :writable="canWrite" />
               </Block>
-              <Block v-if="docs.length || canWrite" tag="section" class="item-detail-section">
+              <Block v-if="docs.length || canWrite" class="item-detail-section" tag="section">
                 <SectionHeader
-                  title="Documents"
-                  :count="docs.length"
                   :collapsed="isCollapsed('documents')"
+                  :count="docs.length"
                   controls="drawer-section-documents"
+                  title="Documents"
                   @toggle="toggle('documents')"
                 >
                   <template #actions>
                     <Button
                       v-if="canWrite"
-                      size="x-small"
                       aria-label="Add document"
+                      size="x-small"
                       @click="addDocument(shown, writes)"
                     >
                       <IconPlus /> Add
@@ -212,12 +212,12 @@ useDrawerShortcuts({
                   <EmptyMessage v-else>No spec yet.</EmptyMessage>
                 </Block>
               </Block>
-              <Block tag="section" class="item-detail-section">
+              <Block class="item-detail-section" tag="section">
                 <SectionHeader
-                  title="Comments"
-                  :count="shown.comments?.length || 0"
                   :collapsed="isCollapsed('comments')"
+                  :count="shown.comments?.length || 0"
                   controls="drawer-section-comments"
+                  title="Comments"
                   @toggle="toggle('comments')"
                 />
                 <Block v-show="!isCollapsed('comments')" id="drawer-section-comments" data-section="comments">
@@ -230,17 +230,17 @@ useDrawerShortcuts({
         </template>
       </DrawerBody>
     </Block>
-    <Transition name="document-drawer" :css="stack.isAnimating.value" :duration="{ enter: 280, leave: 180 }">
+    <Transition :css="stack.isAnimating.value" :duration="{ enter: 280, leave: 180 }" name="document-drawer">
       <DocumentDrawer
         v-if="documents.doc.value"
-        :doc="documents.doc.value"
         :code="code"
-        :root="root"
-        :panel="stack.document"
-        :margin="stack.margin"
         :cover="stack.cover.value"
+        :doc="documents.doc.value"
         :final-width="stack.finalWidth.value"
         :focus-on-open="documents.isOpenedByReader.value"
+        :margin="stack.margin"
+        :panel="stack.document"
+        :root="root"
       />
     </Transition>
   </DrawerPanel>

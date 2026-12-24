@@ -14,7 +14,7 @@ const props = defineProps({
 </script>
 
 <template>
-  <Flex tag="section" direction="column" gap="small" data-component="SettingsSection">
+  <Flex data-component="SettingsSection" direction="column" gap="small" tag="section">
     <SectionLabel tag="h3">{{ props.title }}</SectionLabel>
     <p v-if="props.text || $slots.text" class="settings-section-text">
       <slot name="text">{{ props.text }}</slot>

@@ -10,7 +10,7 @@ const props = defineProps({
 </script>
 
 <template>
-  <div role="group" :class="['button-group', `button-group-gap-${props.gap}`, { 'button-group-grow': props.grow }]">
+  <div :class="['button-group', `button-group-gap-${props.gap}`, { 'button-group-grow': props.grow }]" role="group">
     <slot />
   </div>
 </template>

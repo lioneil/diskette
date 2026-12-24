@@ -24,37 +24,37 @@ defineProps({
 </script>
 
 <template>
-  <Sheet :tag="tag" bg-color="surface" :border="border" class="drawer-panel">
+  <Sheet :border="border" :tag="tag" bg-color="surface" class="drawer-panel">
     <template v-if="handles">
       <ResizeHandle
-        class="drawer-panel-handle"
-        :aria-label="handleAriaLabel"
-        :value="panel.width.value"
-        :min="panel.min"
-        :max="panel.max.value"
         :active="panel.isDragging.value"
+        :aria-label="handleAriaLabel"
+        :max="panel.max.value"
+        :min="panel.min"
+        :value="panel.width.value"
+        class="drawer-panel-handle"
+        @dblclick="panel.reset()"
+        @keydown="panel.onResizeKey"
+        @pointercancel="panel.onUp"
         @pointerdown="panel.onDown"
         @pointermove="panel.onMove"
         @pointerup="panel.onUp"
-        @pointercancel="panel.onUp"
-        @dblclick="panel.reset()"
-        @keydown="panel.onResizeKey"
       />
       <ResizeHandle
         v-if="margin"
+        :active="margin.isDragging.value"
+        :max="margin.max.value"
+        :min="margin.min"
+        :value="margin.width.value"
+        aria-label="Resize the reading margin"
         class="drawer-panel-handle"
         edge="right"
-        aria-label="Resize the reading margin"
-        :value="margin.width.value"
-        :min="margin.min"
-        :max="margin.max.value"
-        :active="margin.isDragging.value"
+        @dblclick="margin.reset()"
+        @keydown="margin.onResizeKey"
+        @pointercancel="margin.onUp"
         @pointerdown="margin.onDown"
         @pointermove="margin.onMove"
         @pointerup="margin.onUp"
-        @pointercancel="margin.onUp"
-        @dblclick="margin.reset()"
-        @keydown="margin.onResizeKey"
       />
     </template>
     <slot />

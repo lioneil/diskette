@@ -35,11 +35,11 @@ defineExpose(useDropMenuHandle(menu));
 <template>
   <DropMenu
     ref="menu"
-    :items="props.items"
     :item-title="props.itemTitle"
     :item-value="props.itemValue"
-    role="menuitem"
+    :items="props.items"
     :keep-open="false"
+    role="menuitem"
     @pick="emit('pick', $event)"
   />
 </template>

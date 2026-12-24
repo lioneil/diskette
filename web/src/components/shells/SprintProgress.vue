@@ -29,28 +29,28 @@ const runner = computed(() => (isRetro.value ? IconRabbit : IconPersonRunning));
 </script>
 
 <template>
-  <Flex direction="column" gap="default" class="sprint-progress">
+  <Flex class="sprint-progress" direction="column" gap="default">
     <Flex align="center" gap="small">
       <Block
-        tag="span"
-        aria-hidden="true"
         :class="['sprint-progress-track', { 'sprint-progress-track-paced': days.pace !== null }]"
         :style="{ '--sprint-progress-done': done / 100, '--sprint-progress-pace': days.pace }"
+        aria-hidden="true"
+        tag="span"
       >
-        <ProgressBar :model-value="done" :color="color" :height="8" />
-        <Sheet tag="span" :color="color" rounded="pill" class="sprint-progress-handle">
-          <Flex tag="span" gap="none">
+        <ProgressBar :color="color" :height="8" :model-value="done" />
+        <Sheet :color="color" class="sprint-progress-handle" rounded="pill" tag="span">
+          <Flex gap="none" tag="span">
             <component :is="runner" size="default" />
           </Flex>
         </Sheet>
       </Block>
       <IconFlag size="large" />
     </Flex>
-    <Flex justify="space-between" wrap gap="small" class="sprint-progress-numbers">
+    <Flex class="sprint-progress-numbers" gap="small" justify="space-between" wrap>
       <Block tag="span">
         <strong class="sprint-progress-done">{{ sprint.done_points }}</strong> of {{ sprint.scope_points }} points done
       </Block>
-      <Block v-if="days.text" tag="span" :class="{ 'sprint-progress-days-late': days.late }">
+      <Block v-if="days.text" :class="{ 'sprint-progress-days-late': days.late }" tag="span">
         {{ days.text }}
       </Block>
     </Flex>

@@ -1,15 +1,15 @@
 <!-- Lucide "file-text", https://lucide.dev/icons/file-text -->
 <template>
   <svg
-    width="1em"
-    height="1em"
-    viewBox="0 0 24 24"
+    aria-hidden="true"
     fill="none"
+    height="1em"
     stroke="currentColor"
-    stroke-width="2"
     stroke-linecap="round"
     stroke-linejoin="round"
-    aria-hidden="true"
+    stroke-width="2"
+    viewBox="0 0 24 24"
+    width="1em"
   >
     <path
       d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"

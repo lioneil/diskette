@@ -31,18 +31,18 @@ const { pick, step, flushStep } = useFieldSave(() => props.ticket, props.writes)
 
 <template>
   <FieldChip
-    field="column"
-    variant="ghost"
-    shortcut="M"
     :aria-label="`Status: ${columnTitle(ticket.column)}`"
     :items="canWrite ? laneItems(meta?.columns ?? [], ticket.column, columnOf(ticket.code)) : null"
     :read-only="!canWrite"
+    field="column"
+    shortcut="M"
+    variant="ghost"
+    @focusout="flushStep"
     @pick="pick('column', $event)"
     @step="step('column', $event)"
-    @focusout="flushStep"
   >
     <template #prepend><StatusDot :bg-color="columnDot(ticket.column)" /></template>
-    <Block tag="span" class="ticket-status-title">{{ columnTitle(ticket.column) }}</Block>
+    <Block class="ticket-status-title" tag="span">{{ columnTitle(ticket.column) }}</Block>
   </FieldChip>
 </template>
 

@@ -73,20 +73,20 @@ const { addLink } = useDrawerAdd();
 
 <template>
   <SectionHeader
-    title="Links"
-    :count="links.length"
     :collapsed="isCollapsed('links')"
+    :count="links.length"
     controls="drawer-section-links"
+    title="Links"
     @toggle="toggleSection('links')"
   >
     <template #actions>
       <Button
         v-if="canWrite && writes"
         id="add-link"
-        size="x-small"
-        aria-label="Add link"
-        :aria-expanded="isOpen"
         :aria-controls="isOpen ? 'add-link-panel' : undefined"
+        :aria-expanded="isOpen"
+        aria-label="Add link"
+        size="x-small"
         @click="addLink(isOpen, begin, toggleForm)"
       >
         <IconPlus /> Add
@@ -94,12 +94,12 @@ const { addLink } = useDrawerAdd();
     </template>
   </SectionHeader>
   <Block v-show="!isCollapsed('links')" id="drawer-section-links" data-section="links">
-    <Flex direction="column" gap="default" data-component="TicketLinks">
+    <Flex data-component="TicketLinks" direction="column" gap="default">
       <EmptyMessage v-if="!groups.length">No links yet.</EmptyMessage>
       <Flex v-for="g in groups" :key="g.kind" direction="column" gap="x-small">
         <p class="ticket-links-kind">{{ g.label }}</p>
         <Flex direction="column" gap="none">
-          <Flex v-for="row in g.items" :key="row.value" align="center" gap="x-small" class="ticket-links-row">
+          <Flex v-for="row in g.items" :key="row.value" align="center" class="ticket-links-row" gap="x-small">
             <router-link :to="`/board/${row.value}`" class="ticket-links-link">
               <TicketLine :ticket="{ code: row.value, title: row.title, type: row.raw.type }">
                 <template #end>
@@ -109,9 +109,9 @@ const { addLink } = useDrawerAdd();
             </router-link>
             <CloseButton
               v-if="canWrite && writes"
-              size="x-small"
-              class="ticket-links-unlink"
               :aria-label="`Remove the link to ${row.value}`"
+              class="ticket-links-unlink"
+              size="x-small"
               @click="unlink($event, g.kind, row.value)"
             />
           </Flex>
@@ -121,56 +121,56 @@ const { addLink } = useDrawerAdd();
         <Grid
           v-if="isOpen"
           id="add-link-panel"
-          template="auto minmax(0, 1fr) auto"
-          gap="small"
-          role="group"
           aria-label="Add a link"
           class="ticket-links-panel"
+          gap="small"
+          role="group"
+          template="auto minmax(0, 1fr) auto"
         >
-          <DropMenu :items="kinds" role="menuitemradio" :keep-open="false" @pick="setKind">
+          <DropMenu :items="kinds" :keep-open="false" role="menuitemradio" @pick="setKind">
             <template #trigger="{ open: shown, toggle }">
               <SelectButton
-                size="small"
-                :value="kindLabel"
                 :expanded="shown"
+                :value="kindLabel"
                 aria-label="Kind of link"
+                size="small"
                 @click="toggle"
               />
             </template>
           </DropMenu>
           <TextField
             v-model="term"
+            :aria-activedescendant="matches.length ? `link-option-${selected}` : undefined"
+            aria-autocomplete="list"
+            aria-controls="link-results"
+            aria-expanded="true"
+            aria-label="Search tickets to link"
+            autocomplete="off"
             autofocus
             hide-details
-            autocomplete="off"
             placeholder="Search by code or title"
-            aria-label="Search tickets to link"
             role="combobox"
-            aria-expanded="true"
-            aria-controls="link-results"
-            aria-autocomplete="list"
-            :aria-activedescendant="matches.length ? `link-option-${selected}` : undefined"
-            @keydown="onKeydown"
             @cancel="cancel"
+            @keydown="onKeydown"
           />
           <Button size="x-small" @click="cancel">Cancel</Button>
           <Sheet
             id="link-results"
-            border
-            rounded="control"
-            role="listbox"
             aria-label="Tickets"
+            border
             class="ticket-links-results"
+            role="listbox"
+            rounded="control"
           >
             <Block
               v-for="(t, i) in matches"
               :id="`link-option-${i}`"
               :key="t.code"
+              :aria-selected="i === selected"
               class="ticket-links-result"
               role="option"
-              :aria-selected="i === selected"
-              @mousemove="select(i)"
               @click="choose(t.code)"
+              @mousemove="select(i)"
             >
               <TicketLine :ticket="t">
                 <template #end>
@@ -178,7 +178,7 @@ const { addLink } = useDrawerAdd();
                 </template>
               </TicketLine>
             </Block>
-            <EmptyMessage v-if="!matches.length" role="presentation" class="ticket-links-no-match">
+            <EmptyMessage v-if="!matches.length" class="ticket-links-no-match" role="presentation">
               <template #icon><IconSearch size="large" /></template>
               No ticket matches.
             </EmptyMessage>

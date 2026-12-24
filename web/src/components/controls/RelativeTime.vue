@@ -11,5 +11,5 @@ const { formatDate, relativeTime } = useFormat();
 </script>
 
 <template>
-  <time class="relative-time" :datetime="props.iso" :title="formatDate(props.iso)">{{ relativeTime(props.iso) }}</time>
+  <time :datetime="props.iso" :title="formatDate(props.iso)" class="relative-time">{{ relativeTime(props.iso) }}</time>
 </template>

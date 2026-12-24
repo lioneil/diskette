@@ -6,11 +6,11 @@ import Flex from '@/components/containers/Flex.vue';
 </script>
 
 <template>
-  <Flex tag="span" inline align="center" gap="x-small" class="field-chip-content">
-    <Flex v-if="$slots.prepend" tag="span" inline align="center" justify="center" class="field-chip-content-prepend">
+  <Flex align="center" class="field-chip-content" gap="x-small" inline tag="span">
+    <Flex v-if="$slots.prepend" align="center" class="field-chip-content-prepend" inline justify="center" tag="span">
       <slot name="prepend" />
     </Flex>
-    <Block tag="span" class="field-chip-content-value"><slot /></Block>
+    <Block class="field-chip-content-value" tag="span"><slot /></Block>
   </Flex>
 </template>
 

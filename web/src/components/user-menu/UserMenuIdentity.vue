@@ -13,11 +13,11 @@ const { handle, name } = useUserMenuIdentity();
 </script>
 
 <template>
-  <Flex direction="column" gap="none" :class="['user-menu-identity', { 'user-menu-identity-phone': phone }]">
-    <Block v-if="!handle" tag="span" class="user-menu-identity-empty">No identity set</Block>
+  <Flex :class="['user-menu-identity', { 'user-menu-identity-phone': phone }]" direction="column" gap="none">
+    <Block v-if="!handle" class="user-menu-identity-empty" tag="span">No identity set</Block>
     <template v-else>
-      <Block tag="span" class="user-menu-identity-handle">{{ handle }}</Block>
-      <Block v-if="name" tag="span" class="user-menu-identity-name">{{ name }}</Block>
+      <Block class="user-menu-identity-handle" tag="span">{{ handle }}</Block>
+      <Block v-if="name" class="user-menu-identity-name" tag="span">{{ name }}</Block>
     </template>
   </Flex>
 </template>

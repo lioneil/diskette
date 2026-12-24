@@ -37,22 +37,22 @@ defineExpose({ focus, hasFocus, magnifier });
 <template>
   <Flex
     v-bind="rootAttrs"
+    :class="['search-header-field', { 'search-header-field-closing': props.closing }]"
     align="center"
     gap="none"
-    :class="['search-header-field', { 'search-header-field-closing': props.closing }]"
-    @keydown="onKeydown"
     @focusout="onFocusout"
+    @keydown="onKeydown"
   >
     <SearchInput
       ref="input"
       v-model="model"
       v-bind="elementAttrs"
       :placeholder="props.placeholder"
-      size="large"
-      variant="plain"
+      :shortcut="false"
       clearable
       persistent-clear
-      :shortcut="false"
+      size="large"
+      variant="plain"
       @click:clear="onClear"
     />
   </Flex>

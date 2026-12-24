@@ -35,33 +35,33 @@ const { onEnter, onEscape } = useComposition({ enter: commit, escape: cancel });
       :code="ticket.code"
       :state="session.state.value"
       :theirs="session.theirs.value"
-      @keep="keep"
-      @take="take"
       @copy="copyMine"
+      @keep="keep"
       @reload="reload"
+      @take="take"
     />
     <h2 class="ticket-title-heading">
       <template v-if="!canWrite">{{ ticket.title }}</template>
       <TextArea
         v-else-if="isEditing"
         v-model="draft"
-        class="ticket-title-field"
+        :error-messages="error"
+        aria-keyshortcuts="Enter Escape"
+        aria-label="Title"
         auto-grow
+        autocomplete="off"
+        autofocus="select"
+        class="ticket-title-field"
+        enterkeyhint="done"
+        label=""
         rows="1"
         size="inherit"
-        label=""
-        autofocus="select"
-        aria-label="Title"
-        autocomplete="off"
-        enterkeyhint="done"
-        aria-keyshortcuts="Enter Escape"
-        :error-messages="error"
         @beforeinput="beforeInput"
+        @blur="leave"
         @keydown.enter="onEnter"
         @keydown.esc="onEscape"
-        @blur="leave"
       />
-      <Button v-else unstyled class="ticket-title-button" @click="begin"
+      <Button v-else class="ticket-title-button" unstyled @click="begin"
         >{{ ticket.title }}<VisuallyHidden> (rename)</VisuallyHidden></Button
       >
     </h2>

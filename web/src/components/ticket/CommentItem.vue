@@ -15,14 +15,14 @@ defineProps({
 </script>
 
 <template>
-  <Grid template="auto minmax(0, 1fr)" gap="default" :data-id="comment.id" data-component="CommentItem">
+  <Grid :data-id="comment.id" data-component="CommentItem" gap="default" template="auto minmax(0, 1fr)">
     <Avatar :handle="comment.author" size="large" />
     <Flex direction="column" gap="x-small">
-      <Flex align="baseline" gap="small" wrap class="comment-item-byline">
+      <Flex align="baseline" class="comment-item-byline" gap="small" wrap>
         <strong class="comment-item-author">{{ comment.author }}</strong>
         <RelativeTime :iso="comment.created" class="comment-item-time" />
       </Flex>
-      <Markdown :source="comment.body" :path="comment.path" :root="root" size="small" />
+      <Markdown :path="comment.path" :root="root" :source="comment.body" size="small" />
     </Flex>
     <slot />
   </Grid>

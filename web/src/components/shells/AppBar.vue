@@ -14,13 +14,13 @@ import Toolbar from '@/components/containers/Toolbar.vue';
 </script>
 
 <template>
-  <Toolbar tag="header" bg-color="chrome" density="compact" class="app-bar">
+  <Toolbar bg-color="chrome" class="app-bar" density="compact" tag="header">
     <template v-if="$slots.prepend" #prepend>
-      <Flex align="center" gap="x-small" class="app-bar-start"><slot name="prepend" /></Flex>
+      <Flex align="center" class="app-bar-start" gap="x-small"><slot name="prepend" /></Flex>
     </template>
     <slot />
     <template v-if="$slots.append" #append>
-      <Flex align="center" gap="x-small" class="app-bar-end"><slot name="append" /></Flex>
+      <Flex align="center" class="app-bar-end" gap="x-small"><slot name="append" /></Flex>
     </template>
   </Toolbar>
 </template>

@@ -5,7 +5,7 @@ import Flex from '@/components/containers/Flex.vue';
 </script>
 
 <template>
-  <Flex align="center" gap="small" class="drawer-header">
+  <Flex align="center" class="drawer-header" gap="small">
     <slot />
   </Flex>
 </template>

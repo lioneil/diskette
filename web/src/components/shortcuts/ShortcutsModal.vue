@@ -27,19 +27,19 @@ const { isUsingSprints } = useSprintsSetting();
 <template>
   <Teleport to="body">
     <FadeTransition>
-      <Modal v-if="isOpen" title="Keyboard shortcuts" autofocus-close @close="close">
+      <Modal v-if="isOpen" autofocus-close title="Keyboard shortcuts" @close="close">
         <ModalBody>
           <Flex direction="column" gap="x-large">
             <Flex
               v-for="g in visibleGroups(canWrite, isUsingSprints)"
               :key="g.scope"
-              tag="section"
+              :aria-labelledby="`keys-${g.scope}`"
               direction="column"
               gap="default"
-              :aria-labelledby="`keys-${g.scope}`"
+              tag="section"
             >
               <SectionLabel :id="`keys-${g.scope}`" tag="h3">{{ g.title }}</SectionLabel>
-              <DescriptionList columns="1fr auto" gap="default" column-gap="x-large">
+              <DescriptionList column-gap="x-large" columns="1fr auto" gap="default">
                 <template v-for="r in g.rows" :key="r.label">
                   <DescriptionTerm>{{ r.label }}</DescriptionTerm>
                   <DescriptionDetails align="end">

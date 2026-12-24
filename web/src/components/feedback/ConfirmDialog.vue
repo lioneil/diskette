@@ -26,16 +26,16 @@ const messageId = useId();
     <FadeTransition>
       <Modal
         v-if="isOpen"
-        :title="request.art ? '' : request.title"
+        :aria-describedby="messageId"
         :aria-label="request.art ? request.title : undefined"
         :closable="false"
-        :flush="false"
         :content-class="request.art ? ['confirm-dialog-art'] : []"
-        :aria-describedby="messageId"
+        :flush="false"
+        :title="request.art ? '' : request.title"
         @close="cancel"
       >
         <ModalHeader v-if="request.art">
-          <Flex direction="column" align="center" gap="default" class="confirm-dialog-hero">
+          <Flex align="center" class="confirm-dialog-hero" direction="column" gap="default">
             <component :is="request.art" class="confirm-dialog-art-image" />
             <h2 class="confirm-dialog-title">{{ request.title }}</h2>
             <p :id="messageId">{{ request.message }}</p>
@@ -43,24 +43,24 @@ const messageId = useId();
         </ModalHeader>
         <Sheet
           v-if="request.subject"
-          tag="section"
+          :aria-label="request.subject.name"
           bg-color="surface-2"
           border
-          rounded="small"
-          :aria-label="request.subject.name"
           class="confirm-dialog-subject"
+          rounded="small"
+          tag="section"
         >
           <h3>{{ request.subject.name }}</h3>
-          <Flex wrap gap="x-small" class="confirm-dialog-badges">
+          <Flex class="confirm-dialog-badges" gap="x-small" wrap>
             <Badge v-for="badge in request.subject.badges" :key="badge">{{ badge }}</Badge>
           </Flex>
           <p v-if="request.subject.text" class="confirm-dialog-goal">{{ request.subject.text }}</p>
           <Grid
-            tag="dl"
             :columns="3"
-            phone-template="repeat(2, minmax(0, 1fr))"
-            gap="default"
             class="confirm-dialog-facts"
+            gap="default"
+            phone-template="repeat(2, minmax(0, 1fr))"
+            tag="dl"
           >
             <Block v-for="fact in request.subject.facts" :key="fact.label">
               <dt>{{ fact.label }}</dt>
@@ -71,10 +71,10 @@ const messageId = useId();
           </Grid>
           <ConfirmDialogItems
             v-if="request.items.length"
-            :items="request.items"
-            max-height="168px"
             :aria-label="request.subject.listLabel"
+            :items="request.items"
             class="confirm-dialog-subject-items"
+            max-height="168px"
           />
           <EmptyMessage v-else class="confirm-dialog-none">{{ request.subject.empty }}</EmptyMessage>
         </Sheet>
@@ -88,19 +88,19 @@ const messageId = useId();
         <Block v-if="request.typed" tag="form" @submit.prevent="confirm">
           <TextField
             v-model="typedText"
-            autofocus
-            required
-            hide-details
             :label="`Type ${request.typed} to confirm`"
-            autocomplete="off"
             autocapitalize="off"
+            autocomplete="off"
+            autofocus
+            hide-details
+            required
             spellcheck="false"
             @commit="confirm"
           />
         </Block>
         <ModalFooter>
           <Button v-autofocus="!request.typed" @click="cancel">{{ request.cancel }}</Button>
-          <Button :color="request.actionColor" variant="solid" :disabled="!ready" @click="confirm">
+          <Button :color="request.actionColor" :disabled="!ready" variant="solid" @click="confirm">
             <component :is="request.icon" v-if="request.icon" size="small" />
             {{ request.action }}
           </Button>

@@ -38,54 +38,54 @@ const { isOn: isShowing, toggle } = useToggle();
 <template>
   <Banner
     v-if="state === 'changed'"
-    color="warning"
-    role="status"
+    :class="['conflict-notice', { 'conflict-notice-inset': inset }]"
     :inset="inset"
     :location="inset ? 'bottom' : 'top'"
     :title="`${code} changed on disk`"
-    :class="['conflict-notice', { 'conflict-notice-inset': inset }]"
+    color="warning"
+    role="status"
   >
     <template #icon>
       <IconRefreshCw size="large" />
     </template>
     <Flex direction="column" gap="small">
-      <Sheet v-if="isShowing" color="warning" variant="soft" rounded="small" class="conflict-notice-disk">
+      <Sheet v-if="isShowing" class="conflict-notice-disk" color="warning" rounded="small" variant="soft">
         <Markdown v-if="markdown" :source="theirs" />
         <template v-else>
           The title on disk is <strong>{{ theirs }}</strong>.
         </template>
       </Sheet>
-      <Flex justify="end" wrap gap="small">
+      <Flex gap="small" justify="end" wrap>
         <Button
-          color="warning"
-          variant="soft"
-          size="x-small"
           :aria-expanded="isShowing"
-          @mousedown.prevent
+          color="warning"
+          size="x-small"
+          variant="soft"
           @click="toggle"
+          @mousedown.prevent
         >
           {{ isShowing ? 'Hide changes' : 'Show changes' }}
         </Button>
-        <Button color="warning" variant="soft" size="x-small" @mousedown.prevent @click="emit('reload')">Reload</Button>
+        <Button color="warning" size="x-small" variant="soft" @click="emit('reload')" @mousedown.prevent>Reload</Button>
       </Flex>
     </Flex>
   </Banner>
   <Banner
     v-else-if="state === 'conflict'"
-    color="error"
-    role="alert"
+    :class="['conflict-notice', { 'conflict-notice-inset': inset }]"
     :inset="inset"
     :location="inset ? 'bottom' : 'top'"
     :title="`${code} changed since you started editing`"
-    :class="['conflict-notice', { 'conflict-notice-inset': inset }]"
+    color="error"
+    role="alert"
   >
     <template #icon>
       <IconTriangleAlert size="large" />
     </template>
-    <Flex justify="end" wrap gap="small">
-      <Button color="error" variant="soft" size="x-small" @mousedown.prevent @click="emit('copy')">Copy mine</Button>
-      <Button color="error" variant="soft" size="x-small" @mousedown.prevent @click="emit('take')">Take theirs</Button>
-      <Button color="error" variant="soft" size="x-small" @mousedown.prevent @click="emit('keep')">Keep mine</Button>
+    <Flex gap="small" justify="end" wrap>
+      <Button color="error" size="x-small" variant="soft" @click="emit('copy')" @mousedown.prevent>Copy mine</Button>
+      <Button color="error" size="x-small" variant="soft" @click="emit('take')" @mousedown.prevent>Take theirs</Button>
+      <Button color="error" size="x-small" variant="soft" @click="emit('keep')" @mousedown.prevent>Keep mine</Button>
     </Flex>
   </Banner>
 </template>

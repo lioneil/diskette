@@ -22,11 +22,11 @@ const { text } = useTicketsView();
   <PageHeader sticky wrap>
     <SearchHeader
       v-model="text"
-      data-tickets-search
+      :hide-button="state !== 'ready'"
       aria-label="Filter by code or title"
+      data-tickets-search
       shortcut="/"
       wrap
-      :hide-button="state !== 'ready'"
     >
       <PageHeaderTitle>Tickets</PageHeaderTitle>
       <template #append>

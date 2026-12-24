@@ -53,7 +53,11 @@ const { title: tooltip, measure } = useCutTitle(
 
 <template>
   <Button
-    unstyled
+    :aria-checked="role === 'menuitem' ? undefined : row.checked"
+    :aria-disabled="row.disabled ? 'true' : undefined"
+    :aria-expanded="row.submenu ? expanded : undefined"
+    :aria-haspopup="row.submenu ? 'menu' : undefined"
+    :aria-keyshortcuts="keyShortcuts"
     :class="[
       'drop-menu-row',
       {
@@ -67,57 +71,53 @@ const { title: tooltip, measure } = useCutTitle(
         'drop-menu-row-phone': phone,
       },
     ]"
-    :role="role"
-    :aria-checked="role === 'menuitem' ? undefined : row.checked"
-    :aria-disabled="row.disabled ? 'true' : undefined"
-    :aria-keyshortcuts="keyShortcuts"
-    :aria-haspopup="row.submenu ? 'menu' : undefined"
-    :aria-expanded="row.submenu ? expanded : undefined"
-    :title="tooltip"
     :href="row.href"
-    :target="row.href ? '_blank' : undefined"
     :rel="row.href ? 'noopener' : undefined"
+    :role="role"
+    :target="row.href ? '_blank' : undefined"
+    :title="tooltip"
     tabindex="-1"
+    unstyled
     @mouseenter="measure"
   >
-    <Flex tag="span" align="center" :gap="row.handle || row.nobody ? 'default' : 'small'" class="drop-menu-row-content">
+    <Flex :gap="row.handle || row.nobody ? 'default' : 'small'" align="center" class="drop-menu-row-content" tag="span">
       <Checkbox
         v-if="role === 'menuitemcheckbox'"
-        class="drop-menu-row-box"
-        :model-value="row.checked === true"
         :indeterminate="row.checked === 'mixed'"
-        hide-details
+        :model-value="row.checked === true"
         aria-hidden="true"
+        class="drop-menu-row-box"
+        hide-details
         inert
         tabindex="-1"
       />
-      <Flex v-if="lead" tag="span" align="center" justify="center" class="drop-menu-row-lead">
+      <Flex v-if="lead" align="center" class="drop-menu-row-lead" justify="center" tag="span">
         <Avatar v-if="row.handle" :handle="row.handle" :ring="false" />
-        <Avatar v-else-if="row.nobody" nobody :ring="false" title="Unassigned" />
-        <slot v-else-if="row.type" name="type" :item="row" />
-        <slot v-else-if="row.prio" name="priority" :item="row" />
+        <Avatar v-else-if="row.nobody" :ring="false" nobody title="Unassigned" />
+        <slot v-else-if="row.type" :item="row" name="type" />
+        <slot v-else-if="row.prio" :item="row" name="priority" />
         <StatusDot v-else-if="row.dot" :bg-color="row.dot" />
         <component :is="row.icon" v-else-if="row.icon" size="large" />
-        <slot v-else name="lead" :item="row" />
+        <slot v-else :item="row" name="lead" />
       </Flex>
-      <Flex tag="span" inline align="center" gap="small" class="drop-menu-row-label">
-        <Block ref="labelText" tag="span" class="drop-menu-row-label-text">{{ title }}</Block><Badge
+      <Flex align="center" class="drop-menu-row-label" gap="small" inline tag="span">
+        <Block ref="labelText" class="drop-menu-row-label-text" tag="span">{{ title }}</Block><Badge
           v-if="row.badge"
           color="primary"
           >{{ row.badge }}</Badge
         ></Flex
       ><VisuallyHidden v-if="row.href"> (opens in a new tab)</VisuallyHidden>
-      <Block v-if="row.note" tag="span" class="drop-menu-row-note">{{ row.note }}</Block>
-      <KeyCombo v-if="row.kbd" :keys="row.kbd" class="drop-menu-row-keys" aria-hidden="true" />
-      <IconExternalLink v-if="row.href" size="default" class="drop-menu-row-external" />
-      <IconChevronRight v-if="row.submenu" size="default" class="drop-menu-row-chevron" />
+      <Block v-if="row.note" class="drop-menu-row-note" tag="span">{{ row.note }}</Block>
+      <KeyCombo v-if="row.kbd" :keys="row.kbd" aria-hidden="true" class="drop-menu-row-keys" />
+      <IconExternalLink v-if="row.href" class="drop-menu-row-external" size="default" />
+      <IconChevronRight v-if="row.submenu" class="drop-menu-row-chevron" size="default" />
       <Flex
         v-else-if="role === 'menuitemradio'"
-        tag="span"
         align="center"
-        justify="center"
-        class="drop-menu-row-tick"
         aria-hidden="true"
+        class="drop-menu-row-tick"
+        justify="center"
+        tag="span"
       >
         <IconCheck v-if="row.checked" size="large" />
       </Flex>

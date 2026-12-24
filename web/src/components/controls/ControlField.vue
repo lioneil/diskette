@@ -20,19 +20,19 @@ const { variantClass } = useVariant(props, 'control-field');
 
 <template>
   <Sheet
-    :color="color"
-    variant="plain"
     :border="variant !== 'plain'"
-    border-color="strong"
-    :rounded="variant === 'plain' ? 'none' : 'control'"
     :class="['control-field', variantClass, { 'control-field-invalid': invalid, 'control-field-disabled': disabled }]"
+    :color="color"
+    :rounded="variant === 'plain' ? 'none' : 'control'"
+    border-color="strong"
+    variant="plain"
   >
-    <Flex align="center" gap="none" class="control-field-row">
-      <Flex v-if="$slots.prepend" tag="span" align="center" gap="small" class="control-field-prepend"
+    <Flex align="center" class="control-field-row" gap="none">
+      <Flex v-if="$slots.prepend" align="center" class="control-field-prepend" gap="small" tag="span"
         ><slot name="prepend"
       /></Flex>
       <slot />
-      <Flex v-if="$slots.append" tag="span" align="center" gap="none" class="control-field-append"
+      <Flex v-if="$slots.append" align="center" class="control-field-append" gap="none" tag="span"
         ><slot name="append"
       /></Flex>
     </Flex>

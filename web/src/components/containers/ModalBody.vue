@@ -11,7 +11,7 @@ const { flush } = useModal();
 </script>
 
 <template>
-  <Block :tag="props.tag" :class="['modal-body', { flushed: flush }]"><slot /></Block>
+  <Block :class="['modal-body', { flushed: flush }]" :tag="props.tag"><slot /></Block>
 </template>
 
 <style scoped>

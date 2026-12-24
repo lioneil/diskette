@@ -57,66 +57,66 @@ defineExpose({ focusRow });
 <template>
   <DataTable
     ref="table"
-    v-model:page="page"
     v-model:items-per-page="itemsPerPage"
+    v-model:page="page"
     v-model:sort-by="sortBy"
-    caption="Tickets"
-    item-value="code"
-    stack
+    :custom-key-sort="customKeySort"
     :headers="headers"
     :items="rows"
     :items-per-page-options="itemsPerPageOptions"
     :loading="state === 'loading' || isArchivePending"
-    :custom-key-sort="customKeySort"
+    caption="Tickets"
+    item-value="code"
+    stack
     @click:row="openRow"
   >
     <template #no-data>
       <TicketsNoMatch />
     </template>
     <template #[`item.code`]="{ item }">
-      <Block tag="span" class="tickets-table-code">{{ ticket(item).code }}</Block>
+      <Block class="tickets-table-code" tag="span">{{ ticket(item).code }}</Block>
     </template>
     <template #[`item.title`]="{ item, isStacked }">
       <TicketLine v-if="isStacked" :ticket="ticket(item)" />
-      <Block v-else tag="span" :title="ticket(item).title" class="tickets-table-title">{{ ticket(item).title }}</Block>
+      <Block v-else :title="ticket(item).title" class="tickets-table-title" tag="span">{{ ticket(item).title }}</Block>
     </template>
     <template #[`item.type`]="{ item }">
-      <Flex inline tag="span" align="center" gap="small" class="tickets-table-cell">
+      <Flex align="center" class="tickets-table-cell" gap="small" inline tag="span">
         <TypeGlyph :ticket-type="ticket(item).type" />
         {{ cap(ticket(item).type) }}
       </Flex>
     </template>
     <template #[`item.column`]="{ item, isStacked }">
-      <Flex v-if="isStacked" inline tag="span" align="center" gap="none" class="tickets-table-cell">
+      <Flex v-if="isStacked" align="center" class="tickets-table-cell" gap="none" inline tag="span">
         <StatusDot :bg-color="columnDot(ticket(item).column)" aria-hidden="true" />
         <VisuallyHidden>{{ columnTitle(ticket(item).column) }}</VisuallyHidden>
       </Flex>
       <ColumnStatus v-else :column="ticket(item).column" class="tickets-table-cell" />
     </template>
     <template #[`item.priority`]="{ item, isStacked }">
-      <Flex inline tag="span" align="center" gap="small" class="tickets-table-cell">
+      <Flex align="center" class="tickets-table-cell" gap="small" inline tag="span">
         <PriorityMark :level="ticket(item).priority" />
         <VisuallyHidden v-if="isStacked">{{ ticket(item).priority }} priority</VisuallyHidden>
         <template v-else>{{ ticket(item).priority }}</template>
       </Flex>
     </template>
     <template #[`item.assignee`]="{ item, isStacked }">
-      <Flex inline tag="span" align="center" gap="small" class="tickets-table-cell">
+      <Flex align="center" class="tickets-table-cell" gap="small" inline tag="span">
         <Avatar v-if="ticket(item).assignee" :handle="ticket(item).assignee" aria-hidden="true" />
-        <Avatar v-else nobody aria-hidden="true" />
+        <Avatar v-else aria-hidden="true" nobody />
         <VisuallyHidden v-if="isStacked">{{
           ticket(item).assignee ? `assigned to ${ticket(item).assignee}` : 'unassigned'
         }}</VisuallyHidden>
         <Block v-else-if="ticket(item).assignee" tag="span">{{ ticket(item).assignee }}</Block>
-        <Block v-else tag="span" class="tickets-table-unassigned">Unassigned</Block>
+        <Block v-else class="tickets-table-unassigned" tag="span">Unassigned</Block>
       </Flex>
     </template>
     <template #[`item.sprint`]="{ item }">
-      <Block v-if="ticket(item).sprint" tag="span" class="tickets-table-dim">{{ ticket(item).sprint }}</Block>
+      <Block v-if="ticket(item).sprint" class="tickets-table-dim" tag="span">{{ ticket(item).sprint }}</Block>
     </template>
     <template #[`item.points`]="{ item }">
       <template v-if="ticket(item).points != null">
-        <Badge aria-hidden="true" :title="count(ticket(item).points, 'point')">{{ ticket(item).points }}</Badge>
+        <Badge :title="count(ticket(item).points, 'point')" aria-hidden="true">{{ ticket(item).points }}</Badge>
         <VisuallyHidden>{{ count(ticket(item).points, 'point') }}</VisuallyHidden>
       </template>
     </template>

@@ -28,32 +28,32 @@ const later = [
 </script>
 
 <template>
-  <Sheet id="side" tag="aside" aria-label="Project" bg-color="sidebar" :border="isPhone ? 't' : 'e'" class="sidebar">
-    <Flex direction="column" gap="x-small" class="sidebar-content">
+  <Sheet id="side" :border="isPhone ? 't' : 'e'" aria-label="Project" bg-color="sidebar" class="sidebar" tag="aside">
+    <Flex class="sidebar-content" direction="column" gap="x-small">
       <SheetGrabber v-if="isPhone" />
-      <Flex tag="nav" direction="column" gap="x-small" aria-label="Views">
-        <NavRow to="/board" :active="view === 'board'" :count="total" title="Board (G then B)" @click="closeSheet()">
+      <Flex aria-label="Views" direction="column" gap="x-small" tag="nav">
+        <NavRow :active="view === 'board'" :count="total" title="Board (G then B)" to="/board" @click="closeSheet()">
           <template #icon><IllustrationBoard class="sidebar-nav-art" /></template>
           Board
         </NavRow>
         <NavRow
           v-if="isUsingSprints"
-          to="/planning"
           :active="view === 'planning'"
           title="Planning (G then P)"
+          to="/planning"
           @click="closeSheet()"
         >
           <template #icon><IllustrationPlanning class="sidebar-nav-art" /></template>
           Planning
         </NavRow>
-        <NavRow to="/tickets" :active="view === 'tickets'" title="Tickets (G then T)" @click="closeSheet()">
+        <NavRow :active="view === 'tickets'" title="Tickets (G then T)" to="/tickets" @click="closeSheet()">
           <template #icon><IllustrationTickets class="sidebar-nav-art" /></template>
           Tickets
         </NavRow>
       </Flex>
       <SectionLabel class="sidebar-section-label">Coming Soon™</SectionLabel>
       <Flex direction="column" gap="x-small">
-        <NavRow v-for="l in later" :key="l.name" disabled :title="l.hint">
+        <NavRow v-for="l in later" :key="l.name" :title="l.hint" disabled>
           <template #icon><component :is="l.glyph" class="sidebar-nav-art sidebar-nav-art-muted" /></template>
           {{ l.name }}
         </NavRow>

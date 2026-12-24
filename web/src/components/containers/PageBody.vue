@@ -31,10 +31,10 @@ const props = defineProps({
   >
     <Block class="page-body-header"><slot name="header" /></Block>
     <Sheet
-      :variant="props.placement === 'pane' ? 'solid' : 'plain'"
-      bg-color="surface-2"
       :border="props.placement === 'pane' ? 's' : false"
       :class="['page-body-aside', { 'page-body-aside-pane': props.placement === 'pane' }]"
+      :variant="props.placement === 'pane' ? 'solid' : 'plain'"
+      bg-color="surface-2"
     >
       <Block class="page-body-aside-content"><slot name="aside" /></Block>
     </Sheet>

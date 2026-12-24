@@ -45,34 +45,34 @@ const { describedBy, showsHint } = useDescribedBy({ hintId, hasHint, errorId, is
 
 <template>
   <Flex
+    :class="['text-area', `text-area-size-${props.size}`, { 'text-area-invalid': isInvalid }]"
     direction="column"
     gap="x-small"
     v-bind="rootAttrs"
-    :class="['text-area', `text-area-size-${props.size}`, { 'text-area-invalid': isInvalid }]"
   >
     <ControlLabel v-if="props.label" :for="controlId">{{ props.label }}</ControlLabel>
-    <ControlField :invalid="isInvalid" :disabled="props.disabled" :color="props.color" :variant="props.variant">
+    <ControlField :color="props.color" :disabled="props.disabled" :invalid="isInvalid" :variant="props.variant">
       <textarea
         v-bind="elementAttrs"
         :id="controlId"
         ref="input"
         v-model="model"
         v-autofocus="props.autofocus"
+        :aria-describedby="describedBy"
+        :aria-invalid="isInvalid ? 'true' : undefined"
         :class="['text-area-input', { 'text-area-input-grow': props.autoGrow }]"
         :disabled="props.disabled"
-        :aria-invalid="isInvalid ? 'true' : undefined"
-        :aria-describedby="describedBy"
       ></textarea>
     </ControlField>
     <ControlDetails
       v-if="hasDetails"
-      :messages="messages"
       :error-id="errorId"
       :hint="props.hint"
       :hint-id="hintId"
       :invalid="isInvalid"
-      :shows-hint="showsHint"
+      :messages="messages"
       :reserved="reservesDetails"
+      :shows-hint="showsHint"
     />
   </Flex>
 </template>

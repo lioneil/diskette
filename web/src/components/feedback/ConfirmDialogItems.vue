@@ -26,17 +26,17 @@ defineOptions({ inheritAttrs: false });
 
 <template>
   <Sheet
+    :class="['confirm-dialog-items', $attrs.class]"
+    :style="{ maxHeight: props.maxHeight }"
     bg-color="surface-2"
     border
     rounded="small"
-    :class="['confirm-dialog-items', $attrs.class]"
-    :style="{ maxHeight: props.maxHeight }"
   >
     <List :aria-label="$attrs['aria-label']">
       <ListItem v-for="row in rows" :key="row.value">
-        <Grid template="auto minmax(0, 1fr) auto" gap="small" class="confirm-dialog-items-row">
+        <Grid class="confirm-dialog-items-row" gap="small" template="auto minmax(0, 1fr) auto">
           <small class="confirm-dialog-items-code">{{ row.value }}</small>
-          <Block tag="span" class="confirm-dialog-items-title">{{ row.title }}</Block>
+          <Block class="confirm-dialog-items-title" tag="span">{{ row.title }}</Block>
           <small class="confirm-dialog-items-points">{{ row.raw.points ? `${row.raw.points} pts` : '' }}</small>
         </Grid>
       </ListItem>

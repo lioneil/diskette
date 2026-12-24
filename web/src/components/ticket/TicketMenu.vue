@@ -28,7 +28,7 @@ defineExpose({ open });
 </script>
 
 <template>
-  <DropMenu ref="menu" :items="items" role="menuitem" :keep-open="false" @pick="run">
+  <DropMenu ref="menu" :items="items" :keep-open="false" role="menuitem" @pick="run">
     <template #lead="{ item }">
       <IconPlus v-if="item.glyph === 'plus'" />
       <IconLink v-else-if="item.glyph === 'link'" />
@@ -39,10 +39,10 @@ defineExpose({ open });
     <template #trigger="{ open: expanded, toggle }">
       <OverflowButton
         ref="trigger"
-        aria-label="More actions"
         :expanded="expanded"
-        title="More actions (.)"
         aria-keyshortcuts="."
+        aria-label="More actions"
+        title="More actions (.)"
         @click="toggle"
       />
     </template>

@@ -23,36 +23,36 @@ useBoardFilterAnnouncement();
 
 <template>
   <PageHeader wrap>
-    <SearchHeader v-model="text" aria-label="Filter by code or title" shortcut="/" wrap data-board-search>
+    <SearchHeader v-model="text" aria-label="Filter by code or title" data-board-search shortcut="/" wrap>
       <PageHeaderTitle>Board</PageHeaderTitle>
-      <Block tag="span" class="board-toolbar-count" aria-live="polite">{{ count }}</Block>
+      <Block aria-live="polite" class="board-toolbar-count" tag="span">{{ count }}</Block>
       <template #append>
         <Flex
           align="center"
-          justify="end"
-          gap="small"
-          class="board-toolbar-tools"
-          role="toolbar"
           aria-label="Filter and sort"
+          class="board-toolbar-tools"
+          gap="small"
+          justify="end"
+          role="toolbar"
         >
-          <Flex align="center" justify="end" gap="x-small" class="board-toolbar-filterbar">
-            <Flex align="center" gap="x-small" class="board-toolbar-filters">
+          <Flex align="center" class="board-toolbar-filterbar" gap="x-small" justify="end">
+            <Flex align="center" class="board-toolbar-filters" gap="x-small">
               <FilterPopover
                 v-for="m in menus"
                 :key="m.key"
                 v-model="filters[m.key]"
-                :text="m.label"
-                :options="m.options"
                 :no-data-text="m.noDataText"
-                :searchable="m.searchable"
+                :options="m.options"
                 :search-aria-label="m.searchAriaLabel"
+                :searchable="m.searchable"
+                :text="m.label"
               />
               <EpicFilter v-model="filters.epic" />
             </Flex>
-            <Button v-if="anyMenuFilter" size="small" class="board-toolbar-clear" @click="clear">
+            <Button v-if="anyMenuFilter" class="board-toolbar-clear" size="small" @click="clear">
               <IconX size="default" /> Clear
             </Button>
-            <Divider vertical strong aria-hidden="true" class="board-toolbar-divider" />
+            <Divider aria-hidden="true" class="board-toolbar-divider" strong vertical />
             <SortControl :items="sortItems" :text="sortLabel" @pick="pickSort" @step="pickSort" />
           </Flex>
         </Flex>

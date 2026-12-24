@@ -29,14 +29,14 @@ const { openPlanning } = usePlanningRoute(() => emit('navigate'));
 <template>
   <Flex direction="column" gap="default">
     <Flex align="center" gap="small">
-      <IconTimer size="large" class="sprint-details-icon" />
+      <IconTimer class="sprint-details-icon" size="large" />
       <h2 class="sprint-details-title">{{ sprint.name }}</h2>
       <Badge>{{ sprint.code }}</Badge>
     </Flex>
     <p v-if="range" class="sprint-details-dates">{{ range }}</p>
     <p v-if="sprint.goal" class="sprint-details-goal">{{ sprint.goal }}</p>
-    <SprintProgress :sprint="sprint" :days="days" />
-    <Button color="primary" variant="solid" size="small" class="sprint-details-action" @click="openPlanning()">
+    <SprintProgress :days="days" :sprint="sprint" />
+    <Button class="sprint-details-action" color="primary" size="small" variant="solid" @click="openPlanning()">
       Open Planning
     </Button>
   </Flex>

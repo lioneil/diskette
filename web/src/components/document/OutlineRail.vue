@@ -24,25 +24,24 @@ defineExpose({ shown });
 </script>
 
 <template>
-  <Block v-if="shown" tag="nav" class="outline-rail" aria-label="Outline">
+  <Block v-if="shown" aria-label="Outline" class="outline-rail" tag="nav">
     <Flex
       ref="track"
+      :aria-expanded="menu?.open ? 'true' : 'false'"
+      aria-haspopup="menu"
+      aria-label="Outline"
+      class="outline-rail-track"
       direction="column"
       gap="large"
-      class="outline-rail-track"
       tabindex="0"
-      aria-label="Outline"
-      aria-haspopup="menu"
-      :aria-expanded="menu?.open ? 'true' : 'false'"
+      @keydown="onKeydown"
       @pointerenter="onPointerenter"
       @pointerleave="onPointerleave"
-      @keydown="onKeydown"
     >
       <Flex v-for="g in groups" :key="g.label + g.file" direction="column" gap="small">
         <Block
           v-for="n in g.items"
           :key="n"
-          tag="span"
           :class="[
             'outline-rail-mark',
             {
@@ -51,10 +50,11 @@ defineExpose({ shown });
             },
             { 'outline-rail-mark-active': n === active },
           ]"
+          tag="span"
         />
       </Flex>
     </Flex>
-    <DropMenu ref="menu" :items="items" role="menuitemradio" :max-width="maxWidth" :keep-open="false" @pick="pick" />
+    <DropMenu ref="menu" :items="items" :keep-open="false" :max-width="maxWidth" role="menuitemradio" @pick="pick" />
   </Block>
 </template>
 

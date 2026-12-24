@@ -41,23 +41,23 @@ const { onKeydown, onFocusin, onFocusout } = useToolbarNavigation(trayElement);
 
 <template>
   <Teleport to="body">
-    <Flex ref="strip" class="selection-bar" justify="center" gap="none" v-bind="rootAttrs">
+    <Flex ref="strip" class="selection-bar" gap="none" justify="center" v-bind="rootAttrs">
       <SlideYReverseTransition>
         <Sheet
           v-if="active"
           ref="tray"
-          class="selection-bar-tray"
-          role="toolbar"
           border
           border-color="strong"
-          rounded="default"
+          class="selection-bar-tray"
           elevation="float"
+          role="toolbar"
+          rounded="default"
           v-bind="elementAttrs"
-          @keydown="onKeydown"
           @focusin="onFocusin"
           @focusout="onFocusout"
+          @keydown="onKeydown"
         >
-          <Flex class="selection-bar-actions" align="center" gap="x-small">
+          <Flex align="center" class="selection-bar-actions" gap="x-small">
             <Block class="selection-bar-count" tag="span">{{ text }}</Block>
             <slot />
           </Flex>

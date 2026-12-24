@@ -17,9 +17,9 @@ const props = defineProps({
 </script>
 
 <template>
-  <Flex direction="column" align="center" justify="center" gap="small" class="empty-state">
-    <Sheet v-if="props.icon" color="primary" variant="soft" rounded="pill" class="empty-state-icon">
-      <Flex align="center" justify="center" class="empty-state-icon-inner">
+  <Flex align="center" class="empty-state" direction="column" gap="small" justify="center">
+    <Sheet v-if="props.icon" class="empty-state-icon" color="primary" rounded="pill" variant="soft">
+      <Flex align="center" class="empty-state-icon-inner" justify="center">
         <component :is="props.icon" />
       </Flex>
     </Sheet>
@@ -28,7 +28,7 @@ const props = defineProps({
     <p v-if="props.text || $slots.default" class="empty-state-text">
       <slot>{{ props.text }}</slot>
     </p>
-    <Flex v-if="$slots.actions" wrap align="center" justify="center" gap="small" class="empty-state-actions">
+    <Flex v-if="$slots.actions" align="center" class="empty-state-actions" gap="small" justify="center" wrap>
       <slot name="actions" />
     </Flex>
   </Flex>

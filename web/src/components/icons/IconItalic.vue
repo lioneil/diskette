@@ -1,15 +1,15 @@
 <!-- Lucide "italic", https://lucide.dev/icons/italic -->
 <template>
   <svg
-    width="1em"
-    height="1em"
-    viewBox="0 0 24 24"
+    aria-hidden="true"
     fill="none"
+    height="1em"
     stroke="currentColor"
-    stroke-width="2"
     stroke-linecap="round"
     stroke-linejoin="round"
-    aria-hidden="true"
+    stroke-width="2"
+    viewBox="0 0 24 24"
+    width="1em"
   >
     <line x1="19" x2="10" y1="4" y2="4" />
     <line x1="14" x2="5" y1="20" y2="20" />

@@ -41,52 +41,52 @@ const {
 <template>
   <Teleport to="body">
     <FadeTransition>
-      <Modal v-if="isOpen" :title="title" :max-width="440" @close="close">
+      <Modal v-if="isOpen" :max-width="440" :title="title" @close="close">
         <ConflictNotice
           v-if="conflict"
           :code="code"
           state="conflict"
           @copy="copyMine"
-          @take="takeTheirs"
           @keep="keepMine"
+          @take="takeTheirs"
         />
         <ModalBody tag="form" @submit.prevent="submit">
           <Flex direction="column">
             <TextField
               v-model="form.name"
+              :error-messages="error"
+              autocomplete="off"
+              autofocus
               label="Name"
               required
-              autofocus
-              autocomplete="off"
-              :error-messages="error"
               @commit="submit"
             />
             <Grid :columns="2" gap="default">
               <TextField
                 v-model="form.start"
+                :disabled="isStartLocked"
+                :error-messages="startError"
+                :required="isStartRequired"
                 label="Start"
                 type="date"
-                :required="isStartRequired"
-                :error-messages="startError"
-                :disabled="isStartLocked"
                 @commit="submit"
               />
               <TextField
                 v-model="form.end"
+                :disabled="isEndLocked"
+                :error-messages="endError"
+                :required="isEndRequired"
                 label="End"
                 type="date"
-                :required="isEndRequired"
-                :error-messages="endError"
-                :disabled="isEndLocked"
                 @commit="submit"
               />
             </Grid>
-            <TextArea v-model="form.goal" label="Goal" rows="3" hide-details />
+            <TextArea v-model="form.goal" hide-details label="Goal" rows="3" />
           </Flex>
         </ModalBody>
         <ModalFooter>
           <Button @click="close">Cancel</Button>
-          <Button color="primary" variant="solid" :disabled="isBusy" @click="submit">Save</Button>
+          <Button :disabled="isBusy" color="primary" variant="solid" @click="submit">Save</Button>
         </ModalFooter>
       </Modal>
     </FadeTransition>

@@ -73,55 +73,55 @@ const { onContextmenu, onKeydown } = useContextMenu(menu, anchor, '[data-card]')
 <template>
   <Card
     :id="`col-${column.name}`"
-    tag="section"
-    bg-color="surface-2"
     :aria-label="title"
-    data-kanban-column
-    :data-collapsed="collapsed || undefined"
     :class="['kanban-column', { 'kanban-column-collapsed': collapsed }]"
+    :data-collapsed="collapsed || undefined"
+    bg-color="surface-2"
+    data-kanban-column
+    tag="section"
     @contextmenu="onContextmenu"
     @keydown="onKeydown"
   >
     <CardHeader
+      :class="['kanban-column-head', { 'kanban-column-head-collapsed': collapsed }]"
       :direction="collapsed ? 'column' : 'row'"
       :gap="collapsed ? 'default' : 'small'"
-      :class="['kanban-column-head', { 'kanban-column-head-collapsed': collapsed }]"
     >
       <StatusDot :bg-color="columnDot(column.name)" />
       <h4 class="kanban-column-title">{{ title }}</h4>
       <Badge
+        :aria-label="windowed ? `${column.tickets.length} of ${column.total} ${lane} tickets shown` : undefined"
         :variant="collapsed ? 'plain' : 'soft'"
         class="kanban-column-count"
-        :aria-label="windowed ? `${column.tickets.length} of ${column.total} ${lane} tickets shown` : undefined"
         >{{ windowed ? `${column.tickets.length} of ${column.total}` : column.tickets.length }}</Badge
       >
       <LaneSortButton v-if="!collapsed && laneSort(column.name)" :name="column.name" :title="title" />
       <Button
         ref="fold"
-        icon
-        size="x-small"
-        class="kanban-column-toggle"
-        data-column-toggle
         :aria-expanded="!collapsed"
         :aria-label="`${collapsed ? 'Expand' : 'Collapse'} ${title}`"
+        class="kanban-column-toggle"
+        data-column-toggle
+        icon
+        size="x-small"
         @click="emit('toggle', column.name)"
       >
         <IconChevronsLeftRight />
       </Button>
       <LaneMenu ref="menu" :name="column.name" :title="title" />
     </CardHeader>
-    <List v-show="!collapsed" ref="list" gap="small" class="kanban-column-body" :data-column="column.name">
+    <List v-show="!collapsed" ref="list" :data-column="column.name" class="kanban-column-body" gap="small">
       <KanbanCard v-for="t in column.tickets" :key="t.code" :ticket="t" />
       <ListItem v-if="!column.tickets.length" data-empty>
-        <EmptyMessage centered bordered>{{ emptyText }}</EmptyMessage>
+        <EmptyMessage bordered centered>{{ emptyText }}</EmptyMessage>
       </ListItem>
     </List>
     <CardFooter
       v-if="canWrite || column.hidden > 0"
       v-show="!collapsed"
+      class="kanban-column-foot"
       direction="column"
       gap="x-small"
-      class="kanban-column-foot"
     >
       <Button v-if="column.hidden > 0" class="kanban-column-show-toggle" @click="toggle">
         <template v-if="isShowingAll">

@@ -1,15 +1,15 @@
 <!-- Lucide "pencil", https://lucide.dev/icons/pencil -->
 <template>
   <svg
-    width="1em"
-    height="1em"
-    viewBox="0 0 24 24"
+    aria-hidden="true"
     fill="none"
+    height="1em"
     stroke="currentColor"
-    stroke-width="2"
     stroke-linecap="round"
     stroke-linejoin="round"
-    aria-hidden="true"
+    stroke-width="2"
+    viewBox="0 0 24 24"
+    width="1em"
   >
     <path
       d="M21.174 6.812a1 1 0 00-3.986-3.987L3.842 16.174a2 2 0 00-.5.83l-1.321 4.352a.5.5 0 00.623.622l4.353-1.32a2 2 0 00.83-.497z"

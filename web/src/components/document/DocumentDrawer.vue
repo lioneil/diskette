@@ -60,41 +60,41 @@ const { close } = useDocumentDrawer();
 
 <template>
   <DrawerPanel
-    tag="section"
-    :class="['document-drawer', { 'document-drawer-cover': cover }]"
-    role="region"
     :aria-labelledby="id"
-    :style="{ '--document-drawer-final-width': `${finalWidth}px` }"
-    :panel="panel"
-    handle-aria-label="Resize the document panel"
-    :margin="margin"
+    :class="['document-drawer', { 'document-drawer-cover': cover }]"
     :handles="!cover"
+    :margin="margin"
+    :panel="panel"
+    :style="{ '--document-drawer-final-width': `${finalWidth}px` }"
+    handle-aria-label="Resize the document panel"
+    role="region"
+    tag="section"
   >
-    <Flex direction="column" class="document-drawer-clip">
+    <Flex class="document-drawer-clip" direction="column">
       <SheetGrabber v-if="isPhone" />
       <DrawerHeader class="document-drawer-header">
         <Button
           v-if="cover"
-          icon
-          class="document-drawer-back"
           :aria-label="`Back to ${code}`"
           :title="`Back to ${code}`"
+          class="document-drawer-back"
+          icon
           @click="close({ returnFocus: true })"
         >
           <IconArrowLeft />
         </Button>
-        <component :is="icon" size="large" class="document-drawer-kind" />
-        <Flex :id="id" ref="title" tag="h2" tabindex="-1" align="baseline" gap="small" class="document-drawer-title">
+        <component :is="icon" class="document-drawer-kind" size="large" />
+        <Flex :id="id" ref="title" align="baseline" class="document-drawer-title" gap="small" tabindex="-1" tag="h2">
           <Block tag="span">{{ kind }}</Block>
-          <Block tag="span" class="document-drawer-file-name">{{ fileName }}</Block>
+          <Block class="document-drawer-file-name" tag="span">{{ fileName }}</Block>
         </Flex>
-        <CopyButton title="Copy file path" :aria-label="`Copy the path of ${fileName}`" :copy="copyPath" />
+        <CopyButton :aria-label="`Copy the path of ${fileName}`" :copy="copyPath" title="Copy file path" />
         <Button
-          icon
-          :href="fileUrl"
-          target="_blank"
-          rel="noopener"
           :aria-label="`Open ${fileName} in a new tab`"
+          :href="fileUrl"
+          icon
+          rel="noopener"
+          target="_blank"
           title="Open file"
         >
           <IconExternalLink />
@@ -107,8 +107,8 @@ const { close } = useDocumentDrawer();
         />
       </DrawerHeader>
       <OutlineRail ref="outline" :scroller="body" class="document-drawer-outline" />
-      <DrawerBody ref="bodyBox" reading :indent="!!outline?.shown" class="document-drawer-body">
-        <Transition name="document-drawer-swap" mode="out-in">
+      <DrawerBody ref="bodyBox" :indent="!!outline?.shown" class="document-drawer-body" reading>
+        <Transition mode="out-in" name="document-drawer-swap">
           <Block :key="doc.path">
             <SkeletonLines v-if="isLoading" aria-label="Loading the document" title />
             <InfoNote v-else-if="failure" color="warning" role="alert"
@@ -116,11 +116,11 @@ const { close } = useDocumentDrawer();
             >
             <Block
               v-else-if="text !== null && text.trim()"
-              tag="article"
-              class="document-drawer-reading"
               :data-kind="doc.kind"
+              class="document-drawer-reading"
+              tag="article"
             >
-              <Markdown :source="text" :path="doc.path" :root="root" reading />
+              <Markdown :path="doc.path" :root="root" :source="text" reading />
             </Block>
             <MarkdownWindow v-else-if="text !== null">This file is empty.</MarkdownWindow>
           </Block>

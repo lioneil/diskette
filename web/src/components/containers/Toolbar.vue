@@ -37,17 +37,17 @@ const divider = computed(() => (props.variant === 'plain' ? false : 'b'));
 
 <template>
   <Sheet
-    :tag="props.tag"
     :bg-color="props.bgColor"
-    :color="props.color"
-    :variant="props.variant"
     :border="divider"
     :class="['toolbar', `toolbar-${props.density}`]"
+    :color="props.color"
+    :tag="props.tag"
+    :variant="props.variant"
   >
-    <Flex align="center" gap="default" class="toolbar-row">
+    <Flex align="center" class="toolbar-row" gap="default">
       <Flex v-if="$slots.prepend" align="center" class="toolbar-prepend"><slot name="prepend" /></Flex>
       <slot />
-      <Flex v-if="$slots.append" align="center" justify="end" class="toolbar-append"><slot name="append" /></Flex>
+      <Flex v-if="$slots.append" align="center" class="toolbar-append" justify="end"><slot name="append" /></Flex>
     </Flex>
   </Sheet>
 </template>

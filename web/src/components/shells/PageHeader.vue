@@ -20,12 +20,12 @@ const props = defineProps({
 
 <template>
   <Toolbar
-    tag="header"
+    :class="['page-header', { 'page-header-container': width === 'container', 'page-header-sticky': sticky }]"
     bg-color="chrome"
     density="default"
-    :class="['page-header', { 'page-header-container': width === 'container', 'page-header-sticky': sticky }]"
+    tag="header"
   >
-    <Flex align="center" gap="default" :wrap="props.wrap" class="page-header-row">
+    <Flex :wrap="props.wrap" align="center" class="page-header-row" gap="default">
       <PageHeaderTitle v-if="title">{{ title }}</PageHeaderTitle>
       <slot />
     </Flex>
