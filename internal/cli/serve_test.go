@@ -270,8 +270,9 @@ func TestServeWarningsKeepTheirOrderWhenPiped(t *testing.T) {
 }
 
 // holdPorts holds count consecutive loopback ports, sets defaultPort to the first and portTries to tries, and returns
-// the first. The ports are released and the variables restored when the test ends. With free above 0, the free ports
-// after the held ones are checked to be free, and another range is picked when they are not.
+// the first. The free ports after them are free to serve only: they are held too, and serve gets the listener of the one
+// it asks for, so no other process can take it first. The ports are released and the variables restored when the test
+// ends.
 func holdPorts(t *testing.T, count, tries, free int) int {
 	t.Helper()
 	for attempt := 0; attempt < 50; attempt++ {
@@ -296,12 +297,22 @@ func holdPorts(t *testing.T, count, tries, free int) int {
 			}
 			continue
 		}
-		for _, ln := range held[count:] {
-			ln.Close()
-		}
-		for _, ln := range held[:count] {
+		for _, ln := range held {
 			t.Cleanup(func() { ln.Close() })
 		}
+		reserved := map[string]net.Listener{}
+		for _, ln := range held[count:] {
+			reserved[ln.Addr().String()] = ln
+		}
+		originalListen := listen
+		listen = func(network, address string) (net.Listener, error) {
+			if ln, ok := reserved[address]; ok {
+				delete(reserved, address)
+				return ln, nil
+			}
+			return originalListen(network, address)
+		}
+		t.Cleanup(func() { listen = originalListen })
 		originalPort, originalTries := defaultPort, portTries
 		defaultPort, portTries = port, tries
 		t.Cleanup(func() { defaultPort, portTries = originalPort, originalTries })
