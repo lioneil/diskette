@@ -77,7 +77,8 @@ const inTurn = (task) => {
  * Renders the Markdown of a ticket file into host. The text can hold raw HTML, so the output is sanitized before it is
  * inserted. Links and images are then resolved against the file the text came from: a link to a ticket or one of its
  * documents navigates inside the app, a link to a project file opens that file, and only http, https and mailto links
- * leave the app. Any other scheme becomes plain text.
+ * leave the app. Any other scheme becomes plain text. A table wider than its column can be focused and scrolled from
+ * the keyboard.
  *
  * @param {{ source: string, path: string, root: string }} props - The Markdown text, the path of the file it came from,
  *   and the tickets root.
@@ -148,6 +149,37 @@ export const useMarkdown = (props, host) => {
     }
   };
 
+  /** @type {ResizeObserver | null} */
+  let tableObserver = null;
+
+  // A table wider than its wrapper makes the wrapper a named Tab stop, so the keyboard can reach and scroll it. One
+  // that fits is left out of the Tab order.
+  const setTableFocus = (wrapper) => {
+    if (wrapper.scrollWidth <= wrapper.clientWidth) {
+      for (const name of ['tabindex', 'role', 'aria-label']) wrapper.removeAttribute(name);
+      return;
+    }
+    const caption = wrapper.querySelector('caption')?.textContent.trim();
+    wrapper.setAttribute('tabindex', '0');
+    wrapper.setAttribute('role', 'region');
+    wrapper.setAttribute('aria-label', caption || 'Table, scrolls sideways');
+  };
+
+  // The wrapper changes width with the drawer, and the table with its images, so both are watched.
+  const observeTables = (el) => {
+    tableObserver?.disconnect();
+    if (typeof ResizeObserver === 'undefined') return;
+    tableObserver = new ResizeObserver((entries) => {
+      for (const wrapper of new Set(entries.map((entry) => entry.target.closest('.markdown-table')))) {
+        setTableFocus(wrapper);
+      }
+    });
+    for (const wrapper of el.querySelectorAll('.markdown-table')) {
+      tableObserver.observe(wrapper);
+      tableObserver.observe(wrapper.firstElementChild);
+    }
+  };
+
   // Mermaid is large, so it loads only when the text holds a diagram.
   const renderDiagrams = async (el, mine) => {
     const blocks = [...el.querySelectorAll('code.language-mermaid')];
@@ -205,6 +237,7 @@ export const useMarkdown = (props, host) => {
     anchorHeadings(frag);
     wrapTables(frag);
     el.replaceChildren(frag);
+    observeTables(el);
     renderDiagrams(el, mine);
   };
 
@@ -241,6 +274,7 @@ export const useMarkdown = (props, host) => {
   watch(theme, repaintDiagrams);
   onScopeDispose(() => {
     turn++;
+    tableObserver?.disconnect();
     scheme.removeEventListener('change', onSchemeChange);
   });
 

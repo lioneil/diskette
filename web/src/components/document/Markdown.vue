@@ -127,6 +127,10 @@ const { onClick } = useMarkdown(props, host);
 .markdown :deep(.markdown-table) {
   overflow-x: auto;
 }
+.markdown :deep(.markdown-table:focus-visible) {
+  outline: var(--focus-width) solid var(--accent);
+  outline-offset: var(--focus-offset);
+}
 .markdown :deep(table) {
   width: 100%;
   border-collapse: collapse;
@@ -137,6 +141,8 @@ const { onClick } = useMarkdown(props, host);
   border: 1px solid var(--border-strong);
   padding: 4px 10px;
   text-align: left;
+  /* Unlike anywhere, break-word keeps a column as wide as its longest word */
+  overflow-wrap: break-word;
 }
 .markdown :deep(th) {
   background: var(--surface-2);
