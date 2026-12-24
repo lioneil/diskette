@@ -4,9 +4,9 @@ type: feature
 priority: Medium
 reporter: lioneil
 labels: [web, Quality of Life]
-points: 2
+points: 3
 created: 2026-11-06T16:41:40+08:00
-updated: 2026-12-24T18:09:11+08:00
+updated: 2026-12-24T18:34:49+08:00
 rank: 19076
 sprint: SPRINT-0011
 ---
