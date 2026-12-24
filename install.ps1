@@ -175,13 +175,11 @@ irm https://raw.githubusercontent.com/lioneil/diskette/main/install.ps1 | iex
         if ($LASTEXITCODE -ne 0) { throw "$exe did not run" }
         Write-Output $printed
 
-        # Earlier versions of this script left a copy under such a name when they replaced a program that was running.
-        Get-ChildItem -LiteralPath $dir -Filter 'diskette.exe~RF*.TMP' | Remove-Item -Force -ErrorAction SilentlyContinue
-        if ($aside) {
-            Remove-Item -LiteralPath $aside -Force -ErrorAction SilentlyContinue
-            if (Test-Path -LiteralPath $aside) {
-                Write-Output 'Running boards and agents using diskette mcp keep the old version until you restart them. The tray restarts itself.'
-            }
+        # A copy that still runs cannot be removed. Earlier versions of this script left copies named ~RF<hex>.TMP when they replaced a running program.
+        $old = @(Get-ChildItem -LiteralPath $dir -Force | Where-Object { $_.Name -match '^diskette\.exe(\.old(\.\d+)?|~RF[0-9a-f]+\.TMP)$' })
+        $old | Remove-Item -Force -ErrorAction SilentlyContinue
+        if ($old | Where-Object { Test-Path -LiteralPath $_.FullName }) {
+            Write-Output 'Running boards and agents using diskette mcp keep the old version until you restart them. The tray restarts itself.'
         }
 
         # Saving over an existing shortcut replaces it. The minimized window hides the console that a Start menu launch gives the tray, which closes it itself.
