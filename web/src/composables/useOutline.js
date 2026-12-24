@@ -5,7 +5,8 @@ const LEAST = 3;
 
 /**
  * Provides the headings of the Markdown shown in the element scroller returns, with the one in view marked. The outline
- * is grouped by the file the headings come from: the ticket, each document, and the comments together.
+ * is grouped by the file the headings come from: the ticket, each document, the comments together, or the wiki page.
+ * A wiki's footer is left out.
  *
  * @param {() => globalThis.HTMLElement | null | undefined} scroller - Returns the element that holds the Markdown and
  *   scrolls.
@@ -34,6 +35,7 @@ export const useOutline = (scroller) => {
     const doc = h.closest('[data-kind]');
     if (doc) return { label: doc.dataset.kind.charAt(0).toUpperCase() + doc.dataset.kind.slice(1), file: name(h) };
     if (h.closest('[data-component="TicketComments"]')) return { label: 'Comments', file: '' };
+    if (h.closest('[data-component="WikiPage"]')) return { label: 'Page', file: name(h) };
     return { label: 'Ticket', file: name(h) };
   };
 
@@ -62,7 +64,9 @@ export const useOutline = (scroller) => {
 
   const scan = () => {
     const el = scroller();
-    els = el ? [...el.querySelectorAll('.markdown :is(h1, h2, h3)')] : [];
+    const found = el ? [...el.querySelectorAll('.markdown :is(h1, h2, h3)')] : [];
+    // The footer repeats on every page, so its headings say nothing about the page being read.
+    els = found.filter((h) => !h.closest('[data-component="WikiFooter"]'));
     headings.value = els.map((h) => ({ text: h.textContent.trim(), level: Number(h.tagName[1]) }));
     const out = [];
     els.forEach((h, n) => {

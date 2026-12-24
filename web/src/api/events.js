@@ -1,11 +1,12 @@
 /**
- * One live update of a ticket or a sprint file: `kind` is added, updated, removed or moved, and `hash` is empty for
- * removed and for every sprint.
+ * One live update of a ticket, a sprint file or a wiki page: `kind` is added, updated, removed or moved, and `hash` is
+ * empty for removed and for every sprint.
  *
  * @typedef {object} Event
  * @property {string} kind - What happened: added, updated, removed or moved.
- * @property {string} code - The code of the ticket or sprint.
+ * @property {string} code - The code of the ticket or sprint, empty for a wiki page.
  * @property {string} hash - The hash of the file after the change.
+ * @property {string} [page] - The path of the wiki page, which only a wiki page's event has.
  */
 
 /**

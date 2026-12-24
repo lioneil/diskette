@@ -9,10 +9,10 @@ import { useLiveUpdates } from '@/composables/useLiveUpdates.js';
  * }} Whether the icon is pulsing.
  */
 export const useLivePulse = () => {
-  const { pulse } = useLiveUpdates();
+  const { pulse, lastPage } = useLiveUpdates();
   const isRinging = ref(false);
   let timer;
-  watch(pulse, () => {
+  watch([pulse, lastPage], () => {
     isRinging.value = true;
     clearTimeout(timer);
     timer = setTimeout(() => {
