@@ -25,11 +25,12 @@ type Server struct {
 	svc    *domain.Service
 	assets fs.FS
 	mux    *http.ServeMux
-	// subs holds the open event streams, folders the ticket folders and sprintFolders the sprint files the last refresh saw,
-	// all guarded by mu.
+	// subs holds the open event streams, folders the ticket folders, sprintFolders the sprint files and pageStamps the wiki
+	// pages the last refresh saw, all guarded by mu.
 	subs          map[chan api.Event]bool
 	folders       map[string]folder
 	sprintFolders map[string]folder
+	pageStamps    map[string]domain.PageStamp
 	// hosts holds the extra host names and addresses the guards accept, set once by AllowHosts before serving.
 	hosts map[string]bool
 	// writes lets a client on another address change tickets, set once by AllowWrites before serving.

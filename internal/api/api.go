@@ -178,12 +178,14 @@ type Settings struct {
 	Sprints bool `json:"sprints"`
 }
 
-// Event is one live update of a ticket or a sprint file: Kind is added, updated, removed or moved, and Hash is empty
-// for removed and for every sprint.
+// Event is one live update of a ticket, a sprint file or a wiki page: Kind is added, updated, removed or moved, and
+// Hash is empty for removed, for every sprint and for a page that cannot be read. A page event names its page path in
+// Page and has an empty Code, and other events leave page out.
 type Event struct {
 	Kind string `json:"kind"`
 	Code string `json:"code"`
 	Hash string `json:"hash"`
+	Page string `json:"page,omitempty"`
 }
 
 // DocContent is a ticket's document with its text and the hash of its bytes, which a write of it sends back.

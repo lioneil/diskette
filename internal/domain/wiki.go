@@ -64,6 +64,40 @@ func (s *Service) WikiPage(page string) (api.WikiContent, error) {
 	return api.WikiContent{}, fail.New(fail.NotFound, "Page not found: "+page, hint)
 }
 
+// PageStamp is what tells a changed page from an unchanged one without reading it.
+type PageStamp struct {
+	Modified int64
+	Size     int64
+}
+
+// WikiStamps stamps each page WikiPages would list, by page path, without reading any of them. A project with no wiki
+// has an empty map.
+func (s *Service) WikiStamps() (map[string]PageStamp, error) {
+	paths, err := s.pagePaths()
+	if err != nil {
+		return nil, err
+	}
+	out := make(map[string]PageStamp, len(paths))
+	for _, page := range paths {
+		file, info, err := s.wikiFile(page)
+		if err == nil {
+			// Only opening a file tells whether it may be read.
+			var f *os.File
+			if f, err = os.Open(file); err == nil {
+				err = f.Close()
+			}
+		}
+		if errors.Is(err, fs.ErrNotExist) || errors.Is(err, fs.ErrPermission) || err != nil && fail.As(err).Kind == fail.Validation {
+			continue
+		}
+		if err != nil {
+			return nil, err
+		}
+		out[page] = PageStamp{Modified: info.ModTime().UnixNano(), Size: info.Size()}
+	}
+	return out, nil
+}
+
 // pagePaths walks the wiki for the paths of its Markdown files, sorted. It enters no dotted folder and no symlinked
 // one, and passes over a folder it may not read.
 func (s *Service) pagePaths() ([]string, error) {
