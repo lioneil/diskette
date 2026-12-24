@@ -1,12 +1,12 @@
 ---
-title: Windows upgrade fails while the tray runs
+title: Windows upgrade leaves old copies behind
 type: bug
 priority: Medium
 reporter: lioneil
 labels: [windows]
 points: 2
 created: 2026-12-16T14:23:08+08:00
-updated: 2026-12-24T12:06:54+08:00
+updated: 2026-12-24T12:19:24+08:00
 sprint: SPRINT-0011
 rank: 18766
 assignee: lioneil
@@ -14,7 +14,9 @@ assignee: lioneil
 
 ### Description
 
-On Windows, `install.ps1` cannot upgrade diskette while `diskette.exe` runs, and since DEV-0230 every `diskette up` leaves a `diskette tray` process running until Quit. So an upgrade fails for most users, who have the tray running. The install script replaces the binary with `[IO.File]::Replace` in `install.ps1` (the `try` block after `$staged = "$exe.new"`), and Windows refuses to replace an executable a process has open. Running boards already caused the same failure; the tray makes it the usual case. The whole-ticket review of DEV-0230 raised it (`docs/sdd/DEV-0230-final-review.md`, Recommendations).
+On Windows, an upgrade with `install.ps1` while a board or the tray runs leaves a copy of the old `diskette.exe`, about 20 MB, in the install folder for good, and says nothing about the boards that still run the old version. The script replaced the binary with `[IO.File]::Replace`, which renames a running program to `diskette.exe~RF<hex>.TMP` and cannot delete it afterwards. Since DEV-0230 every `diskette up` leaves a tray running, so most upgrades leave such a copy.
+
+The ticket was filed from a code review of DEV-0230, which expected Windows to refuse the replacement. Runs on Windows Server 2022, Windows Server 2025 and Windows 11 on ARM on 2026-12-24 showed that the replacement succeeds.
 
 ### Steps to reproduce
 
@@ -23,15 +25,21 @@ On Windows, `install.ps1` cannot upgrade diskette while `diskette.exe` runs, and
 
 ### Current result
 
-The script stops with `Cannot replace C:\Users\<you>\AppData\Local\Programs\diskette\diskette.exe: close every running diskette and run again`, and the old version stays installed.
+The upgrade succeeds, and the old copy stays after every diskette process has stopped. Each later upgrade over a running copy can add another:
+
+```
+diskette.exe               21594112
+diskette.exe~RF14a4d9.TMP  21594112
+diskette.exe~RF14bb30.TMP  21594112
+```
 
 ### Expected result
 
-The upgrade succeeds while the tray and boards run: the script moves the running `diskette.exe` aside (Windows allows renaming an executable that is running), puts the new one in its place, and removes the old file on a later run or when it is no longer in use. The running tray and boards keep the old binary until they restart; the script says so in one line.
+The upgrade succeeds while the tray and boards run, and leaves nothing behind once they have restarted: the script moves the running `diskette.exe` aside to a name diskette removes on a later run, puts the new one in its place, and removes the `~RF<hex>.TMP` copies that earlier upgrades left. While an old copy still runs, the script says in one line that boards and agents keep the old version until they restart, and that the tray restarts itself (DEV-0255).
 
 ### Additional information
 
 - Feature: DEV-0230 (the tray that `up` starts, and the Start menu shortcut it added to `install.ps1`).
-- Environment: `install.ps1` on Windows 10 and 11, from the release that ships the tray.
-- Severity: every Windows user with a tray running, on every upgrade. Workaround: pick Quit in the tray and run `diskette down --all`, then run `install.ps1` again.
+- Environment: `install.ps1` in Windows PowerShell 5.1 on Windows Server 2022, Windows Server 2025 and Windows 11 on ARM, with release 0.2.0 running.
+- Severity: low; disk space, and a board that keeps the old version with no notice. Workaround: delete the `diskette.exe~RF*.TMP` files by hand.
 - Logs / screenshots: N/A
