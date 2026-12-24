@@ -137,6 +137,8 @@ const { onClick } = useMarkdown(props, host);
   border: 1px solid var(--border-strong);
   padding: 4px 10px;
   text-align: left;
+  /* Unlike anywhere, break-word keeps a column as wide as its longest word */
+  overflow-wrap: break-word;
 }
 .markdown :deep(th) {
   background: var(--surface-2);

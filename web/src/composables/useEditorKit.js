@@ -2,7 +2,7 @@ import { Editor, Extension, Mark, Node } from '@tiptap/core';
 import StarterKit from '@tiptap/starter-kit';
 import Bold from '@tiptap/extension-bold';
 import Italic from '@tiptap/extension-italic';
-import { TableKit } from '@tiptap/extension-table';
+import { TableKit, TableView } from '@tiptap/extension-table';
 import { TaskItem, TaskList } from '@tiptap/extension-list';
 import { Markdown } from '@tiptap/markdown';
 import { useHints } from '@/composables/useHints.js';
@@ -137,9 +137,21 @@ const starterKit = () =>
     return extension.name === 'italic' ? HintItalic : extension;
   });
 
+// Tiptap's table view, whose wrapper scrolls a wide table sideways. A browser makes such a wrapper a Tab stop, which
+// would come between the text and the buttons after it. Tiptap calls it with new, which an arrow function refuses.
+const ScrollingTableView = /** @type {typeof TableView} */ (
+  /** @type {unknown} */ (
+    function (node, cellMinWidth, view, attributes) {
+      const tableView = new TableView(node, cellMinWidth, view, attributes);
+      tableView.dom.tabIndex = -1;
+      return tableView;
+    }
+  )
+);
+
 const extensions = () => [
   ...starterKit(),
-  TableKit,
+  TableKit.configure({ table: { View: ScrollingTableView } }),
   TaskList,
   TaskItem.configure({ nested: true }),
   Hint,

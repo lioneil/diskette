@@ -25,16 +25,16 @@ export const useFocusTrap = (container, active) => {
     if (document.activeElement?.closest('[data-popover="menu"], [data-popover="popover"]')) return;
     const items = focusables();
     if (!items.length) return;
-    const first = items[0];
-    const last = items[items.length - 1];
     const at = document.activeElement;
-    const inside = items.includes(at);
-    if (e.shiftKey && (at === first || !inside)) {
+    // A browser makes a wide code block a Tab stop with no tabindex, so it counts as inside though SEL misses it.
+    const isInside = items.includes(at) || (toValue(container).contains(at) && !at.hasAttribute('tabindex'));
+    const hasItem = (where) => items.some((n) => at.compareDocumentPosition(n) & where);
+    if (e.shiftKey && !(isInside && hasItem(Node.DOCUMENT_POSITION_PRECEDING))) {
       e.preventDefault();
-      last.focus();
-    } else if (!e.shiftKey && (at === last || !inside)) {
+      items.at(-1).focus();
+    } else if (!e.shiftKey && !(isInside && hasItem(Node.DOCUMENT_POSITION_FOLLOWING))) {
       e.preventDefault();
-      first.focus();
+      items[0].focus();
     }
   };
 

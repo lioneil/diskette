@@ -5,14 +5,15 @@ import { useComponentElement } from '@/composables/useComponentElement.js';
 import { useSlideGroup } from '@/composables/useSlideGroup.js';
 
 // A row of content that scrolls sideways when it does not fit, without a scrollbar. A fade at each edge shows that
-// more content is hidden past it.
+// more content is hidden past it. The scroller is out of the Tab order, where a browser puts a scroller that holds no
+// Tab stop of its own.
 const scroller = useTemplateRef('scroller');
 const { moreStart, moreEnd } = useSlideGroup(useComponentElement(scroller));
 </script>
 
 <template>
   <Block :data-more-end="moreEnd" :data-more-start="moreStart" class="slide-group">
-    <Block ref="scroller" class="slide-group-scroller"
+    <Block ref="scroller" class="slide-group-scroller" tabindex="-1"
       ><Block class="slide-group-content"><slot /></Block
     ></Block>
   </Block>
@@ -27,8 +28,9 @@ const { moreStart, moreEnd } = useSlideGroup(useComponentElement(scroller));
 .slide-group-scroller {
   overflow-x: auto;
   scrollbar-width: none;
-  padding: 4px 2px;
-  margin: -4px -2px;
+  /* Room for the focus ring of the content at each edge */
+  padding: 4px;
+  margin: -4px;
 }
 
 .slide-group-content {
@@ -39,13 +41,14 @@ const { moreStart, moreEnd } = useSlideGroup(useComponentElement(scroller));
   display: none;
 }
 
+/* Each fade reaches as far out as the scroller's margin */
 .slide-group::before,
 .slide-group::after {
   content: '';
   position: absolute;
   top: 0;
   bottom: 0;
-  width: 28px;
+  width: 32px;
   pointer-events: none;
   z-index: 1;
   opacity: 0;
@@ -53,12 +56,12 @@ const { moreStart, moreEnd } = useSlideGroup(useComponentElement(scroller));
 }
 
 .slide-group::before {
-  left: 0;
+  left: -4px;
   background: linear-gradient(to right, var(--surface), transparent);
 }
 
 .slide-group::after {
-  right: 0;
+  right: -4px;
   background: linear-gradient(to left, var(--surface), transparent);
 }
 

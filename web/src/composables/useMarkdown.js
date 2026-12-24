@@ -5,6 +5,7 @@ import { useRouter } from 'vue-router';
 import { useDiagramTheme } from '@/composables/useDiagramTheme.js';
 import { useHints } from '@/composables/useHints.js';
 import { useMarkdownLinks } from '@/composables/useMarkdownLinks.js';
+import { useMarkdownTables } from '@/composables/useMarkdownTables.js';
 import { useTheme } from '@/composables/useTheme.js';
 
 // marked with the hint extensions, so a template's comments and placeholders render as greyed hints.
@@ -77,7 +78,8 @@ const inTurn = (task) => {
  * Renders the Markdown of a ticket file into host. The text can hold raw HTML, so the output is sanitized before it is
  * inserted. Links and images are then resolved against the file the text came from: a link to a ticket or one of its
  * documents navigates inside the app, a link to a project file opens that file, and only http, https and mailto links
- * leave the app. Any other scheme becomes plain text.
+ * leave the app. Any other scheme becomes plain text. A table wider than its column can be focused and scrolled from
+ * the keyboard.
  *
  * @param {{ source: string, path: string, root: string }} props - The Markdown text, the path of the file it came from,
  *   and the tickets root.
@@ -88,6 +90,7 @@ const inTurn = (task) => {
  */
 export const useMarkdown = (props, host) => {
   const router = useRouter();
+  const tables = useMarkdownTables();
   let turn = 0;
   let diagram = 0;
 
@@ -205,6 +208,7 @@ export const useMarkdown = (props, host) => {
     anchorHeadings(frag);
     wrapTables(frag);
     el.replaceChildren(frag);
+    tables.observe(el);
     renderDiagrams(el, mine);
   };
 
