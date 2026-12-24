@@ -8,10 +8,11 @@ labels: [v1, wiki]
 points: 8
 parent: DEV-0005
 created: 2026-11-26T19:24:13+08:00
-updated: 2026-12-24T23:50:49+08:00
+updated: 2026-12-24T23:57:40+08:00
 links: {blocks: [DEV-0194, DEV-0197, DEV-0198]}
 rank: 19153
 sprint: SPRINT-0011
+resolved: 2026-12-24T23:57:40+08:00
 ---
 
 ### Goal
@@ -28,14 +29,14 @@ The wiki becomes readable by everyone who uses the board, which is the first hal
 
 ### Acceptance Criteria
 
-1. [ ] **Given** the board, **when** the user presses G then W or opens Wiki in the sidebar, **then** `/wiki` shows the home page, and `/wiki/coding/vue/components` shows that page, so every page has a shareable URL.
-2. [ ] `home.md` is the landing page. When it is missing, `docs/wiki/README.md` is shown in its place, and when both are missing the page says "No home page yet".
-3. [ ] `sidebar.md`, when it exists, renders in the wiki's left rail, above a collapsible tree of every page grouped by folder. Without `sidebar.md` the rail holds the tree alone. `footer.md`, when it exists, renders under every page.
-4. [ ] A relative Markdown link between pages (`[Components](vue/components.md)`) navigates inside the wiki, a link to a ticket file opens the ticket in the drawer over the page (`/wiki/<page>?ticket=CODE`), and an image under `docs/wiki/` (for example `coding/assets/codrasil.combomark.svg`) is shown from `/files/`.
-5. [ ] A link to a page that does not exist is shown as plain text with a "Page not found" tooltip, since nothing can create it yet.
-6. [ ] The page shows its title, its last-modified time (`RelativeTime`) and an outline rail of its headings.
-7. [ ] A page added, edited or deleted by an editor, the CLI, an agent or another browser updates in place without a reload, and a page deleted while it is open shows "This page was deleted".
-8. [ ] The Keyboard shortcuts modal lists G then W, and the command palette has a "Go to the wiki" command.
+1. [x] **Given** the board, **when** the user presses G then W or opens Wiki in the sidebar, **then** `/wiki` shows the home page, and `/wiki/coding/vue/components` shows that page, so every page has a shareable URL.
+2. [x] `home.md` is the landing page. When it is missing, `docs/wiki/README.md` is shown in its place, and when both are missing the page says "No home page yet".
+3. [x] `sidebar.md`, when it exists, renders in the wiki's left rail, above a collapsible tree of every page grouped by folder. Without `sidebar.md` the rail holds the tree alone. `footer.md`, when it exists, renders under every page.
+4. [x] A relative Markdown link between pages (`[Components](vue/components.md)`) navigates inside the wiki, a link to a ticket file opens the ticket in the drawer over the page (`/wiki/<page>?ticket=CODE`), and an image under `docs/wiki/` (for example `coding/assets/codrasil.combomark.svg`) is shown from `/files/`.
+5. [x] A link to a page that does not exist is shown as plain text with a "Page not found" tooltip, since nothing can create it yet.
+6. [x] The page shows its title, its last-modified time (`RelativeTime`) and an outline rail of its headings.
+7. [x] A page added, edited or deleted by an editor, the CLI, an agent or another browser updates in place without a reload, and a page deleted while it is open shows "This page was deleted".
+8. [x] The Keyboard shortcuts modal lists G then W, and the command palette has a "Go to the wiki" command.
 
 ### Feature checklist
 
