@@ -397,6 +397,8 @@ export const useBodyEditor = (ticket, writes, { area, mount, scroller }) => {
       const next = edges[e.key] ?? tools[(i + (e.key === 'ArrowRight' ? 1 : -1) + tools.length) % tools.length];
       current.value = next.dataset.tool;
       next.focus();
+      // The browser leaves a focused tool that is partly past the toolbar's edge where it is.
+      next.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     } else {
       await setTab(e.target.dataset.tab === 'visual' ? 'markdown' : 'visual', false);
       /** @type {globalThis.HTMLElement | null} */ (
