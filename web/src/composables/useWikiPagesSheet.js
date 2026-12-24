@@ -3,6 +3,7 @@ import { useRoute } from 'vue-router';
 import { useComponentElement } from '@/composables/useComponentElement.js';
 import { useFocusTrap } from '@/composables/useFocusTrap.js';
 import { useWikiPagesSheetState } from '@/composables/useWikiPagesSheetState.js';
+import { useWikiRevisit } from '@/composables/useWikiRevisit.js';
 
 // The drawer panel reads its handles only while they show, and the sheet never shows them.
 const NO_HANDLES = Object.freeze({});
@@ -10,7 +11,7 @@ const NO_HANDLES = Object.freeze({});
 /**
  * The behavior of the Pages sheet: Tab stays inside its panel while it is open, a free Escape closes it, and its close
  * button takes focus when it opens. A new page closes it, whether a row of the tree or a link picked the page, and so
- * does a ticket, which opens in the drawer under the sheet.
+ * do a link to the address already open and a ticket, which opens in the drawer under the sheet.
  *
  * @param {() => void} onPick - Called once the sheet has closed for a picked page.
  * @returns {{
@@ -29,6 +30,8 @@ export const useWikiPagesSheet = (onPick) => {
   const route = useRoute();
   const { sheetOpen, closeSheet } = useWikiPagesSheetState();
   useFocusTrap(useComponentElement(panel), () => sheetOpen.value);
+  const { revisits } = useWikiRevisit();
+  watch(revisits, () => closeSheet());
 
   const onClose = () => closeSheet({ restoreFocus: true });
 

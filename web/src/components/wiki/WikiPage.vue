@@ -19,11 +19,19 @@ import { useWikiTitle } from '@/composables/useWikiTitle.js';
 
 // A retry is an action on the page, so the page it brings takes the focus.
 const { view, page, isWorking, retry, backHome } = useWikiPage(() => focusHeading());
-const { focusHeading, focusTicketLink } = useWikiPageFocus(page);
+const { focusHeading, focusTicketLink } = useWikiPageFocus(page, view);
 /** @type {import('vue').Ref<{ $el: HTMLElement } | null>} */
 const scrollerBlock = useTemplateRef('scroller');
 const scroller = useComponentElement(scrollerBlock);
-useWikiScroll(scroller, () => view.value === 'page');
+/** @type {import('vue').Ref<{ $el: HTMLElement } | null>} */
+const columnBlock = useTemplateRef('column');
+const column = useComponentElement(columnBlock);
+useWikiScroll(
+  scroller,
+  column,
+  () => page.value?.path ?? '',
+  () => view.value === 'deleted',
+);
 useWikiTitle(page);
 
 defineExpose({ focusHeading, focusTicketLink });
@@ -35,7 +43,7 @@ defineExpose({ focusHeading, focusTicketLink });
     <Block ref="scroller" class="wiki-page-scroller">
       <WikiPageMessage v-if="view !== 'page'" :is-working="isWorking" :view="view" @home="backHome" @retry="retry" />
       <!-- The footer stays mounted under other views, so it is already there when a page is scrolled back to. -->
-      <Block v-show="view === 'page'" class="wiki-page-column">
+      <Block v-show="view === 'page'" ref="column" class="wiki-page-column">
         <WikiPageArticle v-if="page" :key="page.path" :page="page" />
         <WikiFooter />
       </Block>
@@ -71,13 +79,13 @@ defineExpose({ focusHeading, focusTicketLink });
 .wiki-page-column {
   max-width: 804px;
   margin: 0 auto;
-  padding: 30px 40px 56px;
+  padding: 30px var(--space-10) 56px;
   box-sizing: border-box;
 }
 
 @media (max-width: 760px) {
   .wiki-page-column {
-    padding: 18px 18px 40px;
+    padding: 18px 18px var(--space-10);
   }
 }
 </style>

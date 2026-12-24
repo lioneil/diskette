@@ -1,13 +1,14 @@
 import { onMounted, onScopeDispose, watch } from 'vue';
 import { Marked } from 'marked';
 import DOMPurify from 'dompurify';
-import { useRouter } from 'vue-router';
+import { NavigationFailureType, isNavigationFailure, useRouter } from 'vue-router';
 import { useDiagramTheme } from '@/composables/useDiagramTheme.js';
 import { useHints } from '@/composables/useHints.js';
 import { useMarkdownLinks } from '@/composables/useMarkdownLinks.js';
 import { useMarkdownTables } from '@/composables/useMarkdownTables.js';
 import { useTheme } from '@/composables/useTheme.js';
 import { useWikiPages } from '@/composables/useWikiPages.js';
+import { useWikiRevisit } from '@/composables/useWikiRevisit.js';
 
 // marked with the hint extensions, so a template's comments and placeholders render as greyed hints.
 const markdown = new Marked({ gfm: true, async: false }, { extensions: useHints().markedHints });
@@ -94,6 +95,7 @@ export const useMarkdown = (props, host) => {
   const router = useRouter();
   const tables = useMarkdownTables();
   const { routeFor } = useWikiPages();
+  const { revisit } = useWikiRevisit();
   let turn = 0;
   let diagram = 0;
 
@@ -238,13 +240,26 @@ export const useMarkdown = (props, host) => {
     renderDiagrams(el, mine);
   };
 
+  // Follows a link to an address of the app. A ticket over a wiki page keeps the address's heading, which is read at
+  // the click because it changes without a repaint. The router drops a push to the address that is open, so the wiki is
+  // told that its link was followed again.
+  const follow = async (a) => {
+    let to = a.dataset.route;
+    if (a.dataset.ticket) {
+      const { path, query } = router.resolve(to);
+      to = { path, query, hash: router.currentRoute.value.hash };
+    }
+    const failure = await router.push(to);
+    if (props.pages && isNavigationFailure(failure, NavigationFailureType.duplicated)) revisit();
+  };
+
   const onClick = (e) => {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const a = e.target.closest?.('a');
     if (!a || !host.value.contains(a)) return;
     if (a.dataset.route) {
       e.preventDefault();
-      router.push(a.dataset.route);
+      follow(a);
     } else if (a.dataset.jump !== undefined) {
       e.preventDefault();
       const name = CSS.escape(a.dataset.jump);

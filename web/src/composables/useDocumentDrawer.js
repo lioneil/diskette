@@ -1,6 +1,7 @@
 import { computed, nextTick, ref, toValue, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useAnnounce } from '@/composables/useAnnounce.js';
+import { useTicketOf } from '@/composables/useTicketOf.js';
 
 /**
  * Which of the open ticket's documents the document drawer shows. The address names it (?doc=<path>), so a reload or
@@ -28,6 +29,7 @@ export const useDocumentDrawer = ({ ticket = null, docs = [] } = {}) => {
   const route = useRoute();
   const router = useRouter();
   const { announce } = useAnnounce();
+  const { isWiki } = useTicketOf();
 
   const path = computed(() => (typeof route.query.doc === 'string' ? route.query.doc : ''));
   const doc = computed(() => toValue(docs).find((d) => d.path === path.value) ?? null);
@@ -38,7 +40,9 @@ export const useDocumentDrawer = ({ ticket = null, docs = [] } = {}) => {
   // Names p as the address's doc, or removes doc when p is empty, keeping the rest of the query.
   const go = (p) => {
     const rest = Object.fromEntries(Object.entries(route.query).filter(([k]) => k !== 'doc'));
-    return router.replace({ path: route.path, query: p ? { ...rest, doc: p } : rest });
+    // On the wiki the address's heading belongs to the page under the drawer, so it stays.
+    const heading = isWiki(route) ? { hash: route.hash } : {};
+    return router.replace({ path: route.path, ...heading, query: p ? { ...rest, doc: p } : rest });
   };
 
   /** Focuses a document's row in the Documents section, when it is on the page. */
