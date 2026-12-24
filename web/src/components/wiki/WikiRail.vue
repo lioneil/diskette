@@ -3,6 +3,7 @@ import Block from '@/components/containers/Block.vue';
 import Sheet from '@/components/containers/Sheet.vue';
 import Divider from '@/components/display/Divider.vue';
 import Markdown from '@/components/document/Markdown.vue';
+import SkeletonLines from '@/components/feedback/SkeletonLines.vue';
 import WikiPageTree from '@/components/wiki/WikiPageTree.vue';
 import { useWikiLinks } from '@/composables/useWikiLinks.js';
 import { useWikiRail } from '@/composables/useWikiRail.js';
@@ -19,7 +20,7 @@ import { useWikiRail } from '@/composables/useWikiRail.js';
  */
 const emit = defineEmits(['pick', 'escape']);
 
-const { sidebar } = useWikiRail();
+const { sidebar, isLoading } = useWikiRail();
 const { root, paths } = useWikiLinks();
 </script>
 
@@ -31,7 +32,8 @@ const { root, paths } = useWikiLinks();
       </Block>
       <Divider class="wiki-rail-divider" />
     </template>
-    <WikiPageTree @escape="emit('escape')" @pick="emit('pick')" />
+    <SkeletonLines v-if="isLoading" :widths="['60%', '80%', '70%', '85%', '55%', '75%', '65%']" aria-busy="true" />
+    <WikiPageTree v-else @escape="emit('escape')" @pick="emit('pick')" />
   </Sheet>
 </template>
 

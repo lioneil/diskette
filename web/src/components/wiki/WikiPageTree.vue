@@ -2,6 +2,7 @@
 import List from '@/components/containers/List.vue';
 import WikiPageTreeRow from '@/components/wiki/WikiPageTreeRow.vue';
 import { useWikiTree } from '@/composables/useWikiTree.js';
+import { useWikiTreeFocus } from '@/composables/useWikiTreeFocus.js';
 
 /** The tree of every page of the wiki, which is one Tab stop with the arrow keys moving inside it. */
 
@@ -19,10 +20,12 @@ const { childrenOf, onClick, onKeydown, onFocusin } = useWikiTree(
   () => emit('pick'),
   () => emit('escape'),
 );
+useWikiTreeFocus();
 </script>
 
 <template>
   <List
+    ref="tree"
     aria-label="Pages"
     class="wiki-page-tree"
     gap="none"

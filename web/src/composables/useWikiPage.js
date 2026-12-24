@@ -1,43 +1,67 @@
-import { computed, nextTick, useTemplateRef, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import { useRetryButton } from '@/composables/useRetryButton.js';
 import { useWikiAddress } from '@/composables/useWikiAddress.js';
 import { useWikiFile } from '@/composables/useWikiFile.js';
+import { useWikiPages } from '@/composables/useWikiPages.js';
 
 /**
- * The page the address opens, and the way to move the focus to its heading.
+ * The page the address opens, what there is to show for it, and the ways out of a failed or missing one.
  *
+ * @param {() => void} onRetry - Called once Retry has started the load.
  * @returns {{
+ *   view: import('vue').ComputedRef<
+ *     'loading' | 'page' | 'no-home' | 'no-pages' | 'missing' | 'deleted' | 'error'
+ *   >,
  *   page: import('vue').ComputedRef<ReturnType<typeof useWikiFile>['page']['value']>,
- *   focusHeading: () => void,
- * }} The page on screen, null until the one the address names has loaded, and the function that focuses its heading,
- *   once it has loaded when it has not yet. The component's root must carry the template ref `root`.
+ *   isWorking: import('vue').Ref<boolean>,
+ *   retry: () => void,
+ *   backHome: () => void,
+ * }} What to show, the page on screen (null unless the view is `page`), whether Retry is working, the function that
+ *   loads whichever failed again, and the function that goes to the wiki home.
  */
-export const useWikiPage = () => {
-  /** @type {import('vue').Ref<{ $el: HTMLElement } | null>} */
-  const root = useTemplateRef('root');
+export const useWikiPage = (onRetry) => {
+  const route = useRoute();
+  const router = useRouter();
   const { current } = useWikiAddress();
-  const file = useWikiFile(current);
+  const { state: list, load } = useWikiPages();
+  // The path of the file that is followed. A deleted page leaves the list, so its address no longer resolves, and the
+  // path is kept until the address changes or resolves to another page.
+  const followed = ref('');
+  watch(
+    [() => route.path, current],
+    ([address, found], [before]) => {
+      if (found) followed.value = found;
+      else if (address !== before) followed.value = '';
+    },
+    { immediate: true },
+  );
+  const file = useWikiFile(followed);
   // The page before stays loaded for a moment after the address changes.
-  const page = computed(() => (file.page.value?.path === current.value ? file.page.value : null));
-  let isWanted = false;
+  const page = computed(() =>
+    file.state.value === 'ready' && file.page.value?.path === current.value ? file.page.value : null,
+  );
 
-  const tryFocus = async () => {
-    if (!isWanted || !page.value) return;
-    isWanted = false;
-    // The text is painted after the page arrives, and a closing sheet leaves the page inert until the next draw.
-    await nextTick();
-    const element = root.value?.$el;
-    const heading = element?.querySelector('h1') ?? element;
-    if (!heading) return;
-    heading.tabIndex = -1;
-    heading.focus({ preventScroll: true });
+  const view = computed(() => {
+    if (list.value === 'empty') return 'no-pages';
+    if (list.value !== 'ready') return list.value;
+    if (!followed.value) return /^\/wiki\/?$/.test(route.path) ? 'no-home' : 'missing';
+    if (page.value) return 'page';
+    const state = file.state.value;
+    return state === 'missing' || state === 'deleted' || state === 'error' ? state : 'loading';
+  });
+
+  const { isWorking, retry } = useRetryButton(() => {
+    if (list.value === 'error') load();
+    else file.reload();
+    onRetry();
+  });
+
+  const backHome = () => {
+    // On the wiki's own address the push changes nothing, so a deleted home page is let go of here.
+    followed.value = current.value;
+    router.push('/wiki');
   };
 
-  watch(page, tryFocus, { flush: 'post' });
-
-  const focusHeading = () => {
-    isWanted = true;
-    tryFocus();
-  };
-
-  return { page, focusHeading };
+  return { view, page, isWorking, retry, backHome };
 };
