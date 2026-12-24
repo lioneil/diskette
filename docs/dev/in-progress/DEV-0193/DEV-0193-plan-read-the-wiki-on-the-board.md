@@ -166,7 +166,7 @@ The mockup settles what is built in Phase 3. The page events are independent of 
 
 - [x] **Unit** · N/A: Testing effort adds no test for this, and the existing event tests cover the unchanged events.
 - [x] **Feature** · `internal/httpserver/events_test.go` passes unchanged.
-- [ ] **Verification** · the Manual, which proves the server half of Spec VP-4.
+- [x] **Verification** · the Manual, which proves the server half of Spec VP-4.
 
 ##### Manual *(covers the server half of VP-4)*
 
@@ -262,30 +262,30 @@ Everything here has no look of its own, so it does not wait for the mockup.
   // useLiveUpdates() gains lastPage, the latest page event: { kind, page, hash }
   ```
 
-- [ ] **Step 1:** Write `api/wiki.js`, and add `page` to the `Event` typedef in `api/events.js`.
-- [ ] **Step 2:** In `onEvent` of `useLiveUpdates`, an event with a `page` sets `lastPage` and returns, before `lastEvent`, `pulse` and the reloads. `useLivePulse` watches `[pulse, lastPage]`.
-- [ ] **Step 3:** Write `useWikiPages`. `resolve('')` is `home`, else `README`, else nothing. `resolve(address)` is the page of that path, else `<address>/README`, else nothing. `routeFor` encodes each segment, and shortens `x/README` to `/wiki/x` when the list has loaded and holds no page `x`. The list loads again 150 ms after the last of a burst of page events (`useDebounce`) and when `reloaded` rises.
-- [ ] **Step 4:** Write `useWikiFile` with the turn counter of `useDocumentFile`. An `added` or `updated` event for its path, or a rise of `reloaded`, fetches again in place and keeps the text on screen when that fails. A `removed` event, or a 404 on such a fetch, gives `deleted`, which lasts until the path changes or the page is added again.
-- [ ] **Step 5:** In `resolveLink`, after the ticket patterns, a path that matches `^docs/wiki/(.+)\.md$` returns `{ wiki: '<page path>' }` with its anchor. The other results stay as they are.
-- [ ] **Step 6:** Give `Markdown` the prop `pages` (`Array`, default `null`): "The paths of the wiki's pages, given when the text is a wiki page". In `useMarkdown`:
+- [x] **Step 1:** Write `api/wiki.js`, and add `page` to the `Event` typedef in `api/events.js`.
+- [x] **Step 2:** In `onEvent` of `useLiveUpdates`, an event with a `page` sets `lastPage` and returns, before `lastEvent`, `pulse` and the reloads. `useLivePulse` watches `[pulse, lastPage]`.
+- [x] **Step 3:** Write `useWikiPages`. `resolve('')` is `home`, else `README`, else nothing. `resolve(address)` is the page of that path, else `<address>/README`, else nothing. `routeFor` encodes each segment, and shortens `x/README` to `/wiki/x` when the list has loaded and holds no page `x`. The list loads again 150 ms after the last of a burst of page events (`useDebounce`) and when `reloaded` rises.
+- [x] **Step 4:** Write `useWikiFile` with the turn counter of `useDocumentFile`. An `added` or `updated` event for its path, or a rise of `reloaded`, fetches again in place and keeps the text on screen when that fails. A `removed` event, or a 404 on such a fetch, gives `deleted`, which lasts until the path changes or the page is added again.
+- [x] **Step 5:** In `resolveLink`, after the ticket patterns, a path that matches `^docs/wiki/(.+)\.md$` returns `{ wiki: '<page path>' }` with its anchor. The other results stay as they are.
+- [x] **Step 6:** Give `Markdown` the prop `pages` (`Array`, default `null`): "The paths of the wiki's pages, given when the text is a wiki page". In `useMarkdown`:
   - a `wiki` result links to `routeFor(page)` with the anchor as the hash, in the same tab;
   - when `pages` is given and does not hold the page, the link becomes a `span` with the class `markdown-inert-link` and the title "Page not found";
   - when `pages` is given, a ticket link keeps the current path and sets `?ticket=CODE`, with `doc` for a document, and carries `data-ticket`, which joins `FORBID_ATTR`;
   - when `pages` is given, the text is painted again when the list or the current path changes, since both are part of its links.
-- [ ] **Step 7:** In `useOutline`, headings inside `[data-component="WikiPage"]` are grouped as "Page" with the file name, and headings inside `[data-component="WikiFooter"]` are left out.
-- [ ] **Step 8:** Run the tests that cover the changed files:
+- [x] **Step 7:** In `useOutline`, headings inside `[data-component="WikiPage"]` are grouped as "Page" with the file name, and headings inside `[data-component="WikiFooter"]` are left out.
+- [x] **Step 8:** Run the tests that cover the changed files:
 
   ```
   npm --prefix web test -- useMarkdown useLiveUpdates useOutline useTicketsView
   ```
 
-- [ ] **Step 9:** Commit: `feat(web): load wiki pages and resolve links to them`.
+- [x] **Step 9:** Commit: `feat(web): load wiki pages and resolve links to them`.
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/useTicketRoute.test.js` with the query form, and the existing tests of the changed composables.
-- [ ] **Feature** · N/A: no server change.
-- [ ] **Verification** · N/A: nothing is reachable in the browser until Phase 3, which proves Spec VP-1 to VP-5.
+- [x] **Unit** · `web/tests/useTicketRoute.test.js` with the query form, and the existing tests of the changed composables.
+- [x] **Feature** · N/A: no server change.
+- [x] **Verification** · N/A: nothing is reachable in the browser until Phase 3, which proves Spec VP-1 to VP-5.
 
 ##### Manual
 
