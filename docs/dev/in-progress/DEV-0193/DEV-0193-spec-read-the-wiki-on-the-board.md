@@ -49,7 +49,7 @@ The board gets a Wiki page that shows the Markdown files under `docs/wiki/` as r
 - AC-8: The tree shall list every page except the top-level `sidebar` and `footer`, with folders first and then pages by title at each level. (US-3)
 - AC-9: The tree shall show a folder's `README.md` as the folder's own row, labelled with that page's title, whose name opens the page and whose chevron expands the folder. A folder with no README shall show its folder name, and clicking the name shall expand it. (US-3)
 - AC-10: When a page opens, the tree shall expand the folders above it and mark its row with `aria-current="page"`. (US-3)
-- AC-11: When the user collapses a folder, the board shall keep it collapsed after a reload, for that project only. (US-3)
+- AC-11: The tree shall show a folder expanded until the user collapses it, and when the user collapses a folder, the board shall keep it collapsed after a reload, for that project only. (US-3)
 - AC-12: Where `sidebar.md` exists, the rail shall show it above the tree. (US-3)
 - AC-13: When the user right-clicks a page's row, or presses Menu or Shift+F10 on it, the tree shall open a menu with Copy link and Copy file path. (US-6)
 
@@ -156,3 +156,4 @@ The README describes the wiki among its features, and its Planned section keeps 
 
 - 2026-12-24, planning: AC-36 added. US-5 promises a return to the reader's place, and the page scrolls in its own element, which the browser does not restore.
 - 2026-12-24, implementation: AC-9 changed to name each folder row's label, as the approved mockup settled it: the README's title, or the folder name when there is no README.
+- 2026-12-24, implementation: AC-11 changed to state that a folder starts expanded, since only collapsed folders are stored.

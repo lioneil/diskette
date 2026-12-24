@@ -61,7 +61,7 @@
 
 The user approved the mockup on 2026-12-24, and the ticket stays at 8 points. The rail is 240 px wide, the page column 804 px with 40 px sides, and the outline is at the right edge with its menu opening to the left.
 
-- Create: `web/src/pages/wiki/[...path].vue`: renders `WikiMainWindow` and calls `useRecentRecorder`, as `web/src/pages/tickets/[code].vue` does.
+- Create: `web/src/pages/wiki/[path].vue`: renders `WikiMainWindow` and calls `useRecentRecorder`, as `web/src/pages/tickets/[code].vue` does.
 - Create: `web/src/components/wiki/WikiMainWindow.vue`: the header, the rail, the page and the ticket drawer.
   - Reuse: `TicketsMainWindow.vue`, with the same `Scrim`, `FadeTransition` and `ItemDetail` in `#overlays`.
   - Tier and composition: container; `PageHeader`, `Flex` with `gap="none"`, `WikiRail`, `WikiPagesSheet`, `WikiPage`.
@@ -303,7 +303,7 @@ Starts when the user has approved the mockup.
 
 **Files:**
 
-- Create: `web/src/pages/wiki/[...path].vue`, `web/src/components/wiki/WikiMainWindow.vue`, `WikiRail.vue`, `WikiPageTree.vue`, `WikiPageTreeRow.vue`, `WikiPageMenu.vue`, `WikiPagesSheet.vue`, `web/src/composables/useWikiTree.js`, `web/src/composables/useWikiPageMenu.js`
+- Create: `web/src/pages/wiki/[path].vue`, `web/src/components/wiki/WikiMainWindow.vue`, `WikiRail.vue`, `WikiPageTree.vue`, `WikiPageTreeRow.vue`, `WikiPageMenu.vue`, `WikiPagesSheet.vue`, `web/src/composables/useWikiTree.js`, `web/src/composables/useWikiPageMenu.js`
 - Modify: `web/src/router.js`, `web/src/preferences.js`, `web/src/components/sidebar/Sidebar.vue`, `web/src/composables/useShortcutTable.js`, `web/src/composables/useShortcuts.js`, `web/src/composables/useCommands.js`
 
 **Interfaces:**
@@ -311,22 +311,22 @@ Starts when the user has approved the mockup.
 - Consumes: `useWikiPages()` with `{ pages, state, load, resolve, routeFor }`, and `useWikiFile(path)` with `{ page, state, error, reload }`.
 - Produces: `useWikiTree()` with the visible rows in order, each `{ key, name, level, isFolder, isExpanded, path, setsize, posinset }`, where `path` is empty for a folder with no README.
 
-- [ ] **Step 1:** Add the route and the page component. `WikiMainWindow` loads the page list and, through `useBoard`, the tickets, which the drawer, the sidebar's count and the ticket links need. The tickets root for links is a ticket's path without its last three parts, as `useTicketPanel` works it out.
-- [ ] **Step 2:** Add the entry points:
+- [x] **Step 1:** Add the route and the page component. `WikiMainWindow` loads the page list and, through `useBoard`, the tickets, which the drawer, the sidebar's count and the ticket links need. The tickets root for links is a ticket's path without its last three parts, as `useTicketPanel` works it out.
+- [x] **Step 2:** Add the entry points:
   - the sidebar row `Wiki` with the title `Wiki (G then W)` after Tickets, and no Wiki entry in `later`;
   - the row `{ keys: ['G', 'then', 'W'], label: 'Open the wiki', sequence: ['g', 'w'], action: 'wiki' }` in the Go to group;
   - the command `Go to the wiki` after `Go to Tickets`.
-- [ ] **Step 3:** Build the tree from the page paths by the rules of AC-8 and AC-9, with a page labelled by its title, a folder by its README's title, and a folder with no README by its folder name. Opening a page expands the folders above it without saving that as a choice.
-- [ ] **Step 4:** Add the keys. Up, Down, Home and End move over the visible rows without wrapping. Right expands a closed folder, then moves to its first row. Left collapses an open folder, then moves to its parent. Enter opens the row's page, or toggles a folder that has none. Escape focuses the page's heading.
-- [ ] **Step 5:** Add the row menu, by right click, Menu and Shift+F10. Copy link gives the board's address with `routeFor(path)`, and Copy file path gives `docs/wiki/<path>.md` to `copyPath`. A folder with no README has no menu.
-- [ ] **Step 6:** Add the Pages button and sheet at 760 px and narrower. Picking a page closes the sheet and focuses the heading. Closing it another way focuses the Pages button. While it is open, G then W, Shift+F and the plain keys do nothing.
-- [ ] **Step 7:** Update the existing tests that assert the Coming Soon row, the commands or the shortcut rows, and run them:
+- [x] **Step 3:** Build the tree from the page paths by the rules of AC-8 and AC-9, with a page labelled by its title, a folder by its README's title, and a folder with no README by its folder name. Opening a page expands the folders above it without saving that as a choice.
+- [x] **Step 4:** Add the keys. Up, Down, Home and End move over the visible rows without wrapping. Right expands a closed folder, then moves to its first row. Left collapses an open folder, then moves to its parent. Enter opens the row's page, or toggles a folder that has none. Escape focuses the page's heading.
+- [x] **Step 5:** Add the row menu, by right click, Menu and Shift+F10. Copy link gives the board's address with `routeFor(path)`, and Copy file path gives `docs/wiki/<path>.md` to `copyPath`. A folder with no README has no menu.
+- [x] **Step 6:** Add the Pages button and sheet at 760 px and narrower. Picking a page closes the sheet and focuses the heading. Closing it another way focuses the Pages button. While it is open, G then W, Shift+F and the plain keys do nothing.
+- [x] **Step 7:** Update the existing tests that assert the Coming Soon row, the commands or the shortcut rows, and run them:
 
   ```
   npm --prefix web test -- Sidebar useCommands useShortcut ShortcutsModal
   ```
 
-- [ ] **Step 8:** Commit: `feat(web): add the wiki page with a tree of its pages`.
+- [x] **Step 8:** Commit: `feat(web): add the wiki page with a tree of its pages`.
 
 ### Task 6: The page
 
@@ -398,10 +398,10 @@ The agent does this before the hand-off: builds `./diskette` from the branch wit
 2. Open http://127.0.0.1:7796/board and press G, then W. Expect the address `/wiki` and the text of `home.md`.
 3. Press `?`. Expect "Open the wiki" with G then W under Go to. Press Escape.
 4. Look at the rail. Expect the text of `sidebar.md`, then the tree with the folder "How we work" first.
-5. Click the chevron of "How we work". Expect its pages to show, and the open page to stay.
-6. Click the name "How we work". Expect the text of `work/README.md` at `/wiki/work`.
-7. Collapse "How we work", open `/wiki`, and reload the browser. Expect the folder to be collapsed.
-8. Open the Releases page from the tree. Expect its title, its last change, an outline and the text of `footer.md` at the end.
+5. Click the chevron of "How we work". Expect its pages to hide, and the open page to stay.
+6. Reload the browser. Expect the folder to be collapsed still.
+7. Click the name "How we work". Expect the text of `work/README.md` at `/wiki/work`.
+8. Expand "How we work" and open the Releases page from the tree. Expect its title, its last change, an outline and the text of `footer.md` at the end.
 9. Expand the folder `deep` under "How we work" and open the page `no-heading`. Expect `no-heading` as the title above the text.
 10. Open `/wiki` and click the link to the Releases page. Expect the page to open in the same tab.
 11. Scroll halfway down, click a link in the text, then press the browser's Back button. Expect the Releases page at the same place.
