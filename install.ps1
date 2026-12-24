@@ -175,6 +175,8 @@ irm https://raw.githubusercontent.com/lioneil/diskette/main/install.ps1 | iex
         if ($LASTEXITCODE -ne 0) { throw "$exe did not run" }
         Write-Output $printed
 
+        # Earlier versions of this script left a copy under such a name when they replaced a program that was running.
+        Get-ChildItem -LiteralPath $dir -Filter 'diskette.exe~RF*.TMP' | Remove-Item -Force -ErrorAction SilentlyContinue
         if ($aside) {
             Remove-Item -LiteralPath $aside -Force -ErrorAction SilentlyContinue
             if (Test-Path -LiteralPath $aside) {
