@@ -17,7 +17,7 @@ import (
 	"github.com/lioneil/diskette/internal/index"
 )
 
-const instructions = "Diskette keeps this project's tickets as Markdown files in the repository. Read a ticket with ticket_get before you change it and send the hash it returns as expected_hash; a conflict means the file changed since you read it, so read it again. Nothing here removes a file: archive a ticket by moving it to archived. Read a sprint with sprint_get and send the hash it returns as expected_hash to sprint_edit."
+const instructions = "Diskette keeps this project's tickets as Markdown files in the repository. Read a ticket with ticket_get before you change it and send the hash it returns as expected_hash; a conflict means the file changed since you read it, so read it again. Nothing here removes a file: archive a ticket by moving it to archived. Read a sprint with sprint_get and send the hash it returns as expected_hash to sprint_edit. The project's wiki pages are listed by wiki_list and read by wiki_get."
 
 // New builds the MCP server for svc, which acts as the agent's handle. Every call holds mu, the lock that guards svc,
 // so a server that shares svc with the web board shares its lock too. version is the diskette version the server
@@ -37,6 +37,8 @@ func New(svc *domain.Service, mu sync.Locker, version string) *mcp.Server {
 	mcp.AddTool(s, &mcp.Tool{Name: "sprint_list", Description: "List the sprints with their state, dates and points.", Annotations: read}, h.sprintList)
 	mcp.AddTool(s, &mcp.Tool{Name: "sprint_get", Description: "Read a sprint, or current for the active one, with its goal, points, tickets and the hash sprint_edit needs.", Annotations: read}, h.sprintGet)
 	mcp.AddTool(s, &mcp.Tool{Name: "team_list", Description: "List the people and agents on the team, whose handles assignees and @mentions take.", Annotations: read}, h.teamList)
+	mcp.AddTool(s, &mcp.Tool{Name: "wiki_list", Description: "List the project's wiki pages with their titles, without their text.", Annotations: read}, h.wikiList)
+	mcp.AddTool(s, &mcp.Tool{Name: "wiki_get", Description: "Read a wiki page with its text and the hash of its bytes.", Annotations: read}, h.wikiGet)
 	mcp.AddTool(s, &mcp.Tool{Name: "ticket_create", Description: "Create a ticket under the default key, or the one key names, in the first column, or the one column names, with you as its reporter."}, h.ticketCreate)
 	mcp.AddTool(s, &mcp.Tool{Name: "ticket_update", Description: "Change a ticket's fields or body; a field left out is kept. Send the hash ticket_get returned as expected_hash. Send position to place the ticket at a 0-based place in its sprint, or in the backlog when it has none."}, h.ticketUpdate)
 	mcp.AddTool(s, &mcp.Tool{Name: "ticket_move", Description: "Move a ticket to a column, optionally to a 0-based place among the column's tickets. Moving it to archived is how a ticket is deleted."}, h.ticketMove)

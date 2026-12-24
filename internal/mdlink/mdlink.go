@@ -1,4 +1,5 @@
-// Package mdlink finds and rewrites the relative links of Markdown files when files and folders move.
+// Package mdlink finds and rewrites the relative links of Markdown files when files and folders move, and reads their
+// titles.
 package mdlink
 
 import (
@@ -37,6 +38,39 @@ func Split(target string) (string, string) {
 		return target[:i], target[i:]
 	}
 	return target, ""
+}
+
+// Title is the text of the first level-one heading written with #, outside frontmatter, code and HTML comments, with its inline
+// Markdown kept and without a closing run of #. A heading with no text is passed over, and a text with no other has no
+// title.
+func Title(text string) string {
+	text = strings.ReplaceAll(strings.TrimPrefix(text, "\ufeff"), "\r\n", "\n")
+	if d, err := store.Parse([]byte(text)); err == nil {
+		text = d.Body
+	}
+	code := codeRanges(text)
+	start := 0
+	for _, line := range strings.SplitAfter(text, "\n") {
+		at := start
+		start += len(line)
+		heading := strings.TrimLeft(line, " ")
+		if len(line)-len(heading) > 3 || inside(code, at) {
+			continue
+		}
+		rest, ok := strings.CutPrefix(heading, "#")
+		if !ok || rest == "" || (rest[0] != ' ' && rest[0] != '\t') {
+			continue
+		}
+		rest = strings.TrimRight(rest, " \t\n")
+		// A run of # closes the heading only after a space, so "# C#" keeps its own.
+		if open := strings.TrimRight(rest, "#"); strings.HasSuffix(open, " ") || strings.HasSuffix(open, "\t") {
+			rest = open
+		}
+		if title := strings.TrimSpace(rest); title != "" {
+			return title
+		}
+	}
+	return ""
 }
 
 // Find lists the link targets in text, in order, leaving out fenced code blocks and inline code spans.

@@ -194,6 +194,22 @@ type DocContent struct {
 	Content string `json:"content"`
 }
 
+// WikiPage is a page of the wiki without its text: its path under docs/wiki without .md, its title, the time its file
+// last changed, and whether its name is one kept for the wiki's home page, sidebar or footer.
+type WikiPage struct {
+	Path     string `json:"path"`
+	Title    string `json:"title"`
+	Updated  string `json:"updated"`
+	Reserved bool   `json:"reserved"`
+}
+
+// WikiContent is a wiki page with its text and the hash of its bytes.
+type WikiContent struct {
+	WikiPage
+	Hash    string `json:"hash"`
+	Content string `json:"content"`
+}
+
 // Token is the bearer token that acts as Handle on diskette serve's MCP endpoint.
 type Token struct {
 	Handle string `json:"handle"`

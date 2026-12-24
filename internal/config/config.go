@@ -90,6 +90,7 @@ var sprintKey = strings.TrimSuffix(store.SprintPrefix, "-")
 
 func (c *Config) StateDir() string            { return filepath.Join(c.Dir, ".diskette") }
 func (c *Config) TicketsDir() string          { return filepath.Join(c.Dir, filepath.FromSlash(c.Root)) }
+func (c *Config) WikiDir() string             { return filepath.Join(c.Dir, "docs", "wiki") }
 func (c *Config) HasColumn(name string) bool  { return slices.Contains(c.Workflow.Columns, name) }
 func (c *Config) IsResolved(name string) bool { return slices.Contains(c.Workflow.Resolved, name) }
 func (c *Config) IsHidden(name string) bool   { return slices.Contains(c.Workflow.Hidden, name) }
@@ -131,7 +132,7 @@ func (c *Config) StartedColumns() []string {
 // LinkRoots are the folders whose Markdown files have their relative links kept working: the tickets root, which
 // holds the sprint files, and docs/wiki.
 func (c *Config) LinkRoots() []string {
-	return []string{c.TicketsDir(), filepath.Join(c.Dir, "docs", "wiki")}
+	return []string{c.TicketsDir(), c.WikiDir()}
 }
 
 func (c *Config) Handles() []string {

@@ -23,6 +23,10 @@ type codeInput struct {
 	Code string `json:"code" jsonschema:"the ticket's code, such as ABC-0001"`
 }
 
+type pageInput struct {
+	Page string `json:"page" jsonschema:"the page's path as wiki_list gives it, such as coding/home"`
+}
+
 type docInput struct {
 	Code string `json:"code" jsonschema:"the ticket's code, such as ABC-0001"`
 	Kind string `json:"kind" jsonschema:"the document's kind, one lowercase word such as spec or plan"`
@@ -199,6 +203,14 @@ func (h *handlers) sprintAdd(_ context.Context, _ *mcp.CallToolRequest, in sprin
 
 func (h *handlers) sprintRemove(_ context.Context, _ *mcp.CallToolRequest, in codesInput) (*mcp.CallToolResult, any, error) {
 	return h.call(func() (any, error) { return h.svc.RemoveFromSprint(in.Codes) })
+}
+
+func (h *handlers) wikiList(_ context.Context, _ *mcp.CallToolRequest, _ none) (*mcp.CallToolResult, any, error) {
+	return h.call(func() (any, error) { return h.svc.WikiPages() })
+}
+
+func (h *handlers) wikiGet(_ context.Context, _ *mcp.CallToolRequest, in pageInput) (*mcp.CallToolResult, any, error) {
+	return h.call(func() (any, error) { return h.svc.WikiPage(in.Page) })
 }
 
 func (h *handlers) sprintList(_ context.Context, _ *mcp.CallToolRequest, _ none) (*mcp.CallToolResult, any, error) {

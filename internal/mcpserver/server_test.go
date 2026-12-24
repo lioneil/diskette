@@ -141,6 +141,13 @@ func TestReadToolsReturnWhatTheCLIPrints(t *testing.T) {
 	if _, err := svc.StartSprint(sprint.Code); err != nil {
 		t.Fatal(err)
 	}
+	wiki := svc.Config().WikiDir()
+	if err := os.MkdirAll(wiki, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(wiki, "home.md"), []byte("# Home <wiki> & more\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
 	t.Chdir(svc.Config().Dir)
 
 	for _, c := range []struct {
@@ -161,6 +168,10 @@ func TestReadToolsReturnWhatTheCLIPrints(t *testing.T) {
 		{"sprint_get", map[string]any{"sprint": "current"}, false, []string{"sprint", "show", "current"}},
 		{"sprint_get", map[string]any{"sprint": "SPRINT-0099"}, true, []string{"sprint", "show", "SPRINT-0099"}},
 		{"team_list", map[string]any{}, false, []string{"team", "list"}},
+		{"wiki_list", map[string]any{}, false, []string{"wiki", "list"}},
+		{"wiki_get", map[string]any{"page": "home"}, false, []string{"wiki", "show", "home"}},
+		{"wiki_get", map[string]any{"page": "hom"}, true, []string{"wiki", "show", "hom"}},
+		{"wiki_get", map[string]any{"page": "../config"}, true, []string{"wiki", "show", "../config"}},
 	} {
 		got, isError := call(t, cs, c.tool, c.args)
 		if want := printed(t, c.cli...); isError != c.isError || !reflect.DeepEqual(got, want) {
@@ -219,7 +230,7 @@ func TestCreateReturnsTheWarning(t *testing.T) {
 	}
 }
 
-func TestTheToolsAreTwentyAndNoneDeletes(t *testing.T) {
+func TestTheToolsAreTheseAndNoneDeletes(t *testing.T) {
 	_, cs := connect(t)
 	res, err := cs.ListTools(context.Background(), nil)
 	if err != nil {
@@ -230,7 +241,7 @@ func TestTheToolsAreTwentyAndNoneDeletes(t *testing.T) {
 		names = append(names, tool.Name)
 	}
 	slices.Sort(names)
-	want := []string{"doc_get", "doc_write", "settings_update", "sprint_add", "sprint_complete", "sprint_current", "sprint_edit", "sprint_get", "sprint_list", "sprint_new", "sprint_remove", "sprint_start", "team_list", "ticket_comment", "ticket_create", "ticket_get", "ticket_link", "ticket_move", "ticket_search", "ticket_update"}
+	want := []string{"doc_get", "doc_write", "settings_update", "sprint_add", "sprint_complete", "sprint_current", "sprint_edit", "sprint_get", "sprint_list", "sprint_new", "sprint_remove", "sprint_start", "team_list", "ticket_comment", "ticket_create", "ticket_get", "ticket_link", "ticket_move", "ticket_search", "ticket_update", "wiki_get", "wiki_list"}
 	if !slices.Equal(names, want) {
 		t.Errorf("tools %v", names)
 	}
