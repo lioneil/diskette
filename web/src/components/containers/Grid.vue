@@ -94,6 +94,10 @@ const props = defineProps({
   gap: 0;
 }
 
+:where(.grid-gap-xx-small) {
+  gap: var(--space-0-5);
+}
+
 :where(.grid-gap-x-small) {
   gap: var(--space-1);
 }

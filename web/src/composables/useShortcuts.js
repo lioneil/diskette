@@ -16,15 +16,16 @@ import { useShortcutsModal } from '@/composables/useShortcutsModal.js';
 import { useSidebar } from '@/composables/useSidebar.js';
 import { useSprintDialog } from '@/composables/useSprintDialog.js';
 import { useSprintsSetting } from '@/composables/useSprintsSetting.js';
+import { useWikiPagesSheetState } from '@/composables/useWikiPagesSheetState.js';
 
 /**
  * Runs the app-wide keys, looked up in the shared shortcut table. Each opens or toggles a dialog or the sidebar through
  * its composable, or goes to a page. The chords work everywhere; the plain keys stay quiet while a dialog or the
- * palette is open or a field takes the typing. G then P, G then B and G then T go to the Planning page, the board
- * and the Tickets page from anywhere, and N plans a sprint, Shift+N opens New epic and Shift+F searches the epics on
- * the Planning page; those six also stay quiet while a menu is open. While the project uses no sprints, the Planning
- * page's keys and G then P do nothing, and the P after G is prevented so no other listener acts on it. Every key stays
- * quiet while the Epics sheet is open, except its own Escape.
+ * palette is open or a field takes the typing. G then P, G then B, G then T and G then W go to the Planning page, the
+ * board, the Tickets page and the wiki from anywhere, and N plans a sprint, Shift+N opens New epic and Shift+F
+ * searches the epics on the Planning page; those seven also stay quiet while a menu is open. While the project uses no
+ * sprints, the Planning page's keys and G then P do nothing, and the P after G is prevented so no other listener acts
+ * on it. Every key stays quiet while the Epics sheet or the wiki's Pages sheet is open, except its own Escape.
  */
 export const useShortcuts = () => {
   const router = useRouter();
@@ -43,6 +44,7 @@ export const useShortcuts = () => {
   const { newEpic } = usePlanningNewTicket();
   const { request: searchEpicsRequest } = useEpicsSearch();
   const { sheetOpen } = useEpicsSheetState();
+  const { sheetOpen: pagesOpen } = useWikiPagesSheetState();
   const { findRow, findSequence, startsSequence, isTyping } = useShortcutTable();
   const sequence = useKeySequence();
 
@@ -69,6 +71,7 @@ export const useShortcuts = () => {
     planning: () => router.push('/planning'),
     tickets: () => router.push('/tickets'),
     board: () => router.push('/board'),
+    wiki: () => router.push('/wiki'),
     planSprint: () => {
       if (view.value !== 'planning') return false;
       planSprint();
@@ -95,8 +98,8 @@ export const useShortcuts = () => {
     );
 
   const onKey = (e) => {
-    // The Epics sheet is a modal surface, so every key but its own Escape is left alone while it is open.
-    if (sheetOpen.value) return;
+    // The Epics and Pages sheets are modal surfaces, so every key but their own Escape is left alone while one is open.
+    if (sheetOpen.value || pagesOpen.value) return;
     if (e.key === 'Escape') {
       if (!overlay() && escape()) e.preventDefault();
       return;

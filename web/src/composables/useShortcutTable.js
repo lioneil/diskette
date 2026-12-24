@@ -43,6 +43,7 @@ const GROUPS = [
       { keys: ['G', 'then', 'P'], label: 'Open Planning', sequence: ['g', 'p'], action: 'planning', sprint: true },
       { keys: ['G', 'then', 'T'], label: 'Open Tickets', sequence: ['g', 't'], action: 'tickets' },
       { keys: ['G', 'then', 'B'], label: 'Open the board', sequence: ['g', 'b'], action: 'board' },
+      { keys: ['G', 'then', 'W'], label: 'Open the wiki', sequence: ['g', 'w'], action: 'wiki' },
     ],
   },
   {

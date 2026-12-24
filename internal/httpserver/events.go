@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/lioneil/diskette/internal/api"
+	"github.com/lioneil/diskette/internal/domain"
 	"github.com/lioneil/diskette/internal/store"
 )
 
@@ -26,11 +27,11 @@ type folder struct {
 	newest int64
 }
 
-// refresh brings the index up to date with the files and announces each ticket and each sprint file that changed since
-// the last refresh. A sprint event carries the sprint's code and an empty hash.
+// refresh brings the index up to date with the files and announces each ticket, each sprint file and each wiki page that
+// changed since the last refresh. A sprint event carries the sprint's code and an empty hash.
 // The index reports what this process found changed. Another process, such as the CLI, refreshes the same index
 // after its own writes, so a ticket added, moved or edited there is found through its folder, which also changes
-// when a comment or a document is added. The first refresh only records the folders.
+// when a comment or a document is added. The first refresh only records the folders and the pages.
 func (s *Server) refresh() error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -56,6 +57,13 @@ func (s *Server) refresh() error {
 	sprints := sprintFiles(cfg.TicketsDir())
 	lastSprints := s.sprintFolders
 	s.sprintFolders = sprints
+	lastPages := s.pageStamps
+	pages, err := s.svc.WikiStamps()
+	if err != nil {
+		// A failed listing says nothing about the pages, so the last one stands and the tickets are still announced.
+		pages = lastPages
+	}
+	s.pageStamps = pages
 	if last == nil || lastSprints == nil {
 		return nil
 	}
@@ -100,6 +108,7 @@ func (s *Server) refresh() error {
 		s.publish(e)
 	}
 	s.announceSprints(lastSprints, sprints)
+	s.announcePages(lastPages, pages)
 	return nil
 }
 
@@ -145,6 +154,42 @@ func (s *Server) announceSprints(before, now map[string]folder) {
 	sort.Slice(codes, func(i, j int) bool { return store.CodeLess(codes[i], codes[j]) })
 	for _, code := range codes {
 		s.publish(api.Event{Kind: kinds[code], Code: code})
+	}
+}
+
+// announcePages publishes each wiki page that was added, changed or removed between two refreshes, with the hash of a
+// page that can be read. A nil before means no listing has succeeded yet, so there is nothing to compare with. The
+// caller holds mu.
+func (s *Server) announcePages(before, now map[string]domain.PageStamp) {
+	if before == nil {
+		return
+	}
+	kinds := map[string]string{}
+	for page, stamp := range now {
+		if old, ok := before[page]; !ok {
+			kinds[page] = "added"
+		} else if old != stamp {
+			kinds[page] = "updated"
+		}
+	}
+	for page := range before {
+		if _, ok := now[page]; !ok {
+			kinds[page] = "removed"
+		}
+	}
+	pages := make([]string, 0, len(kinds))
+	for page := range kinds {
+		pages = append(pages, page)
+	}
+	sort.Strings(pages)
+	for _, page := range pages {
+		e := api.Event{Kind: kinds[page], Page: page}
+		if e.Kind != "removed" {
+			if p, err := s.svc.WikiPage(page); err == nil {
+				e.Hash = p.Hash
+			}
+		}
+		s.publish(e)
 	}
 }
 

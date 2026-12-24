@@ -22,7 +22,6 @@ const { view } = useCurrentView();
 
 const later = [
   { name: 'Reports', glyph: IllustrationReports, hint: 'Comes with sprint planning' },
-  { name: 'Wiki', glyph: IllustrationWiki, hint: 'Comes with the wiki' },
   { name: 'Chat', glyph: IllustrationChat, hint: 'Comes with AI chat' },
 ];
 </script>
@@ -49,6 +48,10 @@ const later = [
         <NavRow :active="view === 'tickets'" title="Tickets (G then T)" to="/tickets" @click="closeSheet()">
           <template #icon><IllustrationTickets class="sidebar-nav-art" /></template>
           Tickets
+        </NavRow>
+        <NavRow :active="view === 'wiki'" title="Wiki (G then W)" to="/wiki" @click="closeSheet()">
+          <template #icon><IllustrationWiki class="sidebar-nav-art" /></template>
+          Wiki
         </NavRow>
       </Flex>
       <SectionLabel class="sidebar-section-label">Coming Soon™</SectionLabel>

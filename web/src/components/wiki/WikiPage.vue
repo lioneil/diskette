@@ -1,0 +1,91 @@
+<script setup>
+import { useTemplateRef } from 'vue';
+import Block from '@/components/containers/Block.vue';
+import Flex from '@/components/containers/Flex.vue';
+import OutlineRail from '@/components/document/OutlineRail.vue';
+import WikiFooter from '@/components/wiki/WikiFooter.vue';
+import WikiPageArticle from '@/components/wiki/WikiPageArticle.vue';
+import WikiPageMessage from '@/components/wiki/WikiPageMessage.vue';
+import { useComponentElement } from '@/composables/useComponentElement.js';
+import { useWikiPage } from '@/composables/useWikiPage.js';
+import { useWikiPageFocus } from '@/composables/useWikiPageFocus.js';
+import { useWikiScroll } from '@/composables/useWikiScroll.js';
+import { useWikiTitle } from '@/composables/useWikiTitle.js';
+
+/**
+ * The page the address opens, in its own scrolling column, with its outline at the right edge and the wiki's footer
+ * under it, or what there is to show in its place.
+ */
+
+// A retry is an action on the page, so the page it brings takes the focus.
+const { view, page, isWorking, retry, backHome } = useWikiPage(() => focusHeading());
+const { focusHeading, focusTicketLink } = useWikiPageFocus(page, view);
+/** @type {import('vue').Ref<{ $el: HTMLElement } | null>} */
+const scrollerBlock = useTemplateRef('scroller');
+const scroller = useComponentElement(scrollerBlock);
+/** @type {import('vue').Ref<{ $el: HTMLElement } | null>} */
+const columnBlock = useTemplateRef('column');
+const column = useComponentElement(columnBlock);
+useWikiScroll(
+  scroller,
+  column,
+  () => page.value?.path ?? '',
+  () => view.value === 'deleted',
+);
+useWikiTitle(page);
+
+defineExpose({ focusHeading, focusTicketLink });
+</script>
+
+<template>
+  <Flex ref="root" class="wiki-page" data-component="WikiPage" direction="column" gap="none">
+    <OutlineRail :scroller="scroller" class="wiki-page-outline" />
+    <Block ref="scroller" class="wiki-page-scroller">
+      <WikiPageMessage v-if="view !== 'page'" :is-working="isWorking" :view="view" @home="backHome" @retry="retry" />
+      <!-- The footer stays mounted under other views, so it is already there when a page is scrolled back to. -->
+      <Block v-show="view === 'page'" ref="column" class="wiki-page-column">
+        <WikiPageArticle v-if="page" :key="page.path" :page="page" />
+        <WikiFooter />
+      </Block>
+    </Block>
+  </Flex>
+</template>
+
+<style scoped>
+.wiki-page {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* The rail's own rules put it in the drawer's left gutter */
+.wiki-page .wiki-page-outline {
+  top: var(--space-4);
+  right: 14px;
+  left: auto;
+}
+
+.wiki-page-scroller {
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  /* A live edit repaints the whole text, and the line under its heading goes back in a moment later. Scroll anchoring
+     would answer that line by moving the page, so the scroll position is left as it was. */
+  overflow-anchor: none;
+}
+
+.wiki-page-column {
+  max-width: 804px;
+  margin: 0 auto;
+  padding: 30px var(--space-10) 56px;
+  box-sizing: border-box;
+}
+
+@media (max-width: 760px) {
+  .wiki-page-column {
+    padding: 18px 18px var(--space-10);
+  }
+}
+</style>

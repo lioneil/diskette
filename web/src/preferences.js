@@ -35,4 +35,6 @@ export const PREFERENCES = Object.freeze({
   planningEpics: 'diskette.planning.epics',
   // the Tickets page's filters, sort and Show archived switch
   ticketsView: 'diskette.tickets.view',
+  // the folders collapsed in the wiki's page tree, by project folder
+  wikiCollapsed: 'diskette.wiki.collapsed',
 });

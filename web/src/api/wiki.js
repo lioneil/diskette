@@ -1,0 +1,32 @@
+import { json } from '@/api/client.js';
+
+/**
+ * One page of the wiki without its text.
+ *
+ * @typedef {object} WikiPage
+ * @property {string} path - The file's path under docs/wiki without .md, such as coding/vue/README.
+ * @property {string} title - The page's title.
+ * @property {string} updated - When the file last changed.
+ * @property {boolean} reserved - Whether the name is one kept for the wiki's home page, sidebar or footer.
+ */
+
+// Each segment is encoded on its own, so a name holding a space, # or ? stays part of the path and its / stay.
+const pageUrl = (path) => `/api/v1/wiki/pages/${path.split('/').map(encodeURIComponent).join('/')}`;
+
+/**
+ * Lists the wiki's pages.
+ *
+ * @returns {Promise<WikiPage[]>} The pages.
+ * @throws {import('@/api/client.js').ApiError} When the server cannot be reached or answers a status that is not ok.
+ */
+export const listPages = () => json('/api/v1/wiki/pages');
+
+/**
+ * Fetches one page with its text.
+ *
+ * @param {string} path - The page's path, with / separators.
+ * @returns {Promise<WikiPage & { hash: string, content: string }>} The page, its text and the hash of its file.
+ * @throws {import('@/api/client.js').ApiError} When the server cannot be reached, has no such page or does not allow the
+ *   path.
+ */
+export const getPage = (path) => json(pageUrl(path));

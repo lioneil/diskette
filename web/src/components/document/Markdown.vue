@@ -4,8 +4,8 @@ import Block from '@/components/containers/Block.vue';
 import { useMarkdown } from '@/composables/useMarkdown.js';
 
 /**
- * Renders the Markdown of a ticket file into its element. The text can hold raw HTML, so the composable sanitizes it
- * before it is inserted.
+ * Renders the Markdown of a ticket file or a wiki page into its element. The text can hold raw HTML, so the composable
+ * sanitizes it before it is inserted.
  */
 const props = defineProps({
   /** The Markdown text. */
@@ -14,6 +14,8 @@ const props = defineProps({
   path: { type: String, default: '' },
   /** The tickets root, such as docs/dev. */
   root: { type: String, default: '' },
+  /** The paths of the wiki's pages, given when the text is a wiki page. */
+  pages: { type: /** @type {import('vue').PropType<string[]>} */ (Array), default: null },
   /** Whether it reads at the document drawer's larger size and looser spacing. */
   reading: { type: Boolean, default: false },
   /** `small` sets the text at the size comments use. */

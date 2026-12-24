@@ -115,7 +115,7 @@ const { noHandles, onKeydown, onOpen } = useEpicsSheet(props, emit);
   height: 80dvh;
   z-index: var(--z-sheet);
   border-radius: var(--radius-dialog) var(--radius-dialog) 0 0;
-  box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.18);
+  box-shadow: var(--shadow-sheet);
 }
 
 .epics-sheet.epics-sheet-phone.fade-transition-entering {

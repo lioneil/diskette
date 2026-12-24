@@ -1,5 +1,6 @@
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
+import IconBookOpenText from '@/components/icons/IconBookOpenText.vue';
 import IconColumns3 from '@/components/icons/IconColumns3.vue';
 import IconKeyboard from '@/components/icons/IconKeyboard.vue';
 import IconLink from '@/components/icons/IconLink.vue';
@@ -92,6 +93,15 @@ export const useCommands = () => {
         run: () => {
           close({ restore: false });
           router.push('/tickets');
+        },
+      },
+      {
+        label: 'Go to the wiki',
+        icon: IconBookOpenText,
+        kbd: ['G', 'then', 'W'],
+        run: () => {
+          close({ restore: false });
+          router.push('/wiki');
         },
       },
       { label: 'Open settings', icon: IconSettings, kbd: ['mod', ','], run: () => openSettings() },

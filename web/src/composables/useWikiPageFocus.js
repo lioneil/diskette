@@ -1,0 +1,111 @@
+import { nextTick, useTemplateRef, watch } from 'vue';
+import { useRoute } from 'vue-router';
+import { useAnnounce } from '@/composables/useAnnounce.js';
+import { useTicketOf } from '@/composables/useTicketOf.js';
+import { useWikiLinks } from '@/composables/useWikiLinks.js';
+
+// The views that stay as they are with no page on screen, so their message can take the focus.
+const WITHOUT_PAGE = new Set(['missing', 'deleted', 'no-home', 'no-pages']);
+
+/**
+ * The focus on the wiki page. A page that opens by an action in the wiki takes it on its heading and is announced, and
+ * so does the title of the message shown for a page that is not there, while the first load of an address moves nothing.
+ * A repaint of the text, as after a live edit, puts it back where it was, and so does the return of a page that went
+ * from disk.
+ *
+ * @param {import('vue').ComputedRef<{ title: string, content: string } | null>} page - The page on screen.
+ * @param {import('vue').ComputedRef<string>} view - What is shown, `page` when the page is on screen.
+ * @returns {{
+ *   focusHeading: () => void,
+ *   focusTicketLink: (code: string) => void,
+ * }} The function that focuses the page's heading, or the message's title when there is no page, once either is on
+ *   screen, and the function that focuses the page's link to a ticket, or the heading when the page has none. The
+ *   component's root must carry the template ref `root`.
+ */
+export const useWikiPageFocus = (page, view) => {
+  /** @type {import('vue').Ref<{ $el: HTMLElement } | null>} */
+  const root = useTemplateRef('root');
+  const route = useRoute();
+  const { isWiki } = useTicketOf();
+  const { announce } = useAnnounce();
+  const { paths } = useWikiLinks();
+  let isWanted = false;
+  let isOpening = false;
+  /** @type {{ address: string, href: string | null } | null} The focus that was in the text, to be given back. */
+  let lost = null;
+
+  /** Focuses the heading, or the message's title, or else the whole page, without moving the page. */
+  const toHeading = () => {
+    const element = root.value?.$el;
+    // With no page the footer stays mounted out of sight, and it can have a heading of its own.
+    const heading = /** @type {HTMLElement | undefined} */ (
+      element?.querySelector(page.value ? 'h1' : '.empty-state-title') ?? element
+    );
+    if (!heading) return null;
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
+    return heading;
+  };
+
+  /** Focuses the heading if a caller still waits for it and there is a page or a message to take it. */
+  const tryFocus = async () => {
+    if (!isWanted) return;
+    // The view settles and the text is painted in the next draw, and a closing sheet leaves the page inert until then.
+    await nextTick();
+    if (!isWanted || !(page.value || WITHOUT_PAGE.has(view.value))) return;
+    const isAnnounced = isOpening;
+    isWanted = false;
+    isOpening = false;
+    const heading = toHeading();
+    if (isAnnounced && heading) announce(page.value?.title ?? heading.textContent.trim());
+  };
+
+  watch([page, view], tryFocus, { flush: 'post' });
+
+  const focusHeading = () => {
+    isWanted = true;
+    tryFocus();
+  };
+
+  // The address is watched, and not the page it resolves to, so that a page added or removed on disk moves nothing.
+  watch(
+    () => route.path,
+    () => {
+      lost = null;
+      if (!isWiki(route)) return;
+      isOpening = true;
+      focusHeading();
+    },
+  );
+
+  const focusTicketLink = (code) => {
+    const link = /** @type {HTMLElement | null} */ (
+      root.value?.$el.querySelector(`a[data-ticket="${CSS.escape(code)}"]`)
+    );
+    if (link) link.focus({ preventScroll: true });
+    else focusHeading();
+  };
+
+  // A repaint replaces every element of the text, the focused one included, and a page gone from disk takes its text
+  // with it until it returns.
+  watch([() => page.value?.content, () => JSON.stringify(paths.value)], async () => {
+    const element = root.value?.$el;
+    const held = /** @type {HTMLElement | null} */ (document.activeElement);
+    if (held?.closest('.markdown') && element?.contains(held)) {
+      lost = { address: route.path, href: held.getAttribute('href') };
+    }
+    if (!lost) return;
+    await nextTick();
+    if (!page.value || !lost) return;
+    const { address, href } = lost;
+    lost = null;
+    if (route.path !== address || document.activeElement !== document.body) return;
+    const link = /** @type {HTMLElement | null} */ (
+      href ? element.querySelector(`.markdown a[href="${CSS.escape(href)}"]`) : null
+    );
+    if (link) link.focus({ preventScroll: true });
+    else toHeading();
+  });
+
+  return { focusHeading, focusTicketLink };
+};

@@ -25,6 +25,15 @@ const ticketDocFor = (root) => {
   return new RegExp(`^${prefixFor(root)}[^/]+/${CODE}/(?:[^/]+/)?[^/]+\\.md$`);
 };
 
+// Percent escapes decoded, or the text as written when it holds one that is not valid.
+const decode = (text) => {
+  try {
+    return decodeURIComponent(text);
+  } catch {
+    return text;
+  }
+};
+
 // POSIX join and normalize. Parent segments that climb above the start are dropped.
 const normalize = (path) => {
   const out = [];
@@ -37,34 +46,23 @@ const normalize = (path) => {
 };
 
 /**
- * Resolves a relative Markdown link found in a ticket document to a board route, a project file URL, an external URL or
- * an in-page anchor.
+ * Resolves a relative Markdown link found in a ticket document or a wiki page to a board route, a wiki page, a project
+ * file URL, an external URL or an in-page anchor. A wiki page's anchor is decoded, as an in-page one is, because it
+ * becomes the hash of an address, which the router encodes itself.
  *
  * @param {string} href - The link as the Markdown wrote it.
  * @param {string} fromPath - The project-relative path of the file the link came from.
  * @param {string} root - The tickets root.
- * @returns {{ route?: string, doc?: string, href?: string, external?: string, anchor?: string }} Where the link goes.
+ * @returns {{ route?: string, doc?: string, wiki?: string, href?: string, external?: string, anchor?: string }} Where
+ *   the link goes. `wiki` is the page's path under docs/wiki without .md.
  */
 const resolveLink = (href, fromPath, root) => {
-  if (href.startsWith('#')) {
-    let fragment = href.slice(1);
-    try {
-      fragment = decodeURIComponent(fragment);
-    } catch {
-      /* keep the raw text */
-    }
-    return { anchor: fragment };
-  }
+  if (href.startsWith('#')) return { anchor: decode(href.slice(1)) };
   if (/^[a-z][a-z0-9+.-]*:/i.test(href) || href.startsWith('//')) return { external: href };
 
   const hash = href.indexOf('#');
-  let target = hash === -1 ? href : href.slice(0, hash);
+  const target = decode(hash === -1 ? href : href.slice(0, hash));
   const anchor = hash === -1 ? '' : href.slice(hash + 1);
-  try {
-    target = decodeURIComponent(target);
-  } catch {
-    /* keep the raw text */
-  }
 
   const dir = fromPath.includes('/') ? fromPath.slice(0, fromPath.lastIndexOf('/')) : '';
   const path = normalize(target.startsWith('/') ? target : `${dir}/${target}`);
@@ -76,6 +74,9 @@ const resolveLink = (href, fromPath, root) => {
 
   const doc = ticketDocFor(root).exec(path);
   if (doc) return withAnchor({ route: `/board/${doc[1]}`, doc: path });
+
+  const wiki = /^docs\/wiki\/(.+)\.md$/.exec(path);
+  if (wiki) return anchor ? { wiki: wiki[1], anchor: decode(anchor) } : { wiki: wiki[1] };
 
   const encoded = path.split('/').map(encodeURIComponent).join('/');
   return { href: `/files/${encoded}${anchor ? `#${anchor}` : ''}` };

@@ -1,12 +1,14 @@
 import { onMounted, onScopeDispose, watch } from 'vue';
 import { Marked } from 'marked';
 import DOMPurify from 'dompurify';
-import { useRouter } from 'vue-router';
+import { NavigationFailureType, isNavigationFailure, useRouter } from 'vue-router';
 import { useDiagramTheme } from '@/composables/useDiagramTheme.js';
 import { useHints } from '@/composables/useHints.js';
 import { useMarkdownLinks } from '@/composables/useMarkdownLinks.js';
 import { useMarkdownTables } from '@/composables/useMarkdownTables.js';
 import { useTheme } from '@/composables/useTheme.js';
+import { useWikiPages } from '@/composables/useWikiPages.js';
+import { useWikiRevisit } from '@/composables/useWikiRevisit.js';
 
 // marked with the hint extensions, so a template's comments and placeholders render as greyed hints.
 const markdown = new Marked({ gfm: true, async: false }, { extensions: useHints().markedHints });
@@ -75,14 +77,15 @@ const inTurn = (task) => {
 };
 
 /**
- * Renders the Markdown of a ticket file into host. The text can hold raw HTML, so the output is sanitized before it is
- * inserted. Links and images are then resolved against the file the text came from: a link to a ticket or one of its
- * documents navigates inside the app, a link to a project file opens that file, and only http, https and mailto links
- * leave the app. Any other scheme becomes plain text. A table wider than its column can be focused and scrolled from
- * the keyboard.
+ * Renders the Markdown of a ticket file or a wiki page into host. The text can hold raw HTML, so the output is sanitized
+ * before it is inserted. Links and images are then resolved against the file the text came from: a link to a ticket, one
+ * of its documents or a wiki page navigates inside the app, a link to a project file opens that file, and only http,
+ * https and mailto links leave the app. Any other scheme becomes plain text. In a wiki page, which gives `pages`, a link
+ * to a page that is not among them becomes plain text too, and a link to a ticket opens it over the current address. A
+ * table wider than its column can be focused and scrolled from the keyboard.
  *
- * @param {{ source: string, path: string, root: string }} props - The Markdown text, the path of the file it came from,
- *   and the tickets root.
+ * @param {{ source: string, path: string, root: string, pages?: string[] | null }} props - The Markdown text, the path
+ *   of the file it came from, the tickets root, and the paths of the wiki's pages when the text is a wiki page.
  * @param {import('vue').Ref<globalThis.HTMLElement | null>} host - The element the Markdown is rendered into.
  * @returns {{
  *   onClick: (e: globalThis.MouseEvent) => void,
@@ -91,17 +94,45 @@ const inTurn = (task) => {
 export const useMarkdown = (props, host) => {
   const router = useRouter();
   const tables = useMarkdownTables();
+  const { routeFor } = useWikiPages();
+  const { revisit } = useWikiRevisit();
   let turn = 0;
   let diagram = 0;
+
+  // Points a link at an address of the app, which onClick follows without a page load.
+  const routeTo = (a, location) => {
+    const to = router.resolve(location);
+    a.setAttribute('href', to.href);
+    a.dataset.route = to.fullPath;
+    a.removeAttribute('target');
+  };
+
+  // Puts a link's content in plain text in its place, and returns the element that holds it.
+  const disarm = (a) => {
+    const span = a.ownerDocument.createElement('span');
+    span.className = 'markdown-inert-link';
+    span.append(...a.childNodes);
+    a.replaceWith(span);
+    return span;
+  };
+
+  // A wiki page's address already names the page, so a ticket opens over it through the query. The router's current
+  // route is read only for a wiki page.
+  const ticketLocation = (r) => {
+    const query = r.doc ? { doc: r.doc } : {};
+    if (!props.pages) return { path: r.route, query };
+    return { path: router.currentRoute.value.path, query: { ticket: r.route.split('/').pop(), ...query } };
+  };
 
   const rewriteLinks = (frag) => {
     for (const a of frag.querySelectorAll('a[href]')) {
       const r = resolveLink(a.getAttribute('href'), props.path, props.root);
       if (r.route) {
-        const to = router.resolve({ path: r.route, query: r.doc ? { doc: r.doc } : {} });
-        a.setAttribute('href', to.href);
-        a.dataset.route = to.fullPath;
-        a.removeAttribute('target');
+        routeTo(a, ticketLocation(r));
+        if (props.pages) a.dataset.ticket = r.route.split('/').pop();
+      } else if (r.wiki) {
+        if (props.pages && !props.pages.includes(r.wiki)) disarm(a).title = 'Page not found';
+        else routeTo(a, { path: routeFor(r.wiki), hash: r.anchor ? `#${r.anchor}` : '' });
       } else if (r.href) {
         a.setAttribute('href', r.href);
         a.setAttribute('target', '_blank');
@@ -110,10 +141,7 @@ export const useMarkdown = (props, host) => {
         a.setAttribute('target', '_blank');
         a.setAttribute('rel', 'noopener');
       } else if (r.external) {
-        const span = a.ownerDocument.createElement('span');
-        span.className = 'markdown-inert-link';
-        span.append(...a.childNodes);
-        a.replaceWith(span);
+        disarm(a);
       } else {
         a.dataset.jump = r.anchor;
       }
@@ -201,7 +229,7 @@ export const useMarkdown = (props, host) => {
     const frag = DOMPurify.sanitize(dirty, {
       RETURN_DOM_FRAGMENT: true,
       FORBID_TAGS: ['style', 'form', 'video', 'audio', 'source'],
-      FORBID_ATTR: ['style', 'srcset', 'data-route', 'data-jump', 'data-anchor'],
+      FORBID_ATTR: ['style', 'srcset', 'data-route', 'data-jump', 'data-anchor', 'data-ticket'],
     });
     rewriteLinks(frag);
     rewriteImages(frag);
@@ -212,13 +240,26 @@ export const useMarkdown = (props, host) => {
     renderDiagrams(el, mine);
   };
 
+  // Follows a link to an address of the app. A ticket over a wiki page keeps the address's heading, which is read at
+  // the click because it changes without a repaint. The router drops a push to the address that is open, so the wiki is
+  // told that its link was followed again.
+  const follow = async (a) => {
+    let to = a.dataset.route;
+    if (a.dataset.ticket) {
+      const { path, query } = router.resolve(to);
+      to = { path, query, hash: router.currentRoute.value.hash };
+    }
+    const failure = await router.push(to);
+    if (props.pages && isNavigationFailure(failure, NavigationFailureType.duplicated)) revisit();
+  };
+
   const onClick = (e) => {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const a = e.target.closest?.('a');
     if (!a || !host.value.contains(a)) return;
     if (a.dataset.route) {
       e.preventDefault();
-      router.push(a.dataset.route);
+      follow(a);
     } else if (a.dataset.jump !== undefined) {
       e.preventDefault();
       const name = CSS.escape(a.dataset.jump);
@@ -241,7 +282,10 @@ export const useMarkdown = (props, host) => {
     paint();
     scheme.addEventListener('change', onSchemeChange);
   });
-  watch(() => [props.source, props.path, props.root], paint);
+  // The pages and the current path are part of a wiki page's links. They are compared as one text, so a list that loads
+  // again with the same paths does not repaint.
+  const linked = () => (props.pages ? JSON.stringify([props.pages, router.currentRoute.value.path]) : '');
+  watch([() => props.source, () => props.path, () => props.root, linked], paint);
   watch(theme, repaintDiagrams);
   onScopeDispose(() => {
     turn++;

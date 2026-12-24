@@ -1,9 +1,23 @@
+// @vitest-environment happy-dom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { route, push } = vi.hoisted(() => ({ route: { path: '/board', params: {}, query: {} }, push: vi.fn() }));
-vi.mock('vue-router', () => ({ useRoute: () => route, useRouter: () => ({ push }) }));
+const { route, push, guards } = vi.hoisted(() => ({
+  route: { path: '/board', hash: '', params: {}, query: {} },
+  push: vi.fn(),
+  guards: { update: undefined },
+}));
+vi.mock('vue-router', () => ({
+  useRoute: () => route,
+  useRouter: () => ({ push }),
+  onBeforeRouteLeave: () => {},
+  onBeforeRouteUpdate: (guard) => {
+    guards.update = guard;
+  },
+}));
 
+import { effectScope } from 'vue';
 import { useCurrentView } from '@/composables/useCurrentView.js';
+import { useEditGuard } from '@/composables/useEditGuard.js';
 import { useTicketRoute } from '@/composables/useTicketRoute.js';
 
 describe('the current view', () => {
@@ -16,6 +30,9 @@ describe('the current view', () => {
     ['/tickets', 'tickets'],
     ['/tickets/DEV-0001', 'tickets'],
     ['/ticketsx', 'board'],
+    ['/wiki', 'wiki'],
+    ['/wiki/work/releases', 'wiki'],
+    ['/wikis', 'board'],
   ])('reads %s as the %s', (path, view) => {
     route.path = path;
     expect(useCurrentView().view.value).toBe(view);
@@ -26,6 +43,7 @@ describe('the ticket route', () => {
   beforeEach(() => {
     push.mockReset();
     route.path = '/board';
+    route.hash = '';
     route.params = {};
     route.query = {};
   });
@@ -105,5 +123,74 @@ describe('the ticket route', () => {
     const { code, isOpen } = useTicketRoute();
     expect(code.value).toBe('DEV-0002');
     expect(isOpen.value).toBe(true);
+  });
+
+  it('opens a ticket over a wiki page, keeping the path and the anchor', () => {
+    route.path = '/wiki/work/releases';
+    route.hash = '#tagging';
+    route.query = { page: '2' };
+    const { open } = useTicketRoute();
+    open('DEV-0001');
+    expect(push).toHaveBeenLastCalledWith({
+      path: '/wiki/work/releases',
+      hash: '#tagging',
+      query: { ticket: 'DEV-0001' },
+    });
+  });
+
+  it('closes a ticket back to the wiki page it opened over', () => {
+    route.path = '/wiki/work/releases';
+    route.hash = '#tagging';
+    route.query = { ticket: 'DEV-0001' };
+    const { close } = useTicketRoute();
+    close();
+    expect(push).toHaveBeenLastCalledWith({ path: '/wiki/work/releases', hash: '#tagging', query: {} });
+  });
+
+  it('reads the open ticket from the query on the wiki', () => {
+    route.path = '/wiki/a';
+    route.query = { ticket: 'DEV-0001' };
+    const { code, isOpen } = useTicketRoute();
+    expect(code.value).toBe('DEV-0001');
+    expect(isOpen.value).toBe(true);
+  });
+
+  it('reads a repeated ticket query as no ticket', () => {
+    route.path = '/wiki/a';
+    route.query = { ticket: ['DEV-0001', 'DEV-0002'] };
+    const { code, isOpen } = useTicketRoute();
+    expect(code.value).toBe('');
+    expect(isOpen.value).toBe(false);
+  });
+
+  it('ignores a ticket query on the board', () => {
+    route.query = { ticket: 'DEV-0001' };
+    const { code, isOpen } = useTicketRoute();
+    expect(code.value).toBe('');
+    expect(isOpen.value).toBe(false);
+  });
+});
+
+describe('the edit guard on the wiki', () => {
+  const at = (path, query) => ({ path, params: {}, query });
+  const open = at('/wiki/a', { ticket: 'DEV-0001' });
+
+  // Runs the update guard for one navigation away from the open ticket, and tells whether it asked.
+  const asks = async (to) => {
+    const session = { settled: () => Promise.resolve(), confirmDiscard: vi.fn(() => false) };
+    const scope = effectScope();
+    scope.run(() => useEditGuard(session, () => true));
+    await guards.update(to, open);
+    scope.stop();
+    return session.confirmDiscard.mock.calls.length > 0;
+  };
+
+  it.each([
+    ['the ticket is closed', at('/wiki/a', {}), true],
+    ['the ticket is replaced', at('/wiki/a', { ticket: 'DEV-0002' }), true],
+    ['the page changes under the same ticket', at('/wiki/b', { ticket: 'DEV-0001' }), true],
+    ['only the document changes', at('/wiki/a', { ticket: 'DEV-0001', doc: 'spec' }), false],
+  ])('asks as expected when %s', async (_, to, expected) => {
+    expect(await asks(to)).toBe(expected);
   });
 });
