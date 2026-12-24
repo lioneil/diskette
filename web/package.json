@@ -43,7 +43,7 @@
     "cspell": "10.5.2",
     "eslint": "10.17.0",
     "eslint-config-prettier": "10.2.0",
-    "eslint-plugin-jsdoc": "65.8.4",
+    "eslint-plugin-jsdoc": "65.8.6",
     "eslint-plugin-vue": "10.13.0",
     "globals": "17.14.0",
     "happy-dom": "21.0.4",
