@@ -40,6 +40,8 @@ irm https://raw.githubusercontent.com/lioneil/diskette/main/install.ps1 | iex
             try {
                 [IO.File]::Move($From, $To)
                 return
+            } catch [IO.FileNotFoundException] {
+                throw
             } catch [IO.IOException], [UnauthorizedAccessException] {
                 if ((Get-Date) -ge $deadline) { throw }
                 Start-Sleep -Milliseconds 100
@@ -150,7 +152,6 @@ irm https://raw.githubusercontent.com/lioneil/diskette/main/install.ps1 | iex
         }
         # Windows refuses to overwrite a program that is running, and allows renaming it. A copy from an earlier upgrade may still run, so the old one takes the first free name of .old, .old.1, .old.2 and so on, which diskette removes on a later run.
         $aside = $null
-        $isMoved = $false
         try {
             if (Test-Path -LiteralPath $exe) {
                 $aside = "$exe.old"
@@ -160,14 +161,17 @@ irm https://raw.githubusercontent.com/lioneil/diskette/main/install.ps1 | iex
                     $aside = "$exe.old.$n"
                 }
                 Move-Binary -From $exe -To $aside
-                $isMoved = $true
             }
             Move-Binary -From $staged -To $exe
         } catch {
-            if ($isMoved) {
+            $cause = $_.Exception.GetBaseException().Message
+            if ($aside -and -not (Test-Path -LiteralPath $exe)) {
                 try { Move-Binary -From $aside -To $exe } catch { throw "Cannot replace ${exe}: the old version is at $aside, run again to install the new one" }
             }
-            throw "Cannot replace ${exe}: another program has it open, run again in a moment"
+            throw "Cannot replace ${exe}: $cause"
+        } finally {
+            # Ctrl+C skips the catch block and runs this one.
+            if ($aside -and -not (Test-Path -LiteralPath $exe)) { Move-Item -LiteralPath $aside -Destination $exe -ErrorAction SilentlyContinue }
         }
 
         Write-Output "Installed $exe"
