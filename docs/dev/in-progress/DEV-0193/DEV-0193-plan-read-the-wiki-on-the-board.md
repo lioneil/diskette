@@ -344,13 +344,13 @@ Starts when the user has approved the mockup.
 - Consumes: `useWikiFile(path)` with `{ page, state, error, reload }`, `useTicketRoute()` with `{ code, close }`, and `Markdown` with `path="docs/wiki/<page>.md"`, `root`, `source`, `pages` and `reading`.
 - Produces: `useWikiScroll(scroller, isReady)`, which saves and restores the scroll position.
 
-- [ ] **Step 1:** Build the page and its states with the approved copy: "No home page yet", "No wiki pages yet", "Page not found" and "This page was deleted", the last two with a link to `/wiki`, and the failed load with Retry through `useRetryButton`.
-- [ ] **Step 2:** Show the title above the text only when the text has no level-one heading after painting. Give the page's heading `tabindex="-1"`. When a page opens by an action in the wiki, focus the heading with `preventScroll` and announce the title through `useAnnounce`. The first load of the address moves no focus.
-- [ ] **Step 3:** Write `useWikiScroll`. It keeps a map from `window.history.state.position` to a scroll position. When the path changes, it saves the old page's position under the old entry, before the new page is drawn. When the new page is ready, it scrolls to the address's heading if there is one, else to the saved position when `history.state.forward` shows the entry was returned to, else to the top. A change of the query alone moves nothing.
-- [ ] **Step 4:** Open the drawer over the page as `TicketsMainWindow.vue` does. After it closes, focus the link with that ticket's `data-ticket`, or the heading when there is none.
-- [ ] **Step 5:** Title the tab `<page title> · <project name>` on the wiki.
-- [ ] **Step 6:** Check these states in a real browser: hover, focus, an open row menu, the ticket drawer, the Pages sheet, all four themes, and 390 px.
-- [ ] **Step 7:** Commit: `feat(web): show wiki pages with live updates and working links`.
+- [x] **Step 1:** Build the page and its states with the approved copy: "No home page yet", "No wiki pages yet", "Page not found" and "This page was deleted", the last two with a link to `/wiki`, and the failed load with Retry through `useRetryButton`.
+- [x] **Step 2:** Show the title above the text only when the text has no level-one heading after painting. Give the page's heading `tabindex="-1"`. When a page opens by an action in the wiki, focus the heading with `preventScroll` and announce the title through `useAnnounce`. The first load of the address moves no focus.
+- [x] **Step 3:** Write `useWikiScroll`. It keeps a map from `window.history.state.position` to a scroll position. When the path changes, it saves the old page's position under the old entry, before the new page is drawn. When the new page is ready, it scrolls to the address's heading if there is one, else to the saved position when `history.state.forward` shows the entry was returned to, else to the top. A change of the query alone moves nothing.
+- [x] **Step 4:** Open the drawer over the page as `TicketsMainWindow.vue` does. After it closes, focus the link with that ticket's `data-ticket`, or the heading when there is none.
+- [x] **Step 5:** Title the tab `<page title> · <project name>` on the wiki.
+- [x] **Step 6:** Check these states in a real browser: hover, focus, an open row menu, the ticket drawer, the Pages sheet, all four themes, and 390 px.
+- [x] **Step 7:** Commit: `feat(web): show wiki pages with live updates and working links`.
 
 ### Task 7: README
 
@@ -358,8 +358,8 @@ Starts when the user has approved the mockup.
 **Breaking cases:** N/A: documentation.
 **Covered by:** the user's review
 
-- [ ] **Step 1:** Edit `README.md` as Code grounding says, with the `prose` skill.
-- [ ] **Step 2:** Commit: `docs: describe the wiki in the README`.
+- [x] **Step 1:** Edit `README.md` as Code grounding says, with the `prose` skill.
+- [x] **Step 2:** Commit: `docs: describe the wiki in the README`.
 
 ### Testing
 
