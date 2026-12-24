@@ -1,6 +1,7 @@
 <script setup>
 import List from '@/components/containers/List.vue';
 import WikiPageTreeRow from '@/components/wiki/WikiPageTreeRow.vue';
+import { useWikiPageTree } from '@/composables/useWikiPageTree.js';
 import { useWikiTree } from '@/composables/useWikiTree.js';
 import { useWikiTreeFocus } from '@/composables/useWikiTreeFocus.js';
 
@@ -16,7 +17,8 @@ import { useWikiTreeFocus } from '@/composables/useWikiTreeFocus.js';
  */
 const emit = defineEmits(['pick', 'escape']);
 
-const { childrenOf, onClick, onKeydown, onFocusin } = useWikiTree(
+const { childrenOf } = useWikiTree();
+const { onClick, onKeydown, onFocusin } = useWikiPageTree(
   () => emit('pick'),
   () => emit('escape'),
 );
@@ -27,8 +29,8 @@ useWikiTreeFocus();
   <List
     ref="tree"
     aria-label="Pages"
-    class="wiki-page-tree"
-    gap="none"
+    data-component="WikiPageTree"
+    gap="xx-small"
     role="tree"
     @click="onClick"
     @focusin="onFocusin"
@@ -37,9 +39,3 @@ useWikiTreeFocus();
     <WikiPageTreeRow v-for="row in childrenOf('')" :key="row.key" :row="row" />
   </List>
 </template>
-
-<style scoped>
-.wiki-page-tree {
-  gap: 2px;
-}
-</style>

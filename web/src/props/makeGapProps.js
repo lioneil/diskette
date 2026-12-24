@@ -2,7 +2,7 @@ import { usePropDefaults } from '@/composables/usePropDefaults.js';
 
 const { applyDefaults } = usePropDefaults();
 
-/** @typedef {'none' | 'x-small' | 'small' | 'default' | 'large' | 'x-large'} Gap */
+/** @typedef {'none' | 'xx-small' | 'x-small' | 'small' | 'default' | 'large' | 'x-large'} Gap */
 
 const gapProps = {
   /** The space between children, on the size scale. */

@@ -1,23 +1,22 @@
 import { computed, effectScope, reactive, ref, watch } from 'vue';
-import { useRouter } from 'vue-router';
 import { useFolderStorage } from '@/composables/useFolderStorage.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { useWikiPages } from '@/composables/useWikiPages.js';
-import { useWikiPagesSheetState } from '@/composables/useWikiPagesSheetState.js';
 import { PREFERENCES } from '@/preferences.js';
 
 // The pages that frame other pages, which the tree does not list.
 const UNLISTED = new Set(['sidebar', 'footer']);
 
-// The viewer's own choices, { [folder]: true } for a collapsed one, kept in this browser per project folder.
-const choices = reactive({});
+// The folders the viewer collapsed, kept in this browser per project folder. A Set, since a folder can take any name,
+// `constructor` and `__proto__` included.
+const collapsed = reactive(new Set());
 // The folders opened to show the open page. They are not choices, so they are never saved.
 const revealed = reactive(new Set());
 const current = ref('');
 const focused = ref('');
 
 /** Whether a folder is expanded: a collapsed choice holds until a page inside the folder opens. */
-const isExpanded = (dir) => revealed.has(dir) || !choices[dir];
+const isExpanded = (dir) => revealed.has(dir) || !collapsed.has(dir);
 
 /** Arranges the pages into folders, where a folder's README is the folder itself. */
 const buildTree = (pages) => {
@@ -89,7 +88,7 @@ const wire = () => {
 
   let isRestored = false;
   const save = () => {
-    if (isRestored) saveFolder(meta.value?.dir, { ...choices });
+    if (isRestored) saveFolder(meta.value?.dir, Object.fromEntries([...collapsed].map((folder) => [folder, true])));
   };
   watch(
     () => meta.value?.dir,
@@ -97,44 +96,43 @@ const wire = () => {
       if (isRestored || !dir) return;
       isRestored = true;
       for (const [folder, value] of Object.entries(readFolder(dir) ?? {})) {
-        if (value === true) choices[folder] = true;
+        if (value === true) collapsed.add(folder);
       }
       save();
     },
     { immediate: true },
   );
-  watch(choices, save, { deep: true });
+  watch(collapsed, save, { deep: true });
 };
 
 /**
- * The tree of the wiki's pages: its visible rows, which folders are collapsed, and what a click and each key do. The
- * state is shared, so the rail and the Pages sheet show the same tree.
+ * The tree of the wiki's pages: its visible rows, which folders are collapsed, and which row has the focus. The state
+ * is shared, so the rail and the Pages sheet show the same tree.
  *
- * @param {() => void} [onPick] - Called once a row's page has opened.
- * @param {() => void} [onEscape] - Called when Escape leaves the tree.
  * @returns {{
  *   current: import('vue').Ref<string>,
+ *   focused: import('vue').Ref<string>,
  *   tabKey: import('vue').ComputedRef<string>,
+ *   rows: import('vue').ComputedRef<Array<{
+ *     key: string, parent: string, name: string, level: number, isFolder: boolean, isExpanded: boolean, path: string,
+ *     setsize: number, posinset: number,
+ *   }>>,
  *   childrenOf: (key: string) => Array<{
  *     key: string, parent: string, name: string, level: number, isFolder: boolean, isExpanded: boolean, path: string,
  *     setsize: number, posinset: number,
  *   }>,
  *   showPage: (path: string) => void,
- *   onClick: (e: MouseEvent) => void,
- *   onKeydown: (e: KeyboardEvent) => void,
- *   onFocusin: (e: FocusEvent) => void,
- * }} The open page's path, the key of the row that takes Tab, the visible rows under a row (the top level for an empty
- *   key), where the path of a folder with no README is empty, the function that marks a page as open and expands the
- *   folders above it, and the tree's click, key and focus handlers.
+ *   toggle: (row: { key: string, isExpanded: boolean }) => void,
+ * }} The open page's path, the key of the row last focused, the key of the row that takes Tab, the visible rows in
+ *   order, the visible rows under a row (the top level for an empty key), where the path of a folder with no README is
+ *   empty, the function that marks a page as open and expands the folders above it, and the function that expands or
+ *   collapses a folder's row.
  */
-export const useWikiTree = (onPick, onEscape) => {
+export const useWikiTree = () => {
   if (!scope) {
     scope = effectScope(true);
     scope.run(wire);
   }
-  const router = useRouter();
-  const { routeFor } = useWikiPages();
-  const { sheetOpen } = useWikiPagesSheetState();
 
   const childrenOf = (key) => rows.value.filter((r) => r.parent === key);
 
@@ -150,74 +148,11 @@ export const useWikiTree = (onPick, onEscape) => {
     const dir = row.key.slice(0, -1);
     if (row.isExpanded) {
       revealed.delete(dir);
-      choices[dir] = true;
+      collapsed.add(dir);
     } else {
-      delete choices[dir];
+      collapsed.delete(dir);
     }
   };
 
-  /** Does what a click on a row's name does: opens its page, or toggles a folder that has none. */
-  const activate = async (row) => {
-    if (!row.path) {
-      toggle(row);
-      return;
-    }
-    await router.push(routeFor(row.path));
-    onPick?.();
-  };
-
-  const itemOf = (e) =>
-    /** @type {HTMLElement | null} */ (/** @type {Element} */ (e.target).closest('[role="treeitem"]'));
-  const rowOf = (item) => rows.value.find((r) => r.key === item?.dataset.key);
-
-  const onClick = (e) => {
-    const row = rowOf(itemOf(e));
-    if (!row) return;
-    if (row.isFolder && e.target.closest('[data-chevron]')) toggle(row);
-    else activate(row);
-  };
-
-  const onKeydown = (e) => {
-    if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
-    const row = rowOf(itemOf(e));
-    if (!row) return;
-    // Under the sheet, Escape is the sheet's, which closes it.
-    if (e.key === 'Escape') {
-      if (sheetOpen.value) return;
-      e.preventDefault();
-      onEscape?.();
-      return;
-    }
-    const tree = /** @type {HTMLElement} */ (e.currentTarget);
-    const focus = (to) => {
-      if (!to) return;
-      /** @type {HTMLElement | null} */ (tree.querySelector(`[data-key="${CSS.escape(to.key)}"]`))?.focus();
-    };
-    const at = rows.value.indexOf(row);
-    const keys = {
-      ArrowUp: () => focus(rows.value[at - 1]),
-      ArrowDown: () => focus(rows.value[at + 1]),
-      Home: () => focus(rows.value[0]),
-      End: () => focus(rows.value.at(-1)),
-      ArrowRight: () => {
-        if (!row.isFolder) return;
-        if (!row.isExpanded) toggle(row);
-        else if (rows.value[at + 1]?.parent === row.key) focus(rows.value[at + 1]);
-      },
-      ArrowLeft: () => {
-        if (row.isExpanded) toggle(row);
-        else focus(rows.value.find((r) => r.key === row.parent));
-      },
-      Enter: () => activate(row),
-    };
-    if (!keys[e.key]) return;
-    e.preventDefault();
-    keys[e.key]();
-  };
-
-  const onFocusin = (e) => {
-    focused.value = itemOf(e)?.dataset.key ?? '';
-  };
-
-  return { current, tabKey, childrenOf, showPage, onClick, onKeydown, onFocusin };
+  return { current, focused, tabKey, rows, childrenOf, showPage, toggle };
 };

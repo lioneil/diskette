@@ -109,6 +109,10 @@ const props = defineProps({
   gap: 0;
 }
 
+:where(.flex-gap-xx-small) {
+  gap: var(--space-0-5);
+}
+
 :where(.flex-gap-x-small) {
   gap: var(--space-1);
 }

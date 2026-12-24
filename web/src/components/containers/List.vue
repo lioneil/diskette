@@ -26,7 +26,15 @@ const props = defineProps({
   padding: 0;
 }
 
-:where(.list-gap-none, .list-gap-x-small, .list-gap-small, .list-gap-default, .list-gap-large, .list-gap-x-large) {
+:where(
+  .list-gap-none,
+  .list-gap-xx-small,
+  .list-gap-x-small,
+  .list-gap-small,
+  .list-gap-default,
+  .list-gap-large,
+  .list-gap-x-large
+) {
   display: flex;
   flex-direction: column;
 }
@@ -39,6 +47,10 @@ const props = defineProps({
 
 :where(.list-gap-none) {
   gap: 0;
+}
+
+:where(.list-gap-xx-small) {
+  gap: var(--space-0-5);
 }
 
 :where(.list-gap-x-small) {

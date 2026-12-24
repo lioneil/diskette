@@ -1,4 +1,5 @@
 <script setup>
+import Block from '@/components/containers/Block.vue';
 import Flex from '@/components/containers/Flex.vue';
 import List from '@/components/containers/List.vue';
 import ListItem from '@/components/containers/ListItem.vue';
@@ -50,9 +51,9 @@ const { isCurrent, isTabStop, isMenuOpen, children, onContextmenu, onKeydown } =
       >
         <IconChevronRight v-if="props.row.isFolder" size="small" />
       </Flex>
-      <Flex class="wiki-page-tree-row-label" tag="span">{{ props.row.name }}</Flex>
+      <Block class="wiki-page-tree-row-label" tag="span">{{ props.row.name }}</Block>
     </Flex>
-    <List v-if="children.length" class="wiki-page-tree-row-group" gap="none" role="group">
+    <List v-if="children.length" class="wiki-page-tree-row-group" gap="xx-small" role="group">
       <WikiPageTreeRow v-for="child in children" :key="child.key" :row="child" />
     </List>
   </ListItem>
@@ -61,9 +62,9 @@ const { isCurrent, isTabStop, isMenuOpen, children, onContextmenu, onKeydown } =
 <style scoped>
 .wiki-page-tree-row {
   min-width: 0;
-  padding: 5px 8px;
+  padding: 5px var(--space-2);
   /* Each level under the first steps in by the same amount */
-  padding-left: calc(8px + (var(--wiki-page-tree-row-level) - 1) * 16px);
+  padding-left: calc(var(--space-2) + (var(--wiki-page-tree-row-level) - 1) * var(--space-4));
   border-radius: var(--radius-sm);
   color: var(--text-dim);
   font-size: var(--fs-md);
@@ -103,7 +104,6 @@ const { isCurrent, isTabStop, isMenuOpen, children, onContextmenu, onKeydown } =
 }
 
 .wiki-page-tree-row-label {
-  display: block;
   min-width: 0;
   overflow: hidden;
   white-space: nowrap;
@@ -111,7 +111,6 @@ const { isCurrent, isTabStop, isMenuOpen, children, onContextmenu, onKeydown } =
 }
 
 .wiki-page-tree-row-group {
-  gap: 2px;
-  margin-top: 2px;
+  margin-top: var(--space-0-5);
 }
 </style>
