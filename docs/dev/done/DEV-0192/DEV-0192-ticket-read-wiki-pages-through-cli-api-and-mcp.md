@@ -8,10 +8,11 @@ labels: [v1, wiki]
 points: 5
 parent: DEV-0005
 created: 2026-11-26T19:24:13+08:00
-updated: 2026-12-24T14:55:18+08:00
+updated: 2026-12-24T15:19:08+08:00
 links: {blocks: [DEV-0193]}
 rank: 18998
 sprint: SPRINT-0011
+resolved: 2026-12-24T15:19:08+08:00
 ---
 
 ### Goal
@@ -28,14 +29,14 @@ One domain service that every interface calls, as the spec's architecture requir
 
 ### Acceptance Criteria
 
-1. [ ] **Given** a project with pages under `docs/wiki/`, **when** `diskette wiki list` runs, **then** it prints one row per page with its path (the file path under `docs/wiki/` without `.md`, such as `coding/vue/components`), its title and its last-modified time, in path order, and `--json` returns the same rows.
-2. [ ] A page's title is the text of its first level-one heading outside a code fence, and its file name without the folder when it has none.
-3. [ ] `diskette wiki show PAGE` prints the page's Markdown, and `--json` returns the path, title, content and a content hash (`store.HashBytes`) that a write sends back.
-4. [ ] `home`, `sidebar` and `footer` at the top of `docs/wiki/` are reserved page names. They are listed and read like any page, flagged `reserved: true` in the JSON, and a nested `coding/home` is an ordinary page.
-5. [ ] A page that does not exist fails with the not-found error (exit 2, HTTP 404) and a hint that names the closest existing page path.
-6. [ ] A path with `..`, a leading dot in any segment, a backslash, or a symlink that leaves `docs/wiki/` is refused with a validation error (exit 2, HTTP 422).
-7. [ ] `GET /api/v1/wiki/pages` and `GET /api/v1/wiki/pages/{path...}` return the list and a page, and the MCP tools `wiki_list` and `wiki_get` return the same JSON, checked by the contract test that already compares CLI, MCP and HTTP shapes.
-8. [ ] A page added, edited or deleted with an editor shows in the next `wiki list` or `wiki show`, with no reindex.
+1. [x] **Given** a project with pages under `docs/wiki/`, **when** `diskette wiki list` runs, **then** it prints one row per page with its path (the file path under `docs/wiki/` without `.md`, such as `coding/vue/components`), its title and its last-modified time, in path order, and `--json` returns the same rows.
+2. [x] A page's title is the text of its first level-one heading outside a code fence, and its file name without the folder when it has none.
+3. [x] `diskette wiki show PAGE` prints the page's Markdown, and `--json` returns the path, title, content and a content hash (`store.HashBytes`) that a write sends back.
+4. [x] `home`, `sidebar` and `footer` at the top of `docs/wiki/` are reserved page names. They are listed and read like any page, flagged `reserved: true` in the JSON, and a nested `coding/home` is an ordinary page.
+5. [x] A page that does not exist fails with the not-found error (exit 2, HTTP 404) and a hint that names the closest existing page path.
+6. [x] A path with `..`, a leading dot in any segment, a backslash, or a symlink that leaves `docs/wiki/` is refused with a validation error (exit 2, HTTP 422).
+7. [x] `GET /api/v1/wiki/pages` and `GET /api/v1/wiki/pages/{path...}` return the list and a page, and the MCP tools `wiki_list` and `wiki_get` return the same JSON, checked by the contract test that already compares CLI, MCP and HTTP shapes.
+8. [x] A page added, edited or deleted with an editor shows in the next `wiki list` or `wiki show`, with no reindex.
 
 ### Feature checklist
 
