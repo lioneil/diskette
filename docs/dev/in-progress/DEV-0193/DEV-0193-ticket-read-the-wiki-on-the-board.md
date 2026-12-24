@@ -8,7 +8,7 @@ labels: [v1, wiki]
 points: 8
 parent: DEV-0005
 created: 2026-11-26T19:24:13+08:00
-updated: 2026-12-24T01:13:38+08:00
+updated: 2026-12-24T19:42:31+08:00
 links: {blocks: [DEV-0194, DEV-0197, DEV-0198]}
 rank: 19153
 sprint: SPRINT-0011
@@ -29,13 +29,13 @@ The wiki becomes readable by everyone who uses the board, which is the first hal
 ### Acceptance Criteria
 
 1. [ ] **Given** the board, **when** the user presses G then W or opens Wiki in the sidebar, **then** `/wiki` shows the home page, and `/wiki/coding/vue/components` shows that page, so every page has a shareable URL.
-2. [ ] `home.md` is the landing page. When it is missing, the root `README.md` is shown in its place, and when both are missing a writer sees "No home page yet" with a Create home page button that opens the page editor once the create-and-edit ticket ships (the button is hidden until then).
+2. [ ] `home.md` is the landing page. When it is missing, `docs/wiki/README.md` is shown in its place, and when both are missing the page says "No home page yet".
 3. [ ] `sidebar.md`, when it exists, renders in the wiki's left rail, above a collapsible tree of every page grouped by folder. Without `sidebar.md` the rail holds the tree alone. `footer.md`, when it exists, renders under every page.
-4. [ ] A relative Markdown link between pages (`[Components](vue/components.md)`) navigates inside the wiki, a link to a ticket file opens the ticket in the drawer, and an image under `docs/wiki/` (for example `coding/assets/codrasil.combomark.svg`) is shown from `/files/`.
+4. [ ] A relative Markdown link between pages (`[Components](vue/components.md)`) navigates inside the wiki, a link to a ticket file opens the ticket in the drawer over the page (`/wiki/<page>?ticket=CODE`), and an image under `docs/wiki/` (for example `coding/assets/codrasil.combomark.svg`) is shown from `/files/`.
 5. [ ] A link to a page that does not exist is shown as plain text with a "Page not found" tooltip, since nothing can create it yet.
 6. [ ] The page shows its title, its last-modified time (`RelativeTime`) and an outline rail of its headings.
 7. [ ] A page added, edited or deleted by an editor, the CLI, an agent or another browser updates in place without a reload, and a page deleted while it is open shows "This page was deleted".
-8. [ ] The Keyboard shortcuts modal lists G then W, and the command palette has an "Open the wiki" command.
+8. [ ] The Keyboard shortcuts modal lists G then W, and the command palette has a "Go to the wiki" command.
 
 ### Feature checklist
 
@@ -49,7 +49,7 @@ G then W opens the wiki: a new `sequence: ['g', 'w']` row in the Go to group of 
 
 #### Context menu entry
 
-N/A for this ticket: pages are read-only here. The tree rows get a menu (Copy link, Copy file path) through `useContextMenu` and the drawer's Copy link and Copy file path pattern in `TicketMenu.vue`, opened by Menu or Shift+F10; Edit and Delete join it in the create-and-edit ticket.
+The tree rows get a menu (Copy link, Copy file path) through `useContextMenu` and the drawer's Copy link and Copy file path pattern in `TicketMenu.vue`, opened by Menu or Shift+F10; Edit and Delete join it in the create-and-edit ticket.
 
 #### Keyboard navigation
 
@@ -73,7 +73,7 @@ A viewer without write access sees the same pages. This ticket only reads, so th
 
 #### Empty, loading and error states
 
-Loading shows `SkeletonLines`. No home page shows "No home page yet" (and Create home page for a writer, once it works). A wiki folder with no pages shows "No wiki pages yet". A page that does not exist shows `IllustrationNotFound` with "Page not found" and a link to the wiki home. A failed load shows the board's error illustration with Retry. A page deleted under an open reader shows "This page was deleted". No toasts, since reading changes nothing.
+Loading shows `SkeletonLines`. No home page shows "No home page yet". A wiki folder with no pages shows "No wiki pages yet". A page that does not exist shows `IllustrationNotFound` with "Page not found" and a link to the wiki home. A failed load shows the board's error illustration with Retry. A page deleted under an open reader shows "This page was deleted". No toasts, since reading changes nothing.
 
 #### Live updates
 
@@ -95,7 +95,7 @@ The Keyboard shortcuts modal's G then W row. The Sidebar's "Coming Soon" Wiki hi
 
 - Creating, editing, renaming and deleting pages.
 - `[[links]]`, history, search and backlinks.
-- Showing a page's folder README as the folder's page (an open question in the summary).
+- The Create home page button, which comes with the editor in DEV-0194.
 - Marking installed pages such as `docs/wiki/coding/` as read-only.
 - Printing and exporting a page.
 
@@ -105,5 +105,5 @@ The Keyboard shortcuts modal's G then W row. The Sidebar's "Coming Soon" Wiki hi
 - Where: `web/src/router.js`, `web/src/components/sidebar/Sidebar.vue` (the `later` list), `web/src/composables/useShortcutTable.js`, `web/src/composables/useMarkdownLinks.js` (`resolveLink`), `web/src/composables/useCommands.js` (the palette's commands), `internal/httpserver/events.go`.
 - Design: mockup needed, as above.
 - Related: DEV-0069 (branding adds wiki pages and help entries), DEV-0084 (README).
-- Decisions: the root `README.md` stands in for a missing `home.md`, and a folder's `README.md` is the folder's page.
+- Decisions: `docs/wiki/README.md` stands in for a missing `home.md` (changed from the project's `README.md` on 2026-12-24, since the server does not serve that file), and a folder's `README.md` is the folder's page.
 - Open questions: none.
