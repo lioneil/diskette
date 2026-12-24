@@ -3,6 +3,7 @@ import { computed, useId, useTemplateRef } from 'vue';
 import Block from '@/components/containers/Block.vue';
 import Flex from '@/components/containers/Flex.vue';
 import Sheet from '@/components/containers/Sheet.vue';
+import SlideGroup from '@/components/containers/SlideGroup.vue';
 import Button from '@/components/controls/Button.vue';
 import TextArea from '@/components/controls/TextArea.vue';
 import TextField from '@/components/controls/TextField.vue';
@@ -87,26 +88,30 @@ const conflicted = computed(() => session.state.value === 'conflict');
     <Sheet v-if="isEditing" border border-color="strong" class="body-editor-frame" rounded="control">
       <Block class="body-editor-toolbar-wrapper">
         <Sheet aria-label="Formatting" border="b" class="body-editor-toolbar" role="toolbar" @mousedown.prevent>
-          <Flex align="center" gap="default" wrap>
-            <Flex v-for="(group, i) in tools" :key="i" gap="x-small">
-              <Button
-                v-for="t in group"
-                :key="t.name"
-                :active="isActive(t.name)"
-                :aria-disabled="canRun(t.name) ? undefined : 'true'"
-                :aria-expanded="t.name === 'link' ? isLinkOpen : undefined"
-                :aria-label="t.label"
-                :data-tool="t.name"
-                :tabindex="t.name === stop ? 0 : -1"
-                :title="t.label"
-                class="body-editor-tool"
-                icon
-                size="x-small"
-                @click="run(t.name)"
-              >
-                <component :is="t.icon" size="large" />
-              </Button>
-            </Flex>
+          <Flex align="center" gap="default">
+            <SlideGroup>
+              <Flex align="center" gap="default">
+                <Flex v-for="(group, i) in tools" :key="i" gap="x-small">
+                  <Button
+                    v-for="t in group"
+                    :key="t.name"
+                    :active="isActive(t.name)"
+                    :aria-disabled="canRun(t.name) ? undefined : 'true'"
+                    :aria-expanded="t.name === 'link' ? isLinkOpen : undefined"
+                    :aria-label="t.label"
+                    :data-tool="t.name"
+                    :tabindex="t.name === stop ? 0 : -1"
+                    :title="t.label"
+                    class="body-editor-tool"
+                    icon
+                    size="x-small"
+                    @click="run(t.name)"
+                  >
+                    <component :is="t.icon" size="large" />
+                  </Button>
+                </Flex>
+              </Flex>
+            </SlideGroup>
             <Sheet
               aria-label="Description editor"
               bg-color="surface-2"
@@ -316,8 +321,11 @@ const conflicted = computed(() => session.state.value === 'conflict');
   height: 30px;
   border-radius: var(--radius-control);
   transition-duration: var(--dur-instant);
+  /* As wide as SlideGroup's edge fade, so a tool focused from the keyboard scrolls clear of it */
+  scroll-margin-inline: 28px;
 }
 .body-editor-segment {
+  flex: none;
   margin-left: auto;
   padding: 2px;
 }
