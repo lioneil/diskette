@@ -6,7 +6,7 @@ reporter: lioneil
 labels: [windows]
 points: 2
 created: 2026-12-16T14:23:08+08:00
-updated: 2026-12-24T12:19:24+08:00
+updated: 2026-12-24T13:06:32+08:00
 sprint: SPRINT-0011
 rank: 18766
 assignee: lioneil
@@ -41,5 +41,6 @@ The upgrade succeeds while the tray and boards run, and leaves nothing behind on
 
 - Feature: DEV-0230 (the tray that `up` starts, and the Start menu shortcut it added to `install.ps1`).
 - Environment: `install.ps1` in Windows PowerShell 5.1 on Windows Server 2022, Windows Server 2025 and Windows 11 on ARM, with release 0.2.0 running.
+- Split out: DEV-0272, the tray on Windows on ARM does not restart itself after an upgrade.
 - Severity: low; disk space, and a board that keeps the old version with no notice. Workaround: delete the `diskette.exe~RF*.TMP` files by hand.
 - Logs / screenshots: N/A
