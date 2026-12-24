@@ -88,6 +88,8 @@ func New(svc *domain.Service, assets fs.FS) *Server {
 	s.mux.HandleFunc("PATCH /api/v1/sprints/{code}", s.editSprint)
 	s.mux.HandleFunc("POST /api/v1/sprints/{code}/start", s.startSprint)
 	s.mux.HandleFunc("POST /api/v1/sprints/{code}/complete", s.completeSprint)
+	s.mux.HandleFunc("GET /api/v1/wiki/pages", s.wikiPages)
+	s.mux.HandleFunc("GET /api/v1/wiki/pages/{path...}", s.wikiPage)
 	s.mux.HandleFunc("PATCH /api/v1/settings", s.settings)
 	s.mux.HandleFunc("GET /api/v1/events", s.events)
 	s.mux.HandleFunc("/api/", s.noRoute)
@@ -134,6 +136,12 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	// already be clean.
 	if strings.HasPrefix(r.URL.Path, "/files/") && path.Clean(r.URL.Path) != r.URL.Path {
 		writeError(w, fail.New(fail.NotFound, "no file "+strings.TrimPrefix(r.URL.Path, "/files/"), ""))
+		return
+	}
+	// A page path is refused for what it holds, so an unclean one reaches the handler as it was sent.
+	if page, ok := strings.CutPrefix(r.URL.Path, "/api/v1/wiki/pages/"); ok && (r.Method == http.MethodGet || r.Method == http.MethodHead) && path.Clean(r.URL.Path) != r.URL.Path {
+		r.SetPathValue("path", page)
+		s.wikiPage(w, r)
 		return
 	}
 	s.mux.ServeHTTP(w, r)

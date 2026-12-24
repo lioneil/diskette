@@ -244,6 +244,19 @@ var completeDocKind = fromService(func(s *domain.Service, _ []string, _ string) 
 	return plain(kinds), nil
 })
 
+// completePage completes a wiki page, with its title beside it.
+var completePage = fromService(func(s *domain.Service, _ []string, _ string) ([]choice, error) {
+	pages, err := s.WikiPages()
+	if err != nil {
+		return nil, err
+	}
+	out := make([]choice, len(pages))
+	for i, p := range pages {
+		out[i] = choice{p.Path, p.Title}
+	}
+	return out, nil
+})
+
 // sprintChoices are the sprints in one of states, with current first when they include the active sprint and one is
 // active.
 func sprintChoices(s *domain.Service, states []string) ([]choice, error) {

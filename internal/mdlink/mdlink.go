@@ -39,6 +39,36 @@ func Split(target string) (string, string) {
 	return target, ""
 }
 
+// Title is the text of the first level-one heading written with #, outside code and HTML comments, with its inline
+// Markdown kept and without a closing run of #. A heading with no text is passed over, and a text with no other has no
+// title.
+func Title(text string) string {
+	text = strings.TrimPrefix(text, "\ufeff")
+	code := codeRanges(text)
+	start := 0
+	for _, line := range strings.SplitAfter(text, "\n") {
+		at := start
+		start += len(line)
+		heading := strings.TrimLeft(line, " ")
+		if len(line)-len(heading) > 3 || inside(code, at) {
+			continue
+		}
+		rest, ok := strings.CutPrefix(heading, "#")
+		if !ok || rest == "" || (rest[0] != ' ' && rest[0] != '\t') {
+			continue
+		}
+		rest = strings.TrimRight(rest, " \t\r\n")
+		// A run of # closes the heading only after a space, so "# C#" keeps its own.
+		if open := strings.TrimRight(rest, "#"); strings.HasSuffix(open, " ") || strings.HasSuffix(open, "\t") {
+			rest = open
+		}
+		if title := strings.TrimSpace(rest); title != "" {
+			return title
+		}
+	}
+	return ""
+}
+
 // Find lists the link targets in text, in order, leaving out fenced code blocks and inline code spans.
 func Find(text string) []Link {
 	code := codeRanges(text)

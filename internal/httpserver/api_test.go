@@ -81,6 +81,13 @@ func TestTheAPIReturnsWhatTheCLIPrints(t *testing.T) {
 	if _, err := svc.NewSprint(domain.SprintInput{Name: "One", Goal: "Ship it."}); err != nil {
 		t.Fatal(err)
 	}
+	wiki := svc.Config().WikiDir()
+	if err := os.MkdirAll(wiki, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(wiki, "home.md"), []byte("# Home <wiki> & more\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
 	t.Chdir(svc.Config().Dir)
 
 	for _, c := range []struct {
@@ -91,6 +98,10 @@ func TestTheAPIReturnsWhatTheCLIPrints(t *testing.T) {
 		{"/api/v1/tickets", 200, []string{"list", "--json"}},
 		{"/api/v1/tickets?q=" + url.QueryEscape("type=bug parser"), 200, []string{"list", "type=bug", "parser", "--json"}},
 		{"/api/v1/tickets?all=1&q=nothing", 200, []string{"list", "--all", "nothing", "--json"}},
+		{"/api/v1/wiki/pages", 200, []string{"wiki", "list", "--json"}},
+		{"/api/v1/wiki/pages/home", 200, []string{"wiki", "show", "home", "--json"}},
+		{"/api/v1/wiki/pages/hom", 404, []string{"wiki", "show", "hom", "--json"}},
+		{"/api/v1/wiki/pages/../config", 422, []string{"wiki", "show", "../config", "--json"}},
 		{"/api/v1/tickets/ABC-0001", 200, []string{"show", "ABC-0001", "--json"}},
 		{"/api/v1/sprints", 200, []string{"sprint", "list", "--json"}},
 		{"/api/v1/sprints/SPRINT-0001", 200, []string{"sprint", "show", "SPRINT-0001", "--json"}},

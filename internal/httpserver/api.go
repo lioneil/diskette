@@ -71,6 +71,17 @@ func (s *Server) sprint(w http.ResponseWriter, r *http.Request) {
 	s.read(w, func() (any, error) { return s.svc.Sprint(code) })
 }
 
+// wikiPages lists the wiki's pages, as diskette wiki list --json does.
+func (s *Server) wikiPages(w http.ResponseWriter, r *http.Request) {
+	s.read(w, func() (any, error) { return s.svc.WikiPages() })
+}
+
+// wikiPage returns one wiki page with its text, as diskette wiki show --json does.
+func (s *Server) wikiPage(w http.ResponseWriter, r *http.Request) {
+	page := r.PathValue("path")
+	s.read(w, func() (any, error) { return s.svc.WikiPage(page) })
+}
+
 // noRoute answers an /api/ path no route takes.
 func (s *Server) noRoute(w http.ResponseWriter, r *http.Request) {
 	writeError(w, fail.New(fail.NotFound, "no route "+r.Method+" "+r.URL.Path, ""))
