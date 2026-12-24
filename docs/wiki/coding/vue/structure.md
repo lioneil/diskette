@@ -230,7 +230,7 @@ defineProps({
 </script>
 
 <template>
-  <Flex class="banner" align="center" gap="default">
+  <Flex align="center" class="banner" gap="default">
     <strong>{{ title }}</strong>
   </Flex>
 </template>
@@ -260,7 +260,7 @@ defineProps({
 </script>
 
 <template>
-  <Sheet color="info" border rounded="default" class="banner">
+  <Sheet border class="banner" color="info" rounded="default">
     <Flex align="center" gap="default">
       <strong>{{ title }}</strong>
     </Flex>
@@ -395,7 +395,7 @@ import SettingsTrigger from '@/components/settings/SettingsTrigger.vue';
 </script>
 
 <template>
-  <Flex tag="header" data-component="AppBar" align="center">
+  <Flex align="center" data-component="AppBar" tag="header">
     <SettingsTrigger />
   </Flex>
 </template>
@@ -411,7 +411,7 @@ import Flex from '@/components/containers/Flex.vue';
 </script>
 
 <template>
-  <Flex tag="header" data-component="AppBar" align="center">
+  <Flex align="center" data-component="AppBar" tag="header">
     <slot name="actions" />
   </Flex>
 </template>
@@ -436,7 +436,7 @@ import SettingsTrigger from '@/components/settings/SettingsTrigger.vue';
 ### `composables/` holds every composable
 **Priority:** Essential · **Enforced by:** `local/folder-structure`, `local/composable-shape`
 
-`composables/` has one composable per file, named `useX.js` (`useX.ts` in a [TypeScript project](https://github.com/codrasil/coding/blob/f40dcddbc0cc417b7721170b1529ad8a0fcc2abe/typescript/README.md)) and exporting `useX`. Logic that is not a component, a directive or an API call is a composable. See [Composables](composables.md).
+`composables/` has one composable per file, named `useX.js` (`useX.ts` in a [TypeScript project](https://github.com/codrasil/coding/blob/17fcc51d36c722799ea3e7f4c91e2444dffc13c2/typescript/README.md)) and exporting `useX`. Logic that is not a component, a directive or an API call is a composable. See [Composables](composables.md).
 
 <details><summary>Bad</summary>
 
@@ -716,7 +716,7 @@ const inputId = useId();
   <div class="text-field">
     <ControlLabel :for="inputId">{{ props.label }}</ControlLabel>
     <ControlField :disabled="props.disabled">
-      <input :id="inputId" class="text-field-input" :type="props.type" :disabled="props.disabled" />
+      <input :id="inputId" :disabled="props.disabled" :type="props.type" class="text-field-input" />
     </ControlField>
   </div>
 </template>

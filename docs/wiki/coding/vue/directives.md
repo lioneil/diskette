@@ -107,7 +107,7 @@ import MediaQuery from '@/components/renderless/MediaQuery.vue';
 
 <template>
   <MediaQuery v-slot="{ matches }" query="(max-width: 760px)">
-    <Flex tag="nav" direction="column" data-component="Sidebar" :class="{ 'sidebar-sheet': matches }">
+    <Flex :class="{ 'sidebar-sheet': matches }" data-component="Sidebar" direction="column" tag="nav">
       <slot />
     </Flex>
   </MediaQuery>
@@ -134,7 +134,7 @@ const { matches: isPhone } = useMediaQuery('(max-width: 760px)');
 </script>
 
 <template>
-  <Flex tag="nav" direction="column" data-component="Sidebar" :class="{ 'sidebar-sheet': isPhone }">
+  <Flex :class="{ 'sidebar-sheet': isPhone }" data-component="Sidebar" direction="column" tag="nav">
     <slot />
   </Flex>
 </template>
@@ -158,9 +158,9 @@ import MediaQuery from '@/components/renderless/MediaQuery.vue';
 <template>
   <Flex data-component="DefaultLayout">
     <MediaQuery v-slot="{ matches }" query="(max-width: 760px)">
-      <slot name="aside" :compact="matches" />
+      <slot :compact="matches" name="aside" />
     </MediaQuery>
-    <Block tag="main" class="frame-main">
+    <Block class="frame-main" tag="main">
       <slot />
     </Block>
   </Flex>

@@ -342,11 +342,11 @@ A container that holds content, such as a sheet, a card or a banner, keeps the c
 
 ```vue
 <template>
-  <Banner variant="warning" title="The last sync failed.">
+  <Banner title="The last sync failed." variant="warning">
     <Button variant="warning-soft">Retry</Button>
   </Banner>
   <EmptyMessage variant="centered">No results.</EmptyMessage>
-  <TextField variant="outlined" label="Name" />
+  <TextField label="Name" variant="outlined" />
 </template>
 ```
 </details>
@@ -359,7 +359,7 @@ A container that holds content, such as a sheet, a card or a banner, keeps the c
     <Button color="warning" variant="soft">Retry</Button>
   </Banner>
   <EmptyMessage centered>No results.</EmptyMessage>
-  <TextField variant="outline" label="Name" />
+  <TextField label="Name" variant="outline" />
 </template>
 ```
 </details>
@@ -679,7 +679,7 @@ const inputId = useId();
   <div class="text-area">
     <ControlLabel :for="inputId">{{ props.label }}</ControlLabel>
     <ControlField :disabled="props.disabled">
-      <textarea :id="inputId" class="text-area-input" :rows="props.rows" :disabled="props.disabled" />
+      <textarea :id="inputId" :disabled="props.disabled" :rows="props.rows" class="text-area-input" />
     </ControlField>
   </div>
 </template>
@@ -722,7 +722,7 @@ const inputId = useId();
   <div class="text-area">
     <ControlLabel :for="inputId">{{ props.label }}</ControlLabel>
     <ControlField :disabled="props.disabled">
-      <textarea :id="inputId" class="text-area-input" :rows="props.rows" :disabled="props.disabled" />
+      <textarea :id="inputId" :disabled="props.disabled" :rows="props.rows" class="text-area-input" />
     </ControlField>
   </div>
 </template>
@@ -761,7 +761,7 @@ defineEmits(['settings']);
 </script>
 
 <template>
-  <Flex tag="nav" data-component="Sidebar">
+  <Flex data-component="Sidebar" tag="nav">
     <Button @click="$emit('settings')">Settings</Button>
   </Flex>
 </template>
@@ -781,7 +781,7 @@ const { open } = useSettingsModal();
 </script>
 
 <template>
-  <Flex tag="nav" data-component="Sidebar">
+  <Flex data-component="Sidebar" tag="nav">
     <Button @click="open">Settings</Button>
   </Flex>
 </template>
@@ -807,7 +807,7 @@ const { filter, addCard } = useBoardColumn();
 </script>
 
 <template>
-  <Flex tag="section" direction="column" data-component="BoardColumn">
+  <Flex data-component="BoardColumn" direction="column" tag="section">
     <!-- A native button and input in a component that composes others -->
     <button type="button" @click="addCard">New card</button>
     <input v-model="filter" type="search" />
@@ -830,7 +830,7 @@ const { filter, addCard } = useBoardColumn();
 </script>
 
 <template>
-  <Flex tag="section" direction="column" data-component="BoardColumn">
+  <Flex data-component="BoardColumn" direction="column" tag="section">
     <Button variant="text" @click="addCard">New card</Button>
     <SearchInput v-model="filter" />
   </Flex>
@@ -867,28 +867,28 @@ const props = defineProps({
 <template>
   <RouterLink
     v-if="props.to"
-    :to="props.to"
-    :class="['button', `button-${props.variant}`, `button-${props.size}`, { 'button-icon': props.icon, loading: props.loading }]"
     :aria-busy="props.loading"
     :aria-disabled="props.disabled"
+    :class="['button', `button-${props.variant}`, `button-${props.size}`, { 'button-icon': props.icon, loading: props.loading }]"
+    :to="props.to"
   >
     <slot />
   </RouterLink>
   <a
     v-else-if="props.href"
-    :href="props.href"
-    :class="['button', `button-${props.variant}`, `button-${props.size}`, { 'button-icon': props.icon, loading: props.loading }]"
     :aria-busy="props.loading"
     :aria-disabled="props.disabled"
+    :class="['button', `button-${props.variant}`, `button-${props.size}`, { 'button-icon': props.icon, loading: props.loading }]"
+    :href="props.href"
   >
     <slot />
   </a>
   <button
     v-else
-    type="button"
-    :class="['button', `button-${props.variant}`, `button-${props.size}`, { 'button-icon': props.icon, loading: props.loading }]"
     :aria-busy="props.loading"
+    :class="['button', `button-${props.variant}`, `button-${props.size}`, { 'button-icon': props.icon, loading: props.loading }]"
     :disabled="props.disabled"
+    type="button"
   >
     <slot />
   </button>
@@ -927,7 +927,7 @@ const { addCard } = useKanbanBoard();
 </script>
 
 <template>
-  <Flex tag="section" direction="column" data-component="KanbanBoard">
+  <Flex data-component="KanbanBoard" direction="column" tag="section">
     <!-- A div and a button in a component that imports another component -->
     <div>
       <button type="button" @click="addCard">Add card</button>
@@ -951,8 +951,8 @@ const { addCard } = useKanbanToolbar();
 </script>
 
 <template>
-  <Flex data-component="KanbanToolbar" gap="small" align="center">
-    <Button variant="text" icon aria-label="Add card" @click="addCard"><IconPlus /></Button>
+  <Flex align="center" data-component="KanbanToolbar" gap="small">
+    <Button aria-label="Add card" icon variant="text" @click="addCard"><IconPlus /></Button>
   </Flex>
 </template>
 ```
@@ -982,7 +982,7 @@ import Flex from '@/components/containers/Flex.vue';
 </script>
 
 <template>
-  <Flex tag="section" direction="column" data-component="KanbanBoard">
+  <Flex data-component="KanbanBoard" direction="column" tag="section">
     <KanbanToolbar />
   </Flex>
 </template>
@@ -1000,7 +1000,7 @@ import Toolbar from '@/components/containers/Toolbar.vue';
     <Flex>
       <slot name="prepend" />
     </Flex>
-    <Flex justify="center" grow>
+    <Flex grow justify="center">
       <slot />
     </Flex>
     <Flex justify="end">
@@ -1310,7 +1310,7 @@ import RadioOption from '@/components/controls/RadioOption.vue';
 </script>
 
 <template>
-  <Flex tag="section" direction="column" data-component="SettingsModal">
+  <Flex data-component="SettingsModal" direction="column" tag="section">
     <RadioOption value="sprint">Active sprint</RadioOption>
     <!-- The modal draws a hint that RadioOption should draw -->
     <p class="control-hint">Cards from the current sprint.</p>
@@ -1348,14 +1348,14 @@ const { describedBy, showsHint } = useDescribedBy({ hintId, hasHint, errorId, is
 <template>
   <div :class="['text-field', { invalid: isInvalid }]">
     <ControlLabel :for="inputId">{{ props.label }}</ControlLabel>
-    <ControlField :invalid="isInvalid" :disabled="props.disabled">
+    <ControlField :disabled="props.disabled" :invalid="isInvalid">
       <input
         :id="inputId"
-        class="text-field-input"
-        :type="props.type"
-        :disabled="props.disabled"
-        :aria-invalid="isInvalid"
         :aria-describedby="describedBy"
+        :aria-invalid="isInvalid"
+        :disabled="props.disabled"
+        :type="props.type"
+        class="text-field-input"
       />
     </ControlField>
     <ControlHint v-if="showsHint" :id="hintId">{{ props.hint }}</ControlHint>
@@ -1378,7 +1378,7 @@ const props = defineProps({
 <template>
   <label :for="props.for" class="control-label">
     <slot />
-    <span v-if="props.required" class="control-label-required" aria-hidden="true">*</span>
+    <span v-if="props.required" aria-hidden="true" class="control-label-required">*</span>
   </label>
 </template>
 ```
@@ -1472,7 +1472,7 @@ const { describedBy } = useDescribedBy({ hintId, hasHint });
 
 <template>
   <div class="radio-option">
-    <ControlSelection v-model="model" type="radio" :name="name" :value="props.value" :aria-describedby="describedBy">
+    <ControlSelection v-model="model" :aria-describedby="describedBy" :name="name" :value="props.value" type="radio">
       <template #visual="{ checked }">
         <span class="radio-option-dot"><span v-if="checked" class="radio-option-dot-mark" /></span>
       </template>
@@ -1491,8 +1491,8 @@ import RadioOption from '@/components/controls/RadioOption.vue';
 </script>
 
 <template>
-  <Flex tag="section" direction="column" data-component="SettingsModal">
-    <RadioOption value="sprint" hint="Cards from the current sprint.">Active sprint</RadioOption>
+  <Flex data-component="SettingsModal" direction="column" tag="section">
+    <RadioOption hint="Cards from the current sprint." value="sprint">Active sprint</RadioOption>
   </Flex>
 </template>
 ```
@@ -1562,13 +1562,13 @@ defineOptions({ inheritAttrs: false });
 <template>
   <label class="control-selection" v-bind="rootAttrs">
     <input
-      class="control-selection-input"
-      :type="props.type"
       :checked="isChecked"
+      :type="props.type"
+      class="control-selection-input"
       v-bind="elementAttrs"
       @change="select(/** @type {HTMLInputElement} */ ($event.target).checked)"
     />
-    <span class="control-selection-visual"><slot name="visual" :checked="isChecked" /></span>
+    <span class="control-selection-visual"><slot :checked="isChecked" name="visual" /></span>
     <span class="control-selection-label"><slot /></span>
   </label>
 </template>
@@ -1650,7 +1650,7 @@ const model = defineModel({ type: Boolean, default: false });
 </script>
 
 <template>
-  <ControlSelection v-model="model" type="checkbox" role="switch" :class="['switch', { checked: model }]">
+  <ControlSelection v-model="model" :class="['switch', { checked: model }]" role="switch" type="checkbox">
     <template #visual>
       <span class="switch-track"><span class="switch-thumb" /></span>
     </template>
@@ -1686,11 +1686,11 @@ const { setting } = useSettingsModal();
   <!-- The options are data, so the group has to draw them -->
   <RadioGroup
     v-model="setting"
-    label="Done column"
     :options="[
       { value: 'sprint', label: 'Active sprint', hint: 'Cards from the current sprint.' },
       { value: 'days', label: 'Last 14 days' },
     ]"
+    label="Done column"
   />
 </template>
 ```
@@ -1710,7 +1710,7 @@ const { setting } = useSettingsModal();
 
 <template>
   <RadioGroup v-model="setting" label="Done column">
-    <RadioOption value="sprint" hint="Cards from the current sprint.">Active sprint</RadioOption>
+    <RadioOption hint="Cards from the current sprint." value="sprint">Active sprint</RadioOption>
     <RadioOption value="days">Last 14 days</RadioOption>
   </RadioGroup>
 </template>
@@ -1780,7 +1780,7 @@ export const useRadioGroup = (group) => {
 ### A text part is a prop, a markup part is a family component
 **Priority:** Recommended · **Enforced by:** [local/no-shared-class](linting.md#localno-shared-class) (a consumer that writes a family's class), review (the rest)
 
-A family is a root component with part components, such as `Card` with `CardHeader`, `CardBody` and `CardFooter`. A part whose content is text is a prop the root draws: `<Card title="Billing" text="Paid monthly." />` draws its own header and body. A part whose content is markup is a part component the consumer puts in the root's default slot. A part has one form, chosen by what its content is, and the parts of a family are in the same folder.
+A family is a root component with part components, such as `Card` with `CardHeader`, `CardBody` and `CardFooter`. A part whose content is text is a prop the root draws: `<Card text="Paid monthly." title="Billing" />` draws its own header and body. A part whose content is markup is a part component the consumer puts in the root's default slot. A part has one form, chosen by what its content is, and the parts of a family are in the same folder.
 
 The naming rule gives `.card-header` to `CardHeader`, so the lint reports a consumer that writes `<Block class="card-header">`, and the consumer uses `<CardHeader>`. The lint cannot tell text from markup, so that choice is for review.
 
@@ -1855,7 +1855,7 @@ import Card from '@/components/containers/Card.vue';
 </script>
 
 <template>
-  <Card title="Billing" text="Paid monthly." />
+  <Card text="Paid monthly." title="Billing" />
 </template>
 ```
 
@@ -1949,8 +1949,8 @@ const props = defineProps({
 <template>
   <component
     :is="props.header ? 'th' : 'td'"
-    class="table-cell"
     :scope="props.header && props.scope ? props.scope : undefined"
+    class="table-cell"
   >
     <slot />
   </component>
@@ -1986,7 +1986,7 @@ const props = defineProps({
     <TableBody>
       <TableRow v-for="(item, index) in props.items" :key="index">
         <TableCell v-for="header in props.headers" :key="header.key">
-          <slot :name="header.key" :item="item">{{ item[header.key] }}</slot>
+          <slot :item="item" :name="header.key">{{ item[header.key] }}</slot>
         </TableCell>
       </TableRow>
     </TableBody>
@@ -2064,7 +2064,7 @@ defineProps({
 <template>
   <Teleport to="body">
     <div class="modal-scrim">
-      <section class="modal" role="dialog" aria-modal="true" :aria-label="label" :aria-describedby="describedby">
+      <section :aria-describedby="describedby" :aria-label="label" aria-modal="true" class="modal" role="dialog">
         <h2 class="modal-title">{{ title }}</h2>
         <slot />
       </section>
@@ -2092,7 +2092,7 @@ defineOptions({ inheritAttrs: false });
 <template>
   <Teleport to="body">
     <div class="modal-scrim" v-bind="rootAttrs">
-      <section class="modal" role="dialog" aria-modal="true" v-bind="elementAttrs">
+      <section aria-modal="true" class="modal" role="dialog" v-bind="elementAttrs">
         <h2 class="modal-title">{{ title }}</h2>
         <slot />
       </section>
@@ -2108,9 +2108,106 @@ import Modal from '@/components/containers/Modal.vue';
 </script>
 
 <template>
-  <Modal title="Settings" aria-label="Settings" aria-describedby="settings-help">
+  <Modal aria-describedby="settings-help" aria-label="Settings" title="Settings">
     <p id="settings-help">Changes apply to every board.</p>
   </Modal>
+</template>
+```
+</details>
+
+### Attributes come in one order
+**Priority:** Recommended · **Enforced by:** `vue/attributes-order`
+
+The attributes on a template tag come in the order below, so a tag reads the same in every file. Attributes in one group are alphabetical, and a binding sorts by its name without the `:`. `eslint --fix` applies the order.
+
+| # | Group | Attributes |
+|---|---|---|
+| 1 | Definition | `is`, `:is` |
+| 2 | List | `v-for` |
+| 3 | Conditionals | `v-if`, `v-else-if`, `v-else`, `v-show`, `v-cloak` |
+| 4 | Render modifiers | `v-once`, `v-pre` |
+| 5 | Global | `id`, `:id` |
+| 6 | Unique and slot | `key`, `:key`, `ref`, `:ref`, `v-slot` or `#name`, `slot`, `slot-scope` |
+| 7 | Two-way binding | `v-model` |
+| 8 | Other directives | `v-tooltip` and other custom directives |
+| 9 | Bindings | `:label`, `:class` and so on |
+| 10 | Static and boolean | `class`, `name`, `required` and so on |
+| 11 | Content | `v-text`, `v-html` |
+| 12 | Events | `@click` and so on |
+
+A static attribute and its binding are in different groups, so `class` and `:class` are not side by side. `v-bind="object"` has no position of its own. In Vue 3 the later value wins when both set the same attribute, except for `class`, `style` and listeners, which merge, so moving an attribute past it can change the value that applies. When an attribute or a binding is out of order across a `v-bind="object"`, the rule reports it and leaves the fix to the author. It still moves an event, which can change the order in which two handlers of that event run. The order differs from the Vue style guide's in two places, which [Vue Style Guide Overrides](overrides.md) records.
+
+The first tag in the Good example has an attribute from every group, as a reference for the positions only. Real markup never combines them: `vue/no-duplicate-attributes` reports `name` beside `:name`, and `vue/no-v-text-v-html-on-component` reports `v-text` on a component. The other tags are ordinary markup.
+
+<details><summary>Bad</summary>
+
+```vue
+<template>
+  <TextField
+    class="ticket-title-field"
+    name="title"
+    @blur="commit"
+    :label="label"
+    required
+    v-model="title"
+    :error-messages="error"
+    id="title"
+  />
+</template>
+```
+</details>
+
+<details><summary>Good</summary>
+
+```vue
+<template>
+  <component
+    :is="panel"
+    v-for="ticket in tickets"
+    v-show="visible"
+    v-once
+    id="ticket-panel"
+    :key="ticket.code"
+    ref="panelRef"
+    v-model="title"
+    v-tooltip="hint"
+    :aria-label="label"
+    :class="{ open }"
+    :name="fieldName"
+    aria-live="polite"
+    class="ticket-panel"
+    disabled
+    name="title"
+    v-text="summary"
+    @blur="commit"
+    @click.stop="toggle"
+    @update:model-value="save"
+  />
+
+  <Flex v-if="ticket" :gap="8" align="center" class="ticket-title" @click="open">
+    <TextField
+      id="title"
+      ref="field"
+      v-model="title"
+      :error-messages="error"
+      :label="label"
+      class="ticket-title-field"
+      name="title"
+      required
+      @blur="commit"
+      @keydown.esc="cancel"
+    />
+  </Flex>
+
+  <Button v-else-if="canAdd" :disabled="busy" size="small" @click="add">Add</Button>
+
+  <Modal v-else v-bind="$attrs" :max-width="440" class="ticket-modal" @close="close">
+    <template #actions="{ busy }">
+      <Button :disabled="busy" type="submit">Save</Button>
+    </template>
+  </Modal>
+
+  <input :id="inputId" :value="value" autofocus class="text-field-input" type="text" @input="update" />
 </template>
 ```
 </details>

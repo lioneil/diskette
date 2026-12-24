@@ -20,7 +20,7 @@ defineProps({ name: { type: String, required: true } });
 </script>
 
 <template>
-  <svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true" v-html="icons[name]" />
+  <svg aria-hidden="true" height="1em" viewBox="0 0 24 24" width="1em" v-html="icons[name]" />
 </template>
 ```
 </details>
@@ -30,7 +30,7 @@ defineProps({ name: { type: String, required: true } });
 ```vue
 <!-- Lucide "search", https://lucide.dev/icons/search -->
 <template>
-  <svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+  <svg aria-hidden="true" fill="none" height="1em" stroke="currentColor" viewBox="0 0 24 24" width="1em">
     <path d="m21 21-4.34-4.34" />
     <circle cx="11" cy="11" r="8" />
   </svg>
@@ -96,14 +96,14 @@ svg[size='x-large'] {
 ### Lucide first, Tabler as the fallback, copied verbatim
 **Priority:** Essential · **Enforced by:** review
 
-Icons come from [Lucide](https://lucide.dev/). An icon Lucide does not have comes from [Tabler](https://tabler.io/icons). Fetch a Lucide icon's SVG from `https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/<name>.svg` and keep its children unchanged, so the icons share one stroke weight and one grid. A comment above the template names the icon and its URL. Any other source is agreed with the project owner first.
+Icons come from [Lucide](https://lucide.dev/). An icon Lucide does not have comes from [Tabler](https://tabler.io/icons). Fetch a Lucide icon's SVG from `https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/<name>.svg` and keep its elements and their values unchanged, so the icons share one stroke weight and one grid. Only the order of the attributes changes, because `eslint --fix` applies `vue/attributes-order` to them. A comment above the template names the icon and its URL. Any other source is agreed with the project owner first.
 
 <details><summary>Bad</summary>
 
 ```vue
 <!-- a search glyph drawn by hand, with no source -->
 <template>
-  <svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+  <svg aria-hidden="true" fill="none" height="1em" stroke="currentColor" viewBox="0 0 24 24" width="1em">
     <circle cx="10" cy="10" r="7" />
     <path d="M15 15l6 6" />
   </svg>
@@ -116,7 +116,7 @@ Icons come from [Lucide](https://lucide.dev/). An icon Lucide does not have come
 ```vue
 <!-- Lucide "search", https://lucide.dev/icons/search -->
 <template>
-  <svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+  <svg aria-hidden="true" fill="none" height="1em" stroke="currentColor" viewBox="0 0 24 24" width="1em">
     <path d="m21 21-4.34-4.34" />
     <circle cx="11" cy="11" r="8" />
   </svg>
@@ -135,7 +135,7 @@ The icon's paint is `currentColor`: `stroke="currentColor"` for outline sets suc
 
 ```vue
 <template>
-  <svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="#1f2328" aria-hidden="true">
+  <svg aria-hidden="true" fill="none" height="1em" stroke="#1f2328" viewBox="0 0 24 24" width="1em">
     <path d="m21 21-4.34-4.34" />
     <circle cx="11" cy="11" r="8" />
   </svg>
@@ -147,7 +147,7 @@ The icon's paint is `currentColor`: `stroke="currentColor"` for outline sets suc
 
 ```vue
 <template>
-  <svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+  <svg aria-hidden="true" fill="none" height="1em" stroke="currentColor" viewBox="0 0 24 24" width="1em">
     <path d="m21 21-4.34-4.34" />
     <circle cx="11" cy="11" r="8" />
   </svg>
@@ -175,7 +175,7 @@ Every icon's `<svg>` has `aria-hidden="true"`, so a screen reader skips it. The 
 
 ```vue
 <template>
-  <Button variant="text" aria-label="Search">
+  <Button aria-label="Search" variant="text">
     <IconSearch />
   </Button>
 </template>
@@ -257,8 +257,8 @@ The component that shows an illustration colors the two tones from the design sy
 <!-- components/icons/IconFreehandPlug.vue: two-tone artwork with its colors baked in, filed as an icon -->
 <template>
   <svg viewBox="0 0 24 24">
-    <path fill="#020202" d="M3 17c2-3 4-5 7-6" />
-    <path fill="#0c6fff" d="M14 6l4 4-3 3-4-4z" />
+    <path d="M3 17c2-3 4-5 7-6" fill="#020202" />
+    <path d="M14 6l4 4-3 3-4-4z" fill="#0c6fff" />
   </svg>
 </template>
 ```
@@ -270,9 +270,9 @@ The component that shows an illustration colors the two tones from the design sy
 <!-- components/illustrations/IllustrationPlug.vue -->
 <!-- Streamline Freehand Duotone (free set), https://streamlinehq.com -->
 <template>
-  <svg class="illustration-plug" viewBox="0 0 24 24" aria-hidden="true">
-    <path fill="var(--illustration-ink, currentColor)" d="M3 17c2-3 4-5 7-6" />
-    <path fill="var(--illustration-tint, currentColor)" d="M14 6l4 4-3 3-4-4z" />
+  <svg aria-hidden="true" class="illustration-plug" viewBox="0 0 24 24">
+    <path d="M3 17c2-3 4-5 7-6" fill="var(--illustration-ink, currentColor)" />
+    <path d="M14 6l4 4-3 3-4-4z" fill="var(--illustration-tint, currentColor)" />
   </svg>
 </template>
 ```

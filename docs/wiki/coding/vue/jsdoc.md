@@ -1,6 +1,6 @@
 # JSDoc
 
-A Vue component written in JavaScript documents its props, its events and its refs with the same JSDoc comments the [JavaScript guide](../javascript/jsdoc.md) uses for functions, and Volar reads them for hover text, completion and `vue-tsc`. This page covers what changes inside `<script setup>` and in composables. The block shape, the `[name]` form for an optional parameter and the rule for private helpers are in the JavaScript page, and the [Linting](linting.md) page has the config that enforces them. A project written in TypeScript uses [Vue with TypeScript](https://github.com/codrasil/coding/blob/f40dcddbc0cc417b7721170b1529ad8a0fcc2abe/typescript/vue.md) in place of the type rules here.
+A Vue component written in JavaScript documents its props, its events and its refs with the same JSDoc comments the [JavaScript guide](../javascript/jsdoc.md) uses for functions, and Volar reads them for hover text, completion and `vue-tsc`. This page covers what changes inside `<script setup>` and in composables. The block shape, the `[name]` form for an optional parameter and the rule for private helpers are in the JavaScript page, and the [Linting](linting.md) page has the config that enforces them. A project written in TypeScript uses [Vue with TypeScript](https://github.com/codrasil/coding/blob/17fcc51d36c722799ea3e7f4c91e2444dffc13c2/typescript/vue.md) in place of the type rules here.
 
 ## Components
 

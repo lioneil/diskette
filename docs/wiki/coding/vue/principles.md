@@ -127,7 +127,7 @@ const { isShown } = useSidebarToggle();
 </script>
 
 <template>
-  <Flex v-if="isShown" tag="nav" direction="column" data-component="Sidebar">
+  <Flex v-if="isShown" data-component="Sidebar" direction="column" tag="nav">
     <slot />
   </Flex>
 </template>
@@ -144,7 +144,7 @@ const { toggle } = useSidebarToggle();
 </script>
 
 <template>
-  <Flex tag="header" data-component="AppBar" align="center">
+  <Flex align="center" data-component="AppBar" tag="header">
     <Button @click="toggle">Toggle the sidebar</Button>
   </Flex>
 </template>
@@ -299,7 +299,7 @@ const { open } = useSettingsModal();
 </script>
 
 <template>
-  <Flex tag="header" data-component="AppBar" align="center">
+  <Flex align="center" data-component="AppBar" tag="header">
     <Button @click="open">Settings</Button>
   </Flex>
 </template>
@@ -332,8 +332,8 @@ onMounted(() => dialog.value?.querySelector('[aria-pressed="true"]')?.focus())
 
 <template>
   <div class="backdrop dk-settings" @mousedown.self="emit('close')">
-    <div ref="dialog" class="dialog flush" role="dialog" aria-modal="true">
-      <button class="btn ghost icon-only sm" type="button" aria-label="Close" @click="emit('close')">
+    <div ref="dialog" aria-modal="true" class="dialog flush" role="dialog">
+      <button aria-label="Close" class="btn ghost icon-only sm" type="button" @click="emit('close')">
 // …
 </template>
 ```
@@ -359,9 +359,9 @@ const me = computed(() => meta.value?.me);
     <FadeTransition>
       <Modal
         v-if="isOpen"
-        title="Settings"
-        scrim-class="settings-modal-scrim"
         content-class="settings-modal-content"
+        scrim-class="settings-modal-scrim"
+        title="Settings"
         @close="close"
       >
 // …
@@ -429,7 +429,7 @@ defineProps({
 </script>
 
 <template>
-  <button class="danger-button" :disabled="disabled">
+  <button :disabled="disabled" class="danger-button">
     <slot />
   </button>
 </template>
@@ -468,7 +468,7 @@ import RadioOption from '@/components/controls/RadioOption.vue';
 </script>
 
 <template>
-  <Flex tag="section" direction="column" data-component="SettingsModal">
+  <Flex data-component="SettingsModal" direction="column" tag="section">
     <RadioOption value="sprint">Active sprint</RadioOption>
     <!-- Written here because the modal is the only caller -->
     <p>Cards from the current sprint.</p>
@@ -487,8 +487,8 @@ import RadioOption from '@/components/controls/RadioOption.vue';
 </script>
 
 <template>
-  <Flex tag="section" direction="column" data-component="SettingsModal">
-    <RadioOption value="sprint" hint="Cards from the current sprint.">Active sprint</RadioOption>
+  <Flex data-component="SettingsModal" direction="column" tag="section">
+    <RadioOption hint="Cards from the current sprint." value="sprint">Active sprint</RadioOption>
   </Flex>
 </template>
 ```

@@ -156,7 +156,7 @@ import Sidebar from '@/components/sidebar/Sidebar.vue';
   <OfflineBanner />
   <Flex data-component="DefaultLayout">
     <Sidebar />
-    <Block id="main" tag="main" class="frame-main">
+    <Block id="main" class="frame-main" tag="main">
       <slot />
     </Block>
   </Flex>
