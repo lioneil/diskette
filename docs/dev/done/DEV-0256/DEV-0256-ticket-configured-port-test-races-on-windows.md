@@ -6,9 +6,10 @@ reporter: lioneil
 labels: [windows]
 points: 1
 created: 2026-12-16T23:06:58+08:00
-updated: 2026-12-24T13:34:02+08:00
+updated: 2026-12-24T13:40:27+08:00
 sprint: SPRINT-0011
 rank: 18843
+resolved: 2026-12-24T13:40:27+08:00
 ---
 
 ### Description
