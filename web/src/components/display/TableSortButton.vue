@@ -18,16 +18,16 @@ const props = defineProps({
 
 <template>
   <Button
-    unstyled
     :class="[
       'table-sort-button',
       { 'table-sort-button-sorted': props.order, 'table-sort-button-end': props.align === 'end' },
     ]"
+    unstyled
   >
     <slot />
-    <IconArrowUp v-if="props.order === 'asc'" size="x-small" class="table-sort-button-arrow" />
-    <IconArrowDown v-else-if="props.order === 'desc'" size="x-small" class="table-sort-button-arrow" />
-    <IconArrowUpDown v-else size="x-small" class="table-sort-button-arrow" />
+    <IconArrowUp v-if="props.order === 'asc'" class="table-sort-button-arrow" size="x-small" />
+    <IconArrowDown v-else-if="props.order === 'desc'" class="table-sort-button-arrow" size="x-small" />
+    <IconArrowUpDown v-else class="table-sort-button-arrow" size="x-small" />
   </Button>
 </template>
 

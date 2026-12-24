@@ -489,14 +489,14 @@ const { describedBy, showsHint } = useDescribedBy({ hintId, hasHint, errorId, is
 <template>
   <div :class="['text-field', { invalid: isInvalid }]">
     <ControlLabel :for="inputId">{{ props.label }}</ControlLabel>
-    <ControlField :invalid="isInvalid" :disabled="props.disabled">
+    <ControlField :disabled="props.disabled" :invalid="isInvalid">
       <input
         :id="inputId"
-        class="text-field-input"
-        :type="props.type"
-        :disabled="props.disabled"
-        :aria-invalid="isInvalid"
         :aria-describedby="describedBy"
+        :aria-invalid="isInvalid"
+        :disabled="props.disabled"
+        :type="props.type"
+        class="text-field-input"
       />
     </ControlField>
     <ControlHint v-if="showsHint" :id="hintId">{{ props.hint }}</ControlHint>
@@ -523,7 +523,7 @@ A factory that writes the prop by hand, as in the block below, replaces the whol
 { color: { default: defaults.color } }
 ```
 
-The factory and a component that calls it are in [`props/` holds shared prop declarations](structure.md#props-holds-shared-prop-declarations) and [A family shares its props through a factory](components.md#a-family-shares-its-props-through-a-factory). The TypeScript form is in [A props factory sets its defaults into a typed result](https://github.com/codrasil/coding/blob/f40dcddbc0cc417b7721170b1529ad8a0fcc2abe/typescript/vue.md#a-props-factory-sets-its-defaults-into-a-typed-result).
+The factory and a component that calls it are in [`props/` holds shared prop declarations](structure.md#props-holds-shared-prop-declarations) and [A family shares its props through a factory](components.md#a-family-shares-its-props-through-a-factory). The TypeScript form is in [A props factory sets its defaults into a typed result](https://github.com/codrasil/coding/blob/17fcc51d36c722799ea3e7f4c91e2444dffc13c2/typescript/vue.md#a-props-factory-sets-its-defaults-into-a-typed-result).
 
 <details><summary>Bad</summary>
 

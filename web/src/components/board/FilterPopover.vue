@@ -37,28 +37,28 @@ const { items, pick, pickAll } = useFilterMenu(() => props.options, selection);
   <DropMenu
     :items="items"
     :no-data-text="noDataText"
-    :searchable="searchable"
     :search-aria-label="searchAriaLabel"
+    :searchable="searchable"
     @pick="pick"
     @pick-all="pickAll"
   >
     <template #trigger="{ open, toggle: onToggle }">
       <Button
-        size="small"
-        :class="['filter-popover-button', { 'filter-popover-button-active': selection.length }]"
-        aria-haspopup="menu"
         :aria-expanded="open"
+        :class="['filter-popover-button', { 'filter-popover-button-active': selection.length }]"
         :disabled="disabled"
+        aria-haspopup="menu"
+        size="small"
         @click="onToggle"
       >
-        <Flex tag="span" inline align="center" gap="small">
+        <Flex align="center" gap="small" inline tag="span">
           {{ text }}
           <Badge v-if="selection.length" color="primary">{{ selection.length }}</Badge>
           <IconChevronDown size="small" />
         </Flex>
       </Button>
     </template>
-    <template #type="{ item }"><TypeGlyph :ticket-type="item.type" :disabled="item.resolved" /></template>
+    <template #type="{ item }"><TypeGlyph :disabled="item.resolved" :ticket-type="item.type" /></template>
     <template #priority="{ item }"><PriorityMark :level="item.prio" /></template>
   </DropMenu>
 </template>

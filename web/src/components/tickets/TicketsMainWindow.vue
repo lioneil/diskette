@@ -47,9 +47,9 @@ useTicketsDrawerFocus(table);
     <TicketsHeader />
     <Block class="tickets-main-window-column">
       <Card v-if="state === 'error'">
-        <EmptyState title="Cannot load the tickets." role="alert">
+        <EmptyState role="alert" title="Cannot load the tickets.">
           <template #actions>
-            <Button variant="solid" :disabled="isWorking" :aria-busy="isWorking" @click="retry">Retry</Button>
+            <Button :aria-busy="isWorking" :disabled="isWorking" variant="solid" @click="retry">Retry</Button>
           </template>
         </EmptyState>
       </Card>
@@ -67,7 +67,7 @@ useTicketsDrawerFocus(table);
           </template>
           <template v-else #default>
             No tickets yet. Create one with
-            <Sheet tag="code" bg-color="surface-2" border rounded="x-small" class="tickets-main-window-command">
+            <Sheet bg-color="surface-2" border class="tickets-main-window-command" rounded="x-small" tag="code">
               diskette new
             </Sheet>
           </template>
@@ -79,7 +79,7 @@ useTicketsDrawerFocus(table);
           <Banner color="error" title="Cannot load the archived tickets.">
             <template #icon><IconTriangleAlert size="default" /></template>
             <template #actions>
-              <Button color="error" variant="soft" size="x-small" @click="retryArchive">Retry</Button>
+              <Button color="error" size="x-small" variant="soft" @click="retryArchive">Retry</Button>
             </template>
           </Banner>
         </Block>
@@ -88,7 +88,7 @@ useTicketsDrawerFocus(table);
     </Block>
   </Block>
 
-  <Teleport to="#overlays" defer>
+  <Teleport defer to="#overlays">
     <Scrim v-if="code" clear @close="close" />
     <FadeTransition>
       <ItemDetail v-if="code" :code="code" @close="close" />

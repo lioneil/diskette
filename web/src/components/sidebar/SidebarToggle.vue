@@ -12,11 +12,11 @@ const { shown, toggle } = useSidebar();
 
 <template>
   <Button
+    :aria-expanded="shown"
+    aria-controls="side"
+    aria-label="Toggle sidebar"
     icon
     size="x-small"
-    aria-label="Toggle sidebar"
-    aria-controls="side"
-    :aria-expanded="shown"
     title="Toggle sidebar ([)"
     @click="toggle()"
   >

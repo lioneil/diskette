@@ -12,14 +12,14 @@ defineProps({
 </script>
 
 <template>
-  <Flex direction="column" gap="small" class="skeleton-lines">
-    <Sheet v-if="title" rounded="x-small" class="skeleton-lines-line skeleton-lines-title" />
+  <Flex class="skeleton-lines" direction="column" gap="small">
+    <Sheet v-if="title" class="skeleton-lines-line skeleton-lines-title" rounded="x-small" />
     <Sheet
       v-for="(width, index) in widths"
       :key="index"
-      rounded="x-small"
-      class="skeleton-lines-line"
       :style="width ? { width } : null"
+      class="skeleton-lines-line"
+      rounded="x-small"
     />
   </Flex>
 </template>

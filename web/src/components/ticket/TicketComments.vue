@@ -25,9 +25,9 @@ const { threads } = useCommentThreads(useItems(props));
 </script>
 
 <template>
-  <Flex v-if="threads.length" direction="column" gap="large" data-component="TicketComments">
+  <Flex v-if="threads.length" data-component="TicketComments" direction="column" gap="large">
     <CommentItem v-for="t in threads" :key="t.comment.value" :comment="t.comment.raw" :root="root">
-      <Flex v-if="t.replies.length" direction="column" gap="large" class="ticket-comments-replies">
+      <Flex v-if="t.replies.length" class="ticket-comments-replies" direction="column" gap="large">
         <CommentItem v-for="r in t.replies" :key="r.value" :comment="r.raw" :root="root" />
       </Flex>
     </CommentItem>

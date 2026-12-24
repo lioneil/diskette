@@ -17,9 +17,9 @@ const { variantClass } = useVariant(props, 'info-note');
 </script>
 
 <template>
-  <Sheet tag="p" :color="color" :variant="variant" rounded="control" :class="['info-note', variantClass]">
-    <Flex tag="span" align="start" gap="small">
-      <IconInfo size="small" class="info-note-icon" />
+  <Sheet :class="['info-note', variantClass]" :color="color" :variant="variant" rounded="control" tag="p">
+    <Flex align="start" gap="small" tag="span">
+      <IconInfo class="info-note-icon" size="small" />
       <Block tag="span"><slot /></Block>
     </Flex>
   </Sheet>

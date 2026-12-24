@@ -1,15 +1,15 @@
 <!-- Lucide "bot-message-square", https://lucide.dev/icons/bot-message-square -->
 <template>
   <svg
-    width="1em"
-    height="1em"
-    viewBox="0 0 24 24"
+    aria-hidden="true"
     fill="none"
+    height="1em"
     stroke="currentColor"
-    stroke-width="2"
     stroke-linecap="round"
     stroke-linejoin="round"
-    aria-hidden="true"
+    stroke-width="2"
+    viewBox="0 0 24 24"
+    width="1em"
   >
     <path d="M12 6V2H8" />
     <path d="M15 11v2" />

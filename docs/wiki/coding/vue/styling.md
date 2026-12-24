@@ -33,7 +33,7 @@ import Block from '@/components/containers/Block.vue';
 </script>
 
 <template>
-  <Block tag="article" class="kanban-card"><slot /></Block>
+  <Block class="kanban-card" tag="article"><slot /></Block>
 </template>
 
 <style scoped>
@@ -94,7 +94,7 @@ import Flex from '@/components/containers/Flex.vue';
 </script>
 
 <template>
-  <Flex class="kanban-toolbar" gap="small" align="center"><slot /></Flex>
+  <Flex align="center" class="kanban-toolbar" gap="small"><slot /></Flex>
 </template>
 
 <style scoped>
@@ -133,7 +133,7 @@ defineProps({
 
 <template>
   <!-- field and field-input do not start with the file's name -->
-  <div class="field" :class="{ invalid }">
+  <div :class="{ invalid }" class="field">
     <input class="field-input" />
   </div>
 </template>
@@ -152,7 +152,7 @@ defineProps({
 </script>
 
 <template>
-  <div class="text-field" :class="{ invalid }">
+  <div :class="{ invalid }" class="text-field">
     <input class="text-field-input" />
   </div>
 </template>
@@ -180,7 +180,7 @@ import Flex from '@/components/containers/Flex.vue';
 
 <template>
   <!-- kanban-toolbar only names the component, and nothing styles it -->
-  <Flex class="kanban-toolbar" gap="small" align="center"><slot /></Flex>
+  <Flex align="center" class="kanban-toolbar" gap="small"><slot /></Flex>
 </template>
 ```
 </details>
@@ -194,7 +194,7 @@ import Flex from '@/components/containers/Flex.vue';
 </script>
 
 <template>
-  <Flex data-component="KanbanToolbar" gap="small" align="center"><slot /></Flex>
+  <Flex align="center" data-component="KanbanToolbar" gap="small"><slot /></Flex>
 </template>
 ```
 
@@ -237,7 +237,7 @@ defineProps({
 </script>
 
 <template>
-  <Block tag="article" class="ticket-card">
+  <Block class="ticket-card" tag="article">
     <h3 class="ticket-card-hdr">{{ title }}</h3>
     <p class="ticket-card-desc">{{ summary }}</p>
   </Block>
@@ -275,7 +275,7 @@ defineProps({
 </script>
 
 <template>
-  <Block tag="article" class="ticket-card">
+  <Block class="ticket-card" tag="article">
     <h3 class="ticket-card-header">{{ title }}</h3>
     <p class="ticket-card-description">{{ summary }}</p>
   </Block>

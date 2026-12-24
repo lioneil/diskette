@@ -78,10 +78,6 @@ const hiddenLabelsLabel = computed(() => listed(hiddenLabels.value, 'label'));
 <template>
   <Flex
     ref="row"
-    align="center"
-    gap="x-small"
-    data-planning-row
-    :data-planning-row-faded="isRowFaded || undefined"
     :class="[
       'planning-row',
       {
@@ -90,79 +86,83 @@ const hiddenLabelsLabel = computed(() => listed(hiddenLabels.value, 'label'));
         'planning-row-selecting': select.isSelecting.value,
       },
     ]"
+    :data-planning-row-faded="isRowFaded || undefined"
+    align="center"
+    data-planning-row
+    gap="x-small"
     v-bind="select.pressAttrs.value"
     @contextmenu="onContextmenu"
   >
     <Badge
       v-if="select.hasOthers.value"
-      color="primary"
-      variant="solid"
-      class="planning-row-count"
-      data-planning-row-count
       aria-hidden="true"
+      class="planning-row-count"
+      color="primary"
+      data-planning-row-count
+      variant="solid"
       >{{ select.count.value }}</Badge
     >
     <Checkbox
       v-if="selectable"
+      :aria-label="`Select ${ticket.code}`"
+      :disabled="select.isBusy.value"
+      :model-value="select.isSelected.value"
       class="planning-row-select"
       data-select
       hide-details
       tabindex="-1"
-      :aria-label="`Select ${ticket.code}`"
-      :model-value="select.isSelected.value"
-      :disabled="select.isBusy.value"
       @click="select.onCheckboxClick"
     />
     <Button
-      unstyled
-      class="planning-row-button"
-      :tabindex="tabbable ? 0 : -1"
-      :data-row="ticket.code"
       :data-list="list"
+      :data-row="ticket.code"
+      :tabindex="tabbable ? 0 : -1"
+      class="planning-row-button"
+      unstyled
       @click="select.onClick"
-      @mousedown="select.onMousedown"
       @keydown="onKeydown"
+      @mousedown="select.onMousedown"
     >
       <Grid
-        tag="span"
-        :template="
-          handle ? '16px auto auto minmax(0, 1fr) auto auto auto 26px' : 'auto auto minmax(0, 1fr) auto auto auto 26px'
-        "
-        gap="small"
         :class="[
           'planning-row-grid',
           { 'planning-row-grid-handled': handle, 'planning-row-grid-labelled': labelsLabel },
         ]"
+        :template="
+          handle ? '16px auto auto minmax(0, 1fr) auto auto auto 26px' : 'auto auto minmax(0, 1fr) auto auto auto 26px'
+        "
+        gap="small"
+        tag="span"
       >
-        <Flex v-if="handle" tag="span" inline gap="none" aria-hidden="true" class="planning-row-handle">
+        <Flex v-if="handle" aria-hidden="true" class="planning-row-handle" gap="none" inline tag="span">
           <IconGripVertical size="default" />
         </Flex>
-        <Flex tag="span" inline gap="none" class="planning-row-glyph">
+        <Flex class="planning-row-glyph" gap="none" inline tag="span">
           <TypeGlyph :ticket-type="ticket.type" />
           <VisuallyHidden>{{ cap(ticket.type) }}</VisuallyHidden>
         </Flex>
-        <Block tag="span" class="planning-row-code">{{ ticket.code }}</Block>
-        <Flex tag="span" align="center" gap="small" class="planning-row-summary">
-          <Block tag="span" :title="ticket.title" class="planning-row-title">{{ ticket.title }}</Block>
+        <Block class="planning-row-code" tag="span">{{ ticket.code }}</Block>
+        <Flex align="center" class="planning-row-summary" gap="small" tag="span">
+          <Block :title="ticket.title" class="planning-row-title" tag="span">{{ ticket.title }}</Block>
           <VisuallyHidden v-if="labelsLabel">{{ labelsLabel }}</VisuallyHidden>
-          <Flex v-if="labelsLabel" ref="labels" tag="span" gap="x-small" aria-hidden="true" class="planning-row-labels">
+          <Flex v-if="labelsLabel" ref="labels" aria-hidden="true" class="planning-row-labels" gap="x-small" tag="span">
             <LabelChip v-for="l in shownLabels" :key="l" :text="l" size="small" />
-            <Chip v-if="hiddenLabels.length" size="small" :title="hiddenLabelsLabel">+{{ hiddenLabels.length }}</Chip>
+            <Chip v-if="hiddenLabels.length" :title="hiddenLabelsLabel" size="small">+{{ hiddenLabels.length }}</Chip>
           </Flex>
         </Flex>
-        <ColumnStatus class="planning-row-status" :column="ticket.column" />
-        <Flex tag="span" inline gap="none" class="planning-row-priority">
+        <ColumnStatus :column="ticket.column" class="planning-row-status" />
+        <Flex class="planning-row-priority" gap="none" inline tag="span">
           <PriorityMark :level="ticket.priority" />
           <VisuallyHidden>{{ ticket.priority }} priority</VisuallyHidden>
         </Flex>
-        <Flex tag="span" inline gap="none" class="planning-row-assignee">
-          <Avatar v-if="ticket.assignee" :handle="ticket.assignee" :faded="isRowFaded" aria-hidden="true" />
-          <Avatar v-else nobody :faded="isRowFaded" aria-hidden="true" />
+        <Flex class="planning-row-assignee" gap="none" inline tag="span">
+          <Avatar v-if="ticket.assignee" :faded="isRowFaded" :handle="ticket.assignee" aria-hidden="true" />
+          <Avatar v-else :faded="isRowFaded" aria-hidden="true" nobody />
           <VisuallyHidden v-if="ticket.assignee">assigned to {{ name }}</VisuallyHidden>
           <VisuallyHidden v-else>unassigned</VisuallyHidden>
         </Flex>
-        <Flex v-if="ticket.points" tag="span" inline gap="none" class="planning-row-points">
-          <Badge aria-hidden="true" :title="pointsLabel">{{ ticket.points }}</Badge>
+        <Flex v-if="ticket.points" class="planning-row-points" gap="none" inline tag="span">
+          <Badge :title="pointsLabel" aria-hidden="true">{{ ticket.points }}</Badge>
           <VisuallyHidden>{{ pointsLabel }}</VisuallyHidden>
         </Flex>
         <VisuallyHidden v-if="select.isSelected.value">selected</VisuallyHidden>
@@ -170,11 +170,11 @@ const hiddenLabelsLabel = computed(() => listed(hiddenLabels.value, 'label'));
     </Button>
     <OverflowButton
       ref="more"
-      class="planning-row-actions"
       :aria-label="`Actions for ${ticket.code}`"
+      :data-actions="ticket.code"
       :expanded="isOpenFor(ticket.code)"
       :tabindex="tabbable ? 0 : -1"
-      :data-actions="ticket.code"
+      class="planning-row-actions"
       @click="toggleFor(ticket.code, $event.currentTarget)"
     />
   </Flex>

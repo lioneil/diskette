@@ -34,17 +34,17 @@ const { open } = useTicketRoute();
 
 <template>
   <SectionHeader
-    title="Tickets"
-    :count="total"
     :collapsed="isCollapsed('tickets')"
+    :count="total"
     controls="drawer-section-tickets"
+    title="Tickets"
     @toggle="toggle('tickets')"
   >
     <template #actions>
       <Button
         v-if="props.writable"
-        size="x-small"
         :aria-label="`Add a ticket to ${epic.code}`"
+        size="x-small"
         title="Add"
         @click="addTicket(epic.code)"
       >
@@ -53,13 +53,13 @@ const { open } = useTicketRoute();
     </template>
   </SectionHeader>
   <Block v-show="!isCollapsed('tickets')" id="drawer-section-tickets" data-section="tickets">
-    <Flex direction="column" gap="x-small" class="epic-tickets-progress">
+    <Flex class="epic-tickets-progress" direction="column" gap="x-small">
       <EpicCounts :progress="progress" />
-      <ProgressBar :model-value="percent" color="success" aria-hidden="true" />
+      <ProgressBar :model-value="percent" aria-hidden="true" color="success" />
     </Flex>
     <EmptyMessage v-if="!rows.length">No tickets in this epic yet.</EmptyMessage>
-    <List v-else role="list" aria-label="Tickets" data-epic-ticket-list @focusin="onFocusin" @keydown="onKeydown">
-      <EpicTicketRow v-for="t in rows" :key="t.code" :ticket="t" :tabbable="isTabbable(t.code)" @open="open" />
+    <List v-else aria-label="Tickets" data-epic-ticket-list role="list" @focusin="onFocusin" @keydown="onKeydown">
+      <EpicTicketRow v-for="t in rows" :key="t.code" :tabbable="isTabbable(t.code)" :ticket="t" @open="open" />
     </List>
   </Block>
 </template>

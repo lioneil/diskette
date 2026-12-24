@@ -8,10 +8,10 @@ const props = defineProps({
 
 <template>
   <span
+    :style="{ '--status-dot-color': props.bgColor || undefined }"
+    aria-hidden="true"
     class="status-dot"
     data-status-dot
-    aria-hidden="true"
-    :style="{ '--status-dot-color': props.bgColor || undefined }"
   />
 </template>
 

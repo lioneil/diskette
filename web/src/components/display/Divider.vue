@@ -9,8 +9,8 @@ const props = defineProps({
 
 <template>
   <hr
-    :class="['divider', { 'divider-vertical': props.vertical, 'divider-strong': props.strong }]"
     :aria-orientation="props.vertical ? 'vertical' : undefined"
+    :class="['divider', { 'divider-vertical': props.vertical, 'divider-strong': props.strong }]"
   />
 </template>
 

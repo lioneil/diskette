@@ -31,14 +31,7 @@ const iconSize = computed(() => ({ small: 'x-small', default: 'small', large: 'l
 
 <template>
   <Sheet
-    tag="span"
     :bg-color="bgColor"
-    :color="color"
-    :variant="color === 'warning' ? 'soft' : 'solid'"
-    rounded="pill"
-    :title="placeholder ? 'Unassigned' : name"
-    data-avatar
-    :data-faded="props.faded || undefined"
     :class="[
       'avatar',
       `avatar-${props.size}`,
@@ -48,8 +41,15 @@ const iconSize = computed(() => ({ small: 'x-small', default: 'small', large: 'l
         'avatar-ringless': !props.ring || props.size === 'small',
       },
     ]"
+    :color="color"
+    :data-faded="props.faded || undefined"
+    :title="placeholder ? 'Unassigned' : name"
+    :variant="color === 'warning' ? 'soft' : 'solid'"
+    data-avatar
+    rounded="pill"
+    tag="span"
   >
-    <Flex tag="span" align="center" justify="center" class="avatar-content">
+    <Flex align="center" class="avatar-content" justify="center" tag="span">
       <IconUser v-if="placeholder" :size="iconSize" />
       <IconBotMessageSquare v-else-if="agent" :size="iconSize" />
       <template v-else>{{ initials }}</template>

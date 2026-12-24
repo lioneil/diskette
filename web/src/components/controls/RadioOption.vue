@@ -23,13 +23,13 @@ const { describedBy } = useDescribedBy({ hintId, hasHint });
 
 <template>
   <Block class="radio-option">
-    <ControlSelection v-model="model" type="radio" :name="name" :value="props.value" :aria-describedby="describedBy">
+    <ControlSelection v-model="model" :aria-describedby="describedBy" :name="name" :value="props.value" type="radio">
       <template #visual="{ checked }">
-        <Sheet tag="span" border border-color="strong" rounded="pill" class="radio-option-dot">
-          <Flex tag="span" align="center" justify="center" class="radio-option-dot-row">
+        <Sheet border border-color="strong" class="radio-option-dot" rounded="pill" tag="span">
+          <Flex align="center" class="radio-option-dot-row" justify="center" tag="span">
             <StatusDot
-              bg-color="var(--accent)"
               :class="['radio-option-mark', { 'radio-option-mark-checked': checked }]"
+              bg-color="var(--accent)"
             />
           </Flex>
         </Sheet>

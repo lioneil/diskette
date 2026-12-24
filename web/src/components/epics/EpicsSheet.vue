@@ -42,7 +42,7 @@ const { noHandles, onKeydown, onOpen } = useEpicsSheet(props, emit);
 </script>
 
 <template>
-  <Teleport to="#overlays" defer>
+  <Teleport defer to="#overlays">
     <FadeTransition>
       <Scrim v-if="open" :clear="!phone" @close="emit('close', true)" />
     </FadeTransition>
@@ -50,21 +50,21 @@ const { noHandles, onKeydown, onOpen } = useEpicsSheet(props, emit);
       <DrawerPanel
         v-if="open"
         ref="panel"
-        tag="aside"
-        role="dialog"
-        aria-modal="true"
-        aria-label="Epics"
-        handle-aria-label="Resize the Epics sheet"
-        :panel="noHandles"
-        :handles="false"
         :border="phone ? 't' : 's'"
         :class="['epics-sheet', { 'epics-sheet-phone': phone }]"
+        :handles="false"
+        :panel="noHandles"
+        aria-label="Epics"
+        aria-modal="true"
+        handle-aria-label="Resize the Epics sheet"
+        role="dialog"
+        tag="aside"
         @keydown="onKeydown"
       >
         <SheetGrabber v-if="phone" />
-        <EpicsCard sheet :state="state" @retry="emit('retry')" @open="onOpen" @new="emit('new')">
+        <EpicsCard :state="state" sheet @new="emit('new')" @open="onOpen" @retry="emit('retry')">
           <template #actions>
-            <CloseButton data-epics-close aria-label="Close Epics" @click="emit('close', true)" />
+            <CloseButton aria-label="Close Epics" data-epics-close @click="emit('close', true)" />
           </template>
         </EpicsCard>
       </DrawerPanel>

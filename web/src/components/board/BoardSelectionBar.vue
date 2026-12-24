@@ -39,16 +39,16 @@ const {
 </script>
 
 <template>
-  <SelectionBar v-if="canWrite" aria-label="Selected tickets" :active="count > 0 || isBusy" :text="countText">
-    <SelectionBarMenu text="Move to" aria-label="Move to" :items="targets()" :disabled="isBusy" @pick="onPickTarget">
+  <SelectionBar v-if="canWrite" :active="count > 0 || isBusy" :text="countText" aria-label="Selected tickets">
+    <SelectionBarMenu :disabled="isBusy" :items="targets()" aria-label="Move to" text="Move to" @pick="onPickTarget">
       <template #icon><IconColumns3 size="default" /></template>
     </SelectionBarMenu>
     <Divider v-if="!isPhone" vertical />
     <SelectionBarMenu
-      text="Priority"
       :aria-label="priorityLabel"
-      :items="priorityItems()"
       :disabled="isBusy"
+      :items="priorityItems()"
+      text="Priority"
       @pick="onPickField"
     >
       <template #icon><IconSignal size="default" /></template>
@@ -56,26 +56,26 @@ const {
     </SelectionBarMenu>
     <SelectionBarMenu
       v-if="!isPhone"
-      text="Assign to"
       :aria-label="assigneeLabel"
-      :items="assigneeItems()"
       :disabled="isBusy"
+      :items="assigneeItems()"
+      text="Assign to"
       @pick="onPickField"
     >
       <template #icon><IconUser size="default" /></template>
     </SelectionBarMenu>
     <SelectionBarMenu
-      text="More actions"
-      icon-only
-      aria-label="More actions"
-      :items="moreItems()"
       :disabled="isBusy"
+      :items="moreItems()"
+      aria-label="More actions"
+      icon-only
+      text="More actions"
       @pick="onPickMore"
     >
       <template #icon><IconEllipsis size="default" /></template>
     </SelectionBarMenu>
     <Divider vertical />
-    <SelectionBarAction text="Clear selection" icon-only :disabled="isBusy" @click="clear">
+    <SelectionBarAction :disabled="isBusy" icon-only text="Clear selection" @click="clear">
       <template #icon><IconX size="default" /></template>
     </SelectionBarAction>
   </SelectionBar>

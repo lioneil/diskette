@@ -17,5 +17,5 @@ const props = defineProps({
 </script>
 
 <template>
-  <Button icon :size="props.size" aria-label="Close"><IconX /></Button>
+  <Button :size="props.size" aria-label="Close" icon><IconX /></Button>
 </template>

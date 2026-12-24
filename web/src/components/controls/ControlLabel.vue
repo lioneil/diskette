@@ -10,9 +10,9 @@ const props = defineProps({
 </script>
 
 <template>
-  <label :for="props.for" :class="['control-label', { 'control-label-inline': props.inline }]">
+  <label :class="['control-label', { 'control-label-inline': props.inline }]" :for="props.for">
     <slot />
-    <span v-if="props.required" class="control-label-required" aria-hidden="true">*</span>
+    <span v-if="props.required" aria-hidden="true" class="control-label-required">*</span>
   </label>
 </template>
 

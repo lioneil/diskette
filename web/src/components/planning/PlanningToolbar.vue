@@ -29,38 +29,38 @@ const isPhone = useMediaQuery('(max-width: 760px)');
 
 <template>
   <Flex
-    align="center"
-    justify="end"
-    gap="x-small"
-    class="planning-toolbar"
-    :role="isPhone ? undefined : 'toolbar'"
     :aria-label="isPhone ? undefined : 'Filter and sort'"
+    :role="isPhone ? undefined : 'toolbar'"
+    align="center"
+    class="planning-toolbar"
+    gap="x-small"
+    justify="end"
   >
-    <FilterSortMenu v-if="isPhone" :items="items" :count="count" :disabled="disabled" @pick="pick" />
+    <FilterSortMenu v-if="isPhone" :count="count" :disabled="disabled" :items="items" @pick="pick" />
     <template v-else>
-      <Flex align="center" gap="x-small" class="planning-toolbar-filters">
+      <Flex align="center" class="planning-toolbar-filters" gap="x-small">
         <FilterPopover
           v-for="m in menus"
           :key="m.key"
           v-model="filters[m.key]"
-          :text="m.label"
-          :options="m.options"
-          :no-data-text="m.noDataText"
-          :searchable="m.searchable"
-          :search-aria-label="m.searchAriaLabel"
           :disabled="disabled"
+          :no-data-text="m.noDataText"
+          :options="m.options"
+          :search-aria-label="m.searchAriaLabel"
+          :searchable="m.searchable"
+          :text="m.label"
         />
         <EpicFilter v-model="filters.epic" :disabled="disabled" />
       </Flex>
-      <Button v-if="anyMenuFilter" size="small" class="planning-toolbar-clear" :disabled="disabled" @click="clear">
+      <Button v-if="anyMenuFilter" :disabled="disabled" class="planning-toolbar-clear" size="small" @click="clear">
         <IconX size="default" /> Clear
       </Button>
-      <Divider vertical strong aria-hidden="true" class="planning-toolbar-divider" />
+      <Divider aria-hidden="true" class="planning-toolbar-divider" strong vertical />
       <SortControl
-        :items="sortItems"
-        :text="sortLabel"
         :direction="sort.direction"
         :disabled="disabled"
+        :items="sortItems"
+        :text="sortLabel"
         @pick="pickSort"
         @step="pickSort"
       />

@@ -61,28 +61,28 @@ useFocusTrap(useComponentElement(dialog), true);
 
 <template>
   <Flex
+    :align="location === 'top' ? 'start' : 'center'"
+    :class="['modal-scrim', { 'modal-scrim-sheet': sheet, 'modal-scrim-top': location === 'top' }]"
     gap="none"
     v-bind="rootAttrs"
-    :align="location === 'top' ? 'start' : 'center'"
     justify="center"
-    :class="['modal-scrim', { 'modal-scrim-sheet': sheet, 'modal-scrim-top': location === 'top' }]"
     @mousedown.self="emit('close')"
   >
     <Sheet
       v-bind="elementAttrs"
       ref="dialog"
-      tag="section"
-      border
-      border-color="strong"
-      rounded="dialog"
-      elevation="dialog"
+      :aria-labelledby="title ? titleId : undefined"
       :class="['modal', { flushed: flush }, contentClass]"
       :style="sizeStyle"
-      role="dialog"
       aria-modal="true"
-      :aria-labelledby="title ? titleId : undefined"
+      border
+      border-color="strong"
+      elevation="dialog"
+      role="dialog"
+      rounded="dialog"
+      tag="section"
     >
-      <Flex direction="column" gap="none" class="modal-content">
+      <Flex class="modal-content" direction="column" gap="none">
         <ModalHeader v-if="title" :title="title" />
         <slot />
       </Flex>

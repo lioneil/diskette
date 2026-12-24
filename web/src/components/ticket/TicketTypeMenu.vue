@@ -44,25 +44,25 @@ defineExpose({ open, element });
 <template>
   <DropMenu
     v-if="items"
-    :items="items"
     :item-title="itemTitle"
     :item-value="itemValue"
-    role="menuitemradio"
+    :items="items"
     :keep-open="false"
     name="Type"
+    role="menuitemradio"
     @pick="emit('pick', $event)"
     @step="emit('step', $event)"
   >
     <template #trigger="{ open: shown, toggle, keys }">
       <Button
         ref="trigger"
-        icon
-        size="x-small"
+        :aria-expanded="shown"
+        :aria-keyshortcuts="shortcut || undefined"
         :aria-label="ariaLabel"
         :title="tip"
         aria-haspopup="menu"
-        :aria-expanded="shown"
-        :aria-keyshortcuts="shortcut || undefined"
+        icon
+        size="x-small"
         @click="toggle"
         @keydown="keys"
       >
@@ -71,5 +71,5 @@ defineExpose({ open, element });
     </template>
     <template #type="{ item }"><TypeGlyph :ticket-type="item.type" /></template>
   </DropMenu>
-  <TypeGlyph v-else :ticket-type="ticketType" size="default" role="img" :aria-label="ariaLabel" :title="ariaLabel" />
+  <TypeGlyph v-else :aria-label="ariaLabel" :ticket-type="ticketType" :title="ariaLabel" role="img" size="default" />
 </template>

@@ -38,21 +38,21 @@ const { onClick } = useEnabledClick(
 
 <template>
   <Button
-    variant="ghost"
-    size="small"
-    :color="props.color"
-    :aria-label="props.text"
-    :title="props.text"
     :aria-disabled="props.disabled || undefined"
+    :aria-label="props.text"
     :class="[
       'selection-bar-action',
       { 'selection-bar-action-icon-only': isIconOnly, 'selection-bar-action-compact': isCompact },
     ]"
+    :color="props.color"
+    :title="props.text"
+    size="small"
+    variant="ghost"
     @click="onClick"
   >
     <slot name="icon" />
-    <Block v-if="!isIconOnly" tag="span" class="selection-bar-action-text">{{ props.text }}</Block>
-    <Block v-if="$slots.trailing && !isCompact" tag="span" class="selection-bar-action-trailing"
+    <Block v-if="!isIconOnly" class="selection-bar-action-text" tag="span">{{ props.text }}</Block>
+    <Block v-if="$slots.trailing && !isCompact" class="selection-bar-action-trailing" tag="span"
       ><slot name="trailing"
     /></Block>
   </Button>

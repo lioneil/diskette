@@ -14,8 +14,8 @@ defineProps({
 </script>
 
 <template>
-  <Flex align="center" gap="small" class="planning-done-divider" aria-hidden="true">
-    <Block tag="span" class="planning-done-divider-label">Done · {{ count }}</Block>
+  <Flex align="center" aria-hidden="true" class="planning-done-divider" gap="small">
+    <Block class="planning-done-divider-label" tag="span">Done · {{ count }}</Block>
     <Divider class="planning-done-divider-line" />
   </Flex>
 </template>

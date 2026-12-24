@@ -16,14 +16,14 @@ defineProps({
 
 <template>
   <div
-    class="resize-handle"
-    :class="[`resize-handle-${edge}`, { 'resize-handle-active': active }]"
-    role="separator"
-    aria-orientation="vertical"
-    tabindex="0"
-    :aria-valuenow="value"
-    :aria-valuemin="min"
     :aria-valuemax="max"
+    :aria-valuemin="min"
+    :aria-valuenow="value"
+    :class="[`resize-handle-${edge}`, { 'resize-handle-active': active }]"
+    aria-orientation="vertical"
+    class="resize-handle"
+    role="separator"
+    tabindex="0"
   ></div>
 </template>
 

@@ -36,24 +36,24 @@ const emit = defineEmits(['toggle']);
 <template>
   <CardHeader align="start" class="planning-group-header">
     <Button
-      icon
-      data-chevron
-      :aria-expanded="!props.collapsed"
       :aria-controls="props.controls"
+      :aria-expanded="!props.collapsed"
       :aria-label="props.toggleAriaLabel"
       class="planning-group-header-chevron"
+      data-chevron
+      icon
       @click="emit('toggle')"
     >
       <IconChevronDown size="default" />
     </Button>
-    <Flex direction="column" gap="none" class="planning-group-header-titles">
+    <Flex class="planning-group-header-titles" direction="column" gap="none">
       <component :is="props.tag" :id="props.id" class="planning-group-header-title">{{ props.title }}</component>
-      <Flex wrap align="center" gap="small" class="planning-group-header-sub">
+      <Flex align="center" class="planning-group-header-sub" gap="small" wrap>
         <slot name="sub" />
       </Flex>
       <p v-if="$slots.hint" class="planning-group-header-hint"><slot name="hint" /></p>
     </Flex>
-    <Flex v-if="$slots.actions" align="center" gap="small" class="planning-group-header-actions">
+    <Flex v-if="$slots.actions" align="center" class="planning-group-header-actions" gap="small">
       <slot name="actions" />
     </Flex>
   </CardHeader>

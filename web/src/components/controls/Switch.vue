@@ -31,24 +31,24 @@ const { describedBy, showsHint } = useDescribedBy({ hintId, hasHint, errorId, is
 
 <template>
   <Flex
-    direction="column"
-    align="start"
-    gap="none"
     :class="['switch', { 'switch-disabled': props.disabled }]"
+    align="start"
+    direction="column"
+    gap="none"
     v-bind="rootAttrs"
   >
     <ControlSelection
       v-model="model"
-      type="checkbox"
-      role="switch"
-      :disabled="props.disabled"
-      :aria-invalid="isInvalid ? 'true' : undefined"
       :aria-describedby="describedBy"
+      :aria-invalid="isInvalid ? 'true' : undefined"
+      :disabled="props.disabled"
+      role="switch"
+      type="checkbox"
       v-bind="elementAttrs"
     >
       <template #visual="{ checked }">
-        <Sheet tag="span" border border-color="strong" rounded="pill" class="switch-track">
-          <Sheet tag="span" rounded="pill" :class="['switch-thumb', { 'switch-thumb-checked': checked }]" />
+        <Sheet border border-color="strong" class="switch-track" rounded="pill" tag="span">
+          <Sheet :class="['switch-thumb', { 'switch-thumb-checked': checked }]" rounded="pill" tag="span" />
         </Sheet>
       </template>
       {{ props.label }}

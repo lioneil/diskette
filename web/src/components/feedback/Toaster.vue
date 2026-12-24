@@ -11,23 +11,23 @@ const { toasts, pause, resume, perform } = useToast();
 </script>
 
 <template>
-  <Flex direction="column" align="center" gap="small" class="toaster" role="status" aria-live="polite">
+  <Flex align="center" aria-live="polite" class="toaster" direction="column" gap="small" role="status">
     <Sheet
       v-for="t in toasts"
       :key="t.id"
+      :class="['toaster-toast', { 'toaster-toast-leaving': t.leaving }]"
       border
       border-color="strong"
-      rounded="small"
       elevation="toast"
-      :class="['toaster-toast', { 'toaster-toast-leaving': t.leaving }]"
-      @pointerenter="pause(t.id, 'pointer')"
-      @pointerleave="resume(t.id, 'pointer')"
+      rounded="small"
       @focusin="pause(t.id, 'focus')"
       @focusout="resume(t.id, 'focus')"
+      @pointerenter="pause(t.id, 'pointer')"
+      @pointerleave="resume(t.id, 'pointer')"
     >
-      <Flex align="center" gap="default" :data-color="t.kind" class="toaster-row">
+      <Flex :data-color="t.kind" align="center" class="toaster-row" gap="default">
         <IconCheck v-if="t.kind === 'success'" size="large" /><IconInfo v-else size="large" />
-        <Block tag="span" class="toaster-message">{{ t.message }}</Block>
+        <Block class="toaster-message" tag="span">{{ t.message }}</Block>
         <Button v-if="t.action" class="toaster-action" @click="perform(t.id)">{{ t.action.label }}</Button>
       </Flex>
     </Sheet>

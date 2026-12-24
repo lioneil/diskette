@@ -79,79 +79,79 @@ defineExpose({ openField });
   <Sheet
     ref="rootBox"
     :border="props.variant === 'solid'"
+    :class="['ticket-meta', { 'ticket-meta-plain': props.variant === 'plain' }]"
     :rounded="props.variant === 'plain' ? 'none' : 'small'"
     :variant="props.variant"
+    aria-label="Ticket fields"
     bg-color="surface"
     role="group"
-    aria-label="Ticket fields"
-    :class="['ticket-meta', { 'ticket-meta-plain': props.variant === 'plain' }]"
     @focusout="flushStep"
   >
     <Flex direction="column" gap="small">
       <TicketMetaList :columns="columns">
-        <DescriptionItem term="Status" muted>
-          <TicketStatus :ticket="ticket" :writes="writes" flush block />
+        <DescriptionItem muted term="Status">
+          <TicketStatus :ticket="ticket" :writes="writes" block flush />
         </DescriptionItem>
-        <DescriptionItem term="Priority" muted>
+        <DescriptionItem muted term="Priority">
           <FieldChip
-            field="priority"
-            variant="ghost"
-            flush
-            block
-            shortcut="P"
             :aria-label="names.priority"
             :items="canWrite ? menus.priority : null"
             :read-only="!canWrite"
+            block
+            field="priority"
+            flush
+            shortcut="P"
+            variant="ghost"
             @pick="pick('priority', $event)"
             @step="step('priority', $event)"
           >
             <template v-if="ticket.priority" #prepend><PriorityMark :level="prio" /></template>
             <strong v-if="ticket.priority" class="ticket-meta-priority">{{ ticket.priority }}</strong>
-            <Block v-else tag="span" class="ticket-meta-placeholder">No priority</Block>
+            <Block v-else class="ticket-meta-placeholder" tag="span">No priority</Block>
           </FieldChip>
         </DescriptionItem>
-        <DescriptionItem term="Assignee" muted>
+        <DescriptionItem muted term="Assignee">
           <FieldChip
-            field="assignee"
-            variant="ghost"
-            flush
-            block
-            shortcut="A"
             :aria-label="names.assignee"
             :items="canWrite ? menus.assignee : null"
-            searchable
-            search-aria-label="Search assignees"
             :read-only="!canWrite"
+            block
+            field="assignee"
+            flush
+            search-aria-label="Search assignees"
+            searchable
+            shortcut="A"
+            variant="ghost"
             @pick="pick('assignee', $event)"
             @step="step('assignee', $event)"
           >
             <template #prepend>
               <Avatar v-if="ticket.assignee" :handle="ticket.assignee" size="small" />
-              <Avatar v-else nobody title="Unassigned" size="small" />
+              <Avatar v-else nobody size="small" title="Unassigned" />
             </template>
             <template v-if="ticket.assignee">{{ ticket.assignee }}</template>
-            <Block v-else tag="span" class="ticket-meta-placeholder">Unassigned</Block>
+            <Block v-else class="ticket-meta-placeholder" tag="span">Unassigned</Block>
           </FieldChip>
         </DescriptionItem>
 
         <DescriptionItem v-for="c in chips" :key="c.field" :term="c.term" muted>
           <FieldChip
-            :color="c.color"
-            variant="ghost"
-            flush
-            block
-            :field="c.field"
             :aria-label="c.label"
-            :shortcut="c.field === 'labels' ? 'L' : null"
+            :color="c.color"
             :expanded="shown?.field === c.field"
+            :field="c.field"
             :read-only="!canWrite"
+            :shortcut="c.field === 'labels' ? 'L' : null"
+            block
+            flush
+            variant="ghost"
             @open="togglePop(c.field)"
           >
             <template v-if="c.field === 'due'" #prepend><IconCalendar size="small" /></template>
-            <Flex v-if="c.field === 'labels' && !c.empty" tag="span" inline wrap gap="x-small">
+            <Flex v-if="c.field === 'labels' && !c.empty" gap="x-small" inline tag="span" wrap>
               <LabelChip v-for="l in ticket.labels" :key="l" :text="l" />
             </Flex>
-            <Block v-else-if="c.empty" tag="span" class="ticket-meta-placeholder">{{ c.text }}</Block>
+            <Block v-else-if="c.empty" class="ticket-meta-placeholder" tag="span">{{ c.text }}</Block>
             <template v-else>{{ c.text }}</template>
           </FieldChip>
         </DescriptionItem>
@@ -159,7 +159,7 @@ defineExpose({ openField });
 
       <template v-if="stamps.length">
         <Divider />
-        <TicketStamps :ticket="ticket" :columns="columns" />
+        <TicketStamps :columns="columns" :ticket="ticket" />
       </template>
     </Flex>
 
@@ -168,32 +168,32 @@ defineExpose({ openField });
         <Popover
           v-if="shown"
           ref="popBox"
-          open
-          class="ticket-meta-popover"
-          role="dialog"
           :aria-label="popName"
-          tabindex="-1"
-          :top="popPos.top"
           :left="popPos.left"
           :max-height="popPos.maxHeight"
+          :top="popPos.top"
+          class="ticket-meta-popover"
+          open
+          role="dialog"
+          tabindex="-1"
           @keydown="popKey"
         >
           <template v-if="shown.field === 'points'">
             <TextField
               v-model="draft.points"
-              label="Points"
-              type="number"
-              min="0"
-              step="1"
-              inputmode="numeric"
-              placeholder="No points"
+              :error-messages="pointsError"
               autocomplete="off"
               autofocus="select"
-              :error-messages="pointsError"
-              @commit="savePoints"
+              inputmode="numeric"
+              label="Points"
+              min="0"
+              placeholder="No points"
+              step="1"
+              type="number"
               @cancel="closePop(true)"
+              @commit="savePoints"
             />
-            <Flex justify="end" gap="small" class="ticket-meta-popover-actions">
+            <Flex class="ticket-meta-popover-actions" gap="small" justify="end">
               <Button @click="closePop(true)">Cancel</Button>
               <Button color="primary" variant="solid" @click="savePoints">Save</Button>
             </Flex>
@@ -202,17 +202,17 @@ defineExpose({ openField });
           <template v-else-if="shown.field === 'due'">
             <TextField
               v-model="draft.due"
+              autofocus="select"
+              hide-details
               label="Due date"
               type="date"
-              hide-details
-              autofocus="select"
-              @keydown="keyDue"
-              @pointerdown="pointerDue"
+              @cancel="closePop(true)"
               @change="changeDue"
               @commit="saveDue"
-              @cancel="closePop(true)"
+              @keydown="keyDue"
+              @pointerdown="pointerDue"
             />
-            <Flex justify="end" gap="small" class="ticket-meta-popover-actions">
+            <Flex class="ticket-meta-popover-actions" gap="small" justify="end">
               <Button :disabled="!ticket.due" @click="clearDue">Clear date</Button>
               <Button color="primary" variant="solid" @click="saveDue">Done</Button>
             </Flex>
@@ -220,21 +220,21 @@ defineExpose({ openField });
 
           <template v-else>
             <strong class="ticket-meta-popover-title">Labels</strong>
-            <Flex v-if="ticket.labels?.length" wrap align="center" gap="small">
+            <Flex v-if="ticket.labels?.length" align="center" gap="small" wrap>
               <LabelChip v-for="l in ticket.labels" :key="l" :text="l" closable @close="removeLabel(l)" />
             </Flex>
             <TextField
               v-model="draft.label"
-              placeholder="Add label"
-              hide-details
               aria-label="Add label"
               autocomplete="off"
-              spellcheck="false"
               autofocus
-              @commit="addLabel(draft.label)"
+              hide-details
+              placeholder="Add label"
+              spellcheck="false"
               @cancel="closePop(true)"
+              @commit="addLabel(draft.label)"
             />
-            <Flex justify="end" gap="small" class="ticket-meta-popover-actions">
+            <Flex class="ticket-meta-popover-actions" gap="small" justify="end">
               <Button color="primary" variant="solid" @click="closePop(true)">Done</Button>
             </Flex>
           </template>

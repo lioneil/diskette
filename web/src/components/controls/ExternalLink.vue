@@ -16,7 +16,7 @@ const props = defineProps({
 </script>
 
 <template>
-  <Flex tag="a" inline align="center" gap="x-small" :href="props.href" target="_blank" rel="noopener">
+  <Flex :href="props.href" align="center" gap="x-small" inline rel="noopener" tag="a" target="_blank">
     <slot /><VisuallyHidden> (opens in a new tab)</VisuallyHidden>
     <IconExternalLink v-if="props.icon" size="default" />
   </Flex>

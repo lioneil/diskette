@@ -63,10 +63,6 @@ const { cover, onError: onCoverError } = useTicketCover(() => props.ticket);
   <ListItem :data-code="ticket.code">
     <Sheet
       ref="card"
-      tag="router-link"
-      :to="`/board/${ticket.code}`"
-      border
-      rounded="small"
       :class="[
         'kanban-card',
         {
@@ -76,6 +72,10 @@ const { cover, onError: onCoverError } = useTicketCover(() => props.ticket);
         },
       ]"
       :data-card="ticket.code"
+      :to="`/board/${ticket.code}`"
+      border
+      rounded="small"
+      tag="router-link"
       v-bind="select.pressAttrs"
       @contextmenu="onContextmenu"
       @keydown="onKeydown"
@@ -86,54 +86,54 @@ const { cover, onError: onCoverError } = useTicketCover(() => props.ticket);
           v-if="cover"
           :src="cover"
           alt=""
-          loading="lazy"
-          draggable="false"
           class="kanban-card-cover"
+          draggable="false"
+          loading="lazy"
           @error="onCoverError"
         />
-        <Flex align="center" justify="space-between" gap="small" class="kanban-card-top">
-          <Flex tag="span" align="center" gap="small">
+        <Flex align="center" class="kanban-card-top" gap="small" justify="space-between">
+          <Flex align="center" gap="small" tag="span">
             <TypeGlyph :ticket-type="ticket.type" />
             <VisuallyHidden>{{ cap(ticket.type) }}</VisuallyHidden>
             {{ ticket.code }}
           </Flex>
-          <Badge v-if="ticket.points" aria-hidden="true" :title="pointsLabel">{{ ticket.points }}</Badge>
+          <Badge v-if="ticket.points" :title="pointsLabel" aria-hidden="true">{{ ticket.points }}</Badge>
           <VisuallyHidden v-if="ticket.points">{{ pointsLabel }}</VisuallyHidden>
         </Flex>
         <p class="kanban-card-title">{{ ticket.title }}</p>
-        <Flex v-if="ticket.labels?.length" wrap gap="x-small">
+        <Flex v-if="ticket.labels?.length" gap="x-small" wrap>
           <LabelChip v-for="l in ticket.labels" :key="l" :text="l" size="small" />
         </Flex>
-        <Flex align="center" justify="space-between" gap="default" class="kanban-card-meta">
-          <Flex tag="span" align="center" gap="default" class="kanban-card-stats">
+        <Flex align="center" class="kanban-card-meta" gap="default" justify="space-between">
+          <Flex align="center" class="kanban-card-stats" gap="default" tag="span">
             <PriorityMark :level="ticket.priority" :text="ticket.priority" />
             <Flex
               v-if="ticket.sprint && isUsingSprints && !sprint"
-              tag="span"
-              align="center"
-              gap="x-small"
               :title="ticket.sprint"
+              align="center"
               class="kanban-card-sprint"
+              gap="x-small"
+              tag="span"
             >
               <IconTimer size="small" />
-              <Block tag="span" class="kanban-card-sprint-name">{{ ticket.sprint }}</Block>
+              <Block class="kanban-card-sprint-name" tag="span">{{ ticket.sprint }}</Block>
             </Flex>
             <CountStat
               v-if="ticket.comment_count"
-              :count="ticket.comment_count"
               :aria-label="count(ticket.comment_count, 'comment')"
+              :count="ticket.comment_count"
             >
               <template #icon><IconMessageSquare size="small" /></template>
             </CountStat>
             <CountStat
               v-if="ticket.doc_count"
-              :count="ticket.doc_count"
               :aria-label="count(ticket.doc_count, 'document')"
+              :count="ticket.doc_count"
             >
               <template #icon><IconFileText size="small" /></template>
             </CountStat>
           </Flex>
-          <Avatar v-if="ticket.assignee" aria-hidden="true" :handle="ticket.assignee" />
+          <Avatar v-if="ticket.assignee" :handle="ticket.assignee" aria-hidden="true" />
           <VisuallyHidden v-if="ticket.assignee">assigned to {{ name }}</VisuallyHidden>
         </Flex>
         <VisuallyHidden v-if="select.isSelected.value">selected</VisuallyHidden>

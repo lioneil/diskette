@@ -25,28 +25,28 @@ const isTouch = useMediaQuery('(hover: none)');
 </script>
 
 <template>
-  <Flex align="center" gap="x-small" :class="['doc-section', { 'doc-section-selected': isOpen(doc.path) }]">
+  <Flex :class="['doc-section', { 'doc-section-selected': isOpen(doc.path) }]" align="center" gap="x-small">
     <Button
-      unstyled
-      class="doc-section-toggle"
-      :data-doc-path="doc.path"
       :active="isOpen(doc.path)"
-      :aria-label="`Read the ${doc.kind}, ${fileName}`"
       :aria-keyshortcuts="number <= 9 ? String(number) : undefined"
+      :aria-label="`Read the ${doc.kind}, ${fileName}`"
+      :data-doc-path="doc.path"
+      class="doc-section-toggle"
+      unstyled
       @click="toggle(doc.path)"
     >
-      <Flex tag="span" align="center" gap="small">
+      <Flex align="center" gap="small" tag="span">
         <component :is="icon" class="doc-section-icon" />
-        <Block tag="span" class="doc-section-kind">{{ kind }}</Block>
-        <Block tag="span" class="doc-section-file-name">{{ fileName }}</Block>
-        <Kbd v-if="number <= 9 && !isTouch" class="doc-section-number" aria-hidden="true">{{ number }}</Kbd>
+        <Block class="doc-section-kind" tag="span">{{ kind }}</Block>
+        <Block class="doc-section-file-name" tag="span">{{ fileName }}</Block>
+        <Kbd v-if="number <= 9 && !isTouch" aria-hidden="true" class="doc-section-number">{{ number }}</Kbd>
       </Flex>
     </Button>
     <CopyButton
-      class="doc-section-copy"
       :aria-label="`Copy the path of ${fileName}`"
-      title="Copy path"
       :copy="copyPath"
+      class="doc-section-copy"
+      title="Copy path"
     />
   </Flex>
 </template>

@@ -34,20 +34,20 @@ const { count } = useFormat();
 <template>
   <ListItem>
     <Button
-      unstyled
-      class="epic-ticket-row-button"
-      :tabindex="props.tabbable ? 0 : -1"
       :data-epic-ticket="props.ticket.code"
+      :tabindex="props.tabbable ? 0 : -1"
+      class="epic-ticket-row-button"
+      unstyled
       @click="emit('open', props.ticket.code)"
     >
       <TypeGlyph :ticket-type="props.ticket.type" class="epic-ticket-row-glyph" />
-      <Block tag="span" class="epic-ticket-row-code">{{ props.ticket.code }}</Block>
-      <Block tag="span" class="epic-ticket-row-title">{{ props.ticket.title }}</Block>
-      <Block tag="span" class="epic-ticket-row-column">
+      <Block class="epic-ticket-row-code" tag="span">{{ props.ticket.code }}</Block>
+      <Block class="epic-ticket-row-title" tag="span">{{ props.ticket.title }}</Block>
+      <Block class="epic-ticket-row-column" tag="span">
         <StatusDot :bg-color="columnDot(props.ticket.column)" />
         {{ columnTitle(props.ticket.column) }}
       </Block>
-      <Block tag="span" class="epic-ticket-row-points">
+      <Block class="epic-ticket-row-points" tag="span">
         <Badge v-if="props.ticket.points" :title="count(props.ticket.points, 'point')">{{ props.ticket.points }}</Badge>
       </Block>
     </Button>

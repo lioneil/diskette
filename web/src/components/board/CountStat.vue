@@ -16,9 +16,9 @@ defineProps({
 </script>
 
 <template>
-  <Flex tag="span" inline align="center" gap="x-small" class="count-stat" :title="ariaLabel">
+  <Flex :title="ariaLabel" align="center" class="count-stat" gap="x-small" inline tag="span">
     <slot name="icon" />
-    <Block tag="span" aria-hidden="true">{{ count }}</Block>
+    <Block aria-hidden="true" tag="span">{{ count }}</Block>
     <VisuallyHidden>{{ ariaLabel }}</VisuallyHidden>
   </Flex>
 </template>

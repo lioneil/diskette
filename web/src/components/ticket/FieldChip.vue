@@ -80,19 +80,19 @@ const chipClass = computed(() => ['field-chip', variantClass.value]);
   <Flex
     v-if="readOnly && !to"
     v-bind="{ ...$attrs, ...colorAttrs }"
-    tag="span"
-    :inline="!props.block"
-    align="center"
     :class="[
       chipClass,
       'field-chip-static',
       { 'field-chip-prepended': $slots.prepend, 'field-chip-flush': props.flush, 'field-chip-block': props.block },
     ]"
-    :title="ariaLabel"
     :data-field="field"
+    :inline="!props.block"
+    :title="ariaLabel"
+    align="center"
+    tag="span"
   >
     <VisuallyHidden>{{ ariaLabel }}</VisuallyHidden>
-    <Block tag="span" class="field-chip-shown" aria-hidden="true">
+    <Block aria-hidden="true" class="field-chip-shown" tag="span">
       <FieldChipContent>
         <template v-if="$slots.prepend" #prepend><slot name="prepend" /></template>
         <slot />
@@ -101,15 +101,15 @@ const chipClass = computed(() => ['field-chip', variantClass.value]);
   </Flex>
   <DropMenu
     v-else-if="items && !to"
-    :items="items"
     :item-title="itemTitle"
     :item-value="itemValue"
-    :searchable="searchable"
-    :search-aria-label="searchAriaLabel"
-    :role="role"
+    :items="items"
     :keep-open="false"
     :name="name"
     :open-on-arrow="openOnArrow"
+    :role="role"
+    :search-aria-label="searchAriaLabel"
+    :searchable="searchable"
     @pick="emit('pick', $event)"
     @step="emit('step', $event)"
   >
@@ -117,18 +117,18 @@ const chipClass = computed(() => ['field-chip', variantClass.value]);
       <Button
         ref="trigger"
         v-bind="$attrs"
-        unstyled
-        :color="color"
+        :aria-expanded="shown"
+        :aria-keyshortcuts="shortcut || undefined"
+        :aria-label="ariaLabel"
         :class="[
           chipClass,
           { 'field-chip-prepended': $slots.prepend, 'field-chip-flush': props.flush, 'field-chip-block': props.block },
         ]"
+        :color="color"
         :data-field="field"
-        aria-haspopup="menu"
-        :aria-expanded="shown"
-        :aria-keyshortcuts="shortcut || undefined"
-        :aria-label="ariaLabel"
         :title="tip"
+        aria-haspopup="menu"
+        unstyled
         @click="toggle"
         @keydown="keys"
       >
@@ -144,15 +144,15 @@ const chipClass = computed(() => ['field-chip', variantClass.value]);
   <Button
     v-else-if="to"
     v-bind="$attrs"
-    unstyled
-    :color="color"
-    :to="to"
     :class="[
       chipClass,
       { 'field-chip-prepended': $slots.prepend, 'field-chip-flush': props.flush, 'field-chip-block': props.block },
     ]"
+    :color="color"
     :data-field="field"
     :title="ariaLabel"
+    :to="to"
+    unstyled
   >
     <VisuallyHidden>{{ opens }}</VisuallyHidden>
     <FieldChipContent>
@@ -164,18 +164,18 @@ const chipClass = computed(() => ['field-chip', variantClass.value]);
     v-else
     ref="trigger"
     v-bind="$attrs"
-    unstyled
-    :color="color"
+    :aria-expanded="expanded"
+    :aria-keyshortcuts="shortcut || undefined"
+    :aria-label="ariaLabel"
     :class="[
       chipClass,
       { 'field-chip-prepended': $slots.prepend, 'field-chip-flush': props.flush, 'field-chip-block': props.block },
     ]"
+    :color="color"
     :data-field="field"
-    aria-haspopup="dialog"
-    :aria-expanded="expanded"
-    :aria-keyshortcuts="shortcut || undefined"
-    :aria-label="ariaLabel"
     :title="tip"
+    aria-haspopup="dialog"
+    unstyled
     @click="emit('open')"
   >
     <FieldChipContent>

@@ -35,10 +35,10 @@ const current = computed(() => (props.active && props.to !== undefined ? 'page' 
     :aria-disabled="props.disabled ? 'true' : undefined"
     :class="['nav-row', { 'nav-row-active': props.active, 'nav-row-disabled': props.disabled }]"
   >
-    <Flex tag="span" align="center" gap="small">
+    <Flex align="center" gap="small" tag="span">
       <slot name="icon" />
-      <Block tag="span" class="nav-row-label"><slot /></Block>
-      <Block v-if="props.count !== undefined" tag="span" class="nav-row-count">{{ props.count }}</Block>
+      <Block class="nav-row-label" tag="span"><slot /></Block>
+      <Block v-if="props.count !== undefined" class="nav-row-count" tag="span">{{ props.count }}</Block>
     </Flex>
   </component>
 </template>

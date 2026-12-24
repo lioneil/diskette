@@ -24,13 +24,13 @@ const { isCopied, onClick } = useCopyFeedback(() => props.copy());
 
 <template>
   <Button
-    icon
+    :class="{ 'copy-button-copied': isCopied }"
     :size="props.size"
     class="copy-button"
-    :class="{ 'copy-button-copied': isCopied }"
+    icon
     @click.prevent.stop="onClick"
   >
-    <Transition name="copy-button" mode="out-in">
+    <Transition mode="out-in" name="copy-button">
       <IconCheck v-if="isCopied" key="check" :size="iconSize" />
       <component :is="icon" v-else key="icon" :size="iconSize" />
     </Transition>

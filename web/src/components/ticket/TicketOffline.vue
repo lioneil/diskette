@@ -6,7 +6,7 @@ import IllustrationPlug from '@/components/illustrations/IllustrationPlug.vue';
 </script>
 
 <template>
-  <Flex direction="column" align="center" justify="center" gap="small" role="status" class="ticket-offline">
+  <Flex align="center" class="ticket-offline" direction="column" gap="small" justify="center" role="status">
     <IllustrationPlug class="ticket-offline-art" />
     <p class="ticket-offline-title">Cannot open ticket</p>
     <p class="ticket-offline-text">The Diskette server is offline. This ticket opens again once it's back.</p>

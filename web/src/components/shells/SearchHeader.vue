@@ -49,12 +49,12 @@ defineExpose({ open });
 <template>
   <Grid
     ref="header"
-    gap="none"
-    class="search-header"
-    :data-open="isOpen || undefined"
     :data-closing="isClosing || undefined"
+    :data-open="isOpen || undefined"
+    class="search-header"
+    gap="none"
   >
-    <Flex align="center" gap="small" :wrap="props.wrap" class="search-header-closed">
+    <Flex :wrap="props.wrap" align="center" class="search-header-closed" gap="small">
       <slot />
       <Block class="search-header-spacer" />
       <SearchHeaderButton
@@ -71,8 +71,8 @@ defineExpose({ open });
       ref="field"
       v-model="model"
       :aria-label="props.ariaLabel"
-      :placeholder="props.placeholder || props.ariaLabel"
       :closing="isClosing"
+      :placeholder="props.placeholder || props.ariaLabel"
       @close="close"
     />
   </Grid>

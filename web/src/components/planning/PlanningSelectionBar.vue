@@ -50,44 +50,44 @@ const {
 </script>
 
 <template>
-  <SelectionBar v-if="canWrite" aria-label="Selected tickets" :active="count > 0 || isBusy" :text="countText">
-    <SelectionBarAction v-if="!isPhone" text="Select all" :disabled="isBusy || allSelected" @click="selectAll">
+  <SelectionBar v-if="canWrite" :active="count > 0 || isBusy" :text="countText" aria-label="Selected tickets">
+    <SelectionBarAction v-if="!isPhone" :disabled="isBusy || allSelected" text="Select all" @click="selectAll">
       <template #icon><IconListChecks size="default" /></template>
     </SelectionBarAction>
     <Divider v-if="!isPhone" vertical />
     <SelectionBarMenu
-      text="Move to sprint"
-      aria-label="Move to sprint"
-      :items="targets()"
       :disabled="isBusy"
+      :items="targets()"
+      aria-label="Move to sprint"
+      text="Move to sprint"
       @pick="onPickTarget"
     >
       <template #icon><IconTimer size="default" /></template>
     </SelectionBarMenu>
     <SelectionBarAction
       v-if="!isPhone"
-      text="Move to the top"
       :disabled="isBusy || !canReorder"
       :title="topTitle"
+      text="Move to the top"
       @click="toEdge('top')"
     >
       <template #icon><IconArrowUpToLine size="default" /></template>
     </SelectionBarAction>
     <SelectionBarAction
       v-if="!isPhone"
-      text="Move to the bottom"
       :disabled="isBusy || !canReorder"
       :title="bottomTitle"
+      text="Move to the bottom"
       @click="toEdge('bottom')"
     >
       <template #icon><IconArrowDownToLine size="default" /></template>
     </SelectionBarAction>
     <Divider v-if="!isPhone" vertical />
     <SelectionBarMenu
-      text="Priority"
       :aria-label="priorityLabel"
-      :items="priorityItems()"
       :disabled="isBusy"
+      :items="priorityItems()"
+      text="Priority"
       @pick="onPickField"
     >
       <template #icon><IconSignal size="default" /></template>
@@ -95,26 +95,26 @@ const {
     </SelectionBarMenu>
     <SelectionBarMenu
       v-if="!isPhone"
-      text="Assignee"
       :aria-label="assigneeLabel"
-      :items="assigneeItems()"
       :disabled="isBusy"
+      :items="assigneeItems()"
+      text="Assignee"
       @pick="onPickField"
     >
       <template #icon><IconUser size="default" /></template>
     </SelectionBarMenu>
     <SelectionBarMenu
-      text="More actions"
-      icon-only
-      aria-label="More actions"
-      :items="moreItems()"
       :disabled="isBusy"
+      :items="moreItems()"
+      aria-label="More actions"
+      icon-only
+      text="More actions"
       @pick="onPickMore"
     >
       <template #icon><IconEllipsis size="default" /></template>
     </SelectionBarMenu>
     <Divider vertical />
-    <SelectionBarAction text="Clear selection" icon-only :disabled="isBusy" @click="clear">
+    <SelectionBarAction :disabled="isBusy" icon-only text="Clear selection" @click="clear">
       <template #icon><IconX size="default" /></template>
     </SelectionBarAction>
   </SelectionBar>

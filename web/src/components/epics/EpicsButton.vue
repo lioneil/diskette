@@ -23,16 +23,16 @@ const emit = defineEmits(['click']);
 
 <template>
   <Button
-    size="small"
-    variant="outline"
-    class="epics-button"
-    data-epics-button
-    aria-haspopup="dialog"
     :aria-expanded="open"
     :disabled="disabled"
+    aria-haspopup="dialog"
+    class="epics-button"
+    data-epics-button
+    size="small"
+    variant="outline"
     @click="emit('click')"
   >
-    <IconZap size="default" class="epics-button-mark" />
+    <IconZap class="epics-button-mark" size="default" />
     Epics
   </Button>
 </template>

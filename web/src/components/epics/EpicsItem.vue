@@ -45,33 +45,33 @@ const { onContextmenu, onKeydown } = useEpicsGestures(() => props.epic.code, emi
 
 <template>
   <ListItem
-    :data-epic-item="epic.code"
     :class="['epics-item', { 'epics-item-open': menuOpen }]"
+    :data-epic-item="epic.code"
     @contextmenu="onContextmenu"
     @keydown="onKeydown"
   >
     <Button
-      unstyled
-      class="epics-item-button"
-      :tabindex="tabbable ? 0 : -1"
       :data-epic="epic.code"
+      :tabindex="tabbable ? 0 : -1"
+      class="epics-item-button"
+      unstyled
       @click="emit('open', epic.code)"
     >
-      <Flex tag="span" align="center" gap="small">
+      <Flex align="center" gap="small" tag="span">
         <TypeGlyph ticket-type="epic" />
-        <Block tag="span" class="epics-item-code">{{ epic.code }}</Block>
+        <Block class="epics-item-code" tag="span">{{ epic.code }}</Block>
       </Flex>
-      <Block tag="span" class="epics-item-title">{{ epic.title }}</Block>
-      <ProgressBar :model-value="p.percent" color="success" aria-hidden="true" />
+      <Block class="epics-item-title" tag="span">{{ epic.title }}</Block>
+      <ProgressBar :model-value="p.percent" aria-hidden="true" color="success" />
       <EpicCounts :progress="p" />
     </Button>
     <OverflowButton
       ref="more"
-      size="small"
-      class="epics-item-actions"
       :aria-label="`Actions for ${epic.code}`"
       :expanded="menuOpen"
       :tabindex="tabbable ? 0 : -1"
+      class="epics-item-actions"
+      size="small"
       @click="emit('toggle-menu', epic.code, $event.currentTarget)"
     />
   </ListItem>

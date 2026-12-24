@@ -28,15 +28,15 @@ const newerVersion = computed(() => meta.value?.newer_version ?? '');
 <template>
   <Teleport to="body">
     <FadeTransition>
-      <Modal v-if="isOpen" title="About Diskette" autofocus-close @close="close">
+      <Modal v-if="isOpen" autofocus-close title="About Diskette" @close="close">
         <ModalBody>
-          <Flex direction="column" align="center" gap="default" class="about-modal-body">
+          <Flex align="center" class="about-modal-body" direction="column" gap="default">
             <IllustrationDiskette class="about-modal-logo" />
-            <Block tag="h3" class="about-modal-name">Diskette</Block>
-            <Block tag="p" class="about-modal-description">
+            <Block class="about-modal-name" tag="h3">Diskette</Block>
+            <Block class="about-modal-description" tag="p">
               A local-first issue tracker that keeps its tickets as markdown files in your git repo.
             </Block>
-            <DescriptionList columns="auto auto" class="about-modal-facts">
+            <DescriptionList class="about-modal-facts" columns="auto auto">
               <template v-if="version">
                 <DescriptionTerm muted>Version</DescriptionTerm>
                 <DescriptionDetails>

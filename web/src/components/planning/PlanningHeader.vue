@@ -45,31 +45,31 @@ const isPhone = useMediaQuery('(max-width: 760px)');
   <PageHeader sticky wrap>
     <SearchHeader
       v-model="text"
-      data-planning-search
+      :hide-button="props.state !== 'ready'"
       aria-label="Filter by code or title"
+      data-planning-search
       shortcut="/"
       wrap
-      :hide-button="props.state !== 'ready'"
     >
       <PageHeaderTitle>Planning</PageHeaderTitle>
       <template #append>
         <PlanningToolbar
-          class="planning-header-toolbar"
           :disabled="props.state === 'empty' || props.state === 'error'"
+          class="planning-header-toolbar"
         />
-        <EpicsButton :open="props.epicsOpen" :disabled="props.state === 'error'" @click="emit('epics')" />
+        <EpicsButton :disabled="props.state === 'error'" :open="props.epicsOpen" @click="emit('epics')" />
         <Block aria-hidden="true" class="planning-header-break" />
         <Button
           v-if="canWrite"
+          aria-keyshortcuts="N"
           class="planning-header-plan"
           color="primary"
           variant="solid"
-          aria-keyshortcuts="N"
           @click="planSprint()"
         >
           <IconPlus size="default" />
           Plan a sprint
-          <Kbd v-if="!isPhone" inverse aria-hidden="true" class="planning-header-key">N</Kbd>
+          <Kbd v-if="!isPhone" aria-hidden="true" class="planning-header-key" inverse>N</Kbd>
         </Button>
       </template>
     </SearchHeader>

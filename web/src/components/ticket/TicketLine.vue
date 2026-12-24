@@ -15,12 +15,12 @@ const props = defineProps({
 </script>
 
 <template>
-  <Flex tag="span" align="center" gap="small" class="ticket-line">
+  <Flex align="center" class="ticket-line" gap="small" tag="span">
     <TypeGlyph v-if="props.ticket.type" :ticket-type="props.ticket.type" />
-    <Block tag="span" class="ticket-line-code"
+    <Block class="ticket-line-code" tag="span"
       ><slot name="code">{{ props.ticket.code }}</slot></Block
     >
-    <Block tag="span" class="ticket-line-title"
+    <Block class="ticket-line-title" tag="span"
       ><slot name="title">{{ props.ticket.title }}</slot></Block
     >
     <slot name="end" />

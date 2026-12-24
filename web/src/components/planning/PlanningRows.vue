@@ -50,22 +50,22 @@ usePlanningSortable(useComponentElement(rowsList), () => props.draggable);
 </script>
 
 <template>
-  <List :id="id" ref="rowsList" class="planning-rows" :data-group="group">
+  <List :id="id" ref="rowsList" :data-group="group" class="planning-rows">
     <ListItem
       v-for="entry in entries"
       :key="entry.key"
+      :aria-hidden="entry.row ? undefined : 'true'"
       :data-code="entry.row?.value"
       :data-column="entry.row?.raw.column"
-      :aria-hidden="entry.row ? undefined : 'true'"
     >
       <PlanningDoneDivider v-if="!entry.row" :count="rows.length - doneFrom" />
       <PlanningRow
         v-else
-        :ticket="entry.row.raw"
-        :list="list"
         :handle="handle"
-        :tabbable="isTabbable(list, entry.row.value)"
+        :list="list"
         :selectable="canSelect && list === 'main'"
+        :tabbable="isTabbable(list, entry.row.value)"
+        :ticket="entry.row.raw"
       />
     </ListItem>
     <ListItem v-if="!rows.length" class="planning-rows-empty">

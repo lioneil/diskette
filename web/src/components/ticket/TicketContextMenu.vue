@@ -16,10 +16,10 @@ const { items, pick, current, menuLabel } = useTicketContextMenu(menu);
 <template>
   <DropMenu
     ref="menu"
-    :items="items(current)"
     :aria-label="current ? menuLabel(current) : undefined"
-    role="menuitem"
+    :items="items(current)"
     :keep-open="false"
+    role="menuitem"
     @pick="pick"
   >
     <template #priority="{ item }"><PriorityMark :level="item.prio" /></template>

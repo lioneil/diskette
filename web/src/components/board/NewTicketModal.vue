@@ -63,56 +63,56 @@ const rows = computed(() => [
 <template>
   <Teleport to="body">
     <FadeTransition>
-      <Modal v-if="isOpen" :title="title" :max-width="440" @close="close">
+      <Modal v-if="isOpen" :max-width="440" :title="title" @close="close">
         <ModalBody tag="form" @submit.prevent="submit">
           <Flex direction="column">
             <TextField
               v-model="form.title"
-              label="Title"
-              required
               :error-messages="error"
               autocomplete="off"
               autofocus
+              label="Title"
+              required
               @commit="submit"
             />
             <Grid
               v-for="(row, i) in rows"
               :key="i"
               :columns="row.length === 1 ? 1 : 2"
-              phone-template="1fr"
               gap="default"
+              phone-template="1fr"
             >
               <template v-for="s in row" :key="s.field">
                 <TextField
                   v-if="s.field === 'points'"
                   v-model="form.points"
-                  label="Points"
-                  type="number"
-                  min="0"
-                  step="1"
-                  inputmode="numeric"
-                  placeholder="None"
-                  autocomplete="off"
                   :error-messages="pointsError"
+                  autocomplete="off"
+                  inputmode="numeric"
+                  label="Points"
+                  min="0"
+                  placeholder="None"
+                  step="1"
+                  type="number"
                   @commit="submit"
                 />
                 <SelectField
                   v-else
                   :id="`nt-${s.field}-value`"
+                  :disabled="isDisabled(s.field)"
+                  :items="menus[s.field]"
                   :label="s.label"
                   :name="s.label"
-                  :items="menus[s.field]"
-                  :searchable="!!s.search"
                   :search-aria-label="s.search"
+                  :searchable="!!s.search"
                   :value="chosen(s.field)"
-                  :disabled="isDisabled(s.field)"
                   @pick="pick(s.field, $event)"
                   @step="pick(s.field, $event)"
                 >
                   <template #prepend>
                     <StatusDot v-if="s.field === 'lane'" :bg-color="columnDot(column)" />
                     <PriorityMark v-else-if="s.field === 'priority'" :level="form.priority" />
-                    <TypeGlyph v-else-if="s.field === 'parent'" ticket-type="epic" :disabled="!form.parent" />
+                    <TypeGlyph v-else-if="s.field === 'parent'" :disabled="!form.parent" ticket-type="epic" />
                   </template>
                   <template #type="{ item }"><TypeGlyph :ticket-type="item.type" /></template>
                   <template #priority="{ item }"><PriorityMark :level="item.prio" /></template>
@@ -123,7 +123,7 @@ const rows = computed(() => [
         </ModalBody>
         <ModalFooter>
           <Button @click="close">Cancel</Button>
-          <Button color="primary" variant="solid" :disabled="isBusy" @click="submit">Create</Button>
+          <Button :disabled="isBusy" color="primary" variant="solid" @click="submit">Create</Button>
         </ModalFooter>
       </Modal>
     </FadeTransition>

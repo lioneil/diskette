@@ -18,10 +18,10 @@ const { isUsingSprints, setUsingSprints } = useSprintsSetting();
     </template>
     <SettingsCard title="Sprints">
       <Switch
-        :model-value="isUsingSprints"
-        label="Use sprints"
-        hint="View and manage the sprints for the tickets."
         :disabled="!canWrite"
+        :model-value="isUsingSprints"
+        hint="View and manage the sprints for the tickets."
+        label="Use sprints"
         @update:model-value="setUsingSprints"
       />
     </SettingsCard>

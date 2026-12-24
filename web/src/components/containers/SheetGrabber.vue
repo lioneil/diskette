@@ -1,5 +1,5 @@
 <template>
-  <span class="sheet-grabber" aria-hidden="true" />
+  <span aria-hidden="true" class="sheet-grabber" />
 </template>
 
 <style scoped>

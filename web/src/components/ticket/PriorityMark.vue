@@ -28,12 +28,12 @@ const { icon, tone } = usePriorityMark(() => props.level);
 <template>
   <Flex
     v-if="icon"
-    tag="span"
-    inline
-    align="center"
-    gap="x-small"
-    data-component="PriorityMark"
     :class="TONE_CLASS[tone]"
+    align="center"
+    data-component="PriorityMark"
+    gap="x-small"
+    inline
+    tag="span"
   >
     <component :is="icon" class="priority-mark-icon" />
     <small v-if="text" class="priority-mark-label">{{ text }}</small>

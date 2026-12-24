@@ -63,8 +63,8 @@ const { press, onKeydown } = useSearchInput(
       variantClass,
       { 'search-input-disabled': props.disabled },
     ]"
-    :disabled="props.disabled"
     :color="props.color"
+    :disabled="props.disabled"
     :variant="props.variant"
   >
     <template #prepend
@@ -74,29 +74,29 @@ const { press, onKeydown } = useSearchInput(
       ref="input"
       v-model="model"
       v-autofocus="props.autofocus"
-      class="search-input-field"
-      :placeholder="props.placeholder"
       :disabled="props.disabled"
+      :placeholder="props.placeholder"
       autocomplete="off"
+      class="search-input-field"
       v-bind="elementAttrs"
       @keydown="onKeydown"
     />
     <template v-if="(props.clearable && (model || props.persistentClear)) || props.shortcut" #append>
       <Button
         v-if="props.clearable && (model || props.persistentClear)"
+        :disabled="props.disabled"
+        aria-label="Clear search"
+        class="search-input-clear"
         icon
         size="x-small"
-        class="search-input-clear"
         title="Clear search"
-        aria-label="Clear search"
-        :disabled="props.disabled"
-        @mousedown.prevent
         @click="press"
+        @mousedown.prevent
       >
         <IconX v-if="props.size === 'large'" />
         <IconX v-else size="small" />
       </Button>
-      <Kbd v-else class="search-input-shortcut" aria-hidden="true">/</Kbd>
+      <Kbd v-else aria-hidden="true" class="search-input-shortcut">/</Kbd>
     </template>
   </ControlField>
 </template>

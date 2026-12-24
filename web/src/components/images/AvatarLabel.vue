@@ -16,9 +16,9 @@ const props = defineProps({
 </script>
 
 <template>
-  <Flex align="center" :gap="props.size === 'small' ? 'small' : 'default'">
+  <Flex :gap="props.size === 'small' ? 'small' : 'default'" align="center">
     <Avatar :handle="props.handle" :size="props.size" />
-    <Flex direction="column" gap="none" class="avatar-label-text">
+    <Flex class="avatar-label-text" direction="column" gap="none">
       <strong v-if="props.handle" :class="{ 'avatar-label-handle-large': props.size === 'large' }">
         {{ props.handle }}
       </strong>

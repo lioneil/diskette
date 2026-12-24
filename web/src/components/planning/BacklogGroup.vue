@@ -33,21 +33,21 @@ const tally = computed(() => shownTally(backlog, rows.value));
 </script>
 
 <template>
-  <Card tag="article" class="backlog-group" :data-group="backlog.code" :aria-labelledby="`${id}-name`">
+  <Card :aria-labelledby="`${id}-name`" :data-group="backlog.code" class="backlog-group" tag="article">
     <PlanningGroupHeader
       :id="`${id}-name`"
-      title="Backlog"
       :collapsed="collapsed"
       :controls="`${id}-rows`"
+      title="Backlog"
       toggle-aria-label="Tickets of the Backlog"
       @toggle="toggle(backlog)"
     >
       <template #sub>
-        <Block tag="span" :class="{ 'backlog-group-would': tally.would }">{{ tally.text }}</Block>
+        <Block :class="{ 'backlog-group-would': tally.would }" tag="span">{{ tally.text }}</Block>
         <PlanningMatch :group="backlog" />
       </template>
       <template v-if="canWrite" #actions>
-        <Button icon aria-label="New ticket in the Backlog" title="New ticket" @click="newTicketIn('')">
+        <Button aria-label="New ticket in the Backlog" icon title="New ticket" @click="newTicketIn('')">
           <IconPlus size="default" />
         </Button>
       </template>
@@ -56,12 +56,12 @@ const tally = computed(() => shownTally(backlog, rows.value));
     <PlanningRows
       v-if="!collapsed"
       :id="`${id}-rows`"
-      :items="shownRows"
-      :handle="canWrite"
-      :group="backlog.code"
-      draggable
       :done-from="doneFrom(shownRows)"
       :empty="isFiltering && rows.length ? 'No tickets match' : 'No tickets.'"
+      :group="backlog.code"
+      :handle="canWrite"
+      :items="shownRows"
+      draggable
     />
   </Card>
 </template>

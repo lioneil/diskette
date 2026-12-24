@@ -28,13 +28,13 @@ defineOptions({ inheritAttrs: false });
 <template>
   <label class="control-selection" v-bind="rootAttrs">
     <input
-      class="control-selection-input"
-      :type="props.type"
       :checked="isChecked"
+      :type="props.type"
+      class="control-selection-input"
       v-bind="elementAttrs"
       @change="select(/** @type {HTMLInputElement} */ ($event.target).checked)"
     />
-    <span class="control-selection-visual"><slot name="visual" :checked="isChecked" /></span>
+    <span class="control-selection-visual"><slot :checked="isChecked" name="visual" /></span>
     <span class="control-selection-label"><slot /></span>
   </label>
 </template>

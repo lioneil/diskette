@@ -9,7 +9,7 @@ const props = defineProps({
 </script>
 
 <template>
-  <fieldset class="control-group" :disabled="props.disabled">
+  <fieldset :disabled="props.disabled" class="control-group">
     <legend class="control-group-legend">{{ props.legend }}</legend>
     <slot />
   </fieldset>

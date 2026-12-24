@@ -114,46 +114,46 @@ defineExpose({ focusRow });
 <template>
   <Card ref="card" :class="['data-table', { 'data-table-stacked': isStacked }]" v-bind="rootAttrs">
     <PlainTable
-      :class="['data-table-table', { 'data-table-table-fixed': isFixed }]"
-      :caption="props.caption"
-      hide-caption
-      :role="isStacked ? 'table' : undefined"
       :aria-busy="props.loading || undefined"
+      :caption="props.caption"
+      :class="['data-table-table', { 'data-table-table-fixed': isFixed }]"
+      :role="isStacked ? 'table' : undefined"
+      hide-caption
       v-bind="elementAttrs"
     >
-      <TableHead class="data-table-heading" :visually-hidden="isStacked" :role="isStacked ? 'rowgroup' : undefined">
+      <TableHead :role="isStacked ? 'rowgroup' : undefined" :visually-hidden="isStacked" class="data-table-heading">
         <TableRow :role="isStacked ? 'row' : undefined">
           <TableCell
             v-for="header in cells"
             :key="header.key"
+            :aria-sort="ariaSort(header.key, header.sortable)"
+            :class="['data-table-heading-cell', { 'data-table-cell-end': header.align === 'end' }]"
+            :role="isStacked ? 'columnheader' : undefined"
+            :style="header.width && !isStacked ? { width: `${header.width}px` } : undefined"
             header
             scope="col"
-            :role="isStacked ? 'columnheader' : undefined"
-            :class="['data-table-heading-cell', { 'data-table-cell-end': header.align === 'end' }]"
-            :style="header.width && !isStacked ? { width: `${header.width}px` } : undefined"
-            :aria-sort="ariaSort(header.key, header.sortable)"
           >
-            <slot v-if="header.sortable === false" :name="`header.${header.key}`" :header="header">{{
+            <slot v-if="header.sortable === false" :header="header" :name="`header.${header.key}`">{{
               header.title
             }}</slot>
             <TableSortButton
               v-else
-              :order="orderOf(header.key)"
               :align="header.align"
+              :order="orderOf(header.key)"
               :tabindex="isStacked ? -1 : undefined"
               @click="sort(header.key)"
             >
-              <slot :name="`header.${header.key}`" :header="header">{{ header.title }}</slot>
+              <slot :header="header" :name="`header.${header.key}`">{{ header.title }}</slot>
             </TableSortButton>
           </TableCell>
         </TableRow>
       </TableHead>
-      <TableBody class="data-table-body" :role="isStacked ? 'rowgroup' : undefined">
+      <TableBody :role="isStacked ? 'rowgroup' : undefined" class="data-table-body">
         <TableRow v-if="props.loading && $slots.loading" :role="isStacked ? 'row' : undefined">
           <TableCell
-            class="data-table-cell data-table-message"
             :colspan="cells.length"
             :role="isStacked ? 'cell' : undefined"
+            class="data-table-cell data-table-message"
           >
             <slot name="loading" />
           </TableCell>
@@ -162,14 +162,14 @@ defineExpose({ focusRow });
           <TableRow
             v-for="n in skeletonRows"
             :key="n"
-            class="data-table-skeleton"
             :role="isStacked ? 'row' : undefined"
+            class="data-table-skeleton"
           >
             <TableCell
               v-for="header in cells"
               :key="header.key"
-              :role="isStacked ? 'cell' : undefined"
               :class="['data-table-cell', { 'data-table-cell-primary': header.primary }]"
+              :role="isStacked ? 'cell' : undefined"
             >
               <SkeletonLines :widths="[barWidth(header)]" />
             </TableCell>
@@ -177,9 +177,9 @@ defineExpose({ focusRow });
         </template>
         <TableRow v-else-if="!shown.length" :role="isStacked ? 'row' : undefined">
           <TableCell
-            class="data-table-cell data-table-message"
             :colspan="cells.length"
             :role="isStacked ? 'cell' : undefined"
+            class="data-table-cell data-table-message"
           >
             <slot name="no-data">{{ props.noDataText }}</slot>
           </TableCell>
@@ -188,16 +188,15 @@ defineExpose({ focusRow });
           <TableRow
             v-for="(item, index) in shown"
             :key="String(item[props.itemValue])"
-            class="data-table-row"
             :role="isStacked ? 'row' : undefined"
             :tabindex="item[props.itemValue] === tabbable ? 0 : -1"
+            class="data-table-row"
             @click="onPress($event, item, index)"
             @keydown="onKeydown($event, item, index)"
           >
             <TableCell
               v-for="header in cells"
               :key="header.key"
-              :role="isStacked ? 'cell' : undefined"
               :class="[
                 'data-table-cell',
                 {
@@ -206,8 +205,9 @@ defineExpose({ focusRow });
                   'data-table-cell-stack-end': header.stackEnd,
                 },
               ]"
+              :role="isStacked ? 'cell' : undefined"
             >
-              <slot :name="`item.${header.key}`" :item="item" :index="index" :is-stacked="isStacked">{{
+              <slot :index="index" :is-stacked="isStacked" :item="item" :name="`item.${header.key}`">{{
                 item[header.key]
               }}</slot>
             </TableCell>
@@ -217,13 +217,13 @@ defineExpose({ focusRow });
     </PlainTable>
     <DataTableFooter
       v-if="!props.loading && sorted.length"
-      :page="props.page"
+      :items-length="sorted.length"
       :items-per-page="props.itemsPerPage"
       :items-per-page-options="props.itemsPerPageOptions"
-      :items-length="sorted.length"
+      :page="props.page"
       :page-count="pageCount"
-      @update:page="setPage"
       @update:items-per-page="setItemsPerPage"
+      @update:page="setPage"
     />
   </Card>
 </template>

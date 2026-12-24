@@ -37,26 +37,26 @@ const { isBusy } = useBatch();
 <template>
   <BoardToolbar />
   <FadeTransition>
-    <Banner v-if="error && !error.offline" color="error" :title="error.message" :body="error.hint">
+    <Banner v-if="error && !error.offline" :body="error.hint" :title="error.message" color="error">
       <template #actions><Button color="error" size="x-small" @click="load">Retry</Button></template>
     </Banner>
   </FadeTransition>
-  <Flex gap="none" class="kanban-board-wrap">
+  <Flex class="kanban-board-wrap" gap="none">
     <Flex
       ref="board"
-      align="start"
-      gap="default"
-      aria-label="Board"
       :class="['kanban-board-columns', { 'kanban-board-columns-selecting': count > 0 || isBusy }]"
+      align="start"
+      aria-label="Board"
+      gap="default"
       @keydown="onSelectKey"
-      @keydown.exact="onKeydown"
       @keydown.alt="onMoveKey"
+      @keydown.exact="onKeydown"
     >
       <KanbanColumn
         v-for="c in viewColumns"
         :key="c.name"
-        :column="c"
         :collapsed="collapsed.has(c.name)"
+        :column="c"
         :filtering="filtering"
         @toggle="toggleColumn"
       />
@@ -64,7 +64,7 @@ const { isBusy } = useBatch();
   </Flex>
   <TicketContextMenu />
   <BoardSelectionBar />
-  <Teleport to="#overlays" defer>
+  <Teleport defer to="#overlays">
     <Scrim v-if="code" clear @close="close" />
     <FadeTransition>
       <ItemDetail v-if="code" :code="code" @close="close" />

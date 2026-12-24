@@ -11,7 +11,7 @@ const { moreStart, moreEnd } = useSlideGroup(useComponentElement(scroller));
 </script>
 
 <template>
-  <Block class="slide-group" :data-more-start="moreStart" :data-more-end="moreEnd">
+  <Block :data-more-end="moreEnd" :data-more-start="moreStart" class="slide-group">
     <Block ref="scroller" class="slide-group-scroller"
       ><Block class="slide-group-content"><slot /></Block
     ></Block>

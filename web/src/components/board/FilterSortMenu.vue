@@ -37,20 +37,20 @@ const emit = defineEmits(['pick']);
 
 <template>
   <DropMenu
-    :items="items"
     :item-title="itemTitle"
     :item-value="itemValue"
-    role="menuitem"
+    :items="items"
     :keep-open="false"
+    role="menuitem"
     @pick="emit('pick', $event)"
   >
     <template #trigger="{ open, toggle }">
       <Button
-        size="small"
-        class="filter-sort-menu-button"
-        aria-haspopup="menu"
         :aria-expanded="open"
         :disabled="disabled"
+        aria-haspopup="menu"
+        class="filter-sort-menu-button"
+        size="small"
         @click="toggle"
       >
         <IconSlidersHorizontal size="default" />

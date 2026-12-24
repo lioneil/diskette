@@ -24,18 +24,18 @@ const { stamps } = useTicketMeta(() => props.ticket);
     <DescriptionItem v-for="s in stamps" :key="s.label" :term="s.label" muted>
       <Flex
         v-if="s.label === 'Opened' && ticket.reporter"
-        tag="span"
-        inline
-        wrap
         align="center"
-        gap="x-small"
         class="ticket-stamps-opened"
+        gap="x-small"
+        inline
+        tag="span"
+        wrap
       >
         <Avatar :handle="ticket.reporter" size="small" />
         <Block tag="span">{{ ticket.reporter }},</Block>
-        <RelativeTime class="ticket-stamps-time" :iso="s.iso" />
+        <RelativeTime :iso="s.iso" class="ticket-stamps-time" />
       </Flex>
-      <RelativeTime v-else class="ticket-stamps-time" :iso="s.iso" />
+      <RelativeTime v-else :iso="s.iso" class="ticket-stamps-time" />
     </DescriptionItem>
   </TicketMetaList>
 </template>

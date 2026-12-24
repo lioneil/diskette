@@ -1,6 +1,6 @@
 # Formatting and Linting
 
-Five tools check a project against this guide: Prettier formats it, ESLint checks the code with the guide's custom rules, the TypeScript compiler checks the types that JSDoc declares, Stylelint checks the CSS, and cspell checks spelling. The config builds on the [JavaScript guide's config](../javascript/linting.md), which has no Vue in it. This page gives each config in full, as the working copy from a scratch Vue project that passes `npm run lint`, and explains what Vue adds. The `eslint/` rules are written for both languages, so a TypeScript project copies the same folder, as the [TypeScript guide](https://github.com/codrasil/coding/blob/f40dcddbc0cc417b7721170b1529ad8a0fcc2abe/typescript/linting.md) describes.
+Five tools check a project against this guide: Prettier formats it, ESLint checks the code with the guide's custom rules, the TypeScript compiler checks the types that JSDoc declares, Stylelint checks the CSS, and cspell checks spelling. The config builds on the [JavaScript guide's config](../javascript/linting.md), which has no Vue in it. This page gives each config in full, as the working copy from a scratch Vue project that passes `npm run lint`, and explains what Vue adds. The `eslint/` rules are written for both languages, so a TypeScript project copies the same folder, as the [TypeScript guide](https://github.com/codrasil/coding/blob/17fcc51d36c722799ea3e7f4c91e2444dffc13c2/typescript/linting.md) describes.
 
 ## Semicolons
 
@@ -82,7 +82,7 @@ types
 
 ## ESLint
 
-`eslint.config.js` is a flat config. It starts from the ESLint and `eslint-plugin-vue` recommended sets, applies the guide's rules to `src/`, and adds the JavaScript guide's rule blocks for `.js` and `.vue` files alike, which its [ESLint section](../javascript/linting.md#eslint) explains. The `local` plugin in `eslint/plugin.js` registers the thirteen custom rules, which are in [The local rules](#the-local-rules). The same rule files are TypeScript-aware and identical to the ones in the [TypeScript guide](https://github.com/codrasil/coding/blob/f40dcddbc0cc417b7721170b1529ad8a0fcc2abe/typescript/linting.md#the-local-rules), so a project that moves to TypeScript keeps the folder.
+`eslint.config.js` is a flat config. It starts from the ESLint and `eslint-plugin-vue` recommended sets, applies the guide's rules to `src/`, and adds the JavaScript guide's rule blocks for `.js` and `.vue` files alike, which its [ESLint section](../javascript/linting.md#eslint) explains. The `local` plugin in `eslint/plugin.js` registers the thirteen custom rules, which are in [The local rules](#the-local-rules). The same rule files are TypeScript-aware and identical to the ones in the [TypeScript guide](https://github.com/codrasil/coding/blob/17fcc51d36c722799ea3e7f4c91e2444dffc13c2/typescript/linting.md#the-local-rules), so a project that moves to TypeScript keeps the folder.
 
 Vue adds these to the JavaScript config:
 
@@ -136,6 +136,26 @@ export default [
         { disallowVueBuiltInComponents: true, disallowVue3BuiltInComponents: true, htmlElementCaseSensitive: true },
       ],
       'vue/block-order': ['error', { order: ['script', 'template', 'style'] }],
+      'vue/attributes-order': [
+        'error',
+        {
+          order: [
+            'DEFINITION',
+            'LIST_RENDERING',
+            'CONDITIONALS',
+            'RENDER_MODIFIERS',
+            'GLOBAL',
+            ['UNIQUE', 'SLOT'],
+            'TWO_WAY_BINDING',
+            'OTHER_DIRECTIVES',
+            'ATTR_DYNAMIC',
+            ['ATTR_STATIC', 'ATTR_SHORTHAND_BOOL'],
+            'CONTENT',
+            'EVENTS',
+          ],
+          alphabetical: true,
+        },
+      ],
       'vue/component-api-style': ['error', ['script-setup']],
       'vue/define-macros-order': 'error',
       'vue/no-v-html': 'error',
@@ -318,6 +338,7 @@ The JavaScript rules apply to `.js` and `.vue` files under `src/`, and the [Java
 | `vue/multi-word-component-names` set to `off` | `src/**/*.{js,vue}` | Allows single-word component names such as `Button.vue` | [Vue Style Guide Overrides](overrides.md) |
 | `vue/no-reserved-component-names` | `src/**/*.{js,vue}` | Reports a component named like an HTML element or a Vue built-in | [Components](components.md) |
 | `vue/block-order` | `src/**/*.{js,vue}` | Script, then template, then style | [Components](components.md) |
+| `vue/attributes-order` | `src/**/*.{js,vue}` | One order for the attributes on a template tag, alphabetical within each group; replaces the order `flat/recommended` sets | [Components](components.md#attributes-come-in-one-order) |
 | `vue/component-api-style` | `src/**/*.{js,vue}` | Only `<script setup>` | [Components](components.md) |
 | `vue/define-macros-order` | `src/**/*.{js,vue}` | `defineProps` and `defineEmits` first | [Components](components.md) |
 | `vue/no-v-html` | `src/**/*.{js,vue}` | Reports `v-html` | [Components](components.md) |
@@ -343,11 +364,11 @@ The JavaScript rules apply to `.js` and `.vue` files under `src/`, and the [Java
 
 ## The local rules
 
-Each rule is a plain ESLint rule file with a spec next to it. The spec uses ESLint's `RuleTester` on top of Node's built-in test runner, so `npm run lint:rules` needs no extra dependency. The files are TypeScript-aware and identical to the ones in a TypeScript project, which the [TypeScript guide's page](https://github.com/codrasil/coding/blob/f40dcddbc0cc417b7721170b1529ad8a0fcc2abe/typescript/linting.md#the-local-rules) describes: they accept `.ts` names, and the three class rules read a `<script lang="ts">` block when `@typescript-eslint/parser` is installed. `class-name-prefix`, `no-global-component-class`, `no-shared-class` and `no-unstyled-class` share the helpers in `eslint/classes.js`, which is below with them, and `no-own-surface` reads the scoped styles with the `parseCss` and `resolved` helpers it exports. The rule messages point at `docs/wiki/coding/vue/…`, where the repository's `install.sh` copies the guide, and a project that keeps the guide elsewhere sets the `guide` option of the six rules that take it: `local/class-name-prefix`, `local/no-shared-class`, `local/no-unstyled-class`, `local/no-own-surface`, `local/import-direction` and `local/props-from-factory`.
+Each rule is a plain ESLint rule file with a spec next to it. The spec uses ESLint's `RuleTester` on top of Node's built-in test runner, so `npm run lint:rules` needs no extra dependency. The files are TypeScript-aware and identical to the ones in a TypeScript project, which the [TypeScript guide's page](https://github.com/codrasil/coding/blob/17fcc51d36c722799ea3e7f4c91e2444dffc13c2/typescript/linting.md#the-local-rules) describes: they accept `.ts` names, and the three class rules read a `<script lang="ts">` block when `@typescript-eslint/parser` is installed. `class-name-prefix`, `no-global-component-class`, `no-shared-class` and `no-unstyled-class` share the helpers in `eslint/classes.js`, which is below with them, and `no-own-surface` reads the scoped styles with the `parseCss` and `resolved` helpers it exports. The rule messages point at `docs/wiki/coding/vue/…`, where the repository's `install.sh` copies the guide, and a project that keeps the guide elsewhere sets the `guide` option of the six rules that take it: `local/class-name-prefix`, `local/no-shared-class`, `local/no-unstyled-class`, `local/no-own-surface`, `local/import-direction` and `local/props-from-factory`.
 
 ### `local/folder-structure`
 
-Reports a `.js` or `.vue` file under `src/` (and a `.ts` file in a TypeScript project, as the [TypeScript guide](https://github.com/codrasil/coding/blob/f40dcddbc0cc417b7721170b1529ad8a0fcc2abe/typescript/README.md) describes) whose path matches none of the allowed patterns: the root files, `api/` modules, `composables/useX.js`, `props/makeXProps.js`, `directives/`, `pages/`, `layouts/` and `components/<folder>/<Name>.vue`. It reads the path only. It does not read the file, check what a folder contains, or look at other file types such as CSS.
+Reports a `.js` or `.vue` file under `src/` (and a `.ts` file in a TypeScript project, as the [TypeScript guide](https://github.com/codrasil/coding/blob/17fcc51d36c722799ea3e7f4c91e2444dffc13c2/typescript/README.md) describes) whose path matches none of the allowed patterns: the root files, `api/` modules, `composables/useX.js`, `props/makeXProps.js`, `directives/`, `pages/`, `layouts/` and `components/<folder>/<Name>.vue`. It reads the path only. It does not read the file, check what a folder contains, or look at other file types such as CSS.
 
 <details><summary>folder-structure.js</summary>
 
@@ -2093,7 +2114,7 @@ if (tsParser) {
 
 ### `local/no-unstyled-class`
 
-Reports a class that a component writes and that none of its own `<style scoped>` selectors names. Outside the generic folders (domain folders, `shells/`, `renderless/`, `layouts/`, `pages/` and `App.vue`) a class exists for the component's own style. A component whose look the primitives already give, such as `<Flex gap="small" align="center">`, writes no class, and when a test or a debugging session needs to find it, it identifies itself with `data-component="KanbanToolbar"`. The rule reads the class-bearing attributes of the template (`class`, `:class` and every `*-class` prop, as `local/class-name-prefix` does) and the classes named in the selectors of each `<style scoped>` block, including a class inside `:deep()`, `:where()` or `:is()` and a nested `&-part` selector. A file with no scoped style reports every class it writes, and so does a file whose only style is a plain `<style>` block, because the rule reads only scoped plain CSS. A component whose scoped style the rule cannot read (another `lang`, or CSS that does not parse) is not checked. The config turns the rule on for `src/**/*.vue` except the generic folders (`containers/`, `controls/`, `feedback/`, `display/`, `images/`, `selection/`, `animations/`, `icons/` and `illustrations/`), where a primitive's class is its own style hook and a consumer's restyle goes through that class. Two options adjust the rule: `allow` lists classes that need no style in the component, as `['dark']`, and `guide` replaces the path that the message points to.
+Reports a class that a component writes and that none of its own `<style scoped>` selectors names. Outside the generic folders (domain folders, `shells/`, `renderless/`, `layouts/`, `pages/` and `App.vue`) a class exists for the component's own style. A component whose look the primitives already give, such as `<Flex align="center" gap="small">`, writes no class, and when a test or a debugging session needs to find it, it identifies itself with `data-component="KanbanToolbar"`. The rule reads the class-bearing attributes of the template (`class`, `:class` and every `*-class` prop, as `local/class-name-prefix` does) and the classes named in the selectors of each `<style scoped>` block, including a class inside `:deep()`, `:where()` or `:is()` and a nested `&-part` selector. A file with no scoped style reports every class it writes, and so does a file whose only style is a plain `<style>` block, because the rule reads only scoped plain CSS. A component whose scoped style the rule cannot read (another `lang`, or CSS that does not parse) is not checked. The config turns the rule on for `src/**/*.vue` except the generic folders (`containers/`, `controls/`, `feedback/`, `display/`, `images/`, `selection/`, `animations/`, `icons/` and `illustrations/`), where a primitive's class is its own style hook and a consumer's restyle goes through that class. Two options adjust the rule: `allow` lists classes that need no style in the component, as `['dark']`, and `guide` replaces the path that the message points to.
 
 <details><summary>no-unstyled-class.js</summary>
 

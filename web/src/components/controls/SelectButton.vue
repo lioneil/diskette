@@ -39,20 +39,20 @@ const { rootAttrs, elementAttrs } = useSplitAttrs();
   >
     <Button
       v-autofocus="props.autofocus"
-      unstyled
       v-bind="elementAttrs"
-      class="select-button-button"
+      :aria-expanded="props.expanded"
       :disabled="props.disabled"
       aria-haspopup="menu"
-      :aria-expanded="props.expanded"
+      class="select-button-button"
+      unstyled
     >
-      <Flex tag="span" align="center" gap="small">
+      <Flex align="center" gap="small" tag="span">
         <slot />
-        <Block tag="span" class="select-button-value">{{ props.value }}</Block>
+        <Block class="select-button-value" tag="span">{{ props.value }}</Block>
       </Flex>
     </Button>
     <template #append>
-      <IconChevronDown size="x-small" class="select-button-chevron" />
+      <IconChevronDown class="select-button-chevron" size="x-small" />
     </template>
   </ControlField>
 </template>

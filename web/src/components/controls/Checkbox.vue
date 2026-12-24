@@ -31,21 +31,21 @@ const { describedBy, showsHint } = useDescribedBy({ hintId, hasHint, errorId, is
 
 <template>
   <Flex
-    direction="column"
-    align="start"
-    gap="none"
     :class="['checkbox', { 'checkbox-disabled': props.disabled }]"
+    align="start"
+    direction="column"
+    gap="none"
     v-bind="rootAttrs"
   >
-    <Flex tag="label" direction="row" align="center" gap="small" class="checkbox-label">
+    <Flex align="center" class="checkbox-label" direction="row" gap="small" tag="label">
       <input
         v-model="model"
-        class="checkbox-input"
-        type="checkbox"
+        :aria-describedby="describedBy"
+        :aria-invalid="isInvalid ? 'true' : undefined"
         :disabled="props.disabled"
         :indeterminate="props.indeterminate"
-        :aria-invalid="isInvalid ? 'true' : undefined"
-        :aria-describedby="describedBy"
+        class="checkbox-input"
+        type="checkbox"
         v-bind="elementAttrs"
       />
       <Block v-if="props.label" tag="span">{{ props.label }}</Block>

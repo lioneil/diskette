@@ -28,38 +28,38 @@ const { slots, isPhone, goTo } = usePagination(props, (page) => emit('update:mod
 </script>
 
 <template>
-  <Flex tag="nav" align="center" gap="x-small" aria-label="Pagination" class="pagination">
+  <Flex align="center" aria-label="Pagination" class="pagination" gap="x-small" tag="nav">
     <Button
-      variant="ghost"
-      :size="isPhone ? 'large' : 'small'"
-      icon
-      aria-label="Previous page"
       :disabled="props.modelValue <= 1"
+      :size="isPhone ? 'large' : 'small'"
+      aria-label="Previous page"
+      icon
+      variant="ghost"
       @click="goTo(props.modelValue - 1)"
     >
       <IconChevronLeft />
     </Button>
-    <Block v-if="isPhone" tag="span" class="pagination-status">Page {{ props.modelValue }} of {{ props.length }}</Block>
+    <Block v-if="isPhone" class="pagination-status" tag="span">Page {{ props.modelValue }} of {{ props.length }}</Block>
     <template v-else>
       <template v-for="(slot, i) in slots" :key="typeof slot === 'number' ? slot : slot + i">
         <Flex
           v-if="typeof slot === 'string'"
-          inline
-          tag="span"
           align="center"
-          justify="center"
-          gap="none"
-          class="pagination-gap"
           aria-hidden="true"
+          class="pagination-gap"
+          gap="none"
+          inline
+          justify="center"
+          tag="span"
           >…</Flex
         >
         <Button
           v-else
-          size="small"
-          :variant="slot === props.modelValue ? 'solid' : 'ghost'"
-          :color="slot === props.modelValue ? 'primary' : 'default'"
-          :aria-label="`Page ${slot}`"
           :aria-current="slot === props.modelValue ? 'page' : undefined"
+          :aria-label="`Page ${slot}`"
+          :color="slot === props.modelValue ? 'primary' : 'default'"
+          :variant="slot === props.modelValue ? 'solid' : 'ghost'"
+          size="small"
           @click="goTo(slot)"
         >
           {{ slot }}
@@ -67,11 +67,11 @@ const { slots, isPhone, goTo } = usePagination(props, (page) => emit('update:mod
       </template>
     </template>
     <Button
-      variant="ghost"
-      :size="isPhone ? 'large' : 'small'"
-      icon
-      aria-label="Next page"
       :disabled="props.modelValue >= props.length"
+      :size="isPhone ? 'large' : 'small'"
+      aria-label="Next page"
+      icon
+      variant="ghost"
       @click="goTo(props.modelValue + 1)"
     >
       <IconChevronRight />

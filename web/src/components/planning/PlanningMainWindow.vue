@@ -64,32 +64,32 @@ const { sheetOpen, openSheet, onSheetClose, onSheetNew } = useEpicsLayout();
 
 <template>
   <Block
-    class="planning-main-window"
     :inert="sheetOpen"
-    @keydown.capture="onMoveKey"
-    @keydown="onKeydown"
+    class="planning-main-window"
     @focusin="onFocusin"
+    @keydown="onKeydown"
+    @keydown.capture="onMoveKey"
   >
-    <PlanningHeader :state="state" :epics-open="sheetOpen" @epics="openSheet()" />
+    <PlanningHeader :epics-open="sheetOpen" :state="state" @epics="openSheet()" />
     <Block
       :class="['planning-main-window-page', { 'planning-main-window-page-selecting': count > 0 }]"
       @keydown="onSelectKey"
     >
       <Block class="planning-main-window-column">
-        <List v-if="state === 'loading'" gap="default" aria-busy="true" aria-label="Loading the planning page">
+        <List v-if="state === 'loading'" aria-busy="true" aria-label="Loading the planning page" gap="default">
           <ListItem v-for="n in 3" :key="n" aria-hidden="true">
             <Card class="planning-main-window-skeleton">
-              <SkeletonLines title :widths="['', '100%', '100%', '100%']" />
+              <SkeletonLines :widths="['', '100%', '100%', '100%']" title />
             </Card>
           </ListItem>
         </List>
 
-        <EmptyState v-else-if="state === 'error'" text="Cannot load the sprints." role="alert">
+        <EmptyState v-else-if="state === 'error'" role="alert" text="Cannot load the sprints.">
           <template #art>
             <IllustrationServerError class="planning-main-window-art planning-main-window-art-error" />
           </template>
           <template #actions>
-            <Button variant="solid" :disabled="isWorking" :aria-busy="isWorking" @click="retry">Retry</Button>
+            <Button :aria-busy="isWorking" :disabled="isWorking" variant="solid" @click="retry">Retry</Button>
           </template>
         </EmptyState>
 
@@ -105,7 +105,7 @@ const { sheetOpen, openSheet, onSheetClose, onSheetNew } = useEpicsLayout();
           </template>
           <template v-else #default>
             No sprints yet. Plan one with
-            <Sheet tag="code" bg-color="surface-2" border rounded="x-small" class="planning-main-window-command">
+            <Sheet bg-color="surface-2" border class="planning-main-window-command" rounded="x-small" tag="code">
               diskette sprint new
             </Sheet>
           </template>
@@ -113,18 +113,18 @@ const { sheetOpen, openSheet, onSheetClose, onSheetNew } = useEpicsLayout();
 
         <template v-else>
           <PlanningSortedNote />
-          <List gap="default" aria-label="Active and planned sprints, and the backlog">
+          <List aria-label="Active and planned sprints, and the backlog" gap="default">
             <ListItem v-if="active"><SprintGroup :sprint="active" /></ListItem>
             <ListItem v-for="s in planned" :key="s.code"><SprintGroup :sprint="s" /></ListItem>
             <ListItem><BacklogGroup /></ListItem>
           </List>
           <h2 v-if="closed.length" class="planning-main-window-closed-head">
             <Button
-              variant="ghost"
-              size="x-small"
-              class="planning-main-window-closed-toggle"
               :aria-expanded="closedOpen"
               aria-controls="planning-closed"
+              class="planning-main-window-closed-toggle"
+              size="x-small"
+              variant="ghost"
               @click="toggleClosed"
             >
               <IconChevronDown size="small" />
@@ -135,16 +135,16 @@ const { sheetOpen, openSheet, onSheetClose, onSheetNew } = useEpicsLayout();
           <List
             v-if="closed.length && closedOpen"
             id="planning-closed"
-            gap="default"
-            class="planning-main-window-closed"
             aria-label="Closed sprints"
+            class="planning-main-window-closed"
+            gap="default"
           >
             <ListItem v-for="s in closed" :key="s.code"><SprintGroup :sprint="s" closed /></ListItem>
           </List>
         </template>
       </Block>
       <Block class="planning-main-window-side">
-        <EpicsCard :state="state" @retry="retry" @open="open" />
+        <EpicsCard :state="state" @open="open" @retry="retry" />
       </Block>
     </Block>
   </Block>
@@ -154,15 +154,15 @@ const { sheetOpen, openSheet, onSheetClose, onSheetNew } = useEpicsLayout();
 
   <EpicsSheet
     :open="sheetOpen"
-    :state="state"
     :phone="isPhone"
+    :state="state"
     @close="onSheetClose"
     @new="onSheetNew"
-    @retry="retry"
     @open="open"
+    @retry="retry"
   />
 
-  <Teleport to="#overlays" defer>
+  <Teleport defer to="#overlays">
     <Scrim v-if="code" clear @close="close" />
     <FadeTransition>
       <ItemDetail v-if="code" :code="code" @close="close" />

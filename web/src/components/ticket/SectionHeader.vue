@@ -30,15 +30,15 @@ const emit = defineEmits(['toggle']);
 </script>
 
 <template>
-  <Flex tag="h5" align="center" gap="small" class="section-header">
+  <Flex align="center" class="section-header" gap="small" tag="h5">
     <Button
-      unstyled
-      class="section-header-toggle"
-      :aria-expanded="!props.collapsed"
       :aria-controls="props.controls"
+      :aria-expanded="!props.collapsed"
+      class="section-header-toggle"
+      unstyled
       @click="emit('toggle')"
     >
-      <IconChevronDown size="small" class="section-header-chevron" />
+      <IconChevronDown class="section-header-chevron" size="small" />
       {{ props.title }}
       <em v-if="props.count !== undefined" class="section-header-count">{{ props.count }}</em>
     </Button>

@@ -15,10 +15,10 @@ const { count } = useFormat();
 </script>
 
 <template>
-  <Block tag="span" class="epic-counts">
-    <Block tag="span" class="epic-counts-number">{{ progress.done }}</Block>
+  <Block class="epic-counts" tag="span">
+    <Block class="epic-counts-number" tag="span">{{ progress.done }}</Block>
     of {{ count(progress.total, 'ticket') }} done,
-    <Block tag="span" class="epic-counts-number">{{ progress.donePoints }}</Block>
+    <Block class="epic-counts-number" tag="span">{{ progress.donePoints }}</Block>
     of {{ count(progress.totalPoints, 'point') }}
   </Block>
 </template>

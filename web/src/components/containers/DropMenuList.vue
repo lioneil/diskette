@@ -17,11 +17,11 @@ defineProps({
 <template>
   <Flex
     v-if="scrolls"
+    :aria-label="ariaLabel || undefined"
+    class="drop-menu-list"
     direction="column"
     gap="none"
     role="menu"
-    :aria-label="ariaLabel || undefined"
-    class="drop-menu-list"
   >
     <slot />
   </Flex>

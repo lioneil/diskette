@@ -8,7 +8,7 @@ import Flex from '@/components/containers/Flex.vue';
 </script>
 
 <template>
-  <Flex justify="end" class="card-footer"><slot /></Flex>
+  <Flex class="card-footer" justify="end"><slot /></Flex>
 </template>
 
 <style scoped>

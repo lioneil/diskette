@@ -7,5 +7,5 @@ const { message } = useAnnounce();
 </script>
 
 <template>
-  <VisuallyHidden tag="p" aria-live="polite">{{ message }}</VisuallyHidden>
+  <VisuallyHidden aria-live="polite" tag="p">{{ message }}</VisuallyHidden>
 </template>

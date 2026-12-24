@@ -16,24 +16,24 @@ const isPhone = useMediaQuery('(max-width: 760px)');
 
 <template>
   <Button
-    unstyled
-    class="command-palette-trigger"
     aria-haspopup="dialog"
     aria-keyshortcuts="Control+P Meta+P"
+    class="command-palette-trigger"
+    unstyled
     @click="open()"
   >
     <Sheet
-      tag="span"
       bg-color="field"
       border
       border-color="strong"
-      rounded="control"
       class="command-palette-trigger-surface"
+      rounded="control"
+      tag="span"
     >
-      <Flex tag="span" align="center" gap="small" class="command-palette-trigger-content">
-        <Flex tag="span" align="center" justify="center" gap="small" class="command-palette-trigger-label">
+      <Flex align="center" class="command-palette-trigger-content" gap="small" tag="span">
+        <Flex align="center" class="command-palette-trigger-label" gap="small" justify="center" tag="span">
           <IconSearch size="default" />
-          <Block tag="span" class="command-palette-trigger-text">Search diskette</Block>
+          <Block class="command-palette-trigger-text" tag="span">Search diskette</Block>
         </Flex>
         <Kbd v-if="!isPhone" aria-hidden="true">{{ isMac ? '⌘ P' : 'Ctrl P' }}</Kbd>
       </Flex>

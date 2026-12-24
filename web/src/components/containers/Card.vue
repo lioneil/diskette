@@ -31,7 +31,7 @@ const titleId = useId();
 </script>
 
 <template>
-  <Sheet :tag="props.tag" :bg-color="props.bgColor" :border="props.border" :rounded="props.rounded">
+  <Sheet :bg-color="props.bgColor" :border="props.border" :rounded="props.rounded" :tag="props.tag">
     <CardHeader v-if="props.title" :id="titleId" :title="props.title" />
     <slot :title-id="props.title ? titleId : undefined" />
   </Sheet>

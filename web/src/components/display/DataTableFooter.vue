@@ -40,25 +40,25 @@ const { range, sizeItems, setPage, setItemsPerPage } = useDataTableFooter(
 </script>
 
 <template>
-  <Flex align="center" justify="space-between" wrap gap="small" class="data-table-footer">
-    <Flex align="center" gap="x-large" class="data-table-footer-summary">
+  <Flex align="center" class="data-table-footer" gap="small" justify="space-between" wrap>
+    <Flex align="center" class="data-table-footer-summary" gap="x-large">
       <SelectField
-        label="Rows per page"
-        name="Rows per page"
-        inline
-        size="small"
-        hide-details
         :items="sizeItems"
         :value="String(props.itemsPerPage)"
+        hide-details
+        inline
+        label="Rows per page"
+        name="Rows per page"
+        size="small"
         @pick="setItemsPerPage"
         @step="setItemsPerPage"
       />
-      <Block tag="span" class="data-table-footer-range">{{ range }}</Block>
+      <Block class="data-table-footer-range" tag="span">{{ range }}</Block>
     </Flex>
     <Pagination
       v-if="props.pageCount > 1"
-      :model-value="props.page"
       :length="props.pageCount"
+      :model-value="props.page"
       @update:model-value="setPage"
     />
   </Flex>

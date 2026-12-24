@@ -84,51 +84,51 @@ const conflicted = computed(() => session.state.value === 'conflict');
 
 <template>
   <Block ref="area" class="body-editor" @keydown.capture="onKeydown">
-    <Sheet v-if="isEditing" border border-color="strong" rounded="control" class="body-editor-frame">
+    <Sheet v-if="isEditing" border border-color="strong" class="body-editor-frame" rounded="control">
       <Block class="body-editor-toolbar-wrapper">
-        <Sheet border="b" role="toolbar" aria-label="Formatting" class="body-editor-toolbar" @mousedown.prevent>
-          <Flex wrap align="center" gap="default">
+        <Sheet aria-label="Formatting" border="b" class="body-editor-toolbar" role="toolbar" @mousedown.prevent>
+          <Flex align="center" gap="default" wrap>
             <Flex v-for="(group, i) in tools" :key="i" gap="x-small">
               <Button
                 v-for="t in group"
                 :key="t.name"
+                :active="isActive(t.name)"
+                :aria-disabled="canRun(t.name) ? undefined : 'true'"
+                :aria-expanded="t.name === 'link' ? isLinkOpen : undefined"
+                :aria-label="t.label"
+                :data-tool="t.name"
+                :tabindex="t.name === stop ? 0 : -1"
+                :title="t.label"
+                class="body-editor-tool"
                 icon
                 size="x-small"
-                class="body-editor-tool"
-                :data-tool="t.name"
-                :aria-label="t.label"
-                :title="t.label"
-                :tabindex="t.name === stop ? 0 : -1"
-                :active="isActive(t.name)"
-                :aria-expanded="t.name === 'link' ? isLinkOpen : undefined"
-                :aria-disabled="canRun(t.name) ? undefined : 'true'"
                 @click="run(t.name)"
               >
                 <component :is="t.icon" size="large" />
               </Button>
             </Flex>
             <Sheet
+              aria-label="Description editor"
               bg-color="surface-2"
               border
-              rounded="control"
-              role="tablist"
-              aria-label="Description editor"
               class="body-editor-segment"
+              role="tablist"
+              rounded="control"
             >
               <Flex gap="x-small">
                 <Button
                   v-for="p in PANES"
                   :id="`${id}-tab-${p.name}`"
                   :key="p.name"
-                  unstyled
+                  :aria-controls="`${id}-${p.name}`"
+                  :aria-label="p.label"
+                  :aria-selected="tab === p.name"
+                  :data-tab="p.name"
+                  :tabindex="tab === p.name ? 0 : -1"
+                  :title="p.label"
                   class="body-editor-tab"
                   role="tab"
-                  :data-tab="p.name"
-                  :aria-label="p.label"
-                  :title="p.label"
-                  :aria-controls="`${id}-${p.name}`"
-                  :aria-selected="tab === p.name"
-                  :tabindex="tab === p.name ? 0 : -1"
+                  unstyled
                   @click="setTab(p.name)"
                 >
                   <component :is="p.icon" />
@@ -139,27 +139,27 @@ const conflicted = computed(() => session.state.value === 'conflict');
         </Sheet>
         <Sheet
           v-if="isLinkOpen"
+          aria-label="Link"
           border
           border-color="strong"
-          rounded="float"
-          elevation="float"
           class="body-editor-link-popover"
           data-popover="link"
+          elevation="float"
           role="group"
-          aria-label="Link"
+          rounded="float"
         >
           <TextField
             v-model="linkHref"
             :error-messages="linkError"
-            hide-details="auto"
-            autofocus="select"
             aria-label="Link address"
-            placeholder="Paste or type an address"
-            inputmode="url"
             autocomplete="off"
+            autofocus="select"
+            hide-details="auto"
+            inputmode="url"
+            placeholder="Paste or type an address"
             spellcheck="false"
-            @commit="applyLink"
             @cancel="closeLink"
+            @commit="applyLink"
           >
             <template #append>
               <Flex gap="small">
@@ -172,11 +172,11 @@ const conflicted = computed(() => session.state.value === 'conflict');
       </Block>
       <Banner
         v-if="isMarkdownNeeded"
+        body="The Markdown tab shows the source as written. The Visual tab can change how it is saved."
         color="info"
         inset
         role="status"
         title="Some formatting here can't be edited visually"
-        body="The Markdown tab shows the source as written. The Visual tab can change how it is saved."
       >
         <template #icon>
           <IconInfo size="large" />
@@ -184,30 +184,30 @@ const conflicted = computed(() => session.state.value === 'conflict');
       </Banner>
       <Block
         :id="`${id}-visual`"
-        class="body-editor-pane"
-        role="tabpanel"
         :aria-labelledby="`${id}-tab-visual`"
         :hidden="tab !== 'visual'"
+        class="body-editor-pane"
+        role="tabpanel"
       >
         <Block ref="mount" class="body-editor-visual" />
       </Block>
       <Block
         :id="`${id}-markdown`"
-        class="body-editor-pane"
-        role="tabpanel"
         :aria-labelledby="`${id}-tab-markdown`"
         :hidden="tab !== 'markdown'"
+        class="body-editor-pane"
+        role="tabpanel"
       >
         <TextArea
           v-model="draft"
-          class="body-editor-source"
           :style="{ '--text-area-min-height': sourceMinHeight }"
-          auto-grow
-          variant="plain"
-          size="inherit"
-          hide-details
           aria-label="Description, Markdown source"
+          auto-grow
+          class="body-editor-source"
+          hide-details
+          size="inherit"
           spellcheck="false"
+          variant="plain"
         />
       </Block>
       <ConflictNotice
@@ -216,31 +216,31 @@ const conflicted = computed(() => session.state.value === 'conflict');
         :theirs="session.theirs.value"
         inset
         markdown
-        @keep="keep"
-        @take="take"
         @copy="copy"
+        @keep="keep"
         @reload="reload"
+        @take="take"
       />
-      <Flex justify="end" gap="small" class="body-editor-footer">
+      <Flex class="body-editor-footer" gap="small" justify="end">
         <Button :disabled="conflicted" @click="discard">Cancel</Button>
-        <Button color="primary" variant="solid" :disabled="conflicted" @click="save">Save</Button>
+        <Button :disabled="conflicted" color="primary" variant="solid" @click="save">Save</Button>
       </Flex>
     </Sheet>
     <Block
       v-else-if="canWrite"
+      :aria-describedby="`${id}-hint`"
       class="body-editor-editable"
       tabindex="0"
-      :aria-describedby="`${id}-hint`"
       @click="click"
       @keydown.enter.self.prevent="open"
       @keydown.space.self.prevent="open"
     >
-      <Markdown v-if="ticket.body?.trim()" :source="ticket.body" :path="ticket.path" :root="root" />
+      <Markdown v-if="ticket.body?.trim()" :path="ticket.path" :root="root" :source="ticket.body" />
       <MarkdownWindow v-else>No description yet. Click to add one.</MarkdownWindow>
-      <Block :id="`${id}-hint`" tag="span" hidden>Click to edit</Block>
+      <Block :id="`${id}-hint`" hidden tag="span">Click to edit</Block>
     </Block>
     <template v-else>
-      <Markdown v-if="ticket.body?.trim()" :source="ticket.body" :path="ticket.path" :root="root" />
+      <Markdown v-if="ticket.body?.trim()" :path="ticket.path" :root="root" :source="ticket.body" />
       <MarkdownWindow v-else>
         No description. Add one with <code>diskette edit {{ ticket.code }} --body</code>.
       </MarkdownWindow>
