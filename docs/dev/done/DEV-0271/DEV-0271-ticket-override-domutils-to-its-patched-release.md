@@ -8,7 +8,8 @@ labels: [dependencies]
 points: 1
 sprint: SPRINT-0011
 created: 2026-12-24T11:29:10+08:00
-updated: 2026-12-24T11:29:21+08:00
+updated: 2026-12-24T11:38:43+08:00
+resolved: 2026-12-24T11:38:42+08:00
 ---
 
 ### Summary
@@ -40,7 +41,7 @@ Add the override and change only the entries of `web/package-lock.json` that `do
 
 ### Done when
 
-- [ ] `npm ls domutils` in `web/` shows 4.1.2 only, and `npm audit` finds 0 vulnerabilities.
-- [ ] `npm --prefix web run lint` exits 0.
-- [ ] `stylelint` still reports a forbidden color in a `.vue` file's inline style and in its `<style>` block.
-- [ ] Dependabot alerts 6, 9 and 10 close after the merge.
+- [x] `npm ls domutils` in `web/` shows 4.1.2 only, and `npm audit` finds 0 vulnerabilities.
+- [x] `npm --prefix web run lint` exits 0.
+- [x] `stylelint` still reports a forbidden color in a `.vue` file's inline style and in its `<style>` block.
+- [x] Dependabot alerts 6, 9 and 10 close after the merge.
