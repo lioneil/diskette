@@ -5,6 +5,7 @@ import { useRouter } from 'vue-router';
 import { useDiagramTheme } from '@/composables/useDiagramTheme.js';
 import { useHints } from '@/composables/useHints.js';
 import { useMarkdownLinks } from '@/composables/useMarkdownLinks.js';
+import { useMarkdownTables } from '@/composables/useMarkdownTables.js';
 import { useTheme } from '@/composables/useTheme.js';
 
 // marked with the hint extensions, so a template's comments and placeholders render as greyed hints.
@@ -89,6 +90,7 @@ const inTurn = (task) => {
  */
 export const useMarkdown = (props, host) => {
   const router = useRouter();
+  const tables = useMarkdownTables();
   let turn = 0;
   let diagram = 0;
 
@@ -149,37 +151,6 @@ export const useMarkdown = (props, host) => {
     }
   };
 
-  /** @type {ResizeObserver | null} */
-  let tableObserver = null;
-
-  // A table wider than its wrapper makes the wrapper a named Tab stop, so the keyboard can reach and scroll it. One
-  // that fits is left out of the Tab order.
-  const setTableFocus = (wrapper) => {
-    if (wrapper.scrollWidth <= wrapper.clientWidth) {
-      for (const name of ['tabindex', 'role', 'aria-label']) wrapper.removeAttribute(name);
-      return;
-    }
-    const caption = wrapper.querySelector('caption')?.textContent.trim();
-    wrapper.setAttribute('tabindex', '0');
-    wrapper.setAttribute('role', 'region');
-    wrapper.setAttribute('aria-label', caption || 'Table, scrolls sideways');
-  };
-
-  // The wrapper changes width with the drawer, and the table with its images, so both are watched.
-  const observeTables = (el) => {
-    tableObserver?.disconnect();
-    if (typeof ResizeObserver === 'undefined') return;
-    tableObserver = new ResizeObserver((entries) => {
-      for (const wrapper of new Set(entries.map((entry) => entry.target.closest('.markdown-table')))) {
-        setTableFocus(wrapper);
-      }
-    });
-    for (const wrapper of el.querySelectorAll('.markdown-table')) {
-      tableObserver.observe(wrapper);
-      tableObserver.observe(wrapper.firstElementChild);
-    }
-  };
-
   // Mermaid is large, so it loads only when the text holds a diagram.
   const renderDiagrams = async (el, mine) => {
     const blocks = [...el.querySelectorAll('code.language-mermaid')];
@@ -237,7 +208,7 @@ export const useMarkdown = (props, host) => {
     anchorHeadings(frag);
     wrapTables(frag);
     el.replaceChildren(frag);
-    observeTables(el);
+    tables.observe(el);
     renderDiagrams(el, mine);
   };
 
@@ -274,7 +245,6 @@ export const useMarkdown = (props, host) => {
   watch(theme, repaintDiagrams);
   onScopeDispose(() => {
     turn++;
-    tableObserver?.disconnect();
     scheme.removeEventListener('change', onSchemeChange);
   });
 

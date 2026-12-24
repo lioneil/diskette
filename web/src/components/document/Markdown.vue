@@ -127,10 +127,6 @@ const { onClick } = useMarkdown(props, host);
 .markdown :deep(.markdown-table) {
   overflow-x: auto;
 }
-.markdown :deep(.markdown-table:focus-visible) {
-  outline: var(--focus-width) solid var(--accent);
-  outline-offset: var(--focus-offset);
-}
 .markdown :deep(table) {
   width: 100%;
   border-collapse: collapse;

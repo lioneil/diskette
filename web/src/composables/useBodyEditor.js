@@ -120,6 +120,7 @@ const trimEnd = (text) => text.replace(/\s+$/, '');
  *   click: (e: globalThis.MouseEvent) => void,
  *   setTab: (name: string, refocus?: boolean) => Promise<void>,
  *   onKeydown: (e: globalThis.KeyboardEvent) => void,
+ *   showTool: (e: globalThis.FocusEvent) => void,
  *   run: (name: string) => void,
  *   isActive: (name: string) => boolean | undefined,
  *   canRun: (name: string) => boolean,
@@ -137,8 +138,8 @@ const trimEnd = (text) => text.replace(/\s+$/, '');
  *   reaches, whether the link form is open, its address and its error, whether the selection is a link, the function
  *   that opens the editor, the description key that opens it or puts the cursor back in it, the click handler that
  *   opens it unless the click follows a link or ends a selection, the function that switches tab, the keydown handler
- *   that runs before the editor sees a key (Ctrl+Enter saves, Escape discards, arrows rove the toolbar), the function
- *   that runs a toolbar command, whether a format is on (undefined for a tool that is not a toggle), whether a tool
+ *   that runs before the editor sees a key (Ctrl+Enter saves, Escape discards, arrows rove the toolbar), the focusin
+ *   handler that scrolls a focused tool into view, the function that runs a toolbar command, whether a format is on (undefined for a tool that is not a toggle), whether a tool
  *   can run, the function that saves, the function that discards after asking when the text changed, the function
  *   that keeps this edit over the changed file, the function that takes the file's version, the function that copies
  *   this edit and closes, the function that starts again from the version on disk, and the functions that apply,
@@ -387,6 +388,9 @@ export const useBodyEditor = (ticket, writes, { area, mount, scroller }) => {
     COMMANDS[name](editor.chain().focus()).run();
   };
 
+  // The browser leaves a focused tool that is partly past the toolbar's edge where it is, so this scrolls it into view.
+  const showTool = (e) => e.target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+
   // Arrow keys, Home and End move along the toolbar's buttons, and along the Visual and Markdown tabs.
   const rove = async (e) => {
     const tool = e.target.closest('.body-editor-tool');
@@ -397,8 +401,6 @@ export const useBodyEditor = (ticket, writes, { area, mount, scroller }) => {
       const next = edges[e.key] ?? tools[(i + (e.key === 'ArrowRight' ? 1 : -1) + tools.length) % tools.length];
       current.value = next.dataset.tool;
       next.focus();
-      // The browser leaves a focused tool that is partly past the toolbar's edge where it is.
-      next.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     } else {
       await setTab(e.target.dataset.tab === 'visual' ? 'markdown' : 'visual', false);
       /** @type {globalThis.HTMLElement | null} */ (
@@ -456,6 +458,7 @@ export const useBodyEditor = (ticket, writes, { area, mount, scroller }) => {
     click,
     setTab,
     onKeydown,
+    showTool,
     run,
     isActive,
     canRun,

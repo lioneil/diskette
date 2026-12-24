@@ -64,6 +64,7 @@ const {
   click,
   setTab,
   onKeydown,
+  showTool,
   run,
   isActive,
   canRun,
@@ -89,7 +90,7 @@ const conflicted = computed(() => session.state.value === 'conflict');
       <Block class="body-editor-toolbar-wrapper">
         <Sheet aria-label="Formatting" border="b" class="body-editor-toolbar" role="toolbar" @mousedown.prevent>
           <Flex align="center" gap="default">
-            <SlideGroup>
+            <SlideGroup @focusin="showTool">
               <Flex align="center" gap="default">
                 <Flex v-for="(group, i) in tools" :key="i" gap="x-small">
                   <Button
