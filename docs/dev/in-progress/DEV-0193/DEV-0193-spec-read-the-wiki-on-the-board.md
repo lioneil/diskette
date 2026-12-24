@@ -83,7 +83,7 @@ The board gets a Wiki page that shows the Markdown files under `docs/wiki/` as r
 
 - AC-30: The tree shall be one Tab stop in which Up, Down, Home and End move between rows, Right and Left expand and collapse a folder, and Enter opens the row's page. (US-8)
 - AC-31: When the user presses Escape in the tree, the board shall move the focus to the page's heading. (US-8)
-- AC-32: When a page opens by an action in the wiki, the board shall move the focus to the page's heading and announce its title. (US-8)
+- AC-32: When a page opens by an action in the wiki, the board shall move the focus to the page's heading and announce its title. Where a message is shown in place of a page, the message's title shall take the focus and be announced. (US-8)
 - AC-33: The tree shall use the roles `tree` and `treeitem`, with `aria-expanded` on folders and `aria-level` on every row. (US-8)
 - AC-34: While the window is 760 px wide or narrower, the board shall show the rail as a sheet opened by a Pages button in the page header, and hide the outline. (US-8)
 - AC-35: The wiki shall not scroll the browser page sideways at 390 px. (US-8)
@@ -157,3 +157,4 @@ The README describes the wiki among its features, and its Planned section keeps 
 - 2026-12-24, planning: AC-36 added. US-5 promises a return to the reader's place, and the page scrolls in its own element, which the browser does not restore.
 - 2026-12-24, implementation: AC-9 changed to name each folder row's label, as the approved mockup settled it: the README's title, or the folder name when there is no README.
 - 2026-12-24, implementation: AC-11 changed to state that a folder starts expanded, since only collapsed folders are stored.
+- 2026-12-24, review: AC-32 changed to include the messages, such as "Page not found", which left the focus on the document body.

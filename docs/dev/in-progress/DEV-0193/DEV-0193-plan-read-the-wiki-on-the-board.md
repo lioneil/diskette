@@ -78,6 +78,13 @@ The user approved the mockup on 2026-12-24, and the ticket stays at 8 points. Th
 - Create: `web/src/components/wiki/WikiPage.vue`: the text, the last change, the outline, the footer and the loading, missing, deleted and failed states.
   - Tier and composition: container; `Markdown` with `reading`, `RelativeTime`, `OutlineRail`, `SkeletonLines`, `EmptyState`, `IllustrationWiki`, `IllustrationNotFound`, `IllustrationServerError`, `Button`.
 - Create: `web/src/components/wiki/WikiFooter.vue`: `footer.md` in a `footer` element.
+- Create: `web/src/components/wiki/WikiPageArticle.vue`: the painted text with its title and last change, so that `WikiPage` keeps the states, the outline and the footer.
+- Create: `web/src/components/wiki/WikiPageMessage.vue`: the empty, missing, deleted and failed states over `EmptyState`. It takes `view` and `isWorking` as props, because the view also decides what `WikiPage` draws and Retry outlives the message.
+- Create: `web/src/components/wiki/WikiPagesButton.vue`: the header button that opens the Pages sheet.
+- Create, in `web/src/composables/`: one composable per component or concern. `useWikiMainWindow`, `useWikiRail`, `useWikiPage`, `useWikiPageArticle`, `useWikiPageTreeRow`, `useWikiPagesSheet` and `useWikiFooter` hold their component's state. `useWikiAddress` gives the page the address opens, `useWikiLinks` what `Markdown` needs for links, `useWikiPagesSheetState` whether the sheet is open, `useWikiPageFocus` and `useWikiTreeFocus` the focus, `useWikiTitle` the tab's title, `useWikiPageTree` the tree's clicks and keys, `useWikiPlace` the place that holds while diagrams and images load, and `useWikiRevisit` a link to the address already open.
+- Modify: `web/src/props/makeGapProps.js`, `Flex.vue`, `Grid.vue` and `List.vue`: the gap step `xx-small` (2 px), which the tree's rows use.
+- Modify: `web/src/styles/imago-tokens.css` and `EpicsSheet.vue`: the shadow token `--shadow-sheet`, with the value both sheets already had.
+- Modify: `web/src/composables/useDocumentDrawer.js`: a document opened over a wiki page keeps the address's heading.
 - Classes: each is its component's kebab-case name (`wiki-main-window`, `wiki-rail`, `wiki-page-tree`, `wiki-page-tree-row`, `wiki-pages-sheet`, `wiki-page`, `wiki-footer`). `web/src` has no class or file with these names today.
 - Events and docs: `defineEmits` with a call-signature `@type`, and JSDoc on every prop, composable and helper.
 - Tests: none added for the components, under Testing effort. The User Testing Guide covers them.
@@ -94,7 +101,7 @@ The user approved the mockup on 2026-12-24, and the ticket stays at 8 points. Th
 | US-2 | AC-3 to AC-5 | VP-1 | Tasks 4 and 6, Walkthrough steps 2, 21 and 22 |
 | US-3 | AC-6 to AC-12 | VP-1 | Tasks 4 and 5, Walkthrough steps 4 to 7 |
 | US-4 | AC-14 to AC-18 | VP-2 | Task 6, Walkthrough steps 8 and 9 |
-| US-5 | AC-19 to AC-25, AC-36 | VP-3 | Tasks 3, 4 and 6, `web/tests/useTicketRoute.test.js`, Walkthrough steps 10 to 16 |
+| US-5 | AC-19 to AC-25, AC-36 | VP-3 | Tasks 3, 4 and 6, `web/tests/useTicketRoute.test.js`, Walkthrough steps 10 to 16 and 26 to 28 |
 | US-6 | AC-6, AC-13 | VP-1 | Task 5, Walkthrough step 17 |
 | US-7 | AC-26 to AC-29 | VP-4 | Tasks 2 and 4, Walkthrough steps 18 to 20 |
 | US-8 | AC-30 to AC-35 | VP-5 | Tasks 5 and 6, Walkthrough steps 23 to 25 |
@@ -374,7 +381,7 @@ N/A: the User Testing Guide covers them, and its rehearsal is the proof.
 ## User Testing Guide
 
 *Rehearsal pending: it runs on the finished build, before the ticket moves to review.*
-*Needs you: starting the server (Walkthrough step 1).*
+*Needs you: nothing.*
 
 ### Setup
 
@@ -383,6 +390,7 @@ The agent does this before the hand-off: builds `./diskette` from the branch wit
 - `docs/wiki/home.md`: links to `work/releases.md`, `work/README.md`, `work/releases.md#after-the-release` and `missing.md`, an image `assets/logo.svg`, and links to WK-0001 and to its spec.
 - `docs/wiki/sidebar.md`, `docs/wiki/footer.md` and `docs/wiki/README.md`.
 - `docs/wiki/work/README.md` with the title "How we work", and `docs/wiki/work/releases.md` with ten headings, a wide table and the heading "After the release" near its end.
+- `docs/wiki/work/diagram.md`, with a Mermaid diagram above its sections.
 - `docs/wiki/work/deep/no-heading.md`, which has no level-one heading.
 - Ticket WK-0001, whose description links to `docs/wiki/work/releases.md`, with a spec.
 
@@ -419,6 +427,9 @@ The agent does this before the hand-off: builds `./diskette` from the branch wit
 23. Press Tab until a row of the tree has the focus ring. Press Down, Right, Left, End and Home, and expect the focus to follow. Press Enter, and expect the row's page with the focus on its heading.
 24. Press F12, then Ctrl+Shift+M, and set the width to 390. Expect a Pages button and no rail, and no sideways scroll on the Releases page.
 25. Press Pages and pick a page. Expect the sheet to close and the page to open.
+26. Close the browser's tools, open `/wiki` and click "After the release" in the rail. Expect that heading at the top of the page.
+27. Scroll to the top and click the same link again. Expect the heading at the top of the page again.
+28. Open `/wiki` and click "The deploy steps, after a diagram". Expect the heading "Deploy steps" to stay at the top of the page once the diagram is drawn.
 
 You cannot create, edit or delete a page on the board yet: that is DEV-0194.
 
