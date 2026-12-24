@@ -67,7 +67,7 @@ const { noHandles, sheetOpen, onKeydown, onClose, pick } = useWikiPagesSheet(() 
   height: 80dvh;
   z-index: var(--z-sheet);
   border-radius: var(--radius-dialog) var(--radius-dialog) 0 0;
-  box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.18);
+  box-shadow: var(--shadow-sheet);
 }
 
 .wiki-pages-sheet.fade-transition-entering {
@@ -100,7 +100,7 @@ const { noHandles, sheetOpen, onKeydown, onClose, pick } = useWikiPagesSheet(() 
 .wiki-pages-sheet .wiki-pages-sheet-rail {
   width: auto;
   overflow: visible;
-  padding: 12px 10px 24px;
+  padding: var(--space-3) 10px var(--space-6);
   border: 0;
 }
 </style>

@@ -42,15 +42,15 @@ const { root, paths } = useWikiLinks();
   flex-shrink: 0;
   width: 240px;
   overflow-y: auto;
-  padding: 14px 8px 24px;
+  padding: 14px var(--space-2) var(--space-6);
   box-sizing: border-box;
 }
 
 .wiki-rail-sidebar {
-  padding: 0 8px 12px;
+  padding: 0 var(--space-2) var(--space-3);
 }
 
 .wiki-rail-divider {
-  margin-bottom: 8px;
+  margin-bottom: var(--space-2);
 }
 </style>

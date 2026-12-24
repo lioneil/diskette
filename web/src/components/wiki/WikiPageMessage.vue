@@ -81,7 +81,7 @@ const emit = defineEmits(['retry', 'home']);
 .wiki-page-message-loading {
   max-width: 804px;
   margin: 0 auto;
-  padding: 30px 40px;
+  padding: 30px var(--space-10);
 }
 
 .wiki-page-message-art {

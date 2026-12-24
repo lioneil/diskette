@@ -11,18 +11,14 @@ import { useLiveUpdates } from '@/composables/useLiveUpdates.js';
  * @returns {{
  *   page: import('vue').Ref<Awaited<ReturnType<typeof getPage>> | null>,
  *   state: import('vue').Ref<'idle' | 'loading' | 'ready' | 'missing' | 'deleted' | 'error'>,
- *   error: import('vue').Ref<import('@/api/client.js').ApiError | null>,
  *   reload: () => Promise<void>,
- * }} The page once loaded, what there is to show, why the load failed, and the function that loads the page from the
- *   start again.
+ * }} The page once loaded, what there is to show, and the function that loads the page from the start again.
  */
 export const useWikiFile = (path) => {
   /** @type {import('vue').Ref<Awaited<ReturnType<typeof getPage>> | null>} */
   const page = ref(null);
   /** @type {import('vue').Ref<'idle' | 'loading' | 'ready' | 'missing' | 'deleted' | 'error'>} */
   const state = ref('idle');
-  /** @type {import('vue').Ref<import('@/api/client.js').ApiError | null>} */
-  const error = ref(null);
   let turn = 0;
 
   /** Fetches the page, from the start or in place, and drops an answer that a newer turn overtook. */
@@ -31,7 +27,6 @@ export const useWikiFile = (path) => {
     const wanted = toValue(path);
     if (!again) {
       page.value = null;
-      error.value = null;
       state.value = wanted ? 'loading' : 'idle';
     }
     if (!wanted) return;
@@ -39,7 +34,6 @@ export const useWikiFile = (path) => {
       const got = await getPage(wanted);
       if (mine !== turn) return;
       page.value = got;
-      error.value = null;
       state.value = 'ready';
     } catch (e) {
       if (mine !== turn) return;
@@ -47,10 +41,8 @@ export const useWikiFile = (path) => {
       if (state.value === 'loading') {
         const isAbsent = e.status === 404 || e.status === 422;
         state.value = isAbsent ? 'missing' : 'error';
-        error.value = isAbsent ? null : e;
       } else if (e.status === 404 && state.value !== 'deleted') {
         state.value = page.value ? 'deleted' : 'missing';
-        error.value = null;
       }
     }
   };
@@ -74,7 +66,6 @@ export const useWikiFile = (path) => {
       // An answer still on its way was read before the removal.
       turn++;
       state.value = 'deleted';
-      error.value = null;
     },
     { flush: 'sync' },
   );
@@ -82,5 +73,5 @@ export const useWikiFile = (path) => {
 
   const reload = () => load(false);
 
-  return { page, state, error, reload };
+  return { page, state, reload };
 };

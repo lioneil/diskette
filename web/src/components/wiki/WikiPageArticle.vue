@@ -40,14 +40,14 @@ const { hasHeading, slot } = useWikiPageArticle();
 <style scoped>
 /* The title of a text with no heading reads as the heading would */
 .wiki-page-article-title {
-  margin: 0 0 12px;
+  margin: 0 0 var(--space-3);
   font-size: var(--fs-title-lg);
   line-height: 1.2;
   color: var(--heading);
 }
 
 .wiki-page-article-updated {
-  margin: -4px 0 20px;
+  margin: calc(-1 * var(--space-1)) 0 var(--space-5);
   font-size: var(--fs-sm);
   color: var(--text-dim);
 }
