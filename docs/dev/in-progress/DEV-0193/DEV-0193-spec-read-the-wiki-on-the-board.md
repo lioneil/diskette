@@ -70,6 +70,7 @@ The board gets a Wiki page that shows the Markdown files under `docs/wiki/` as r
 - AC-23: When the user follows a link from a wiki page to a ticket's file, the board shall open the ticket's drawer over the page. (US-5)
 - AC-24: When the drawer closes, the board shall show the same page at the same scroll position. (US-5)
 - AC-25: While the drawer over a wiki page holds an unsaved edit, when an action would replace or close the ticket, the board shall ask before discarding the edit. (US-5)
+- AC-36: When the user goes back to an earlier wiki page with the browser's Back button, the board shall show it at the scroll position it had. (US-5)
 
 ### Live updates
 
@@ -93,7 +94,7 @@ The board gets a Wiki page that shows the Markdown files under `docs/wiki/` as r
 
 `refresh` in `internal/httpserver/events.go` compares the wiki's pages with the last refresh, as `announceSprints` does for sprint files. A new method in `internal/domain/wiki.go` returns each page's path with its modification time and size, through the same `pagePaths` and `wikiFile` rules that decide what a page is, and without reading any file. Only an added or updated page is read, for its hash.
 
-`api.Event` gains `page`, the page's path. A page event has an empty `code`, and a ticket or sprint event has an empty `page`. The first refresh only records the pages. An error while listing the wiki leaves the last record as it was, so it never announces every page as removed.
+`api.Event` gains `page`, the page's path. A page event has an empty `code`, and a ticket or sprint event leaves `page` out. The first refresh only records the pages. An error while listing the wiki leaves the last record as it was, so it never announces every page as removed.
 
 ### Web: route, store and live updates
 
@@ -133,7 +134,7 @@ The README describes the wiki among its features, and its Planned section keeps 
 - **Expectations:** the page shows its title, last change, outline and footer, and a stopped or failing server leads to the error with Retry.
 - **Verified when:** each is seen in a real browser in light and dark, and a page on a local board appears within 200 ms of the click.
 
-### VP-3: Follow links (covers AC-19 to AC-25)
+### VP-3: Follow links (covers AC-19 to AC-25, AC-36)
 
 - **Preconditions:** a page that links to another page, a folder README, a heading, a missing page, an image, a ticket and a ticket's spec, and a ticket whose description links to a page.
 - **Expectations:** each link goes where its criterion says, and closing the drawer returns to the same place.
@@ -153,4 +154,4 @@ The README describes the wiki among its features, and its Planned section keeps 
 
 ## Amendments
 
-None yet.
+- 2026-12-24, planning: AC-36 added. US-5 promises a return to the reader's place, and the page scrolls in its own element, which the browser does not restore.
