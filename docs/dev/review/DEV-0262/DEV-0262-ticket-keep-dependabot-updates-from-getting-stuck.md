@@ -6,7 +6,7 @@ assignee: lioneil
 reporter: lioneil
 points: 2
 created: 2026-12-23T11:21:31+08:00
-updated: 2026-12-26T05:55:40+08:00
+updated: 2026-12-26T06:01:37+08:00
 sprint: SPRINT-0011
 rank: 19358
 ---
@@ -37,7 +37,7 @@ The weekly minor and patch updates arrive as one pull request for the web packag
 - [ ] The next weekly run opens at most one minor and patch pull request for the web packages and one for the Go modules, and each merges by itself when its checks pass and it is up to date.
 - [ ] A run of the new workflow started by hand lists the open Dependabot pull requests older than two days in one issue, each with what it waits for.
 - [ ] A second run edits that issue and opens no other, and a run with nothing to list closes it.
-- [ ] `docs/wiki/work/dependabot.md` and `README.md` describe the groups, the up-to-date rule, the issue and the way to bring an update up to date.
+- [x] `docs/wiki/work/dependabot.md` and `README.md` describe the groups, the up-to-date rule, the issue and the way to bring an update up to date.
 
 ### Amendments
 
@@ -45,4 +45,7 @@ The weekly minor and patch updates arrive as one pull request for the web packag
 - 2026-12-26, design: a package with a newer major gets the major pull request only, so its minor updates wait until the major is merged or ignored (`allow_grouping?` compares with the latest version). It works this way without groups as well.
 - 2026-12-26, design: the new workflow also takes `checks: read`, which it needs to name a failed check.
 - 2026-12-26, design: a push by anyone but Dependabot turns auto-merge off, confirmed in the `disable` job's condition (`github.actor != 'dependabot[bot]'`). The Update branch button is such a push, so the documentation offers the comment only.
+- 2026-12-26, review: a run comments on the open issue when a pull request joins its list. An open major keeps the issue open, and an edit alone sends no notification, so a minor update that got stuck later would go unnoticed.
+- 2026-12-26, review: Dependabot proposes no Go major from v2 up, because the module path changes (dependabot-core issue 2213). An open grouped pull request may also hold back other updates of the packages it covers, depending on a flag GitHub sets (`update_types_may_reject?` in `updater/lib/dependabot/dependency_snapshot.rb`). `docs/wiki/work/dependabot.md` says both.
 - 2026-12-26, design: Done when 1 is proven by the first Dependabot run after the merge.
+- 2026-12-26, review: Done when 2 and 3 are proven by runs started by hand after the merge, because GitHub starts a workflow by hand only when it is on `main`. The script was run locally first, with its writes to GitHub intercepted: it opened, edited, commented on and closed the issue as described.
