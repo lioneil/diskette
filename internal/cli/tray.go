@@ -298,14 +298,17 @@ func (t *trayMenu) rebuild(boards []userdb.Board, folders []userdb.Folder) {
 	done := t.done
 	for _, b := range boards {
 		item := systray.AddMenuItem(boardTitle(b), "")
-		t.listen(item.AddSubMenuItem("Open", ""), done, func() {
+		open := func() {
 			if t.dropIfGone(b) {
 				return
 			}
 			if err := openBrowser(b.URL); err != nil {
 				notify("Could not open a browser", err.Error(), "open "+b.URL+" yourself")
 			}
-		})
+		}
+		// Only macOS reports a click on an item that has a submenu. The menus of Linux panels and Windows open the submenu.
+		t.listen(item, done, open)
+		t.listen(item.AddSubMenuItem("Open", ""), done, open)
 		t.listen(item.AddSubMenuItem("Copy link", ""), done, func() {
 			if t.dropIfGone(b) {
 				return
