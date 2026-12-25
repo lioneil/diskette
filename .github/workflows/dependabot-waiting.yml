@@ -1,6 +1,6 @@
 name: dependabot-waiting
 
-# Lists the Dependabot pull requests open for more than two days in one issue, with what each waits for. A pull request that is behind main fails no check, so nothing else reports it. Each run edits the open issue, and closes it when the list is empty.
+# Lists the Dependabot pull requests open for more than two days in one issue, with what each waits for. A pull request that is behind main fails no check, so nothing else reports it. Each run edits the open issue, comments on it when a pull request joins the list, and closes it when the list is empty.
 on:
   schedule:
     - cron: '23 1 * * *'
@@ -54,7 +54,7 @@ jobs:
               sleep 5
             done
 
-            # A check that ran again on the same commit is listed once for each run, so only its latest run counts.
+            # A commit can have several runs of a check with the same name, so only the latest one counts.
             checks=$(gh api --paginate "$api/commits/$(jq -r .head.sha <<< "$pull")/check-runs?per_page=100" --jq '.check_runs[]' \
               | jq -s 'group_by(.name) | map(max_by(.id))')
             failed=$(jq -r 'map(select(.status == "completed" and (.conclusion | IN("success", "neutral", "skipped") | not)) | "`" + .name + "`") | join(", ")' <<< "$checks")
@@ -72,11 +72,20 @@ jobs:
             jq -r '"- #\(.number) `\(.title | gsub("`"; ""))` waits for:"' <<< "$pull" >> "$body"
             printf '  - %s\n' "${reasons[@]}" >> "$body"
           done
-          printf '\nTo rebase a pull request, comment `@dependabot rebase` on it. The Update branch button turns auto-merge off.\n' >> "$body"
+          printf '\nTo rebase a pull request, comment `@dependabot rebase` on it. If someone else pushed to it, or used the Update branch button, comment `@dependabot recreate` to turn auto-merge on again for a minor or patch update.\n' >> "$body"
 
           cat "$body"
           if [ -n "$issue" ]; then
+            # GitHub notifies nobody of an edit, so a pull request the issue did not list yet gets a comment.
+            listed=$(gh api "$api/issues/$issue" --jq '.body // ""')
+            added=()
+            for number in $numbers; do
+              grep -q "^- #$number " <<< "$listed" || added+=("#$number")
+            done
             gh api -X PATCH "$api/issues/$issue" -F "body=@$body" --jq '"Updated " + .html_url'
+            if [ ${#added[@]} -gt 0 ]; then
+              gh api -X POST "$api/issues/$issue/comments" -f "body=Added to the list: ${added[*]}" --jq '"Commented " + .html_url'
+            fi
           else
             gh api -X POST "$api/issues" -f "title=$TITLE" -F "body=@$body" -f "assignees[]=$ASSIGNEE" --jq '"Opened " + .html_url'
           fi
