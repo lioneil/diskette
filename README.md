@@ -17,7 +17,7 @@
 
 <div align="center">
 
-[Features](#features) · [Screenshots](#screenshots) · [Installation](#installation) · [Usage](#usage) · [Sharing the board](#sharing-the-board) · [Connect an AI agent](#connect-an-ai-agent) · [How tickets are stored](#how-tickets-are-stored) · [Commands](#commands) · [Configuration](#configuration) · [Working alone](#working-alone) · [Working as a team](#working-as-a-team) · [Planned](#planned) · [Development](#development) · [License](#license)
+[Features](#features) · [Screenshots](#screenshots) · [Installation](#installation) · [Usage](#usage) · [Sharing the board](#sharing-the-board) · [Connect an AI agent](#connect-an-ai-agent) · [How tickets are stored](#how-tickets-are-stored) · [Commands](#commands) · [Configuration](#configuration) · [Working alone](#working-alone) · [Working as a team](#working-as-a-team) · [Planned](#planned) · [Development](#development) · [License](#license) · [Wiki](https://github.com/lioneil/diskette/wiki)
 
 </div>
 
@@ -104,6 +104,8 @@ To upgrade to the latest release:
 diskette self-update
 ```
 
+See [Installation](https://github.com/lioneil/diskette/wiki/Installation) in the wiki.
+
 <details>
 <summary><strong>Installing another version or in another folder</strong></summary>
 
@@ -111,13 +113,13 @@ diskette self-update
 
 The install script reads two environment variables:
 
-- `DISKETTE_VERSION` is the version to install, such as `0.1.0`.
+- `DISKETTE_VERSION` is the version to install, such as `0.2.0`.
 - `DISKETTE_INSTALL_DIR` is the folder to install in.
 
 On Linux and macOS, set the variable after the pipe:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/lioneil/diskette/main/install.sh | DISKETTE_VERSION=0.1.0 sh
+curl -fsSL https://raw.githubusercontent.com/lioneil/diskette/main/install.sh | DISKETTE_VERSION=0.2.0 sh
 ```
 
 On Windows, set the variable before the command:
@@ -307,6 +309,8 @@ diskette serve --open
 
 The default address is `http://localhost:7700`. If the port is in use, Diskette takes the next free one and prints the address.
 
+See [Getting started](https://github.com/lioneil/diskette/wiki/Getting-started) in the wiki.
+
 ### Running boards in the background
 
 `diskette up` starts the board in the background. It prints the address of the board and the path of its log file:
@@ -342,6 +346,8 @@ diskette up --no-tray
 ```
 
 GNOME requires the AppIndicator extension to show the tray icon. The [tray page](docs/wiki/tray.md) describes each system in detail.
+
+See [Boards and the system tray](https://github.com/lioneil/diskette/wiki/Boards-and-the-system-tray) in the wiki.
 
 ### Sharing the board
 
@@ -412,6 +418,8 @@ Replace `TOKEN` with the printed token, and change the address if your board use
 
 You can also ask your AI agent to set up Diskette for you.
 
+See [AI agents and MCP](https://github.com/lioneil/diskette/wiki/AI-agents-and-MCP) in the wiki.
+
 ## How tickets are stored
 
 Each ticket has its own folder in `docs/dev/`, inside the folder of its column. The folder contains the ticket and its documents. For example, `diskette doc DEV-0001 spec` adds a spec to it. When you move a ticket, its folder moves too.
@@ -471,6 +479,8 @@ updated: 2026-12-15T06:02:48+08:00
 
 You can also edit the files by hand, and Diskette reads the changes on the next command. `diskette check` reports problems in the files. If the local index is damaged, `diskette reindex` rebuilds it.
 
+See [Ticket files](https://github.com/lioneil/diskette/wiki/Ticket-files) in the wiki.
+
 ## Commands
 
 | Command | What it does |
@@ -487,6 +497,7 @@ You can also edit the files by hand, and Diskette reads the changes on the next 
 | `link` | Record that a ticket blocks, relates to or duplicates another |
 | `unlink` | Remove a link between two tickets |
 | `doc` | Add a document such as a spec or plan to a ticket's folder |
+| `wiki` | Read the wiki pages under `docs/wiki` |
 | `delete` | Archive a ticket, or remove its folder with `--hard` |
 | `renumber` | Give a ticket the next code |
 | `sprint` | Plan, start and complete sprints |
@@ -525,6 +536,8 @@ diskette --no-color list
 NO_COLOR=1 diskette list
 ```
 
+See [Commands](https://github.com/lioneil/diskette/wiki/Commands) in the wiki.
+
 ## Configuration
 
 The settings of a project are in `.diskette/config.yml`, which the team shares through git.
@@ -536,6 +549,8 @@ The settings of a project are in `.diskette/config.yml`, which the team shares t
 When sprints are off, the board hides the Planning page and everything related to sprints. The sprint files are kept.
 
 During an active sprint, the Board shows only the tickets of that sprint. Otherwise it shows every ticket, and the Done column shows the last 14 days. To see the older ones, select Show all done.
+
+See [Configuration](https://github.com/lioneil/diskette/wiki/Configuration) and [Sprints](https://github.com/lioneil/diskette/wiki/Sprints) in the wiki.
 
 ## Working alone
 
@@ -566,6 +581,8 @@ There are a few limitations:
 - A git client or an IDE needs `diskette` on its `PATH` to run the merge driver.
 - Everyone needs a version of Diskette that reserves codes, because older ones do not.
 - The counter is a hidden git ref, `refs/diskette/sequence`. Its commits appear in `git log --all`.
+
+See [Teams](https://github.com/lioneil/diskette/wiki/Teams) in the wiki.
 
 ## Planned
 
