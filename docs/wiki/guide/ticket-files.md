@@ -1,0 +1,206 @@
+---
+publish: true
+---
+
+# Ticket files
+
+Diskette stores every ticket, comment and document as a markdown file in your repository. This page describes the layout, the front matter and what happens when you change the files.
+
+## Folder layout
+
+The tickets folder is `docs/dev/` unless the `root` key in [`config.yml`](configuration.md) names another one. It has one folder for each column, and each ticket has a folder inside its column:
+
+```
+docs/dev/
+  .gitignore
+  in-progress/
+    DEV-0001/
+      DEV-0001-ticket-add-a-login-form.md
+      DEV-0001-spec-add-a-login-form.md
+      comments/
+        DEV-0001-comment-20261225-133923-sam.md
+      progress/
+        DEV-0001-progress-add-a-login-form.md
+  sprints/
+    SPRINT-0001-login-week.md
+```
+
+The name of the ticket folder is the code, and the name of its parent folder is the column. Neither value is repeated in the front matter.
+
+## File names
+
+| File | Name |
+|---|---|
+| Ticket | `<code>-ticket-<slug>.md` |
+| Document | `<code>-<kind>-<slug>.md` |
+| Comment | `comments/<code>-comment-<date>-<time>-<handle>.md` |
+
+The slug is the title in lowercase, with each run of characters other than `a` to `z` and `0` to `9` turned into a hyphen. It is at most 60 characters, and a title with no usable character gives `untitled`. The file keeps its name when you change the title.
+
+## Ticket front matter
+
+A ticket file starts with a block like this, followed by the body in markdown:
+
+```yaml
+---
+title: Add a login form
+type: feature
+priority: Medium
+reporter: sam
+created: 2026-12-25T13:39:23+08:00
+updated: 2026-12-25T13:39:23+08:00
+assignee: sam
+parent: DEV-0003
+due: 2027-01-15
+points: 5
+links: {blocks: [DEV-0002]}
+sprint: SPRINT-0001
+---
+```
+
+Diskette writes `title`, `type`, `priority`, `created` and `updated` on every new ticket. It writes the other keys only when they have a value.
+
+| Key | Type | Allowed values | Optional |
+|---|---|---|---|
+| `title` | text | any text that is not blank | no |
+| `type` | text | one of `types` in `config.yml`: `feature`, `task`, `bug` or `epic` by default | no |
+| `priority` | text | `Critical`, `High`, `Medium`, `Low` or `Trivial` | no |
+| `created` | RFC 3339 time | set when the ticket is created | no |
+| `updated` | RFC 3339 time | set on every change made by Diskette | no |
+| `reporter` | text | the handle that created the ticket | yes |
+| `assignee` | text | a handle from the [team](teams.md) | yes |
+| `labels` | list of text | any labels, such as `[web, api]` | yes |
+| `points` | whole number | 0 or more | yes |
+| `due` | date | `YYYY-MM-DD` | yes |
+| `parent` | text | the code of an epic. An epic has no parent | yes |
+| `sprint` | text | a [sprint](sprints.md) code. An epic cannot join a sprint | yes |
+| `rank` | whole number | the place of the ticket in lists, set when you reorder tickets | yes |
+| `links` | mapping | `blocks`, `relates` and `duplicates`, each a list of codes | yes |
+| `resolved` | RFC 3339 time | set when the ticket enters a resolved column, removed when it leaves | yes |
+
+Diskette keeps keys it does not know and your YAML comments when it rewrites a file. Older files may hold the priorities `Highest` and `Lowest`, which read as `Critical` and `Trivial`. They may also hold an `order` key, which is retired. `diskette doctor --fix` updates both.
+
+A new ticket gets its body from the template of its type. To use your own, add `.diskette/templates/<type>.md`. The text `{{code}}` and `{{title}}` in a template is replaced with the values of the ticket.
+
+## Links
+
+A link is written on one ticket and shown on both:
+
+```bash
+diskette link DEV-0001 blocks DEV-0002
+```
+
+The kinds are `blocks`, `relates` and `duplicates`. `diskette show DEV-0002` then lists the ticket as blocked by `DEV-0001`. To remove the link:
+
+```bash
+diskette unlink DEV-0001 blocks DEV-0002
+```
+
+## Comments
+
+Each comment is a separate file, so adding one never changes the ticket file:
+
+```bash
+diskette comment DEV-0001 "Ready for review"
+```
+
+The file has its own front matter:
+
+```yaml
+---
+author: sam
+created: 2026-12-25T13:39:23+08:00
+reply_to: 20261225-133500-claude
+---
+```
+
+`author` is the handle that wrote the comment. `reply_to` is optional and holds the ID of the comment it answers, which you set with `--reply-to`. The ID is the date, time and handle from the file name.
+
+## Documents and local kinds
+
+A document is any other markdown file in the ticket folder that is named after the code and a kind:
+
+```bash
+diskette doc DEV-0001 spec
+```
+
+A kind is one lowercase word of letters and digits, other than `ticket` and `comment`. A `spec` or a `plan` starts with a skeleton, and a bug gets its own plan skeleton. Other kinds start with the title only. Your own skeletons go in `.diskette/templates/docs/` as `spec.md`, `plan.md` or `plan-bug.md`. If the ticket already has a document of that kind, the command prints its path.
+
+The kinds listed in `local_kinds` stay on your computer. `progress` is the default one. Its documents go in a `progress/` folder inside the ticket folder, and `docs/dev/.gitignore` keeps that folder out of git. The `artifacts/` and `sdd/` folders of a ticket are ignored too.
+
+## Columns
+
+The default columns are `backlog`, `todo`, `in-progress`, `review`, `done` and `archived`. You can change them in [`config.yml`](configuration.md). A ticket can move from any column to any other:
+
+```bash
+diskette move DEV-0001 review
+```
+
+A move does the following:
+
+1. It moves the ticket folder into the folder of the new column.
+2. It updates `updated`, and adds or removes `resolved`.
+3. It rewrites the relative links in the tickets folder and in `docs/wiki/` that pointed at the old path.
+
+Use `--index` to choose the place among the tickets of the column, where 0 is the top:
+
+```bash
+diskette move DEV-0001 todo --index 0
+```
+
+An epic with tickets follows them. It stays in the first column until one of them is under way, then moves to the first started column, and to the first resolved column when all of them are resolved. Archived tickets do not count.
+
+## Codes
+
+A code is the project key and a number, such as `DEV-0001`. The last number used is in `.diskette/sequence`, which you commit. With a git remote, Diskette also reserves each number on the hidden ref `refs/diskette/sequence`. [Teams](teams.md) explains the reservation and what to do with a duplicate.
+
+## Archived tickets
+
+Deleting a ticket moves it to the `archived` column:
+
+```bash
+diskette delete DEV-0002
+```
+
+The column is hidden, so `diskette list` leaves it out. To include it:
+
+```bash
+diskette list --all
+```
+
+To remove the folder from disk, add `--hard`. Diskette asks for confirmation first, and refuses while other tickets name this one as their parent:
+
+```bash
+diskette delete DEV-0002 --hard
+```
+
+## Editing by hand
+
+You can edit, add and move the files in any editor. Diskette reads the changes on the next command, and the board shows them while it runs. A ticket you write by hand needs a folder named after its code and a file named `<code>-ticket-<slug>.md` with front matter. Moving a folder yourself does not rewrite links or set `resolved`, so prefer `diskette move`.
+
+These commands look after the files:
+
+| Command | What it does |
+|---|---|
+| `diskette check` | Reports problems and exits with code 1 if there is any. It suits a CI job or a git hook |
+| `diskette doctor` | Reports the same problems, and also a missing merge driver in this clone |
+| `diskette doctor --fix` | Repairs the problems that have one right answer |
+| `diskette reindex` | Rebuilds the local index from the files. It asks first, and `--force` skips the question |
+
+`doctor --fix` repairs a ticket folder split between two columns, a low sequence number, duplicate codes, the merge driver, old `.gitignore` lines, retired priority names, ticket ranks, and a broken link when exactly one file matches it. You have to fix unreadable front matter, a folder with no ticket file, two active sprints and references to missing tickets yourself.
+
+The index in `.diskette/state.sqlite` is a cache. The files remain the record, and git ignores the index.
+
+## Wiki folder
+
+The markdown files in `docs/wiki/` are the wiki of the project. The board shows them on its Wiki page, and these commands read them:
+
+```bash
+diskette wiki list
+```
+
+```bash
+diskette wiki show coding/home
+```
+
+A page is addressed by its path under `docs/wiki/` without `.md`. Its title is its first heading. Files and folders that start with a dot are not pages. The names `home`, `sidebar` and `footer` at the top of the folder are reserved for the home page, sidebar and footer of the wiki.
