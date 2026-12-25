@@ -8,10 +8,11 @@ labels: [v1]
 points: 8
 parent: DEV-0173
 created: 2026-12-15T09:44:22+08:00
-updated: 2026-12-25T13:46:53+08:00
+updated: 2026-12-25T14:22:57+08:00
 links: {blocks: [DEV-0274], relates: [DEV-0084]}
 rank: 19255
 sprint: SPRINT-0011
+resolved: 2026-12-25T14:22:57+08:00
 ---
 
 ### Summary
@@ -52,9 +53,9 @@ Write the user documentation as pages of the project's own wiki, `docs/wiki/`, a
 
 - [x] `docs/wiki/guide/` holds the pages above, and each command shown runs as written against the built binary.
 - [x] Only pages with `publish: true` are in the published copy, and every link in it opens a wiki page or a file in the repository.
-- [ ] The workflow publishes on a push to `main`, and https://github.com/lioneil/diskette/wiki shows the pages with the sidebar.
+- [x] The workflow publishes on a push to `main`, and https://github.com/lioneil/diskette/wiki shows the pages with the sidebar.
 - [x] CI fails when `commands.md` does not match the commands' help text.
-- [ ] Wiki editing is restricted to collaborators.
+- [x] Wiki editing is restricted to collaborators.
 - [x] The README and the project site link to the wiki.
 
 ### Out of Scope
