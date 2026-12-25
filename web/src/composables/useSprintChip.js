@@ -1,4 +1,4 @@
-import { computed, nextTick, onScopeDispose, ref, toValue, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onScopeDispose, ref, toValue, watch } from 'vue';
 import { useFocusTrap } from '@/composables/useFocusTrap.js';
 import { useMediaQuery } from '@/composables/useMediaQuery.js';
 import { useMeta } from '@/composables/useMeta.js';
@@ -24,9 +24,10 @@ const clamp = (min, value, max) => {
 };
 
 /**
- * The app bar's chip for the active sprint and the details it opens: a popover placed on the chip, or a bottom sheet
- * on a phone. The days count from the server's today. Escape, a mousedown outside, the scrim, focus leaving the
- * popover and a window resize close it.
+ * A button for the active sprint, in the app bar or the Board header, and the details it opens: a popover placed on the
+ * button, or a bottom sheet on a phone. The days count from the server's today. Escape, a mousedown outside, the scrim,
+ * focus leaving the popover and a window resize close it. When the button leaves the page with focus on it, as when the
+ * details open Planning from the Board, focus moves to the app bar's button.
  *
  * @param {import('vue').MaybeRefOrGetter<HTMLElement | { $el: HTMLElement } | null>} chip - The chip, or its component.
  * @param {import('vue').Ref<HTMLElement | null>} panel - The popover or the sheet while it is open.
@@ -231,6 +232,12 @@ export const useSprintChip = (chip, panel) => {
       await nextTick();
       place();
     }
+  });
+  // A sheet that widens past the phone's width would become a popover with no place.
+  watch(isPhone, () => close(true));
+  onBeforeUnmount(() => {
+    if (chipElement() !== document.activeElement) return;
+    /** @type {HTMLElement | null} */ (document.querySelector('[data-sprint-button]'))?.focus();
   });
   onScopeDispose(unlisten);
   loadSprints();

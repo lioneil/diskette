@@ -11,13 +11,13 @@ import SprintDetails from '@/components/shells/SprintDetails.vue';
 import { useSprintChip } from '@/composables/useSprintChip.js';
 
 /**
- * A button for the active sprint: a timer icon, or the `text` it is given in a pill. Its label and tooltip give the
+ * A button for the active sprint: a timer icon, or the sprint's code in a pill. Its label and tooltip give the
  * sprint's code, name, done over scope points and days left. It opens the sprint's details in a popover on the button,
  * or in a bottom sheet over a scrim on a phone. Nothing shows without an active sprint.
  */
 const props = defineProps({
-  /** Visible text in place of the icon, which the accessible name must hold: the sprint's code. */
-  text: { type: String, default: '' },
+  /** Draws the sprint's code in a pill in place of the icon. */
+  showCode: { type: Boolean, default: false },
 });
 
 /** @type {import('vue').ShallowRef<HTMLElement | { $el: HTMLElement } | null>} */
@@ -37,16 +37,17 @@ const { active, days, label, isOpen, isPhone, pos, toggle, close, leave, keydown
       :aria-controls="isOpen ? 'sprint-details' : undefined"
       :aria-expanded="isOpen"
       :aria-label="label"
-      :class="{ 'sprint-chip-text': props.text }"
-      :icon="!props.text"
-      :rounded="props.text ? 'pill' : undefined"
+      :class="{ 'sprint-chip-code': props.showCode }"
+      :data-sprint-button="!props.showCode || undefined"
+      :icon="!props.showCode"
+      :rounded="props.showCode ? 'pill' : undefined"
       :title="label"
-      :variant="props.text ? 'solid' : 'ghost'"
+      :variant="props.showCode ? 'solid' : 'ghost'"
       aria-haspopup="dialog"
       size="x-small"
       @click="toggle()"
     >
-      <template v-if="props.text">{{ props.text }}</template>
+      <template v-if="props.showCode">{{ active.code }}</template>
       <IconTimer v-else :class="{ 'sprint-chip-icon-late': days.late }" />
     </Button>
     <Teleport to="body">
@@ -98,9 +99,8 @@ const { active, days, label, isOpen, isPhone, pos, toggle, close, leave, keydown
   color: var(--warning);
 }
 
-/* The text never wraps or shrinks, and the button is tall enough to press. */
-.sprint-chip-text {
-  flex-shrink: 0;
+/* Tall enough to press */
+.sprint-chip-code {
   min-height: 24px;
   font-variant-numeric: tabular-nums;
 }

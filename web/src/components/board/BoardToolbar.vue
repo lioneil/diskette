@@ -29,7 +29,7 @@ useBoardFilterAnnouncement();
     <SearchHeader v-model="text" aria-label="Filter by code or title" data-board-search shortcut="/" wrap>
       <PageHeaderTitle>Board</PageHeaderTitle>
       <Flex v-if="sprint" class="board-toolbar-sprint" gap="none">
-        <SprintChip :text="sprint.code" />
+        <SprintChip show-code />
       </Flex>
       <Block aria-live="polite" class="board-toolbar-count" tag="span">{{ count }}</Block>
       <template #append>
@@ -74,10 +74,9 @@ useBoardFilterAnnouncement();
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-/* The chip stands apart from the title where the row has room, and is never cut. */
+/* The chip stands apart from the title where the row has room. */
 .board-toolbar-sprint {
-  flex-shrink: 0;
-  margin-left: 8px;
+  margin-left: var(--space-2);
 }
 /* The tools take the room they need and shrink when the row is short; the search header's spacer takes the free
    space, so the search button is just before the menus. */
