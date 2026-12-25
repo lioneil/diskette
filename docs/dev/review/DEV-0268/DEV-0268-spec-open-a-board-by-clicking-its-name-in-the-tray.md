@@ -9,7 +9,7 @@ A click on a running board's name in the tray menu opens the board, as its Open 
 
 | System | What a click on a name with a submenu does | Source |
 |---|---|---|
-| macOS | Sends the item's action and closes the menu | The user's tray log of 2026-12-24, `item 1 chosen` |
+| macOS | Sends the item's action and closes the menu | The ticket's report of a tray log of 2026-12-24, `item 1 chosen`. No released version of the library prints that line, so the walkthrough on a Mac is the proof |
 | GNOME with AppIndicator | Expands the submenu, and sends no `clicked` | `PopupSubMenuMenuItem.activate` in GNOME Shell 46 replaces the method that emits `activate`, which the extension's `dbusMenu.js` turns into `clicked` |
 | KDE Plasma | Opens the submenu, and sends no `clicked` | `QMenu::mouseReleaseEvent` in Qt triggers an action only when it has no menu |
 | GTK panels (libdbusmenu) | Opens the submenu, and sends no `clicked` | `menu_pressed_cb` in `libdbusmenu-gtk/client.c` |
@@ -34,3 +34,7 @@ A click on a running board's name in the tray menu opens the board, as its Open 
 - **Preconditions:** a tray with its own `XDG_CONFIG_HOME`, one running board, one board under Not running, and a stand-in for the browser that records the address.
 - **Expectations:** a `clicked` event sent to each item over D-Bus, the message a panel sends, does what the criteria say.
 - **Verified when:** the stand-in's record, the menu's layout and the notifications match the criteria. A real click on macOS is the user's step.
+
+## Amendments
+
+- 2026-12-26, whole-ticket review: the macOS row of the table names the Mac walkthrough as the proof of the click. The `diskette tray` help mentions the click.
