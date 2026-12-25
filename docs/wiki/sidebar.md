@@ -8,6 +8,7 @@ publish: true
 - [Boards and the system tray](guide/boards-and-tray.md)
 - [Ticket files](guide/ticket-files.md)
 - [Ticket and document types](guide/ticket-and-document-types.md)
+- [Spec-driven development](guide/spec-driven-development.md)
 - [Sprints](guide/sprints.md)
 - [Teams](guide/teams.md)
 - [AI agents and MCP](guide/ai-agents-and-mcp.md)
