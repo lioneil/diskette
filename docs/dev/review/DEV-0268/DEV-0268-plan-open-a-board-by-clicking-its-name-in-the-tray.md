@@ -63,8 +63,8 @@
 
 ## User Testing Guide
 
-*Unrehearsed on a Mac: the same clicks were driven on Linux over D-Bus on 2026-12-26, and the macOS build compiles.*
-*Needs you: the whole guide, on a Mac.*
+*Driven by the user on a Mac on 2026-12-26: the click on the name opened the board. The same clicks were driven on Linux over D-Bus.*
+*Needs you: nothing.*
 
 ### Setup
 
