@@ -12,6 +12,7 @@ Diskette is a local-first issue tracker that keeps its tickets as markdown files
 - [Getting started](guide/getting-started.md): set up a project and take a ticket through it.
 - [Boards and the system tray](guide/boards-and-tray.md): run the web board, in the background or on your network.
 - [Ticket files](guide/ticket-files.md): the folders and files Diskette writes.
+- [Ticket and document types](guide/ticket-and-document-types.md): features, tasks, bugs and epics, and the specs and plans beside them.
 - [Sprints](guide/sprints.md): plan, start and complete sprints.
 - [Teams](guide/teams.md): people, handles and ticket codes across clones.
 - [AI agents and MCP](guide/ai-agents-and-mcp.md): connect an agent to your tickets.

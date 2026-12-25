@@ -7,6 +7,7 @@ publish: true
 - [Getting started](guide/getting-started.md)
 - [Boards and the system tray](guide/boards-and-tray.md)
 - [Ticket files](guide/ticket-files.md)
+- [Ticket and document types](guide/ticket-and-document-types.md)
 - [Sprints](guide/sprints.md)
 - [Teams](guide/teams.md)
 - [AI agents and MCP](guide/ai-agents-and-mcp.md)

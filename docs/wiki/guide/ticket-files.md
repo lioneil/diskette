@@ -130,7 +130,7 @@ A document is any other markdown file in the ticket folder that is named after t
 diskette doc DEV-0001 spec
 ```
 
-A kind is one lowercase word of letters and digits, other than `ticket` and `comment`. A `spec` or a `plan` starts with a skeleton, and a bug gets its own plan skeleton. Other kinds start with the title only. Your own skeletons go in `.diskette/templates/docs/` as `spec.md`, `plan.md` or `plan-bug.md`. If the ticket already has a document of that kind, the command prints its path.
+A kind is one lowercase word of letters and digits, other than `ticket` and `comment`. A `spec` or a `plan` starts with a skeleton, and a bug gets its own plan skeleton. Other kinds start with the title only. Your own skeletons go in `.diskette/templates/docs/` as `spec.md`, `plan.md` or `plan-bug.md`. If the ticket already has a document of that kind, the command prints its path. [Ticket and document types](ticket-and-document-types.md) explains what each kind is for.
 
 The kinds listed in `local_kinds` stay on your computer. `progress` is the default one. Its documents go in a `progress/` folder inside the ticket folder, and `docs/dev/.gitignore` keeps that folder out of git. The `artifacts/` and `sdd/` folders of a ticket are ignored too.
 
