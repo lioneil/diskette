@@ -163,7 +163,7 @@ error: this folder is not in a diskette project
 hint: run diskette down --all, or diskette down with a port or folder
 ```
 
-`down` and `forget` without an argument act on the current project. Change to the project folder, or name a port or folder.
+`down` and `forget` without an argument act on the current project. Change to the project folder, or name a port or folder. For `forget`, the hint is to name a folder, or to run `diskette boards --all` to list them.
 
 ## shop is running at http://localhost:7700
 

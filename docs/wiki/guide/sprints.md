@@ -40,7 +40,13 @@ diskette sprint add SPRINT-0001 DEV-0001 DEV-0002
 diskette sprint remove DEV-0002
 ```
 
-You can also create a ticket straight into a sprint with `diskette new "Title" -s SPRINT-0001`. A closed sprint accepts no changes to its tickets.
+You can also create a ticket straight into a sprint:
+
+```bash
+diskette new "Reset a password" -s SPRINT-0001
+```
+
+A closed sprint accepts no changes to its tickets.
 
 ## Starting
 
@@ -82,7 +88,11 @@ Points are whole numbers. A sprint shows them as done out of total, for example 
 diskette sprint list
 ```
 
-`diskette sprint show current` prints the dates, the goal, the tickets and the totals of each record.
+To print the dates, the goal, the tickets and the totals of each record:
+
+```bash
+diskette sprint show SPRINT-0001
+```
 
 ## The sprint file
 

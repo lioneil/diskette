@@ -113,13 +113,13 @@ See [Installation](https://github.com/lioneil/diskette/wiki/Installation) in the
 
 The install script reads two environment variables:
 
-- `DISKETTE_VERSION` is the version to install, such as `0.1.0`.
+- `DISKETTE_VERSION` is the version to install, such as `0.2.0`.
 - `DISKETTE_INSTALL_DIR` is the folder to install in.
 
 On Linux and macOS, set the variable after the pipe:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/lioneil/diskette/main/install.sh | DISKETTE_VERSION=0.1.0 sh
+curl -fsSL https://raw.githubusercontent.com/lioneil/diskette/main/install.sh | DISKETTE_VERSION=0.2.0 sh
 ```
 
 On Windows, set the variable before the command:

@@ -90,7 +90,13 @@ A link is written on one ticket and shown on both:
 diskette link DEV-0001 blocks DEV-0002
 ```
 
-The kinds are `blocks`, `relates` and `duplicates`. `diskette show DEV-0002` then lists the ticket as blocked by `DEV-0001`. To remove the link:
+The kinds are `blocks`, `relates` and `duplicates`. The other ticket then lists `DEV-0001` under blocked by:
+
+```bash
+diskette show DEV-0002
+```
+
+To remove the link:
 
 ```bash
 diskette unlink DEV-0001 blocks DEV-0002

@@ -62,7 +62,7 @@ local_kinds:
 
 ## Keys in `config.yml`
 
-The default column below is the value `diskette init` writes. Where `init` writes nothing, it is what Diskette does when the key is missing.
+The default column below is the value `diskette init` writes. Where `init` writes nothing, it is what Diskette does when the key is missing. `root` and `workflow.columns` are required, so keep them when you edit the file by hand.
 
 | Key | Default | Effect |
 |---|---|---|
@@ -105,7 +105,7 @@ diskette whoami sam
 | `HOME` | Your home folder, which the folders below are taken from |
 | `XDG_CONFIG_HOME` | On Linux, the config folder that holds the list of boards and the MCP tokens, in `diskette/diskette.sqlite` |
 | `XDG_CACHE_HOME` | On Linux, the cache folder the tray uses |
-| `DISPLAY`, `WAYLAND_DISPLAY` | On Linux, one of them must be set for the tray to start |
+| `DISPLAY`, `WAYLAND_DISPLAY` | On Linux, one of them must be set for `diskette up` to start the tray |
 | `USER`, `USERNAME` | The login used to make a handle when the system cannot look up your account |
 
 The install scripts read `DISKETTE_VERSION`, `DISKETTE_INSTALL_DIR` and, on Windows, `DISKETTE_UNINSTALL`. See [Installation](installation.md).

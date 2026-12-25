@@ -70,7 +70,7 @@ NAME  KEY  URL  PID  STARTED      FOLDER
 shop  DEV  -    -    not running  /home/ada/shop
 ```
 
-Start all of those at once:
+Start all of those with one command:
 
 ```bash
 diskette up --all

@@ -56,18 +56,18 @@ sh install.sh
 
 ## Choose the version and folder
 
-The script reads two environment variables. `DISKETTE_VERSION` is the version to install, such as `0.1.0`. `DISKETTE_INSTALL_DIR` is the folder to install in.
+The script reads two environment variables. `DISKETTE_VERSION` is the version to install, such as `0.2.0`. `DISKETTE_INSTALL_DIR` is the folder to install in.
 
 On Linux and macOS, set them after the pipe:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/lioneil/diskette/main/install.sh | DISKETTE_VERSION=0.1.0 DISKETTE_INSTALL_DIR="$HOME/bin" sh
+curl -fsSL https://raw.githubusercontent.com/lioneil/diskette/main/install.sh | DISKETTE_VERSION=0.2.0 DISKETTE_INSTALL_DIR="$HOME/bin" sh
 ```
 
 On Windows, set them before the command:
 
 ```powershell
-$env:DISKETTE_VERSION = "0.1.0"
+$env:DISKETTE_VERSION = "0.2.0"
 ```
 
 ```powershell
@@ -117,7 +117,7 @@ diskette self-update
 It checks the new archive's checksum before it replaces the program. If the update fails, the installed version stays. To install a particular version, an older one included, name it:
 
 ```bash
-diskette self-update --version 0.1.0
+diskette self-update --version 0.2.0
 ```
 
 `self-update` needs write access to the folder that holds the program. It refuses a program built from source.
@@ -224,7 +224,7 @@ For a source build, run this in the cloned folder, with the same `BINDIR` if you
 make uninstall
 ```
 
-Your projects and their tickets stay as they are. Diskette also keeps a list of your boards and their logs in a `diskette` folder, which you can delete:
+Your projects and their tickets stay as they are. Diskette also keeps a list of your boards, their logs and the tokens of your [agents](ai-agents-and-mcp.md) in a `diskette` folder. You can delete it when you no longer use Diskette:
 
 | System | Folder |
 |---|---|

@@ -76,7 +76,13 @@ DEV-0001  3  backlog            Show the sprint goal on the board
 DEV-0002  2  backlog            Fix the login form
 ```
 
-`P` is the priority as a number, from 1 for Critical to 5 for Trivial. You can filter the list, for example with `diskette list type=bug`.
+`P` is the priority as a number, from 1 for Critical to 5 for Trivial. You can filter the list by a field:
+
+```bash
+diskette list type=bug
+```
+
+To read one ticket:
 
 ```bash
 diskette show DEV-0002
