@@ -11,12 +11,12 @@ import SprintDetails from '@/components/shells/SprintDetails.vue';
 import { useSprintChip } from '@/composables/useSprintChip.js';
 
 /**
- * A button for the active sprint: a timer icon, or the sprint's code in a pill. Its label and tooltip give the
+ * A button for the active sprint: a timer icon, or a pill with the icon and the sprint's code. Its label and tooltip give the
  * sprint's code, name, done over scope points and days left. It opens the sprint's details in a popover on the button,
  * or in a bottom sheet over a scrim on a phone. Nothing shows without an active sprint.
  */
 const props = defineProps({
-  /** Draws the sprint's code in a pill in place of the icon. */
+  /** Draws a pill with the sprint's code after the icon. */
   showCode: { type: Boolean, default: false },
 });
 
@@ -47,8 +47,8 @@ const { active, days, label, isOpen, isPhone, pos, toggle, close, leave, keydown
       size="x-small"
       @click="toggle()"
     >
+      <IconTimer :class="{ 'sprint-chip-icon-late': days.late }" :size="props.showCode ? 'small' : undefined" />
       <template v-if="props.showCode">{{ active.code }}</template>
-      <IconTimer v-else :class="{ 'sprint-chip-icon-late': days.late }" />
     </Button>
     <Teleport to="body">
       <template v-if="isOpen">
@@ -103,6 +103,12 @@ const { active, days, label, isOpen, isPhone, pos, toggle, close, leave, keydown
 .sprint-chip-code {
   min-height: 24px;
   font-variant-numeric: tabular-nums;
+}
+/* The narrowest phones have no room for the icon beside the title, the count and the search button. */
+@media (max-width: 340px) {
+  .sprint-chip-code > svg {
+    display: none;
+  }
 }
 
 /* The popover is placed by script on the chip, and its arrow stays on the chip. */
