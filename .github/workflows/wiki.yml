@@ -1,0 +1,62 @@
+name: wiki
+
+# Publishes the pages under docs/wiki that have publish: true in their front matter to the repository's GitHub wiki, when the wiki or the program that builds the copy changes on main. A run can also be started by hand. The wiki has no repository until a first page is saved in the browser.
+on:
+  push:
+    branches: [main]
+    paths:
+      - docs/wiki/**
+      - scripts/wikipublish/**
+      - .github/workflows/wiki.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wiki
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      - name: Build the pages
+        run: go run ./scripts/wikipublish "$RUNNER_TEMP/pages"
+
+      # The wiki is replaced by the copy, so a page that is no longer published is removed. git asks the helper for the token, which keeps it off every command line and out of the clone's config.
+      - name: Publish the pages
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GIT_CONFIG_COUNT: 1
+          GIT_CONFIG_KEY_0: credential.helper
+          GIT_CONFIG_VALUE_0: '!f() { echo username=x-access-token; echo "password=$GITHUB_TOKEN"; }; f'
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+        run: |
+          if ! git clone "https://github.com/$GITHUB_REPOSITORY.wiki.git" "$RUNNER_TEMP/wiki"; then
+            echo "::error::The wiki could not be cloned. Save a first page at https://github.com/$GITHUB_REPOSITORY/wiki in the browser, then run this workflow again."
+            exit 1
+          fi
+          cd "$RUNNER_TEMP/wiki"
+          git rm -r -q --ignore-unmatch .
+          cp -R "$RUNNER_TEMP/pages/." .
+          git add -A
+          if git diff --cached --quiet; then
+            echo "The wiki is up to date."
+            exit 0
+          fi
+          git commit -q -m "docs: publish the wiki pages"
+          git push -q origin HEAD
