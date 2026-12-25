@@ -1,0 +1,91 @@
+name: dependabot-waiting
+
+# Lists the Dependabot pull requests open for more than two days in one issue, with what each waits for. A pull request that is behind main fails no check, so nothing else reports it. Each run edits the open issue, comments on it when a pull request joins the list, and closes it when the list is empty.
+on:
+  schedule:
+    - cron: '23 1 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: dependabot-waiting
+  cancel-in-progress: false
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      checks: read
+      issues: write
+      pull-requests: read
+    steps:
+      - name: Update the issue
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ASSIGNEE: ${{ github.repository_owner }}
+          TITLE: Dependabot pull requests waiting to merge
+        run: |
+          api="repos/$GITHUB_REPOSITORY"
+          body="$RUNNER_TEMP/body.md"
+
+          issue=$(gh api --paginate "$api/issues?state=open&creator=github-actions%5Bbot%5D&per_page=100" \
+            --jq '.[] | select(.pull_request == null and .title == env.TITLE) | .number' | sed -n 1p)
+          numbers=$(gh api --paginate "$api/pulls?state=open&per_page=100" \
+            --jq '.[] | select(.user.login == "dependabot[bot]" and (.created_at | fromdateiso8601) < now - 2 * 86400) | .number')
+
+          if [ -z "$numbers" ]; then
+            echo "No Dependabot pull request has been open for more than two days."
+            if [ -n "$issue" ]; then
+              gh api -X PATCH "$api/issues/$issue" -f state=closed -f state_reason=completed --jq '"Closed " + .html_url'
+            fi
+            exit 0
+          fi
+
+          printf 'These Dependabot pull requests have been open for more than two days:\n\n' > "$body"
+          for number in $numbers; do
+            # GitHub works out mergeable_state after the first request for it, and answers "unknown" until then.
+            for _ in 1 2 3 4 5 6; do
+              pull=$(gh api "$api/pulls/$number")
+              state=$(jq -r .mergeable_state <<< "$pull")
+              [ "$state" = unknown ] || break
+              sleep 5
+            done
+
+            # A commit can have several runs of a check with the same name, so only the latest one counts.
+            checks=$(gh api --paginate "$api/commits/$(jq -r .head.sha <<< "$pull")/check-runs?per_page=100" --jq '.check_runs[]' \
+              | jq -s 'group_by(.name) | map(max_by(.id))')
+            failed=$(jq -r 'map(select(.status == "completed" and (.conclusion | IN("success", "neutral", "skipped") | not)) | "`" + .name + "`") | join(", ")' <<< "$checks")
+            running=$(jq -r 'map(select(.status != "completed") | "`" + .name + "`") | join(", ")' <<< "$checks")
+
+            reasons=()
+            [ "$state" != dirty ] || reasons+=("a rebase, because it conflicts with \`main\`")
+            [ "$state" != behind ] || reasons+=("a rebase, because it is behind \`main\`")
+            [ -z "$failed" ] || reasons+=("a fix for a failed check: $failed")
+            [ -z "$running" ] || reasons+=("a check that has not finished: $running")
+            [ "$(jq -r .auto_merge <<< "$pull")" != null ] || reasons+=("a review, because auto-merge is off")
+            [ ${#reasons[@]} -gt 0 ] || reasons+=("a reason this run could not find: GitHub reports its merge state as \`$state\`")
+
+            # The title is in backticks so a package name such as @vitejs/plugin-vue mentions nobody.
+            jq -r '"- #\(.number) `\(.title | gsub("`"; ""))` waits for:"' <<< "$pull" >> "$body"
+            printf '  - %s\n' "${reasons[@]}" >> "$body"
+          done
+          printf '\nTo rebase a pull request, comment `@dependabot rebase` on it. If someone else pushed to it, or used the Update branch button, comment `@dependabot recreate` to turn auto-merge on again for a minor or patch update.\n' >> "$body"
+
+          cat "$body"
+          if [ -n "$issue" ]; then
+            # GitHub notifies nobody of an edit, so a pull request the issue did not list yet gets a comment.
+            listed=$(gh api "$api/issues/$issue" --jq '.body // ""')
+            added=()
+            for number in $numbers; do
+              grep -q "^- #$number " <<< "$listed" || added+=("#$number")
+            done
+            gh api -X PATCH "$api/issues/$issue" -F "body=@$body" --jq '"Updated " + .html_url'
+            if [ ${#added[@]} -gt 0 ]; then
+              gh api -X POST "$api/issues/$issue/comments" -f "body=Added to the list: ${added[*]}" --jq '"Commented " + .html_url'
+            fi
+          else
+            gh api -X POST "$api/issues" -f "title=$TITLE" -F "body=@$body" -f "assignees[]=$ASSIGNEE" --jq '"Opened " + .html_url'
+          fi

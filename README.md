@@ -653,11 +653,13 @@ make build
 
 Run `make hooks` once per clone. Before each push, the hook checks the ticket files and lints the web board. It allows a direct push to `main` only for `docs/`, `.diskette/` and the Markdown files at the root. Everything else needs a pull request.
 
-Dependabot opens its updates as weekly pull requests. Patch and minor updates merge automatically once the checks pass. A pull request must be up to date with `main`, so when several updates arrive together, the remaining ones need the Update branch button or this comment:
+Dependabot opens its updates weekly, with the minor and patch updates of the web packages in one pull request and those of the Go modules in another. Both merge automatically once the checks pass. A pull request must be up to date with `main`, so one that has fallen behind needs this comment:
 
 ```
 @dependabot rebase
 ```
+
+The Update branch button turns automatic merging off, because it adds a commit that is not Dependabot's. Dependabot pull requests open for more than two days are listed in one GitHub issue, with what each waits for.
 
 Pull requests follow the template in `.github/pull_request_template.md`, and commit messages follow Conventional Commits.
 

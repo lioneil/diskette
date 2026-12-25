@@ -10,16 +10,27 @@ updates:
     commit-message:
       prefix: chore
       include: scope
+    # A package in two groups goes to the one whose update-types hold its latest version, so eslint and tiptap take only the majors of their packages.
     groups:
+      minor-and-patch:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
       eslint:
         patterns:
           - eslint
           - eslint-*
           - "@eslint/*"
           - vue-eslint-parser
+        update-types:
+          - major
       tiptap:
         patterns:
           - "@tiptap/*"
+        update-types:
+          - major
 
   - package-ecosystem: gomod
     directory: /
@@ -31,6 +42,13 @@ updates:
     commit-message:
       prefix: chore
       include: scope
+    groups:
+      minor-and-patch:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
 
   - package-ecosystem: github-actions
     directory: /
