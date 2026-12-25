@@ -6,7 +6,7 @@ reporter: lioneil
 points: 8
 parent: DEV-0017
 created: 2026-11-01T15:07:49+08:00
-updated: 2026-11-18T17:27:17+08:00
+updated: 2026-12-26T02:09:43+08:00
 rank: 20078
 labels: [v1]
 ---
@@ -61,7 +61,7 @@ The page has one `h1`, "Epics". Each epic is an `article` labelled by its title;
 
 #### Components and styling
 
-Reuses `Button`, `DropMenu`, `SectionLabel`, `SkeletonLines`, `TypeGlyph`, `PriorityMark`, `FilterPopover`, the bar styles of `SprintDetails.vue`, and Gesso's `page-head`, `card`, `badge`, `bar` and `meter` classes. New: `web/src/pages/epics/index.vue` and its route, an `EpicCard` component, a `useEpics` composable that groups the board's tickets by parent, an `epic` key in `DEFAULT_FILTERS` and an Epic entry in `useBoardFilters.js`, an `EpicBadge` molecule (`Badge`, `TypeGlyph` and `VisuallyHidden`) that `KanbanCard.vue` renders in its meta row from the epic's title, looked up in the board's tickets, and a sidebar illustration for Epics, since the sidebar's illustrations cover Board, Planning, Reports, Wiki and Chat only. The mockup at `progress/mockup/` is approved before the UI is built.
+Reuses `Button`, `DropMenu`, `SectionLabel`, `SkeletonLines`, `TypeGlyph`, `PriorityMark`, `FilterPopover`, the `ProgressBar` that `SprintProgress.vue` draws, and Gesso's `page-head`, `card`, `badge`, `bar` and `meter` classes. New: `web/src/pages/epics/index.vue` and its route, an `EpicCard` component, a `useEpics` composable that groups the board's tickets by parent, an `epic` key in `DEFAULT_FILTERS` and an Epic entry in `useBoardFilters.js`, an `EpicBadge` molecule (`Badge`, `TypeGlyph` and `VisuallyHidden`) that `KanbanCard.vue` renders in its meta row from the epic's title, looked up in the board's tickets, and a sidebar illustration for Epics, since the sidebar's illustrations cover Board, Planning, Reports, Wiki and Chat only. The mockup at `progress/mockup/` is approved before the UI is built.
 
 #### Responsive layout
 

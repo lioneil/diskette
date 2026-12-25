@@ -8,7 +8,7 @@ labels: [v1, wiki]
 points: 5
 parent: DEV-0005
 created: 2026-12-25T13:36:59+08:00
-updated: 2026-12-25T13:37:05+08:00
+updated: 2026-12-26T02:09:43+08:00
 ---
 
 ### Goal
@@ -17,7 +17,7 @@ updated: 2026-12-25T13:37:05+08:00
 
 ### Need / Pain / Gain
 
-A project's wiki can be read on the board, in an editor and in the repository. The GitHub wiki is a separate git repository with other rules: it ignores folders in page addresses, shows the file name as the title and names its special pages `Home`, `_Sidebar` and `_Footer`. Copying the files by hand breaks their links. DEV-0236 writes a program that does this for Diskette's own wiki, under `scripts/`, where no other project can use it.
+A project's wiki can be read on the board, in an editor and in the repository. The GitHub wiki is a separate git repository with other rules: it ignores folders in page addresses, shows the file name as the title and names its special pages `Home`, `_Sidebar` and `_Footer`. Copying the files by hand breaks their links. DEV-0236 added a program that does this for Diskette's own wiki, `scripts/wikipublish`, with the repository's address written into it, so no other project can use it.
 
 ### Business Value
 
@@ -31,7 +31,7 @@ Any project that uses Diskette can have a public wiki from the files it already 
 4. [ ] The command lists the pages it will add, change and remove, and asks before it pushes. `--yes` skips the question.
 5. [ ] A page on the GitHub wiki that Diskette did not publish is reported, and is removed only with a flag that says so.
 6. [ ] When nothing changed, the command says so and makes no commit.
-7. [ ] Diskette's own workflow uses this command, and the program under `scripts/` is gone.
+7. [ ] Diskette's own workflow (`.github/workflows/wiki.yml`) and the wiki step in `.github/workflows/ci.yml` use this command, and `scripts/wikipublish` is gone.
 
 ### Feature checklist
 
@@ -97,5 +97,6 @@ It publishes every marked page at once.
 
 - Source: the discussion of DEV-0236 on 2026-12-25.
 - Design: N/A, no UI.
+- Starting point: `build` in `scripts/wikipublish/main.go` already picks the marked pages, names them, rewrites their links and refuses a broken link, a missing title and two pages with one name. New here are the command, the address from the git remote, the push, the list of changes with its question, and criterion 5: today's workflow replaces the whole wiki, so a page edited there by hand is lost.
 - Related: DEV-0236 (the first version of the conversion), DEV-0192 and DEV-0193 (reading the wiki), DEV-0195 (`[[links]]`, which the conversion has to handle once they exist).
 - Open questions: whether a project can name another wiki repository in `.diskette/config.yml`.

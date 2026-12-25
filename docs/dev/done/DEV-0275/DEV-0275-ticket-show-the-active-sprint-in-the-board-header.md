@@ -8,7 +8,7 @@ labels: [web]
 points: 3
 sprint: SPRINT-0011
 created: 2026-12-25T13:43:29+08:00
-updated: 2026-12-25T15:23:28+08:00
+updated: 2026-12-26T02:09:43+08:00
 resolved: 2026-12-25T15:23:28+08:00
 ---
 
@@ -92,7 +92,7 @@ The Sprints page of the wiki guide, and the README's Board screenshots if the he
 
 ### Out of Scope
 
-- Changes to the app bar's sprint button, and to the sprint details other than the name's wrapping, which the user added on 2026-12-25.
+- Changes to the app bar's sprint button, and to the sprint details other than the name's wrapping, which was proposed in review and included at sign-off on 2026-12-25.
 - The sprint's points, days left and goal, which the popover shows.
 - The Planning and Tickets headers.
 

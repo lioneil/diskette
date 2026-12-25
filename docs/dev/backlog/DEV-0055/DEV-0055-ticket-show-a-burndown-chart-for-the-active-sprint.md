@@ -6,13 +6,13 @@ reporter: lioneil
 points: 8
 parent: DEV-0017
 created: 2026-11-01T15:07:49+08:00
-updated: 2026-11-26T19:45:03+08:00
+updated: 2026-12-26T02:09:43+08:00
 rank: 24576
 labels: [v1]
 links: {blocks: [DEV-0056]}
 ---
 
-Show a burndown chart for the active sprint: the points remaining at the end of each day from its start to today, against an ideal line from the committed points to zero on its last day. The chart is on the Planning page's active sprint and, smaller, in the sprint chip's details. It is computed from the sprint file's scope lists and each ticket's `resolved` time.
+Show a burndown chart for the active sprint: the points remaining at the end of each day from its start to today, against an ideal line from the committed points to zero on its last day. The chart is on the Planning page's active sprint and, smaller, in the sprint details, which the app bar's timer button and the Board header's sprint chip both open. It is computed from the sprint file's scope lists and each ticket's `resolved` time.
 
 ### Need / Pain / Gain
 
@@ -33,7 +33,7 @@ As someone in a running sprint, I want a burndown of the remaining points per da
 3. [ ] An ideal line runs from the committed points on the first day to zero on the last day. The actual line is solid and the ideal line dashed, so the two differ by more than color.
 4. [ ] A day on which scope was added or removed is marked on the line, and its tooltip lists the tickets with their points.
 5. [ ] Hovering or focusing a day shows a tooltip: the date, the remaining points, the ideal points and that day's changes.
-6. [ ] The sprint chip's details show a small version of the same chart under the points bar, which opens the Planning page when picked.
+6. [ ] The sprint details (`SprintDetails.vue`), opened from the app bar's timer button or from the Board header's sprint chip, show a small version of the same chart under the points bar, which opens the Planning page when picked.
 7. [ ] A "Show as table" toggle under the chart lists the same days and numbers as a table.
 8. [ ] **Given** the chart is shown, **when** a ticket in the sprint is resolved, added, removed or re-estimated from the CLI, an agent or another browser, **then** the chart updates without a reload.
 9. [ ] Each day is the viewer's local calendar day, as the chip counts the days left (`useSprintDays`).
@@ -90,7 +90,7 @@ Browser only for the chart. The data it uses is readable as `diskette sprint sho
 
 #### Documentation
 
-N/A: no `--help`, README or wiki page describes the board's charts.
+The Sprints page of the wiki guide (`docs/wiki/guide/sprints.md`), which says what the sprint details show. It is published on the GitHub wiki.
 
 ### Out of Scope
 
@@ -101,6 +101,6 @@ N/A: no `--help`, README or wiki page describes the board's charts.
 ### Additional Information
 
 - Parent: DEV-0017. Needs DEV-0051 (`GET /api/v1/sprints/{code}`) and DEV-0052 (the Planning page).
-- Related: DEV-0033 (the sprint chip), DEV-0056 (velocity).
+- Related: DEV-0033 (the sprint chip), DEV-0275 (the chip in the Board header), DEV-0270 (the progress bar, now `SprintProgress.vue`), DEV-0056 (velocity).
 - Open question: re-estimates during a sprint are not logged. The sprint file records points only when a ticket is committed or added, so a later change is lost: SPRINT-0001 added DEV-0042 at 2 points and DEV-0049 at 5, and completed them at 3 and 8. Proposed: the chart uses each entry's logged points for scope and the ticket's current points once resolved, so a re-estimate shows on the day the ticket is done. Logging point changes in the active sprint file would make it exact, as a separate domain ticket.
 - Open question: committed entries have no time, so the chart takes the sprint's `start` date as their moment. `StartSprint` can run after the start date, and tickets added between the start date and the start command count as committed.
