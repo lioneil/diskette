@@ -11,10 +11,14 @@ import SprintDetails from '@/components/shells/SprintDetails.vue';
 import { useSprintChip } from '@/composables/useSprintChip.js';
 
 /**
- * The app bar's button for the active sprint, an icon whose label and tooltip give its code, name, done over scope
- * points and days left. It opens the sprint's details in a popover on the button, or in a bottom sheet over a scrim
- * on a phone. Nothing shows without an active sprint.
+ * A button for the active sprint: a timer icon, or a pill with the icon and the sprint's code. Its label and tooltip give the
+ * sprint's code, name, done over scope points and days left. It opens the sprint's details in a popover on the button,
+ * or in a bottom sheet over a scrim on a phone. Nothing shows without an active sprint.
  */
+const props = defineProps({
+  /** Draws a pill with the sprint's code after the icon. */
+  showCode: { type: Boolean, default: false },
+});
 
 /** @type {import('vue').ShallowRef<HTMLElement | { $el: HTMLElement } | null>} */
 const chip = useTemplateRef('chip');
@@ -33,13 +37,18 @@ const { active, days, label, isOpen, isPhone, pos, toggle, close, leave, keydown
       :aria-controls="isOpen ? 'sprint-details' : undefined"
       :aria-expanded="isOpen"
       :aria-label="label"
+      :class="{ 'sprint-chip-code': props.showCode }"
+      :data-sprint-button="!props.showCode || undefined"
+      :icon="!props.showCode"
+      :rounded="props.showCode ? 'pill' : undefined"
       :title="label"
+      :variant="props.showCode ? 'solid' : 'ghost'"
       aria-haspopup="dialog"
-      icon
       size="x-small"
       @click="toggle()"
     >
-      <IconTimer :class="{ 'sprint-chip-icon-late': days.late }" />
+      <IconTimer :class="{ 'sprint-chip-icon-late': days.late }" :size="props.showCode ? 'small' : undefined" />
+      <template v-if="props.showCode">{{ active.code }}</template>
     </Button>
     <Teleport to="body">
       <template v-if="isOpen">
@@ -88,6 +97,18 @@ const { active, days, label, isOpen, isPhone, pos, toggle, close, leave, keydown
 /* The icon shows the sprint's state: warning once the sprint is late. */
 .sprint-chip-icon-late {
   color: var(--warning);
+}
+
+/* Tall enough to press */
+.sprint-chip-code {
+  min-height: 24px;
+  font-variant-numeric: tabular-nums;
+}
+/* The narrowest phones have no room for the icon beside the title, the count and the search button. */
+@media (max-width: 340px) {
+  .sprint-chip-code > svg {
+    display: none;
+  }
 }
 
 /* The popover is placed by script on the chip, and its arrow stays on the chip. */
