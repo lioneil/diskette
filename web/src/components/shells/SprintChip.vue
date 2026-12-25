@@ -11,10 +11,14 @@ import SprintDetails from '@/components/shells/SprintDetails.vue';
 import { useSprintChip } from '@/composables/useSprintChip.js';
 
 /**
- * The app bar's button for the active sprint, an icon whose label and tooltip give its code, name, done over scope
- * points and days left. It opens the sprint's details in a popover on the button, or in a bottom sheet over a scrim
- * on a phone. Nothing shows without an active sprint.
+ * A button for the active sprint: a timer icon, or the `text` it is given in a pill. Its label and tooltip give the
+ * sprint's code, name, done over scope points and days left. It opens the sprint's details in a popover on the button,
+ * or in a bottom sheet over a scrim on a phone. Nothing shows without an active sprint.
  */
+const props = defineProps({
+  /** Visible text in place of the icon, which the accessible name must hold: the sprint's code. */
+  text: { type: String, default: '' },
+});
 
 /** @type {import('vue').ShallowRef<HTMLElement | { $el: HTMLElement } | null>} */
 const chip = useTemplateRef('chip');
@@ -33,13 +37,17 @@ const { active, days, label, isOpen, isPhone, pos, toggle, close, leave, keydown
       :aria-controls="isOpen ? 'sprint-details' : undefined"
       :aria-expanded="isOpen"
       :aria-label="label"
+      :class="{ 'sprint-chip-text': props.text }"
+      :icon="!props.text"
+      :rounded="props.text ? 'pill' : undefined"
       :title="label"
+      :variant="props.text ? 'solid' : 'ghost'"
       aria-haspopup="dialog"
-      icon
       size="x-small"
       @click="toggle()"
     >
-      <IconTimer :class="{ 'sprint-chip-icon-late': days.late }" />
+      <template v-if="props.text">{{ props.text }}</template>
+      <IconTimer v-else :class="{ 'sprint-chip-icon-late': days.late }" />
     </Button>
     <Teleport to="body">
       <template v-if="isOpen">
@@ -88,6 +96,13 @@ const { active, days, label, isOpen, isPhone, pos, toggle, close, leave, keydown
 /* The icon shows the sprint's state: warning once the sprint is late. */
 .sprint-chip-icon-late {
   color: var(--warning);
+}
+
+/* The text never wraps or shrinks, and the button is tall enough to press. */
+.sprint-chip-text {
+  flex-shrink: 0;
+  min-height: 24px;
+  font-variant-numeric: tabular-nums;
 }
 
 /* The popover is placed by script on the chip, and its arrow stays on the chip. */

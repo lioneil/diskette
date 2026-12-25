@@ -56,7 +56,7 @@ diskette sprint start SPRINT-0001
 
 Only one sprint can be active. If the sprint has no start date, it starts today. If it has no end date, it ends two weeks after the start, counting both days. The tickets in the sprint at this moment are recorded as committed.
 
-Wherever a command takes a sprint code, `current` names the active sprint. While a sprint is active, the Board shows only its tickets.
+Wherever a command takes a sprint code, `current` names the active sprint. While a sprint is active, the Board shows only its tickets, and its header shows the sprint's code. Select the code to see the sprint's name, dates, goal and progress.
 
 ## Editing
 

@@ -7,17 +7,20 @@ import Divider from '@/components/display/Divider.vue';
 import PageHeader from '@/components/shells/PageHeader.vue';
 import PageHeaderTitle from '@/components/shells/PageHeaderTitle.vue';
 import SearchHeader from '@/components/shells/SearchHeader.vue';
+import SprintChip from '@/components/shells/SprintChip.vue';
 import FilterPopover from './FilterPopover.vue';
 import EpicFilter from '@/components/epics/EpicFilter.vue';
 import SortControl from './SortControl.vue';
 import { useBoardSort } from '@/composables/useBoardSort.js';
 import { useBoardFilters } from '@/composables/useBoardFilters.js';
+import { useBoardSprint } from '@/composables/useBoardSprint.js';
 import { useBoardView } from '@/composables/useBoardView.js';
 import { useBoardFilterAnnouncement } from '@/composables/useBoardFilterAnnouncement.js';
 
 const { text, filters } = useBoardView();
 const { sortItems, sortLabel, pickSort } = useBoardSort();
 const { menus, anyMenuFilter, count, clear } = useBoardFilters();
+const { sprint } = useBoardSprint();
 useBoardFilterAnnouncement();
 </script>
 
@@ -25,6 +28,9 @@ useBoardFilterAnnouncement();
   <PageHeader wrap>
     <SearchHeader v-model="text" aria-label="Filter by code or title" data-board-search shortcut="/" wrap>
       <PageHeaderTitle>Board</PageHeaderTitle>
+      <Flex v-if="sprint" class="board-toolbar-sprint" gap="none">
+        <SprintChip :text="sprint.code" />
+      </Flex>
       <Block aria-live="polite" class="board-toolbar-count" tag="span">{{ count }}</Block>
       <template #append>
         <Flex
@@ -68,6 +74,11 @@ useBoardFilterAnnouncement();
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+/* The chip stands apart from the title where the row has room, and is never cut. */
+.board-toolbar-sprint {
+  flex-shrink: 0;
+  margin-left: 8px;
+}
 /* The tools take the room they need and shrink when the row is short; the search header's spacer takes the free
    space, so the search button is just before the menus. */
 .board-toolbar-tools {
@@ -105,6 +116,9 @@ useBoardFilterAnnouncement();
 }
 
 @media (max-width: 760px) {
+  .board-toolbar-sprint {
+    margin-left: 0;
+  }
   .board-toolbar-clear {
     min-height: 36px;
   }
