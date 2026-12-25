@@ -7,7 +7,7 @@ reporter: lioneil
 labels: [web]
 points: 1
 created: 2026-12-19T02:26:31+08:00
-updated: 2026-12-26T02:09:43+08:00
+updated: 2026-12-26T02:41:26+08:00
 sprint: SPRINT-0011
 rank: 19667
 ---
@@ -48,6 +48,7 @@ Planning page:           Planning | Arcadium
 Tickets page:            Tickets | Arcadium
 Wiki page:               Sprints | Arcadium
 Wiki, no page title:     Wiki | Arcadium
+Wiki page named Arcadium: Wiki | Arcadium
 ```
 
 A ticket panel open on any page titles the tab with the ticket's code, as today. A page added later follows the same `<Page> | <project name>` format. Before the project's details load, the title stays `Diskette`, the one in `web/index.html`.
