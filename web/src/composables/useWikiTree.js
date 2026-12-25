@@ -18,6 +18,14 @@ const focused = ref('');
 /** Whether a folder is expanded: a collapsed choice holds until a page inside the folder opens. */
 const isExpanded = (dir) => revealed.has(dir) || !collapsed.has(dir);
 
+/** Titles a folder that has no README: `release-notes` reads Release Notes. The folder itself keeps its name. */
+const folderTitle = (folder) =>
+  folder
+    .split(/[-_\s]+/)
+    .filter(Boolean)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ') || folder;
+
 /** Arranges the pages into folders, where a folder's README is the folder itself. */
 const buildTree = (pages) => {
   const root = { folders: new Map(), pages: [] };
@@ -29,7 +37,7 @@ const buildTree = (pages) => {
     for (const [at, part] of parts.entries()) {
       if (!node.folders.has(part)) {
         const dir = parts.slice(0, at + 1).join('/');
-        node.folders.set(part, { dir, name: part, path: '', folders: new Map(), pages: [] });
+        node.folders.set(part, { dir, name: folderTitle(part), path: '', folders: new Map(), pages: [] });
       }
       node = node.folders.get(part);
     }
