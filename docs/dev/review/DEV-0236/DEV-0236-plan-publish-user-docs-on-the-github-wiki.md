@@ -86,11 +86,11 @@ The commands page has the front matter `publish: true`, the title, one sentence 
 
 The workflow runs on a push to `main` that changes `docs/wiki/**`, `scripts/wikipublish/**` or the workflow, and by hand. It builds the copy, clones the wiki with `GITHUB_TOKEN`, replaces the files, and commits and pushes only when something changed. When the clone fails it prints that the wiki needs a first page saved in the browser. The token never appears in a command's output.
 
-- [ ] **Step 1: Write `build` and its test.** One test, `TestBuild`, over a small project in `t.TempDir()`: it asserts the exact list of files written, and the text of one page with a link to a published page with an anchor, to an unpublished page, to a source file, an image, and a link in a fence.
-- [ ] **Step 2: Show the test can fail.** Make the filter accept every page, run `go test ./scripts/wikipublish`, record the assertion that fails, and restore the filter.
-- [ ] **Step 3: Write the commands page program,** run it, and run it again to show the file does not change.
-- [ ] **Step 4: Write the workflow and the CI step.**
-- [ ] **Step 5: Update the links** in `README.md`, `site/index.html` and `docs/wiki/README.md`.
+- [x] **Step 1: Write `build` and its test.** One test, `TestBuild`, over a small project in `t.TempDir()`: it asserts the exact list of files written, and the text of one page with a link to a published page with an anchor, to an unpublished page, to a source file, an image, and a link in a fence.
+- [x] **Step 2: Show the test can fail.** Make the filter accept every page, run `go test ./scripts/wikipublish`, record the assertion that fails, and restore the filter.
+- [x] **Step 3: Write the commands page program,** run it, and run it again to show the file does not change.
+- [x] **Step 4: Write the workflow and the CI step.**
+- [x] **Step 5: Update the links** in `README.md`, `site/index.html` and `docs/wiki/README.md`.
 
 ### Task 2: Home, sidebar, footer and the first pages
 
@@ -99,8 +99,8 @@ The workflow runs on a push to `main` that changes `docs/wiki/**`, `scripts/wiki
 
 **Files:** Create: `docs/wiki/home.md`, `docs/wiki/sidebar.md`, `docs/wiki/footer.md`, and in `docs/wiki/guide/`: `installation.md`, `getting-started.md`, `boards-and-tray.md`, `troubleshooting.md`
 
-- [ ] **Step 1: Write the pages,** each fact from the code or a run.
-- [ ] **Step 2: Run every command shown** in a scratch project and correct the page to what it prints.
+- [x] **Step 1: Write the pages,** each fact from the code or a run.
+- [x] **Step 2: Run every command shown** in a scratch project and correct the page to what it prints.
 
 ### Task 3: The reference pages
 
@@ -109,14 +109,14 @@ The workflow runs on a push to `main` that changes `docs/wiki/**`, `scripts/wiki
 
 **Files:** Create in `docs/wiki/guide/`: `ticket-files.md`, `configuration.md`, `sprints.md`, `teams.md`, `ai-agents-and-mcp.md`
 
-- [ ] **Step 1: Write the pages,** each key, default and tool argument from the code.
-- [ ] **Step 2: Run every command shown** in a scratch project and correct the page to what it prints.
+- [x] **Step 1: Write the pages,** each key, default and tool argument from the code.
+- [x] **Step 2: Run every command shown** in a scratch project and correct the page to what it prints.
 
 ### Testing
 
-- [ ] **Unit** · `scripts/wikipublish/main_test.go`: `TestBuild`.
-- [ ] **Feature** · N/A: the built copy is checked by hand below.
-- [ ] **Verification** · Done when: the pages and their commands, only marked pages with working links, and the CI check of `commands.md`.
+- [x] **Unit** · `scripts/wikipublish/main_test.go`: `TestBuild`.
+- [x] **Feature** · N/A: the built copy is checked by hand below.
+- [x] **Verification** · Done when: the pages and their commands, only marked pages with working links, and the CI check of `commands.md`.
 
 ##### Manual
 
@@ -126,6 +126,8 @@ The workflow runs on a push to `main` that changes `docs/wiki/**`, `scripts/wiki
 4. Change one line of `docs/wiki/guide/commands.md`, run `go run ./scripts/commandpage`, and expect `git diff` to show no change from the committed page.
 
 ## User Testing Guide
+
+*Rehearsed 2026-12-25: every command in the guide pages driven once, 3 passages corrected. The walkthrough after the merge cannot be rehearsed.*
 
 *Needs you: Setup 2 and 3, and the Walkthrough after the merge, because the workflow runs only on `main`.*
 
