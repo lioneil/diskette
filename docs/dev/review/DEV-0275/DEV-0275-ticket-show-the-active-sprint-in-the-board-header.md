@@ -25,7 +25,7 @@ The Board says what it is showing, so a screenshot, a shared screen or a board o
 
 ### Acceptance Criteria
 
-1. [x] **Given** sprints are on and a sprint is active, **when** the Board opens, **then** its header shows the title, a chip with the sprint's code, and the ticket count, in that order.
+1. [x] **Given** sprints are on and a sprint is active, **when** the Board opens, **then** its header shows the title, a chip with the timer icon and the sprint's code, and the ticket count, in that order.
 2. [x] **Given** the chip, **when** it is pressed, **then** it opens the same sprint details as the app bar's sprint button: a popover on the chip, or a bottom sheet on a phone.
 3. [x] **Given** the chip has focus, **then** Enter and Space open the details, and Escape closes them and returns focus to the chip. Its tooltip and accessible name are those of the app bar's button.
 4. [x] **Given** no sprint is active, or sprints are off, **then** the header shows the title and the ticket count, as before.
@@ -57,12 +57,12 @@ The `h1` stays "Board". The chip's accessible name starts with the code it shows
 #### Components and styling
 
 - The user chose mockup A1 on 2026-12-25: the title, the code in a clickable chip, and the count. The sprint's name is in the chip's tooltip and in the details it opens.
-- `SprintChip.vue` is reused with a new `showCode` prop, which shows the sprint's code in a pill in place of the timer icon. `Button` draws it with its `solid` variant and `pill` corners.
+- `SprintChip.vue` is reused with a new `showCode` prop, which shows the sprint's code after the timer icon in a pill. The user asked for the icon in the chip in review on 2026-12-25. As in the app bar, it takes the warning color once the sprint is late. `Button` draws it with its `solid` variant and `pill` corners.
 - The Planning and Tickets headers stay the same.
 
 #### Responsive layout
 
-The title, the chip and the count are on the title's row at every width, and none of them is cut.
+The title, the chip and the count are on the title's row at every width, and none of them is cut. At 340 px and narrower the chip leaves out its icon, so the search button stays on the row.
 
 #### Read-only board
 

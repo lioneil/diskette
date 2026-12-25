@@ -2,7 +2,7 @@
 
 **Goal:** the Board header shows the active sprint's code in a chip that opens the sprint's details.
 
-**Architecture:** `SprintChip` already opens the details, as a popover or a phone's bottom sheet. Its new `showCode` prop draws the sprint's code in place of the icon, and `BoardToolbar` draws it between the title and the count while a sprint scopes the board.
+**Architecture:** `SprintChip` already opens the details, as a popover or a phone's bottom sheet. Its new `showCode` prop draws a pill with the timer icon and the sprint's code, and `BoardToolbar` draws it between the title and the count while a sprint scopes the board.
 
 ## Code grounding
 
@@ -56,7 +56,7 @@
 
 ### Walkthrough
 
-1. Open http://localhost:7790. Expect "Board", a chip with SPRINT-0011 and the ticket count.
+1. Open http://localhost:7790. Expect "Board", a chip with the timer icon and SPRINT-0011, and the ticket count.
 2. Hover over the chip. Expect the sprint's name, points and days left.
 3. Select the chip. Expect the sprint details under it.
 4. Press Escape. Expect the details to close and the focus ring on the chip.
