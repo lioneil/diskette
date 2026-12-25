@@ -7,6 +7,8 @@ on:
     paths:
       - docs/wiki/**
       - scripts/wikipublish/**
+      - internal/mdlink/**
+      - internal/store/**
       - .github/workflows/wiki.yml
   workflow_dispatch:
 
@@ -25,7 +27,10 @@ jobs:
     permissions:
       contents: write
     steps:
+      # A run started again later publishes the pages main has by then, so it never puts old ones back.
       - uses: actions/checkout@v7
+        with:
+          ref: main
 
       - uses: actions/setup-go@v7
         with:

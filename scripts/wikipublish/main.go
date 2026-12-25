@@ -105,7 +105,8 @@ func build(root, out string) ([]string, error) {
 }
 
 // read lists the pages to publish. A page is published only when its front matter says so, which keeps a new page in
-// the repository until someone decides otherwise. Dotted folders are not part of the wiki.
+// the repository until someone decides otherwise. A dotted name is not part of the wiki,
+// and a symlink could reach a file outside it, so both are passed over.
 func read(root string) ([]page, error) {
 	wiki := filepath.Join(root, "docs", "wiki")
 	var pages []page
@@ -113,13 +114,13 @@ func read(root string) ([]page, error) {
 		if err != nil {
 			return err
 		}
-		if d.IsDir() {
-			if file != wiki && strings.HasPrefix(d.Name(), ".") {
+		if file != wiki && strings.HasPrefix(d.Name(), ".") {
+			if d.IsDir() {
 				return filepath.SkipDir
 			}
 			return nil
 		}
-		if !strings.HasSuffix(d.Name(), ".md") {
+		if !d.Type().IsRegular() || !strings.HasSuffix(d.Name(), ".md") {
 			return nil
 		}
 		data, err := os.ReadFile(file)

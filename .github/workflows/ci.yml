@@ -114,6 +114,11 @@ jobs:
           go run ./scripts/commandpage
           git diff --exit-code -- docs/wiki/guide/commands.md
 
+      # A broken link or title stops the wiki from publishing, so it fails here before the merge.
+      - name: Build the wiki pages
+        if: runner.os == 'Linux'
+        run: go run ./scripts/wikipublish "$RUNNER_TEMP/pages"
+
       - name: Lint the install script
         if: runner.os == 'Linux'
         run: shellcheck install.sh
