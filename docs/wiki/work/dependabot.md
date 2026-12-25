@@ -1,36 +1,49 @@
 # Dependabot
 
-Dependabot opens version-update pull requests weekly for three ecosystems: npm in `/web`, Go modules in `/`, and GitHub Actions in `/`. Each ecosystem has at most 5 open pull requests, waits 7 days after a release before proposing it (the cooldown), and the ESLint packages in `/web` arrive together as one `eslint` group. The Tiptap packages in `/web` arrive together as one `tiptap` group: each `@tiptap/*` package requires `@tiptap/core` at its own exact version, so a pull request that bumps one of them alone fails `npm ci`. Security updates arrive outside the weekly schedule, the 7-day cooldown and the 5 pull request limit, and follow the same merge rule as version updates. GitHub Actions bumps are majors in practice, because the workflows reference actions by major tag (`actions/checkout@v7`), so they always wait for review. The settings are in `.github/dependabot.yml`.
+Dependabot opens version updates weekly for three ecosystems: npm in `/web`, Go modules in `/`, and GitHub Actions in `/`. It proposes a release 7 days after it is published (the cooldown), and keeps at most 5 version-update pull requests open for each ecosystem. The settings are in `.github/dependabot.yml`.
 
-## Patch and minor bumps merge themselves
+Security updates ignore the schedule, the cooldown, the limit of 5 and the groups. They follow the same merge rule as version updates.
 
-The `dependabot-merge` workflow (`.github/workflows/dependabot-merge.yml`) runs on every pull request and acts only on those Dependabot opened. When the bump is a patch or a minor, it runs the CI suite on the pull request and squash-merges it once the suite passes. A grouped pull request counts as its largest bump: an `eslint` group with one major bump among its minors is a major.
+## Groups
 
-The workflow acts only while Dependabot made the latest push. A commit anyone else pushes onto a Dependabot branch skips every job and the pull request waits for review; a `@dependabot rebase` comment hands it back to the workflow.
+| Ecosystem | Minor and patch updates | Major updates |
+|---|---|---|
+| npm | One pull request, `minor-and-patch` | One for each package, except the `eslint` and `tiptap` groups |
+| Go modules | One pull request, `minor-and-patch` | One for each module |
+| GitHub Actions | One for each action | One for each action |
 
-## Major bumps stay open
+- The Tiptap packages move together on a major update, because each `@tiptap/*` package requires `@tiptap/core` at its own exact version. A pull request that updates one of them alone fails `npm ci`.
+- Dependabot compares a package with its latest version. A package with a new major gets the major pull request only, and its minor updates wait until that one is merged or the major is ignored.
+- The trade-off of a group is that one package that fails the checks holds back the rest. Fix the cause, or add the package to the group's `exclude-patterns` so that it gets its own pull request.
+- GitHub Actions updates are majors in practice, because the workflows name actions by major tag (`actions/checkout@v7`).
 
-A major bump runs the `metadata` job only. The `ci` and `merge` jobs are skipped, so the pull request waits for you:
+## Minor and patch updates merge themselves
 
-- Read the release notes for breaking changes.
-- Start `ci` by hand on the pull request's branch from the Actions tab.
-- Merge the pull request when the suite passes, or close it.
+The `dependabot-merge` workflow turns on auto-merge for a minor or patch update, and GitHub squash-merges the pull request when the required checks pass and it is up to date with `main`. A grouped pull request counts as its largest update.
 
-## Failed suites stay open
+The workflow acts only on Dependabot's own pushes. A commit from anyone else turns auto-merge off, and the pull request then waits for a review.
 
-When the suite fails on a patch or minor bump, the `ci` job fails, the `merge` job is skipped and the pull request stays open:
+## Bring a pull request up to date
 
-- Read the failed step in the `ci` job.
-- Fix the cause on a branch of your own, or close the bump.
+`main` takes a pull request only when it is up to date, so each merge puts the other open pull requests behind. Dependabot rebases by itself when there is a conflict. A pull request that is behind with no conflict can stay open with every check green, until someone comments on it:
 
-## Refused merges
+```
+@dependabot rebase
+```
 
-A push to the pull request cancels the run in progress and starts a fresh one.
+Do not use the Update branch button on a minor or patch update. It pushes a commit under your name, which turns auto-merge off and stops Dependabot from rebasing the pull request. This comment puts the pull request back as Dependabot made it, and auto-merge turns on again:
 
-The usual refusal is a conflict: when another bump merges first and both changed `web/package.json` or `web/package-lock.json`, the `merge` job fails red because the pull request no longer merges cleanly. Dependabot rebases the conflicting pull request by itself, and that push starts a fresh run that merges it. A red `merge` job needs action only when it repeats after Dependabot's rebase.
+```
+@dependabot recreate
+```
 
-`--match-head-commit` also refuses a merge when the head moved after the suite started, which a push normally prevents by cancelling the run first.
+## The issue that lists waiting updates
 
-## Pull requests opened before the workflow
+The `dependabot-waiting` workflow runs daily and can be started by hand from the Actions tab. It lists every Dependabot pull request open for more than two days in one issue, "Dependabot pull requests waiting to merge", assigned to the repository's owner. Each run edits that issue, and closes it when the list is empty.
 
-A pull request opened before the workflow existed has no run. Comment `@dependabot rebase` on it, and the push that follows runs the workflow.
+| The pull request waits for | What to do |
+|---|---|
+| A rebase | Comment `@dependabot rebase` on it. |
+| A fix for a failed check | Read the failed step. Fix the cause on a branch of your own, then comment `@dependabot rebase`, or close the update. |
+| A check that has not finished | Open the check. One that stays queued may need a new run. |
+| A review | Read the release notes for breaking changes, then merge the pull request when the checks pass, or close it. This is the normal state of a major update. |
