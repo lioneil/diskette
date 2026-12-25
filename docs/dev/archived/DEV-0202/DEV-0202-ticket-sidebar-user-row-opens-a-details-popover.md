@@ -7,9 +7,10 @@ reporter: lioneil
 labels: [web]
 points: 3
 created: 2026-11-26T19:33:55+08:00
-updated: 2026-11-26T19:33:55+08:00
+updated: 2026-12-26T02:32:00+08:00
 links: {relates: [DEV-0024]}
 rank: 186368
+resolved: 2026-12-26T02:32:00+08:00
 ---
 
 ### Goal
@@ -108,4 +109,5 @@ N/A: no help text or wiki page names the user row.
 - Source: the user's request on 2026-11-26: "Sidebar footer > User Menu it should open a popover of the user information instead (bottom drawer on mobile)".
 - Design: a static mockup of the popover at 1440 px and the bottom sheet at 390 px, in both themes, for the user's approval before the build.
 - Related: DEV-0024 (adds the git-name and machine-user identity sources the Identity line names), `SprintChip.vue` (the popover and phone-sheet pattern).
+- Archived on 2026-12-26: DEV-0233 replaced the sidebar's user row with the user menu in the app bar, which shows the name and handle. The email, how the clone picked its identity and the write access are not shown there.
 - Open questions: none.
