@@ -6,7 +6,7 @@ assignee: lioneil
 reporter: lioneil
 points: 2
 created: 2026-12-23T11:21:31+08:00
-updated: 2026-12-24T01:13:38+08:00
+updated: 2026-12-26T05:55:40+08:00
 sprint: SPRINT-0011
 rank: 19358
 ---
@@ -38,3 +38,11 @@ The weekly minor and patch updates arrive as one pull request for the web packag
 - [ ] A run of the new workflow started by hand lists the open Dependabot pull requests older than two days in one issue, each with what it waits for.
 - [ ] A second run edits that issue and opens no other, and a run with nothing to list closes it.
 - [ ] `docs/wiki/work/dependabot.md` and `README.md` describe the groups, the up-to-date rule, the issue and the way to bring an update up to date.
+
+### Amendments
+
+- 2026-12-26, design: a package that matches two groups goes to both when their `update-types` do not overlap, and the version decides which group takes it (`should_skip_due_to_specificity?` in `updater/lib/dependabot/dependency_group_engine.rb` and `allow_grouping?` in `updater/lib/dependabot/updater/semver_grouping_rules.rb` of `dependabot/dependabot-core`, read at `b6ba589`). GitHub's documentation says only that the first matching group wins. The npm entry therefore has `minor-and-patch` for every package, and `eslint` and `tiptap` keep their patterns for major updates only. ESLint stays a group for its majors, as it is today.
+- 2026-12-26, design: a package with a newer major gets the major pull request only, so its minor updates wait until the major is merged or ignored (`allow_grouping?` compares with the latest version). It works this way without groups as well.
+- 2026-12-26, design: the new workflow also takes `checks: read`, which it needs to name a failed check.
+- 2026-12-26, design: a push by anyone but Dependabot turns auto-merge off, confirmed in the `disable` job's condition (`github.actor != 'dependabot[bot]'`). The Update branch button is such a push, so the documentation offers the comment only.
+- 2026-12-26, design: Done when 1 is proven by the first Dependabot run after the merge.
