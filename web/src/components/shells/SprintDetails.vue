@@ -28,7 +28,7 @@ const { openPlanning } = usePlanningRoute(() => emit('navigate'));
 
 <template>
   <Flex direction="column" gap="default">
-    <Flex align="center" gap="small">
+    <Flex align="baseline" gap="small">
       <IconTimer class="sprint-details-icon" size="large" />
       <h2 class="sprint-details-title">{{ sprint.name }}</h2>
       <Badge>{{ sprint.code }}</Badge>
@@ -43,7 +43,10 @@ const { openPlanning } = usePlanningRoute(() => emit('navigate'));
 </template>
 
 <style scoped>
+/* The icon hangs a little below the first line's baseline, which centers it on that line. */
 .sprint-details-icon {
+  flex-shrink: 0;
+  transform: translateY(3px);
   color: var(--text-dim);
 }
 .sprint-details-title {
@@ -53,10 +56,9 @@ const { openPlanning } = usePlanningRoute(() => emit('navigate'));
   font-family: var(--font-serif);
   font-size: var(--fs-title-sm);
   font-weight: 600;
+  line-height: 1.2;
   color: var(--heading);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 .sprint-details-dates {
   margin: -8px 0 0 26px;
