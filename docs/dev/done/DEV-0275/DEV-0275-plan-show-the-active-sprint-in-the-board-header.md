@@ -16,6 +16,7 @@
   - Tier and composition: a `Flex` with `gap="none"` holds the chip and its space from the title, because `SprintChip` has two roots and takes no class.
   - Classes: `board-toolbar-sprint`, new in `web/src`.
   - Reuse: `sprint` of `useBoardSprint`, which is null while the settings load, while sprints are off and while none is active.
+- Modify: `web/src/components/shells/SprintDetails.vue`: a long name wraps in place of the ellipsis, now that the header leaves the name out.
 - Modify: `docs/wiki/guide/sprints.md`: the sentence on what the Board shows during a sprint.
 - Modify: `docs/assets/img/screenshots/`: the README's Board screenshots, retaken after the user approves the header.
 - Tests: none added. The popover and the sheet are covered by `web/tests/SprintChip.test.js`, and the rest is markup.
@@ -36,7 +37,7 @@
 
 - [x] **Unit** · N/A: no test added, as Code grounding says.
 - [x] **Feature** · N/A: the walkthrough covers it.
-- [x] **Verification** · Acceptance Criteria 1 to 6.
+- [x] **Verification** · Acceptance Criteria 1 to 7.
 
 ##### Manual
 
@@ -58,7 +59,7 @@
 
 1. Open http://localhost:7790. Expect "Board", a chip with the timer icon and SPRINT-0011, and the ticket count.
 2. Hover over the chip. Expect the sprint's name, points and days left.
-3. Select the chip. Expect the sprint details under it.
+3. Select the chip. Expect the sprint details under it, with the sprint's whole name.
 4. Press Escape. Expect the details to close and the focus ring on the chip.
 5. Choose a value in the Type menu. Expect the count to read "N of M tickets" and the chip to stay as it is.
 6. Select Clear.

@@ -8,7 +8,8 @@ labels: [web]
 points: 3
 sprint: SPRINT-0011
 created: 2026-12-25T13:43:29+08:00
-updated: 2026-12-25T14:48:08+08:00
+updated: 2026-12-25T15:23:28+08:00
+resolved: 2026-12-25T15:23:28+08:00
 ---
 
 ### Goal
@@ -30,7 +31,8 @@ The Board says what it is showing, so a screenshot, a shared screen or a board o
 3. [x] **Given** the chip has focus, **then** Enter and Space open the details, and Escape closes them and returns focus to the chip. Its tooltip and accessible name are those of the app bar's button.
 4. [x] **Given** no sprint is active, or sprints are off, **then** the header shows the title and the ticket count, as before.
 5. [x] **Given** a filter or a search, **then** the count still reads "N of M tickets", as before.
-6. [x] The header matches mockup A1, at 1440 px, at 940 px and narrower, and at 390 px with no sideways page scroll, in every theme.
+6. [x] **Given** a sprint name too long for the details' first line, **then** the name wraps and is shown whole, beside the code.
+7. [x] The header matches mockup A1, at 1440 px, at 940 px and narrower, and at 390 px with no sideways page scroll, in every theme.
 
 ### Feature checklist
 
@@ -90,7 +92,7 @@ The Sprints page of the wiki guide, and the README's Board screenshots if the he
 
 ### Out of Scope
 
-- Changes to the app bar's sprint button and to the sprint details.
+- Changes to the app bar's sprint button, and to the sprint details other than the name's wrapping, which the user added on 2026-12-25.
 - The sprint's points, days left and goal, which the popover shows.
 - The Planning and Tickets headers.
 
