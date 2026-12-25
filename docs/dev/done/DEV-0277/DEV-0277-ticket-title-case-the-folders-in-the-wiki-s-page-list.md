@@ -9,7 +9,8 @@ points: 1
 parent: DEV-0005
 sprint: SPRINT-0011
 created: 2026-12-26T04:55:53+08:00
-updated: 2026-12-26T04:56:18+08:00
+updated: 2026-12-26T05:23:23+08:00
+resolved: 2026-12-26T05:23:23+08:00
 ---
 
 ### Description
