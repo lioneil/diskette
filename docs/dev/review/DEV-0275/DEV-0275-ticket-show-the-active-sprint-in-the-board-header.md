@@ -8,7 +8,7 @@ labels: [web]
 points: 3
 sprint: SPRINT-0011
 created: 2026-12-25T13:43:29+08:00
-updated: 2026-12-25T14:28:44+08:00
+updated: 2026-12-25T14:48:08+08:00
 ---
 
 ### Goal
@@ -48,7 +48,7 @@ N/A
 
 #### Keyboard navigation
 
-The chip is in the Tab order after the title and before the search button. Enter and Space open the details with focus on Open Planning, and Escape returns focus to the chip.
+The chip is in the Tab order after the title and before the search button. Enter and Space open the details with focus on Open Planning, and Escape returns focus to the chip. Open Planning moves focus to the app bar's sprint button, because the chip leaves the page.
 
 #### Accessibility
 
@@ -57,7 +57,7 @@ The `h1` stays "Board". The chip's accessible name starts with the code it shows
 #### Components and styling
 
 - The user chose mockup A1 on 2026-12-25: the title, the code in a clickable chip, and the count. The sprint's name is in the chip's tooltip and in the details it opens.
-- `SprintChip.vue` is reused with a new `text` prop, which shows text in a pill in place of the timer icon. `Button` draws it with its `solid` variant and `pill` corners.
+- `SprintChip.vue` is reused with a new `showCode` prop, which shows the sprint's code in a pill in place of the timer icon. `Button` draws it with its `solid` variant and `pill` corners.
 - The Planning and Tickets headers stay the same.
 
 #### Responsive layout
