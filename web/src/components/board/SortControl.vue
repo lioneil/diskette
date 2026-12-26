@@ -28,6 +28,12 @@ defineProps({
   direction: { type: String, default: undefined, validator: (v) => v === 'asc' || v === 'desc' },
   /** What a screen reader hears before a choice stepped from the closed button. */
   name: { type: String, default: 'Sort by' },
+  /** The button's accessible name, which a caller writes as `aria-label`. Omitted, the text and the direction name it. */
+  ariaLabel: { type: String, default: undefined },
+  /** Keeps the text on the button at phone width, where it otherwise shows the icon alone. */
+  persistentText: { type: Boolean, default: false },
+  /** The button's size, as `Button` takes it. */
+  size: { type: /** @type {import('vue').PropType<'x-small' | 'small'>} */ (String), default: 'small' },
 });
 
 /**
@@ -57,16 +63,18 @@ const isPhone = useMediaQuery('(max-width: 760px)');
     <template #trigger="{ open, toggle, keys }">
       <Button
         :aria-expanded="open"
-        :aria-label="direction ? `Sort by ${text}, ${direction === 'asc' ? 'ascending' : 'descending'}` : undefined"
+        :aria-label="
+          ariaLabel ?? (direction ? `Sort by ${text}, ${direction === 'asc' ? 'ascending' : 'descending'}` : undefined)
+        "
         :disabled="disabled"
+        :size="size"
         aria-haspopup="menu"
         class="sort-control-button"
-        size="small"
         @click="toggle"
         @keydown="keys"
       >
         <IconArrowUpDown class="sort-control-icon" size="default" />
-        <template v-if="!isPhone">{{ text }}</template>
+        <template v-if="!isPhone || persistentText">{{ text }}</template>
         <VisuallyHidden v-else>{{ text }}</VisuallyHidden>
         <component
           :is="direction === 'asc' ? IconArrowUp : IconArrowDown"

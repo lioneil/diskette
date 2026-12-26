@@ -19,6 +19,7 @@ import SheetGrabber from '@/components/containers/SheetGrabber.vue';
 import DrawerPanel from '@/components/shells/DrawerPanel.vue';
 import SkeletonLines from '@/components/feedback/SkeletonLines.vue';
 import CliHint from './CliHint.vue';
+import CommentSorter from './CommentSorter.vue';
 import SectionHeader from './SectionHeader.vue';
 import OutlineRail from '@/components/document/OutlineRail.vue';
 import TicketBreadcrumbs from './TicketBreadcrumbs.vue';
@@ -219,7 +220,11 @@ useDrawerShortcuts({
                   controls="drawer-section-comments"
                   title="Comments"
                   @toggle="toggle('comments')"
-                />
+                >
+                  <template #actions>
+                    <CommentSorter :items="shown.comments || []" />
+                  </template>
+                </SectionHeader>
                 <Block v-show="!isCollapsed('comments')" id="drawer-section-comments" data-section="comments">
                   <TicketComments :code="shown.code" :items="shown.comments || []" :root="root" />
                   <CliHint>Comments are added from the CLI or by an agent for now.</CliHint>
