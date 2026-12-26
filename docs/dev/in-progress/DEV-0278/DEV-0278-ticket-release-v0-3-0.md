@@ -43,7 +43,7 @@ DEV-0262 changes only how this repository handles Dependabot updates, so the rel
 ### Done when
 
 - [ ] `main`'s checks pass on Linux, macOS and Windows on the commit to tag, and a rehearsal of `release.yml` passes on it. Both passed on `d2fd2e0d` on 2026-12-26 (runs 51892607739 and 51892610767); a later commit that changes only `docs/` needs no new run.
-- [ ] The background tray works on a Mac. Windows is tried too, or this ticket says that it was not.
+- [x] The background tray works on a Mac. Windows is tried too, or this ticket says that it was not. The Mac test passed on 2026-12-26 (see the comment). The tray was not tried by hand on Windows, which the user accepted the same day: the Go tests pass there and the rehearsal's Windows builds run, but neither opens the tray.
 - [ ] The `v0.3.0` tag is pushed with the user's go-ahead, and its `release.yml` run passes, including the four install jobs.
 - [ ] https://github.com/lioneil/diskette/releases/tag/v0.3.0 lists the six archives and `checksums.txt` as the latest release, with its release notes.
 - [ ] On this machine, `diskette self-update` takes an installed `v0.2.0` to `v0.3.0`, and `diskette --version` prints `diskette 0.3.0`.
