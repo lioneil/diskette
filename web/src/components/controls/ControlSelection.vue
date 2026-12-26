@@ -13,7 +13,7 @@ const props = defineProps({
   /** The model value of an unchecked single checkbox. */
   falseValue: { type: null, default: false },
 });
-const model = defineModel({ type: null, default: undefined });
+const model = defineModel({ type: null });
 const { isChecked, select } = useSelection({
   model,
   type: toRef(props, 'type'),
