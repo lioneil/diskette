@@ -35,7 +35,7 @@ Cut `v0.3.0` through the release pipeline, as `v0.2.0` was cut in DEV-0250. It h
    ```
 
 3. Try the tray on a Mac, which needs the user: `diskette tray` gives the prompt back, closing the terminal leaves the tray running, and clicking a running board's name opens it. On Windows, if a machine is at hand, try the first two: a click on a name only opens its submenu there.
-4. Write the release notes in the form of `v0.2.0`: what is new in plain words, grouped, with a link to every change. The draft is this ticket's notes document.
+4. Write the release notes in the form of `v0.2.0`: what is new in plain words and a semi-formal style, grouped, with a link to every change. The draft is this ticket's notes document.
 5. Tag the checked commit and push the tag, as "Cut a release" in `docs/wiki/work/releases.md` says. The tag push needs the user's go-ahead in the session. When a job fails, follow "When a run fails" on the same page.
 
 DEV-0262 changes only how this repository handles Dependabot updates, so the release does not depend on it. It is planned for the same day, 2026-12-27, and goes first.
