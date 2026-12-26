@@ -1,8 +1,18 @@
 ---
 name: v0.4.0 working on tickets
-state: planned
+state: active
 start: 2026-12-27
 end: 2027-01-02
+committed:
+  - {code: DEV-0034, points: 8}
+  - {code: DEV-0035, points: 8}
+  - {code: DEV-0093, points: 5}
+  - {code: DEV-0229, points: 5}
+  - {code: DEV-0262, points: 2}
+  - {code: DEV-0280, points: 5}
+  - {code: DEV-0281, points: 3}
+  - {code: DEV-0287, points: 5}
+  - {code: DEV-0288, points: 2}
 ---
 
 ## Goal

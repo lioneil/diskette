@@ -7,7 +7,8 @@ reporter: lioneil
 points: 2
 sprint: SPRINT-0011
 created: 2026-12-26T10:43:59+08:00
-updated: 2026-12-26T10:57:17+08:00
+updated: 2026-12-27T00:14:24+08:00
+resolved: 2026-12-27T00:14:24+08:00
 ---
 
 ### Summary
@@ -42,11 +43,11 @@ DEV-0262 changes only how this repository handles Dependabot updates, so the rel
 
 ### Done when
 
-- [ ] `main`'s checks pass on Linux, macOS and Windows on the commit to tag, and a rehearsal of `release.yml` passes on it. Both passed on `d2fd2e0d` on 2026-12-26 (runs 51892607739 and 51892610767); a later commit that changes only `docs/` needs no new run.
+- [x] `main`'s checks pass on Linux, macOS and Windows on the commit to tag, and a rehearsal of `release.yml` passes on it. Both passed on `d2fd2e0d` on 2026-12-26 (runs 51892607739 and 51892610767); a later commit that changes only `docs/` needs no new run. The tag is on `9f80bf50`, which adds only `docs/` and `.diskette/sequence`.
 - [x] The background tray works on a Mac. Windows is tried too, or this ticket says that it was not. The Mac test passed on 2026-12-26 (see the comment). The tray was not tried by hand on Windows, which the user accepted the same day: the Go tests pass there and the rehearsal's Windows builds run, but neither opens the tray.
-- [ ] The `v0.3.0` tag is pushed with the user's go-ahead, and its `release.yml` run passes, including the four install jobs.
-- [ ] https://github.com/lioneil/diskette/releases/tag/v0.3.0 lists the six archives and `checksums.txt` as the latest release, with its release notes.
-- [ ] On this machine, `diskette self-update` takes an installed `v0.2.0` to `v0.3.0`, and `diskette --version` prints `diskette 0.3.0`.
+- [x] The `v0.3.0` tag is pushed with the user's go-ahead, and its `release.yml` run passes, including the four install jobs.
+- [x] https://github.com/lioneil/diskette/releases/tag/v0.3.0 lists the six archives and `checksums.txt` as the latest release, with its release notes.
+- [x] On this machine, `diskette self-update` takes an installed `v0.2.0` to `v0.3.0`, and `diskette --version` prints `diskette 0.3.0`. Run on 2026-12-27 on a downloaded copy of the `v0.2.0` archive, because the installed `diskette` is a source build, which `self-update` refuses.
 
 ### Out of Scope
 
