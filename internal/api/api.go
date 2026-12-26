@@ -83,6 +83,8 @@ type Comment struct {
 	ReplyTo string `json:"reply_to,omitempty"`
 	Path    string `json:"path"`
 	Body    string `json:"body"`
+	Edited  string `json:"edited,omitempty"` // when the text was last changed, empty until then
+	Hash    string `json:"hash"`             // of the comment file's bytes, which an edit sends back
 }
 
 // DocFile is a document in a ticket's folder other than the ticket file, such as its spec or plan.

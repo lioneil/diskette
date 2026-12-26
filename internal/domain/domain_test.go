@@ -717,6 +717,91 @@ func TestCommentWritesAFileAndChecksMentions(t *testing.T) {
 	}
 }
 
+func TestOnlyTheAuthorEditsOrDeletesAComment(t *testing.T) {
+	s := setup(t)
+	s.cfg.Team = append(s.cfg.Team, config.Member{Handle: "sam", Name: "Sam Field"})
+	ticket, _ := s.Create(NewTicket{Title: "A"})
+	as := func(handle string) {
+		if _, err := s.SetMe(handle); err != nil {
+			t.Fatal(err)
+		}
+	}
+	as("sam")
+	theirs, err := s.Comment(ticket.Code, NewComment{Text: "Mine"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	as("ada")
+	mine, err := s.Comment(ticket.Code, NewComment{Text: "First", ReplyTo: theirs.ID})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	before := read(t, s, theirs.Path)
+	_, editErr := s.EditComment(ticket.Code, theirs.ID, CommentEdit{Text: "Changed"})
+	for _, err := range []error{editErr, s.DeleteComment(ticket.Code, theirs.ID)} {
+		if err == nil || fail.As(err).Kind != fail.Validation || fail.As(err).Message != "comment "+theirs.ID+" was written by sam" {
+			t.Errorf("another author: %v", err)
+		}
+	}
+	if got := read(t, s, theirs.Path); got != before {
+		t.Errorf("another author's file changed:\n%s", got)
+	}
+
+	s.Now = func() time.Time { return time.Date(2026, 10, 28, 9, 0, 0, 0, time.FixedZone("", 8*3600)) }
+	edited, err := s.EditComment(ticket.Code, mine.ID, CommentEdit{Text: "Second", ExpectedHash: mine.Hash})
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := "---\nauthor: ada\ncreated: 2026-10-27T14:02:00+08:00\nreply_to: " + theirs.ID + "\nedited: 2026-10-28T09:00:00+08:00\n---\n\nSecond\n"
+	if got := read(t, s, mine.Path); got != want {
+		t.Errorf("edited file:\n%s", got)
+	}
+	if list, err := s.Comments(ticket.Code); err != nil || len(list) != 2 || list[0] != edited {
+		t.Errorf("listed %+v, returned %+v, %v", list, edited, err)
+	}
+
+	_, err = s.EditComment(ticket.Code, mine.ID, CommentEdit{Text: "Third", ExpectedHash: mine.Hash})
+	if err == nil || fail.As(err).Kind != fail.Conflict || fail.As(err).Hint != "its current hash is "+edited.Hash {
+		t.Errorf("stale hash: %v", err)
+	}
+	// The same text writes nothing, so the edited time stays that of the last change.
+	s.Now = func() time.Time { return time.Date(2026, 10, 29, 9, 0, 0, 0, time.FixedZone("", 8*3600)) }
+	if same, err := s.EditComment(ticket.Code, mine.ID, CommentEdit{Text: "Second"}); err != nil || same != edited || read(t, s, mine.Path) != want {
+		t.Errorf("same text: %+v %v", same, err)
+	}
+
+	// An ID that is a path must not reach a file, even one that names the caller as its author.
+	planted := filepath.ToSlash(filepath.Join(filepath.Dir(mine.Path), "x.md"))
+	if err := os.WriteFile(filepath.Join(s.Config().Dir, planted), []byte(want), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.DeleteComment(ticket.Code, "../../x"); err == nil || fail.As(err).Kind != fail.NotFound {
+		t.Errorf("path as ID: %v", err)
+	}
+	if read(t, s, planted) != want {
+		t.Error("a path as ID reached a file")
+	}
+	if err := os.Remove(filepath.Join(s.Config().Dir, planted)); err != nil {
+		t.Fatal(err)
+	}
+
+	dir := filepath.Join(s.Config().Dir, filepath.Dir(mine.Path))
+	if err := s.DeleteComment(ticket.Code, mine.ID); err != nil {
+		t.Fatal(err)
+	}
+	if list, err := s.Comments(ticket.Code); err != nil || len(list) != 1 {
+		t.Errorf("after one delete: %+v %v", list, err)
+	}
+	as("sam")
+	if err := s.DeleteComment(ticket.Code, theirs.ID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(dir); !os.IsNotExist(err) {
+		t.Errorf("the empty comments folder stayed: %v", err)
+	}
+}
+
 func TestMentions(t *testing.T) {
 	got := mentions("@ada and @bob-, not a@b.c or `@x`\n```\n@y\n```\nnor x@z, but (@claude)")
 	if !slices.Equal(got, []string{"ada", "bob", "claude"}) {
