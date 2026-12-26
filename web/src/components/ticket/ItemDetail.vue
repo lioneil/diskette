@@ -40,6 +40,7 @@ import { useFocusTrap } from '@/composables/useFocusTrap.js';
 import { useItems } from '@/composables/useItems.js';
 import { useMediaQuery } from '@/composables/useMediaQuery.js';
 import { useMeta } from '@/composables/useMeta.js';
+import { useOfflineFocus } from '@/composables/useOfflineFocus.js';
 import { useOverlay } from '@/composables/useOverlay.js';
 import { useTicketBodyLayout } from '@/composables/useTicketBodyLayout.js';
 import { useTicketPanel } from '@/composables/useTicketPanel.js';
@@ -108,7 +109,9 @@ useFocusTrap(
   () => drawer.value?.$el,
   () => !isAnyOpen.value,
 );
+useOfflineFocus(offline, bodyEl);
 useDrawerShortcuts({
+  offline,
   ticket: shown,
   docs,
   documents,

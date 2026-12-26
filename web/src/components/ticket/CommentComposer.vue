@@ -1,5 +1,6 @@
 <script setup>
 import { useTemplateRef } from 'vue';
+import Flex from '@/components/containers/Flex.vue';
 import Grid from '@/components/containers/Grid.vue';
 import Sheet from '@/components/containers/Sheet.vue';
 import Button from '@/components/controls/Button.vue';
@@ -33,8 +34,8 @@ defineExpose({ focus });
     <Avatar :handle="handle" :nobody="!handle" size="large" />
     <CommentEditor v-if="isOpen" ref="editor" :code="code" :writes="writes" @close="close" />
     <Button v-else ref="button" class="comment-composer-open" unstyled @click="open">
-      <Sheet border border-color="strong" class="comment-composer-open-surface" rounded="control" tag="span">
-        Add a comment
+      <Sheet border border-color="strong" class="comment-composer-open-surface" rounded="control">
+        <Flex align="center" class="comment-composer-open-label" gap="none" tag="span">Add a comment</Flex>
       </Sheet>
     </Button>
   </Grid>
@@ -59,11 +60,12 @@ defineExpose({ focus });
   outline-offset: var(--focus-offset);
 }
 .comment-composer-open-surface {
-  display: flex;
-  align-items: center;
-  min-height: 36px;
-  padding: 6px 10px;
   color: var(--text-dim);
+}
+.comment-composer-open-label {
+  /* With the surface's border, as tall as the avatar beside it. */
+  min-height: 34px;
+  padding: var(--space-1-5) calc(var(--space-2) + var(--space-0-5));
 }
 .comment-composer-open:hover .comment-composer-open-surface {
   background: var(--hover);

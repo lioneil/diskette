@@ -1,4 +1,4 @@
-import { computed, nextTick, onMounted, onScopeDispose, ref } from 'vue';
+import { computed, nextTick, onMounted, onScopeDispose, ref, watch } from 'vue';
 import IconBold from '@/components/icons/IconBold.vue';
 import IconCode from '@/components/icons/IconCode.vue';
 import IconHeading2 from '@/components/icons/IconHeading2.vue';
@@ -91,6 +91,7 @@ const trimEnd = (text) => text.replace(/\s+$/, '');
  * @param {string} props.source - The Markdown the editor opens with, read once.
  * @param {string} props.ariaLabel - The name of the text being edited.
  * @param {boolean} props.disabled - Whether saving is off.
+ * @param {boolean} props.readonly - Whether the text takes no typing and the toolbar and the link box change nothing.
  * @param {boolean} props.required - Whether saving is off while the text is blank.
  * @param {number} props.sourceHeight - The least height of the Markdown source in px when the editor opens.
  * @param {object} elements - The elements the editor works in.
@@ -120,7 +121,7 @@ const trimEnd = (text) => text.replace(/\s+$/, '');
  *   applyLink: () => void,
  *   removeLink: () => void,
  *   closeLink: (refocus?: boolean) => void,
- *   focus: () => Promise<void>,
+ *   focus: (at?: 'start' | null) => Promise<void>,
  *   text: () => string,
  *   isChanged: () => boolean,
  *   fill: (value: string) => void,
@@ -131,7 +132,8 @@ const trimEnd = (text) => text.replace(/\s+$/, '');
  *   arrows rove the toolbar), the focusin handler that scrolls a focused tool into view, the function that runs a
  *   toolbar command, whether a format is on (undefined for a tool that is not a toggle), whether a tool can run, the
  *   function that saves unless saving is off, the functions that apply, remove and close the link, the function that
- *   puts the cursor in the text once the editor has opened, the function that gives the text, whether it differs from
+ *   puts the cursor in the text once the editor has opened (at its start, or where it was when given null), the
+ *   function that gives the text, whether it differs from
  *   the text the editor was last filled with, and the function that replaces it, outside the undo history.
  */
 export const useMarkdownEditor = (props, { area, mount }, onSave, onCancel) => {
@@ -185,8 +187,9 @@ export const useMarkdownEditor = (props, { area, mount }, onSave, onCancel) => {
   const isActive = (name) => (name in PRESSED ? pressed.value[name] === true : undefined);
   const canRun = (name) => able.value[name] === true;
 
-  const focusText = () => {
-    if (tab.value === 'visual' && editor) editor.commands.focus('start', { scrollIntoView: false });
+  // Puts the cursor in the text: at `at`, or where it was when that is null. The source field keeps its own.
+  const focusText = (at = 'start') => {
+    if (tab.value === 'visual' && editor) editor.commands.focus(at, { scrollIntoView: false });
     else area.value?.querySelector('textarea')?.focus({ preventScroll: true });
   };
 
@@ -217,12 +220,15 @@ export const useMarkdownEditor = (props, { area, mount }, onSave, onCancel) => {
           role: 'textbox',
           'aria-multiline': 'true',
           'aria-label': props.ariaLabel,
+          // Text that takes no typing for a moment keeps the focus only as a Tab stop.
+          tabindex: '0',
         },
       },
     });
     // The editor tidies a new document on its first transaction, such as adding an empty last paragraph. Running
     // one now keeps that out of the undo history and out of what counts as a change.
     editor.view.dispatch(editor.state.tr.setMeta('addToHistory', false));
+    editor.setEditable(!props.readonly, false);
     editor.on('update', () => {
       changed = true;
       if (props.required) written.value = editor.getMarkdown();
@@ -251,9 +257,9 @@ export const useMarkdownEditor = (props, { area, mount }, onSave, onCancel) => {
     focusText();
   };
 
-  const focus = async () => {
+  const focus = async (at) => {
     await opened;
-    focusText();
+    focusText(at);
   };
 
   // Switches tab and, unless refocus is false, puts the cursor in the text that opens.
@@ -293,7 +299,7 @@ export const useMarkdownEditor = (props, { area, mount }, onSave, onCancel) => {
   };
 
   const applyLink = () => {
-    if (!linkHref.value.trim()) return;
+    if (props.readonly || !linkHref.value.trim()) return;
     const href = linkAddress(linkHref.value);
     if (!href) {
       linkError.value = 'Use a web or email address';
@@ -308,12 +314,13 @@ export const useMarkdownEditor = (props, { area, mount }, onSave, onCancel) => {
   };
 
   const removeLink = () => {
+    if (props.readonly) return;
     editor.chain().focus().extendMarkRange('link').unsetLink().run();
     closeLink(false);
   };
 
   const run = (name) => {
-    if (!editor || tab.value !== 'visual' || !canRun(name)) return;
+    if (props.readonly || !editor || tab.value !== 'visual' || !canRun(name)) return;
     current.value = name;
     if (name === 'link') {
       if (isLinkOpen.value) closeLink();
@@ -362,6 +369,11 @@ export const useMarkdownEditor = (props, { area, mount }, onSave, onCancel) => {
       rove(e);
     }
   };
+
+  watch(
+    () => props.readonly,
+    (isReadonly) => editor?.setEditable(!isReadonly, false),
+  );
 
   onMounted(() => {
     opened = open();

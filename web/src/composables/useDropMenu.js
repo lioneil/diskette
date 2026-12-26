@@ -169,6 +169,7 @@ export const useDropMenu = (props, onPick, panel, onStep, subPanel = ref(null), 
   let opener = null;
   // Watches the open panel's size, so it is kept inside the window when it changes.
   let observer = null;
+  let triggerObserver = null;
   // The pending hover timer, which opens or closes a submenu.
   let hoverTimer = null;
   const clearHover = () => {
@@ -289,9 +290,20 @@ export const useDropMenu = (props, onPick, panel, onStep, subPanel = ref(null), 
     close(true);
   };
 
+  // A trigger that stops being shown, as in the drawer's body while the server is away, takes its menu with it.
+  const watchTrigger = () => {
+    if (typeof ResizeObserver === 'undefined' || !anchor.getClientRects?.().length) return;
+    triggerObserver = new ResizeObserver(() => {
+      if (!anchor.getClientRects().length) close(false);
+    });
+    triggerObserver.observe(anchor);
+  };
+
   const unobserve = () => {
     observer?.disconnect();
     observer = null;
+    triggerObserver?.disconnect();
+    triggerObserver = null;
   };
 
   const unlisten = () => {
@@ -316,16 +328,17 @@ export const useDropMenu = (props, onPick, panel, onStep, subPanel = ref(null), 
     window.addEventListener('resize', dismiss);
     window.addEventListener('scroll', dismiss, true);
     await nextTick();
+    unobserve();
     if (!isPhone.value) {
       place(r);
       // The panel may grow after it opens, as a list that loads, so it is pulled back inside the window whenever its
       // size changes. It never moves back toward the trigger, so a menu that shrinks under a typed query stays put.
-      unobserve();
       if (typeof ResizeObserver !== 'undefined' && panel.value) {
         observer = new ResizeObserver(keepInside);
         observer.observe(panel.value);
       }
     }
+    watchTrigger();
     const input = field();
     if (props.searchable && input) {
       input.focus();

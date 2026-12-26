@@ -15,36 +15,40 @@ const UNREACHABLE = 'The board cannot reach Diskette. Your text is kept: try aga
  * @param {ReturnType<typeof import('@/composables/useCommentWrites.js').useCommentWrites>} props.writes - The comment
  *   writes.
  * @param {import('@/api/tickets.js').Comment | null} [props.comment] - The comment being edited, or null for a new one.
- * @param {import('vue').Ref<{ focus: () => Promise<void>, text: () => string, isChanged: () => boolean } | null>} editor - The Markdown editor.
+ * @param {import('vue').Ref<{ focus: (at?: 'start' | null) => Promise<void>, text: () => string, isChanged: () => boolean } | null>} editor - The Markdown editor.
  * @param {() => void} onClose - Called once the editor is done with its text.
  * @returns {{
  *   session: ReturnType<typeof import('@/composables/useEditSession.js').useEditSession>,
  *   failure: import('vue').Ref<{ title: string, body: string } | null>,
+ *   isSending: import('vue').Ref<boolean>,
  *   focus: () => void,
  *   save: () => void,
  *   cancel: () => Promise<void>,
  *   keep: () => void,
  *   take: () => void,
  *   copy: () => Promise<void>,
- * }} The edit session, what the last refused post or save says (null when none was refused), the function that puts the
- *   cursor in the text, the function that posts or saves the text, the function that closes after asking when the text changed, and the functions for the three
- *   choices of a conflict.
+ * }} The edit session, what the last refused post or save says (null when none was refused), whether a post or a save is
+ *   being sent, the function that puts the cursor back in the text, the function that posts or saves the text, the
+ *   function that closes after asking when the text changed, and the functions for the three choices of a conflict.
  */
 export const useCommentEditor = (props, editor, onClose) => {
   const { announce } = useAnnounce();
   /** @type {import('vue').Ref<{ title: string, body: string } | null>} */
   const failure = ref(null);
-  let isSending = false;
+  const isSending = ref(false);
   let isClosed = false;
 
   const session = useEditSession({
     name: 'comment',
+    discardMessage: props.comment ? undefined : 'Your comment is not posted.',
     read: () => ({ hash: props.comment?.hash ?? '', value: props.comment?.body ?? '' }),
     save: async (text, hash) => {
       const result = props.comment
         ? await props.writes.save(props.code, props.comment.id, text, hash)
         : await props.writes.post(props.code, text);
       if (result.error) {
+        // A refused Keep mine leaves the conflict behind, so only the failure shows.
+        session.state.value = 'editing';
         failure.value = {
           title: props.comment ? 'The comment was not saved' : 'The comment was not posted',
           body: result.error.offline ? UNREACHABLE : result.error.message,
@@ -67,20 +71,21 @@ export const useCommentEditor = (props, editor, onClose) => {
 
   // One send at a time, so two fast presses make one comment.
   const send = async (request) => {
-    if (isSending) return;
-    isSending = true;
+    if (isSending.value) return;
+    isSending.value = true;
     failure.value = null;
     try {
       if (!(await request())) return;
       announce(props.comment ? 'Comment saved' : 'Comment posted');
       close();
     } finally {
-      isSending = false;
+      isSending.value = false;
     }
   };
 
+  // Puts the cursor back where it was in the text.
   const focus = () => {
-    editor.value?.focus();
+    editor.value?.focus(null);
   };
 
   const save = () => {
@@ -110,5 +115,5 @@ export const useCommentEditor = (props, editor, onClose) => {
     isClosed = true;
   });
 
-  return { session, failure, focus, save, cancel, keep, take, copy };
+  return { session, failure, isSending, focus, save, cancel, keep, take, copy };
 };

@@ -27,6 +27,8 @@ const props = defineProps({
   placeholder: { type: String, default: '' },
   /** The main button's text. */
   action: { type: String, default: 'Save' },
+  /** Whether the text takes no typing, as while it is being sent. The focus and the cursor stay. */
+  readonly: { type: Boolean, default: false },
   /** Whether the main button is off while the text is blank. */
   required: { type: Boolean, default: false },
   /** The least height of the Visual tab's text, as a CSS length. */
@@ -219,6 +221,7 @@ defineExpose({ focus, text, isChanged, fill });
         v-model="draft"
         :aria-label="`${ariaLabel}, Markdown source`"
         :placeholder="placeholder || undefined"
+        :readonly="readonly"
         :style="{ '--text-area-min-height': sourceMinHeight }"
         auto-grow
         class="markdown-editor-source"

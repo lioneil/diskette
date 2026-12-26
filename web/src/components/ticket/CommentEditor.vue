@@ -30,10 +30,10 @@ const props = defineProps({
 const emit = defineEmits(['close']);
 
 const editor = useTemplateRef('editor');
-const { session, failure, focus, save, cancel, keep, take, copy } = useCommentEditor(props, editor, () =>
+const { session, failure, isSending, focus, save, cancel, keep, take, copy } = useCommentEditor(props, editor, () =>
   emit('close'),
 );
-const conflicted = computed(() => session.state.value === 'conflict');
+const isConflicted = computed(() => session.state.value === 'conflict');
 
 defineExpose({ focus });
 </script>
@@ -42,12 +42,13 @@ defineExpose({ focus });
   <MarkdownEditor
     ref="editor"
     :action="comment ? 'Save' : 'Post'"
-    :disabled="conflicted"
+    :aria-label="comment ? 'Edit the comment' : 'New comment'"
+    :disabled="isConflicted"
     :placeholder="comment ? '' : 'Add a comment'"
+    :readonly="isSending"
     :source="comment?.body ?? ''"
     :source-height="72"
     :sticky-toolbar="false"
-    aria-label="Comment"
     min-height="72px"
     required
     @cancel="cancel"

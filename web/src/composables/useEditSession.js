@@ -8,6 +8,8 @@ import { useLiveUpdates } from '@/composables/useLiveUpdates.js';
  *
  * @typedef {object} EditSource
  * @property {string} name - What is edited, for the confirms, such as "description".
+ * @property {string} [discardMessage] - What the question before the text is dropped says, for a source whose text
+ *   was never saved.
  * @property {() => { hash: string, value: string }} read - What the board shows now.
  * @property {(value: string, hash: string, said: string) => Promise<{
  *   saved?: object,
@@ -149,7 +151,7 @@ export const useEditSession = (source) => {
   const confirmDiscard = () =>
     confirm({
       title: 'Discard your changes?',
-      message: `Your edit of the ${source.name} is not saved.`,
+      message: source.discardMessage ?? `Your edit of the ${source.name} is not saved.`,
       action: 'Discard',
       cancel: 'Keep editing',
     });

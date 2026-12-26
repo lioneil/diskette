@@ -1,6 +1,6 @@
 import { inject, provide } from 'vue';
 
-const key = Symbol('comment-list');
+const KEY = Symbol('comment-list');
 
 /**
  * What the list of comments shares with each of its comments.
@@ -25,10 +25,10 @@ const key = Symbol('comment-list');
  */
 export const useCommentList = (list) => {
   if (list) {
-    provide(key, list);
+    provide(KEY, list);
 
     return list;
   }
 
-  return /** @type {CommentList} */ (inject(key));
+  return /** @type {CommentList} */ (inject(KEY));
 };
