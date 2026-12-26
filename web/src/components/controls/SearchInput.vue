@@ -74,6 +74,7 @@ const { press, onKeydown } = useSearchInput(
       ref="input"
       v-model="model"
       v-autofocus="props.autofocus"
+      :data-clears-on-escape="props.clearable && model ? '' : undefined"
       :disabled="props.disabled"
       :placeholder="props.placeholder"
       autocomplete="off"

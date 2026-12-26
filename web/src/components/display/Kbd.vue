@@ -7,12 +7,14 @@ const props = defineProps({
   mod: { type: Boolean, default: false },
   /** Draws a translucent cap that takes the surrounding text color, for use on a filled button. */
   inverse: { type: Boolean, default: false },
+  /** Paints the cap in the accent color, for a key a search matched. */
+  marked: { type: Boolean, default: false },
 });
 const { isMac } = usePlatform();
 </script>
 
 <template>
-  <span :class="['kbd', { 'kbd-inverse': props.inverse }]"
+  <span :class="['kbd', { 'kbd-inverse': props.inverse, 'kbd-marked': props.marked }]"
     ><template v-if="mod">{{ isMac ? '⌘' : 'Ctrl' }}</template
     ><slot v-else
   /></span>
@@ -35,6 +37,12 @@ const { isMac } = usePlatform();
   border: 1px solid var(--border-strong);
   border-bottom-width: 2px;
   border-radius: var(--radius-xs);
+}
+
+.kbd-marked {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: var(--accent);
 }
 
 .kbd-inverse {
