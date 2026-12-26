@@ -14,7 +14,7 @@
 - Create: `web/src/composables/useHeldHeight.js`: the list's height while a search is typed.
 - Create: `web/src/composables/useTextMatches.js`: `parts`, moved out of `useTicketSearch.js`, which still returns it.
 - Modify: `web/src/composables/useEscapeClose.js` and `web/src/components/controls/SearchInput.vue`: Escape clears a field that holds text. No other dialog has a clearable field outside a menu, which `useEscapeClose` already passes over.
-- Modify: `web/src/components/controls/HighlightedText.vue` (`makeColorProps`), `web/src/components/display/KeyCombo.vue` and `Kbd.vue` (`marked`): each default keeps the present callers as they are.
+- Modify: `web/src/components/controls/HighlightedText.vue` (`makeColorProps`), `web/src/components/display/KeyCombo.vue` (`marked`, the matched keys) and `Kbd.vue` (`makeColorProps`): each default keeps the present callers as they are.
 - Tests: none. No case of Testing effort applies, and `web/tests/ShortcutsModal.test.js` keeps passing.
 - Layers: web only. No wiki page describes the board's shortcuts.
 
@@ -43,8 +43,8 @@
 
 1. At 1440 by 900 px, press `?`. Expect the focus in the empty field, three columns, no group split and no scroll.
 2. Type `sprint`. Expect Plan a sprint and Change the sprint, the word marked in each, the dialog in the same place, and "2 shortcuts match" announced.
-3. Type `ctrl+p`, then `shift p`, `escape` and `arrow`. Expect the rows with those keys, their caps marked.
-4. Type `zzz`. Expect `No shortcut matches “zzz”.`, announced too. Press Escape, and expect the full list with the focus in the field. Press Escape again, and expect the dialog to close.
+3. Type `ctrl+p`, then `shift p`, `g t`, `escape` and `arrow`. Expect the rows with those keys, their caps marked, and only Open Tickets for `g t`.
+4. Type `zzz`. Expect `No shortcut matches “zzz”.`, announced too. Press Escape, and expect the full list with the focus in the field. Press Escape again, and expect the dialog to close. Escape on the Clear search button clears the field too.
 5. Open a ticket, press `?`, type and press Escape twice. Expect the drawer to stay open.
 6. Narrow the window to 900 px. Expect two columns.
 7. At 390 px, expect the bottom sheet, one column and no sideways scroll. Repeat step 2 in each theme.

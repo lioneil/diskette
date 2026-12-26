@@ -7,8 +7,8 @@ The Keyboard shortcuts dialog gets a search field above its list, a wider dialog
 - **Three columns in a 1080 px dialog.** The ticket guessed about 760 px. The drawer group alone is 17 rows, so two columns need more height than a 900 px window has. A narrower window takes two columns, then one.
 - **`Columns` is a new layout primitive in `components/containers/`.** `Grid` lines blocks up in rows and leaves a gap under each short one. The ticket wants the primitive in `codrasil/coding` as well; that is another repository, and the user decides on it.
 - **The dialog keeps its height while a search is typed.** The dialog is centered, so a shorter list would move the field under the reader's eyes.
-- **Keys match by name.** "ctrl+p" and "shift p" find a chord, and "escape", "arrow", "control" and "command" find keys whose cap shows a symbol or a short form. A key matches from its start, and every word of the search has to name a key of the row. The caps that match are marked, as the text is.
-- **Escape clears the field first.** The dialog's own Escape runs before the field sees the key, so it now passes over a clearable search field that holds text, as it does over an open menu.
+- **Keys match by name.** "ctrl+p" and "shift p" find a chord, and "escape", "arrow", "control" and "command" find keys whose cap shows a symbol or a short form. A key matches from its start, and every word of the search has to name a part of the row's shortcut. The words between caps (then, to, or) count only when typed in full, and a search of those words alone matches no keys. The caps that match are marked, as the text is.
+- **Escape clears the field first.** The dialog's own Escape runs before the field sees the key, so it now passes over a clearable search field that holds text, its clear button included, as it does over an open menu.
 - **No static mockup came before the build.** The user asked for the ticket to be built and reviews the result in the pull request.
 
 ## User Stories
