@@ -14,6 +14,7 @@ Security updates ignore the schedule, the cooldown, the limit of 5 and the group
 
 - The Tiptap packages move together on a major update, because each `@tiptap/*` package requires `@tiptap/core` at its own exact version. A pull request that updates one of them alone fails `npm ci`.
 - Dependabot compares a package with its latest version. A package with a new major gets the major pull request only, and its minor updates wait until that one is merged or the major is ignored.
+- TypeScript 7 and later are ignored, because `vue-tsc`, which runs the type check, crashes with them. Remove the `ignore` entry in `.github/dependabot.yml` when a stable `vue-tsc` supports TypeScript 7.
 - A Go module changes its path on a major update from v2 up (`github.com/godbus/dbus/v5` becomes `/v6`), and Dependabot looks for versions under the current path only.
 - While a grouped pull request is open, Dependabot may hold back the other updates of the packages it covers, majors included. Merge or close a grouped pull request that stays open.
 - The trade-off of a group is that one package that fails the checks holds back the rest. Fix the cause, or add the package to the group's `exclude-patterns` so that it gets its own pull request.
