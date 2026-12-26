@@ -5,12 +5,16 @@ import Flex from '@/components/containers/Flex.vue';
 import Sheet from '@/components/containers/Sheet.vue';
 import Button from '@/components/controls/Button.vue';
 import TextArea from '@/components/controls/TextArea.vue';
+import MarkdownEditorDrop from '@/components/document/MarkdownEditorDrop.vue';
 import MarkdownEditorImage from '@/components/document/MarkdownEditorImage.vue';
 import MarkdownEditorLink from '@/components/document/MarkdownEditorLink.vue';
+import MarkdownEditorPicker from '@/components/document/MarkdownEditorPicker.vue';
+import MarkdownEditorSending from '@/components/document/MarkdownEditorSending.vue';
 import MarkdownEditorTabs from '@/components/document/MarkdownEditorTabs.vue';
 import MarkdownEditorToolbar from '@/components/document/MarkdownEditorToolbar.vue';
 import Banner from '@/components/feedback/Banner.vue';
 import IconInfo from '@/components/icons/IconInfo.vue';
+import IconTriangleAlert from '@/components/icons/IconTriangleAlert.vue';
 import { useComponentElement } from '@/composables/useComponentElement.js';
 import { useMarkdownEditor } from '@/composables/useMarkdownEditor.js';
 import { makeDisabledProps } from '@/props/makeDisabledProps.js';
@@ -57,19 +61,48 @@ const emit = defineEmits(['save', 'cancel']);
 const id = useId();
 const area = useComponentElement(useTemplateRef('area'));
 const mount = useComponentElement(useTemplateRef('mount'));
-const { tab, isMarkdownNeeded, draft, sourceMinHeight, isSaveOff, onKeydown, save, focus, text, isChanged, fill } =
-  useMarkdownEditor(
-    props,
-    { area, mount },
-    (value) => emit('save', value),
-    () => emit('cancel'),
-  );
+const {
+  tab,
+  isMarkdownNeeded,
+  draft,
+  sourceMinHeight,
+  isSaveOff,
+  isOffered,
+  failure,
+  onPaste,
+  onDragover,
+  onDragleave,
+  onDrop,
+  onKeydown,
+  save,
+  focus,
+  text,
+  isChanged,
+  fill,
+  keepImages,
+} = useMarkdownEditor(
+  props,
+  { area, mount },
+  (value) => emit('save', value),
+  () => emit('cancel'),
+);
 
-defineExpose({ focus, text, isChanged, fill });
+defineExpose({ focus, text, isChanged, fill, keepImages });
 </script>
 
 <template>
-  <Sheet ref="area" border border-color="strong" class="markdown-editor" rounded="control" @keydown.capture="onKeydown">
+  <Sheet
+    ref="area"
+    border
+    border-color="strong"
+    class="markdown-editor"
+    rounded="control"
+    @dragleave.capture="onDragleave"
+    @dragover.capture="onDragover"
+    @drop.capture="onDrop"
+    @keydown.capture="onKeydown"
+    @paste.capture="onPaste"
+  >
     <Block :class="['markdown-editor-pinned', { 'markdown-editor-pinned-sticky': stickyToolbar }]">
       <MarkdownEditorToolbar>
         <MarkdownEditorTabs :aria-label="`${ariaLabel} editor`" :id-prefix="id" />
@@ -125,18 +158,35 @@ defineExpose({ focus, text, isChanged, fill });
         variant="plain"
       />
     </Block>
+    <MarkdownEditorSending v-if="isOffered" />
     <MarkdownEditorImage />
     <slot name="notice" />
+    <Banner
+      v-if="failure"
+      :body="failure.reason"
+      :title="failure.title"
+      color="error"
+      inset
+      location="bottom"
+      role="status"
+    >
+      <template #icon>
+        <IconTriangleAlert size="large" />
+      </template>
+    </Banner>
     <Flex class="markdown-editor-footer" gap="small" justify="end">
       <Button :disabled="disabled" @click="emit('cancel')">Cancel</Button>
       <Button :disabled="isSaveOff" color="primary" variant="solid" @click="save">{{ action }}</Button>
     </Flex>
+    <MarkdownEditorPicker v-if="isOffered" />
+    <MarkdownEditorDrop v-if="isOffered" />
   </Sheet>
 </template>
 
 <style scoped>
 /* The frame fades in around the text and the toolbar slides down from its top edge: the one animated moment. */
 .markdown-editor {
+  position: relative;
   animation: markdown-editor-frame-in 140ms var(--ease-out);
   transition:
     border-color var(--dur-fast) var(--ease),

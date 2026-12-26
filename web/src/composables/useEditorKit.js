@@ -5,6 +5,9 @@ import Italic from '@tiptap/extension-italic';
 import { Table, TableKit, TableView, renderTableToMarkdown } from '@tiptap/extension-table';
 import { TaskItem, TaskList } from '@tiptap/extension-list';
 import { Markdown } from '@tiptap/markdown';
+import { closeHistory } from '@tiptap/pm/history';
+import { Plugin, PluginKey, TextSelection } from '@tiptap/pm/state';
+import { Decoration, DecorationSet } from '@tiptap/pm/view';
 import { useHints } from '@/composables/useHints.js';
 
 const { HINT, LINE, hintStart, lineStart, hintText } = useHints();
@@ -140,6 +143,80 @@ const imageNode = (resolve) => {
   });
 };
 
+const SENDING = new PluginKey('sendingImage');
+
+// The row that stands where an image being sent will go: an element of the editor component's, drawn as a widget, so it
+// is never part of the text or of the undo history and edits around it move it.
+const SendingImage = Extension.create({
+  name: 'sendingImage',
+  addProseMirrorPlugins: () => [
+    new Plugin({
+      key: SENDING,
+      state: {
+        init: () => null,
+        apply: (tr, row) => {
+          const set = tr.getMeta(SENDING);
+          if (set !== undefined) return set;
+          if (!row) return row;
+          // A row whose surroundings were all replaced goes to the cursor.
+          const { pos, deletedAcross } = tr.mapping.mapResult(row.pos, -1);
+          return { element: row.element, pos: deletedAcross ? tr.selection.to : pos };
+        },
+      },
+      props: {
+        decorations: (state) => {
+          const row = SENDING.getState(state);
+          if (!row) return null;
+          // On the left of the cursor, so what is typed meanwhile goes behind the image.
+          const widget = Decoration.widget(row.pos, row.element, { side: -1, key: 'sending-image' });
+          return DecorationSet.create(state.doc, [widget]);
+        },
+      },
+    }),
+  ],
+  // TipTap's types list only the commands it ships.
+  addCommands: () =>
+    /** @type {Partial<import('@tiptap/core').RawCommands>} */ (
+      /** @type {unknown} */ ({
+        showSendingRow:
+          (element) =>
+          ({ tr }) =>
+            !!tr.setMeta(SENDING, { element, pos: tr.selection.to }).setMeta('addToHistory', false),
+        hideSendingRow:
+          () =>
+          ({ tr }) =>
+            !!tr.setMeta(SENDING, null).setMeta('addToHistory', false),
+        // Puts an image where the row is, or at the cursor without one, as a step of its own in the undo history. The row
+        // then stands behind it, for the next file.
+        insertSentImage:
+          (attrs) =>
+          ({ tr, state, view }) => {
+            const row = SENDING.getState(view.state);
+            const pos = row?.pos ?? tr.selection.to;
+            const { selection } = tr;
+            // A selected image whose description is being typed keeps its selection, or the field would close.
+            const isDescribed = !!document.activeElement?.closest('[data-component="MarkdownEditorImage"]');
+            const isAtCursor = selection.to === pos && !isDescribed;
+            const image = state.schema.nodes.image.create(attrs);
+            const $pos = tr.doc.resolve(pos);
+            // A code block, or a place between blocks, holds no image, so the image gets a paragraph of its own there.
+            const isInLine = $pos.parent.canReplaceWith($pos.index(), $pos.index(), image.type);
+            const at = isInLine || !$pos.parent.inlineContent ? pos : $pos.after();
+            tr.insert(at, isInLine ? image : state.schema.nodes.paragraph.create(null, image));
+            const behind = at + (isInLine ? 1 : 2);
+            if (isAtCursor) tr.setSelection(TextSelection.create(tr.doc, behind));
+            if (row) tr.setMeta(SENDING, { element: row.element, pos: behind });
+            return !!closeHistory(tr);
+          },
+        // Keeps what is typed next out of the undo step of the image.
+        endImageStep:
+          () =>
+          ({ tr }) =>
+            !!closeHistory(tr),
+      })
+    ),
+});
+
 // Tiptap's paragraph reads a lone image as a block of its own, which an image in a line of text cannot be, so a lone
 // image stays in its paragraph.
 const withImageInLine = (paragraph) =>
@@ -262,6 +339,7 @@ const TrimmedTable = Table.extend({
 const extensions = (resolveImage) => [
   ...starterKit(),
   imageNode(resolveImage),
+  SendingImage,
   TrimmedTable.configure({ View: ScrollingTableView }),
   TableKit.configure({ table: false }),
   TaskList,

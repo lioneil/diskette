@@ -17,6 +17,7 @@ import { useMeta } from '@/composables/useMeta.js';
  *   text: () => string,
  *   isChanged: () => boolean,
  *   fill: (value: string) => void,
+ *   keepImages: () => void,
  * } | null>} elements.editor - The Markdown editor, while it is open.
  * @param {import('vue').Ref<globalThis.HTMLElement | null>} elements.scroller - The drawer body, whose scroll position
  *   is kept when the editor opens.
@@ -103,12 +104,18 @@ export const useBodyEditor = (ticket, writes, { area, editor, scroller }) => {
     open();
   };
 
+  // The images of the text that was saved or copied stay; closing removes the others the edit added.
+  const keepAndClose = () => {
+    editor.value?.keepImages();
+    return close();
+  };
+
   const save = async (text) => {
     if (!editor.value.isChanged()) {
       close();
       return;
     }
-    if (await session.save(text, `Saved the description of ${ticket().code}`)) close();
+    if (await session.save(text, `Saved the description of ${ticket().code}`)) keepAndClose();
   };
 
   const discard = async () => {
@@ -121,7 +128,7 @@ export const useBodyEditor = (ticket, writes, { area, editor, scroller }) => {
   };
 
   const keep = async () => {
-    if (await session.keepMine(editor.value.text(), `Saved the description of ${ticket().code}`)) close();
+    if (await session.keepMine(editor.value.text(), `Saved the description of ${ticket().code}`)) keepAndClose();
   };
 
   const take = () => {
@@ -130,7 +137,7 @@ export const useBodyEditor = (ticket, writes, { area, editor, scroller }) => {
   };
 
   const copy = async () => {
-    if (await session.copyMine(editor.value.text())) close();
+    if (await session.copyMine(editor.value.text())) keepAndClose();
   };
 
   const reload = async () => {

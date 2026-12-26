@@ -23,6 +23,7 @@ const { isDescribing, alt, describe, leave, remove } = useMarkdownEditorImages()
         autocomplete="off"
         hide-details
         label="Image description"
+        placeholder="Describe the image"
         @commit="leave"
         @update:model-value="describe"
       />

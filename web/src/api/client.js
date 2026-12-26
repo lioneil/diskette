@@ -52,12 +52,13 @@ export const request = async (url, init) => {
 export const json = async (url) => (await request(url)).json();
 
 /**
- * Sends body, when given, as JSON with method, and returns the answer's JSON, or null for an answer with no body. A
- * request made with keepalive is completed by the browser even while the page goes away.
+ * Sends body, when given, with method, and returns the answer's JSON, or null for an answer with no body. A file goes as
+ * it is, under its own content type, and any other body goes as JSON. A request made with keepalive is completed by the
+ * browser even while the page goes away.
  *
  * @param {string} method - The HTTP method.
  * @param {string} url - The URL to send to.
- * @param {object} [body] - The JSON body, left out to send none.
+ * @param {object | globalThis.Blob} [body] - The file or the JSON body, left out to send none.
  * @param {boolean} [keepalive] - Whether the browser completes the request while the page goes away, false when omitted.
  * @returns {Promise<object | null>} The parsed JSON answer, or null for an answer with no body.
  * @throws {ApiError} When the server cannot be reached or answers a status that is not ok.
@@ -65,7 +66,8 @@ export const json = async (url) => (await request(url)).json();
 export const send = async (method, url, body, keepalive = false) => {
   const init = { method };
   if (keepalive) init.keepalive = true;
-  if (body !== undefined) {
+  if (body instanceof Blob) init.body = body;
+  else if (body !== undefined) {
     init.headers = { 'Content-Type': 'application/json' };
     init.body = JSON.stringify(body);
   }

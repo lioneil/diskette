@@ -233,6 +233,7 @@ useDrawerShortcuts({
                   <TicketComments
                     :code="shown.code"
                     :items="shown.comments || []"
+                    :path="shown.path"
                     :root="root"
                     :writes="commentWrites"
                   />
