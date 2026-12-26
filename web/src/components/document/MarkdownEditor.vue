@@ -3,13 +3,12 @@ import { useId, useTemplateRef } from 'vue';
 import Block from '@/components/containers/Block.vue';
 import Flex from '@/components/containers/Flex.vue';
 import Sheet from '@/components/containers/Sheet.vue';
-import SlideGroup from '@/components/containers/SlideGroup.vue';
 import Button from '@/components/controls/Button.vue';
 import TextArea from '@/components/controls/TextArea.vue';
-import TextField from '@/components/controls/TextField.vue';
+import MarkdownEditorLink from '@/components/document/MarkdownEditorLink.vue';
+import MarkdownEditorTabs from '@/components/document/MarkdownEditorTabs.vue';
+import MarkdownEditorToolbar from '@/components/document/MarkdownEditorToolbar.vue';
 import Banner from '@/components/feedback/Banner.vue';
-import IconBookOpenText from '@/components/icons/IconBookOpenText.vue';
-import IconCodeXml from '@/components/icons/IconCodeXml.vue';
 import IconInfo from '@/components/icons/IconInfo.vue';
 import { useComponentElement } from '@/composables/useComponentElement.js';
 import { useMarkdownEditor } from '@/composables/useMarkdownEditor.js';
@@ -47,140 +46,27 @@ const props = defineProps({
  */
 const emit = defineEmits(['save', 'cancel']);
 
-const PANES = [
-  { name: 'visual', label: 'Visual', icon: IconBookOpenText },
-  { name: 'markdown', label: 'Markdown', icon: IconCodeXml },
-];
-
 const id = useId();
 const area = useComponentElement(useTemplateRef('area'));
 const mount = useComponentElement(useTemplateRef('mount'));
-const {
-  tab,
-  isMarkdownNeeded,
-  draft,
-  sourceMinHeight,
-  isSaveOff,
-  tools,
-  stop,
-  isLinkOpen,
-  linkHref,
-  linkError,
-  hasLink,
-  setTab,
-  onKeydown,
-  showTool,
-  run,
-  isActive,
-  canRun,
-  save,
-  applyLink,
-  removeLink,
-  closeLink,
-  focus,
-  text,
-  isChanged,
-  fill,
-} = useMarkdownEditor(
-  props,
-  { area, mount },
-  (value) => emit('save', value),
-  () => emit('cancel'),
-);
+const { tab, isMarkdownNeeded, draft, sourceMinHeight, isSaveOff, onKeydown, save, focus, text, isChanged, fill } =
+  useMarkdownEditor(
+    props,
+    { area, mount },
+    (value) => emit('save', value),
+    () => emit('cancel'),
+  );
 
 defineExpose({ focus, text, isChanged, fill });
 </script>
 
 <template>
   <Sheet ref="area" border border-color="strong" class="markdown-editor" rounded="control" @keydown.capture="onKeydown">
-    <Block :class="['markdown-editor-toolbar-wrapper', { 'markdown-editor-toolbar-wrapper-sticky': stickyToolbar }]">
-      <Sheet aria-label="Formatting" border="b" class="markdown-editor-toolbar" role="toolbar" @mousedown.prevent>
-        <Flex align="center" gap="default">
-          <SlideGroup @focusin="showTool">
-            <Flex align="center" gap="default">
-              <Flex v-for="(group, i) in tools" :key="i" gap="x-small">
-                <Button
-                  v-for="t in group"
-                  :key="t.name"
-                  :active="isActive(t.name)"
-                  :aria-disabled="canRun(t.name) ? undefined : 'true'"
-                  :aria-expanded="t.name === 'link' ? isLinkOpen : undefined"
-                  :aria-label="t.label"
-                  :data-tool="t.name"
-                  :tabindex="t.name === stop ? 0 : -1"
-                  :title="t.label"
-                  class="markdown-editor-tool"
-                  icon
-                  size="x-small"
-                  @click="run(t.name)"
-                >
-                  <component :is="t.icon" size="large" />
-                </Button>
-              </Flex>
-            </Flex>
-          </SlideGroup>
-          <Sheet
-            :aria-label="`${ariaLabel} editor`"
-            bg-color="surface-2"
-            border
-            class="markdown-editor-segment"
-            role="tablist"
-            rounded="control"
-          >
-            <Flex gap="x-small">
-              <Button
-                v-for="p in PANES"
-                :id="`${id}-tab-${p.name}`"
-                :key="p.name"
-                :aria-controls="`${id}-${p.name}`"
-                :aria-label="p.label"
-                :aria-selected="tab === p.name"
-                :data-tab="p.name"
-                :tabindex="tab === p.name ? 0 : -1"
-                :title="p.label"
-                class="markdown-editor-tab"
-                role="tab"
-                unstyled
-                @click="setTab(p.name)"
-              >
-                <component :is="p.icon" />
-              </Button>
-            </Flex>
-          </Sheet>
-        </Flex>
-      </Sheet>
-      <Sheet
-        v-if="isLinkOpen"
-        aria-label="Link"
-        border
-        border-color="strong"
-        class="markdown-editor-link-popover"
-        data-popover="link"
-        elevation="float"
-        role="group"
-        rounded="float"
-      >
-        <TextField
-          v-model="linkHref"
-          :error-messages="linkError"
-          aria-label="Link address"
-          autocomplete="off"
-          autofocus="select"
-          hide-details="auto"
-          inputmode="url"
-          placeholder="Paste or type an address"
-          spellcheck="false"
-          @cancel="closeLink"
-          @commit="applyLink"
-        >
-          <template #append>
-            <Flex gap="small">
-              <Button :disabled="!hasLink" @click="removeLink">Remove link</Button>
-              <Button color="primary" variant="solid" @click="applyLink">Apply</Button>
-            </Flex>
-          </template>
-        </TextField>
-      </Sheet>
+    <Block :class="['markdown-editor-pinned', { 'markdown-editor-pinned-sticky': stickyToolbar }]">
+      <MarkdownEditorToolbar>
+        <MarkdownEditorTabs :aria-label="`${ariaLabel} editor`" :id-prefix="id" />
+      </MarkdownEditorToolbar>
+      <MarkdownEditorLink />
     </Block>
     <Banner
       v-if="isMarkdownNeeded"
@@ -258,75 +144,14 @@ defineExpose({ focus, text, isChanged, fill });
   }
 }
 /* The wrapper is positioned either way, so the link box opens under the toolbar. */
-.markdown-editor-toolbar-wrapper {
+.markdown-editor-pinned {
   position: relative;
   z-index: 4;
 }
 /* A sticky top is measured inside the scroller's padding, so the toolbar backs up by that padding to pin flush under the drawer header. */
-.markdown-editor-toolbar-wrapper-sticky {
+.markdown-editor-pinned-sticky {
   position: sticky;
   top: calc(-1 * var(--drawer-body-padding-top, 0px));
-}
-.markdown-editor-toolbar {
-  padding: 4px 6px;
-  border-radius: calc(var(--radius-control) - 1px) calc(var(--radius-control) - 1px) 0 0;
-  animation: markdown-editor-toolbar-enter 140ms var(--ease-out);
-}
-@keyframes markdown-editor-toolbar-enter {
-  from {
-    opacity: 0;
-    transform: translateY(-8px);
-  }
-}
-/* The editor and toolbar classes lift these above Button's own rules for the same properties. The corner and the instant
-   hover keep the tools as they were. A disabled tool carries aria-disabled in place of the disabled attribute, which
-   would swallow the mouse events that keep focus in the text, and stays inert because the toolbar's mousedown handler
-   keeps focus and run ignores it. */
-.markdown-editor .markdown-editor-toolbar .markdown-editor-tool {
-  width: 30px;
-  height: 30px;
-  border-radius: var(--radius-control);
-  transition-duration: var(--dur-instant);
-  /* The width of SlideGroup's edge fade and the focus ring, so a focused tool scrolls clear of the fade */
-  scroll-margin-inline: 36px;
-}
-.markdown-editor-segment {
-  flex: none;
-  margin-left: auto;
-  padding: 2px;
-}
-.markdown-editor-tab {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 3px 10px;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--text-dim);
-  font: inherit;
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  cursor: pointer;
-}
-.markdown-editor-tab:hover {
-  color: var(--text);
-}
-.markdown-editor-tab[aria-selected='true'] {
-  background: var(--bg);
-  color: var(--text);
-  box-shadow: 0 0 0 1px var(--border-strong);
-}
-.markdown-editor-tab:focus-visible {
-  outline: var(--focus-width) solid var(--accent);
-  outline-offset: 1px;
-}
-.markdown-editor-link-popover {
-  position: absolute;
-  top: calc(100% + 4px);
-  left: 6px;
-  width: min(380px, calc(100% - 12px));
-  padding: 8px;
 }
 .markdown-editor-pane[hidden] {
   display: none;
@@ -495,8 +320,7 @@ defineExpose({ focus, text, isChanged, fill });
   border-top: 1px solid var(--border);
 }
 @media (prefers-reduced-motion: reduce) {
-  .markdown-editor,
-  .markdown-editor-toolbar {
+  .markdown-editor {
     animation: none;
   }
 }
