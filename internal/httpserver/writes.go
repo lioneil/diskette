@@ -218,8 +218,7 @@ func (s *Server) edit(w http.ResponseWriter, r *http.Request) {
 }
 
 type commentRequest struct {
-	Text    string `json:"text"`
-	ReplyTo string `json:"reply_to"`
+	Text string `json:"text"`
 }
 
 type commentEditRequest struct {
@@ -235,7 +234,7 @@ func (s *Server) comment(w http.ResponseWriter, r *http.Request) {
 	}
 	code := r.PathValue("code")
 	s.write(w, code, func() (int, any, error) {
-		c, err := s.svc.Comment(code, domain.NewComment{Text: in.Text, ReplyTo: in.ReplyTo})
+		c, err := s.svc.Comment(code, in.Text)
 		return http.StatusCreated, c, err
 	})
 }

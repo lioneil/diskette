@@ -62,9 +62,6 @@ Available Commands:
   delete      Remove your comment
   edit        Change the text of your comment
 
-Flags:
-      --reply-to string   ID of the comment this one answers
-
 Use "diskette comment [command] --help" for more information about a command.
 ```
 

@@ -116,11 +116,10 @@ The file has its own front matter:
 ---
 author: sam
 created: 2026-12-25T13:39:23+08:00
-reply_to: 20261225-133500-claude
 ---
 ```
 
-`author` is the handle that wrote the comment. `reply_to` is optional and holds the ID of the comment it answers, which you set with `--reply-to`. The ID is the date, time and handle from the file name.
+`author` is the handle that wrote the comment. Comments are flat. To answer someone, name them in the text as `@handle`. The ID is the date, time and handle from the file name.
 
 You can change or remove a comment you wrote:
 

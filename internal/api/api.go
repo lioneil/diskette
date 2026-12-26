@@ -80,7 +80,6 @@ type Comment struct {
 	ID      string `json:"id"`
 	Author  string `json:"author"`
 	Created string `json:"created"`
-	ReplyTo string `json:"reply_to,omitempty"`
 	Path    string `json:"path"`
 	Body    string `json:"body"`
 	Edited  string `json:"edited,omitempty"` // when the text was last changed, empty until then

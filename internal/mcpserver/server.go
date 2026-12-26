@@ -42,7 +42,7 @@ func New(svc *domain.Service, mu sync.Locker, version string) *mcp.Server {
 	mcp.AddTool(s, &mcp.Tool{Name: "ticket_create", Description: "Create a ticket under the default key, or the one key names, in the first column, or the one column names, with you as its reporter."}, h.ticketCreate)
 	mcp.AddTool(s, &mcp.Tool{Name: "ticket_update", Description: "Change a ticket's fields or body; a field left out is kept. Send the hash ticket_get returned as expected_hash. Send position to place the ticket at a 0-based place in its sprint, or in the backlog when it has none."}, h.ticketUpdate)
 	mcp.AddTool(s, &mcp.Tool{Name: "ticket_move", Description: "Move a ticket to a column, optionally to a 0-based place among the column's tickets. Moving it to archived is how a ticket is deleted."}, h.ticketMove)
-	mcp.AddTool(s, &mcp.Tool{Name: "ticket_comment", Description: "Add a comment by you to a ticket, optionally as a reply. Each @handle it mentions must be on the team."}, h.ticketComment)
+	mcp.AddTool(s, &mcp.Tool{Name: "ticket_comment", Description: "Add a comment by you to a ticket. Each @handle it mentions must be on the team."}, h.ticketComment)
 	mcp.AddTool(s, &mcp.Tool{Name: "comment_edit", Description: "Replace the text of a comment you wrote. Send the hash ticket_get returned for the comment as expected_hash."}, h.commentEdit)
 	mcp.AddTool(s, &mcp.Tool{Name: "comment_delete", Description: "Remove a comment you wrote."}, h.commentDelete)
 	mcp.AddTool(s, &mcp.Tool{Name: "ticket_link", Description: "Record that a ticket blocks, relates to or duplicates another, or remove that link, and return the ticket's links."}, h.ticketLink)

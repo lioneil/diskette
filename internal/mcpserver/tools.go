@@ -97,9 +97,8 @@ type moveInput struct {
 }
 
 type commentInput struct {
-	Code    string `json:"code" jsonschema:"the ticket's code, such as ABC-0001"`
-	Text    string `json:"text" jsonschema:"the comment in Markdown"`
-	ReplyTo string `json:"reply_to,omitempty" jsonschema:"the ID of the comment this one answers"`
+	Code string `json:"code" jsonschema:"the ticket's code, such as ABC-0001"`
+	Text string `json:"text" jsonschema:"the comment in Markdown"`
 }
 
 type commentEditInput struct {
@@ -183,7 +182,7 @@ func (h *handlers) ticketMove(_ context.Context, _ *mcp.CallToolRequest, in move
 
 func (h *handlers) ticketComment(_ context.Context, _ *mcp.CallToolRequest, in commentInput) (*mcp.CallToolResult, any, error) {
 	return h.call(func() (any, error) {
-		return h.svc.Comment(in.Code, domain.NewComment{Text: in.Text, ReplyTo: in.ReplyTo})
+		return h.svc.Comment(in.Code, in.Text)
 	})
 }
 

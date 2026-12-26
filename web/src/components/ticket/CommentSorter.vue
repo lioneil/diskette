@@ -3,7 +3,7 @@ import Flex from '@/components/containers/Flex.vue';
 import SortControl from '@/components/controls/SortControl.vue';
 import { useCommentOrder } from '@/composables/useCommentOrder.js';
 
-/** The button that switches the ticket drawer's comment threads between newest first and oldest first. */
+/** The button that switches the ticket drawer's comments between newest first and oldest first. */
 const { orderItems, orderLabel, setOrder } = useCommentOrder();
 </script>
 

@@ -94,7 +94,7 @@ An argument marked with `?` is optional. Codes look like `DEV-0001`, dates are `
 | `ticket_create` | `title` (string), `type?` (string), `priority?` (string), `assignee?` (string), `points?` (integer), `due?` (string), `parent?` (string), `sprint?` (string), `labels?` (list of strings), `body?` (string), `column?` (string), `key?` (string) |
 | `ticket_update` | `code` (string), `expected_hash` (string), `title?`, `type?`, `priority?`, `assignee?`, `due?`, `parent?`, `sprint?`, `body?` (strings), `points?` (integer), `clear_points?` (boolean), `labels?` (list of strings), `position?` (integer) |
 | `ticket_move` | `code` (string), `column` (string), `position?` (integer) |
-| `ticket_comment` | `code` (string), `text` (string), `reply_to?` (string) |
+| `ticket_comment` | `code` (string), `text` (string) |
 | `comment_edit` | `code` (string), `id` (string), `text` (string), `expected_hash` (string) |
 | `comment_delete` | `code` (string), `id` (string) |
 | `ticket_link` | `code` (string), `kind` (`blocks`, `relates` or `duplicates`), `target` (string), `remove?` (boolean) |

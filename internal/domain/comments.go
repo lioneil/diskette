@@ -16,11 +16,6 @@ import (
 	"github.com/lioneil/diskette/internal/store"
 )
 
-type NewComment struct {
-	Text    string
-	ReplyTo string // the ID of the comment this answers
-}
-
 type CommentEdit struct {
 	Text         string
 	ExpectedHash string // empty skips the check
@@ -33,7 +28,7 @@ var (
 
 // Comment writes a comment by me into the ticket's comments folder. The ticket file is not written, so a
 // comment never conflicts with an edit to the ticket.
-func (s *Service) Comment(code string, in NewComment) (api.Comment, error) {
+func (s *Service) Comment(code, text string) (api.Comment, error) {
 	var out api.Comment
 	// Me runs git twice when local.yml names no handle, which is slow on Windows, so it runs before the lock that
 	// every other writer waits on.
@@ -46,20 +41,10 @@ func (s *Service) Comment(code string, in NewComment) (api.Comment, error) {
 		if meErr != nil {
 			return meErr
 		}
-		if err := s.checkCommentText(in.Text); err != nil {
+		if err := s.checkCommentText(text); err != nil {
 			return err
 		}
 		dir := filepath.Join(filepath.Dir(s.abs(t.Path)), "comments")
-		if in.ReplyTo != "" {
-			exists := false
-			if commentIDPattern.MatchString(in.ReplyTo) {
-				_, err := os.Stat(filepath.Join(dir, store.CommentFileName(code, in.ReplyTo)))
-				exists = err == nil
-			}
-			if !exists {
-				return fail.New(fail.Validation, fmt.Sprintf("%s has no comment %s", code, in.ReplyTo), "run diskette show "+code+" to see its comment IDs")
-			}
-		}
 		// Two comments by one author in the same second would share a name, so the later one takes the next free second.
 		when := s.Now().Truncate(time.Second)
 		var path string
@@ -72,10 +57,9 @@ func (s *Service) Comment(code string, in NewComment) (api.Comment, error) {
 			}
 			when = when.Add(time.Second)
 		}
-		d := store.NewDoc(bodyText(in.Text))
+		d := store.NewDoc(bodyText(text))
 		d.Set("author", me.Handle)
 		d.SetTime("created", when.Format(time.RFC3339))
-		d.Set("reply_to", in.ReplyTo)
 		data, err := d.Bytes()
 		if err != nil {
 			return err
@@ -264,7 +248,7 @@ func (s *Service) commentFiles(t api.Ticket) (string, []string, error) {
 
 func (s *Service) commentAPI(code, path string, d *store.Doc) api.Comment {
 	id := strings.TrimSuffix(strings.TrimPrefix(filepath.Base(path), code+"-comment-"), ".md")
-	return api.Comment{ID: id, Author: d.Get("author"), Created: d.Get("created"), ReplyTo: d.Get("reply_to"), Path: s.rel(path), Body: strings.TrimPrefix(d.Body, "\n"), Edited: d.Get("edited"), Hash: d.Hash}
+	return api.Comment{ID: id, Author: d.Get("author"), Created: d.Get("created"), Path: s.rel(path), Body: strings.TrimPrefix(d.Body, "\n"), Edited: d.Get("edited"), Hash: d.Hash}
 }
 
 // mentions lists the handles a text names as @handle, leaving out code spans and fenced code. An @ right after

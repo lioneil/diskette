@@ -45,17 +45,14 @@ diskette new 'Cache the config'
 diskette new 'Fix the parser' --type bug
 grep '^reporter: ada$' docs/dev/backlog/ABC-0001/ABC-0001-ticket-cache-the-config.md
 
-# a comment, a reply, a link and a spec appear as files and in show
+# comments, a link and a spec appear as files and in show
 diskette comment ABC-0001 'Needs a cache key, @claude. Mail ada@example.com'
 stdout '^\d{8}-\d{6}-ada\tdocs/dev/backlog/ABC-0001/comments/ABC-0001-comment-\d{8}-\d{6}-ada\.md$'
 cp seed.md docs/dev/backlog/ABC-0001/comments/ABC-0001-comment-20261028-090000-claude.md
-diskette comment ABC-0001 Agreed --reply-to 20261028-090000-claude
-! diskette comment ABC-0001 x --reply-to 20261028-000000-claude
-stderr 'ABC-0001 has no comment 20261028-000000-claude'
 ! diskette comment ABC-0001 'ping @cluade'
 stderr 'cluade is not on the team'
 stderr 'did you mean claude\?'
-stdin reply.txt
+stdin comment.txt
 diskette comment ABC-0002 -
 diskette link ABC-0001 blocks ABC-0002
 stdout '^ABC-0001 blocks ABC-0002$'
@@ -68,8 +65,7 @@ stdout '^blocks +ABC-0002 Fix the parser$'
 stdout '^spec +docs/dev/backlog/ABC-0001/ABC-0001-spec-cache-the-config\.md$'
 stdout '^Comments$'
 stdout '^claude  2026-10-28T09:00:00\+08:00  20261028-090000-claude$'
-stdout '^  ada  \S+  \d{8}-\d{6}-ada$'
-stdout '^  Agreed$'
+stdout '^ada  \S+  \d{8}-\d{6}-ada$'
 diskette show ABC-0002
 stdout '^blocked by +ABC-0001 Cache the config$'
 stdout '^From stdin$'
@@ -125,5 +121,5 @@ created: 2026-10-28T09:00:00+08:00
 ---
 
 Use the resolved path as the key.
--- reply.txt --
+-- comment.txt --
 From stdin

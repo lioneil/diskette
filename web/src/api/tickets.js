@@ -47,7 +47,6 @@ import { json, send } from '@/api/client.js';
  * @property {string} id - The comment's id.
  * @property {string} author - The handle of the author.
  * @property {string} created - When the comment was written.
- * @property {string} [reply_to] - The id of the comment this one answers.
  * @property {string} path - The comment file's path.
  * @property {string} body - The comment's text.
  * @property {string} hash - The hash of the comment's file, which an edit starts from.

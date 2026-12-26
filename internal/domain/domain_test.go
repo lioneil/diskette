@@ -112,7 +112,7 @@ func TestMeMakesAnIdentityFromGitThenTheMachine(t *testing.T) {
 	if err != nil || ticket.Reporter != "j-o-brien-dsk" {
 		t.Fatalf("reporter: %+v %v", ticket, err)
 	}
-	comment, err := s.Comment(ticket.Code, NewComment{Text: "hi"})
+	comment, err := s.Comment(ticket.Code, "hi")
 	if err != nil || comment.Author != "j-o-brien-dsk" {
 		t.Fatalf("author: %+v %v", comment, err)
 	}
@@ -678,14 +678,14 @@ func TestLinkWritesOneSideAndUnlinkRemovesIt(t *testing.T) {
 func TestCommentWritesAFileAndChecksMentions(t *testing.T) {
 	s := setup(t)
 	ticket, _ := s.Create(NewTicket{Title: "A"})
-	if _, err := s.Comment(ticket.Code, NewComment{Text: "hi"}); fail.As(err).Message != "no handle for this clone" {
+	if _, err := s.Comment(ticket.Code, "hi"); fail.As(err).Message != "no handle for this clone" {
 		t.Fatalf("without me: %v", err)
 	}
 	if _, err := s.SetMe("ada"); err != nil {
 		t.Fatal(err)
 	}
 	before := read(t, s, ticket.Path)
-	c, err := s.Comment(ticket.Code, NewComment{Text: "Looks good @ada, mail ada@example.com, run `@decorator`\n"})
+	c, err := s.Comment(ticket.Code, "Looks good @ada, mail ada@example.com, run `@decorator`\n")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -695,24 +695,21 @@ func TestCommentWritesAFileAndChecksMentions(t *testing.T) {
 	if got := read(t, s, c.Path); got != "---\nauthor: ada\ncreated: 2026-10-27T14:02:00+08:00\n---\n\nLooks good @ada, mail ada@example.com, run `@decorator`\n" {
 		t.Errorf("file:\n%s", got)
 	}
-	reply, err := s.Comment(ticket.Code, NewComment{Text: "Thanks", ReplyTo: c.ID})
-	if err != nil || reply.ID != "20261027-140201-ada" || !strings.Contains(read(t, s, reply.Path), "reply_to: 20261027-140200-ada\n") {
-		t.Fatalf("reply %+v %v", reply, err)
+	second, err := s.Comment(ticket.Code, "Thanks")
+	if err != nil || second.ID != "20261027-140201-ada" {
+		t.Fatalf("second comment %+v %v", second, err)
 	}
 	if read(t, s, ticket.Path) != before {
 		t.Error("a comment changed the ticket file")
 	}
-	if _, err := s.Comment(ticket.Code, NewComment{Text: "ping @adda"}); fail.As(err).Message != "adda is not on the team" {
+	if _, err := s.Comment(ticket.Code, "ping @adda"); fail.As(err).Message != "adda is not on the team" {
 		t.Errorf("mention: %v", err)
 	}
-	if _, err := s.Comment(ticket.Code, NewComment{Text: "x", ReplyTo: "20261027-000000-ada"}); fail.As(err).Message != "ABC-0001 has no comment 20261027-000000-ada" {
-		t.Errorf("reply to nothing: %v", err)
-	}
-	if _, err := s.Comment(ticket.Code, NewComment{Text: " \n"}); fail.As(err).Kind != fail.Validation {
+	if _, err := s.Comment(ticket.Code, " \n"); fail.As(err).Kind != fail.Validation {
 		t.Errorf("blank: %v", err)
 	}
 	comments, err := s.Comments(ticket.Code)
-	if err != nil || len(comments) != 2 || comments[0].Body != "Looks good @ada, mail ada@example.com, run `@decorator`\n" || comments[1].ReplyTo != c.ID || comments[1].Author != "ada" {
+	if err != nil || len(comments) != 2 || comments[0].Body != "Looks good @ada, mail ada@example.com, run `@decorator`\n" || comments[1].Author != "ada" {
 		t.Errorf("comments %+v %v", comments, err)
 	}
 }
@@ -727,12 +724,12 @@ func TestOnlyTheAuthorEditsOrDeletesAComment(t *testing.T) {
 		}
 	}
 	as("sam")
-	theirs, err := s.Comment(ticket.Code, NewComment{Text: "Mine"})
+	theirs, err := s.Comment(ticket.Code, "Mine")
 	if err != nil {
 		t.Fatal(err)
 	}
 	as("ada")
-	mine, err := s.Comment(ticket.Code, NewComment{Text: "First", ReplyTo: theirs.ID})
+	mine, err := s.Comment(ticket.Code, "First")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -753,7 +750,7 @@ func TestOnlyTheAuthorEditsOrDeletesAComment(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := "---\nauthor: ada\ncreated: 2026-10-27T14:02:00+08:00\nreply_to: " + theirs.ID + "\nedited: 2026-10-28T09:00:00+08:00\n---\n\nSecond\n"
+	want := "---\nauthor: ada\ncreated: 2026-10-27T14:02:00+08:00\nedited: 2026-10-28T09:00:00+08:00\n---\n\nSecond\n"
 	if got := read(t, s, mine.Path); got != want {
 		t.Errorf("edited file:\n%s", got)
 	}
@@ -881,7 +878,7 @@ func TestShowCollectsLinksDocsAndComments(t *testing.T) {
 	if _, _, err := s.Doc(a.Code, "spec"); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := s.Comment(a.Code, NewComment{Text: "hi"}); err != nil {
+	if _, err := s.Comment(a.Code, "hi"); err != nil {
 		t.Fatal(err)
 	}
 	da, err := s.Show(a.Code)
@@ -1478,7 +1475,7 @@ func TestTicketsCountCommentsAndDocumentsAndShowAgrees(t *testing.T) {
 	busy, _ := s.Create(NewTicket{Title: "Busy"})
 	quiet, _ := s.Create(NewTicket{Title: "Quiet"})
 	for _, text := range []string{"one", "two"} {
-		if _, err := s.Comment(busy.Code, NewComment{Text: text}); err != nil {
+		if _, err := s.Comment(busy.Code, text); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -1608,7 +1605,7 @@ func TestAsActsAsAHandleOnTheTeam(t *testing.T) {
 	if file := read(t, s, ticket.Path); !strings.HasSuffix(file, "---\n\nRead the config once.\n") || strings.Contains(file, "### Goal") {
 		t.Errorf("body:\n%s", file)
 	}
-	if c, err := agent.Comment(ticket.Code, NewComment{Text: "On it."}); err != nil || c.Author != "claude" {
+	if c, err := agent.Comment(ticket.Code, "On it."); err != nil || c.Author != "claude" {
 		t.Errorf("comment: %+v %v", c, err)
 	}
 	if mine, err := agent.Tickets(index.Query{Assignees: []string{"me"}}); err != nil || len(mine) != 1 || mine[0].Code != ticket.Code {

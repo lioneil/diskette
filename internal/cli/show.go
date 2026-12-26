@@ -67,36 +67,14 @@ func (a *app) showCmd() *cobra.Command {
 }
 
 // writeComments prints each comment as "author  created  id" and its text, with "edited" after the time of an
-// edited one and replies indented two spaces under the comment they answer. A reply to a comment that is not there prints at the top level.
+// edited one.
 func writeComments(w io.Writer, comments []api.Comment) {
-	ids := map[string]bool{}
-	for _, c := range comments {
-		ids[c.ID] = true
-	}
-	replies := map[string][]api.Comment{}
-	var top []api.Comment
-	for _, c := range comments {
-		if c.ReplyTo != "" && ids[c.ReplyTo] {
-			replies[c.ReplyTo] = append(replies[c.ReplyTo], c)
-		} else {
-			top = append(top, c)
-		}
-	}
 	p := paintFor(w)
-	var print func(cs []api.Comment, depth int)
-	print = func(cs []api.Comment, depth int) {
-		pad := strings.Repeat("  ", depth)
-		for _, c := range cs {
-			when := p.paint(dim, c.Created)
-			if c.Edited != "" {
-				when += "  " + p.paint(dim, "edited")
-			}
-			fmt.Fprintf(w, "\n%s%s  %s  %s\n", pad, p.paint(bold, c.Author), when, p.paint(dim, c.ID))
-			for _, line := range strings.Split(strings.TrimRight(c.Body, "\n"), "\n") {
-				fmt.Fprintf(w, "%s%s\n", pad, line)
-			}
-			print(replies[c.ID], depth+1)
+	for _, c := range comments {
+		when := p.paint(dim, c.Created)
+		if c.Edited != "" {
+			when += "  " + p.paint(dim, "edited")
 		}
+		fmt.Fprintf(w, "\n%s  %s  %s\n%s\n", p.paint(bold, c.Author), when, p.paint(dim, c.ID), strings.TrimRight(c.Body, "\n"))
 	}
-	print(top, 0)
 }

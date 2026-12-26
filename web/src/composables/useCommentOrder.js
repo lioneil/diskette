@@ -20,7 +20,7 @@ const stored = () => {
   }
 };
 
-// The order of every ticket's comment threads.
+// The order of every ticket's comments.
 /** @type {import('vue').Ref<'newest' | 'oldest'>} */
 const order = ref(stored());
 
@@ -38,7 +38,7 @@ const setOrder = (key) => {
 };
 
 /**
- * Provides the order of the comment threads in the ticket drawer, kept in this browser. The state is shared, so one
+ * Provides the order of the comments in the ticket drawer, kept in this browser. The state is shared, so one
  * choice applies to every ticket.
  *
  * @returns {{

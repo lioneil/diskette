@@ -2,14 +2,13 @@ import { computed, nextTick, reactive, shallowRef, toRef, watch } from 'vue';
 import { useAnnounce } from '@/composables/useAnnounce.js';
 import { useCommentList } from '@/composables/useCommentList.js';
 import { useCommentOrder } from '@/composables/useCommentOrder.js';
-import { useCommentThreads } from '@/composables/useCommentThreads.js';
 import { useConfirmDialog } from '@/composables/useConfirmDialog.js';
 import { useItems } from '@/composables/useItems.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { useToast } from '@/composables/useToast.js';
 
 /**
- * Provides the Comments section: its rows in thread order, the comments held on screen while they are edited, and the
+ * Provides the Comments section: its rows in the chosen order, the comments held on screen while they are edited, and the
  * delete of a comment.
  *
  * @param {object} props - The section's props.
@@ -26,11 +25,9 @@ import { useToast } from '@/composables/useToast.js';
  *   rows: import('vue').ComputedRef<{
  *     value: string,
  *     raw: import('@/api/tickets.js').Comment,
- *     isReply: boolean,
- *     isFirstReply: boolean,
  *   }[]>,
  *   canWrite: import('vue').ComputedRef<boolean>,
- * }} The comments as shown, each top comment followed by its replies, and whether the board may write them.
+ * }} The comments as shown, the newest or the oldest first, and whether the board may write them.
  */
 export const useTicketComments = (props, { area, composer }) => {
   const { canWrite } = useMeta();
@@ -59,34 +56,19 @@ export const useTicketComments = (props, { area, composer }) => {
     },
   );
 
+  // A comment deleted elsewhere while it is edited keeps its place. An id is a file name, so its order is the server's.
   const shown = computed(() => {
     const ids = new Set(props.items.map(idOf));
     const gone = [...held.value.values()].filter((c) => !ids.has(idOf(c)));
     if (!gone.length) return props.items;
-    return [...props.items, ...gone].sort((a, b) => Date.parse(a.created) - Date.parse(b.created));
+    return [...props.items, ...gone].sort((a, b) => (idOf(a) < idOf(b) ? -1 : 1));
   });
-
-  const { threads } = useCommentThreads(
-    useItems(reactive({ items: shown, itemTitle: toRef(props, 'itemTitle'), itemValue: toRef(props, 'itemValue') })),
-    order,
+  const items = useItems(
+    reactive({ items: shown, itemTitle: toRef(props, 'itemTitle'), itemValue: toRef(props, 'itemValue') }),
   );
-
-  // One flat list: a reply whose parent is deleted becomes a top comment without its component, and the text typed in
-  // it, being made again.
-  const rows = computed(() =>
-    threads.value.flatMap(({ comment, replies }) => [
-      { ...comment, isReply: false, isFirstReply: false },
-      ...replies.map((reply, i) => ({ ...reply, isReply: true, isFirstReply: i === 0 })),
-    ]),
-  );
-
-  // A row that moves, as a reply does when its parent is deleted, loses the focus, and the keys typed after that would
-  // run the drawer's shortcuts.
-  watch(rows, async () => {
-    const focused = /** @type {globalThis.HTMLElement} */ (document.activeElement);
-    if (!area.value?.contains(focused)) return;
-    await nextTick();
-    if (document.activeElement === document.body && focused.isConnected) focused.focus({ preventScroll: true });
+  const rows = computed(() => {
+    const sign = order.value === 'oldest' ? 1 : -1;
+    return items.value.toSorted((a, b) => sign * (Date.parse(a.raw.created) - Date.parse(b.raw.created)));
   });
 
   const focusComposer = () => composer.value?.focus();
