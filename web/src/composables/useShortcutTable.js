@@ -114,6 +114,15 @@ const GROUPS = [
       { keys: ['Esc'], label: 'Close the document, then the ticket' },
     ],
   },
+  {
+    scope: 'writing',
+    title: 'While writing',
+    // The open editor handles both keys, so neither has an action here.
+    rows: [
+      { keys: ['Mod', 'Enter'], label: 'Save the text or post the comment', write: true },
+      { keys: ['Esc'], label: 'Cancel the edit', write: true },
+    ],
+  },
 ];
 
 // Whether a key event is the row's key. A chord with Mod names its key in lowercase and must match Shift exactly and

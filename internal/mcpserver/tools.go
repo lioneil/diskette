@@ -97,9 +97,20 @@ type moveInput struct {
 }
 
 type commentInput struct {
-	Code    string `json:"code" jsonschema:"the ticket's code, such as ABC-0001"`
-	Text    string `json:"text" jsonschema:"the comment in Markdown"`
-	ReplyTo string `json:"reply_to,omitempty" jsonschema:"the ID of the comment this one answers"`
+	Code string `json:"code" jsonschema:"the ticket's code, such as ABC-0001"`
+	Text string `json:"text" jsonschema:"the comment in Markdown"`
+}
+
+type commentEditInput struct {
+	Code         string `json:"code" jsonschema:"the ticket's code, such as ABC-0001"`
+	ID           string `json:"id" jsonschema:"the comment's ID, as ticket_get returns it"`
+	Text         string `json:"text" jsonschema:"the new text in Markdown"`
+	ExpectedHash string `json:"expected_hash,omitempty" jsonschema:"the hash ticket_get returned for the comment; the edit is refused when the comment changed since"`
+}
+
+type commentDeleteInput struct {
+	Code string `json:"code" jsonschema:"the ticket's code, such as ABC-0001"`
+	ID   string `json:"id" jsonschema:"the comment's ID, as ticket_get returns it"`
 }
 
 type linkInput struct {
@@ -171,7 +182,26 @@ func (h *handlers) ticketMove(_ context.Context, _ *mcp.CallToolRequest, in move
 
 func (h *handlers) ticketComment(_ context.Context, _ *mcp.CallToolRequest, in commentInput) (*mcp.CallToolResult, any, error) {
 	return h.call(func() (any, error) {
-		return h.svc.Comment(in.Code, domain.NewComment{Text: in.Text, ReplyTo: in.ReplyTo})
+		return h.svc.Comment(in.Code, in.Text)
+	})
+}
+
+// commentEdit refuses a blank hash, which the CLI allows, so an agent always changes the comment it read.
+func (h *handlers) commentEdit(_ context.Context, _ *mcp.CallToolRequest, in commentEditInput) (*mcp.CallToolResult, any, error) {
+	return h.call(func() (any, error) {
+		if strings.TrimSpace(in.ExpectedHash) == "" {
+			return nil, fail.New(fail.Validation, "comment_edit needs expected_hash", "call ticket_get "+in.Code+" and send the hash of the comment")
+		}
+		return h.svc.EditComment(in.Code, in.ID, domain.CommentEdit{Text: in.Text, ExpectedHash: in.ExpectedHash})
+	})
+}
+
+func (h *handlers) commentDelete(_ context.Context, _ *mcp.CallToolRequest, in commentDeleteInput) (*mcp.CallToolResult, any, error) {
+	return h.call(func() (any, error) {
+		if err := h.svc.DeleteComment(in.Code, in.ID); err != nil {
+			return nil, err
+		}
+		return map[string]string{"deleted": in.ID}, nil
 	})
 }
 

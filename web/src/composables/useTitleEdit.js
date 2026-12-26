@@ -31,7 +31,15 @@ import { useSingleLine } from '@/composables/useSingleLine.js';
  */
 export const useTitleEdit = (ticket, writes) => {
   const { canWrite } = useMeta();
-  const session = useEditSession(ticket, 'title', writes);
+  const session = useEditSession({
+    name: 'title',
+    read: () => ({ hash: ticket().hash, value: ticket().title }),
+    save: (title, hash, said) => writes.saveEdit(ticket().code, { title }, hash, said),
+    get code() {
+      return ticket().code;
+    },
+    isOwn: (code, hash) => writes.isOwn(code, hash),
+  });
   const isEditing = ref(false);
   const draft = ref('');
   const error = ref('');

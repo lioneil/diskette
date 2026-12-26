@@ -94,11 +94,15 @@ An argument marked with `?` is optional. Codes look like `DEV-0001`, dates are `
 | `ticket_create` | `title` (string), `type?` (string), `priority?` (string), `assignee?` (string), `points?` (integer), `due?` (string), `parent?` (string), `sprint?` (string), `labels?` (list of strings), `body?` (string), `column?` (string), `key?` (string) |
 | `ticket_update` | `code` (string), `expected_hash` (string), `title?`, `type?`, `priority?`, `assignee?`, `due?`, `parent?`, `sprint?`, `body?` (strings), `points?` (integer), `clear_points?` (boolean), `labels?` (list of strings), `position?` (integer) |
 | `ticket_move` | `code` (string), `column` (string), `position?` (integer) |
-| `ticket_comment` | `code` (string), `text` (string), `reply_to?` (string) |
+| `ticket_comment` | `code` (string), `text` (string) |
+| `comment_edit` | `code` (string), `id` (string), `text` (string), `expected_hash` (string) |
+| `comment_delete` | `code` (string), `id` (string) |
 | `ticket_link` | `code` (string), `kind` (`blocks`, `relates` or `duplicates`), `target` (string), `remove?` (boolean) |
 | `doc_write` | `code` (string), `kind` (string), `content` (string), `expected_hash?` (string) |
 
 `ticket_create` uses `feature` and `Medium` when `type` and `priority` are left out, and the first column when `column` is. `ticket_update` keeps every field you leave out. An empty string clears `assignee`, `due`, `parent` or `sprint`, and `labels` replaces the whole list. A `position` counts from 0.
+
+`comment_edit` and `comment_delete` change only comments the agent wrote. `ticket_get` returns the ID and hash of each comment.
 
 ### Sprints and settings
 
@@ -127,7 +131,7 @@ An argument marked with `?` is optional. Codes look like `DEV-0001`, dates are `
 2. It sends that hash as `expected_hash` with its change.
 3. If the file has changed in between, the call fails with a `conflict` error. The agent reads the file again and retries.
 
-`ticket_update` and `sprint_edit` refuse a call without the hash, even though the tool schema lists it as optional. `doc_write` needs it to replace a document, and takes none for a new one.
+`ticket_update`, `sprint_edit` and `comment_edit` refuse a call without the hash, even though the tool schema lists it as optional. `comment_edit` takes the hash of the comment, which `ticket_get` returns with each comment. `doc_write` needs it to replace a document, and takes none for a new one.
 
 An error comes back as JSON with a `code`, a `message` and often a `hint`:
 
@@ -141,7 +145,7 @@ Through MCP, an agent has no tool to do any of these:
 
 - Delete a ticket folder. It can only move a ticket to `archived`.
 - Add or change team members, or change which handle a clone acts as.
-- Edit or delete a comment.
+- Edit or delete a comment someone else wrote.
 - Write a wiki page.
 - Create a project, repair files or renumber a ticket.
 - Change any setting other than `sprints`.

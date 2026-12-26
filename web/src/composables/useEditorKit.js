@@ -203,8 +203,8 @@ const linkAddress = (typed) => {
 };
 
 /**
- * Provides the visual editor for a ticket's body: TipTap, reading and writing Markdown. Only the body editor loads
- * this file, and only through import(), so TipTap is built as a chunk of its own that the board's first load leaves
+ * Provides the visual editor of a Markdown text: TipTap, reading and writing Markdown. Only the Markdown editor and the
+ * description load this file, and only through import(), so TipTap is built as a chunk of its own that the board's first load leaves
  * out.
  *
  * @returns {{

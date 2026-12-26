@@ -75,7 +75,7 @@ func TestTheAPIReturnsWhatTheCLIPrints(t *testing.T) {
 	if _, err := svc.SetMe("ada"); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := svc.Comment("ABC-0001", domain.NewComment{Text: "Looks <right> & done."}); err != nil {
+	if _, err := svc.Comment("ABC-0001", "Looks <right> & done."); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := svc.NewSprint(domain.SprintInput{Name: "One", Goal: "Ship it."}); err != nil {

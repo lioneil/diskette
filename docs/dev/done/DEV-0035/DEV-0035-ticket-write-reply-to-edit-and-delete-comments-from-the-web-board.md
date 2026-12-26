@@ -5,12 +5,13 @@ priority: Medium
 assignee: lioneil
 reporter: lioneil
 created: 2026-10-29T23:43:10+08:00
-updated: 2026-12-26T14:47:58+08:00
+updated: 2026-12-27T03:54:11+08:00
 rank: 21591
 labels: [v1, web]
 points: 8
-links: {blocks: [DEV-0280]}
+links: {blocks: [DEV-0280, DEV-0289]}
 sprint: SPRINT-0012
+resolved: 2026-12-27T03:54:11+08:00
 ---
 
 ### Goal
@@ -27,12 +28,12 @@ Discussion on a ticket can happen where people read it, and mistakes in a commen
 
 ### Acceptance Criteria
 
-1. [ ] **Given** a ticket is open in the drawer, **when** the user writes a comment and posts it, **then** a comment file by `meta.me` is written and the comment appears in the list.
-2. [ ] **Given** a comment by me, **when** I edit it, **then** its file's text changes with an `edited` time, and a stale edit returns 409 with the current text.
-3. [ ] **Given** a comment by me, **when** I delete it after a confirm, **then** its file is removed and no marker is left.
-4. [ ] Editing or deleting someone else's comment is refused in the domain, so the CLI, MCP and HTTP all refuse it.
-5. [ ] The CLI gains the matching commands and MCP the matching tools, with the same JSON shapes as HTTP.
-6. [ ] The composer, edit and delete controls are mocked up and agreed before they are built.
+1. [x] **Given** a ticket is open in the drawer, **when** the user writes a comment and posts it, **then** a comment file by `meta.me` is written and the comment appears in the list.
+2. [x] **Given** a comment by me, **when** I edit it, **then** its file's text changes with an `edited` time, and a stale edit returns 409 with the current text.
+3. [x] **Given** a comment by me, **when** I delete it after a confirm, **then** its file is removed and no marker is left.
+4. [x] Editing or deleting someone else's comment is refused in the domain, so the CLI, MCP and HTTP all refuse it.
+5. [x] The CLI gains the matching commands and MCP the matching tools, with the same JSON shapes as HTTP.
+6. [x] The composer, edit and delete controls are mocked up and agreed before they are built.
 
 ### Feature checklist
 
@@ -50,7 +51,7 @@ Unchanged.
 
 #### Keyboard navigation
 
-Tab reaches the composer, its toolbar and its Post button, then Edit and Delete on each comment by me. Escape leaves an edit, and asks first when the text has changed. After a post the focus returns to the composer, after a save to that comment's Edit button, and after a delete to the next comment or the composer.
+Tab reaches the composer, its toolbar and its Post button, then Edit and Delete on each comment by me. Escape leaves an edit, and asks first when the text has changed. After a post the focus returns to Add a comment, after a save to that comment's Edit button, and after a delete to the Edit button of the next comment by the reader, or to Add a comment.
 
 #### Accessibility
 
@@ -78,7 +79,7 @@ A comment added, edited or deleted from the CLI, an agent or another browser app
 
 #### CLI, MCP and API parity
 
-All three get edit and delete, and the API also gets add, which the CLI (`diskette comment`) and MCP (`ticket_comment`) already have. The command names are settled in the spec.
+All three get edit and delete, and the API also gets add, which the CLI (`diskette comment`) and MCP (`ticket_comment`) already have. The commands are `diskette comment edit` and `diskette comment delete`, and the tools are `comment_edit` and `comment_delete`.
 
 #### Bulk operations
 
@@ -90,13 +91,13 @@ The `--help` text of the new commands, and the Commands, AI agents and Ticket fi
 
 ### Out of Scope
 
-- Replies from the board: comments there are flat. `diskette comment --reply-to` and the `reply_to` field of `ticket_comment` stay as they are, and a reply whose comment is deleted shows as a comment of its own.
+- Replies: comments are flat, and this ticket removes `diskette comment --reply-to` and the `reply_to` field of `ticket_comment` and the API. A `reply_to` line in an older comment file is ignored.
 - An edit's earlier text.
-- Reactions, comment notifications, and attachments (images are DEV-0280).
+- Reactions, comment notifications, attachments (images are DEV-0280), and a list of teammates to pick from after `@` (DEV-0289).
 
 ### Additional information
 
 - Source: split from DEV-0016. Flat comments: the user's decision on 2026-12-26.
-- Design: a mockup is approved before the UI is built.
-- Related: DEV-0016, DEV-0034, DEV-0009, DEV-0280
+- Design: the mockup was approved on 2026-12-27, with the composer above the comments and Edit and Delete as words under each one.
+- Related: DEV-0016, DEV-0034, DEV-0009, DEV-0280, DEV-0289
 - Open questions: none.

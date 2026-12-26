@@ -1,0 +1,198 @@
+import { computed, nextTick, onMounted, onScopeDispose, ref, shallowRef, watch } from 'vue';
+import { useMarkdownEditorLink } from '@/composables/useMarkdownEditorLink.js';
+import { useMarkdownEditorParts } from '@/composables/useMarkdownEditorParts.js';
+
+const trimEnd = (text) => text.replace(/\s+$/, '');
+
+/**
+ * Provides the Markdown editor's behavior: TipTap on the Visual tab and the source on the Markdown tab, shared with the
+ * toolbar, the tabs and the link box. It opens on mount, on the Markdown tab when the Visual tab would change how the
+ * text is saved.
+ *
+ * @param {object} props - The editor's props.
+ * @param {string} props.source - The Markdown the editor opens with, read once.
+ * @param {string} props.ariaLabel - The name of the text being edited.
+ * @param {boolean} props.disabled - Whether saving is off.
+ * @param {boolean} props.readonly - Whether the text takes no typing and the toolbar and the link box change nothing.
+ * @param {boolean} props.required - Whether saving is off while the text is blank.
+ * @param {number} props.sourceHeight - The least height of the Markdown source in px when the editor opens.
+ * @param {object} elements - The elements the editor works in.
+ * @param {import('vue').ComputedRef<globalThis.HTMLElement | undefined>} elements.area - The editor's root element.
+ * @param {import('vue').ComputedRef<globalThis.HTMLElement | undefined>} elements.mount - The element TipTap mounts in.
+ * @param {(text: string) => void} onSave - Called with the text to save.
+ * @param {() => void} onCancel - Called when the edit is to be dropped.
+ * @returns {{
+ *   tab: import('vue').Ref<string>,
+ *   isMarkdownNeeded: import('vue').Ref<boolean>,
+ *   draft: import('vue').Ref<string>,
+ *   sourceMinHeight: import('vue').Ref<string>,
+ *   isSaveOff: import('vue').ComputedRef<boolean>,
+ *   onKeydown: (e: globalThis.KeyboardEvent) => void,
+ *   save: () => void,
+ *   focus: (at?: 'start' | null) => Promise<void>,
+ *   text: () => string,
+ *   isChanged: () => boolean,
+ *   fill: (value: string) => void,
+ * }} The open tab ('visual' or 'markdown'), whether the text needs the Markdown tab to keep its fidelity, the Markdown
+ *   source and its least height as a CSS length, whether saving is off, the keydown handler that runs before the editor
+ *   sees a key (Ctrl+Enter saves, Escape cancels), the function that saves unless saving is off, the function that puts
+ *   the cursor in the text once the editor has opened (at its start, or where it was when given null), the function
+ *   that gives the text, whether it differs from the text the editor was last filled with, and the function that
+ *   replaces it, outside the undo history.
+ */
+export const useMarkdownEditor = (props, { area, mount }, onSave, onCancel) => {
+  const tab = ref('visual');
+  const isMarkdownNeeded = ref(false);
+  const draft = ref(props.source);
+  const sourceMinHeight = ref(`${props.sourceHeight}px`);
+  // The Visual tab's Markdown once it has changed, followed only where a blank text turns saving off.
+  /** @type {import('vue').Ref<string | null>} */
+  const written = ref(null);
+  /** @type {import('vue').ShallowRef<import('@tiptap/core').Editor | null>} */
+  const editor = shallowRef(null);
+  let linkAddress = null;
+  // Whether the Visual tab's text changed since it was last set from draft.
+  let changed = false;
+  // The text the editor was last filled with, which an edit is compared against.
+  let filled = props.source;
+  let opened = Promise.resolve();
+  let isGone = false;
+
+  const isReadonly = () => props.readonly;
+  const link = useMarkdownEditorLink(editor, (href) => linkAddress(href), isReadonly);
+
+  const text = () => (tab.value === 'visual' && editor.value && changed ? editor.value.getMarkdown() : draft.value);
+  const isChanged = () => trimEnd(text()) !== trimEnd(filled);
+
+  // TipTap writes an empty line kept between blocks as a non-breaking space, which is blank too.
+  const isBlank = computed(() => {
+    const shown = tab.value === 'visual' && written.value !== null ? written.value : draft.value;
+    return !shown.replaceAll('&nbsp;', '').trim();
+  });
+  const isSaveOff = computed(() => props.disabled || (props.required && isBlank.value));
+
+  // Puts the cursor in the text: at `at`, or where it was when that is null. The source field keeps its own.
+  const focusText = (/** @type {'start' | null} */ at = 'start') => {
+    if (tab.value === 'visual' && editor.value) editor.value.commands.focus(at, { scrollIntoView: false });
+    else area.value?.querySelector('textarea')?.focus({ preventScroll: true });
+  };
+
+  // Replaces the Visual tab's text with draft, outside the undo history.
+  const fillVisual = () => {
+    editor.value.chain().setMeta('addToHistory', false).setContent(draft.value, { contentType: 'markdown' }).run();
+    changed = false;
+    written.value = null;
+  };
+
+  const fill = (value) => {
+    filled = value;
+    draft.value = value;
+    if (editor.value) fillVisual();
+  };
+
+  const mountEditor = async () => {
+    const { useEditorKit } = await import('@/composables/useEditorKit.js');
+    if (isGone || editor.value || !mount.value) return;
+    const kit = useEditorKit();
+    linkAddress = kit.linkAddress;
+    const created = kit.createEditor(draft.value, mount.value);
+    created.setOptions({
+      editorProps: {
+        attributes: {
+          class: 'markdown markdown-editor-prose',
+          role: 'textbox',
+          'aria-multiline': 'true',
+          'aria-label': props.ariaLabel,
+          // Text that takes no typing for a moment keeps the focus only as a Tab stop.
+          tabindex: '0',
+        },
+      },
+    });
+    // The editor tidies a new document on its first transaction, such as adding an empty last paragraph. Running
+    // one now keeps that out of the undo history and out of what counts as a change.
+    created.view.dispatch(created.state.tr.setMeta('addToHistory', false));
+    created.setEditable(!props.readonly, false);
+    created.on('update', () => {
+      changed = true;
+      if (props.required) written.value = created.getMarkdown();
+    });
+    changed = false;
+    editor.value = created;
+  };
+
+  const destroy = () => {
+    editor.value?.destroy();
+    editor.value = null;
+    changed = false;
+    link.close(false);
+  };
+
+  const open = async () => {
+    const { useEditorKit } = await import('@/composables/useEditorKit.js');
+    if (isGone) return;
+    isMarkdownNeeded.value = useEditorKit().fidelity(props.source).isMarkdownNeeded;
+    tab.value = isMarkdownNeeded.value ? 'markdown' : 'visual';
+    await nextTick();
+    if (tab.value === 'visual') await mountEditor();
+    focusText();
+  };
+
+  const focus = async (/** @type {'start' | null | undefined} */ at) => {
+    await opened;
+    focusText(at);
+  };
+
+  // Switches tab and, unless refocus is false, puts the cursor in the text that opens.
+  const setTab = async (name, refocus = true) => {
+    if (tab.value === name) return;
+    link.close(false);
+    if (name === 'markdown') {
+      const shown = mount.value?.parentElement?.getBoundingClientRect().height;
+      if (shown) sourceMinHeight.value = `${shown}px`;
+      if (editor.value && changed) draft.value = editor.value.getMarkdown();
+      tab.value = 'markdown';
+      await nextTick();
+    } else {
+      tab.value = 'visual';
+      await nextTick();
+      if (editor.value) fillVisual();
+      else await mountEditor();
+    }
+    if (refocus) focusText();
+  };
+
+  const save = () => {
+    if (!isSaveOff.value) onSave(text());
+  };
+
+  // Runs before the editor sees the key, so Ctrl+Enter saves where TipTap would add a line break.
+  const onKeydown = (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+      e.preventDefault();
+      e.stopPropagation();
+      save();
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      if (link.isOpen.value) link.close();
+      else onCancel();
+    }
+  };
+
+  watch(
+    () => props.readonly,
+    (value) => editor.value?.setEditable(!value, false),
+  );
+
+  onMounted(() => {
+    opened = open();
+  });
+  onScopeDispose(() => {
+    isGone = true;
+    destroy();
+  });
+
+  useMarkdownEditorParts({ editor, tab, setTab, isReadonly, link });
+
+  return { tab, isMarkdownNeeded, draft, sourceMinHeight, isSaveOff, onKeydown, save, focus, text, isChanged, fill };
+};

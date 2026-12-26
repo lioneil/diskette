@@ -218,14 +218,16 @@ export const useTicketFields = (ticket, writes, els) => {
   };
 
   // Dragging the drawer's edge moves the card between layouts without a window resize, so the card's own width
-  // places the popover again. The observer reports its first size when it starts, which is not a change.
+  // places the popover again. The observer reports its first size when it starts, which is not a change. A card of no
+  // width is hidden, as while the server is away, and takes the popover with it.
   let observer = null;
   const watchCard = () => {
     if (typeof ResizeObserver === 'undefined' || !els.root.value) return;
     let width = null;
     observer = new ResizeObserver((entries) => {
       const next = entries[entries.length - 1].contentRect.width;
-      if (width !== null && next !== width) {
+      if (width && !next) closePop(false);
+      else if (width !== null && next !== width) {
         measure();
         place();
       }

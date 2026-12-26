@@ -138,7 +138,7 @@ diskette comment DEV-0002 "The form accepts an empty password."
 20261225-133920-ada	docs/dev/in-progress/DEV-0002/comments/DEV-0002-comment-20261225-133920-ada.md
 ```
 
-The first value is the comment's ID. Pass it to `--reply-to` to answer the comment.
+The first value is the comment's ID. Pass it to `diskette comment edit` or `diskette comment delete` to change or remove the comment.
 
 ```bash
 diskette list

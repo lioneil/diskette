@@ -3,16 +3,31 @@ import { useClipboard } from '@/composables/useClipboard.js';
 import { useConfirmDialog } from '@/composables/useConfirmDialog.js';
 import { useLiveUpdates } from '@/composables/useLiveUpdates.js';
 
-// The name of each field in a confirm.
-const NAMES = { title: 'title', body: 'description' };
+/**
+ * What an edit session edits.
+ *
+ * @typedef {object} EditSource
+ * @property {string} name - What is edited, for the confirms, such as "description".
+ * @property {string} [discardMessage] - What the question before the text is dropped says, for a source whose text
+ *   was never saved.
+ * @property {() => { hash: string, value: string }} read - What the board shows now.
+ * @property {(value: string, hash: string, said: string) => Promise<{
+ *   saved?: object,
+ *   conflict?: import('@/api/client.js').ApiError,
+ *   error?: import('@/api/client.js').ApiError,
+ * }>} save - Saves the value over the version with that hash, and reports `said` when it saved.
+ * @property {string} [code] - The ticket whose live events mark the edit as changed on disk. A source without one is not
+ *   watched.
+ * @property {(code: string, hash: string) => Promise<boolean>} [isOwn] - Whether this board wrote that version of the
+ *   ticket. A source with a `code` has it.
+ */
 
 /**
- * Provides one open edit of a ticket's title or body. It remembers the hash and text the edit began from, notices
- * when the file changes on disk meanwhile, and keeps the choices a refused save leaves.
+ * Provides one open edit of a saved text. It remembers the hash and text the edit began from, notices when the file
+ * changes on disk meanwhile, and keeps the choices a refused save leaves.
  *
- * @param {() => import('@/api/tickets.js').Detail} ticket - Returns the ticket the drawer shows.
- * @param {'title' | 'body'} field - The field being edited.
- * @param {ReturnType<typeof import('@/composables/useTicketWrites.js').useTicketWrites>} writes - The ticket store.
+ * @param {EditSource} source - What is edited. Its `code` is read each time it is used, so a getter follows the ticket
+ *   the drawer shows.
  * @returns {{
  *   state: import('vue').Ref<string>,
  *   asking: import('vue').Ref<boolean>,
@@ -37,7 +52,7 @@ const NAMES = { title: 'title', body: 'description' };
  *   dropped, the function that starts again from the version on disk after asking when the edit holds changes and
  *   resolves the new text (null when the user keeps the edit), and the function that ends the edit.
  */
-export const useEditSession = (ticket, field, writes) => {
+export const useEditSession = (source) => {
   const { lastEvent } = useLiveUpdates();
   const { ask } = useConfirmDialog();
   const { copy } = useClipboard();
@@ -49,27 +64,28 @@ export const useEditSession = (ticket, field, writes) => {
   // The save in flight, which a second Save, Enter or blur waits on instead of sending the same edit again.
   let saving = null;
 
-  const snapshot = () => ({ hash: ticket().hash, value: ticket()[field] });
   // The version on disk, which the drawer shows once it has fetched the ticket again.
-  const theirs = computed(() => ticket()[field]);
+  const theirs = computed(() => source.read().value);
 
   watch(lastEvent, async (event) => {
-    if (state.value !== 'editing' || !event || event.code !== ticket().code || event.hash === base.value.hash) return;
-    if (await writes.isOwn(event.code, event.hash)) return;
+    const { code } = source;
+    if (!code || state.value !== 'editing' || !event || event.code !== code || event.hash === base.value.hash) return;
+    if (await source.isOwn(event.code, event.hash)) return;
     if (state.value === 'editing') state.value = 'changed';
   });
 
   // Another field changed from the drawer is this board's own write and moves the starting hash along with it.
   watch(
-    () => ticket().hash,
+    () => source.read().hash,
     async (hash) => {
-      if (state.value !== 'editing' || hash === base.value.hash) return;
-      if ((await writes.isOwn(ticket().code, hash)) && ticket()[field] === base.value.value) base.value.hash = hash;
+      const { code } = source;
+      if (!code || state.value !== 'editing' || hash === base.value.hash) return;
+      if ((await source.isOwn(code, hash)) && source.read().value === base.value.value) base.value.hash = hash;
     },
   );
 
   const start = () => {
-    base.value = snapshot();
+    base.value = source.read();
     state.value = 'editing';
   };
 
@@ -83,7 +99,7 @@ export const useEditSession = (ticket, field, writes) => {
       finish();
       return true;
     }
-    const result = await writes.saveEdit(ticket().code, { [field]: value }, base.value.hash, said);
+    const result = await source.save(value, base.value.hash, said);
     if (result.saved) {
       finish();
       return true;
@@ -135,7 +151,7 @@ export const useEditSession = (ticket, field, writes) => {
   const confirmDiscard = () =>
     confirm({
       title: 'Discard your changes?',
-      message: `Your edit of the ${NAMES[field]} is not saved.`,
+      message: source.discardMessage ?? `Your edit of the ${source.name} is not saved.`,
       action: 'Discard',
       cancel: 'Keep editing',
     });
@@ -152,7 +168,7 @@ export const useEditSession = (ticket, field, writes) => {
       if (!ok) return null;
     }
     start();
-    return ticket()[field];
+    return source.read().value;
   };
 
   return {

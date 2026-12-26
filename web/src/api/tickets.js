@@ -47,9 +47,10 @@ import { json, send } from '@/api/client.js';
  * @property {string} id - The comment's id.
  * @property {string} author - The handle of the author.
  * @property {string} created - When the comment was written.
- * @property {string} [reply_to] - The id of the comment this one answers.
  * @property {string} path - The comment file's path.
  * @property {string} body - The comment's text.
+ * @property {string} hash - The hash of the comment's file, which an edit starts from.
+ * @property {string} [edited] - When the comment was last edited.
  */
 
 /**
@@ -149,6 +150,39 @@ export const linkTicket = (code, kind, target) => send('POST', ticketUrl(code, '
  * @throws {import('@/api/client.js').ApiError} When the server cannot be reached or refuses to remove the link.
  */
 export const unlinkTicket = (code, kind, target) => send('DELETE', ticketUrl(code, '/links'), { kind, target });
+
+/**
+ * Adds a comment to a ticket.
+ *
+ * @param {string} code - The ticket's code.
+ * @param {string} text - The comment's Markdown.
+ * @returns {Promise<Comment>} The new comment.
+ * @throws {import('@/api/client.js').ApiError} When the server cannot be reached or refuses the comment.
+ */
+export const addComment = (code, text) => send('POST', ticketUrl(code, '/comments'), { text });
+
+/**
+ * Replaces a comment's text.
+ *
+ * @param {string} code - The ticket's code.
+ * @param {string} id - The comment's id.
+ * @param {string} text - The new Markdown.
+ * @param {string} expectedHash - The hash of the comment's file the edit started from.
+ * @returns {Promise<Comment>} The saved comment.
+ * @throws {import('@/api/client.js').ApiError} With status 409 when the file changed since that hash.
+ */
+export const editComment = (code, id, text, expectedHash) =>
+  send('PATCH', ticketUrl(code, `/comments/${encodeURIComponent(id)}`), { text, ['expected_hash']: expectedHash });
+
+/**
+ * Deletes a comment's file.
+ *
+ * @param {string} code - The ticket's code.
+ * @param {string} id - The comment's id.
+ * @returns {Promise<null>} Null, since the answer has no body.
+ * @throws {import('@/api/client.js').ApiError} When the server cannot be reached or refuses the delete.
+ */
+export const deleteComment = (code, id) => send('DELETE', ticketUrl(code, `/comments/${encodeURIComponent(id)}`));
 
 /**
  * Adds a document of a kind to a ticket's folder, or returns the one the ticket already has.

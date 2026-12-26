@@ -1,6 +1,7 @@
 import { computed, nextTick, onMounted, onScopeDispose, watch } from 'vue';
 import { useClipboard } from '@/composables/useClipboard.js';
 import { useDocumentDrawer } from '@/composables/useDocumentDrawer.js';
+import { useCommentWrites } from '@/composables/useCommentWrites.js';
 import { useLiveUpdates } from '@/composables/useLiveUpdates.js';
 import { useTicket } from '@/composables/useTicket.js';
 import { useTicketWrites } from '@/composables/useTicketWrites.js';
@@ -27,6 +28,7 @@ const RANK = { spec: 0, plan: 1 };
  *   spec: import('vue').ComputedRef<import('@/api/tickets.js').DocFile | null>,
  *   documents: ReturnType<typeof import('@/composables/useDocumentDrawer.js').useDocumentDrawer>,
  *   writes: ReturnType<typeof import('@/composables/useTicketWrites.js').useTicketWrites>,
+ *   commentWrites: ReturnType<typeof import('@/composables/useCommentWrites.js').useCommentWrites>,
  *   copyCode: () => Promise<boolean>,
  *   copyLink: () => Promise<boolean>,
  *   copyPath: () => Promise<boolean>,
@@ -38,6 +40,7 @@ const RANK = { spec: 0, plan: 1 };
 export const useTicketPanel = (props, onClose, { closeBtn, bodyEl }) => {
   const { ticket, isNotFound, error, load } = useTicket();
   const writes = useTicketWrites(ticket);
+  const commentWrites = useCommentWrites(ticket);
   const { copy, copyPath: copyFilePath, copyTicketLink } = useClipboard();
 
   const copyLink = () => copyTicketLink(props.code);
@@ -98,6 +101,7 @@ export const useTicketPanel = (props, onClose, { closeBtn, bodyEl }) => {
     spec,
     documents,
     writes,
+    commentWrites,
     copyCode,
     copyLink,
     copyPath,

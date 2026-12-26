@@ -230,7 +230,7 @@ func TestCreateReturnsTheWarning(t *testing.T) {
 	}
 }
 
-func TestTheToolsAreTheseAndNoneDeletes(t *testing.T) {
+func TestTheToolsAreTheseAndNoneDeletesATicket(t *testing.T) {
 	_, cs := connect(t)
 	res, err := cs.ListTools(context.Background(), nil)
 	if err != nil {
@@ -241,7 +241,7 @@ func TestTheToolsAreTheseAndNoneDeletes(t *testing.T) {
 		names = append(names, tool.Name)
 	}
 	slices.Sort(names)
-	want := []string{"doc_get", "doc_write", "settings_update", "sprint_add", "sprint_complete", "sprint_current", "sprint_edit", "sprint_get", "sprint_list", "sprint_new", "sprint_remove", "sprint_start", "team_list", "ticket_comment", "ticket_create", "ticket_get", "ticket_link", "ticket_move", "ticket_search", "ticket_update", "wiki_get", "wiki_list"}
+	want := []string{"comment_delete", "comment_edit", "doc_get", "doc_write", "settings_update", "sprint_add", "sprint_complete", "sprint_current", "sprint_edit", "sprint_get", "sprint_list", "sprint_new", "sprint_remove", "sprint_start", "team_list", "ticket_comment", "ticket_create", "ticket_get", "ticket_link", "ticket_move", "ticket_search", "ticket_update", "wiki_get", "wiki_list"}
 	if !slices.Equal(names, want) {
 		t.Errorf("tools %v", names)
 	}

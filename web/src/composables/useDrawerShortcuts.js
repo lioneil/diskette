@@ -15,7 +15,8 @@ import { useTicketRoute } from '@/composables/useTicketRoute.js';
  * The keys that work while the ticket drawer is open, looked up in the drawer group of the shared shortcut table. A
  * key runs only with no Ctrl, Cmd or Alt held, nothing being typed, and no dialog, palette, menu or popover open; a
  * row that needs write access does nothing on a board without it. Shift+C opens New ticket with the open epic as its
- * epic, and does nothing for a ticket that is not an epic. The field, description and More actions keys first
+ * epic, and does nothing for a ticket that is not an epic. No key runs while the server is away, since the ticket is
+ * not on screen then. The field, description and More actions keys first
  * close a document that covers the ticket, so they act on the ticket the reader can then see. While the project uses
  * no sprints, the Sprint key does nothing.
  *
@@ -25,6 +26,7 @@ import { useTicketRoute } from '@/composables/useTicketRoute.js';
  *   order the Documents section lists them.
  * @param {{ toggle: (path: string, options?: { returnFocus?: boolean }) => Promise<void>, close: (options?: { returnFocus?: boolean }) => Promise<void> }} drawer.documents - The document drawer's state.
  * @param {import('vue').MaybeRefOrGetter<boolean>} drawer.cover - Whether an open document covers the ticket.
+ * @param {import('vue').MaybeRefOrGetter<boolean>} drawer.offline - Whether the server is away.
  * @param {import('vue').Ref<{ openField: (field: string) => void } | null>} drawer.fields - The ticket's fields.
  * @param {import('vue').Ref<{ edit: () => void } | null>} drawer.description - The ticket's description.
  * @param {import('vue').Ref<{ open: () => void } | null>} drawer.menu - The More actions menu.
@@ -38,6 +40,7 @@ export const useDrawerShortcuts = ({
   docs,
   documents,
   cover,
+  offline,
   fields,
   description,
   menu,
@@ -121,6 +124,7 @@ export const useDrawerShortcuts = ({
 
   const onKey = (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented || e.repeat || !toValue(ticket)) return;
+    if (toValue(offline)) return;
     if (isAnyOpen.value || document.querySelector('[data-popover]') || isTyping(e.target)) return;
     const row = findRow('drawer', e);
     if (!row?.action || (row.write && !canWrite.value) || (row.sprint && !isUsingSprints.value)) return;

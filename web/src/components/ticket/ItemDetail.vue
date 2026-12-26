@@ -1,5 +1,5 @@
 <script setup>
-import { computed, reactive, useTemplateRef } from 'vue';
+import { computed, useTemplateRef } from 'vue';
 import DrawerBody from '@/components/shells/DrawerBody.vue';
 import DrawerHeader from '@/components/shells/DrawerHeader.vue';
 import IconNotebookPen from '@/components/icons/IconNotebookPen.vue';
@@ -18,7 +18,6 @@ import PageBody from '@/components/containers/PageBody.vue';
 import SheetGrabber from '@/components/containers/SheetGrabber.vue';
 import DrawerPanel from '@/components/shells/DrawerPanel.vue';
 import SkeletonLines from '@/components/feedback/SkeletonLines.vue';
-import CliHint from './CliHint.vue';
 import CommentSorter from './CommentSorter.vue';
 import SectionHeader from './SectionHeader.vue';
 import OutlineRail from '@/components/document/OutlineRail.vue';
@@ -31,16 +30,15 @@ import TicketOffline from '@/components/ticket/TicketOffline.vue';
 import EpicTickets from '@/components/ticket/EpicTickets.vue';
 import TicketLinks from '@/components/ticket/TicketLinks.vue';
 import TicketComments from '@/components/ticket/TicketComments.vue';
-import { useCommentThreads } from '@/composables/useCommentThreads.js';
 import { useCoverFocus } from '@/composables/useCoverFocus.js';
 import { useDrawerAdd } from '@/composables/useDrawerAdd.js';
 import { useDrawerCollapse } from '@/composables/useDrawerCollapse.js';
 import { useDrawerShortcuts } from '@/composables/useDrawerShortcuts.js';
 import { useDrawerStack } from '@/composables/useDrawerStack.js';
 import { useFocusTrap } from '@/composables/useFocusTrap.js';
-import { useItems } from '@/composables/useItems.js';
 import { useMediaQuery } from '@/composables/useMediaQuery.js';
 import { useMeta } from '@/composables/useMeta.js';
+import { useOfflineFocus } from '@/composables/useOfflineFocus.js';
 import { useOverlay } from '@/composables/useOverlay.js';
 import { useTicketBodyLayout } from '@/composables/useTicketBodyLayout.js';
 import { useTicketPanel } from '@/composables/useTicketPanel.js';
@@ -88,6 +86,7 @@ const {
   spec,
   documents,
   writes,
+  commentWrites,
   copyCode,
   copyLink,
   copyPath,
@@ -96,9 +95,6 @@ const {
   bodyEl,
 });
 const shownCode = computed(() => shown.value?.code ?? '');
-// The order of the comments changes nothing for one thread, so the sorter shows from two.
-const comments = computed(() => shown.value?.comments);
-const { threads } = useCommentThreads(useItems(reactive({ items: comments, itemTitle: 'body', itemValue: 'id' })));
 const documentOpen = computed(() => documents.doc.value !== null);
 const stack = useDrawerStack({ code: shownCode, open: documentOpen });
 useCoverFocus(stack.cover, () => drawer.value?.$el);
@@ -108,7 +104,9 @@ useFocusTrap(
   () => drawer.value?.$el,
   () => !isAnyOpen.value,
 );
+useOfflineFocus(offline, bodyEl);
 useDrawerShortcuts({
+  offline,
   ticket: shown,
   docs,
   documents,
@@ -161,7 +159,8 @@ useDrawerShortcuts({
 
       <OutlineRail v-if="shown && !offline" :scroller="bodyEl" />
       <TicketOffline v-if="offline" />
-      <DrawerBody v-else ref="body" :indent="indent">
+      <!-- Hidden and kept while offline, so the text in an open editor comes back with the server. -->
+      <DrawerBody v-show="!offline" ref="body" :indent="indent">
         <EmptyState v-if="isNotFound" :icon="IconSearch" :title="`No ticket ${code}`">
           No ticket has this code. It may never have existed.
           <template #actions>
@@ -227,12 +226,16 @@ useDrawerShortcuts({
                   @toggle="toggle('comments')"
                 >
                   <template #actions>
-                    <CommentSorter v-if="threads.length > 1" />
+                    <CommentSorter v-if="shown.comments?.length > 1" />
                   </template>
                 </SectionHeader>
                 <Block v-show="!isCollapsed('comments')" id="drawer-section-comments" data-section="comments">
-                  <TicketComments :code="shown.code" :items="shown.comments || []" :root="root" />
-                  <CliHint>Comments are added from the CLI or by an agent for now.</CliHint>
+                  <TicketComments
+                    :code="shown.code"
+                    :items="shown.comments || []"
+                    :root="root"
+                    :writes="commentWrites"
+                  />
                 </Block>
               </Block>
             </template>

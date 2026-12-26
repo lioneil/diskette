@@ -16,9 +16,9 @@ import (
 	"github.com/lioneil/diskette/internal/store"
 )
 
-type NewComment struct {
-	Text    string
-	ReplyTo string // the ID of the comment this answers
+type CommentEdit struct {
+	Text         string
+	ExpectedHash string // empty skips the check
 }
 
 var (
@@ -28,7 +28,7 @@ var (
 
 // Comment writes a comment by me into the ticket's comments folder. The ticket file is not written, so a
 // comment never conflicts with an edit to the ticket.
-func (s *Service) Comment(code string, in NewComment) (api.Comment, error) {
+func (s *Service) Comment(code, text string) (api.Comment, error) {
 	var out api.Comment
 	// Me runs git twice when local.yml names no handle, which is slow on Windows, so it runs before the lock that
 	// every other writer waits on.
@@ -41,25 +41,10 @@ func (s *Service) Comment(code string, in NewComment) (api.Comment, error) {
 		if meErr != nil {
 			return meErr
 		}
-		if strings.TrimSpace(in.Text) == "" {
-			return fail.New(fail.Validation, "a comment needs text", "")
-		}
-		for _, handle := range mentions(in.Text) {
-			if err := s.checkHandle(handle); err != nil {
-				return err
-			}
+		if err := s.checkCommentText(text); err != nil {
+			return err
 		}
 		dir := filepath.Join(filepath.Dir(s.abs(t.Path)), "comments")
-		if in.ReplyTo != "" {
-			exists := false
-			if commentIDPattern.MatchString(in.ReplyTo) {
-				_, err := os.Stat(filepath.Join(dir, store.CommentFileName(code, in.ReplyTo)))
-				exists = err == nil
-			}
-			if !exists {
-				return fail.New(fail.Validation, fmt.Sprintf("%s has no comment %s", code, in.ReplyTo), "run diskette show "+code+" to see its comment IDs")
-			}
-		}
 		// Two comments by one author in the same second would share a name, so the later one takes the next free second.
 		when := s.Now().Truncate(time.Second)
 		var path string
@@ -72,10 +57,9 @@ func (s *Service) Comment(code string, in NewComment) (api.Comment, error) {
 			}
 			when = when.Add(time.Second)
 		}
-		d := store.NewDoc(bodyText(in.Text))
+		d := store.NewDoc(bodyText(text))
 		d.Set("author", me.Handle)
 		d.SetTime("created", when.Format(time.RFC3339))
-		d.Set("reply_to", in.ReplyTo)
 		data, err := d.Bytes()
 		if err != nil {
 			return err
@@ -83,13 +67,136 @@ func (s *Service) Comment(code string, in NewComment) (api.Comment, error) {
 		if err := os.MkdirAll(dir, 0o755); err != nil {
 			return err
 		}
-		if _, err := store.Write(path, data, ""); err != nil {
+		if d.Hash, err = store.Write(path, data, ""); err != nil {
 			return err
 		}
 		out = s.commentAPI(code, path, d)
 		return nil
 	})
 	return out, err
+}
+
+// EditComment replaces the text of my comment and records when. A text equal to the file's writes nothing.
+func (s *Service) EditComment(code, id string, in CommentEdit) (api.Comment, error) {
+	var out api.Comment
+	// Before the lock for the reason Comment gives.
+	me, meErr := s.Me()
+	err := s.mutate(func() error {
+		t, path, d, err := s.ownComment(code, id, me, meErr)
+		if err != nil {
+			return err
+		}
+		if err := s.checkCommentText(in.Text); err != nil {
+			return err
+		}
+		if in.ExpectedHash != "" && in.ExpectedHash != d.Hash {
+			return fail.New(fail.Conflict, filepath.Base(path)+" changed since it was read", "its current hash is "+d.Hash)
+		}
+		if body := bodyText(in.Text); body != bodyText(d.Body) {
+			d.Body = body
+			d.SetTime("edited", s.Now().Truncate(time.Second).Format(time.RFC3339))
+			data, err := d.Bytes()
+			if err != nil {
+				return err
+			}
+			if d.Hash, err = store.Write(path, data, ""); err != nil {
+				return err
+			}
+		}
+		out = s.commentAPI(t.Code, path, d)
+		return nil
+	})
+	return out, err
+}
+
+// CheckOwnComment refuses a comment that does not exist or that someone else wrote, for a caller that asks before it
+// changes one. The change makes the same check again under the lock.
+func (s *Service) CheckOwnComment(code, id string) error {
+	me, meErr := s.Me()
+	_, _, _, err := s.ownComment(code, id, me, meErr)
+	return err
+}
+
+// DeleteComment removes my comment's file, and the comments folder when that was the last file in it.
+func (s *Service) DeleteComment(code, id string) error {
+	// Before the lock for the reason Comment gives.
+	me, meErr := s.Me()
+	return s.mutate(func() error {
+		_, path, _, err := s.ownComment(code, id, me, meErr)
+		if err != nil {
+			return err
+		}
+		if err := os.Remove(path); err != nil {
+			return err
+		}
+		// Removing a folder that still holds a file fails, which is what keeps it.
+		_ = os.Remove(filepath.Dir(path))
+		return nil
+	})
+}
+
+// ownComment finds the comment id of the ticket and refuses it unless me wrote it. It returns the ticket, the
+// comment file's path and its document. meErr is the error of resolving me, reported only once the ticket is found.
+func (s *Service) ownComment(code, id string, me api.Me, meErr error) (api.Ticket, string, *store.Doc, error) {
+	t, err := s.Get(code)
+	if err != nil {
+		return t, "", nil, err
+	}
+	if meErr != nil {
+		return t, "", nil, meErr
+	}
+	path, d, err := s.findComment(t, id)
+	if err != nil {
+		return t, "", nil, err
+	}
+	author := d.Get("author")
+	if author == "" {
+		return t, "", nil, noAuthor(id)
+	}
+	if author != me.Handle {
+		return t, "", nil, fail.New(fail.Validation, fmt.Sprintf("comment %s was written by %s", id, author), "only its author can change it")
+	}
+	return t, path, d, nil
+}
+
+// findComment reads the comment id of the indexed ticket t. The ID is checked before it becomes part of a path,
+// so that it cannot name a file outside the comments folder.
+func (s *Service) findComment(t api.Ticket, id string) (string, *store.Doc, error) {
+	notFound := fail.New(fail.NotFound, fmt.Sprintf("%s has no comment %s", t.Code, id), "run diskette show "+t.Code+" to see its comment IDs")
+	if !commentIDPattern.MatchString(id) {
+		return "", nil, notFound
+	}
+	path := filepath.Join(filepath.Dir(s.abs(t.Path)), "comments", store.CommentFileName(t.Code, id))
+	data, err := os.ReadFile(path)
+	if errors.Is(err, fs.ErrNotExist) {
+		return "", nil, notFound
+	}
+	if err != nil {
+		return "", nil, err
+	}
+	d, err := store.Parse(data)
+	if err != nil {
+		return "", nil, noAuthor(id)
+	}
+	return path, d, nil
+}
+
+// noAuthor refuses a change to a comment whose file does not say who wrote it.
+func noAuthor(id string) error {
+	return fail.New(fail.Validation, fmt.Sprintf("comment %s names no author", id), "")
+}
+
+// checkCommentText refuses a text that is blank or that mentions a handle that is not on the team.
+func (s *Service) checkCommentText(text string) error {
+	if strings.TrimSpace(text) == "" {
+		return fail.New(fail.Validation, "a comment needs text", "")
+	}
+	for _, handle := range mentions(text) {
+		if err := s.checkHandle(handle); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // Comments reads a ticket's comments in file name order, which is the order they were written.
@@ -112,6 +219,7 @@ func (s *Service) Comments(code string) ([]api.Comment, error) {
 				return nil, readErr
 			}
 			d = store.NewDoc(string(raw))
+			d.Hash = store.HashBytes(raw)
 		}
 		out = append(out, s.commentAPI(code, path, d))
 	}
@@ -140,7 +248,7 @@ func (s *Service) commentFiles(t api.Ticket) (string, []string, error) {
 
 func (s *Service) commentAPI(code, path string, d *store.Doc) api.Comment {
 	id := strings.TrimSuffix(strings.TrimPrefix(filepath.Base(path), code+"-comment-"), ".md")
-	return api.Comment{ID: id, Author: d.Get("author"), Created: d.Get("created"), ReplyTo: d.Get("reply_to"), Path: s.rel(path), Body: strings.TrimPrefix(d.Body, "\n")}
+	return api.Comment{ID: id, Author: d.Get("author"), Created: d.Get("created"), Path: s.rel(path), Body: strings.TrimPrefix(d.Body, "\n"), Edited: d.Get("edited"), Hash: d.Hash}
 }
 
 // mentions lists the handles a text names as @handle, leaving out code spans and fenced code. An @ right after

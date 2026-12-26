@@ -52,13 +52,46 @@ Writes the comment as a file in the ticket's comments folder, by the handle disk
 
 Usage:
   diskette comment CODE "text" [flags]
+  diskette comment [command]
 
 Examples:
   diskette comment DEV-0001 "Fixed the login form"
   git log -1 --format=%B | diskette comment DEV-0001 -
 
+Available Commands:
+  delete      Remove your comment
+  edit        Change the text of your comment
+
+Use "diskette comment [command] --help" for more information about a command.
+```
+
+### diskette comment delete
+
+```text
+Removes the comment's file after asking. Only its author, by the handle diskette whoami prints, can delete it.
+
+Usage:
+  diskette comment delete CODE ID [flags]
+
+Examples:
+  diskette comment delete DEV-0001 20261225-133923-sam
+  diskette comment delete DEV-0001 20261225-133923-sam --yes
+
 Flags:
-      --reply-to string   ID of the comment this one answers
+      --yes   skip the confirmation
+```
+
+### diskette comment edit
+
+```text
+Replaces the text of a comment and records when. Only its author, by the handle diskette whoami prints, can edit it. Text of - reads the new text from stdin.
+
+Usage:
+  diskette comment edit CODE ID "text" [flags]
+
+Examples:
+  diskette comment edit DEV-0001 20261225-133923-sam "Fixed the login and signup forms"
+  git log -1 --format=%B | diskette comment edit DEV-0001 20261225-133923-sam -
 ```
 
 ## diskette completion
