@@ -63,13 +63,13 @@ Untested in planning: that a cobra parent with its own arguments still takes `co
 
 | Story | Criteria | VP | Task or test |
 |---|---|---|---|
-| US-1 | AC-1 to AC-6, AC-31, AC-35 to AC-38 | VP-1, VP-6 | Tasks 2, 3 and 4, guide steps 1 to 4 |
-| US-2 | AC-9 to AC-14, AC-31, AC-35 | VP-2 | Tasks 1, 2 and 4, guide steps 5 to 7 |
-| US-3 | AC-9, AC-18 to AC-22, AC-29, AC-31, AC-35, AC-39 | VP-3 | Tasks 1, 2 and 4, guide steps 10 and 11 |
-| US-4 | AC-7, AC-8, AC-15 to AC-17, AC-34, AC-40 to AC-42 | VP-1, VP-2, VP-5 | Tasks 1, 2 and 4, guide steps 3, 8 and 9 |
-| US-5 | AC-9, AC-23 | VP-4 | Task 1, `internal/domain/domain_test.go`, guide step 12 |
-| US-6 | AC-11, AC-14, AC-15, AC-19, AC-23 to AC-31 | VP-4 | Tasks 1 and 2, guide steps 12 and 13 |
-| US-7 | AC-32, AC-33 | VP-5 | Tasks 2 and 4, guide step 14 |
+| US-1 | AC-1 to AC-6, AC-31, AC-35 to AC-38 | VP-1, VP-6 | Tasks 2, 3 and 4, guide steps 1, 2, 14 and 15 |
+| US-2 | AC-9 to AC-14, AC-31, AC-35 | VP-2 | Tasks 1, 2 and 4, guide steps 6 to 8 |
+| US-3 | AC-9, AC-18 to AC-22, AC-29, AC-31, AC-35, AC-39 | VP-3 | Tasks 1, 2 and 4, guide steps 11 and 13 |
+| US-4 | AC-7, AC-8, AC-15 to AC-17, AC-34, AC-40 to AC-43 | VP-1, VP-2, VP-5 | Tasks 1, 2 and 4, guide steps 3 to 5, 9 and 10 |
+| US-5 | AC-9, AC-23 | VP-4 | Task 1, `internal/domain/domain_test.go`, guide steps 1 and 12 |
+| US-6 | AC-11, AC-14, AC-15, AC-19, AC-23 to AC-31 | VP-4 | Tasks 1 and 2, guide steps 8, 9, 12 and 13 |
+| US-7 | AC-32, AC-33 | VP-5 | Tasks 2 and 4, guide step 16 |
 
 ## Phase 1: edit and delete outside the board
 
@@ -136,7 +136,7 @@ comment_delete  {code, id}                        {"deleted":"<id>"}
 
 - [x] **Unit** · `internal/domain/domain_test.go`: the cases of Task 1.
 - [x] **Feature** · N/A: the layers only pass input on, and the walkthrough tries each.
-- [ ] **Verification** · Spec VP-4.
+- [x] **Verification** · Spec VP-4. AC-11, AC-14, AC-15 and AC-23 to AC-31: pass, 2026-12-27.
 
 ##### Manual *(covers VP-4)*
 
@@ -208,7 +208,7 @@ TicketComments
 - [x] **Step 2: The composer, the editor and the actions**, with the copy of the spec's Copy table. An offline error shows "The board cannot reach Diskette. Your text is kept: try again once it is running."; any other shows the server's message. Each Edit and Delete has an `aria-label` with its comment's author and time, such as "Edit the comment by ada, 12 minutes ago". Every open editor has a `useEditGuard`.
 - [x] **Step 3: The list.** `useTicketComments` keeps a comment on screen while its edit is open and its file is gone, and lets it go when the edit ends. Focus: Post goes to Add a comment, Save to that comment's Edit, Delete to the Edit of the next comment by `meta.me` in the order shown, or to Add a comment. Announce "Comment posted", "Comment saved" and "Comment deleted". A failed delete makes an error toast.
 - [x] **Step 4: The drawer.** Remove the "for now" hint. A read-only board with no comments keeps the `CliHint` of `TicketComments`; a board that can write shows the composer alone. While offline, `DrawerBody` stays mounted and hidden, and `TicketOffline` shows in its place, so an open editor's text comes back with the server.
-- [x] **Step 5: The shortcuts.** A group with the scope `writing` and the title "While writing", after the drawer's: `Mod Enter` "Save the description or post the comment" and `Esc` "Cancel the edit", both `write: true` and with no action.
+- [x] **Step 5: The shortcuts.** A group with the scope `writing` and the title "While writing", after the drawer's: `Mod Enter` "Save the text or post the comment" and `Esc` "Cancel the edit", both `write: true` and with no action.
 - [x] **Step 6: Check in headless Chrome** on a scratch board, against the mockup: hover, focus, the four themes, 1440 and 390 px, the three breaking cases, and Escape in an editor, which must never close the drawer.
 - [x] **Step 7: Run** `npm run lint` and `npx vitest run` in `web/`.
 - [x] **Step 8: Commit.** `feat: write, edit and delete comments on the board`
@@ -217,7 +217,7 @@ TicketComments
 
 - [x] **Unit** · N/A: Testing effort adds a frontend test only for tricky UI, and the browser checks show what happy-dom cannot. `web/tests/useEditSession.test.js` still passes with the source.
 - [x] **Feature** · N/A: the same.
-- [ ] **Verification** · Spec VP-1, VP-2, VP-3, VP-5 and VP-6.
+- [x] **Verification** · Spec VP-1, VP-2, VP-3, VP-5 and VP-6. AC-1 to AC-22 and AC-32 to AC-43: pass, 2026-12-27. The three writes from another address answered 403.
 
 ##### Manual *(covers VP-1, VP-2, VP-3, VP-5, VP-6)*
 
@@ -228,40 +228,84 @@ TicketComments
 
 ## User Testing Guide
 
-*Needs you: starting the server, in Setup step 2.*
+*Rehearsed 2026-12-27: driven once, 5 steps corrected and re-driven.*
+*Needs you: Setup step 2 (start the board), and Walkthrough step 16 (another device).*
 
 ### Setup
 
-1. Build the binary and make the scratch project. The agent runs this before the hand-off, and the script and its folder are named here once they exist.
-2. Start the board:
+1. The scratch project is made: a team of `ada` (you) and `sam`, a ticket `INK-0001` with three comments, and `INK-0002` with none. To make it again from the start:
 
    ```
-   XDG_CONFIG_HOME=/tmp/diskette-comments/config ./diskette -C /tmp/diskette-comments/project serve
+   /tmp/claude-1000/s/804230398688/scratchpad/comments/setup.sh
+   ```
+
+2. Start the board, and leave it running:
+
+   ```
+   cd /tmp/claude-1000/s/804230398688/scratchpad/comments/project
+   export XDG_CONFIG_HOME=/tmp/claude-1000/s/804230398688/scratchpad/comments/config
+   /storage/development/lioneil/diskette/diskette serve --port 7790
+   ```
+
+3. Open a second terminal for the commands of the walkthrough:
+
+   ```
+   cd /tmp/claude-1000/s/804230398688/scratchpad/comments/project
+   export XDG_CONFIG_HOME=/tmp/claude-1000/s/804230398688/scratchpad/comments/config
+   alias dk=/storage/development/lioneil/diskette/diskette
    ```
 
 ### Walkthrough *(covers VP-1 to VP-6)*
 
-1. Open a ticket with comments. Expect Add a comment above them, and Edit and Delete under your own only.
-2. Press Add a comment, write two lines with a bold word, and press Ctrl+Enter. Expect the comment first in the list.
-3. Press Add a comment, type a word, and press Escape. Expect a question before the text is dropped.
-4. Open a ticket with no comments. Expect Add a comment alone.
-5. Press Edit on your comment, change it, and press Save. Expect "edited" after its time.
-6. Hold the pointer over "edited". Expect the exact time.
-7. Open the comment's file. Expect the new text and an `edited` line.
-8. Press Edit, change the text, and in a terminal change the same comment with `diskette comment edit`. Press Save. Expect the notice with Copy mine, Take theirs and Keep mine, and press Take theirs. Expect the text from the terminal.
-9. Type in the composer, and in a terminal add a comment with `diskette comment`. Expect it in the list and your text unchanged.
-10. Press Delete on a comment with a reply. Expect the question, then the reply as a comment of its own.
-11. Delete with `diskette comment delete`. Expect the question in the terminal.
-12. Try to edit a teammate's comment with `diskette comment edit`. Expect the refusal that names the author.
-13. Run `diskette show` on the ticket. Expect "edited" beside the changed comment.
-14. Open the board from another device. Expect the comments with no controls. This step needs the board served on your network.
+1. Open http://127.0.0.1:7790/tickets/INK-0001 and scroll to Comments. Expect "Add a comment" above the comments, and Edit and Delete under the comment by `ada` only.
+2. Press Add a comment, write `Tested at 390 px and 1440 px.`, and press Ctrl+Enter. Expect the comment first in the list, and the count at 4.
+3. Press Add a comment, type `half a thought`, and press Escape. Expect "Discard your changes?" with "Your comment is not posted." Press Keep editing, and expect the text still there.
+4. In the second terminal, add a comment while that text is open. Expect it in the list, and your text unchanged:
+
+   ```
+   dk comment INK-0001 "Written in the terminal."
+   ```
+
+5. Stop the board with Ctrl+C. Expect "Diskette server is offline." at the top, and "Cannot open ticket" in the drawer, which hides the editor. Start the board again with the same command, and expect the drawer back with `half a thought` still in the editor. Press Cancel, then Discard.
+6. Press Edit under "Tested at 390 px and 1440 px.", change 390 to 412, and press Save. Expect the new text, and "edited" after its time.
+7. Hold the pointer over "edited". Expect the date and time of the edit.
+8. Look at the comment in the second terminal. Its ID is the last value of its first line, after "edited". Expect the new text in its file, with an `edited:` line above it:
+
+   ```
+   dk show INK-0001
+   grep -r -B3 "412" docs/dev/backlog/INK-0001/comments
+   ```
+
+9. Press Edit on that comment again and add a word. In the terminal, change the same comment, with its ID in place of `ID`:
+
+   ```
+   dk comment edit INK-0001 ID "Changed in the terminal."
+   ```
+
+10. Press Save. Expect "This comment changed since you started editing", with Copy mine, Take theirs and Keep mine. Press Take theirs, and expect "Changed in the terminal."
+11. Press Delete under "Let's use the spinner.", which has a reply by `sam`. Expect "Delete this comment?" Press Delete, and expect the reply as a comment of its own.
+12. Try to change a comment by `sam`. Run `dk show INK-0001`, and put an ID that ends in `-sam` in place of `ID`. Expect a refusal with "was written by sam":
+
+    ```
+    dk comment edit INK-0001 ID "Not mine to change."
+    ```
+
+13. Delete "Written in the terminal." with its ID from `dk show INK-0001` in place of `ID`. Expect a question, and answer `y`. Expect the comment to leave the board:
+
+    ```
+    dk comment delete INK-0001 ID
+    ```
+
+14. Open http://127.0.0.1:7790/tickets/INK-0002. Expect Add a comment alone in the section.
+15. Press `?` with no editor open. Expect a group "While writing" with the two keys.
+16. Stop the board and start it with `--host 0.0.0.0` added. On another device, open the address it prints, and then `INK-0001`. This computer can still write. Expect the comments with no Add a comment, Edit or Delete.
 
 Not in this ticket: picking a teammate after `@` (DEV-0289) and pasting an image (DEV-0280).
 
 ### Cleanup
 
-1. Stop the server with Ctrl+C, then remove the project:
+1. Stop the board with Ctrl+C, then remove the project:
 
    ```
-   rm -r /tmp/diskette-comments
+   rm -rf /tmp/claude-1000/s/804230398688/scratchpad/comments
    ```

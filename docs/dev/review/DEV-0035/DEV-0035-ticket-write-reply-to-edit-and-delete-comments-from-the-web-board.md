@@ -5,7 +5,7 @@ priority: Medium
 assignee: lioneil
 reporter: lioneil
 created: 2026-10-29T23:43:10+08:00
-updated: 2026-12-27T00:46:35+08:00
+updated: 2026-12-27T02:45:31+08:00
 rank: 21591
 labels: [v1, web]
 points: 8
@@ -27,11 +27,11 @@ Discussion on a ticket can happen where people read it, and mistakes in a commen
 
 ### Acceptance Criteria
 
-1. [ ] **Given** a ticket is open in the drawer, **when** the user writes a comment and posts it, **then** a comment file by `meta.me` is written and the comment appears in the list.
-2. [ ] **Given** a comment by me, **when** I edit it, **then** its file's text changes with an `edited` time, and a stale edit returns 409 with the current text.
-3. [ ] **Given** a comment by me, **when** I delete it after a confirm, **then** its file is removed and no marker is left.
-4. [ ] Editing or deleting someone else's comment is refused in the domain, so the CLI, MCP and HTTP all refuse it.
-5. [ ] The CLI gains the matching commands and MCP the matching tools, with the same JSON shapes as HTTP.
+1. [x] **Given** a ticket is open in the drawer, **when** the user writes a comment and posts it, **then** a comment file by `meta.me` is written and the comment appears in the list.
+2. [x] **Given** a comment by me, **when** I edit it, **then** its file's text changes with an `edited` time, and a stale edit returns 409 with the current text.
+3. [x] **Given** a comment by me, **when** I delete it after a confirm, **then** its file is removed and no marker is left.
+4. [x] Editing or deleting someone else's comment is refused in the domain, so the CLI, MCP and HTTP all refuse it.
+5. [x] The CLI gains the matching commands and MCP the matching tools, with the same JSON shapes as HTTP.
 6. [x] The composer, edit and delete controls are mocked up and agreed before they are built.
 
 ### Feature checklist

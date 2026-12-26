@@ -87,8 +87,9 @@ The Comments section of the ticket drawer gets an editor to write a comment, and
 - AC-37: At 390 px the editor's toolbar and buttons shall stay in the drawer with no sideways page scroll. (US-1)
 - AC-39: If a delete fails, then the comment shall stay and a toast shall show the server's reason. (US-3)
 - AC-40: While the board has lost its server, an open comment or description edit shall keep its text, and the drawer shall show it again once the server is back. (US-4)
-- AC-41: While the board has lost its server, a key pressed in the drawer shall change nothing on the ticket. (US-4)
+- AC-41: While the board has lost its server during a comment or description edit, a letter typed on the page shall do nothing. (US-4)
 - AC-42: While a post or a save is being sent, the editor shall take no typing. (US-4)
+- AC-43: When a post or a save is refused, the cursor shall return to the text. (US-4)
 - AC-38: The description's editor shall look and behave as it does today. (US-1)
 
 ## Design
@@ -160,7 +161,7 @@ The domain rules are critical, because they guard other people's words and remov
 
 ## Verification Plan
 
-### VP-1: Write a comment (covers AC-1 to AC-8, AC-35, AC-40 to AC-42)
+### VP-1: Write a comment (covers AC-1 to AC-8, AC-35, AC-40 to AC-43)
 
 - **Preconditions:** a scratch board that can be written, with a ticket of several comments and one with none.
 - **Expectations:** the composer opens, posts, cancels and keeps the text after a failure, as each criterion says.
@@ -204,3 +205,5 @@ The domain rules are critical, because they guard other people's words and remov
 - 2026-12-27, review: AC-41 added. Keeping the drawer's body mounted for AC-40 let typed letters run the drawer's shortcuts after a lost connection, and one moved a ticket.
 - 2026-12-27, review: AC-42 added. Text typed while a post was being sent was lost when the editor closed.
 - 2026-12-27, review: the Copy table gains the question for leaving a new comment and an edit.
+- 2026-12-27, verification: AC-41 changed from "a key pressed in the drawer shall change nothing on the ticket" to "a letter typed on the page shall do nothing". Letters typed after a lost connection could still open New ticket and fill in its title.
+- 2026-12-27, verification: AC-43 added. After a refused save by mouse the focus was on the page, where the next letter ran a shortcut.
