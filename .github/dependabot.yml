@@ -10,6 +10,11 @@ updates:
     commit-message:
       prefix: chore
       include: scope
+    # vue-tsc loads typescript/lib/tsc, which TypeScript 7 does not export. Remove this when a stable vue-tsc runs on TypeScript 7.
+    ignore:
+      - dependency-name: typescript
+        versions:
+          - ">=7"
     # A package in two groups goes to the one whose update-types hold its latest version, so eslint and tiptap take only the majors of their packages.
     groups:
       minor-and-patch:
