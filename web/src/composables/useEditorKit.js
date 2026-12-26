@@ -149,21 +149,19 @@ const ScrollingTableView = /** @type {typeof TableView} */ (
   )
 );
 
-const LIST_ITEMS = ['listItem', 'taskItem'];
-
 // Tiptap's table, written without the line breaks its writer puts before and after it, since the document writer
-// already leaves a blank line between blocks. A list item puts its blocks on adjacent lines, and there a table without
-// its own line breaks would be read back as text.
-const PlainTable = Table.extend({
+// already leaves a blank line between blocks. A list item puts its blocks on adjacent lines, where a table without its
+// own line breaks would be read back as text or joined to the next quote, so a table anywhere in a list keeps them.
+const TrimmedTable = Table.extend({
   renderMarkdown: (node, helpers, context) => {
     const markdown = renderTableToMarkdown(node, helpers);
-    return LIST_ITEMS.includes(context.parentType) ? markdown : markdown.trim();
+    return context.level > 0 ? markdown : markdown.trim();
   },
 });
 
 const extensions = () => [
   ...starterKit(),
-  PlainTable.configure({ View: ScrollingTableView }),
+  TrimmedTable.configure({ View: ScrollingTableView }),
   TableKit.configure({ table: false }),
   TaskList,
   TaskItem.configure({ nested: true }),
