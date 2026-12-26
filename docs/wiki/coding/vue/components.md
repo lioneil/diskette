@@ -38,7 +38,7 @@ Eleven folders hold the components every feature shares, and every other folder 
 
 - `animations/`: transitions and animations, such as `FadeTransition.vue`.
 - `shells/`: the app's chrome, such as the app bar, the offline banner and page frames.
-- `containers/`: containment, such as boxes, lists, overlays, menus and strips: `Block`, `Flex`, `Grid`, `List`, `Modal`, `Popover`, `DropMenu`, `Chip`, `Toolbar` and `Divider`; see [A text part is a prop, a markup part is a family component](#a-text-part-is-a-prop-a-markup-part-is-a-family-component).
+- `containers/`: containment, such as boxes, lists, overlays, menus and strips: `Block`, `Flex`, `Grid`, `Columns`, `List`, `Modal`, `Popover`, `DropMenu`, `Chip`, `Toolbar` and `Divider`; see [A text part is a prop, a markup part is a family component](#a-text-part-is-a-prop-a-markup-part-is-a-family-component).
 - `controls/`: form inputs and controls, such as `TextField`, `TextArea`, `SearchInput`, `RadioGroup`, `Button`, `ControlLabel` and `ControlGroup`, the `<fieldset>` of a group of controls.
 - `feedback/`: states, alerts, progress and confirmations, such as `EmptyState`, `Banner`, `Badge`, `Toaster`, `ProgressBar` and `ConfirmDialog`.
 - `display/`: data and display, such as `PlainTable` with its parts, `Kbd`, `KeyCombo` and `VisuallyHidden`.
@@ -915,6 +915,8 @@ A class outside the generic folders exists only for the component's own `<style 
 
 `Grid` is CSS Grid only, so there are no `Container`, `Row` or `Column` components, and a child's column span is in the child's own class.
 
+`Columns` is for blocks of unequal height, such as the groups of a long list. It fills each column from the top before the next one starts and keeps every block whole, where `Grid` lines the blocks up in rows and leaves a gap under each short one. It takes fewer columns in a narrow container, so it needs no media query. The reading order goes down each column, so it does not suit blocks that are read across.
+
 <details><summary>Bad</summary>
 
 ```vue
@@ -1282,6 +1284,72 @@ const props = defineProps({
 
 :where(.grid-gap-x-large) {
   gap: var(--space-5);
+}
+</style>
+```
+
+```vue
+<!-- components/containers/Columns.vue -->
+<script setup>
+import { makeLayoutProps } from '@/props/makeLayoutProps.js';
+
+const props = defineProps({
+  ...makeLayoutProps({ gap: 'x-large' }),
+  /** The most columns the children take. */
+  count: { type: Number, default: 2 },
+  /** The narrowest a column gets, as a CSS length; a narrower container takes fewer columns. */
+  minWidth: { type: String, default: '240px' },
+});
+</script>
+
+<template>
+  <component
+    :is="props.tag"
+    :class="['columns', `columns-gap-${props.gap}`]"
+    :style="{ '--columns-count': props.count, '--columns-min-width': props.minWidth }"
+  >
+    <slot />
+  </component>
+</template>
+
+<style scoped>
+:where(.columns) {
+  columns: var(--columns-count) var(--columns-min-width);
+  column-gap: var(--columns-gap);
+}
+
+/* Columns have no row gap, so each child has the space under it, and the last child has none. */
+:where(.columns) > :slotted(*) {
+  break-inside: avoid;
+  margin-block-end: var(--columns-gap);
+}
+
+:where(.columns) > :slotted(:last-child) {
+  margin-block-end: 0;
+}
+
+:where(.columns-gap-none) {
+  --columns-gap: 0px;
+}
+
+:where(.columns-gap-x-small) {
+  --columns-gap: var(--space-1);
+}
+
+:where(.columns-gap-small) {
+  --columns-gap: var(--space-2);
+}
+
+:where(.columns-gap-default) {
+  --columns-gap: var(--space-3);
+}
+
+:where(.columns-gap-large) {
+  --columns-gap: var(--space-4);
+}
+
+:where(.columns-gap-x-large) {
+  --columns-gap: var(--space-5);
 }
 </style>
 ```

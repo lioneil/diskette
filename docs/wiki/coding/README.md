@@ -9,7 +9,7 @@
 
 How Codrasil writes code, one guide per stack, each checked by a linter.
 
-[JavaScript](javascript/README.md) · [TypeScript](https://github.com/codrasil/coding/blob/17fcc51d36c722799ea3e7f4c91e2444dffc13c2/typescript/README.md) · [Vue](vue/README.md) · [C++](https://github.com/codrasil/coding/blob/17fcc51d36c722799ea3e7f4c91e2444dffc13c2/cpp/README.md) · [Godot](https://github.com/codrasil/coding/blob/17fcc51d36c722799ea3e7f4c91e2444dffc13c2/godot/README.md) · [Go](https://github.com/codrasil/coding/blob/17fcc51d36c722799ea3e7f4c91e2444dffc13c2/go/README.md)
+[JavaScript](javascript/README.md) · [TypeScript](https://github.com/codrasil/coding/blob/91563063a41f745081df4a12d877d9af977540a6/typescript/README.md) · [Vue](vue/README.md) · [C++](https://github.com/codrasil/coding/blob/91563063a41f745081df4a12d877d9af977540a6/cpp/README.md) · [Godot](https://github.com/codrasil/coding/blob/91563063a41f745081df4a12d877d9af977540a6/godot/README.md) · [Go](https://github.com/codrasil/coding/blob/91563063a41f745081df4a12d877d9af977540a6/go/README.md)
 
 </div>
 
@@ -20,11 +20,11 @@ How Codrasil writes code, one guide per stack, each checked by a linter.
 | Guide | What it covers | Builds on |
 |---|---|---|
 | [JavaScript](javascript/README.md) | Plain modules, `const` arrow functions, JSDoc on every exported function, and a type check through `checkJs` | |
-| [TypeScript](https://github.com/codrasil/coding/blob/17fcc51d36c722799ea3e7f4c91e2444dffc13c2/typescript/README.md) | What changes in a repo that already uses TypeScript: types in code, no `any`, `enum` or `!`, and `strict` | JavaScript |
+| [TypeScript](https://github.com/codrasil/coding/blob/91563063a41f745081df4a12d877d9af977540a6/typescript/README.md) | What changes in a repo that already uses TypeScript: types in code, no `any`, `enum` or `!`, and `strict` | JavaScript |
 | [Vue](vue/README.md) | Vue 3 and Vite apps: components that only wire, behavior in composables, folders by role, and local lint rules that check all of it | JavaScript |
-| [C++](https://github.com/codrasil/coding/blob/17fcc51d36c722799ea3e7f4c91e2444dffc13c2/cpp/README.md) | C++20 on the C++ Core Guidelines: standard library naming, RAII, exceptions inside and results at the edge, and clang-format and clang-tidy configs | |
-| [Godot](https://github.com/codrasil/coding/blob/17fcc51d36c722799ea3e7f4c91e2444dffc13c2/godot/README.md) | GDScript on Godot's style guide: static typing, composition, call down and signal up, the GDExtension bridge, and gdtoolkit configs | C++ for the bridge page |
-| [Go](https://github.com/codrasil/coding/blob/17fcc51d36c722799ea3e7f4c91e2444dffc13c2/go/README.md) | Go on Effective Go and the Code Review Comments: a domain core apart from its HTTP and command line faces, errors with a kind, pure Go SQLite, and golangci-lint config | |
+| [C++](https://github.com/codrasil/coding/blob/91563063a41f745081df4a12d877d9af977540a6/cpp/README.md) | C++20 on the C++ Core Guidelines: standard library naming, RAII, exceptions inside and results at the edge, and clang-format and clang-tidy configs | |
+| [Godot](https://github.com/codrasil/coding/blob/91563063a41f745081df4a12d877d9af977540a6/godot/README.md) | GDScript on Godot's style guide: static typing, composition, call down and signal up, the GDExtension bridge, and gdtoolkit configs | C++ for the bridge page |
+| [Go](https://github.com/codrasil/coding/blob/91563063a41f745081df4a12d877d9af977540a6/go/README.md) | Go on Effective Go and the Code Review Comments: a domain core apart from its HTTP and command line faces, errors with a kind, pure Go SQLite, and golangci-lint config | |
 
 New code is plain JavaScript checked through JSDoc and a type checker. A repo that already uses TypeScript follows the TypeScript guide on top of the JavaScript one, and a Vue app in TypeScript follows all three.
 

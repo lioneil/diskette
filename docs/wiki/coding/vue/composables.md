@@ -523,7 +523,7 @@ A factory that writes the prop by hand, as in the block below, replaces the whol
 { color: { default: defaults.color } }
 ```
 
-The factory and a component that calls it are in [`props/` holds shared prop declarations](structure.md#props-holds-shared-prop-declarations) and [A family shares its props through a factory](components.md#a-family-shares-its-props-through-a-factory). The TypeScript form is in [A props factory sets its defaults into a typed result](https://github.com/codrasil/coding/blob/17fcc51d36c722799ea3e7f4c91e2444dffc13c2/typescript/vue.md#a-props-factory-sets-its-defaults-into-a-typed-result).
+The factory and a component that calls it are in [`props/` holds shared prop declarations](structure.md#props-holds-shared-prop-declarations) and [A family shares its props through a factory](components.md#a-family-shares-its-props-through-a-factory). The TypeScript form is in [A props factory sets its defaults into a typed result](https://github.com/codrasil/coding/blob/91563063a41f745081df4a12d877d9af977540a6/typescript/vue.md#a-props-factory-sets-its-defaults-into-a-typed-result).
 
 <details><summary>Bad</summary>
 

@@ -14,7 +14,7 @@ src/
   components/
     animations/      transitions and animations
     shells/          app chrome: app bar, offline banner, page frames
-    containers/      containment: Block, Flex, Grid, List, Modal, Popover, DropMenu, Chip, Toolbar, Divider
+    containers/      containment: Block, Flex, Grid, Columns, List, Modal, Popover, DropMenu, Chip, Toolbar, Divider
     controls/        form inputs and controls: TextField, SearchInput, RadioGroup, Button
     feedback/        states, alerts, progress and confirmations: EmptyState, Banner, Badge, Toaster, ConfirmDialog
     display/         data and display: PlainTable with its parts, Kbd, KeyCombo, VisuallyHidden
@@ -174,7 +174,7 @@ The folder comes from the purpose. A component is generic when its props hold no
 
 | Folder | Purpose | Examples |
 |---|---|---|
-| `containers/` | Containment: boxes, lists, overlays, menus and strips | `Block`, `Flex`, `Grid`, `List`, `Modal`, `Popover`, `DropMenu`, `Chip`, `Toolbar`, `Divider` |
+| `containers/` | Containment: boxes, lists, overlays, menus and strips | `Block`, `Flex`, `Grid`, `Columns`, `List`, `Modal`, `Popover`, `DropMenu`, `Chip`, `Toolbar`, `Divider` |
 | `controls/` | Form inputs and controls | `TextField`, `TextArea`, `SearchInput`, `RadioGroup`, `Button`, `ControlLabel` |
 | `feedback/` | States, alerts, progress and confirmations | `EmptyState`, `Banner`, `Badge`, `Toaster`, `ProgressBar`, `ConfirmDialog` |
 | `display/` | Data and display | `PlainTable` with `TableHead`, `TableBody`, `TableFoot`, `TableRow` and `TableCell`, `Kbd`, `KeyCombo`, `VisuallyHidden` |
@@ -436,7 +436,7 @@ import SettingsTrigger from '@/components/settings/SettingsTrigger.vue';
 ### `composables/` holds every composable
 **Priority:** Essential · **Enforced by:** `local/folder-structure`, `local/composable-shape`
 
-`composables/` has one composable per file, named `useX.js` (`useX.ts` in a [TypeScript project](https://github.com/codrasil/coding/blob/17fcc51d36c722799ea3e7f4c91e2444dffc13c2/typescript/README.md)) and exporting `useX`. Logic that is not a component, a directive or an API call is a composable. See [Composables](composables.md).
+`composables/` has one composable per file, named `useX.js` (`useX.ts` in a [TypeScript project](https://github.com/codrasil/coding/blob/91563063a41f745081df4a12d877d9af977540a6/typescript/README.md)) and exporting `useX`. Logic that is not a component, a directive or an API call is a composable. See [Composables](composables.md).
 
 <details><summary>Bad</summary>
 
@@ -642,7 +642,7 @@ import { makeGapProps } from '@/props/makeGapProps.js';
 import { makeTagProps } from '@/props/makeTagProps.js';
 
 /**
- * The family factory of `Flex`, `Grid` and `List`, made of `makeTagProps` and `makeGapProps`. It passes `defaults` to
+ * The family factory of `Flex`, `Grid`, `Columns` and `List`, made of `makeTagProps` and `makeGapProps`. It passes `defaults` to
  * both, and a component spreads the result into `defineProps` and writes its own props after it.
  *
  * @param {{ tag?: string, gap?: import('@/props/makeGapProps.js').Gap }} [defaults] - The defaults a component sets, by prop name.

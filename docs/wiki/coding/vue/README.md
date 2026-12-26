@@ -17,7 +17,7 @@ How Codrasil writes Vue 3 and Vite apps: components that only wire, behavior in 
 
 ---
 
-The [JavaScript guide](../javascript/README.md) is the base standard: this guide adds what Vue needs and leaves the language rules to it. A project written in TypeScript also follows the [TypeScript guide](https://github.com/codrasil/coding/blob/17fcc51d36c722799ea3e7f4c91e2444dffc13c2/typescript/README.md).
+The [JavaScript guide](../javascript/README.md) is the base standard: this guide adds what Vue needs and leaves the language rules to it. A project written in TypeScript also follows the [TypeScript guide](https://github.com/codrasil/coding/blob/91563063a41f745081df4a12d877d9af977540a6/typescript/README.md).
 
 ## The Idea
 
@@ -106,7 +106,7 @@ src/
     animations/      transitions and animations
     shells/          app chrome: app bar, banners, scrims, page frames
     controls/        form controls, buttons, menus
-    containers/      the layout primitives (Block, Flex, Grid, table family, List) and generic families: cards, tabs, dialogs
+    containers/      the layout primitives (Block, Flex, Grid, Columns, table family, List) and generic families: cards, tabs, dialogs
     icons/           one SFC per icon, painted with currentColor
     illustrations/   one SFC per two-tone illustration
     renderless/      a composable wrapped around a slot
