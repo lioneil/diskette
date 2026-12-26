@@ -71,7 +71,8 @@ func (s *Server) SetNewerVersion(newer func() string) { s.newerVersion = newer }
 // New builds the server for svc, serving the SPA from assets.
 func New(svc *domain.Service, assets fs.FS) *Server {
 	s := &Server{svc: svc, assets: assets, mux: http.NewServeMux(), subs: map[chan api.Event]bool{}, agents: map[string]*mcp.Server{}}
-	s.mcpHandler = mcp.NewStreamableHTTPHandler(agentFor, &mcp.StreamableHTTPOptions{Stateless: true, JSONResponse: true})
+	// ticket_attach takes an image in base64, and one of the largest size is past the SDK's limit of 4 MiB.
+	s.mcpHandler = mcp.NewStreamableHTTPHandler(agentFor, &mcp.StreamableHTTPOptions{Stateless: true, JSONResponse: true, MaxRequestBodyBytes: 14 << 20})
 	s.mux.HandleFunc("/mcp", s.serveMCP)
 	s.mux.HandleFunc("GET /api/v1/meta", s.meta)
 	s.mux.HandleFunc("GET /api/v1/tickets", s.tickets)
@@ -86,6 +87,8 @@ func New(svc *domain.Service, assets fs.FS) *Server {
 	s.mux.HandleFunc("POST /api/v1/tickets/{code}/comments", s.comment)
 	s.mux.HandleFunc("PATCH /api/v1/tickets/{code}/comments/{id}", s.editComment)
 	s.mux.HandleFunc("DELETE /api/v1/tickets/{code}/comments/{id}", s.removeComment)
+	s.mux.HandleFunc("POST /api/v1/tickets/{code}/images", s.addImage)
+	s.mux.HandleFunc("DELETE /api/v1/tickets/{code}/images/{name}", s.removeImage)
 	s.mux.HandleFunc("GET /api/v1/sprints", s.sprints)
 	s.mux.HandleFunc("GET /api/v1/sprints/{code}", s.sprint)
 	s.mux.HandleFunc("POST /api/v1/sprints", s.newSprint)

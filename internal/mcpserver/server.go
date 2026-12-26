@@ -21,14 +21,15 @@ const instructions = "Diskette keeps this project's tickets as Markdown files in
 
 // New builds the MCP server for svc, which acts as the agent's handle. Every call holds mu, the lock that guards svc,
 // so a server that shares svc with the web board shares its lock too. version is the diskette version the server
-// reports to its client.
-func New(svc *domain.Service, mu sync.Locker, version string) *mcp.Server {
+// reports to its client. localFiles lets ticket_attach read a file of this machine by its path, which only a client
+// that already runs on this machine may ask for.
+func New(svc *domain.Service, mu sync.Locker, version string, localFiles bool) *mcp.Server {
 	text := instructions
 	if me, err := svc.Me(); err == nil {
 		text += " You act as " + me.Handle + ", and assignee=me in ticket_search means you."
 	}
 	s := mcp.NewServer(&mcp.Implementation{Name: "diskette", Version: version}, &mcp.ServerOptions{Instructions: text})
-	h := &handlers{svc: svc, mu: mu}
+	h := &handlers{svc: svc, mu: mu, localFiles: localFiles}
 	read := &mcp.ToolAnnotations{ReadOnlyHint: true}
 	mcp.AddTool(s, &mcp.Tool{Name: "ticket_search", Description: "List the tickets matching a query, without their bodies.", Annotations: read}, h.ticketSearch)
 	mcp.AddTool(s, &mcp.Tool{Name: "ticket_get", Description: "Read a ticket with its body, links, documents and comments, and the hash ticket_update needs.", Annotations: read}, h.ticketGet)
@@ -47,6 +48,7 @@ func New(svc *domain.Service, mu sync.Locker, version string) *mcp.Server {
 	mcp.AddTool(s, &mcp.Tool{Name: "comment_delete", Description: "Remove a comment you wrote."}, h.commentDelete)
 	mcp.AddTool(s, &mcp.Tool{Name: "ticket_link", Description: "Record that a ticket blocks, relates to or duplicates another, or remove that link, and return the ticket's links."}, h.ticketLink)
 	mcp.AddTool(s, &mcp.Tool{Name: "doc_write", Description: "Write one of a ticket's documents, such as its spec or plan. Replacing one needs the hash doc_get returned; a new one needs none."}, h.docWrite)
+	mcp.AddTool(s, &mcp.Tool{Name: "ticket_attach", Description: "Add an image to a ticket's folder. Send its bytes in base64 as data with a name, or, when this server runs over stdio, its path as file. Put the markdown it returns in a ticket and the comment_markdown in a comment."}, h.ticketAttach)
 	mcp.AddTool(s, &mcp.Tool{Name: "sprint_add", Description: "Put tickets in a sprint. An epic cannot join a sprint: put its tickets in it instead."}, h.sprintAdd)
 	mcp.AddTool(s, &mcp.Tool{Name: "sprint_remove", Description: "Take tickets out of their sprint."}, h.sprintRemove)
 	mcp.AddTool(s, &mcp.Tool{Name: "sprint_new", Description: "Plan a sprint, numbered after the highest one."}, h.sprintNew)
@@ -60,8 +62,9 @@ func New(svc *domain.Service, mu sync.Locker, version string) *mcp.Server {
 }
 
 type handlers struct {
-	svc *domain.Service
-	mu  sync.Locker
+	svc        *domain.Service
+	mu         sync.Locker
+	localFiles bool
 }
 
 // call runs fn holding the lock, after refreshing the index so a change made in an editor or by the CLI is seen. The

@@ -66,7 +66,7 @@ func (s *Server) agent(handle string) (*mcp.Server, error) {
 	if err != nil {
 		return nil, err
 	}
-	agent := mcpserver.New(acting, &s.mu, s.version)
+	agent := mcpserver.New(acting, &s.mu, s.version, false)
 	s.agents[handle] = agent
 	return agent, nil
 }

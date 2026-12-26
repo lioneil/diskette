@@ -62,6 +62,17 @@ func TestAttachRefusesWhatIsNotAnImage(t *testing.T) {
 			t.Errorf("%.20q: %v", c.data, err)
 		}
 	}
+	for _, c := range []struct {
+		data    []byte
+		message string
+	}{
+		{[]byte("%PDF-1.7\n"), "the file is not an image Diskette can show"},
+		{make([]byte, MaxImage+1), "the file is over 10 MB"},
+	} {
+		if _, err := s.Attach(code, "", c.data); err == nil || fail.As(err).Message != c.message {
+			t.Errorf("no name: %v, want %s", err, c.message)
+		}
+	}
 	if _, err := os.Stat(filepath.Join(folder, "images")); !os.IsNotExist(err) {
 		t.Errorf("images folder: %v", err)
 	}

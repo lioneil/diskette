@@ -35,12 +35,17 @@ func (s *Service) Attach(code, name string, data []byte) (api.Image, error) {
 	var out api.Image
 	// Only the last segment counts, so that a name cannot choose a folder. A sender on Windows separates with \.
 	name = name[strings.LastIndexAny(name, `/\`)+1:]
+	// A refusal starts with the name, so a file sent without one is called "the file".
+	subject := name
+	if subject == "" {
+		subject = "the file"
+	}
 	if len(data) > MaxImage {
-		return out, fail.New(fail.Validation, name+" is over 10 MB", "an image can be up to 10 MB")
+		return out, fail.New(fail.Validation, subject+" is over 10 MB", "an image can be up to 10 MB")
 	}
 	ext := imageExtension(data)
 	if ext == "" {
-		return out, fail.New(fail.Validation, name+" is not an image Diskette can show", "use a PNG, JPEG, GIF, WebP or SVG image")
+		return out, fail.New(fail.Validation, subject+" is not an image Diskette can show", "use a PNG, JPEG, GIF, WebP or SVG image")
 	}
 	err := s.mutate(func() error {
 		t, err := s.Get(code)
