@@ -2,7 +2,7 @@ import { Editor, Extension, Mark, Node } from '@tiptap/core';
 import StarterKit from '@tiptap/starter-kit';
 import Bold from '@tiptap/extension-bold';
 import Italic from '@tiptap/extension-italic';
-import { TableKit, TableView } from '@tiptap/extension-table';
+import { Table, TableKit, TableView, renderTableToMarkdown } from '@tiptap/extension-table';
 import { TaskItem, TaskList } from '@tiptap/extension-list';
 import { Markdown } from '@tiptap/markdown';
 import { useHints } from '@/composables/useHints.js';
@@ -149,9 +149,22 @@ const ScrollingTableView = /** @type {typeof TableView} */ (
   )
 );
 
+const LIST_ITEMS = ['listItem', 'taskItem'];
+
+// Tiptap's table, written without the line breaks its writer puts before and after it, since the document writer
+// already leaves a blank line between blocks. A list item puts its blocks on adjacent lines, and there a table without
+// its own line breaks would be read back as text.
+const PlainTable = Table.extend({
+  renderMarkdown: (node, helpers, context) => {
+    const markdown = renderTableToMarkdown(node, helpers);
+    return LIST_ITEMS.includes(context.parentType) ? markdown : markdown.trim();
+  },
+});
+
 const extensions = () => [
   ...starterKit(),
-  TableKit.configure({ table: { View: ScrollingTableView } }),
+  PlainTable.configure({ View: ScrollingTableView }),
+  TableKit.configure({ table: false }),
   TaskList,
   TaskItem.configure({ nested: true }),
   Hint,
