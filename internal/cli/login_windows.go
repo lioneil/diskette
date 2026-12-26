@@ -22,8 +22,8 @@ func loginPath() (string, error) {
 	return runKeyDoc, nil
 }
 
-// loginOn writes the entry that runs exe with tray --foreground at login, replacing any entry there, and removes the approval value
-// so an entry switched off in Task Manager runs again.
+// loginOn writes the entry that runs exe with tray --foreground at login, replacing any entry there, and removes the
+// approval value so an entry switched off in Task Manager runs again.
 func loginOn(exe string) error {
 	k, _, err := registry.CreateKey(registry.CURRENT_USER, runKey, registry.SET_VALUE)
 	if err != nil {

@@ -239,7 +239,12 @@ func startTrayProcess(exe, dir string, args ...string) (*exec.Cmd, error) {
 	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		return nil, err
 	}
-	log, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0o600)
+	// Two trays started at the same moment write to one log, so each appends. On Windows a file opened with both O_TRUNC
+	// and O_APPEND does not append, so the log is emptied first.
+	if err := os.WriteFile(path, nil, 0o600); err != nil {
+		return nil, err
+	}
+	log, err := os.OpenFile(path, os.O_WRONLY|os.O_APPEND, 0o600)
 	if err != nil {
 		return nil, err
 	}
@@ -403,9 +408,9 @@ func alreadyServedAt(path string) (string, bool) {
 	return "", false
 }
 
-// startFailure is the error up returns when the board did not start: the last error and hint serve wrote to the log, or
-// reason with a pointer to the log when it wrote none. A hint that tells the user to run diskette serve names diskette
-// up instead, since up is what they ran.
+// startFailure is the error for a board or a tray that did not start in the background: the last error and hint it wrote
+// to the log at path, or reason with a pointer to the log when it wrote none. A hint that tells the user to run diskette
+// serve names diskette up instead, since up is what they ran.
 func startFailure(path, reason string) error {
 	data, _ := os.ReadFile(path)
 	message, hint := "", ""
