@@ -6,7 +6,9 @@ reporter: lioneil
 labels: [v1, web]
 points: 3
 created: 2026-12-26T11:35:13+08:00
-updated: 2026-12-26T11:35:13+08:00
+updated: 2026-12-26T14:47:58+08:00
+sprint: SPRINT-0012
+rank: 21914
 ---
 
 ### Goal
@@ -78,6 +80,7 @@ The Commands page of the wiki guide and `diskette list --help` name the new term
 ### Out of Scope
 
 - Reminders and notifications.
+- Sorting the board by due date.
 - Start dates and a calendar or timeline view.
 
 ### Additional information
@@ -85,4 +88,5 @@ The Commands page of the wiki guide and `diskette list --help` name the new term
 - Source: the user's list for v1.0.0 and after, 2026-12-26.
 - Design: a mockup is approved before the UI is built.
 - Related: none.
-- Open questions: whether a ticket in the last column still shows its date, and whether the board can sort by it.
+- Decided 2026-12-26: a ticket in the last column shows its date without a warning color.
+- Open questions: none.

@@ -6,7 +6,9 @@ reporter: lioneil
 labels: [v1, web]
 points: 5
 created: 2026-12-26T11:35:07+08:00
-updated: 2026-12-26T11:35:07+08:00
+updated: 2026-12-26T14:47:58+08:00
+sprint: SPRINT-0012
+rank: 21672
 ---
 
 ### Goal
@@ -86,4 +88,5 @@ The Ticket files page of the wiki guide says where the images are, and the Comma
 - Source: the user's list for v1.0.0 and after, 2026-12-26.
 - Design: a mockup is approved before the UI is built.
 - Related: DEV-0035 (comments from the board, built first), DEV-0194.
-- Open questions: the size limit; whether an image that no text names any more is reported by `check`; and whether an SVG is accepted, since it can hold script.
+- Decided 2026-12-26: PNG, JPEG, GIF, WebP and SVG are accepted, up to 10 MB each, and `check` does not report an image that no text names any more. An SVG can hold script: the headers that `file` in `internal/httpserver/files.go` sends keep one opened on its own from running it with the board's origin.
+- Open questions: none.

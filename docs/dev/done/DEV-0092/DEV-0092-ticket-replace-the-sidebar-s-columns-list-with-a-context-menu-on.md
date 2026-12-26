@@ -7,7 +7,7 @@ points: 3
 created: 2026-11-03T08:38:48+08:00
 updated: 2026-12-22T13:33:26+08:00
 links: {blocks: [DEV-0182], relates: [DEV-0037, DEV-0057]}
-rank: 21422
+rank: 22075
 sprint: SPRINT-0010
 resolved: 2026-12-22T13:33:26+08:00
 ---

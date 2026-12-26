@@ -8,7 +8,7 @@ points: 3
 created: 2026-11-06T08:08:16+08:00
 updated: 2026-12-08T09:19:45+08:00
 links: {relates: [DEV-0131]}
-rank: 21429
+rank: 22236
 ---
 
 Each sprint and the Backlog on the Planning page shows one page of rows at a time, so a long group can be paged like a standard index page. Requested by the user on 2026-11-06 and split from DEV-0130, which brings filters and sorting first.

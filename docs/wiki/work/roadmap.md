@@ -12,12 +12,15 @@ The wiki on the board and through the CLI, the API and MCP, a tray that runs in 
 
 ## v0.4.0: working on tickets
 
-- DEV-0035: write, reply to, edit and delete comments from the board
+- DEV-0035: write, edit and delete comments from the board
 - DEV-0280: paste, drop or upload images into a ticket. It comes after the comments, so both editors get it.
-- DEV-0034: ticket history. The format of its log has to merge cleanly in git.
+- DEV-0034: record each ticket's edits and moves. The format of its log has to merge cleanly in git.
+- DEV-0287: show that history in the drawer, the CLI, the API and MCP
 - DEV-0281: due dates on cards
 - DEV-0229: drag several cards at once
 - DEV-0093: Settings with a sidebar of categories
+
+DEV-0288 is the release.
 
 ## v0.5.0: editing the wiki
 

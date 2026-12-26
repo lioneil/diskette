@@ -8,7 +8,7 @@ points: 3
 parent: DEV-0069
 created: 2026-11-26T19:44:39+08:00
 updated: 2026-12-14T15:40:25+08:00
-rank: 21402
+rank: 21511
 links: {blocks: [DEV-0230]}
 sprint: SPRINT-0009
 resolved: 2026-12-14T15:40:25+08:00

@@ -5,10 +5,11 @@ priority: Medium
 reporter: lioneil
 points: 5
 created: 2026-11-03T10:18:40+08:00
-updated: 2026-12-26T11:35:44+08:00
+updated: 2026-12-26T14:47:45+08:00
 links: {relates: [DEV-0057]}
-rank: 21415
+rank: 21994
 labels: [v1]
+sprint: SPRINT-0012
 ---
 
 Revamp the Settings UI with a sidebar of topics: Appearance, Board and This board today, each a category that shows its own settings beside the list, so Settings stays easy to scan as more settings are added.
@@ -38,7 +39,7 @@ As someone changing how the board works for me, I want Settings to list its cate
 
 #### Settings entry
 
-This ticket reshapes Settings itself. No new setting is added; the existing ones move into their categories unchanged: Theme under Appearance, Done column under Board, the project details under This board. Whether the chosen category is remembered between openings is decided at design time; by default it is not.
+This ticket reshapes Settings itself. No new setting is added; the existing ones move into their categories unchanged: Theme under Appearance, Done column under Board, the project details under This board. The chosen category is not remembered: Settings always opens on the first one, unless a category is named when opening it.
 
 #### Keyboard shortcut
 

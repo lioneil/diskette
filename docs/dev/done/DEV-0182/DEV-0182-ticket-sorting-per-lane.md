@@ -7,7 +7,7 @@ points: 5
 created: 2026-11-20T22:53:36+08:00
 updated: 2026-12-22T14:25:34+08:00
 links: {relates: [DEV-0037]}
-rank: 21425
+rank: 22155
 sprint: SPRINT-0010
 resolved: 2026-12-22T14:25:34+08:00
 ---
