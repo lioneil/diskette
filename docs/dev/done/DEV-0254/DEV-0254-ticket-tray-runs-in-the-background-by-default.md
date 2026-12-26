@@ -5,10 +5,11 @@ priority: Medium
 reporter: lioneil
 points: 2
 created: 2026-12-16T19:40:15+08:00
-updated: 2026-12-26T09:32:04+08:00
+updated: 2026-12-26T10:56:02+08:00
 sprint: SPRINT-0011
 rank: 19564
 assignee: lioneil
+resolved: 2026-12-26T10:56:02+08:00
 ---
 
 ### Goal

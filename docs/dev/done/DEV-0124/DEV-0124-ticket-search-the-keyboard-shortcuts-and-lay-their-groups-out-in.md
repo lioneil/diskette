@@ -7,9 +7,10 @@ reporter: lioneil
 labels: [web]
 points: 5
 created: 2026-11-05T17:13:10+08:00
-updated: 2026-12-26T10:09:53+08:00
+updated: 2026-12-26T10:56:01+08:00
 rank: 19976
 sprint: SPRINT-0011
+resolved: 2026-12-26T10:56:01+08:00
 ---
 
 The Keyboard shortcuts dialog gets a search field that filters the list as the user types, a wider dialog, and its groups in CSS columns, so the whole list fits on one screen and a shortcut is found by name. Requested by the user on 2026-11-05 during DEV-0105, which gives the dialog its flush header.
