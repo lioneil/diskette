@@ -10,7 +10,7 @@ The Comments section of the ticket drawer gets an editor to write a comment, and
 - **Only the author may edit or delete a comment.** The domain checks it, so every way in refuses it the same way. The author is the handle `diskette whoami` prints.
 - **An edit needs the hash of the comment's file, and a delete does not.** An edit can overwrite text its writer has not seen. A delete is of the reader's own comment, after a confirm, and its result does not depend on the text. The CLI's edit takes the text as the whole new comment and reads the file inside the same lock, so it takes no hash either.
 - **A deleted comment leaves no trace on the ticket.** Git holds the file's history.
-- **Comments are flat on the board.** It offers no Reply. Replies written with `--reply-to` or `reply_to` show as they do today.
+- **Comments are flat everywhere.** Diskette has no replies: `--reply-to` and `reply_to` are removed from the CLI, MCP and the API, and naming a person as `@handle` is how a comment answers someone. The user decided it on 2026-12-27. A comment file that an earlier version wrote with a `reply_to` line stays valid, and the line is ignored.
 
 ## User Stories
 
@@ -49,7 +49,7 @@ The Comments section of the ticket drawer gets an editor to write a comment, and
 
 - AC-9: Each comment by `meta.me` shall show Edit and Delete under its text, and no other comment shall. (US-2, US-3, US-5)
 - AC-10: When the user presses Edit, the board shall open the editor in the comment's place with its Markdown. (US-2)
-- AC-11: When an edit is saved, the comment's file shall hold the new text and an `edited` time, with its `author`, `created` and `reply_to` unchanged. (US-2, US-6)
+- AC-11: When an edit is saved, the comment's file shall hold the new text and an `edited` time, with every other line of its front matter unchanged. (US-2, US-6)
 - AC-12: While a comment has an `edited` time, the board shall show "edited" after its time, with the exact time as its title. (US-2)
 - AC-13: When an edit is saved, the focus shall return to that comment's Edit. (US-2)
 - AC-14: When a saved edit has the same text as the file, the domain shall write nothing. (US-2, US-6)
@@ -63,7 +63,7 @@ The Comments section of the ticket drawer gets an editor to write a comment, and
 - AC-19: When the user confirms, the comment's file shall be removed. (US-3, US-6)
 - AC-20: When the last comment of a ticket is deleted, its empty `comments` folder shall be removed. (US-3)
 - AC-21: When a comment is deleted, the focus shall go to the Edit of the next comment by `meta.me`, or to Add a comment when there is none. (US-3)
-- AC-22: When a comment with replies is deleted, each reply shall show as a comment of its own. (US-3)
+- AC-22: The board and `diskette show` shall list every comment at one level, a comment whose file has a `reply_to` line included. (US-1, US-6)
 
 ### Rules shared by the board, the CLI, MCP and the API
 
@@ -103,7 +103,7 @@ The Comments section of the ticket drawer gets an editor to write a comment, and
 ### API
 
 ```
-POST   /api/v1/tickets/{code}/comments        {text, reply_to?}         201 comment
+POST   /api/v1/tickets/{code}/comments        {text}                    201 comment
 PATCH  /api/v1/tickets/{code}/comments/{id}   {text, expected_hash}     200 comment
 DELETE /api/v1/tickets/{code}/comments/{id}                             204
 ```
@@ -175,8 +175,8 @@ The domain rules are critical, because they guard other people's words and remov
 
 ### VP-3: Delete a comment (covers AC-18 to AC-22, AC-29, AC-39)
 
-- **Preconditions:** a ticket with one comment, and one with a comment that has replies.
-- **Expectations:** the board and the CLI ask first, the file goes away, and the replies stay.
+- **Preconditions:** a ticket with one comment, and one with several, one of them with a `reply_to` line in its file.
+- **Expectations:** the board and the CLI ask first, the file goes away, and the other comments stay, all at one level.
 - **Verified when:** the files on disk, the list and the focused element match.
 
 ### VP-4: One set of rules (covers AC-11, AC-14, AC-15, AC-23 to AC-31)
@@ -207,3 +207,4 @@ The domain rules are critical, because they guard other people's words and remov
 - 2026-12-27, review: the Copy table gains the question for leaving a new comment and an edit.
 - 2026-12-27, verification: AC-41 changed from "a key pressed in the drawer shall change nothing on the ticket" to "a letter typed on the page shall do nothing". Letters typed after a lost connection could still open New ticket and fill in its title.
 - 2026-12-27, verification: AC-43 added. After a refused save by mouse the focus was on the page, where the next letter ran a shortcut.
+- 2026-12-27, review: AC-22 changed from "When a comment with replies is deleted, each reply shall show as a comment of its own" to one level for every comment, and AC-11 no longer names `reply_to`. The user removed replies from Diskette, because flat comments with `@handle` are enough.

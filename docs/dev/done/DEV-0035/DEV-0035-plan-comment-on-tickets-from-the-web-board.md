@@ -23,7 +23,7 @@
 - Modify: `internal/httpserver/server.go` (three routes) and `internal/httpserver/writes.go` (three handlers).
   - Reuse: `decodeBody`, `needHash` and `write`. `write` takes the code of the file a conflict is about and reads it with `ticketFile`; it needs a way to read a comment's file in its place.
   - Shared defaults: every caller of `write` keeps its result.
-- Modify: `internal/cli/comment.go`: subcommands `edit` and `delete`; the parent keeps its own `RunE` and `--reply-to`.
+- Modify: `internal/cli/comment.go`: subcommands `edit` and `delete`; the parent keeps its own `RunE` and loses `--reply-to`.
   - Reuse: `delete.go` for the question, `--yes`, `--json` needing `--yes`, and `kept` and `deleted` lines; the stdin reading of `commentCmd`, moved into one helper.
 - Modify: `internal/cli/show.go`, `writeComments`: `edited` after the created time.
 - Modify: `internal/mcpserver/server.go` and `tools.go`: `comment_edit` and `comment_delete`, and the `instructions` text. `server_test.go:244` lists the tools and gets the two names.
@@ -103,7 +103,7 @@ func (s *Service) DeleteComment(code, id string) error
   ```
 
   A comment file that does not parse, or has no author, is refused as `comment <id> names no author`. A text equal to the file's writes nothing and returns the comment. Otherwise the text and `edited` (RFC 3339, whole seconds) are set on the document that was read, so every other key stays. `DeleteComment` removes the file and then the `comments` folder when nothing is left in it.
-- [x] **Step 2: Test it** in `domain_test.go`, with a second member and a comment by each: another author is refused for both functions and the file's bytes stay the same; an edit keeps `author`, `created` and `reply_to` and sets `edited`; the old hash is then a conflict; `../../x` is not found; the delete of the last comment removes the folder. Break the author check and the hash check in turn and see the test fail.
+- [x] **Step 2: Test it** in `domain_test.go`, with a second member and a comment by each: another author is refused for both functions and the file's bytes stay the same; an edit keeps `author` and `created` and sets `edited`; the old hash is then a conflict; `../../x` is not found; the delete of the last comment removes the folder. Break the author check and the hash check in turn and see the test fail.
 - [x] **Step 3: Commit.** `feat: edit and delete comments in the domain`
 
 ### Task 2: the CLI, MCP, the API and the guide
@@ -116,7 +116,7 @@ func (s *Service) DeleteComment(code, id string) error
 **Interfaces:**
 
 ```
-POST   /api/v1/tickets/{code}/comments        {text, reply_to?}         201 comment
+POST   /api/v1/tickets/{code}/comments        {text}                    201 comment
 PATCH  /api/v1/tickets/{code}/comments/{id}   {text, expected_hash}     200 comment, 428 with no hash, 409 with hash and content
 DELETE /api/v1/tickets/{code}/comments/{id}                             204
 
@@ -283,7 +283,7 @@ TicketComments
    ```
 
 10. Press Save. Expect "This comment changed since you started editing", with Copy mine, Take theirs and Keep mine. Press Take theirs, and expect "Changed in the terminal."
-11. Press Delete under "Let's use the spinner.", which has a reply by `sam`. Expect "Delete this comment?" Press Delete, and expect the reply as a comment of its own.
+11. Press Delete under "Let's use the spinner.", and expect "Delete this comment?" Press Delete, and expect the other comments to stay.
 12. Try to change a comment by `sam`. Run `dk show INK-0001`, and put an ID that ends in `-sam` in place of `ID`. Expect a refusal with "was written by sam":
 
     ```

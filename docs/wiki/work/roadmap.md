@@ -29,6 +29,7 @@ DEV-0278 is the release, published on 2026-12-27.
 
 - DEV-0035: write, edit and delete comments from the board
 - DEV-0280: paste, drop or upload images into a ticket. It comes after the comments, so both editors get it.
+- DEV-0289: mention a teammate from a dropdown after `@`. It comes right after the images.
 - DEV-0034: record each ticket's edits and moves. The format of its log has to merge cleanly in git.
 - DEV-0287: show that history in the drawer, the CLI, the API and MCP
 - DEV-0281: due dates on cards

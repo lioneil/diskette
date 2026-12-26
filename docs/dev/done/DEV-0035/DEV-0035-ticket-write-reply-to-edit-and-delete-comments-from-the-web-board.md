@@ -5,12 +5,13 @@ priority: Medium
 assignee: lioneil
 reporter: lioneil
 created: 2026-10-29T23:43:10+08:00
-updated: 2026-12-27T02:45:31+08:00
+updated: 2026-12-27T03:54:11+08:00
 rank: 21591
 labels: [v1, web]
 points: 8
 links: {blocks: [DEV-0280, DEV-0289]}
 sprint: SPRINT-0012
+resolved: 2026-12-27T03:54:11+08:00
 ---
 
 ### Goal
@@ -90,7 +91,7 @@ The `--help` text of the new commands, and the Commands, AI agents and Ticket fi
 
 ### Out of Scope
 
-- Replies from the board: comments there are flat. `diskette comment --reply-to` and the `reply_to` field of `ticket_comment` stay as they are, and a reply whose comment is deleted shows as a comment of its own.
+- Replies: comments are flat, and this ticket removes `diskette comment --reply-to` and the `reply_to` field of `ticket_comment` and the API. A `reply_to` line in an older comment file is ignored.
 - An edit's earlier text.
 - Reactions, comment notifications, attachments (images are DEV-0280), and a list of teammates to pick from after `@` (DEV-0289).
 
