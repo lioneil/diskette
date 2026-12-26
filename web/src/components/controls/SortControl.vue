@@ -12,7 +12,8 @@ import { makeDisabledProps } from '@/props/makeDisabledProps.js';
 
 /**
  * The sort button and its menu. The parent owns the choices; a pick or a step from the closed button is passed up.
- * `disabled` disables the button, and the menu cannot open.
+ * `disabled` disables the button, and the menu cannot open. Other attributes go to the button, so an `aria-label`
+ * replaces the name its text and direction give it.
  */
 defineProps({
   ...makeItemsProps({
@@ -28,6 +29,10 @@ defineProps({
   direction: { type: String, default: undefined, validator: (v) => v === 'asc' || v === 'desc' },
   /** What a screen reader hears before a choice stepped from the closed button. */
   name: { type: String, default: 'Sort by' },
+  /** Keeps the text on the button at phone width, where it otherwise shows the icon alone. */
+  persistentText: { type: Boolean, default: false },
+  /** The button's size, as `Button` takes it. */
+  size: { type: /** @type {import('vue').PropType<'x-small' | 'small'>} */ (String), default: 'small' },
 });
 
 /**
@@ -39,6 +44,7 @@ defineProps({
  * @type {{(e: 'pick', key: string): void; (e: 'step', key: string): void}}
  */
 const emit = defineEmits(['pick', 'step']);
+defineOptions({ inheritAttrs: false });
 
 const isPhone = useMediaQuery('(max-width: 760px)');
 </script>
@@ -58,15 +64,16 @@ const isPhone = useMediaQuery('(max-width: 760px)');
       <Button
         :aria-expanded="open"
         :aria-label="direction ? `Sort by ${text}, ${direction === 'asc' ? 'ascending' : 'descending'}` : undefined"
+        :class="`sort-control-button sort-control-button-${size}`"
         :disabled="disabled"
+        :size="size"
         aria-haspopup="menu"
-        class="sort-control-button"
-        size="small"
+        v-bind="$attrs"
         @click="toggle"
         @keydown="keys"
       >
         <IconArrowUpDown class="sort-control-icon" size="default" />
-        <template v-if="!isPhone">{{ text }}</template>
+        <template v-if="!isPhone || persistentText">{{ text }}</template>
         <VisuallyHidden v-else>{{ text }}</VisuallyHidden>
         <component
           :is="direction === 'asc' ? IconArrowUp : IconArrowDown"
@@ -84,6 +91,10 @@ const isPhone = useMediaQuery('(max-width: 760px)');
 .sort-control-button {
   flex-shrink: 0;
 }
+/* As tall as a button with an 18px icon, such as Add beside it in a section's header */
+.sort-control-button-x-small {
+  min-height: 28px;
+}
 .sort-control-button[aria-expanded='true'] {
   background: var(--hover);
   color: var(--text);
@@ -94,7 +105,7 @@ const isPhone = useMediaQuery('(max-width: 760px)');
 }
 
 @media (max-width: 760px) {
-  .sort-control-button {
+  .sort-control-button-small {
     min-height: 36px;
   }
 }

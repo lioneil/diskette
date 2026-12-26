@@ -5,9 +5,10 @@ priority: Medium
 reporter: lioneil
 points: 3
 created: 2026-12-14T15:44:26+08:00
-updated: 2026-12-24T01:31:57+08:00
+updated: 2026-12-26T09:58:29+08:00
 rank: 19873
 sprint: SPRINT-0011
+assignee: lioneil
 ---
 
 ### Goal
@@ -48,7 +49,7 @@ The button's accessible name gives the current order, for example "Sort comments
 
 - `CommentSorter.vue` in `web/src/components/ticket/` wraps `SortControl.vue` with the two choices, and is placed in the `#actions` slot of the Comments `SectionHeader` in `ItemDetail.vue`, the slot the Documents section uses for its button.
 - A `useCommentOrder` composable holds the stored choice, and `useCommentThreads` takes the order as an argument, newest first by default.
-- A static mockup of the Comments section header with the sorter, in both themes and at 390 px, is approved before the build.
+- No static mockup: the user reviews the built sorter in its pull request.
 
 #### Responsive layout
 
@@ -92,6 +93,6 @@ None: no `--help`, README or wiki page describes the drawer's comments.
 ### Additional information
 
 - Source: the user's request in chat on 2026-12-14, made together with the change that lists comments newest first by default.
-- Design: a static mockup, made and approved before the build.
+- Design: no mockup. On 2026-12-26 the user asked for the build and reviews the result in the pull request.
 - Related: DEV-0035 (write, reply to, edit and delete comments from the web board).
 - Open questions: none.
