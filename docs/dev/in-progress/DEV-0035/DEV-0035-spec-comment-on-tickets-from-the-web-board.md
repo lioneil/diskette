@@ -85,6 +85,8 @@ The Comments section of the ticket drawer gets an editor to write a comment, and
 - AC-35: When a comment is posted, saved or deleted, the board shall announce it. (US-1, US-2, US-3)
 - AC-36: The Keyboard shortcuts modal shall list the keys that post or save, and the key that cancels, while writing. (US-1)
 - AC-37: At 390 px the editor's toolbar and buttons shall stay in the drawer with no sideways page scroll. (US-1)
+- AC-39: If a delete fails, then the comment shall stay and a toast shall show the server's reason. (US-3)
+- AC-40: While the board has lost its server, an open comment or description edit shall keep its text, and the drawer shall show it again once the server is back. (US-4)
 - AC-38: The description's editor shall look and behave as it does today. (US-1)
 
 ## Design
@@ -153,11 +155,11 @@ The domain rules are critical, because they guard other people's words and remov
 
 ## Verification Plan
 
-### VP-1: Write a comment (covers AC-1 to AC-8, AC-35)
+### VP-1: Write a comment (covers AC-1 to AC-8, AC-35, AC-40)
 
 - **Preconditions:** a scratch board that can be written, with a ticket of several comments and one with none.
 - **Expectations:** the composer opens, posts, cancels and keeps the text after a failure, as each criterion says.
-- **Verified when:** the comment file's front matter and text, the place in the list, the focused element and the announcement match in a real browser, with the server stopped for the failure.
+- **Verified when:** the comment file's front matter and text, the place in the list, the focused element and the announcement match in a real browser, with the server stopped for the failure and started again after it.
 
 ### VP-2: Edit a comment (covers AC-9 to AC-17, AC-35)
 
@@ -165,7 +167,7 @@ The domain rules are critical, because they guard other people's words and remov
 - **Expectations:** only the reader's comments have the actions, a save changes the text and `edited` alone, and a newer version or a deleted file never costs the typed text.
 - **Verified when:** the file before and after, the 409 and each of the three choices match.
 
-### VP-3: Delete a comment (covers AC-18 to AC-22, AC-29)
+### VP-3: Delete a comment (covers AC-18 to AC-22, AC-29, AC-39)
 
 - **Preconditions:** a ticket with one comment, and one with a comment that has replies.
 - **Expectations:** the board and the CLI ask first, the file goes away, and the replies stay.
@@ -191,4 +193,5 @@ The domain rules are critical, because they guard other people's words and remov
 
 ## Amendments
 
-None yet.
+- 2026-12-27, planning: AC-39 added. No criterion said what a failed delete shows.
+- 2026-12-27, planning: AC-40 added. `ItemDetail.vue` removes the drawer's body from the page while the event stream is down, which drops the text of an open editor.
