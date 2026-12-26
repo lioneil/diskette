@@ -24,8 +24,9 @@ const trialWait = 5 * time.Second
 // hasCommand reports whether the program at exe runs and has the command name, by asking it for that command's help. The
 // exit code alone does not tell: release 0.1.0 prints its general help and exits 0 for a command it does not have, so
 // the output has to name the command. A program that runs and fails has no such command either. The error says the
-// program could not be started or did not finish in time, which tells nothing about its commands.
-func hasCommand(exe, name string) (bool, error) {
+// program could not be started or did not finish in time, which tells nothing about its commands. With flags, the help
+// has to name each of them too.
+func hasCommand(exe, name string, flags ...string) (bool, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), trialWait)
 	defer cancel()
 	var out bytes.Buffer
@@ -49,7 +50,12 @@ func hasCommand(exe, name string) (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	return strings.Contains(out.String(), "diskette "+name), nil
+	for _, word := range append([]string{"diskette " + name}, flags...) {
+		if !strings.Contains(out.String(), word) {
+			return false, nil
+		}
+	}
+	return true, nil
 }
 
 // programFile watches the file a process was started from, to tell when another program has taken its place.

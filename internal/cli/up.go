@@ -219,36 +219,38 @@ func (a *app) startTray(dbPath string) {
 	held.Release()
 	exe, err := os.Executable()
 	if err == nil {
-		err = startTrayProcess(exe, dir)
+		var child *exec.Cmd
+		if child, err = startTrayProcess(exe, dir, "--foreground"); err == nil {
+			child.Process.Release()
+		}
 	}
 	if err != nil {
 		a.warn("could not start the tray: " + err.Error())
 	}
 }
 
-// startTrayProcess starts diskette tray in the background from the program at exe, with its log in logs/tray.log in dir.
-func startTrayProcess(exe, dir string) error {
-	path := filepath.Join(dir, "logs", "tray.log")
+// trayLogPath is the log of a tray started in the background, in the folder dir of the board registry.
+func trayLogPath(dir string) string { return filepath.Join(dir, "logs", "tray.log") }
+
+// startTrayProcess starts diskette tray with args as a detached process of the program at exe, with its log in
+// logs/tray.log in dir. The caller waits for the process or releases it.
+func startTrayProcess(exe, dir string, args ...string) (*exec.Cmd, error) {
+	path := trayLogPath(dir)
 	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
-		return err
+		return nil, err
 	}
 	log, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0o600)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	defer log.Close()
-	child, err := startDetached(func() *exec.Cmd {
-		c := exec.Command(exe, "tray")
+	return startDetached(func() *exec.Cmd {
+		c := exec.Command(exe, append([]string{"tray"}, args...)...)
 		// The tray runs until Quit, so it must not hold the project folder as its working directory.
 		c.Dir = dir
 		c.Stdout, c.Stderr = log, log
 		return c
 	})
-	if err != nil {
-		return err
-	}
-	child.Process.Release()
-	return nil
 }
 
 // startOptions are the serve flags a board is started with. host is the address checkServeFlags returned.

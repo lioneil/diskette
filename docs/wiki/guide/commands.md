@@ -752,16 +752,18 @@ Examples:
 ## diskette tray
 
 ```text
-Shows one Diskette icon in the system tray, in the foreground until Quit. Its menu lists each running board with Open, Copy link and Stop, and under Not running the folders served before with Start and Remove. On macOS, a click on a board's name opens it too. Stop all stops every running board and Start all starts every project listed under Not running, one at a time: first the projects that set serve.port, then the others, each in name order. Each of the two shows when its list has two or more. The menu refreshes within 2 seconds of a board starting or stopping, and it checks an entry when you click it, removing one whose board or folder is gone. One tray runs per user: a second one says so and exits. On Linux the tray needs a tray host; on GNOME, install the AppIndicator extension. With --login on it writes an entry that starts the tray when you log in, and with --login off it removes it; the menu's Start at login item does the same. After self-update, install.sh, install.ps1 or make install replaces diskette, the tray restarts itself on the new version.
+Starts the system tray in the background, prints the log file it writes to and returns, so the tray keeps running after you close the terminal. With --foreground it runs in this terminal until Quit. The tray is one Diskette icon. Its menu lists each running board with Open, Copy link and Stop, and under Not running the folders served before with Start and Remove. On macOS, a click on a board's name opens it too. Stop all stops every running board and Start all starts every project listed under Not running, one at a time: first the projects that set serve.port, then the others, each in name order. Each of the two shows when its list has two or more. The menu refreshes within 2 seconds of a board starting or stopping, and it checks an entry when you click it, removing one whose board or folder is gone. One tray runs per user: a second one says so and exits. On Linux the tray needs a display and a tray host; on GNOME, install the AppIndicator extension. With --login on it writes an entry that starts the tray when you log in, and with --login off it removes it; the menu's Start at login item does the same. After self-update, install.sh, install.ps1 or make install replaces diskette, the tray restarts itself on the new version.
 
 Usage:
   diskette tray [flags]
 
 Examples:
   diskette tray
+  diskette tray --foreground
   diskette tray --login on
 
 Flags:
+      --foreground     run the tray in this terminal until Quit
       --login string   on writes the entry that starts the tray at login, off removes it
 ```
 
