@@ -12,6 +12,16 @@ function store(saved = null) {
   };
 }
 
+function sourceOf(writes) {
+  return {
+    name: 'title',
+    read: () => ({ hash: ticket.value.hash, value: ticket.value.title }),
+    save: (title, hash, said) => writes.saveEdit(ticket.value.code, { title }, hash, said),
+    code: ticket.value.code,
+    isOwn: writes.isOwn,
+  };
+}
+
 function clipboard(works) {
   const writeText = vi.fn(() => (works ? Promise.resolve() : Promise.reject(new Error('not a secure context'))));
   vi.stubGlobal('navigator', { clipboard: { writeText } });
@@ -25,7 +35,7 @@ afterEach(() => {
 describe('useEditSession', () => {
   it('keeps a refused edit open when Copy mine cannot reach the clipboard', async () => {
     clipboard(false);
-    const session = useEditSession(() => ticket.value, 'title', store());
+    const session = useEditSession(sourceOf(store()));
     session.start();
     await session.save('Cache it once');
     expect(session.state.value).toBe('conflict');
@@ -36,7 +46,7 @@ describe('useEditSession', () => {
 
   it('ends a refused edit once Copy mine has put it on the clipboard', async () => {
     const writeText = clipboard(true);
-    const session = useEditSession(() => ticket.value, 'title', store());
+    const session = useEditSession(sourceOf(store()));
     session.start();
     await session.save('Cache it once');
 
@@ -47,7 +57,7 @@ describe('useEditSession', () => {
 
   it('sends one write when a save is asked for again while the first is in flight', async () => {
     const writes = store({ code: 'ABC-0001', hash: 'h2' });
-    const session = useEditSession(() => ticket.value, 'title', writes);
+    const session = useEditSession(sourceOf(writes));
     session.start();
     const results = await Promise.all([session.save('Cache it once'), session.save('Cache it once')]);
 
