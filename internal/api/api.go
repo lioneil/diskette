@@ -86,6 +86,15 @@ type Comment struct {
 	Hash    string `json:"hash"`             // of the comment file's bytes, which an edit sends back
 }
 
+// Image is an image file in a ticket's folder. Path is relative to the project folder. Markdown links the file from
+// the ticket file, and CommentMarkdown from a comment, which is one folder further down.
+type Image struct {
+	Name            string `json:"name"`
+	Path            string `json:"path"`
+	Markdown        string `json:"markdown"`
+	CommentMarkdown string `json:"comment_markdown"`
+}
+
 // DocFile is a document in a ticket's folder other than the ticket file, such as its spec or plan.
 type DocFile struct {
 	Kind string `json:"kind"`
