@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { createApp, h, nextTick } from 'vue';
 import { afterEach, describe, expect, it } from 'vitest';
-import SortControl from '@/components/board/SortControl.vue';
+import SortControl from '@/components/controls/SortControl.vue';
 
 let app;
 let root;

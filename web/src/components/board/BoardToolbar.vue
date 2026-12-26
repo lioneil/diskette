@@ -10,7 +10,7 @@ import SearchHeader from '@/components/shells/SearchHeader.vue';
 import SprintChip from '@/components/shells/SprintChip.vue';
 import FilterPopover from './FilterPopover.vue';
 import EpicFilter from '@/components/epics/EpicFilter.vue';
-import SortControl from './SortControl.vue';
+import SortControl from '@/components/controls/SortControl.vue';
 import { useBoardSort } from '@/composables/useBoardSort.js';
 import { useBoardFilters } from '@/composables/useBoardFilters.js';
 import { useBoardSprint } from '@/composables/useBoardSprint.js';

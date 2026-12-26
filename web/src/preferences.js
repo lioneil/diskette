@@ -25,6 +25,8 @@ export const PREFERENCES = Object.freeze({
   drawerDocument: 'diskette.drawer.document',
   // the drawer sections the viewer collapsed, by project folder
   drawerCollapsed: 'diskette.drawer.collapsed',
+  // the order of the comment threads in the ticket drawer: newest or oldest
+  commentOrder: 'diskette.comments.order',
   // the Planning page's filters and sort
   planningView: 'diskette.planning.view',
   // the groups the viewer collapsed or expanded on the Planning page, by project folder

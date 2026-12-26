@@ -5,7 +5,7 @@ import Divider from '@/components/display/Divider.vue';
 import FilterPopover from '@/components/board/FilterPopover.vue';
 import EpicFilter from '@/components/epics/EpicFilter.vue';
 import FilterSortMenu from '@/components/board/FilterSortMenu.vue';
-import SortControl from '@/components/board/SortControl.vue';
+import SortControl from '@/components/controls/SortControl.vue';
 import IconX from '@/components/icons/IconX.vue';
 import { useFilterSortMenu } from '@/composables/useFilterSortMenu.js';
 import { useMediaQuery } from '@/composables/useMediaQuery.js';
