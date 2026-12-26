@@ -1,7 +1,7 @@
 <script setup>
 import { makeColorProps } from '@/props/makeColorProps.js';
 
-/** A line of text with the matched parts in bold, such as a search result. A `primary` color paints them too. */
+/** A line of text with the matched parts in bold, such as a search result. A color other than `default` paints them too. */
 const props = defineProps({
   ...makeColorProps(),
   /** The text split in order, where `mark` is true for a part to highlight. */
@@ -24,7 +24,7 @@ const props = defineProps({
   color: inherit;
   font-weight: 700;
 }
-.highlighted-text-mark[data-color='primary'] {
+.highlighted-text-mark:not([data-color='default']) {
   color: var(--color);
 }
 </style>

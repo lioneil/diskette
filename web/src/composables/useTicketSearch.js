@@ -83,6 +83,5 @@ export const useTicketSearch = (term, commandMode) => {
     { immediate: true },
   );
 
-  // Splits text around each occurrence of the search text, so the matches can be marked.
   return { items, ticketItems, commandItems, group, searched, parts };
 };

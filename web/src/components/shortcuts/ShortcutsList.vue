@@ -40,13 +40,13 @@ const { height } = useHeldHeight(useComponentElement(body), () => term.value !==
 
 <style scoped>
 .shortcuts-list-search {
-  padding: 12px 18px;
+  padding: var(--space-3) 18px;
   border-bottom: 1px solid var(--border);
 }
 
 @media (max-width: 760px) {
   .shortcuts-list-search {
-    padding-inline: 12px;
+    padding-inline: var(--space-3);
   }
 }
 </style>

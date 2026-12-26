@@ -23,6 +23,9 @@ const KEY_NAMES = {
   '→': '→ right arrow',
 };
 
+// The words drawn between keycaps. Each counts only when typed in full, so "g t" misses "G then P", and is never marked.
+const JOINING_WORDS = ['then', 'to', 'or'];
+
 /** The words of a search for keys, so "ctrl+p" and "ctrl p" find the same row. */
 const wordsOf = (term) =>
   term
@@ -30,12 +33,13 @@ const wordsOf = (term) =>
     .split(/[\s+]+/)
     .filter(Boolean);
 
-/** The keys of a row the words name, or none unless every word names one. */
+/** The keycaps of a row the words name, or none unless every word names a part of the shortcut. */
 const namedKeys = (keys, words) => {
   const names = keys.map((key) => (KEY_NAMES[key] ?? key).toLowerCase().split(' '));
-  const isNamed = (at, word) => names[at].some((name) => name.startsWith(word));
+  const isNamed = (at, word) =>
+    JOINING_WORDS.includes(keys[at]) ? keys[at] === word : names[at].some((name) => name.startsWith(word));
   if (!words.length || !words.every((word) => keys.some((_, at) => isNamed(at, word)))) return [];
-  return keys.filter((_, at) => words.some((word) => isNamed(at, word)));
+  return keys.filter((key, at) => !JOINING_WORDS.includes(key) && words.some((word) => isNamed(at, word)));
 };
 
 /**

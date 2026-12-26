@@ -1,20 +1,20 @@
 <script setup>
 import { usePlatform } from '@/composables/usePlatform.js';
+import { makeColorProps } from '@/props/makeColorProps.js';
 
 // A key cap. With mod it shows the platform's command key instead of its slot.
 const props = defineProps({
+  ...makeColorProps(),
   /** Shows the platform's command key instead of the slot. */
   mod: { type: Boolean, default: false },
   /** Draws a translucent cap that takes the surrounding text color, for use on a filled button. */
   inverse: { type: Boolean, default: false },
-  /** Paints the cap in the accent color, for a key a search matched. */
-  marked: { type: Boolean, default: false },
 });
 const { isMac } = usePlatform();
 </script>
 
 <template>
-  <span :class="['kbd', { 'kbd-inverse': props.inverse, 'kbd-marked': props.marked }]"
+  <span :class="['kbd', { 'kbd-inverse': props.inverse }]" :data-color="props.color"
     ><template v-if="mod">{{ isMac ? '⌘' : 'Ctrl' }}</template
     ><slot v-else
   /></span>
@@ -39,10 +39,10 @@ const { isMac } = usePlatform();
   border-radius: var(--radius-xs);
 }
 
-.kbd-marked {
-  color: var(--accent);
-  background: var(--accent-soft);
-  border-color: var(--accent);
+.kbd:not([data-color='default']) {
+  color: var(--color);
+  background: var(--color-tint);
+  border-color: var(--color);
 }
 
 .kbd-inverse {

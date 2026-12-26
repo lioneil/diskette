@@ -19,9 +19,9 @@ const words = ['then', 'to', 'or'];
 <template>
   <Flex align="center" gap="x-small" inline tag="span">
     <template v-for="(token, index) in props.keys" :key="index">
-      <Kbd v-if="token.toLowerCase() === 'mod'" :marked="props.marked.includes(token)" mod />
+      <Kbd v-if="token.toLowerCase() === 'mod'" :color="props.marked.includes(token) ? 'primary' : 'default'" mod />
       <small v-else-if="words.includes(token)" class="key-combo-word">{{ token }}</small>
-      <Kbd v-else :marked="props.marked.includes(token)">{{ token }}</Kbd>
+      <Kbd v-else :color="props.marked.includes(token) ? 'primary' : 'default'">{{ token }}</Kbd>
     </template>
   </Flex>
 </template>
