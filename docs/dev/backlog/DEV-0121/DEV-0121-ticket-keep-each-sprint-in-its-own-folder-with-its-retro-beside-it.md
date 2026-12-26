@@ -27,7 +27,7 @@ As a team member, I want each sprint in its own folder with its retro beside it,
 ### Acceptance Criteria
 
 1. [ ] A sprint is stored as `docs/dev/sprints/SPRINT-0003/SPRINT-0003-<short-subject>.md`, where the short subject is the slug of the sprint's name. `diskette sprint new` creates the folder and the file.
-2. [ ] Renaming a sprint (`diskette sprint edit --name`, the API, MCP or the board) renames its file to the new slug.
+2. [ ] Renaming a sprint still renames its file to the new slug (DEV-0290) once the file is in its folder, and the folder and the retro files keep their names.
 3. [ ] A retro is optional. When a sprint has one, it is a file in the sprint's folder, `SPRINT-0003-retro-YYYY-MM-DD.md`, dated the day it is held. A command writes it from a body file (for example `diskette sprint retro SPRINT-0003 --body-file retro.md`), and the sprint file has no `## Retro` heading.
 4. [ ] `diskette doctor --fix` moves each flat sprint file into its folder, renames it to its current name's slug, and moves a non-empty `## Retro` section into a retro file dated the sprint's end or completion day; `diskette check` reports a flat sprint file.
 5. [ ] Every reader of sprints (the CLI, the API, MCP, the board and `diskette import`) finds sprints in the new layout, and the sprint's API record names its retro files.
