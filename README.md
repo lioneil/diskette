@@ -586,13 +586,26 @@ See [Teams](https://github.com/lioneil/diskette/wiki/Teams) in the wiki.
 
 ## Planned
 
-These features are not available yet:
+These features are not available yet. The [roadmap](docs/wiki/work/roadmap.md) says which release each one is planned for.
+
+Before version 1.0.0:
 
 - Writing and editing comments from the board. For now, you can write them with `diskette comment` or through an agent.
+- Images pasted or dropped into a ticket. For now, you can save the file in the ticket's folder and link to it.
+- The history of a ticket, with who changed what and when.
+- Due dates on the board's cards.
 - Editing wiki pages on the board, with their history and a search. For now, you can edit the files in `docs/wiki/`.
+- An Epics page that lists each epic with its tickets and progress, and an epic filter for `diskette list`.
 - A burndown chart for the active sprint, and a report of committed and completed points.
-- An Epics page that lists each epic with its tickets, and an epic filter for `diskette list`.
-- An AI chat on the board that uses your own API key. This one comes later.
+- Help with git conflicts when two branches change the same ticket.
+- Keyboard navigation for the whole board.
+
+After version 1.0.0:
+
+- The commits and pull requests of a ticket.
+- Filters saved as named views.
+- Import from GitHub Issues, Jira or CSV.
+- An AI chat on the board that uses your own API key.
 
 ## Development
 

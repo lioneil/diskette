@@ -105,5 +105,5 @@ N/A: the panel lists the links of one page.
 - Source: DEV-0005; DEV-0001 spec "Wiki" ("a backlinks panel listing the pages and tickets that link to the page").
 - Where: `internal/mdlink/mdlink.go` (`Sources`, `Files`, `Find`), `internal/wikilink`, `web/src/components/feedback/ConfirmDialog.vue`.
 - Design: mockup needed.
-- Related: DEV-0195, DEV-0200 and DEV-0201 (a `[[name]]` that matches any Markdown file also counts once the resolver widens).
+- Related: DEV-0195.
 - Open questions: none.

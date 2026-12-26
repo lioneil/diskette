@@ -9,7 +9,6 @@ points: 5
 parent: DEV-0005
 created: 2026-11-26T19:24:14+08:00
 updated: 2026-11-26T19:24:41+08:00
-links: {blocks: [DEV-0201]}
 rank: 180224
 ---
 
@@ -23,7 +22,7 @@ Today a page can only be removed and made again, which loses its git history and
 
 ### Business Value
 
-Names and folders can change as the wiki grows, with no broken links and a continuous history (`git log --follow` follows a rename). It is also the engine DEV-0201 reuses for `import`, `renumber` and `doctor --fix`.
+Names and folders can change as the wiki grows, with no broken links and a continuous history (`git log --follow` follows a rename).
 
 ### Acceptance Criteria
 
@@ -97,7 +96,7 @@ N/A: renaming applies to one page. Moving a whole folder is out of scope below.
 ### Out of Scope
 
 - Renaming or moving a folder.
-- Rewriting `[[...]]` and Markdown links after a rename done outside Diskette. `doctor --fix` covers that (DEV-0201).
+- Rewriting `[[...]]` and Markdown links after a rename done outside Diskette.
 - Path-form `[[folder/name]]` links, which are left alone.
 - Undo.
 
@@ -106,5 +105,5 @@ N/A: renaming applies to one page. Moving a whole folder is out of scope below.
 - Source: DEV-0005; DEV-0001 spec "Wiki" ("rename (rewriting links to the page)").
 - Where: `internal/domain/service.go` (`rewriteLinks`), `internal/mdlink/mdlink.go` (`Moves`, `RewriteFiles`, `Sources`), `internal/domain/move.go` (`s.rewriteLinks(mdlink.Moves{...})` at the ticket move, the pattern for a move that rewrites links), `internal/wikilink`.
 - Design: mockup needed.
-- Related: DEV-0201 reuses the rewrite.
+- Related: DEV-0195.
 - Open questions: none.

@@ -5,8 +5,9 @@ priority: Medium
 assignee: lioneil
 reporter: lioneil
 created: 2026-10-29T23:14:38+08:00
-updated: 2026-10-29T23:14:38+08:00
+updated: 2026-12-26T11:35:44+08:00
 rank: 50176
+labels: [v1]
 ---
 
 Append an entry to a per-ticket activity log for every change to a ticket, and show the log as a History tab in the ticket drawer, as Jira does.

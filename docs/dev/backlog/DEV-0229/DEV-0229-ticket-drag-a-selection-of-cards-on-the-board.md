@@ -3,10 +3,10 @@ title: Drag a selection of cards on the board
 type: feature
 priority: Medium
 reporter: lioneil
-labels: [web]
+labels: [v1, web]
 points: 5
 created: 2026-12-11T09:20:31+08:00
-updated: 2026-12-11T09:20:48+08:00
+updated: 2026-12-26T11:35:44+08:00
 links: {relates: [DEV-0089]}
 rank: 208896
 ---

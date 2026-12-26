@@ -9,7 +9,7 @@ points: 5
 parent: DEV-0005
 created: 2026-11-26T19:24:14+08:00
 updated: 2026-11-26T19:24:41+08:00
-links: {blocks: [DEV-0196, DEV-0199, DEV-0200]}
+links: {blocks: [DEV-0196, DEV-0199]}
 rank: 179200
 ---
 
@@ -23,7 +23,7 @@ Pages link to each other only with relative Markdown links such as `(vue/compone
 
 ### Business Value
 
-A fast way to connect notes and tickets, and the link syntax the rest of the epic builds on: rename (rewrites them), backlinks (lists them) and DEV-0200 and DEV-0201, DEV-0200 and DEV-0201 (check and maintain them).
+A fast way to connect notes and tickets, and the link syntax the rest of the epic builds on: rename (rewrites them) and backlinks (lists them).
 
 ### Acceptance Criteria
 
@@ -97,7 +97,7 @@ A "Linking" section in the wiki: a new page `docs/wiki/linking.md` that shows ea
 
 - Rewriting links when a page is renamed (DEV-0196).
 - Listing who links to a page (DEV-0199).
-- Matching any Markdown file or image by name, embeds with `![[name]]`, and `check` (DEV-0200 and DEV-0201).
+- Matching any Markdown file or image by name, embeds with `![[name]]`, and `check`. Support for Obsidian's links was dropped on 2026-12-26.
 - Path-form `[[folder/name]]`, which is left alone as Obsidian reads it from the vault root.
 - Autocomplete while typing `[[`.
 

@@ -3,9 +3,9 @@ title: Spatial Keyboard Navigation for the whole app
 type: feature
 priority: High
 reporter: lioneil
-labels: [Quality of Life]
+labels: [v1, Quality of Life]
 created: 2026-10-29T09:52:30+08:00
-updated: 2026-11-08T23:35:07+08:00
+updated: 2026-12-26T11:35:44+08:00
 points: 8
 rank: 83968
 ---

@@ -27,6 +27,7 @@ These pages describe the main branch. A feature described here may not be in the
 
 The notes on how Diskette is built are for people who change it:
 
+- [Roadmap](work/roadmap.md): the planned releases
 - [About these pages](README.md)
 - [Coding guides](coding/README.md)
 - [System tray internals](tray.md)
