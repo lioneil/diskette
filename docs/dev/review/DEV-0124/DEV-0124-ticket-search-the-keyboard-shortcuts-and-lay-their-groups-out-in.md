@@ -1,5 +1,5 @@
 ---
-title: Search the keyboard shortcuts and lay their groups out in columns
+title: Search the keyboard shortcuts
 type: feature
 priority: Low
 assignee: lioneil
@@ -7,7 +7,7 @@ reporter: lioneil
 labels: [web]
 points: 5
 created: 2026-11-05T17:13:10+08:00
-updated: 2026-12-26T09:54:58+08:00
+updated: 2026-12-26T10:09:53+08:00
 rank: 19976
 sprint: SPRINT-0011
 ---
@@ -28,12 +28,12 @@ As someone who uses the board with the keyboard, I want to search the shortcuts 
 
 ### Acceptance Criteria
 
-1. [ ] **Given** the board at 1440 px, **when** the user presses `?`, **then** Keyboard shortcuts opens with the search field focused and the groups laid out in columns, with no group split across two columns and no scroll at the default list.
-2. [ ] **Given** the dialog is open, **when** the user types `sprint`, **then** only the rows whose label or keys match stay, each group with no match is hidden, and the matched text is marked in each row.
-3. [ ] **Given** a search with no match, **then** the dialog shows "No shortcut matches “<text>”." and a screen reader hears it.
-4. [ ] **Given** text in the search field, **when** the user presses Escape, **then** the field clears; a second Escape closes the dialog.
-5. [ ] **Given** a phone at 390 px, **then** the dialog is the bottom sheet with the search field at the top and one column of groups.
-6. [ ] **Given** a viewer without write access, **then** the list and the search show only the shortcuts that viewer can use, as `visibleGroups(canWrite)` does today.
+1. [x] **Given** the board at 1440 px, **when** the user presses `?`, **then** Keyboard shortcuts opens with the search field focused and the groups laid out in columns, with no group split across two columns and no scroll at the default list.
+2. [x] **Given** the dialog is open, **when** the user types `sprint`, **then** only the rows whose label or keys match stay, each group with no match is hidden, and the matched text is marked in each row.
+3. [x] **Given** a search with no match, **then** the dialog shows "No shortcut matches “<text>”." and a screen reader hears it.
+4. [x] **Given** text in the search field, **when** the user presses Escape, **then** the field clears; a second Escape closes the dialog.
+5. [x] **Given** a phone at 390 px, **then** the dialog is the bottom sheet with the search field at the top and one column of groups.
+6. [x] **Given** a viewer without write access, **then** the list and the search show only the shortcuts that viewer can use, as `visibleGroups(canWrite)` does today.
 
 ### Feature checklist
 
@@ -59,7 +59,7 @@ The field is `SearchInput` with the label "Search shortcuts" and the placeholder
 
 #### Components and styling
 
-Reuses the `Modal` family with the flush header, `SearchInput`, `SectionLabel`, `Kbd`, and the `DescriptionList` family that DEV-0109 builds for this dialog. Needs a new layout primitive in `components/containers/` for CSS multi-column flow (working name `Columns`, with a `count` or minimum column width prop), because `Grid` lines the groups up in rows and leaves gaps under the short ones. The primitive goes to `codrasil/coding` first and comes back through `install.sh`. The dialog's width becomes a `max-width` prop value (about 760px, settled in the mockup). The mockup is approved before the UI is built.
+Reuses the `Modal` family with the flush header, `SearchInput`, `SectionLabel`, `Kbd`, and the `DescriptionList` family that DEV-0109 builds for this dialog. Needs a new layout primitive in `components/containers/` for CSS multi-column flow (working name `Columns`, with a `count` or minimum column width prop), because `Grid` lines the groups up in rows and leaves gaps under the short ones. The primitive also belongs in `codrasil/coding`, which is a separate change the user decides on. The dialog's `max-width` is 1080px. No static mockup: the user reviews the built dialog in its pull request.
 
 #### Responsive layout
 
@@ -98,4 +98,4 @@ The wiki page on the board's keyboard shortcuts, if one exists, mentions the sea
 
 - Where: `web/src/components/shortcuts/ShortcutsModal.vue`; `web/src/composables/useShortcutTable.js` (`visibleGroups`).
 - Related: DEV-0109 rebuilds this dialog's markup on `DescriptionList` and must merge first; DEV-0105 gives it the flush header.
-- Open question: the column count and the dialog width, settled in the mockup.
+- Open questions: none. The spec gives the column count and the dialog width.
