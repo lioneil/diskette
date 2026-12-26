@@ -4,7 +4,7 @@ The Comments section of the ticket drawer gets a button that switches the thread
 
 ## Decisions
 
-- **`SortControl` draws the button.** It gains three props: `ariaLabel`, since "Sort comments: newest first" follows neither of its own names; `persistentText`, since the board's sort shows the icon alone on a phone and this one keeps its label; and `size`, so the button is as tall as the Add buttons of the other sections.
+- **`SortControl` draws the button.** It gains two props: `persistentText`, since the board's sort shows the icon alone on a phone and this one keeps its label; and `size`, so the button is as tall as the Add buttons of the other sections. It passes other attributes to its button, so an `aria-label` can name it. The board, the Planning page and the drawer now use it, so it moves from `components/board/` to `components/controls/`.
 - **No static mockup came before the build.** The user asked for the ticket to be built and reviews the result in the pull request.
 - **Both choices sort by the date of the top comment.** Threads of the same second keep file order.
 

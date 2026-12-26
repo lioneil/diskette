@@ -7,13 +7,12 @@
 - Create: `web/src/composables/useCommentOrder.js`: the shared order, its choices and its storage.
   - Reuse: mirrors `useTheme`: module state read once, and a setter that saves.
   - Storage: `commentOrder: 'diskette.comments.order'` in `PREFERENCES`; any value but `oldest` restores `newest`.
-- Create: `web/src/components/ticket/CommentSorter.vue`: the button, hidden with fewer than two threads.
-  - Props: `makeItemsProps`, with the same keys as `TicketComments.vue`.
-  - Reuse: `SortControl`, as `BoardToolbar.vue` uses it, and `useCommentThreads` for the number of threads.
+- Create: `web/src/components/ticket/CommentSorter.vue`: the button.
+  - Reuse: `SortControl`, as `BoardToolbar.vue` uses it.
   - Tier: molecule, made of `Flex` and `SortControl`. The class `comment-sorter` was not in use.
-- Modify: `web/src/components/board/SortControl.vue`: `ariaLabel`, `persistentText` and `size`, each with a default that keeps the two present callers as they are.
+- Move and modify: `web/src/components/board/SortControl.vue` to `web/src/components/controls/`: `persistentText` and `size`, each with a default that keeps the two present callers as they are, and attributes that reach the button. `BoardToolbar.vue`, `PlanningToolbar.vue` and `web/tests/SortControl.test.js` import it from there.
 - Modify: `web/src/composables/useCommentThreads.js`: takes the order, newest first by default.
-- Modify: `web/src/components/ticket/TicketComments.vue` and `ItemDetail.vue`: pass the order, and place the sorter in the header's `actions` slot.
+- Modify: `web/src/components/ticket/TicketComments.vue` and `ItemDetail.vue`: pass the order, and place the sorter in the header's `actions` slot once `useCommentThreads` counts two threads.
 - Tests: none. The logic is one comparison, and no case of Testing effort applies.
 - Layers: web only.
 
@@ -50,8 +49,8 @@
 
 ## User Testing Guide
 
-*Unrehearsed as a guide: the Manual drove the same steps.*
-*Needs you: nothing before the walkthrough.*
+*Rehearsed 2026-12-26: driven once in headless Chrome on a scratch project, 0 steps corrected and re-driven.*
+*Needs you: nothing.*
 
 ### Walkthrough *(covers VP-1)*
 
