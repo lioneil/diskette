@@ -9,7 +9,7 @@ Diskette's mark is a hand-drawn floppy disk with a seven-band rainbow label; the
 - `web/public/`: `favicon.ico` and `apple-touch-icon.png`, linked from `web/index.html`.
 - `assets/tray/`: the tray icons, and `source/` with the pixel master of each size and `mark-16.svg` to `mark-48.svg`, the hand-drawn mark drawn for each Linux size, `template-16.svg` and `template-32.svg`, the macOS templates, and `render.html`, the page that renders them.
 - `assets/app/`: the app icons, `diskette.svg` and its PNG renders.
-- `web/src/components/illustrations/IllustrationDiskette.vue`: the mark as a Vue component.
+- `web/public/brand/`: copies of the two wordmarks for the About modal. The token `--brand-combomark` in `web/src/styles/imago-tokens.css` and `retro-tokens.css` picks the light or the dark one by theme.
 - `docs/assets/branding/social-preview.png`: the repository's social preview, the card a shared link to it shows, uploaded in the repository's Settings, General, Social preview. Its source is `docs/assets/branding/social-preview/`: `social-preview.html`, the page it is rendered from, `wordmark.svg` and `board.png`.
 
 ## Colors
