@@ -12,7 +12,7 @@ updated: 2026-12-26T10:57:17+08:00
 
 ### Summary
 
-Cut `v0.3.0` through the release pipeline, as `v0.2.0` was cut in DEV-0250. It has the work of SPRINT-0011: the wiki on the board and through the CLI, the API and MCP, the tray that runs in the background and opens a board by its name, the comment sorter, the shortcuts search, and the fixes for Windows upgrades, command locks and Markdown tables. No pull request since `v0.2.0` names an upgrade step or a breaking change.
+Cut `v0.3.0` through the release pipeline, as `v0.2.0` was cut in DEV-0250. It has the work of SPRINT-0011: the wiki on the board and through the CLI, the API and MCP, the tray that runs in the background and, on a Mac, opens a board by its name, the comment sorter, the shortcuts search, and the fixes for Windows upgrades, command locks and Markdown tables. One change needs a word to users who upgrade: `diskette tray` no longer stays in the terminal, so a script or service that relies on that adds `--foreground`.
 
 ### Impact
 
@@ -34,15 +34,15 @@ Cut `v0.3.0` through the release pipeline, as `v0.2.0` was cut in DEV-0250. It h
    gh workflow run release.yml --repo lioneil/diskette --ref main
    ```
 
-3. Try the tray on a Mac, which needs the user: `diskette tray` gives the prompt back, closing the terminal leaves the tray running, and clicking a board's name opens it. Do the same on Windows if a machine is at hand.
-4. Write the release notes in the form of `v0.2.0`: what is new in plain words, grouped, with a link to every change.
+3. Try the tray on a Mac, which needs the user: `diskette tray` gives the prompt back, closing the terminal leaves the tray running, and clicking a running board's name opens it. On Windows, if a machine is at hand, try the first two: a click on a name only opens its submenu there.
+4. Write the release notes in the form of `v0.2.0`: what is new in plain words, grouped, with a link to every change. The draft is this ticket's notes document.
 5. Tag the checked commit and push the tag, as "Cut a release" in `docs/wiki/work/releases.md` says. The tag push needs the user's go-ahead in the session. When a job fails, follow "When a run fails" on the same page.
 
 DEV-0262 changes only how this repository handles Dependabot updates, so the release does not depend on it. It is planned for the same day, 2026-12-27, and goes first.
 
 ### Done when
 
-- [ ] `main`'s checks pass on Linux, macOS and Windows on the commit to tag, and a rehearsal of `release.yml` passes on it.
+- [ ] `main`'s checks pass on Linux, macOS and Windows on the commit to tag, and a rehearsal of `release.yml` passes on it. Both passed on `d2fd2e0d` on 2026-12-26 (runs 51892607739 and 51892610767); a later commit that changes only `docs/` needs no new run.
 - [ ] The background tray works on a Mac. Windows is tried too, or this ticket says that it was not.
 - [ ] The `v0.3.0` tag is pushed with the user's go-ahead, and its `release.yml` run passes, including the four install jobs.
 - [ ] https://github.com/lioneil/diskette/releases/tag/v0.3.0 lists the six archives and `checksums.txt` as the latest release, with its release notes.
