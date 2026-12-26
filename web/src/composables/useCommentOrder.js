@@ -27,12 +27,13 @@ const order = ref(stored());
 const orderItems = computed(() => ORDERS.map((o) => ({ ...o, checked: o.key === order.value })));
 const orderLabel = computed(() => ORDERS.find((o) => o.key === order.value).label);
 
+/** Sets the order and saves it. */
 const setOrder = (key) => {
   order.value = key;
   try {
     localStorage.setItem(KEY, key);
   } catch {
-    // storage may be blocked; the choice lasts until the page closes
+    // Storage may be blocked, and then the choice lasts until the page closes.
   }
 };
 

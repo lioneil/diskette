@@ -1,9 +1,10 @@
 import { computed, toValue } from 'vue';
 
 /**
- * Groups comment rows into threads, ordered by the date of their top comments, the newest first unless `order` says oldest. A row's identity is its `value` and the comment it
- * answers is `raw.reply_to`. A reply sits under the comment it answers; a reply to a reply sits under the same top
- * comment, so threads stay one level deep. Replies keep the order the rows are given, oldest first.
+ * Groups comment rows into threads, ordered by the date of their top comments, the newest first unless `order` says
+ * oldest. A row's identity is its `value` and the comment it answers is `raw.reply_to`. A reply sits under the comment
+ * it answers; a reply to a reply sits under the same top comment, so threads stay one level deep. Replies keep the
+ * order the rows are given, oldest first.
  *
  * @typedef {{ title: string, value: string, raw: import('@/api/tickets.js').Comment }} CommentRow
  * @param {import('vue').MaybeRefOrGetter<CommentRow[]>} rows - The comment rows, as `useItems` reads them.

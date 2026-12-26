@@ -1,5 +1,5 @@
 <script setup>
-import { computed, useTemplateRef } from 'vue';
+import { computed, reactive, useTemplateRef } from 'vue';
 import DrawerBody from '@/components/shells/DrawerBody.vue';
 import DrawerHeader from '@/components/shells/DrawerHeader.vue';
 import IconNotebookPen from '@/components/icons/IconNotebookPen.vue';
@@ -31,12 +31,14 @@ import TicketOffline from '@/components/ticket/TicketOffline.vue';
 import EpicTickets from '@/components/ticket/EpicTickets.vue';
 import TicketLinks from '@/components/ticket/TicketLinks.vue';
 import TicketComments from '@/components/ticket/TicketComments.vue';
+import { useCommentThreads } from '@/composables/useCommentThreads.js';
 import { useCoverFocus } from '@/composables/useCoverFocus.js';
 import { useDrawerAdd } from '@/composables/useDrawerAdd.js';
 import { useDrawerCollapse } from '@/composables/useDrawerCollapse.js';
 import { useDrawerShortcuts } from '@/composables/useDrawerShortcuts.js';
 import { useDrawerStack } from '@/composables/useDrawerStack.js';
 import { useFocusTrap } from '@/composables/useFocusTrap.js';
+import { useItems } from '@/composables/useItems.js';
 import { useMediaQuery } from '@/composables/useMediaQuery.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { useOverlay } from '@/composables/useOverlay.js';
@@ -94,6 +96,9 @@ const {
   bodyEl,
 });
 const shownCode = computed(() => shown.value?.code ?? '');
+// The order of the comments changes nothing for one thread, so the sorter shows from two.
+const comments = computed(() => shown.value?.comments);
+const { threads } = useCommentThreads(useItems(reactive({ items: comments, itemTitle: 'body', itemValue: 'id' })));
 const documentOpen = computed(() => documents.doc.value !== null);
 const stack = useDrawerStack({ code: shownCode, open: documentOpen });
 useCoverFocus(stack.cover, () => drawer.value?.$el);
@@ -222,7 +227,7 @@ useDrawerShortcuts({
                   @toggle="toggle('comments')"
                 >
                   <template #actions>
-                    <CommentSorter :items="shown.comments || []" />
+                    <CommentSorter v-if="threads.length > 1" />
                   </template>
                 </SectionHeader>
                 <Block v-show="!isCollapsed('comments')" id="drawer-section-comments" data-section="comments">
