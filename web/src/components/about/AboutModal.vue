@@ -11,12 +11,11 @@ import ModalBody from '@/components/containers/ModalBody.vue';
 import ModalFooter from '@/components/containers/ModalFooter.vue';
 import Button from '@/components/controls/Button.vue';
 import ExternalLink from '@/components/controls/ExternalLink.vue';
-import IllustrationDiskette from '@/components/illustrations/IllustrationDiskette.vue';
 import { useAboutModal } from '@/composables/useAboutModal.js';
 import { useMeta } from '@/composables/useMeta.js';
 
 /**
- * The About modal: the Diskette mark, a one-line description, and the running version, the license and the source
+ * The About modal: the Diskette combomark, a one-line description, and the running version, the license and the source
  * address. The Version row is left out when the server reports no version, and says when a newer release is out.
  */
 const { isOpen, close } = useAboutModal();
@@ -31,8 +30,7 @@ const newerVersion = computed(() => meta.value?.newer_version ?? '');
       <Modal v-if="isOpen" autofocus-close title="About Diskette" @close="close">
         <ModalBody>
           <Flex align="center" class="about-modal-body" direction="column" gap="default">
-            <IllustrationDiskette class="about-modal-logo" />
-            <Block class="about-modal-name" tag="h3">Diskette</Block>
+            <Block aria-label="Diskette" class="about-modal-logo" role="img" />
             <Block class="about-modal-description" tag="p">
               A local-first issue tracker that keeps its tickets as markdown files in your git repo.
             </Block>
@@ -71,19 +69,10 @@ const newerVersion = computed(() => meta.value?.newer_version ?? '');
 }
 
 .about-modal-logo {
-  width: 72px;
-  height: 72px;
-  --illustration-ink: var(--brand-ink);
-}
-
-.about-modal-name {
-  margin: 0;
-  font-family: var(--font-serif);
-  font-size: var(--fs-title);
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 1.1;
-  color: var(--heading);
+  width: 100%;
+  max-width: 280px;
+  aspect-ratio: 792 / 208;
+  background: var(--brand-combomark) center / contain no-repeat;
 }
 
 .about-modal-description {

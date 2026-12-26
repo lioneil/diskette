@@ -36,6 +36,7 @@
   --text-dim: #646464;
   --heading: #1b2b52;
   --brand-ink: #020202;
+  --brand-combomark: url('/brand/diskette-wordmark-light.svg');
   --accent: #705393;
   --accent-hover: #5e4480;
   --accent-soft: #eeeaf2;
@@ -127,6 +128,7 @@
   --text-dim: #9a9893;
   --heading: #c0d0f5;
   --brand-ink: #f2e9cf;
+  --brand-combomark: url('/brand/diskette-wordmark-dark.svg');
   --accent: #ab92d9;
   --accent-hover: #c2aee6;
   --accent-soft: #322f39;
