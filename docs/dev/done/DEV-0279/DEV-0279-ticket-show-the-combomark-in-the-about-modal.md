@@ -7,7 +7,8 @@ reporter: lioneil
 points: 1
 sprint: SPRINT-0011
 created: 2026-12-26T10:46:44+08:00
-updated: 2026-12-26T11:20:12+08:00
+updated: 2026-12-26T11:34:09+08:00
+resolved: 2026-12-26T11:34:09+08:00
 ---
 
 ### Summary
