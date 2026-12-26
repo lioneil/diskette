@@ -7,7 +7,7 @@ reporter: lioneil
 points: 1
 sprint: SPRINT-0011
 created: 2026-12-26T10:46:44+08:00
-updated: 2026-12-26T10:46:44+08:00
+updated: 2026-12-26T11:20:12+08:00
 ---
 
 ### Summary
@@ -26,9 +26,9 @@ The About modal shows the combomark, the disk beside the word "diskette", in pla
 
 ### Done when
 
-- [ ] The About modal shows the combomark in all four themes and at 390 px, with no "Diskette" text below it.
-- [ ] A screen reader reads the image as "Diskette".
-- [ ] The initial JavaScript is within its budget.
+- [x] The About modal shows the combomark in all four themes and at 390 px, with no "Diskette" text below it.
+- [x] A screen reader reads the image as "Diskette".
+- [x] The initial JavaScript is within its budget.
 
 ### Out of Scope
 
