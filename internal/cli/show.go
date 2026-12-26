@@ -66,8 +66,8 @@ func (a *app) showCmd() *cobra.Command {
 	}
 }
 
-// writeComments prints each comment as "author  created  id" and its text, with replies indented two spaces
-// under the comment they answer. A reply to a comment that is not there prints at the top level.
+// writeComments prints each comment as "author  created  id" and its text, with "edited" after the time of an
+// edited one and replies indented two spaces under the comment they answer. A reply to a comment that is not there prints at the top level.
 func writeComments(w io.Writer, comments []api.Comment) {
 	ids := map[string]bool{}
 	for _, c := range comments {
@@ -87,7 +87,11 @@ func writeComments(w io.Writer, comments []api.Comment) {
 	print = func(cs []api.Comment, depth int) {
 		pad := strings.Repeat("  ", depth)
 		for _, c := range cs {
-			fmt.Fprintf(w, "\n%s%s  %s  %s\n", pad, p.paint(bold, c.Author), p.paint(dim, c.Created), p.paint(dim, c.ID))
+			when := p.paint(dim, c.Created)
+			if c.Edited != "" {
+				when += "  " + p.paint(dim, "edited")
+			}
+			fmt.Fprintf(w, "\n%s%s  %s  %s\n", pad, p.paint(bold, c.Author), when, p.paint(dim, c.ID))
 			for _, line := range strings.Split(strings.TrimRight(c.Body, "\n"), "\n") {
 				fmt.Fprintf(w, "%s%s\n", pad, line)
 			}

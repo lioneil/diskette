@@ -17,7 +17,7 @@ import (
 	"github.com/lioneil/diskette/internal/index"
 )
 
-const instructions = "Diskette keeps this project's tickets as Markdown files in the repository. Read a ticket with ticket_get before you change it and send the hash it returns as expected_hash; a conflict means the file changed since you read it, so read it again. Nothing here removes a file: archive a ticket by moving it to archived. Read a sprint with sprint_get and send the hash it returns as expected_hash to sprint_edit. The project's wiki pages are listed by wiki_list and read by wiki_get."
+const instructions = "Diskette keeps this project's tickets as Markdown files in the repository. Read a ticket with ticket_get before you change it and send the hash it returns as expected_hash; a conflict means the file changed since you read it, so read it again. Nothing here removes a ticket's file: archive a ticket by moving it to archived. You may edit and delete your own comments. Read a sprint with sprint_get and send the hash it returns as expected_hash to sprint_edit. The project's wiki pages are listed by wiki_list and read by wiki_get."
 
 // New builds the MCP server for svc, which acts as the agent's handle. Every call holds mu, the lock that guards svc,
 // so a server that shares svc with the web board shares its lock too. version is the diskette version the server
@@ -43,6 +43,8 @@ func New(svc *domain.Service, mu sync.Locker, version string) *mcp.Server {
 	mcp.AddTool(s, &mcp.Tool{Name: "ticket_update", Description: "Change a ticket's fields or body; a field left out is kept. Send the hash ticket_get returned as expected_hash. Send position to place the ticket at a 0-based place in its sprint, or in the backlog when it has none."}, h.ticketUpdate)
 	mcp.AddTool(s, &mcp.Tool{Name: "ticket_move", Description: "Move a ticket to a column, optionally to a 0-based place among the column's tickets. Moving it to archived is how a ticket is deleted."}, h.ticketMove)
 	mcp.AddTool(s, &mcp.Tool{Name: "ticket_comment", Description: "Add a comment by you to a ticket, optionally as a reply. Each @handle it mentions must be on the team."}, h.ticketComment)
+	mcp.AddTool(s, &mcp.Tool{Name: "comment_edit", Description: "Replace the text of a comment you wrote. Send the hash ticket_get returned for the comment as expected_hash."}, h.commentEdit)
+	mcp.AddTool(s, &mcp.Tool{Name: "comment_delete", Description: "Remove a comment you wrote."}, h.commentDelete)
 	mcp.AddTool(s, &mcp.Tool{Name: "ticket_link", Description: "Record that a ticket blocks, relates to or duplicates another, or remove that link, and return the ticket's links."}, h.ticketLink)
 	mcp.AddTool(s, &mcp.Tool{Name: "doc_write", Description: "Write one of a ticket's documents, such as its spec or plan. Replacing one needs the hash doc_get returned; a new one needs none."}, h.docWrite)
 	mcp.AddTool(s, &mcp.Tool{Name: "sprint_add", Description: "Put tickets in a sprint. An epic cannot join a sprint: put its tickets in it instead."}, h.sprintAdd)

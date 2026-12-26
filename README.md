@@ -493,7 +493,7 @@ See [Ticket files](https://github.com/lioneil/diskette/wiki/Ticket-files) in the
 | `find` | Print a ticket's column and path |
 | `edit` | Change a ticket's fields or body |
 | `move` | Move a ticket to a column, optionally to a place among its tickets |
-| `comment` | Add a comment to a ticket |
+| `comment` | Add a comment to a ticket, or edit and delete your own |
 | `link` | Record that a ticket blocks, relates to or duplicates another |
 | `unlink` | Remove a link between two tickets |
 | `doc` | Add a document such as a spec or plan to a ticket's folder |
@@ -590,7 +590,6 @@ These features are not available yet. The [roadmap](docs/wiki/work/roadmap.md) s
 
 Before version 1.0.0:
 
-- Writing and editing comments from the board. For now, you can write them with `diskette comment` or through an agent.
 - Images pasted or dropped into a ticket. For now, you can save the file in the ticket's folder and link to it.
 - The history of a ticket, with who changed what and when.
 - Due dates on the board's cards.

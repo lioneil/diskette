@@ -94,6 +94,20 @@ func decodeBody(w http.ResponseWriter, r *http.Request, v any) bool {
 // body for a nil value. It then refreshes again, which announces the change to every open board before this answer
 // is written. A conflict over the ticket or sprint code includes that file's current hash and text.
 func (s *Server) write(w http.ResponseWriter, code string, fn func() (int, any, error)) {
+	s.writeOver(w, func() []byte {
+		if code == "" {
+			return nil
+		}
+		if data := s.ticketFile(code); data != nil {
+			return data
+		}
+		return s.sprintFile(code)
+	}, fn)
+}
+
+// writeOver is write for a change to any file: on a conflict it calls file, holding mu, and includes the hash and
+// text of the bytes it returns.
+func (s *Server) writeOver(w http.ResponseWriter, file func() []byte, fn func() (int, any, error)) {
 	if err := s.refresh(); err != nil {
 		writeError(w, err)
 		return
@@ -101,11 +115,8 @@ func (s *Server) write(w http.ResponseWriter, code string, fn func() (int, any, 
 	s.mu.Lock()
 	done, v, err := fn()
 	var current []byte
-	if err != nil && code != "" && fail.As(err).Kind == fail.Conflict {
-		current = s.ticketFile(code)
-		if current == nil {
-			current = s.sprintFile(code)
-		}
+	if err != nil && fail.As(err).Kind == fail.Conflict {
+		current = file()
 	}
 	s.mu.Unlock()
 	if err != nil {
@@ -148,6 +159,25 @@ func (s *Server) sprintFile(ref string) []byte {
 	return data
 }
 
+// commentFile reads the file of the ticket's comment id, or returns nil when it cannot. The caller holds mu.
+func (s *Server) commentFile(code, id string) []byte {
+	comments, err := s.svc.Comments(code)
+	if err != nil {
+		return nil
+	}
+	for _, c := range comments {
+		if c.ID != id {
+			continue
+		}
+		data, err := os.ReadFile(filepath.Join(s.svc.Config().Dir, filepath.FromSlash(c.Path)))
+		if err != nil {
+			return nil
+		}
+		return data
+	}
+	return nil
+}
+
 // needHash answers 428 and reports false when an edit sent no expected_hash.
 func needHash(w http.ResponseWriter, hash string) bool {
 	if hash != "" {
@@ -184,6 +214,54 @@ func (s *Server) edit(w http.ResponseWriter, r *http.Request) {
 	s.write(w, code, func() (int, any, error) {
 		t, err := s.svc.Update(code, domain.Edit{Title: in.Title, Type: in.Type, Priority: in.Priority, Assignee: in.Assignee, Due: in.Due, Parent: in.Parent, Sprint: in.Sprint, Points: in.Points.value, ClearPoints: in.Points.present && in.Points.value == nil, Labels: in.Labels, Body: in.Body, Position: in.Position, ExpectedHash: in.ExpectedHash})
 		return http.StatusOK, t, err
+	})
+}
+
+type commentRequest struct {
+	Text    string `json:"text"`
+	ReplyTo string `json:"reply_to"`
+}
+
+type commentEditRequest struct {
+	Text         string `json:"text"`
+	ExpectedHash string `json:"expected_hash"`
+}
+
+// comment adds a comment to a ticket, as diskette comment does.
+func (s *Server) comment(w http.ResponseWriter, r *http.Request) {
+	var in commentRequest
+	if !decodeBody(w, r, &in) {
+		return
+	}
+	code := r.PathValue("code")
+	s.write(w, code, func() (int, any, error) {
+		c, err := s.svc.Comment(code, domain.NewComment{Text: in.Text, ReplyTo: in.ReplyTo})
+		return http.StatusCreated, c, err
+	})
+}
+
+// editComment replaces a comment's text, as diskette comment edit does. It needs the hash the edit started from, and
+// a conflict is answered with the comment's file, never the ticket's.
+func (s *Server) editComment(w http.ResponseWriter, r *http.Request) {
+	var in commentEditRequest
+	if !decodeBody(w, r, &in) {
+		return
+	}
+	if !needHash(w, in.ExpectedHash) {
+		return
+	}
+	code, id := r.PathValue("code"), r.PathValue("id")
+	s.writeOver(w, func() []byte { return s.commentFile(code, id) }, func() (int, any, error) {
+		c, err := s.svc.EditComment(code, id, domain.CommentEdit{Text: in.Text, ExpectedHash: in.ExpectedHash})
+		return http.StatusOK, c, err
+	})
+}
+
+// removeComment deletes a comment's file, as diskette comment delete does, and answers 204.
+func (s *Server) removeComment(w http.ResponseWriter, r *http.Request) {
+	code, id := r.PathValue("code"), r.PathValue("id")
+	s.write(w, code, func() (int, any, error) {
+		return http.StatusNoContent, nil, s.svc.DeleteComment(code, id)
 	})
 }
 
