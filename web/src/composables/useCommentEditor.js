@@ -1,4 +1,4 @@
-import { onScopeDispose, ref } from 'vue';
+import { nextTick, onScopeDispose, ref } from 'vue';
 import { useAnnounce } from '@/composables/useAnnounce.js';
 import { useEditGuard } from '@/composables/useEditGuard.js';
 import { useEditSession } from '@/composables/useEditSession.js';
@@ -69,23 +69,30 @@ export const useCommentEditor = (props, editor, onClose) => {
     onClose();
   };
 
-  // One send at a time, so two fast presses make one comment.
+  // Puts the cursor back where it was in the text.
+  const focus = () => {
+    editor.value?.focus(null);
+  };
+
+  // One send at a time, so two fast presses make one comment. A refusal returns the cursor to the text: the button that
+  // was pressed may be off now, and a letter typed with the focus on the page or on a button runs a shortcut.
   const send = async (request) => {
     if (isSending.value) return;
     isSending.value = true;
     failure.value = null;
+    let isDone;
     try {
-      if (!(await request())) return;
-      announce(props.comment ? 'Comment saved' : 'Comment posted');
-      close();
+      isDone = await request();
     } finally {
       isSending.value = false;
     }
-  };
-
-  // Puts the cursor back where it was in the text.
-  const focus = () => {
-    editor.value?.focus(null);
+    if (isDone) {
+      announce(props.comment ? 'Comment saved' : 'Comment posted');
+      close();
+      return;
+    }
+    await nextTick();
+    focus();
   };
 
   const save = () => {
