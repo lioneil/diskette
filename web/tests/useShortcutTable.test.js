@@ -119,7 +119,13 @@ describe('the shortcut table', () => {
 
   it('leaves out the sprint rows while sprints are off', () => {
     const groups = visibleGroups(true, false);
-    expect(groups.map((g) => g.title)).toEqual(['On the board', 'Go to', 'Selection', 'In the ticket drawer']);
+    expect(groups.map((g) => g.title)).toEqual([
+      'On the board',
+      'Go to',
+      'Selection',
+      'In the ticket drawer',
+      'While writing',
+    ]);
     expect(groups[1].rows.map((r) => r.label)).toEqual(['Open Tickets', 'Open the board', 'Open the wiki']);
     expect(groups[3].rows.map((r) => r.label)).not.toContain('Change the sprint');
   });
@@ -132,6 +138,7 @@ describe('the shortcut table', () => {
         'On the Planning page',
         'Selection',
         'In the ticket drawer',
+        'While writing',
       ]);
       expect(groups[4].rows).toHaveLength(17);
     }
@@ -150,6 +157,7 @@ describe('the shortcut table', () => {
       'On the Planning page',
       'Selection',
       'In the ticket drawer',
+      'While writing',
     ]);
   });
 

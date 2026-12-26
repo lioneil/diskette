@@ -33,6 +33,8 @@ const props = defineProps({
   minHeight: { type: String, default: '120px' },
   /** The least height of the Markdown source in px when the editor opens on it. */
   sourceHeight: { type: Number, default: 180 },
+  /** Whether the toolbar pins to the top of the scroller while the text scrolls by. */
+  stickyToolbar: { type: Boolean, default: true },
 });
 
 /**
@@ -89,7 +91,7 @@ defineExpose({ focus, text, isChanged, fill });
 
 <template>
   <Sheet ref="area" border border-color="strong" class="markdown-editor" rounded="control" @keydown.capture="onKeydown">
-    <Block class="markdown-editor-toolbar-wrapper">
+    <Block :class="['markdown-editor-toolbar-wrapper', { 'markdown-editor-toolbar-wrapper-sticky': stickyToolbar }]">
       <Sheet aria-label="Formatting" border="b" class="markdown-editor-toolbar" role="toolbar" @mousedown.prevent>
         <Flex align="center" gap="default">
           <SlideGroup @focusin="showTool">
@@ -252,11 +254,15 @@ defineExpose({ focus, text, isChanged, fill });
     box-shadow: none;
   }
 }
-/* A sticky top is measured inside the scroller's padding, so the toolbar backs up by that padding to pin flush under the drawer header. */
+/* The wrapper is positioned either way, so the link box opens under the toolbar. */
 .markdown-editor-toolbar-wrapper {
+  position: relative;
+  z-index: 4;
+}
+/* A sticky top is measured inside the scroller's padding, so the toolbar backs up by that padding to pin flush under the drawer header. */
+.markdown-editor-toolbar-wrapper-sticky {
   position: sticky;
   top: calc(-1 * var(--drawer-body-padding-top, 0px));
-  z-index: 4;
 }
 .markdown-editor-toolbar {
   padding: 4px 6px;

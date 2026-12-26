@@ -18,7 +18,6 @@ import PageBody from '@/components/containers/PageBody.vue';
 import SheetGrabber from '@/components/containers/SheetGrabber.vue';
 import DrawerPanel from '@/components/shells/DrawerPanel.vue';
 import SkeletonLines from '@/components/feedback/SkeletonLines.vue';
-import CliHint from './CliHint.vue';
 import CommentSorter from './CommentSorter.vue';
 import SectionHeader from './SectionHeader.vue';
 import OutlineRail from '@/components/document/OutlineRail.vue';
@@ -88,6 +87,7 @@ const {
   spec,
   documents,
   writes,
+  commentWrites,
   copyCode,
   copyLink,
   copyPath,
@@ -161,7 +161,8 @@ useDrawerShortcuts({
 
       <OutlineRail v-if="shown && !offline" :scroller="bodyEl" />
       <TicketOffline v-if="offline" />
-      <DrawerBody v-else ref="body" :indent="indent">
+      <!-- Hidden and kept while offline, so the text in an open editor comes back with the server. -->
+      <DrawerBody v-show="!offline" ref="body" :indent="indent">
         <EmptyState v-if="isNotFound" :icon="IconSearch" :title="`No ticket ${code}`">
           No ticket has this code. It may never have existed.
           <template #actions>
@@ -231,8 +232,12 @@ useDrawerShortcuts({
                   </template>
                 </SectionHeader>
                 <Block v-show="!isCollapsed('comments')" id="drawer-section-comments" data-section="comments">
-                  <TicketComments :code="shown.code" :items="shown.comments || []" :root="root" />
-                  <CliHint>Comments are added from the CLI or by an agent for now.</CliHint>
+                  <TicketComments
+                    :code="shown.code"
+                    :items="shown.comments || []"
+                    :root="root"
+                    :writes="commentWrites"
+                  />
                 </Block>
               </Block>
             </template>
