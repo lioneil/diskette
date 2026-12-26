@@ -1,6 +1,6 @@
 # Roadmap
 
-The releases planned up to v1.0.0, and what comes after. A version is a theme and a list of tickets, with no date: the order can change, and a release waits until its tickets are done. The tickets that v1.0.0 needs have the label `v1`:
+This roadmap lists the releases planned up to v1.0.0 and the work that follows. Each version has a theme and a list of tickets. Versions have no fixed dates: a release is published once its tickets are done, and the order may change. The tickets required for v1.0.0 have the label `v1`:
 
 ```
 diskette list label=v1
@@ -8,7 +8,22 @@ diskette list label=v1
 
 ## v0.3.0: reading the wiki
 
-The wiki on the board and through the CLI, the API and MCP, a tray that runs in the background, the comment sorter and the shortcuts search. DEV-0278 is the release.
+- DEV-0192: read wiki pages through the CLI, the API and MCP
+- DEV-0193: read the wiki on the board
+- DEV-0236: publish the user guide on the GitHub wiki
+- DEV-0254: run the tray in the background
+- DEV-0268: open a board by clicking its name in the tray, on macOS
+- DEV-0232: sort a ticket's comments
+- DEV-0124: search the keyboard shortcuts
+- DEV-0275: the active sprint in the Board header
+- DEV-0270: a runner on the sprint progress bar
+- DEV-0258: page and ticket names in the browser tab
+- DEV-0135: scroll wide tables sideways
+- DEV-0264: open tables with padded columns in the visual editor
+- DEV-0267: longer waits between commands that run at the same time
+- DEV-0251: Windows upgrades that leave no old copies behind
+
+DEV-0278 is the release, published on 2026-12-27.
 
 ## v0.4.0: working on tickets
 
