@@ -39,16 +39,16 @@
 **Kind:** peripheral (process wiring)
 **Breaking cases:** two `diskette tray` commands at the same moment (targets a second tray, or a false error); a restart into 0.2.0 (targets an unknown flag that leaves no tray)
 
-- [ ] **Step 1: Add `--foreground` and the background start.**
-- [ ] **Step 2: Pass the flag from `up`, the login entries and the restart.**
-- [ ] **Step 3: Update the help and the wiki pages.**
-- [ ] **Step 4: Commit.**
+- [x] **Step 1: Add `--foreground` and the background start.**
+- [x] **Step 2: Pass the flag from `up`, the login entries and the restart.**
+- [x] **Step 3: Update the help and the wiki pages.**
+- [x] **Step 4: Commit.** `Covered by: Manual steps 1 to 11.`
 
 ### Testing
 
-- [ ] **Unit** · N/A: see Tests under Code grounding.
-- [ ] **Feature** · N/A: the Manual runs the built program.
-- [ ] **Verification** · VP-1, VP-2.
+- [x] **Unit** · N/A: see Tests under Code grounding.
+- [x] **Feature** · N/A: the Manual runs the built program.
+- [x] **Verification** · VP-1, VP-2. Driven 2026-12-26 on a private D-Bus session: steps 1 to 11 hold, and a tray of 0.2.0 restarts into this change. The macOS and Windows builds compile; their login entries were read, not run.
 
 ##### Manual *(covers VP-1, VP-2)*
 
