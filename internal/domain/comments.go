@@ -125,6 +125,14 @@ func (s *Service) EditComment(code, id string, in CommentEdit) (api.Comment, err
 	return out, err
 }
 
+// CheckOwnComment refuses a comment that does not exist or that someone else wrote, for a caller that asks before it
+// changes one. The change makes the same check again under the lock.
+func (s *Service) CheckOwnComment(code, id string) error {
+	me, meErr := s.Me()
+	_, _, _, err := s.ownComment(code, id, me, meErr)
+	return err
+}
+
 // DeleteComment removes my comment's file, and the comments folder when that was the last file in it.
 func (s *Service) DeleteComment(code, id string) error {
 	// Before the lock for the reason Comment gives.

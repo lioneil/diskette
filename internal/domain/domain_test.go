@@ -739,7 +739,7 @@ func TestOnlyTheAuthorEditsOrDeletesAComment(t *testing.T) {
 
 	before := read(t, s, theirs.Path)
 	_, editErr := s.EditComment(ticket.Code, theirs.ID, CommentEdit{Text: "Changed"})
-	for _, err := range []error{editErr, s.DeleteComment(ticket.Code, theirs.ID)} {
+	for _, err := range []error{editErr, s.DeleteComment(ticket.Code, theirs.ID), s.CheckOwnComment(ticket.Code, theirs.ID)} {
 		if err == nil || fail.As(err).Kind != fail.Validation || fail.As(err).Message != "comment "+theirs.ID+" was written by sam" {
 			t.Errorf("another author: %v", err)
 		}

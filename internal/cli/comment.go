@@ -90,7 +90,7 @@ func (a *app) commentDeleteCmd() *cobra.Command {
 				return err
 			}
 			defer s.Close()
-			if _, err := s.Get(code); err != nil {
+			if err := s.CheckOwnComment(code, id); err != nil {
 				return err
 			}
 			p := paintFor(a.stdout)
