@@ -33,7 +33,14 @@ const { list, canChange, editedAt, isEditing, open, close } = useCommentItem(pro
         <RelativeTime :iso="comment.created" class="comment-item-time" />
         <Block v-if="editedAt" :title="editedAt" class="comment-item-edited" tag="span">edited</Block>
       </Flex>
-      <CommentEditor v-if="isEditing" :code="list.code" :comment="comment" :writes="list.writes" @close="close" />
+      <CommentEditor
+        v-if="isEditing"
+        :code="list.code"
+        :comment="comment"
+        :root="root"
+        :writes="list.writes"
+        @close="close"
+      />
       <template v-else>
         <Markdown :path="comment.path" :root="root" :source="comment.body" size="small" />
         <CommentActions v-if="canChange" :comment="comment" @delete="list.remove(comment)" @edit="open" />

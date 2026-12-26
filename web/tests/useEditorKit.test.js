@@ -38,6 +38,10 @@ describe('fidelity', () => {
     expect(serialized.trimEnd()).toBe(body.trimEnd());
   };
 
+  it('keeps an image with a title and escapes between words', () => {
+    keeps('Before ![a \\[b\\]](images/x.png "Title") after.\n');
+  });
+
   it('keeps italic written with underscores', () => {
     keeps('**As a team lead**, _I want to export_, **so that** _I can share_.\n');
   });

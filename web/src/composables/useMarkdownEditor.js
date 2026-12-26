@@ -1,4 +1,5 @@
 import { computed, nextTick, onMounted, onScopeDispose, ref, shallowRef, watch } from 'vue';
+import { useMarkdownEditorImages } from '@/composables/useMarkdownEditorImages.js';
 import { useMarkdownEditorLink } from '@/composables/useMarkdownEditorLink.js';
 import { useMarkdownEditorParts } from '@/composables/useMarkdownEditorParts.js';
 
@@ -6,8 +7,8 @@ const trimEnd = (text) => text.replace(/\s+$/, '');
 
 /**
  * Provides the Markdown editor's behavior: TipTap on the Visual tab and the source on the Markdown tab, shared with the
- * toolbar, the tabs and the link box. It opens on mount, on the Markdown tab when the Visual tab would change how the
- * text is saved.
+ * toolbar, the tabs, the link box and the image description. It opens on mount, on the Markdown tab when the Visual tab
+ * would change how the text is saved.
  *
  * @param {object} props - The editor's props.
  * @param {string} props.source - The Markdown the editor opens with, read once.
@@ -16,6 +17,8 @@ const trimEnd = (text) => text.replace(/\s+$/, '');
  * @param {boolean} props.readonly - Whether the text takes no typing and the toolbar and the link box change nothing.
  * @param {boolean} props.required - Whether saving is off while the text is blank.
  * @param {number} props.sourceHeight - The least height of the Markdown source in px when the editor opens.
+ * @param {import('@/composables/useMarkdownEditorImages.js').EditorImages | null} [props.images] - Where the text's
+ *   images come from; without it a source is loaded as written.
  * @param {object} elements - The elements the editor works in.
  * @param {import('vue').ComputedRef<globalThis.HTMLElement | undefined>} elements.area - The editor's root element.
  * @param {import('vue').ComputedRef<globalThis.HTMLElement | undefined>} elements.mount - The element TipTap mounts in.
@@ -35,9 +38,9 @@ const trimEnd = (text) => text.replace(/\s+$/, '');
  *   fill: (value: string) => void,
  * }} The open tab ('visual' or 'markdown'), whether the text needs the Markdown tab to keep its fidelity, the Markdown
  *   source and its least height as a CSS length, whether saving is off, the keydown handler that runs before the editor
- *   sees a key (Ctrl+Enter saves, Escape cancels), the function that saves unless saving is off, the function that puts
- *   the cursor in the text once the editor has opened (at its start, or where it was when given null), the function
- *   that gives the text, whether it differs from the text the editor was last filled with, and the function that
+ *   sees a key (Ctrl+Enter saves, Escape closes the link box or leaves the image description, and otherwise cancels),
+ *   the function that saves unless saving is off, the function that puts the cursor in the text once the editor has
+ *   opened (at its start, or where it was when given null), the function that gives the text, whether it differs from the text the editor was last filled with, and the function that
  *   replaces it, outside the undo history.
  */
 export const useMarkdownEditor = (props, { area, mount }, onSave, onCancel) => {
@@ -60,6 +63,8 @@ export const useMarkdownEditor = (props, { area, mount }, onSave, onCancel) => {
 
   const isReadonly = () => props.readonly;
   const link = useMarkdownEditorLink(editor, (href) => linkAddress(href), isReadonly);
+  const images = useMarkdownEditorImages(editor, area, tab, isReadonly);
+  const resolveImage = (src) => (props.images ? props.images.resolve(src) : src);
 
   const text = () => (tab.value === 'visual' && editor.value && changed ? editor.value.getMarkdown() : draft.value);
   const isChanged = () => trimEnd(text()) !== trimEnd(filled);
@@ -95,9 +100,11 @@ export const useMarkdownEditor = (props, { area, mount }, onSave, onCancel) => {
     if (isGone || editor.value || !mount.value) return;
     const kit = useEditorKit();
     linkAddress = kit.linkAddress;
-    const created = kit.createEditor(draft.value, mount.value);
+    const created = kit.createEditor(draft.value, mount.value, resolveImage);
     created.setOptions({
       editorProps: {
+        handleClickOn: images.onClickOn,
+        handleKeyDown: images.onKeyDown,
         attributes: {
           class: 'markdown markdown-editor-prose',
           role: 'textbox',
@@ -118,6 +125,8 @@ export const useMarkdownEditor = (props, { area, mount }, onSave, onCancel) => {
     });
     changed = false;
     editor.value = created;
+    created.on('transaction', images.sync);
+    images.sync();
   };
 
   const destroy = () => {
@@ -125,6 +134,7 @@ export const useMarkdownEditor = (props, { area, mount }, onSave, onCancel) => {
     editor.value = null;
     changed = false;
     link.close(false);
+    images.sync();
   };
 
   const open = async () => {
@@ -175,6 +185,7 @@ export const useMarkdownEditor = (props, { area, mount }, onSave, onCancel) => {
       e.preventDefault();
       e.stopPropagation();
       if (link.isOpen.value) link.close();
+      else if (e.target.closest('[data-component="MarkdownEditorImage"]')) images.leave();
       else onCancel();
     }
   };
@@ -192,7 +203,7 @@ export const useMarkdownEditor = (props, { area, mount }, onSave, onCancel) => {
     destroy();
   });
 
-  useMarkdownEditorParts({ editor, tab, setTab, isReadonly, link });
+  useMarkdownEditorParts({ editor, tab, setTab, isReadonly, link, images });
 
   return { tab, isMarkdownNeeded, draft, sourceMinHeight, isSaveOff, onKeydown, save, focus, text, isChanged, fill };
 };

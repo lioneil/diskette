@@ -57,19 +57,117 @@ const HintLine = Extension.create({
   parseMarkdown: (token) => ({ type: 'paragraph', content: [{ type: 'hint', attrs: { raw: token.text } }] }),
 });
 
-// A copy of the parsed nodes with the mark on each text and each hint. The Markdown reader marks text alone, so a hint
-// inside bold or italic would lose the mark and the writer would close the mark before it.
-const markTextAndHints = (type, nodes, attrs) =>
+// The index of the bracket that closes the description of an image written as raw, past escaped and nested brackets.
+const labelEnd = (raw) => {
+  let depth = 0;
+  for (let i = 2; i < raw.length; i++) {
+    if (raw[i] === '\\') i++;
+    else if (raw[i] === '[') depth++;
+    else if (raw[i] === ']') {
+      if (!depth) return i;
+      depth--;
+    }
+  }
+  return raw.length;
+};
+
+const ESCAPE = /\\([!-/:-@[-`{-~])/g;
+
+// The description of an image written as raw, without its backslash escapes.
+const description = (raw) => raw.slice(2, labelEnd(raw)).replace(ESCAPE, '$1');
+
+// The Markdown of an image. An image read from a file is written as it was, and a changed description replaces only
+// the words between its brackets, so the address and the title keep the way they were written. One copied within the
+// editor has no written form and is built from its parts.
+const imageMarkdown = (/** @type {import('@tiptap/pm/model').Attrs} */ { src, alt, title, raw }) => {
+  if (raw && description(raw) === alt) return raw;
+  const label = `![${alt.replace(/[[\]\\]/g, '\\$&')}`;
+  const rest = raw?.slice(labelEnd(raw));
+  if (rest?.startsWith('](')) return `${label}${rest}`;
+  const address = /[\s()<>]/.test(src) ? `<${src.replace(/[<>\\\n]/g, encodeURIComponent)}>` : src;
+  const titled = title ? ` "${title.replace(/["\\]/g, '\\$&')}"` : '';
+  return `${label}](${address}${titled})`;
+};
+
+// An image in a line of text: an atom that saves back as it was written. The img it draws takes its URL from resolve
+// and keeps the source as written in data-source. Only such an img is read back, so copy and paste within the editor
+// keeps an image while one of a pasted web page stays out of the text.
+const imageNode = (resolve) => {
+  // The attributes of the img that shows the node. An img with an empty src would load the page itself, so a source
+  // that is not loaded leaves it out.
+  const shownImage = (/** @type {import('@tiptap/pm/model').Attrs} */ { src, alt, title }) => ({
+    src: resolve(src) || null,
+    alt,
+    title,
+    draggable: 'false',
+    'data-source': src,
+  });
+
+  return Node.create({
+    name: 'image',
+    group: 'inline',
+    inline: true,
+    atom: true,
+    draggable: false,
+    addAttributes: () => ({
+      src: { default: '', parseHTML: (el) => el.dataset.source },
+      alt: { default: '', parseHTML: (el) => el.getAttribute('alt') ?? '' },
+      title: { default: null },
+      // Never read from HTML, so pasted markup cannot smuggle other Markdown into the body.
+      raw: { default: null, parseHTML: () => null },
+    }),
+    parseHTML: () => [{ tag: 'img[data-source]' }],
+    renderHTML: ({ node }) => ['img', shownImage(node.attrs)],
+    // The img says it is selected with an attribute, since the editor's scoped styles name only their own classes.
+    addNodeView:
+      () =>
+      ({ node }) => {
+        const dom = document.createElement('img');
+        for (const [name, value] of Object.entries(shownImage(node.attrs))) {
+          if (value !== null) dom.setAttribute(name, value);
+        }
+        return {
+          dom,
+          selectNode: () => dom.setAttribute('data-selected', ''),
+          deselectNode: () => dom.removeAttribute('data-selected'),
+        };
+      },
+    parseMarkdown: (token) => ({
+      type: 'image',
+      attrs: { src: token.href, alt: description(token.raw), title: token.title || null, raw: token.raw },
+    }),
+    renderMarkdown: (node) => imageMarkdown(node.attrs),
+  });
+};
+
+// Tiptap's paragraph reads a lone image as a block of its own, which an image in a line of text cannot be, so a lone
+// image stays in its paragraph.
+const withImageInLine = (paragraph) =>
+  paragraph.extend({
+    parseMarkdown: (token, helpers) => {
+      if (token.tokens?.length === 1 && token.tokens[0].type === 'image') {
+        return helpers.createNode('paragraph', undefined, helpers.parseInline(token.tokens));
+      }
+      return paragraph.config.parseMarkdown(token, helpers);
+    },
+  });
+
+// The inline atoms the Markdown writer would split a mark around.
+const ATOMS = ['hint', 'image'];
+
+// A copy of the parsed nodes with the mark on each text, hint and image. The Markdown reader marks text alone, so an
+// atom inside bold or italic would lose the mark and the writer would close the mark before it.
+const markTextAndAtoms = (type, nodes, attrs) =>
   nodes.map((node) => {
-    if (node.type === 'text' || node.type === 'hint') {
+    if (node.type === 'text' || ATOMS.includes(node.type)) {
       return { ...node, marks: [...(node.marks || []), attrs ? { type, attrs } : { type }] };
     }
-    return node.content ? { ...node, content: markTextAndHints(type, node.content, attrs) } : node;
+    return node.content ? { ...node, content: markTextAndAtoms(type, node.content, attrs) } : node;
   });
 
 // Marks nothing in the editor. The Markdown writer closes the marks around an atom and opens them again after it, which
-// would save **As a <specific role>** as **As a **<specific role>****, so a marked hint is written as a text node
-// carrying this mark. A code mark keeps the writer from escaping the hint's angle brackets.
+// would save **As a <specific role>** as **As a **<specific role>****, so a marked hint or image is written as a text
+// node carrying this mark. A code mark keeps the writer from escaping the hint's angle brackets.
 const HintText = Mark.create({ name: 'hintText', code: true });
 
 const WORD = /[\p{L}\p{N}]/u;
@@ -94,10 +192,11 @@ const withParsingDelimiters = (nodes) =>
     };
   });
 
-// A copy of the document JSON with each marked hint as a text node, so the writer keeps the marks open across it.
+// A copy of the document JSON with each marked atom as a text node, so the writer keeps the marks open across it.
 const writtenAsText = (node) => {
-  if (node.type === 'hint' && node.marks?.length) {
-    return { type: 'text', text: node.attrs.raw, marks: [...node.marks, { type: 'hintText' }] };
+  if (ATOMS.includes(node.type) && node.marks?.length) {
+    const text = node.type === 'image' ? imageMarkdown(node.attrs) : node.attrs.raw;
+    return { type: 'text', text, marks: [...node.marks, { type: 'hintText' }] };
   }
   return node.content ? { ...node, content: withParsingDelimiters(node.content).map(writtenAsText) } : node;
 };
@@ -115,7 +214,7 @@ const HintMarks = Extension.create({
 
 // Bold that keeps its mark around a hint, such as the role of **As a <specific role>**.
 const HintBold = Bold.extend({
-  parseMarkdown: (token, helpers) => markTextAndHints('bold', helpers.parseInline(token.tokens || [])),
+  parseMarkdown: (token, helpers) => markTextAndAtoms('bold', helpers.parseInline(token.tokens || [])),
 });
 
 // Italic that saves back the delimiter it was written with, _like this_ or *like this*, and keeps its mark around a
@@ -123,16 +222,17 @@ const HintBold = Bold.extend({
 const HintItalic = Italic.extend({
   addAttributes: () => ({ delimiter: { default: '*', rendered: false } }),
   parseMarkdown: (token, helpers) =>
-    markTextAndHints('italic', helpers.parseInline(token.tokens || []), {
+    markTextAndAtoms('italic', helpers.parseInline(token.tokens || []), {
       delimiter: token.raw?.[0] === '_' ? '_' : '*',
     }),
   renderMarkdown: (node, h) => `${node.attrs.delimiter}${h.renderChildren(node)}${node.attrs.delimiter}`,
 });
 
 // The extensions of StarterKit with its Bold and Italic swapped in place for the ones that keep a hint, since the order
-// of the marks decides how the writer nests them, such as **`code`**.
+// of the marks decides how the writer nests them, such as **`code`**, and its paragraph for one that keeps an image.
 const starterKit = () =>
   StarterKit.config.addExtensions.call({ options: { link: { openOnClick: false } } }).map((extension) => {
+    if (extension.name === 'paragraph') return withImageInLine(extension);
     if (extension.name === 'bold') return HintBold;
     return extension.name === 'italic' ? HintItalic : extension;
   });
@@ -159,8 +259,9 @@ const TrimmedTable = Table.extend({
   },
 });
 
-const extensions = () => [
+const extensions = (resolveImage) => [
   ...starterKit(),
+  imageNode(resolveImage),
   TrimmedTable.configure({ View: ScrollingTableView }),
   TableKit.configure({ table: false }),
   TaskList,
@@ -174,9 +275,10 @@ const extensions = () => [
 
 const trimEnd = (text) => text.replace(/\s+$/, '');
 
-// An editor holding the Markdown text, mounted in element, or headless without one.
-const createEditor = (text, element = null) => {
-  return new Editor({ element, extensions: extensions(), content: text, contentType: 'markdown' });
+// An editor holding the Markdown text, mounted in element, or headless without one. resolveImage turns an image's
+// source into the URL that shows it.
+const createEditor = (text, element = null, resolveImage = (src) => src) => {
+  return new Editor({ element, extensions: extensions(resolveImage), content: text, contentType: 'markdown' });
 };
 
 // What the visual editor makes of body: the Markdown it would save if nothing were typed, and whether that differs
@@ -208,10 +310,15 @@ const linkAddress = (typed) => {
  * out.
  *
  * @returns {{
- *   createEditor: (text: string, element?: globalThis.HTMLElement | null) => import('@tiptap/core').Editor,
+ *   createEditor: (
+ *     text: string,
+ *     element?: globalThis.HTMLElement | null,
+ *     resolveImage?: (src: string) => string,
+ *   ) => import('@tiptap/core').Editor,
  *   fidelity: (body: string) => { serialized: string, isMarkdownNeeded: boolean },
  *   linkAddress: (typed: string) => string | null,
- * }} The function that makes an editor holding the Markdown text, mounted in the element or headless without one, the
+ * }} The function that makes an editor holding the Markdown text, mounted in the element or headless without one and
+ *   showing each image from the URL resolveImage gives for its source, the
  *   function that gives what the visual editor makes of a body (the Markdown it would save if nothing were typed, and
  *   whether that differs from the body once trailing whitespace is trimmed from both, which opens the body on the
  *   Markdown tab), and the function that gives the address to link to for what was typed, or null when it is not a web

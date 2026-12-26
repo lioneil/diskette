@@ -5,6 +5,7 @@ import Flex from '@/components/containers/Flex.vue';
 import Sheet from '@/components/containers/Sheet.vue';
 import Button from '@/components/controls/Button.vue';
 import TextArea from '@/components/controls/TextArea.vue';
+import MarkdownEditorImage from '@/components/document/MarkdownEditorImage.vue';
 import MarkdownEditorLink from '@/components/document/MarkdownEditorLink.vue';
 import MarkdownEditorTabs from '@/components/document/MarkdownEditorTabs.vue';
 import MarkdownEditorToolbar from '@/components/document/MarkdownEditorToolbar.vue';
@@ -34,6 +35,13 @@ const props = defineProps({
   minHeight: { type: String, default: '120px' },
   /** The least height of the Markdown source in px when the editor opens on it. */
   sourceHeight: { type: Number, default: 180 },
+  /** Where the text's images come from; without it a source is loaded as written. */
+  images: {
+    type: /** @type {import('vue').PropType<import('@/composables/useMarkdownEditorImages.js').EditorImages>} */ (
+      Object
+    ),
+    default: null,
+  },
   /** Whether the toolbar pins to the top of the scroller while the text scrolls by. */
   stickyToolbar: { type: Boolean, default: true },
 });
@@ -117,6 +125,7 @@ defineExpose({ focus, text, isChanged, fill });
         variant="plain"
       />
     </Block>
+    <MarkdownEditorImage />
     <slot name="notice" />
     <Flex class="markdown-editor-footer" gap="small" justify="end">
       <Button :disabled="disabled" @click="emit('cancel')">Cancel</Button>
@@ -268,6 +277,18 @@ defineExpose({ focus, text, isChanged, fill });
   height: 0;
   color: var(--text-dim);
   pointer-events: none;
+}
+/* An image reads as in the rendered Markdown. ProseMirror also adds an img of its own to place the cursor, which has
+   no source. */
+.markdown-editor-visual :deep(img[data-source]) {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.markdown-editor-visual :deep(img[data-selected]) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 /* Tiptap's table extension sets selectedCell on the cells in a selection */
 .markdown-editor-visual :deep(.selectedCell) {

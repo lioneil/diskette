@@ -13,6 +13,8 @@ const KEY = Symbol('markdown-editor-parts');
  * @property {() => boolean} isReadonly - Whether the text takes no typing.
  * @property {ReturnType<typeof import('@/composables/useMarkdownEditorLink.js').useMarkdownEditorLink>} link - The
  *   link box.
+ * @property {ReturnType<typeof import('@/composables/useMarkdownEditorImages.js').useMarkdownEditorImages>} images -
+ *   The images.
  */
 
 /**
