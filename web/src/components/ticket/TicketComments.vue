@@ -2,6 +2,7 @@
 import Flex from '@/components/containers/Flex.vue';
 import CliHint from './CliHint.vue';
 import CommentItem from './CommentItem.vue';
+import { useCommentOrder } from '@/composables/useCommentOrder.js';
 import { useCommentThreads } from '@/composables/useCommentThreads.js';
 import { useItems } from '@/composables/useItems.js';
 import { makeItemsProps } from '@/props/makeItemsProps.js';
@@ -21,7 +22,8 @@ const props = defineProps({
   root: { type: String, default: '' },
 });
 
-const { threads } = useCommentThreads(useItems(props));
+const { order } = useCommentOrder();
+const { threads } = useCommentThreads(useItems(props), order);
 </script>
 
 <template>

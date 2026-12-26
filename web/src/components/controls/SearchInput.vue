@@ -64,8 +64,10 @@ const { press, onKeydown } = useSearchInput(
       { 'search-input-disabled': props.disabled },
     ]"
     :color="props.color"
+    :data-clears-on-escape="props.clearable && model ? '' : undefined"
     :disabled="props.disabled"
     :variant="props.variant"
+    @keydown="onKeydown"
   >
     <template #prepend
       ><slot name="prepend"><IconSearch class="search-input-icon" /></slot
@@ -79,7 +81,6 @@ const { press, onKeydown } = useSearchInput(
       autocomplete="off"
       class="search-input-field"
       v-bind="elementAttrs"
-      @keydown="onKeydown"
     />
     <template v-if="(props.clearable && (model || props.persistentClear)) || props.shortcut" #append>
       <Button
