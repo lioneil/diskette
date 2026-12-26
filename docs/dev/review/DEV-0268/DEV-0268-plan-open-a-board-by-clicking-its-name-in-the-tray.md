@@ -17,15 +17,16 @@
   - Reuse: the closure the Open item already has, named `open`, and `trayMenu.listen`.
   - Tests: none. The logic is not critical to the business, no bug has regressed, and the tray has no menu test to extend. The D-Bus drive in the Manual covers it.
   - Layers: the CLI's tray only. `diskette up --open` opens a board from a terminal.
-- Modify: `docs/wiki/tray.md`: The menu, Liveness and Clicks.
+- Modify: `docs/wiki/tray.md`: Liveness and Clicks.
 - Modify: `docs/wiki/guide/boards-and-tray.md`: the running board's line in the menu list.
+- Modify: `internal/cli/tray.go`, the `Long` help of `trayCmd`, and its generated copy `docs/wiki/guide/commands.md`.
 - `README.md` stays as it is: it says the tray opens boards and does not describe the menu's items.
 
 ## Traceability
 
 | Story | Criteria | VP | Task or test |
 |---|---|---|---|
-| US-1 | AC-1 to AC-5 | VP-1 | Task 1, Manual steps 1 to 5 |
+| US-1 | AC-1 to AC-5 | VP-1 | Task 1, Manual steps 1 to 7 |
 
 ## Phase 1: Open from the name
 
@@ -40,27 +41,30 @@
 - Modify: `docs/wiki/tray.md`
 - Modify: `docs/wiki/guide/boards-and-tray.md`
 
-- [ ] **Step 1: Share the handler** between the board's item and Open.
-- [ ] **Step 2: Update the two wiki pages.**
-- [ ] **Step 3: Commit.** `Covered by: Manual steps 1 to 5.`
+- [x] **Step 1: Share the handler** between the board's item and Open.
+- [x] **Step 2: Update the two wiki pages.**
+- [x] **Step 3: Commit.** `Covered by: Manual steps 1 to 7.`
 
 ### Testing
 
-- [ ] **Unit** · N/A: see Tests under Code grounding.
-- [ ] **Feature** · N/A: the Manual drives the real tray over D-Bus.
-- [ ] **Verification** · VP-1
+- [x] **Unit** · N/A: see Tests under Code grounding.
+- [x] **Feature** · N/A: the Manual drives the real tray over D-Bus.
+- [x] **Verification** · VP-1. Driven 2026-12-26 on a private D-Bus session: steps 1 to 7 hold. The click on a Mac is the user's step.
 
 ##### Manual *(covers VP-1)*
 
-1. Start a tray and two boards with a scratch `XDG_CONFIG_HOME`, with a stand-in `xdg-open` first on `PATH`, then stop one board.
+1. Start a tray and two boards with a scratch `XDG_CONFIG_HOME`, with a stand-in `xdg-open` first on `PATH`, then stop one board. Expect the running board's submenu to read Open, Copy link and Stop, in that order.
 2. Send `clicked` to the running board's item, and expect its address in the stand-in's record once.
 3. Send `clicked` to its Open item, and expect the address a second time.
 4. Send `clicked` to the name under Not running, and expect no new line and no new board.
-5. Kill the running board with `kill -9`, send `clicked` to its item before the menu changes, and expect no new line and the item gone.
+5. Kill the running board with `kill -9`, send `clicked` to its item before the menu changes, and expect no new line, the board under Not running, and the notification "<name> is not running".
+6. Start the tray again with no `xdg-open` on its `PATH` and one board running.
+7. Send `clicked` to the board's item, and expect the notification "Could not open a browser".
 
 ## User Testing Guide
 
-*Needs you: the whole walkthrough, on a Mac.*
+*Driven by the user on a Mac on 2026-12-26: the click on the name opened the board. The same clicks were driven on Linux over D-Bus.*
+*Needs you: nothing.*
 
 ### Setup
 
@@ -96,3 +100,8 @@
 ### Cleanup
 
 1. Choose Quit in the tray's menu, and press Ctrl+C in the terminal of the board.
+2. Start your installed tray again:
+
+   ```
+   diskette tray
+   ```

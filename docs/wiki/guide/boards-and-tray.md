@@ -132,7 +132,7 @@ diskette tray
 
 The menu has these items:
 
-- Each running board, with Open, Copy link and Stop.
+- Each running board, with Open, Copy link and Stop. On macOS, you can also click the board's name to open it.
 - Under Not running, up to 10 projects served before, each with Start and Remove.
 - Stop all and Start all, when there are two or more to act on.
 - Start at login and Quit.
