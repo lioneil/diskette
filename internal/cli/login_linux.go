@@ -19,7 +19,7 @@ func loginPath() (string, error) {
 	return filepath.Join(dir, "autostart", "diskette.desktop"), nil
 }
 
-// loginOn writes the entry that runs exe with tray at login, replacing any entry there.
+// loginOn writes the entry that runs exe with tray --foreground at login, replacing any entry there.
 func loginOn(exe string) error {
 	path, err := loginPath()
 	if err != nil {
@@ -33,7 +33,7 @@ func loginOn(exe string) error {
 		"Type=Application",
 		"Name=Diskette",
 		"Comment=Show the running boards in the system tray",
-		"Exec=" + desktopExec(exe) + " tray",
+		"Exec=" + desktopExec(exe) + " tray --foreground",
 		"Icon=diskette",
 		"Terminal=false",
 		"NoDisplay=true",

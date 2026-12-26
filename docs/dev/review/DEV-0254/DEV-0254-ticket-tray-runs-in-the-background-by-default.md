@@ -5,7 +5,7 @@ priority: Medium
 reporter: lioneil
 points: 2
 created: 2026-12-16T19:40:15+08:00
-updated: 2026-12-26T09:21:31+08:00
+updated: 2026-12-26T09:32:04+08:00
 sprint: SPRINT-0011
 rank: 19564
 assignee: lioneil
@@ -76,10 +76,12 @@ CLI only: `diskette tray` detaches; `diskette tray --foreground` runs in the cur
 Every caller that starts the tray as a long-running process passes `--foreground`, so it starts one process and the supervisor keeps track of it:
 
 - `startTray` in `internal/cli/up.go`, which already detaches the process itself.
-- The macOS LaunchAgent written by `loginOn` in `login_darwin.go`: launchd kills the processes a job leaves behind when its main process exits, so a detaching tray would be stopped at login.
-- The Linux autostart file (`login_linux.go`), the Windows `Run` value (`login_windows.go`) and the desktop entry that `make install` and `install.sh` write.
+- The macOS LaunchAgent written by `loginOn` in `login_darwin.go`.
+- The Linux autostart file (`login_linux.go`) and the Windows `Run` value (`login_windows.go`).
 
-A login entry written before this change runs `"<binary>" tray` with no flag. Decide in design how those entries keep working: the macOS one would break. One option is to rewrite the entry's command whenever the tray starts and finds the entry on.
+The app launchers that `make install`, `install.sh` and `install.ps1` write keep plain `diskette tray`: the install scripts also install 0.2.0, which has no `--foreground`.
+
+A login entry written before this change runs `"<binary>" tray` with no flag and keeps working with no rewrite: launchd stops only the processes in the job's process group, and the tray has a session of its own. The spec gives the reason for each system.
 
 #### Bulk operations
 
@@ -99,4 +101,4 @@ The `Long` help of `tray` (now "in the foreground until Quit"), the `--foregroun
 - Source: the user, after `make install` on 2026-12-16: "diskette tray hangs the terminal, can it go in the background like diskette up?"
 - Design: N/A, no UI change.
 - Related: DEV-0230 (the tray and `startTray`), DEV-0231 (the login entries whose command gains `--foreground`).
-- Open questions: how login entries written before this change get `--foreground`.
+- Open questions: none.

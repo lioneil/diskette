@@ -186,7 +186,7 @@ irm https://raw.githubusercontent.com/lioneil/diskette/main/install.ps1 | iex
             Write-Output 'Running boards and agents using diskette mcp keep the old version until you restart them. The tray restarts itself.'
         }
 
-        # Saving over an existing shortcut replaces it. The minimized window hides the console that a Start menu launch gives the tray, which closes it itself.
+        # Saving over an existing shortcut replaces it. The minimized window hides the console that a Start menu launch gives the command, which closes when the command has started the tray.
         $link = (New-Object -ComObject WScript.Shell).CreateShortcut($shortcut)
         $link.TargetPath = $exe
         $link.Arguments = 'tray'

@@ -18,14 +18,14 @@ import (
 	"github.com/lioneil/diskette/internal/userdb"
 )
 
-// trialWait is how long hasCommand lets a new program run before it kills it.
+// trialWait is how long commandHelp lets a new program run before it kills it.
 const trialWait = 5 * time.Second
 
-// hasCommand reports whether the program at exe runs and has the command name, by asking it for that command's help. The
-// exit code alone does not tell: release 0.1.0 prints its general help and exits 0 for a command it does not have, so
-// the output has to name the command. A program that runs and fails has no such command either. The error says the
-// program could not be started or did not finish in time, which tells nothing about its commands.
-func hasCommand(exe, name string) (bool, error) {
+// commandHelp is the help the program at exe prints for the command name, or empty when it has no such command. The exit
+// code alone does not tell: release 0.1.0 prints its general help and exits 0 for a command it does not have, so the
+// output has to name the command. A program that runs and fails has no such command either. The error says the program
+// could not be started or did not finish in time, which tells nothing about its commands.
+func commandHelp(exe, name string) (string, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), trialWait)
 	defer cancel()
 	var out bytes.Buffer
@@ -36,20 +36,23 @@ func hasCommand(exe, name string) (bool, error) {
 		return c
 	})
 	if err != nil {
-		return false, err
+		return "", err
 	}
 	err = cmd.Wait()
 	if err != nil && ctx.Err() != nil {
-		return false, fmt.Errorf("it did not finish within %d seconds", int(trialWait/time.Second))
+		return "", fmt.Errorf("it did not finish within %d seconds", int(trialWait/time.Second))
 	}
 	var exit *exec.ExitError
 	if errors.As(err, &exit) {
-		return false, nil
+		return "", nil
 	}
 	if err != nil {
-		return false, err
+		return "", err
 	}
-	return strings.Contains(out.String(), "diskette "+name), nil
+	if !strings.Contains(out.String(), "diskette "+name) {
+		return "", nil
+	}
+	return out.String(), nil
 }
 
 // programFile watches the file a process was started from, to tell when another program has taken its place.
@@ -133,12 +136,12 @@ func (a *app) restartBoards(exe, version string) {
 		return
 	}
 	// A release with no up could not start a board again once it is stopped.
-	has, err := hasCommand(exe, "up")
+	help, err := commandHelp(exe, "up")
 	if err != nil {
 		a.badge(a.stderr, badgeWarn, "could not try diskette "+version+", so running boards keep diskette "+Version+": "+err.Error(), restartByHand)
 		return
 	}
-	if !has {
+	if help == "" {
 		a.warn("diskette " + version + " cannot start boards in the background, so the running ones keep diskette " + Version)
 		return
 	}

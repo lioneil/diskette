@@ -27,7 +27,7 @@ func xmlText(s string) string {
 	return b.String()
 }
 
-// loginOn writes the entry that runs exe with tray at login, replacing any entry there.
+// loginOn writes the entry that runs exe with tray --foreground at login, replacing any entry there.
 func loginOn(exe string) error {
 	path, err := loginPath()
 	if err != nil {
@@ -55,6 +55,7 @@ func loginOn(exe string) error {
 	<array>
 		<string>` + xmlText(exe) + `</string>
 		<string>tray</string>
+		<string>--foreground</string>
 	</array>
 	<key>RunAtLoad</key>
 	<true/>

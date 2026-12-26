@@ -34,12 +34,13 @@ const trayFolders = 10
 
 func (a *app) trayCmd() *cobra.Command {
 	var login string
+	var foreground bool
 	c := &cobra.Command{
 		Use:     "tray",
 		Short:   "Show the running boards in the system tray",
-		Example: examples("diskette tray", "diskette tray --login on"),
-		Long:    "Shows one Diskette icon in the system tray, in the foreground until Quit. Its menu lists each running board with Open, Copy link and Stop, and under Not running the folders served before with Start and Remove. On macOS, a click on a board's name opens it too. Stop all stops every running board and Start all starts every project listed under Not running, one at a time: first the projects that set serve.port, then the others, each in name order. Each of the two shows when its list has two or more. The menu refreshes within 2 seconds of a board starting or stopping, and it checks an entry when you click it, removing one whose board or folder is gone. One tray runs per user: a second one says so and exits. On Linux the tray needs a tray host; on GNOME, install the AppIndicator extension. With --login on it writes an entry that starts the tray when you log in, and with --login off it removes it; the menu's Start at login item does the same. After self-update, install.sh, install.ps1 or make install replaces diskette, the tray restarts itself on the new version.",
-		Args:    args(0, "tray [--login on|off]"),
+		Example: examples("diskette tray", "diskette tray --foreground", "diskette tray --login on"),
+		Long:    "Starts the system tray in the background, prints the log file it writes to and returns, so the tray keeps running after you close the terminal. With --foreground it runs in this terminal until Quit. The tray is one Diskette icon. Its menu lists each running board with Open, Copy link and Stop, and under Not running the folders served before with Start and Remove. On macOS, a click on a board's name opens it too. Stop all stops every running board and Start all starts every project listed under Not running, one at a time: first the projects that set serve.port, then the others, each in name order. Each of the two shows when its list has two or more. The menu refreshes within 2 seconds of a board starting or stopping, and it checks an entry when you click it, removing one whose board or folder is gone. One tray runs per user: a second one says so and exits. On Linux the tray needs a display and a tray host; on GNOME, install the AppIndicator extension. With --login on it writes an entry that starts the tray when you log in, and with --login off it removes it; the menu's Start at login item does the same. After self-update, install.sh, install.ps1 or make install replaces diskette, the tray restarts itself on the new version.",
+		Args:    args(0, "tray [--foreground] [--login on|off]"),
 		RunE: func(c *cobra.Command, _ []string) error {
 			if c.Flags().Changed("login") {
 				return a.setLogin(login)
@@ -54,17 +55,20 @@ func (a *app) trayCmd() *cobra.Command {
 				return fail.New(fail.Internal, "could not start the tray: "+err.Error(), "check that "+dir+" can be written")
 			}
 			if !got {
-				a.info("the tray is already running")
-				return nil
+				return a.trayStarted(trayAlreadyRunning, "")
+			}
+			if !foreground {
+				// The new tray takes the lock itself.
+				l.Release()
+				return a.trayBackground(dir)
 			}
 			defer l.Release()
+			if err := a.checkTrayHost(); err != nil {
+				return err
+			}
 			db, dbPath, err := openBoards()
 			if err != nil {
 				return err
-			}
-			if !trayHost() {
-				// The library registers again when a host appears, so the tray goes on.
-				a.badge(a.stderr, badgeWarn, "no system tray is available", "on GNOME, install the AppIndicator extension")
 			}
 			// The desktop shows this name as the sender of each notification.
 			beeep.AppName = "Diskette"
@@ -76,6 +80,7 @@ func (a *app) trayCmd() *cobra.Command {
 					t.program = program
 				}
 			}
+			a.info(trayRunning)
 			// The messages above need the console, so it is left only now, when nothing more is printed.
 			freeConsole()
 			// Windows reports the small icon size as 16 to a process that is not DPI aware, so the icon would be stretched at 125% and 150%.
@@ -87,8 +92,86 @@ func (a *app) trayCmd() *cobra.Command {
 			return nil
 		},
 	}
+	c.Flags().BoolVar(&foreground, "foreground", false, "run the tray in this terminal until Quit")
 	c.Flags().StringVar(&login, "login", "", "on writes the entry that starts the tray at login, off removes it")
 	return c
+}
+
+// trayRunning is the line a foreground tray prints once it runs. trayBackground reads it in the log.
+const trayRunning = "the tray is running until you choose Quit in its menu"
+
+const trayAlreadyRunning = "the tray is already running"
+
+// trayStarted prints message, or with --json that the tray runs and the log it writes to, when this command knows it.
+func (a *app) trayStarted(message, log string) error {
+	if a.json {
+		return a.printJSON(struct {
+			Running bool   `json:"running"`
+			Log     string `json:"log,omitempty"`
+		}{true, log})
+	}
+	a.info(message)
+	return nil
+}
+
+// checkTrayHost warns when nothing on the desktop shows tray icons. The library registers again when a host appears, so
+// the tray goes on without one. Without a session bus the library never shows an icon, so that is an error.
+func (a *app) checkTrayHost() error {
+	host, err := trayHost()
+	if err != nil {
+		return fail.New(fail.Internal, "could not start the tray: no session bus is available: "+err.Error(), "run diskette tray in a desktop session")
+	}
+	if !host {
+		a.badge(a.stderr, badgeWarn, "no system tray is available", "on GNOME, install the AppIndicator extension")
+	}
+	return nil
+}
+
+// trayBackground starts the tray in the background, with its log in dir, and returns once it runs.
+func (a *app) trayBackground(dir string) error {
+	if !desktopAvailable() {
+		return fail.New(fail.Internal, "could not start the tray: no display is available", "run diskette tray in a desktop session")
+	}
+	path := trayLogPath(dir)
+	exe, err := os.Executable()
+	if err != nil {
+		return fail.New(fail.Internal, "could not find the diskette program: "+err.Error(), "")
+	}
+	child, err := startTrayProcess(exe, dir, "--foreground")
+	if err != nil {
+		return fail.New(fail.Internal, "could not start the tray: "+err.Error(), "check that "+path+" can be written")
+	}
+	exited := make(chan error, 1)
+	go func() { exited <- child.Wait() }()
+	deadline := time.After(upWait)
+	tick := time.NewTicker(upPoll)
+	defer tick.Stop()
+	for {
+		// The lock would tell too, but holding it to look would make the new tray think another one runs. Commands that
+		// run at the same moment share the log, and the last one to empty it can leave only the line of a tray that found
+		// another one running.
+		data, _ := os.ReadFile(path)
+		if log := string(data); strings.Contains(log, trayRunning) || strings.Contains(log, trayAlreadyRunning) {
+			break
+		}
+		select {
+		case err := <-exited:
+			if err == nil {
+				// Another tray took the lock after this command looked.
+				return a.trayStarted(trayAlreadyRunning, "")
+			}
+			return startFailure(path, "the tray stopped before it was running")
+		case <-deadline:
+			child.Process.Kill()
+			<-exited
+			return startFailure(path, "the tray did not start within "+strconv.Itoa(int(upWait/time.Second))+" seconds")
+		case <-tick.C:
+		}
+	}
+	if err := a.trayStarted("the tray is running in the background (log: "+path+")", path); err != nil {
+		return err
+	}
+	return a.checkTrayHost()
 }
 
 // setLogin writes the login entry for value on, or removes it for off, and prints the result.
@@ -152,7 +235,7 @@ type trayMenu struct {
 	// program is the file this tray was started from. It is nil when the file could not be found, and then the tray never
 	// restarts itself.
 	program *programFile
-	// warn prints a warning on the tray's stderr, which is its log when up started it.
+	// warn prints a warning on the tray's stderr, which is its log unless it runs in a terminal.
 	warn func(string)
 	// poke asks the loop to read the rows now, which a handler does when it finishes.
 	poke chan struct{}
@@ -227,11 +310,11 @@ func (t *trayMenu) restart() bool {
 	}
 	// A half-copied or broken program, or a release with no tray, leaves this tray running. A program that could not be
 	// tried is not refused, so the next refresh tries it again.
-	has, err := hasCommand(t.program.path, "tray")
+	help, err := commandHelp(t.program.path, "tray")
 	if err != nil {
 		return false
 	}
-	if !has {
+	if help == "" {
 		t.program.refuse()
 		return false
 	}
@@ -240,10 +323,17 @@ func (t *trayMenu) restart() bool {
 	if t.handling.Load() > 0 {
 		return false
 	}
+	// Release 0.2.0 has no --foreground, and its tray runs in the foreground without it.
+	var args []string
+	if strings.Contains(help, "--foreground") {
+		args = []string{"--foreground"}
+	}
 	// The new tray takes the lock itself.
 	t.lock.Release()
 	dir := filepath.Dir(t.dbPath)
-	if err := startTrayProcess(t.program.path, dir); err != nil {
+	if child, err := startTrayProcess(t.program.path, dir, args...); err == nil {
+		child.Process.Release()
+	} else {
 		t.warn("could not restart the tray: " + err.Error())
 		// Without the lock this tray cannot tell that it is the only one, so it quits.
 		if held, got, _ := lock.TryAcquire(filepath.Join(dir, "tray.lock")); got {

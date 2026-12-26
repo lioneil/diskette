@@ -1,10 +1,10 @@
 # System tray
 
-`diskette tray` shows one Diskette icon in the Linux panel, the macOS menu bar or the Windows taskbar. Its menu lists each running board with Open, Copy link and Stop, and under Not running the folders served before with Start and Remove. `diskette up` starts the tray once the board answers, unless it is given `--no-tray`, a tray already runs, or the session is a Linux one with no display (`DISPLAY` and `WAYLAND_DISPLAY` both unset, as in an SSH login or CI). A tray that cannot start is a warning, since the board is up.
+`diskette tray` starts the system tray in the background: one Diskette icon in the Linux panel, the macOS menu bar or the Windows taskbar. Its menu lists each running board with Open, Copy link and Stop, and under Not running the folders served before with Start and Remove. `diskette up` starts the tray once the board answers, unless it is given `--no-tray`, a tray already runs, or the session is a Linux one with no display (`DISPLAY` and `WAYLAND_DISPLAY` both unset, as in an SSH login or CI). A tray that cannot start is a warning, since the board is up.
 
 ## How it works
 
-The tray runs in the foreground until Quit. `up` starts it in the background through `startDetached`, as `up` starts `serve`, and writes its output to `logs/tray.log` beside the board registry. The tray's working directory is that diskette folder, so a running tray never holds a project folder.
+`diskette tray --foreground` runs the tray in its own process until Quit. `diskette tray` and `up` start that command in the background through `startDetached`, as `up` starts `serve`, and write its output to `logs/tray.log` beside the board registry. `diskette tray` returns once the log says the tray is running. When the tray exits before that, the command prints the error from the log and exits with a nonzero code. In a Linux session with no display it prints an error and starts nothing. With `--json` it prints `running` and the path of the log. Trays started at the same moment share the log, so each appends to it, and the command also takes `the tray is already running` in the log as the sign that a tray runs. The tray's working directory is that diskette folder, so a running tray never holds a project folder.
 
 - **One tray per user.** `diskette tray` takes an exclusive lock on `tray.lock` in the diskette folder of the user config folder, the folder `userdb.Path` names. A second tray prints `the tray is already running` and exits 0. `up` checks the same lock first and releases it before it starts the tray, which takes the lock itself.
 - **The `boards` and `folders` tables.** `serve` records each board in the `boards` table of the per-user database and each folder it serves in the `folders` table, which keeps the folder after the board stops. The tray reads both tables every 2 seconds and rebuilds the menu with `ResetMenu` only when the rows changed. The library has no hook for a menu opening, so the tray never rebuilds on one.
@@ -21,9 +21,9 @@ The tray restarts itself when the file it was started from is replaced, whether 
 
 - **The file check.** At startup the tray keeps the identity, size, modification time and mode of its program file, and each 2-second refresh compares them with the file at that path. A missing file means a replacement is under way, so the tray looks again at the next refresh. The mode is compared because an install can finish by making the file executable, which changes neither the size nor the modification time.
 - **The identity at startup.** On Windows `os.Stat` keeps only the path, and `os.SameFile` reads the identity on its first call. The tray makes that call when it starts, since a first call after a replacement would read the new file.
-- **The trial run.** Before it quits, the tray runs `diskette tray --help` with the new file and requires exit code 0 and the words `diskette tray` in the output. The output is read because release 0.1.0 has no tray and prints its general help with exit code 0. A file that runs and fails is refused too: the tray keeps running and tries it again only after it changes. A file that cannot be started, or does not finish within 5 seconds, is tried again at the next refresh. While a menu action such as Start or Stop is still running, the tray waits for it, so a failed one still shows its notification.
+- **The trial run.** Before it quits, the tray runs `diskette tray --help` with the new file and requires exit code 0 and the words `diskette tray` in the output. The same output tells whether the new program has `--foreground`. The output is read because release 0.1.0 has no tray and prints its general help with exit code 0. A file that runs and fails is refused too: the tray keeps running and tries it again only after it changes. A file that cannot be started, or does not finish within 5 seconds, is tried again at the next refresh. While a menu action such as Start or Stop is still running, the tray waits for it, so a failed one still shows its notification.
 - **The lock.** The tray releases `tray.lock` before it starts the new tray, which takes the lock itself. When the start fails, the tray takes the lock back, writes the reason to its log and goes on. When it cannot take the lock back, because another tray holds it or the attempt fails, it quits.
-- **A new process.** The tray starts the new one through `startDetached` and quits, on every system. Running the new program in the same process would keep the boards the tray started as children that nothing waits for, so each would stay as a dead entry after it stops.
+- **A new process.** The tray starts the new one through `startDetached` and quits, on every system. It passes `--foreground` when the new program has the flag, which release 0.2.0 does not. Running the new program in the same process would keep the boards the tray started as children that nothing waits for, so each would stay as a dead entry after it stops.
 
 ## Start at login
 
@@ -36,9 +36,11 @@ diskette tray --login off
 
 It writes or removes one login entry that runs the tray. Ticking or unticking starts no tray and loads nothing, so the entry takes effect at the next login. The entry is the only state: the item is ticked when the entry exists, and nothing else records it.
 
-- **Linux.** `$XDG_CONFIG_HOME/autostart/diskette.desktop`, or `~/.config/autostart/diskette.desktop`, with `Exec="<binary>" tray`, `Icon=diskette`, `Terminal=false`, `NoDisplay=true` and `X-GNOME-Autostart-enabled=true`.
-- **macOS.** `~/Library/LaunchAgents/io.github.lioneil.diskette.tray.plist`, with the label `io.github.lioneil.diskette.tray`, the binary and `tray` as its arguments, `RunAtLoad` set, and `LimitLoadToSessionType` set to `Aqua`. Its output goes to `logs/tray.log` beside the board registry.
-- **Windows.** The string value `Diskette` under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, holding `"<binary>" tray`.
+- **Linux.** `$XDG_CONFIG_HOME/autostart/diskette.desktop`, or `~/.config/autostart/diskette.desktop`, with `Exec="<binary>" tray --foreground`, `Icon=diskette`, `Terminal=false`, `NoDisplay=true` and `X-GNOME-Autostart-enabled=true`.
+- **macOS.** `~/Library/LaunchAgents/io.github.lioneil.diskette.tray.plist`, with the label `io.github.lioneil.diskette.tray`, the binary, `tray` and `--foreground` as its arguments, `RunAtLoad` set, and `LimitLoadToSessionType` set to `Aqua`. Its output goes to `logs/tray.log` beside the board registry.
+- **Windows.** The string value `Diskette` under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, holding `"<binary>" tray --foreground`.
+
+The entry passes `--foreground` so that the system starts one process and keeps track of it. An entry from release 0.2.0 has no flag and keeps working: it starts the tray in the background and exits, and the tray stays, because it has a session of its own.
 
 The entry names the binary that ticked it, by the absolute path `os.Executable` returned. After the binary moves, untick the item and tick it again to write the new path. On Linux, switching the entry off in GNOME's Startup Applications sets `X-GNOME-Autostart-enabled=false`, which unticks the item. On Windows, switching Diskette off on Task Manager's Startup apps page keeps the `Run` value and writes a value of the same name under `HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run`, which unticks the item; ticking it again removes that value. On macOS 13 and later, switching Diskette off under System Settings, General, Login Items, Allow in the Background keeps the LaunchAgent file, so the item stays ticked; untick it in the menu as well. A failed toggle shows a notification, `Could not turn on Start at login` or `Could not turn off Start at login`, with a hint that names the folder or key that could not be written.
 
@@ -46,9 +48,9 @@ The uninstall steps remove the entry: the script `install.sh` with the flag `--u
 
 ## Linux
 
-The panel needs a tray host: a program on the session bus that owns `org.kde.StatusNotifierWatcher`. GNOME has none, so it needs the AppIndicator extension. With no host the tray prints the warning `no system tray is available`, with its hint, and goes on, because the library registers the icon when a host appears.
+The panel needs a tray host: a program on the session bus that owns `org.kde.StatusNotifierWatcher`. GNOME has none, so it needs the AppIndicator extension. With no host the tray prints the warning `no system tray is available`, with its hint, and goes on, because the library registers the icon when a host appears. With no session bus the library never shows an icon, so the tray prints an error and exits.
 
-`make install` and `install.sh` write a desktop file, `~/.local/share/applications/diskette.desktop`, whose `Exec` runs `diskette tray`, so a search of the desktop's apps finds Diskette. They also copy the app icons to `hicolor` at 48, 128 and 256 px and as an SVG, under `~/.local/share/icons`. The tray sends the panel the hand-drawn mark at 16, 22, 24, 32 and 48 px, and the host picks the size it shows, so a 16 px panel draws the 16 px icon with no scaling.
+`make install` and `install.sh` write a desktop file, `~/.local/share/applications/diskette.desktop`, whose `Exec` runs `diskette tray`, so a search of the desktop's apps finds Diskette. They also copy the app icons to `hicolor` at 48, 128 and 256 px and as an SVG, under `~/.local/share/icons`. The launchers of all three systems pass no `--foreground`, because the install scripts also install release 0.2.0. The tray sends the panel the hand-drawn mark at 16, 22, 24, 32 and 48 px, and the host picks the size it shows, so a 16 px panel draws the 16 px icon with no scaling.
 
 Copy link uses `wl-copy`, `xclip` or `xsel`. Without one, the notification says to install one.
 
@@ -56,15 +58,15 @@ Copy link uses `wl-copy`, `xclip` or `xsel`. Without one, the notification says 
 
 The menu bar icon is a template image, `trayTemplate@2x.png`, which the menu bar tints for a light or dark bar.
 
-`install.sh` writes `~/Applications/Diskette.app`. Its executable is a two-line shell script that runs `diskette tray`, and its `Info.plist` sets `LSUIElement`, so a tray started from Spotlight has no Dock icon. A tray that `up` starts is not inside a bundle and has no `Info.plist`. The fork sets the accessory activation policy at launch, which keeps that tray out of the Dock as well.
+`install.sh` writes `~/Applications/Diskette.app`. Its executable is a two-line shell script that runs `diskette tray`, and its `Info.plist` sets `LSUIElement`, so the script shows no Dock icon while it runs. The tray it starts is a process of its own, outside the bundle and with no `Info.plist`, like the one `up` starts. The fork sets the accessory activation policy at launch, which keeps the tray out of the Dock.
 
 The macOS backend calls Cocoa from Go through `github.com/ebitengine/purego`, which loads AppKit when the tray starts, so it needs no cgo and a Linux machine can build it.
 
 ## Windows
 
-`install.ps1` writes a Start menu shortcut, `Diskette.lnk`, that runs `diskette.exe tray`. Its window opens minimized, which hides the console a Start menu launch gives the tray.
+`install.ps1` writes a Start menu shortcut, `Diskette.lnk`, that runs `diskette.exe tray`. Its window opens minimized, which hides the console a Start menu launch gives the command. The console closes when the command has started the tray.
 
-A tray started from a terminal or by `up` calls `FreeConsole` once its messages are printed, so it holds no console afterwards. It then makes the process per-monitor DPI aware, since Windows reports the small-icon size as 16 to a process that is not, and the icon would be stretched at 125% and 150%. The tray icon is `tray-light.ico` or `tray-dark.ico`, chosen by the `SystemUsesLightTheme` value of the user's `Personalize` registry key, which sets the taskbar's color. The tray reads it again every 2 seconds and changes the icon when the taskbar changes theme. The fork's first fix loads the icon at the small-icon size of the system (`SM_CXSMICON` by `SM_CYSMICON`).
+A tray run with `--foreground` calls `FreeConsole` once its messages are printed, so it holds no console afterwards. It then makes the process per-monitor DPI aware, since Windows reports the small-icon size as 16 to a process that is not, and the icon would be stretched at 125% and 150%. The tray icon is `tray-light.ico` or `tray-dark.ico`, chosen by the `SystemUsesLightTheme` value of the user's `Personalize` registry key, which sets the taskbar's color. The tray reads it again every 2 seconds and changes the icon when the taskbar changes theme. The fork's first fix loads the icon at the small-icon size of the system (`SM_CXSMICON` by `SM_CYSMICON`).
 
 ## The fork
 

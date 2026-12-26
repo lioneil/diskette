@@ -124,10 +124,16 @@ diskette forget ~/shop
 
 ## The system tray
 
-`diskette up` starts one tray icon for your user. You can also start it yourself. The command stays in the foreground until you choose Quit:
+`diskette up` starts one tray icon for your user. You can also start it yourself. The tray runs in the background, so you can close the terminal:
 
 ```bash
 diskette tray
+```
+
+To keep the tray in the terminal until you choose Quit:
+
+```bash
+diskette tray --foreground
 ```
 
 The menu has these items:
@@ -137,7 +143,7 @@ The menu has these items:
 - Stop all and Start all, when there are two or more to act on.
 - Start at login and Quit.
 
-On Linux, `up` does not start the tray in a session with no display, such as a plain SSH login. The panel on Linux needs tray support. GNOME needs the AppIndicator extension. Copy link needs `wl-copy`, `xclip` or `xsel`. The tray writes its log to `logs/tray.log` in [Diskette's user folder](installation.md#uninstall) when `up` starts it.
+On Linux, `up` does not start the tray in a session with no display, such as a plain SSH login. The panel on Linux needs tray support. GNOME needs the AppIndicator extension. Copy link needs `wl-copy`, `xclip` or `xsel`. The tray writes its log to `logs/tray.log` in [Diskette's user folder](installation.md#uninstall) when it runs in the background.
 
 ## Start at login
 
