@@ -19,6 +19,8 @@ docs/dev/
       DEV-0001-spec-add-a-login-form.md
       comments/
         DEV-0001-comment-20261225-133923-sam.md
+      images/
+        login.png
       progress/
         DEV-0001-progress-add-a-login-form.md
   sprints/
@@ -34,6 +36,7 @@ The name of the ticket folder is the code, and the name of its parent folder is 
 | Ticket | `<code>-ticket-<slug>.md` |
 | Document | `<code>-<kind>-<slug>.md` |
 | Comment | `comments/<code>-comment-<date>-<time>-<handle>.md` |
+| Image | `images/<name>.<extension>` |
 
 The slug is the title in lowercase, with each run of characters other than `a` to `z` and `0` to `9` turned into a hyphen. It is at most 60 characters, and a title with no usable character gives `untitled`. The file keeps its name when you change the title.
 
@@ -129,6 +132,36 @@ diskette comment delete DEV-0001 20261225-133923-sam
 ```
 
 An edit replaces the text and adds `edited`, the time of the change, to the front matter. Deleting removes the file, and the `comments/` folder when it was the last one. Only the comment's `author` can edit or delete it with these commands, the web API or MCP.
+
+## Images
+
+The images of a ticket are in the `images/` folder inside the ticket folder, so they move and are committed with the ticket.
+
+On the board, open the description or a comment for editing. Then paste an image, drop an image file on the editor, or press **Insert image** in the toolbar. The image appears in the text.
+
+From the command line, add one with:
+
+```bash
+diskette attach DEV-0001 ~/Pictures/login.png
+```
+
+The command prints the markdown for the ticket file:
+
+```markdown
+![](images/login.png)
+```
+
+The words between the brackets describe the image, and the board shows them under it. A new image has none.
+
+A document in the ticket folder uses the same path. A comment file is one folder lower, so it uses this path:
+
+```markdown
+![](../images/login.png)
+```
+
+An image is a PNG, JPEG, GIF, WebP or SVG file of up to 10 MB. The content of the file decides its type and its extension. The name is made into a slug as a title is. A file without a usable name is called `image-<date>-<time>`. A name that Windows reserves, such as `con`, gets `image-` before it. A taken name gets a number, such as `login-2.png`.
+
+The board removes an image that you added in an edit when you cancel the edit, or when you save a text that no longer names it. It keeps the file while a saved text of the ticket or another open edit on the page names it. Any other image stays until someone deletes the file.
 
 ## Documents and local kinds
 

@@ -590,7 +590,6 @@ These features are not available yet. The [roadmap](docs/wiki/work/roadmap.md) s
 
 Before version 1.0.0:
 
-- Images pasted or dropped into a ticket. For now, you can save the file in the ticket's folder and link to it.
 - The history of a ticket, with who changed what and when.
 - Due dates on the board's cards.
 - Editing wiki pages on the board, with their history and a search. For now, you can edit the files in `docs/wiki/`.

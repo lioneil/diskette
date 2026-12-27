@@ -36,7 +36,7 @@ func (a *app) mcpCmd() *cobra.Command {
 					return err
 				}
 				t := &mcp.IOTransport{Reader: io.NopCloser(a.stdin), Writer: nopWriteCloser{a.stdout}}
-				err = mcpserver.New(agent, &sync.Mutex{}, Version).Run(c.Context(), t)
+				err = mcpserver.New(agent, &sync.Mutex{}, Version, true).Run(c.Context(), t)
 				if errors.Is(err, io.EOF) || errors.Is(err, io.ErrClosedPipe) {
 					return nil
 				}

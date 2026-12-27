@@ -5,11 +5,16 @@ import Flex from '@/components/containers/Flex.vue';
 import Sheet from '@/components/containers/Sheet.vue';
 import Button from '@/components/controls/Button.vue';
 import TextArea from '@/components/controls/TextArea.vue';
+import MarkdownEditorDrop from '@/components/document/MarkdownEditorDrop.vue';
+import MarkdownEditorImage from '@/components/document/MarkdownEditorImage.vue';
 import MarkdownEditorLink from '@/components/document/MarkdownEditorLink.vue';
+import MarkdownEditorPicker from '@/components/document/MarkdownEditorPicker.vue';
+import MarkdownEditorSending from '@/components/document/MarkdownEditorSending.vue';
 import MarkdownEditorTabs from '@/components/document/MarkdownEditorTabs.vue';
 import MarkdownEditorToolbar from '@/components/document/MarkdownEditorToolbar.vue';
 import Banner from '@/components/feedback/Banner.vue';
 import IconInfo from '@/components/icons/IconInfo.vue';
+import IconTriangleAlert from '@/components/icons/IconTriangleAlert.vue';
 import { useComponentElement } from '@/composables/useComponentElement.js';
 import { useMarkdownEditor } from '@/composables/useMarkdownEditor.js';
 import { makeDisabledProps } from '@/props/makeDisabledProps.js';
@@ -34,13 +39,21 @@ const props = defineProps({
   minHeight: { type: String, default: '120px' },
   /** The least height of the Markdown source in px when the editor opens on it. */
   sourceHeight: { type: Number, default: 180 },
+  /** Where the text's images come from; without it a source is loaded as written. */
+  images: {
+    type: /** @type {import('vue').PropType<import('@/composables/useMarkdownEditorImages.js').EditorImages>} */ (
+      Object
+    ),
+    default: null,
+  },
   /** Whether the toolbar pins to the top of the scroller while the text scrolls by. */
   stickyToolbar: { type: Boolean, default: true },
 });
 
 /**
  * The events the editor emits: `save` with the text, from the main button or Ctrl+Enter, and `cancel`, from Cancel or
- * Escape. `disabled` turns off both buttons and Ctrl+Enter; Escape still cancels.
+ * Escape. `disabled` turns off both buttons and Ctrl+Enter; Escape still cancels. The `notice` slot is told whether an
+ * image is being sent.
  *
  * @type {{(e: 'save', text: string): void, (e: 'cancel'): void}}
  */
@@ -49,19 +62,50 @@ const emit = defineEmits(['save', 'cancel']);
 const id = useId();
 const area = useComponentElement(useTemplateRef('area'));
 const mount = useComponentElement(useTemplateRef('mount'));
-const { tab, isMarkdownNeeded, draft, sourceMinHeight, isSaveOff, onKeydown, save, focus, text, isChanged, fill } =
-  useMarkdownEditor(
-    props,
-    { area, mount },
-    (value) => emit('save', value),
-    () => emit('cancel'),
-  );
+const {
+  tab,
+  isMarkdownNeeded,
+  draft,
+  sourceMinHeight,
+  isSaveOff,
+  isOffered,
+  isSending,
+  images: shownImages,
+  failure,
+  onPaste,
+  onDragover,
+  onDragleave,
+  onDrop,
+  onKeydown,
+  save,
+  focus,
+  text,
+  isChanged,
+  fill,
+  keepImages,
+} = useMarkdownEditor(
+  props,
+  { area, mount },
+  (value) => emit('save', value),
+  () => emit('cancel'),
+);
 
-defineExpose({ focus, text, isChanged, fill });
+defineExpose({ focus, text, isChanged, fill, keepImages });
 </script>
 
 <template>
-  <Sheet ref="area" border border-color="strong" class="markdown-editor" rounded="control" @keydown.capture="onKeydown">
+  <Sheet
+    ref="area"
+    border
+    border-color="strong"
+    class="markdown-editor"
+    rounded="control"
+    @dragleave.capture="onDragleave"
+    @dragover.capture="onDragover"
+    @drop.capture="onDrop"
+    @keydown.capture="onKeydown"
+    @paste.capture="onPaste"
+  >
     <Block :class="['markdown-editor-pinned', { 'markdown-editor-pinned-sticky': stickyToolbar }]">
       <MarkdownEditorToolbar>
         <MarkdownEditorTabs :aria-label="`${ariaLabel} editor`" :id-prefix="id" />
@@ -117,17 +161,35 @@ defineExpose({ focus, text, isChanged, fill });
         variant="plain"
       />
     </Block>
-    <slot name="notice" />
+    <MarkdownEditorSending v-if="isOffered" />
+    <MarkdownEditorImage v-for="image in shownImages" :key="image.key" :image="image" />
+    <slot :is-sending="isSending" name="notice" />
+    <Banner
+      v-if="failure"
+      :body="failure.reason"
+      :title="failure.title"
+      color="error"
+      inset
+      location="bottom"
+      role="status"
+    >
+      <template #icon>
+        <IconTriangleAlert size="large" />
+      </template>
+    </Banner>
     <Flex class="markdown-editor-footer" gap="small" justify="end">
       <Button :disabled="disabled" @click="emit('cancel')">Cancel</Button>
       <Button :disabled="isSaveOff" color="primary" variant="solid" @click="save">{{ action }}</Button>
     </Flex>
+    <MarkdownEditorPicker v-if="isOffered" />
+    <MarkdownEditorDrop v-if="isOffered" />
   </Sheet>
 </template>
 
 <style scoped>
 /* The frame fades in around the text and the toolbar slides down from its top edge: the one animated moment. */
 .markdown-editor {
+  position: relative;
   animation: markdown-editor-frame-in 140ms var(--ease-out);
   transition:
     border-color var(--dur-fast) var(--ease),
@@ -268,6 +330,37 @@ defineExpose({ focus, text, isChanged, fill });
   height: 0;
   color: var(--text-dim);
   pointer-events: none;
+}
+/* An image reads as in the rendered Markdown, with its description under it. The element for the description comes
+   first in the markup, so the column is reversed. ProseMirror also adds an img of its own to place the cursor, which
+   has no source. */
+.markdown-editor-visual :deep(.markdown-editor-figure) {
+  display: inline-grid;
+  grid-template-columns: fit-content(100%);
+  justify-content: center;
+  width: 100%;
+  margin: 6px 0 8px;
+  vertical-align: top;
+}
+.markdown-editor-visual :deep(.markdown-editor-figure-frame) {
+  position: relative;
+  order: -1;
+  justify-self: center;
+  max-width: 100%;
+}
+.markdown-editor-visual :deep(img[data-source]) {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.markdown-editor-visual :deep(.markdown-editor-prose[contenteditable='false'] img[data-source]) {
+  cursor: auto;
+}
+.markdown-editor-visual :deep(img[data-selected]) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 /* Tiptap's table extension sets selectedCell on the cells in a selection */
 .markdown-editor-visual :deep(.selectedCell) {

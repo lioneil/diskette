@@ -66,7 +66,7 @@ func connectIn(t *testing.T, dir, remote string, keys ...string) (*domain.Servic
 	}
 	serverSide, clientSide := mcp.NewInMemoryTransports()
 	ctx := context.Background()
-	if _, err := mcpserver.New(agent, &sync.Mutex{}, "test").Connect(ctx, serverSide, nil); err != nil {
+	if _, err := mcpserver.New(agent, &sync.Mutex{}, "test", true).Connect(ctx, serverSide, nil); err != nil {
 		t.Fatal(err)
 	}
 	cs, err := mcp.NewClient(&mcp.Implementation{Name: "test", Version: "1"}, nil).Connect(ctx, clientSide, nil)
@@ -241,7 +241,7 @@ func TestTheToolsAreTheseAndNoneDeletesATicket(t *testing.T) {
 		names = append(names, tool.Name)
 	}
 	slices.Sort(names)
-	want := []string{"comment_delete", "comment_edit", "doc_get", "doc_write", "settings_update", "sprint_add", "sprint_complete", "sprint_current", "sprint_edit", "sprint_get", "sprint_list", "sprint_new", "sprint_remove", "sprint_start", "team_list", "ticket_comment", "ticket_create", "ticket_get", "ticket_link", "ticket_move", "ticket_search", "ticket_update", "wiki_get", "wiki_list"}
+	want := []string{"comment_delete", "comment_edit", "doc_get", "doc_write", "settings_update", "sprint_add", "sprint_complete", "sprint_current", "sprint_edit", "sprint_get", "sprint_list", "sprint_new", "sprint_remove", "sprint_start", "team_list", "ticket_attach", "ticket_comment", "ticket_create", "ticket_get", "ticket_link", "ticket_move", "ticket_search", "ticket_update", "wiki_get", "wiki_list"}
 	if !slices.Equal(names, want) {
 		t.Errorf("tools %v", names)
 	}

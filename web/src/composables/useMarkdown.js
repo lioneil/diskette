@@ -1,7 +1,8 @@
-import { onMounted, onScopeDispose, watch } from 'vue';
+import { h, onMounted, onScopeDispose, render, watch } from 'vue';
 import { Marked } from 'marked';
 import DOMPurify from 'dompurify';
 import { NavigationFailureType, isNavigationFailure, useRouter } from 'vue-router';
+import MarkdownImageCaption from '@/components/document/MarkdownImageCaption.vue';
 import { useDiagramTheme } from '@/composables/useDiagramTheme.js';
 import { useHints } from '@/composables/useHints.js';
 import { useMarkdownLinks } from '@/composables/useMarkdownLinks.js';
@@ -82,10 +83,12 @@ const inTurn = (task) => {
  * of its documents or a wiki page navigates inside the app, a link to a project file opens that file, and only http,
  * https and mailto links leave the app. Any other scheme becomes plain text. In a wiki page, which gives `pages`, a link
  * to a page that is not among them becomes plain text too, and a link to a ticket opens it over the current address. A
- * table wider than its column can be focused and scrolled from the keyboard.
+ * table wider than its column can be focused and scrolled from the keyboard. With `captions`, an image that has a
+ * description shows it underneath, as text.
  *
- * @param {{ source: string, path: string, root: string, pages?: string[] | null }} props - The Markdown text, the path
- *   of the file it came from, the tickets root, and the paths of the wiki's pages when the text is a wiki page.
+ * @param {{ source: string, path: string, root: string, pages?: string[] | null, captions?: boolean }} props - The
+ *   Markdown text, the path of the file it came from, the tickets root, the paths of the wiki's pages when the text is a
+ *   wiki page, and whether images show their descriptions.
  * @param {import('vue').Ref<globalThis.HTMLElement | null>} host - The element the Markdown is rendered into.
  * @returns {{
  *   onClick: (e: globalThis.MouseEvent) => void,
@@ -179,6 +182,26 @@ export const useMarkdown = (props, host) => {
     }
   };
 
+  /** @type {HTMLElement[]} */
+  let figures = [];
+  const dropCaptions = () => {
+    for (const figure of figures) render(null, figure);
+    figures = [];
+  };
+
+  // Runs after the headings are named, so a description is no part of an anchor.
+  const captionImages = (el) => {
+    for (const img of el.querySelectorAll('img')) {
+      const text = (img.getAttribute('alt') ?? '').trim();
+      const figure = document.createElement('span');
+      figure.className = 'markdown-figure';
+      img.replaceWith(figure);
+      figure.append(img);
+      if (text) render(h(MarkdownImageCaption, { text }), figure);
+      figures.push(figure);
+    }
+  };
+
   // Mermaid is large, so it loads only when the text holds a diagram.
   const renderDiagrams = async (el, mine) => {
     const blocks = [...el.querySelectorAll('code.language-mermaid')];
@@ -235,7 +258,9 @@ export const useMarkdown = (props, host) => {
     rewriteImages(frag);
     anchorHeadings(frag);
     wrapTables(frag);
+    dropCaptions();
     el.replaceChildren(frag);
+    if (props.captions) captionImages(el);
     tables.observe(el);
     renderDiagrams(el, mine);
   };
@@ -289,6 +314,7 @@ export const useMarkdown = (props, host) => {
   watch(theme, repaintDiagrams);
   onScopeDispose(() => {
     turn++;
+    dropCaptions();
     scheme.removeEventListener('change', onSchemeChange);
   });
 

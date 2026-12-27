@@ -8,6 +8,7 @@ import ConflictNotice from '@/components/ticket/ConflictNotice.vue';
 import { useBodyEditor } from '@/composables/useBodyEditor.js';
 import { useComponentElement } from '@/composables/useComponentElement.js';
 import { useMeta } from '@/composables/useMeta.js';
+import { useTicketImages } from '@/composables/useTicketImages.js';
 
 // The ticket's description. Where the board may write it, a click on it opens the Markdown editor in its place, with a
 // notice in it when the ticket changed on disk meanwhile.
@@ -38,6 +39,8 @@ const { isEditing, sourceHeight, session, open, edit, click, save, discard, keep
   { area, editor, scroller },
 );
 
+const images = useTicketImages(props);
+
 defineExpose({ edit });
 
 const conflicted = computed(() => session.state.value === 'conflict');
@@ -49,6 +52,7 @@ const conflicted = computed(() => session.state.value === 'conflict');
       v-if="isEditing"
       ref="editor"
       :disabled="conflicted"
+      :images="images"
       :source="session.base.value.value ?? ''"
       :source-height="sourceHeight"
       aria-label="Description"
@@ -56,9 +60,10 @@ const conflicted = computed(() => session.state.value === 'conflict');
       @cancel="discard"
       @save="save"
     >
-      <template #notice>
+      <template #notice="notice">
         <ConflictNotice
           :code="ticket.code"
+          :keep-disabled="notice.isSending"
           :state="session.state.value"
           :theirs="session.theirs.value"
           inset
@@ -79,12 +84,12 @@ const conflicted = computed(() => session.state.value === 'conflict');
       @keydown.enter.self.prevent="open"
       @keydown.space.self.prevent="open"
     >
-      <Markdown v-if="ticket.body?.trim()" :path="ticket.path" :root="root" :source="ticket.body" />
+      <Markdown v-if="ticket.body?.trim()" :path="ticket.path" :root="root" :source="ticket.body" captions />
       <MarkdownWindow v-else>No description yet. Click to add one.</MarkdownWindow>
       <Block :id="`${id}-hint`" hidden tag="span">Click to edit</Block>
     </Block>
     <template v-else>
-      <Markdown v-if="ticket.body?.trim()" :path="ticket.path" :root="root" :source="ticket.body" />
+      <Markdown v-if="ticket.body?.trim()" :path="ticket.path" :root="root" :source="ticket.body" captions />
       <MarkdownWindow v-else>
         No description. Add one with <code>diskette edit {{ ticket.code }} --body</code>.
       </MarkdownWindow>

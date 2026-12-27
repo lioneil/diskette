@@ -5,6 +5,7 @@ import Banner from '@/components/feedback/Banner.vue';
 import IconTriangleAlert from '@/components/icons/IconTriangleAlert.vue';
 import ConflictNotice from '@/components/ticket/ConflictNotice.vue';
 import { useCommentEditor } from '@/composables/useCommentEditor.js';
+import { useTicketImages } from '@/composables/useTicketImages.js';
 
 // The Markdown editor of one comment, new or open for an edit, with the notice of a newer version on disk and the
 // reason a post or a save was refused above its buttons.
@@ -20,6 +21,10 @@ const props = defineProps({
   },
   /** The comment being edited; null writes a new one. */
   comment: { type: /** @type {import('vue').PropType<import('@/api/tickets.js').Comment>} */ (Object), default: null },
+  /** The ticket file's path, which says where a new comment's file goes. */
+  ticketPath: { type: String, default: '' },
+  /** The tickets root, such as docs/dev. */
+  root: { type: String, default: '' },
 });
 
 /**
@@ -34,6 +39,7 @@ const { session, failure, isSending, focus, save, cancel, keep, take, copy } = u
   emit('close'),
 );
 const isConflicted = computed(() => session.state.value === 'conflict');
+const images = useTicketImages(props);
 
 defineExpose({ focus });
 </script>
@@ -44,6 +50,7 @@ defineExpose({ focus });
     :action="comment ? 'Save' : 'Post'"
     :aria-label="comment ? 'Edit the comment' : 'New comment'"
     :disabled="isConflicted"
+    :images="images"
     :placeholder="comment ? '' : 'Add a comment'"
     :readonly="isSending"
     :source="comment?.body ?? ''"
@@ -54,8 +61,9 @@ defineExpose({ focus });
     @cancel="cancel"
     @save="save"
   >
-    <template #notice>
+    <template #notice="notice">
       <ConflictNotice
+        :keep-disabled="notice.isSending"
         :state="session.state.value"
         :theirs="session.theirs.value"
         code="This comment"

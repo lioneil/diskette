@@ -24,6 +24,8 @@ const props = defineProps({
     default: 'default',
     validator: (/** @type {string} */ v) => ['default', 'small'].includes(v),
   },
+  /** Whether images are centered, each with its description underneath. */
+  captions: { type: Boolean, default: false },
 });
 
 /** @type {import('vue').ShallowRef<{ $el: HTMLElement } | null>} */
@@ -155,6 +157,18 @@ const { onClick } = useMarkdown(props, host);
   max-width: 100%;
   height: auto;
   border-radius: var(--radius-sm);
+}
+.markdown :deep(.markdown-figure) {
+  display: inline-grid;
+  grid-template-columns: fit-content(100%);
+  justify-content: center;
+  width: 100%;
+  margin: 6px 0 8px;
+  vertical-align: top;
+}
+.markdown :deep(.markdown-figure img) {
+  display: block;
+  justify-self: center;
 }
 .markdown :deep(.markdown-diagram) {
   text-align: center;

@@ -15,7 +15,7 @@ const UNREACHABLE = 'The board cannot reach Diskette. Your text is kept: try aga
  * @param {ReturnType<typeof import('@/composables/useCommentWrites.js').useCommentWrites>} props.writes - The comment
  *   writes.
  * @param {import('@/api/tickets.js').Comment | null} [props.comment] - The comment being edited, or null for a new one.
- * @param {import('vue').Ref<{ focus: (at?: 'start' | null) => Promise<void>, text: () => string, isChanged: () => boolean } | null>} editor - The Markdown editor.
+ * @param {import('vue').Ref<{ focus: (at?: 'start' | null) => Promise<void>, text: () => string, isChanged: () => boolean, keepImages: () => void } | null>} editor - The Markdown editor.
  * @param {() => void} onClose - Called once the editor is done with its text.
  * @returns {{
  *   session: ReturnType<typeof import('@/composables/useEditSession.js').useEditSession>,
@@ -87,6 +87,7 @@ export const useCommentEditor = (props, editor, onClose) => {
       isSending.value = false;
     }
     if (isDone) {
+      editor.value?.keepImages();
       announce(props.comment ? 'Comment saved' : 'Comment posted');
       close();
       return;
@@ -115,7 +116,10 @@ export const useCommentEditor = (props, editor, onClose) => {
   };
 
   const copy = async () => {
-    if (await session.copyMine(editor.value.text())) close();
+    if (await session.copyMine(editor.value.text())) {
+      editor.value?.keepImages();
+      close();
+    }
   };
 
   onScopeDispose(() => {

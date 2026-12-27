@@ -38,6 +38,15 @@ describe('fidelity', () => {
     expect(serialized.trimEnd()).toBe(body.trimEnd());
   };
 
+  it('keeps an image with a title and escapes between words', () => {
+    keeps('Before ![a \\[b\\]](images/x.png "Title") after.\n');
+    const described = saveAfter('![a](images/x.png "Title")\n', (editor) => {
+      editor.commands.setNodeSelection(1);
+      editor.commands.updateAttributes('image', { alt: 'it`s <b>' });
+    });
+    expect(described).toBe('![it\\`s \\<b>](images/x.png "Title")');
+  });
+
   it('keeps italic written with underscores', () => {
     keeps('**As a team lead**, _I want to export_, **so that** _I can share_.\n');
   });

@@ -3,6 +3,7 @@ import IconBold from '@/components/icons/IconBold.vue';
 import IconCode from '@/components/icons/IconCode.vue';
 import IconHeading2 from '@/components/icons/IconHeading2.vue';
 import IconHeading3 from '@/components/icons/IconHeading3.vue';
+import IconImage from '@/components/icons/IconImage.vue';
 import IconItalic from '@/components/icons/IconItalic.vue';
 import IconLink from '@/components/icons/IconLink.vue';
 import IconList from '@/components/icons/IconList.vue';
@@ -36,6 +37,7 @@ const TOOLS = [
   ],
   [
     { name: 'link', label: 'Link', icon: IconLink },
+    { name: 'image', label: 'Insert image', icon: IconImage },
     { name: 'table', label: 'Table', icon: IconTable },
     { name: 'rule', label: 'Divider', icon: IconMinus },
   ],
@@ -102,13 +104,16 @@ const ROVING = ['ArrowLeft', 'ArrowRight', 'Home', 'End'];
  *   command, whether a format is on (undefined for a tool that is not a toggle), and whether a tool can run.
  */
 export const useMarkdownEditorToolbar = (root) => {
-  const { editor, tab, isReadonly, link } = useMarkdownEditorParts();
+  const { editor, tab, isReadonly, link, images } = useMarkdownEditorParts();
+  const tools = images.isOffered ? TOOLS : TOOLS.map((group) => group.filter((tool) => tool.name !== 'image'));
   const pressed = ref({});
   const able = ref({});
   const current = ref(NAMES[0]);
 
+  const canRun = (name) => (name === 'image' ? images.isAttachable.value : able.value[name] === true);
+
   // The one toolbar button Tab reaches: the last one used, or the first that works.
-  const stop = computed(() => (able.value[current.value] ? current.value : NAMES.find((n) => able.value[n]) || ''));
+  const stop = computed(() => (canRun(current.value) ? current.value : NAMES.find((n) => canRun(n)) || ''));
 
   const refresh = () => {
     const visual = tab.value === 'visual' && editor.value !== null;
@@ -116,7 +121,11 @@ export const useMarkdownEditorToolbar = (root) => {
       Object.entries(PRESSED).map(([name, args]) => [name, visual && editor.value.isActive(...args)]),
     );
     able.value = Object.fromEntries(
-      NAMES.map((name) => [name, visual && (name === 'link' || COMMANDS[name](editor.value.can().chain()).run())]),
+      // The image tool works on both tabs, so canRun reads it from the images.
+      NAMES.filter((name) => name !== 'image').map((name) => [
+        name,
+        visual && (name === 'link' || COMMANDS[name](editor.value.can().chain()).run()),
+      ]),
     );
   };
 
@@ -133,12 +142,13 @@ export const useMarkdownEditorToolbar = (root) => {
   );
 
   const isActive = (name) => (name in PRESSED ? pressed.value[name] === true : undefined);
-  const canRun = (name) => able.value[name] === true;
 
   const run = (name) => {
-    if (isReadonly() || !editor.value || tab.value !== 'visual' || !canRun(name)) return;
+    if (isReadonly() || !canRun(name)) return;
+    if (name !== 'image' && (!editor.value || tab.value !== 'visual')) return;
     current.value = name;
-    if (name === 'link') link.toggle();
+    if (name === 'image') images.pick();
+    else if (name === 'link') link.toggle();
     else COMMANDS[name](editor.value.chain().focus()).run();
   };
 
@@ -158,5 +168,5 @@ export const useMarkdownEditorToolbar = (root) => {
     next.focus();
   };
 
-  return { tools: TOOLS, stop, isLinkOpen: link.isOpen, onKeydown, showTool, run, isActive, canRun };
+  return { tools, stop, isLinkOpen: link.isOpen, onKeydown, showTool, run, isActive, canRun };
 };

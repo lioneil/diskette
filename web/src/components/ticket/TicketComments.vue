@@ -19,6 +19,8 @@ const props = defineProps({
   }),
   /** The code of the ticket the comments belong to. */
   code: { type: String, required: true },
+  /** The ticket file's path, which says where a new comment's file goes. */
+  path: { type: String, default: '' },
   /** The directory that relative links and images in a comment resolve against. */
   root: { type: String, default: '' },
   /** The comment writes. */
@@ -37,7 +39,15 @@ const { rows, canWrite } = useTicketComments(props, { area, composer });
 
 <template>
   <Flex ref="area" data-component="TicketComments" direction="column" gap="x-large">
-    <CommentComposer v-if="canWrite" :key="code" ref="composer" :code="code" :writes="writes" />
+    <CommentComposer
+      v-if="canWrite"
+      :key="code"
+      ref="composer"
+      :code="code"
+      :path="path"
+      :root="root"
+      :writes="writes"
+    />
     <Flex v-if="rows.length" direction="column" gap="large">
       <CommentItem v-for="row in rows" :key="row.value" :comment="row.raw" :root="root" />
     </Flex>

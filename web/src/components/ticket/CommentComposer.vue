@@ -13,6 +13,10 @@ import { useComponentElement } from '@/composables/useComponentElement.js';
 defineProps({
   /** The code of the ticket the comment goes on. */
   code: { type: String, required: true },
+  /** The ticket file's path. */
+  path: { type: String, default: '' },
+  /** The tickets root, such as docs/dev. */
+  root: { type: String, default: '' },
   /** The comment writes. */
   writes: {
     type: /** @type {import('vue').PropType<ReturnType<typeof import('@/composables/useCommentWrites.js').useCommentWrites>>} */ (
@@ -32,7 +36,15 @@ defineExpose({ focus });
 <template>
   <Grid data-component="CommentComposer" gap="default" template="auto minmax(0, 1fr)">
     <Avatar :handle="handle" :nobody="!handle" size="large" />
-    <CommentEditor v-if="isOpen" ref="editor" :code="code" :writes="writes" @close="close" />
+    <CommentEditor
+      v-if="isOpen"
+      ref="editor"
+      :code="code"
+      :root="root"
+      :ticket-path="path"
+      :writes="writes"
+      @close="close"
+    />
     <Button v-else ref="button" class="comment-composer-open" unstyled @click="open">
       <Sheet border border-color="strong" class="comment-composer-open-surface" rounded="control" tag="span">
         <Flex align="center" class="comment-composer-open-label" gap="none" tag="span">Add a comment</Flex>

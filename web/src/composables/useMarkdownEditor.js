@@ -1,4 +1,6 @@
 import { computed, nextTick, onMounted, onScopeDispose, ref, shallowRef, watch } from 'vue';
+import { useMarkdownEditorImage } from '@/composables/useMarkdownEditorImage.js';
+import { useMarkdownEditorImages } from '@/composables/useMarkdownEditorImages.js';
 import { useMarkdownEditorLink } from '@/composables/useMarkdownEditorLink.js';
 import { useMarkdownEditorParts } from '@/composables/useMarkdownEditorParts.js';
 
@@ -6,8 +8,8 @@ const trimEnd = (text) => text.replace(/\s+$/, '');
 
 /**
  * Provides the Markdown editor's behavior: TipTap on the Visual tab and the source on the Markdown tab, shared with the
- * toolbar, the tabs and the link box. It opens on mount, on the Markdown tab when the Visual tab would change how the
- * text is saved.
+ * toolbar, the tabs, the link box and the images. It opens on mount, on the Markdown tab when the Visual tab
+ * would change how the text is saved.
  *
  * @param {object} props - The editor's props.
  * @param {string} props.source - The Markdown the editor opens with, read once.
@@ -16,6 +18,8 @@ const trimEnd = (text) => text.replace(/\s+$/, '');
  * @param {boolean} props.readonly - Whether the text takes no typing and the toolbar and the link box change nothing.
  * @param {boolean} props.required - Whether saving is off while the text is blank.
  * @param {number} props.sourceHeight - The least height of the Markdown source in px when the editor opens.
+ * @param {import('@/composables/useMarkdownEditorImages.js').EditorImages | null} [props.images] - Where the text's
+ *   images come from; without it a source is loaded as written.
  * @param {object} elements - The elements the editor works in.
  * @param {import('vue').ComputedRef<globalThis.HTMLElement | undefined>} elements.area - The editor's root element.
  * @param {import('vue').ComputedRef<globalThis.HTMLElement | undefined>} elements.mount - The element TipTap mounts in.
@@ -27,18 +31,30 @@ const trimEnd = (text) => text.replace(/\s+$/, '');
  *   draft: import('vue').Ref<string>,
  *   sourceMinHeight: import('vue').Ref<string>,
  *   isSaveOff: import('vue').ComputedRef<boolean>,
+ *   isOffered: boolean,
+ *   isSending: import('vue').ComputedRef<boolean>,
+ *   images: Set<import('@/composables/useMarkdownEditorImage.js').ShownImage>,
+ *   failure: import('vue').Ref<{ title: string, reason: string } | null>,
+ *   onPaste: (e: globalThis.ClipboardEvent) => void,
+ *   onDragover: (e: globalThis.DragEvent) => void,
+ *   onDragleave: (e: globalThis.DragEvent) => void,
+ *   onDrop: (e: globalThis.DragEvent) => void,
  *   onKeydown: (e: globalThis.KeyboardEvent) => void,
  *   save: () => void,
  *   focus: (at?: 'start' | null) => Promise<void>,
  *   text: () => string,
  *   isChanged: () => boolean,
  *   fill: (value: string) => void,
- * }} The open tab ('visual' or 'markdown'), whether the text needs the Markdown tab to keep its fidelity, the Markdown
- *   source and its least height as a CSS length, whether saving is off, the keydown handler that runs before the editor
- *   sees a key (Ctrl+Enter saves, Escape cancels), the function that saves unless saving is off, the function that puts
- *   the cursor in the text once the editor has opened (at its start, or where it was when given null), the function
- *   that gives the text, whether it differs from the text the editor was last filled with, and the function that
- *   replaces it, outside the undo history.
+ *   keepImages: () => void,
+ * }} The open tab ('visual' or 'markdown'), whether the text needs the Markdown tab to keep its fidelity, the
+ *   Markdown source and its least height as a CSS length, whether saving is off (also while an image is being sent),
+ *   whether the editor takes images, whether one is being sent, the images the Visual tab draws, the last refused
+ *   one, the frame's paste and drag handlers, the keydown handler that runs before the editor sees a key (Ctrl+Enter
+ *   saves, Escape closes the link box or puts back the image description, and otherwise cancels), the function that
+ *   saves unless saving is off, the function that puts the cursor in the text once the editor has opened (at its
+ *   start, or where it was when given null), the function that gives the text, whether it differs from the text the
+ *   editor was last filled with or an image is being sent, the function that replaces it, outside the undo history,
+ *   and the function that keeps the images that the text last saved or given out names.
  */
 export const useMarkdownEditor = (props, { area, mount }, onSave, onCancel) => {
   const tab = ref('visual');
@@ -60,16 +76,31 @@ export const useMarkdownEditor = (props, { area, mount }, onSave, onCancel) => {
 
   const isReadonly = () => props.readonly;
   const link = useMarkdownEditorLink(editor, (href) => linkAddress(href), isReadonly);
+  const image = useMarkdownEditorImage(editor, area, isReadonly);
+  const images = useMarkdownEditorImages(editor, area, tab, isReadonly, props, {
+    focus: (at) => focusText(at),
+    read: () => text(),
+  });
+  // The text the owner last took, which is what a save writes.
+  let taken = '';
+  const resolveImage = (src) => (props.images ? props.images.resolve(src) : src);
 
   const text = () => (tab.value === 'visual' && editor.value && changed ? editor.value.getMarkdown() : draft.value);
-  const isChanged = () => trimEnd(text()) !== trimEnd(filled);
+  // A file being sent is a change already, so leaving asks first.
+  const isChanged = () => images.isSending.value || trimEnd(text()) !== trimEnd(filled);
+  // Gives the owner the text and remembers it as the one a save writes.
+  const take = () => {
+    taken = text();
+    return taken;
+  };
+  const keepImages = () => images.keep(taken);
 
   // TipTap writes an empty line kept between blocks as a non-breaking space, which is blank too.
   const isBlank = computed(() => {
     const shown = tab.value === 'visual' && written.value !== null ? written.value : draft.value;
     return !shown.replaceAll('&nbsp;', '').trim();
   });
-  const isSaveOff = computed(() => props.disabled || (props.required && isBlank.value));
+  const isSaveOff = computed(() => props.disabled || images.isSending.value || (props.required && isBlank.value));
 
   // Puts the cursor in the text: at `at`, or where it was when that is null. The source field keeps its own.
   const focusText = (/** @type {'start' | null} */ at = 'start') => {
@@ -95,9 +126,11 @@ export const useMarkdownEditor = (props, { area, mount }, onSave, onCancel) => {
     if (isGone || editor.value || !mount.value) return;
     const kit = useEditorKit();
     linkAddress = kit.linkAddress;
-    const created = kit.createEditor(draft.value, mount.value);
+    const created = kit.createEditor(draft.value, mount.value, resolveImage, image.mounted);
     created.setOptions({
       editorProps: {
+        handleClickOn: image.onClickOn,
+        handleKeyDown: image.onKeyDown,
         attributes: {
           class: 'markdown markdown-editor-prose',
           role: 'textbox',
@@ -162,7 +195,9 @@ export const useMarkdownEditor = (props, { area, mount }, onSave, onCancel) => {
   };
 
   const save = () => {
-    if (!isSaveOff.value) onSave(text());
+    if (isSaveOff.value) return;
+    images.dismiss();
+    onSave(take());
   };
 
   // Runs before the editor sees the key, so Ctrl+Enter saves where TipTap would add a line break.
@@ -175,7 +210,11 @@ export const useMarkdownEditor = (props, { area, mount }, onSave, onCancel) => {
       e.preventDefault();
       e.stopPropagation();
       if (link.isOpen.value) link.close();
-      else onCancel();
+      else {
+        const figure = e.target.closest('[data-component="MarkdownEditorImage"]');
+        if (figure) image.revert(figure);
+        else onCancel();
+      }
     }
   };
 
@@ -192,7 +231,28 @@ export const useMarkdownEditor = (props, { area, mount }, onSave, onCancel) => {
     destroy();
   });
 
-  useMarkdownEditorParts({ editor, tab, setTab, isReadonly, link });
+  useMarkdownEditorParts({ editor, tab, setTab, isReadonly, link, image, images });
 
-  return { tab, isMarkdownNeeded, draft, sourceMinHeight, isSaveOff, onKeydown, save, focus, text, isChanged, fill };
+  return {
+    tab,
+    isMarkdownNeeded,
+    draft,
+    sourceMinHeight,
+    isSaveOff,
+    isOffered: images.isOffered,
+    isSending: images.isSending,
+    images: image.mounted,
+    failure: images.failure,
+    onPaste: images.onPaste,
+    onDragover: images.onDragover,
+    onDragleave: images.onDragleave,
+    onDrop: images.onDrop,
+    onKeydown,
+    save,
+    focus,
+    text: take,
+    isChanged,
+    fill,
+    keepImages,
+  };
 };

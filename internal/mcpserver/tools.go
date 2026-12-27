@@ -2,6 +2,8 @@ package mcpserver
 
 import (
 	"context"
+	"encoding/base64"
+	"path/filepath"
 	"strings"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -127,6 +129,13 @@ type docWriteInput struct {
 	ExpectedHash string `json:"expected_hash,omitempty" jsonschema:"the hash doc_get returned, needed to replace a document and left out to write a new one"`
 }
 
+type attachInput struct {
+	Code string `json:"code" jsonschema:"the ticket's code, such as ABC-0001"`
+	Name string `json:"name,omitempty" jsonschema:"the image's file name, such as login.png, which names the file; the name of file when left out"`
+	Data string `json:"data,omitempty" jsonschema:"the image's bytes in base64; send this or file"`
+	File string `json:"file,omitempty" jsonschema:"the path of an image file on this machine, read only when this server runs over stdio; send this or data"`
+}
+
 type sprintAddInput struct {
 	Sprint string   `json:"sprint" jsonschema:"a sprint code, or current for the active sprint"`
 	Codes  []string `json:"codes" jsonschema:"the codes of the tickets to add"`
@@ -225,6 +234,42 @@ func (h *handlers) ticketLink(_ context.Context, _ *mcp.CallToolRequest, in link
 
 func (h *handlers) docWrite(_ context.Context, _ *mcp.CallToolRequest, in docWriteInput) (*mcp.CallToolResult, any, error) {
 	return h.call(func() (any, error) { return h.svc.WriteDoc(in.Code, in.Kind, in.Content, in.ExpectedHash) })
+}
+
+// ticketAttach reads the file or decodes the data before call takes the lock, so a large image holds nobody up.
+func (h *handlers) ticketAttach(_ context.Context, _ *mcp.CallToolRequest, in attachInput) (*mcp.CallToolResult, any, error) {
+	name, data, err := h.image(in)
+	if err != nil {
+		return toolError(err), nil, nil
+	}
+	return h.call(func() (any, error) { return h.svc.Attach(in.Code, name, data) })
+}
+
+// image returns the name and the bytes of the image in holds.
+func (h *handlers) image(in attachInput) (string, []byte, error) {
+	// A token for a board must not read the files of the machine that serves it, so this comes before anything else.
+	if in.File != "" && !h.localFiles {
+		return "", nil, fail.New(fail.Validation, "ticket_attach cannot read a file on this address", "send its bytes in base64 as data, with a name")
+	}
+	// A client that may not send a file is not told about file.
+	if !h.localFiles && in.Data == "" {
+		return "", nil, fail.New(fail.Validation, "ticket_attach needs data", "data is the image's bytes in base64")
+	}
+	if (in.Data == "") == (in.File == "") {
+		return "", nil, fail.New(fail.Validation, "ticket_attach needs either data or file", "data is the image's bytes in base64, and file is the path of an image file")
+	}
+	if in.File == "" {
+		data, err := base64.StdEncoding.DecodeString(in.Data)
+		if err != nil {
+			return "", nil, fail.New(fail.Validation, "data is not valid base64", "encode the image's bytes in standard base64, without a data: prefix")
+		}
+		return in.Name, data, nil
+	}
+	data, err := domain.ReadImage(in.File)
+	if in.Name != "" {
+		return in.Name, data, err
+	}
+	return filepath.Base(in.File), data, err
 }
 
 func (h *handlers) sprintAdd(_ context.Context, _ *mcp.CallToolRequest, in sprintAddInput) (*mcp.CallToolResult, any, error) {
