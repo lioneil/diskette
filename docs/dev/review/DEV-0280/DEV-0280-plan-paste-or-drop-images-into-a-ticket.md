@@ -224,7 +224,7 @@ This phase gives agents and scripts the whole feature: a file goes in the ticket
 
 ## User Testing Guide
 
-*Unrehearsed: written with the plan; the rehearsal comes before the hand-off.*
+*Rehearsed 2026-12-27: driven once, 3 steps corrected and re-driven.*
 *Needs you: Setup step 2 (start the board), and Walkthrough step 14 (a phone).*
 
 ### Setup
@@ -260,9 +260,9 @@ This phase gives agents and scripts the whole feature: a file goes in the ticket
 5. Drag `Login page.png` and `sales.pdf` over the editor together. Expect "Drop the image to add it". Drop them, and expect the image added and "sales.pdf was not added".
 6. Click the new image and press Remove image. Press Ctrl+Z, and expect it back.
 7. Press Cancel, then Discard. Expect `ls docs/dev/*/INK-0001/images` to show only the file of step 3.
-8. Press Add a comment. In the toolbar, scroll to Insert image, after Link, and pick `Wide table.jpg`. Expect it no wider than the text. Press Post, and expect it in the comment.
+8. Press Add a comment. Press Insert image, the picture icon after Link in the toolbar, and pick `Wide table.jpg`. If the icon is out of view, swipe the toolbar sideways, or hold Shift and turn the mouse wheel over it. Expect it no wider than the text. Press Post, and expect it in the comment.
 9. Press Edit on that comment, open the Markdown tab and expect `![Wide table](../images/wide-table.jpg)`. Press Cancel.
-10. Drop `recording.gif` on the description's editor. Expect "An image can be up to 10 MB." and the text kept.
+10. Click the description to edit it, and drop `recording.gif` on the editor. Expect "An image can be up to 10 MB." and the text kept. Press Cancel.
 11. In the second terminal, attach a file, and expect its Markdown:
 
     ```
@@ -270,13 +270,18 @@ This phase gives agents and scripts the whole feature: a file goes in the ticket
     ```
 
 12. Attach `../pictures/sales.pdf` with the same command, and expect the refusal that names the five types.
-13. Click the description, drop `Login page.png` on it, and press Add a comment. On the comment's Markdown tab, type the image's path as a comment writes it, with the name that `ls docs/dev/*/INK-0001/images` shows for the new file:
+13. Use one image in two open editors:
 
-    ```
-    ![login](../images/login-page-2.png)
-    ```
+    - Click the description and drop `Login page.png` on it.
+    - In the second terminal, run `ls docs/dev/*/INK-0001/images`. Expect the new file, `login-page-2.png`.
+    - Press Add a comment, open its Markdown tab and type:
 
-    Press Cancel and Discard on the description, then Post on the comment. Expect the image in the comment.
+      ```
+      ![login](../images/login-page-2.png)
+      ```
+
+    - Press Cancel on the description, then Discard.
+    - Press Post on the comment. Expect the image in the comment.
 14. On a phone, open a board served with `--host` and `--allow-writes`, edit the description and press Insert image. Expect the phone's own picker with the camera and the library.
 
 ### Cleanup
