@@ -73,6 +73,8 @@ The User Testing Guide's steps, run in Chrome on a scratch board.
 
 ## User Testing Guide
 
+*Rehearsed 2026-12-27: driven once, 3 steps corrected and re-driven.*
+
 *Needs you: Setup step 2 (start the board).*
 
 ### Setup
@@ -94,8 +96,8 @@ The User Testing Guide's steps, run in Chrome on a scratch board.
 
 1. Press Ctrl+, and expect Settings on Appearance, with five categories in a gray sidebar.
 2. Pick Retro Dark as the theme, and expect the board to change at once.
-3. Press Board, and turn on "Show epics on the board". Expect the epic `INK-0002` on the board behind the dialog.
-4. Press Down three times, and expect Project, This board and About, with the dialog the same size.
+3. Press Board, and turn on "Show epics on the board". Expect the epic `INK-0002` in the Backlog lane behind the dialog.
+4. Press Board in the sidebar again to move the focus there, then press Down three times, and expect Project, This board and About, with the dialog the same size.
 5. Expect the logo, the version, the license and the source in About.
 6. Press Escape, then Ctrl+, again. Expect Appearance.
 7. Narrow the window to a phone's width, open Settings from the user menu, and expect a list. Open Project, press the back button, and expect the list with Project focused.
@@ -103,8 +105,9 @@ The User Testing Guide's steps, run in Chrome on a scratch board.
 ### Cleanup
 
 1. Stop the board with Ctrl+C.
-2. Remove the scratch project:
+2. Remove the scratch project and its configuration:
 
    ```
-   rm -r /tmp/claude-1000/s/804230398688/scratchpad/settings
+   cd /tmp/claude-1000/s/804230398688/scratchpad/settings
+   rm -r project config
    ```

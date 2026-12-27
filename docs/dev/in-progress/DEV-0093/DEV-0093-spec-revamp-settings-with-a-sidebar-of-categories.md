@@ -63,4 +63,7 @@ The parts are in the plan. The server, the CLI and MCP do not change.
 
 ## Amendments
 
-None yet.
+- 2026-12-27: At 760 px and narrower the list's rows are plain buttons and the category is no `tabpanel`, so AC-6 applies to the sidebar at wider widths.
+- 2026-12-27: Resizing across 760 px keeps the category on screen; a phone's list that is widened shows Appearance, or the category it last showed, which stays on screen when narrowed again.
+- 2026-12-27: A Settings dialog that fails to load closes, and the warning reads "Settings did not load. Reload the page and try again."
+- 2026-12-27: AC-7 and AC-8 needed two fixes every dialog gets: Tab no longer reaches a control with `tabindex="-1"`, and a press on the scrim no longer takes the focus from the opener.
