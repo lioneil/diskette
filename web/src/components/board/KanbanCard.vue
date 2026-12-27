@@ -16,6 +16,7 @@ import IconFileText from '@/components/icons/IconFileText.vue';
 import IconMessageSquare from '@/components/icons/IconMessageSquare.vue';
 import IconTimer from '@/components/icons/IconTimer.vue';
 import Avatar from '@/components/images/Avatar.vue';
+import DueDate from '@/components/ticket/DueDate.vue';
 import LabelChip from '@/components/ticket/LabelChip.vue';
 import ListItem from '@/components/containers/ListItem.vue';
 import PriorityMark from '@/components/ticket/PriorityMark.vue';
@@ -97,8 +98,11 @@ const { cover, onError: onCoverError } = useTicketCover(() => props.ticket);
             <VisuallyHidden>{{ cap(ticket.type) }}</VisuallyHidden>
             {{ ticket.code }}
           </Flex>
-          <Badge v-if="ticket.points" :title="pointsLabel" aria-hidden="true">{{ ticket.points }}</Badge>
-          <VisuallyHidden v-if="ticket.points">{{ pointsLabel }}</VisuallyHidden>
+          <Flex align="center" gap="small" tag="span">
+            <DueDate :ticket="ticket" />
+            <Badge v-if="ticket.points" :title="pointsLabel" aria-hidden="true">{{ ticket.points }}</Badge>
+            <VisuallyHidden v-if="ticket.points">{{ pointsLabel }}</VisuallyHidden>
+          </Flex>
         </Flex>
         <p class="kanban-card-title">{{ ticket.title }}</p>
         <Flex v-if="ticket.labels?.length" gap="x-small" wrap>

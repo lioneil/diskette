@@ -217,7 +217,7 @@ describe('PlanningRow labels', () => {
     expect(accessibleName()).toBe('Bug T-1 A title Todo high priority unassigned');
     expect(root.querySelectorAll('.chip').length).toBe(0);
     expect(root.querySelector('.planning-row-labels')).toBeNull();
-    expect(root.querySelector('.planning-row-grid-labelled')).toBeNull();
+    expect(root.querySelector('.planning-row-grid-extras')).toBeNull();
   });
 
   const chipTexts = () => [...root.querySelectorAll('.planning-row-labels > *')].map((c) => c.textContent.trim());

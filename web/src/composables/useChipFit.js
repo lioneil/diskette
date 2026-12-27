@@ -3,16 +3,17 @@ import { computed, nextTick, onScopeDispose, ref, toValue, watch } from 'vue';
 /**
  * Counts how many of a row's chips fit whole in the box that holds them. Every chip up to `max` is drawn, then one is
  * dropped at a time until the box no longer overflows, so the rest can be counted in a "+N" chip. The count is fitted
- * on mount, when the items change and when the row's width changes. A change of height, or of the box's own width from
+ * on mount, when the items change, when what shares the row with the box changes and when the row's width changes. A change of height, or of the box's own width from
  * a new count, never starts a fit.
  *
  * @param {import('vue').Ref<HTMLElement | null | undefined>} box - The element that holds the chips and clips them, null until it mounts.
  * @param {import('vue').Ref<HTMLElement | null | undefined>} row - The element whose width decides the room, null until it mounts.
  * @param {import('vue').MaybeRefOrGetter<string[] | undefined>} items - The chips' texts, in order.
  * @param {number} max - The most chips to show.
+ * @param {() => unknown} [beside] - Returns what takes room in the row beside the box, so a change to it starts a fit.
  * @returns {{ shown: import('vue').ComputedRef<string[]>, hidden: import('vue').ComputedRef<string[]> }} The items that fit whole and the rest.
  */
-export const useChipFit = (box, row, items, max) => {
+export const useChipFit = (box, row, items, max, beside) => {
   const count = ref(max);
   const shown = computed(() => (toValue(items) ?? []).slice(0, count.value));
   const hidden = computed(() => (toValue(items) ?? []).slice(count.value));
@@ -55,6 +56,7 @@ export const useChipFit = (box, row, items, max) => {
     { immediate: true },
   );
   watch(() => toValue(items)?.slice(), fit);
+  if (beside) watch(beside, fit);
 
   onScopeDispose(() => {
     run += 1;

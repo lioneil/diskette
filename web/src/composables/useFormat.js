@@ -10,6 +10,10 @@ const formatDay = (iso) => {
   });
 };
 
+// A calendar day without its year, such as "Dec 24".
+const formatShortDay = (iso) =>
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+
 const formatDate = (iso) => {
   if (DAY_ONLY.test(iso)) return formatDay(iso);
   return new Date(iso).toLocaleString('en-US', {
@@ -47,12 +51,14 @@ const listed = (items, noun) => {
  *
  * @returns {{
  *   formatDay: (iso: string) => string,
+ *   formatShortDay: (iso: string) => string,
  *   formatDate: (iso: string) => string,
  *   relativeTime: (iso: string, now?: number) => string,
  *   cap: (s: string) => string,
  *   count: (n: number, noun: string) => string,
  *   listed: (items: string[] | undefined, noun: string) => string,
- * }} The function that formats a date as a calendar day, the function that formats a date (with the time when it has
+ * }} The function that formats a date as a calendar day, the function that formats a calendar day without its year, the
+ *   function that formats a date (with the time when it has
  *   one), the function that says how long ago a timestamp was ("just now", "3 hours ago", with `now` in milliseconds,
  *   the current time when omitted), the function that upper-cases the first letter, the function that gives a
  *   count with its noun, plural unless the count is 1, the function that gives items as one phrase after their
@@ -60,5 +66,5 @@ const listed = (items, noun) => {
  */
 export const useFormat = () => {
   const count = (n, noun) => `${n} ${noun}${n === 1 ? '' : 's'}`;
-  return { formatDay, formatDate, relativeTime, cap, count, listed };
+  return { formatDay, formatShortDay, formatDate, relativeTime, cap, count, listed };
 };

@@ -1,4 +1,5 @@
 import { computed } from 'vue';
+import { useMediaQuery } from '@/composables/useMediaQuery.js';
 import { useSprintsSetting } from '@/composables/useSprintsSetting.js';
 import { useTicketRoute } from '@/composables/useTicketRoute.js';
 
@@ -11,14 +12,31 @@ import { useTicketRoute } from '@/composables/useTicketRoute.js';
  *   priority: string,
  *   assignee?: string,
  *   sprint?: string,
+ *   due?: string,
+ *   resolved?: string,
  *   points?: number,
  *   updated?: string,
  * }} TableTicket
  */
 
+// A stacked row ends with the assignee at its right end, so the due date moves from after the sprint to before it,
+// where it follows the priority.
+const dueFirst = (headers) => {
+  const due = headers.find((h) => h.key === 'due');
+  if (!due) return headers;
+  const rest = headers.filter((h) => h !== due);
+  rest.splice(
+    rest.findIndex((h) => h.key === 'assignee'),
+    0,
+    due,
+  );
+  return rest;
+};
+
 /**
  * Provides the Tickets table's row handlers, which open a pressed row's ticket in the drawer and move focus to a
- * ticket's row, and its headers, which leave out the Sprint one while sprints are off.
+ * ticket's row, and its headers, which leave out the Sprint one while sprints are off and put Due before Assignee on
+ * a phone.
  *
  * @template {{ key: string }} Header
  * @param {import('vue').Ref<{ focusRow: (value: unknown) => void } | null>} table - The data table the rows are in.
@@ -37,6 +55,10 @@ export const useTicketsTable = (table, allHeaders) => {
   const openRow = (event, { item }) => open(String(item.code));
   const focusRow = (code) => table.value?.focusRow(code);
   const ticket = (item) => /** @type {TableTicket} */ (item);
-  const headers = computed(() => (isUsingSprints.value ? allHeaders : allHeaders.filter((h) => h.key !== 'sprint')));
+  const isPhone = useMediaQuery('(max-width: 760px)');
+  const headers = computed(() => {
+    const shown = isUsingSprints.value ? allHeaders : allHeaders.filter((h) => h.key !== 'sprint');
+    return isPhone.value ? dueFirst(shown) : shown;
+  });
   return { openRow, focusRow, ticket, headers };
 };

@@ -124,7 +124,7 @@ describe('TicketsMainWindow', () => {
     tickets.state = 'loading';
     await mount();
     expect(bodyRows()).toHaveLength(8);
-    expect(root.querySelectorAll('tbody .skeleton-lines-line')).toHaveLength(8 * 9);
+    expect(root.querySelectorAll('tbody .skeleton-lines-line')).toHaveLength(8 * 10);
     expect(root.querySelector('.empty-state')).toBeNull();
   });
 
@@ -239,21 +239,21 @@ describe('TicketsMainWindow', () => {
     expect(root.querySelectorAll('thead [aria-sort]')).toHaveLength(0);
     expect(arrival()).toEqual([true, false]);
     expect(root.querySelectorAll('thead .table-sort-button-sorted')).toHaveLength(0);
-    expect(root.querySelectorAll('thead .table-sort-button')).toHaveLength(9);
+    expect(root.querySelectorAll('thead .table-sort-button')).toHaveLength(10);
     expect(JSON.parse(localStorage.getItem('diskette.tickets.view')).sortBy).toEqual([]);
   });
 
   it('names the points of an estimated ticket to assistive technology at every width', async () => {
     tickets.state = 'ready';
     await mount({ list: [ticket('T-1', { points: 3 })] });
-    const cell = bodyRows()[0].querySelectorAll('td')[7];
+    const cell = bodyRows()[0].querySelectorAll('td')[8];
     expect(cell.querySelector('.visually-hidden').textContent).toBe('3 points');
   });
 
   it('shows 0 in the Points cell of a ticket with no points left', async () => {
     tickets.state = 'ready';
     await mount({ list: [ticket('T-1', { points: 0 }), ticket('T-2')] });
-    const cells = bodyRows().map((tr) => tr.querySelectorAll('td')[7]);
+    const cells = bodyRows().map((tr) => tr.querySelectorAll('td')[8]);
     expect(cells[0].querySelector('.badge').textContent).toBe('0');
     expect(cells[1].querySelector('.badge')).toBeNull();
   });
@@ -494,13 +494,14 @@ describe('TicketsMainWindow', () => {
       });
     });
 
-    it('draws Unassigned and blank sprint and points cells for a bare ticket', async () => {
+    it('draws Unassigned and blank sprint, due and points cells for a bare ticket', async () => {
       tickets.state = 'ready';
       await mount({ list: [ticket('T-1')] });
       const cells = bodyRows()[0].querySelectorAll('td');
       expect(cells[5].textContent.trim()).toBe('Unassigned');
       expect(cells[6].textContent.trim()).toBe('');
       expect(cells[7].textContent.trim()).toBe('');
+      expect(cells[8].textContent.trim()).toBe('');
     });
 
     it('draws the assignee handle and the sprint of an assigned ticket', async () => {
