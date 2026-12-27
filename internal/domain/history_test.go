@@ -236,7 +236,7 @@ func TestTwoClonesKeepBothEntries(t *testing.T) {
 		t.Fatal(err)
 	}
 	// Both clocks are in one second, so the two files agree on when they were updated.
-	at := a.Now()
+	at := a.Now().Add(time.Minute)
 	a.Now = func() time.Time { return at.Add(100 * time.Millisecond) }
 	b.Now = func() time.Time { return at.Add(200 * time.Millisecond) }
 
