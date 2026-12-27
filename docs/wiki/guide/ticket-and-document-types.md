@@ -79,7 +79,7 @@ On the board, open the ticket and select **Add** beside Documents. The spec and 
 
 An agent writes a document with the `doc_write` tool, see [AI agents and MCP](ai-agents-and-mcp.md).
 
-A new kind is one lowercase word of letters and digits that starts with a letter. `ticket` and `comment` are reserved.
+A new kind is one lowercase word of letters and digits that starts with a letter. `ticket`, `comment` and `history` are reserved.
 
 ## Change the types
 
