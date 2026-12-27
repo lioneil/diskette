@@ -103,7 +103,7 @@ An argument marked with `?` is optional. Codes look like `DEV-0001`, dates are `
 
 `ticket_create` uses `feature` and `Medium` when `type` and `priority` are left out, and the first column when `column` is. `ticket_update` keeps every field you leave out. An empty string clears `assignee`, `due`, `parent` or `sprint`, and `labels` replaces the whole list. A `position` counts from 0.
 
-`ticket_attach` adds an image to the folder of a ticket. It takes the bytes of the image in base64 as `data`, or the path of a file as `file`, and only one of the two. `file` works over stdio only, so an agent that connects over HTTP sends `data`. The result holds `markdown` for the ticket and `comment_markdown` for a comment. [Ticket files](ticket-files.md) lists the types and the size limit.
+`ticket_attach` adds an image to the folder of a ticket. It takes the bytes of the image in base64 as `data`, or the path of a file as `file`, and only one of the two. `file` works over stdio only, so an agent that connects over HTTP sends `data`. The result holds `markdown` for the ticket and `comment_markdown` for a comment. The words between the brackets describe the image, and the board shows them under it. A new image has none. [Ticket files](ticket-files.md) lists the types and the size limit.
 
 `comment_edit` and `comment_delete` change only comments the agent wrote. `ticket_get` returns the ID and hash of each comment.
 

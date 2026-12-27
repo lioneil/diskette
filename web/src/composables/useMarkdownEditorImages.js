@@ -1,6 +1,5 @@
 import { computed, nextTick, onScopeDispose, ref, watch } from 'vue';
 import { useAnnounce } from '@/composables/useAnnounce.js';
-import { useImageAlt } from '@/composables/useImageAlt.js';
 import { useMarkdownEditorParts } from '@/composables/useMarkdownEditorParts.js';
 
 const TYPES = ['image/png', 'image/jpeg', 'image/gif', 'image/webp', 'image/svg+xml'];
@@ -58,7 +57,7 @@ const openEditors = new Set();
  * @typedef {object} EditorImages
  * @property {() => string} code - The code of the ticket the text belongs to.
  * @property {(src: string) => string} resolve - The URL that shows an image's source, empty for one not loaded.
- * @property {(file: File, name: string) => Promise<{ name: string, src: string, alt: string }>} send - Adds a file,
+ * @property {(file: File, name: string) => Promise<{ name: string, src: string }>} send - Adds a file,
  *   named by the sender or by the server when name is empty.
  * @property {(code: string, name: string, keepalive?: boolean) => Promise<void>} remove - Removes a file of a ticket.
  */
@@ -69,7 +68,7 @@ const openEditors = new Set();
  * @typedef {object} ImageCommands
  * @property {(element: globalThis.HTMLElement) => boolean} showSendingRow - Shows the element at the cursor.
  * @property {() => boolean} hideSendingRow - Takes the row out.
- * @property {(attrs: { src: string, alt: string }) => boolean} insertSentImage - Puts an image where the row is.
+ * @property {(attrs: { src: string }) => boolean} insertSentImage - Puts an image where the row is.
  * @property {() => boolean} endImageStep - Ends the image's step of the undo history.
  */
 
@@ -140,7 +139,6 @@ export const useMarkdownEditorImages = (editor, area, tab, isReadonly, props, te
   let isGone = false;
   // A drag that started in this page moves text or an image around, and brings no file.
   let isFromPage = false;
-  const { escapeAlt } = useImageAlt();
   // The ticket is read now: the drawer may show another one by the time a file is removed.
   const code = props.images?.code();
   const self = { code, read: text?.read, added };
@@ -196,13 +194,13 @@ export const useMarkdownEditorImages = (editor, area, tab, isReadonly, props, te
     }
   };
 
-  const insert = ({ src, alt }) => {
+  const insert = ({ src }) => {
     if (isInText.value && editor.value) {
       // Read again for the second command: each read of the commands holds one transaction.
-      imageCommands(editor.value).insertSentImage({ src, alt });
+      imageCommands(editor.value).insertSentImage({ src });
       imageCommands(editor.value).endImageStep();
     } else {
-      insertSource(`![${escapeAlt(alt)}](${src})`);
+      insertSource(`![](${src})`);
     }
   };
 

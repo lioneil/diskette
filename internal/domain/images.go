@@ -26,8 +26,6 @@ var (
 	// imageNamePattern matches the names Attach gives. A name that matches has no folder in it.
 	imageNamePattern = regexp.MustCompile(`^[a-z0-9][a-z0-9-]*\.(png|jpg|gif|webp|svg)$`)
 	usableName       = regexp.MustCompile(`[a-z0-9]`)
-	// A code span and an HTML tag bind tighter than an image, so a backtick or a < in the text would break it apart.
-	altEscaper = strings.NewReplacer(`\`, `\\`, `[`, `\[`, `]`, `\]`, "`", "\\`", `<`, `\<`, "\r\n", " ", "\n", " ", "\r", " ")
 	// knownExtensions are the endings cut from a sender's file name. Any other text after a dot belongs to the name.
 	knownExtensions = map[string]bool{".png": true, ".jpg": true, ".jpeg": true, ".jpe": true, ".jfif": true, ".gif": true, ".webp": true, ".svg": true}
 	// reservedName matches the file names Windows keeps for its devices, with any extension.
@@ -35,7 +33,8 @@ var (
 )
 
 // Attach writes data as an image in the images folder of the ticket. name is what the sender calls the file: it gives
-// the file name and the alternative text, while the extension comes from the content. A file is never replaced.
+// the file name, while the extension comes from the content. The Markdown it returns describes the image with nothing,
+// since a file name says nothing about what the image shows. A file is never replaced.
 func (s *Service) Attach(code, name string, data []byte) (api.Image, error) {
 	var out api.Image
 	// Only the last segment counts, so that a name cannot choose a folder. A sender on Windows separates with \.
@@ -57,15 +56,14 @@ func (s *Service) Attach(code, name string, data []byte) (api.Image, error) {
 		if err != nil {
 			return err
 		}
-		alt := name
+		stem := name
 		if e := filepath.Ext(name); knownExtensions[strings.ToLower(e)] {
-			alt = strings.TrimSuffix(name, e)
+			stem = strings.TrimSuffix(name, e)
 		}
-		base := store.Slug(alt)
+		base := store.Slug(stem)
 		// The slug of a name with nothing usable in it is a fixed word, which a file may really be called.
-		if !usableName.MatchString(strings.ToLower(alt)) {
+		if !usableName.MatchString(strings.ToLower(stem)) {
 			base = "image-" + s.Now().Format("20060102-150405")
-			alt = base
 		}
 		if reservedName.MatchString(base) {
 			base = "image-" + base
@@ -87,8 +85,7 @@ func (s *Service) Attach(code, name string, data []byte) (api.Image, error) {
 		if _, err := store.Write(path, data, ""); err != nil {
 			return err
 		}
-		link := "![" + altEscaper.Replace(alt) + "]("
-		out = api.Image{Name: file, Path: s.rel(path), Markdown: link + "images/" + file + ")", CommentMarkdown: link + "../images/" + file + ")"}
+		out = api.Image{Name: file, Path: s.rel(path), Markdown: "![](images/" + file + ")", CommentMarkdown: "![](../images/" + file + ")"}
 		return nil
 	})
 	return out, err

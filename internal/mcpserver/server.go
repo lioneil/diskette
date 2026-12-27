@@ -48,7 +48,7 @@ func New(svc *domain.Service, mu sync.Locker, version string, localFiles bool) *
 	mcp.AddTool(s, &mcp.Tool{Name: "comment_delete", Description: "Remove a comment you wrote."}, h.commentDelete)
 	mcp.AddTool(s, &mcp.Tool{Name: "ticket_link", Description: "Record that a ticket blocks, relates to or duplicates another, or remove that link, and return the ticket's links."}, h.ticketLink)
 	mcp.AddTool(s, &mcp.Tool{Name: "doc_write", Description: "Write one of a ticket's documents, such as its spec or plan. Replacing one needs the hash doc_get returned; a new one needs none."}, h.docWrite)
-	mcp.AddTool(s, &mcp.Tool{Name: "ticket_attach", Description: "Add an image to a ticket's folder. Send its bytes in base64 as data with a name, or, when this server runs over stdio, its path as file. Put the markdown it returns in a ticket and the comment_markdown in a comment."}, h.ticketAttach)
+	mcp.AddTool(s, &mcp.Tool{Name: "ticket_attach", Description: "Add an image to a ticket's folder. Send its bytes in base64 as data with a name, or, when this server runs over stdio, its path as file. Put the markdown it returns in a ticket and the comment_markdown in a comment. The words between the brackets describe the image, which the board shows under it, and a new image has none."}, h.ticketAttach)
 	mcp.AddTool(s, &mcp.Tool{Name: "sprint_add", Description: "Put tickets in a sprint. An epic cannot join a sprint: put its tickets in it instead."}, h.sprintAdd)
 	mcp.AddTool(s, &mcp.Tool{Name: "sprint_remove", Description: "Take tickets out of their sprint."}, h.sprintRemove)
 	mcp.AddTool(s, &mcp.Tool{Name: "sprint_new", Description: "Plan a sprint, numbered after the highest one."}, h.sprintNew)

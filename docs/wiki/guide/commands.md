@@ -22,6 +22,8 @@ Every command takes these flags.
 ```text
 Copies FILE into the images folder of the ticket and prints the Markdown that shows it in the ticket file. A comment needs another path, which --json prints as comment_markdown.
 
+The words between the brackets of that Markdown describe the image, and the board shows them under it. A new image has none.
+
 FILE is a PNG, JPEG, GIF, WebP or SVG image of up to 10 MB.
 
 Usage:

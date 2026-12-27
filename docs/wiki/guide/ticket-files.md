@@ -148,13 +148,15 @@ diskette attach DEV-0001 ~/Pictures/login.png
 The command prints the markdown for the ticket file:
 
 ```markdown
-![login](images/login.png)
+![](images/login.png)
 ```
+
+The words between the brackets describe the image, and the board shows them under it. A new image has none.
 
 A document in the ticket folder uses the same path. A comment file is one folder lower, so it uses this path:
 
 ```markdown
-![login](../images/login.png)
+![](../images/login.png)
 ```
 
 An image is a PNG, JPEG, GIF, WebP or SVG file of up to 10 MB. The content of the file decides its type and its extension. The name is made into a slug as a title is. A file without a usable name is called `image-<date>-<time>`. A name that Windows reserves, such as `con`, gets `image-` before it. A taken name gets a number, such as `login-2.png`.

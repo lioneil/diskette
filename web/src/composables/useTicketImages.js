@@ -1,5 +1,4 @@
 import { attachImage, removeImage } from '@/api/images.js';
-import { useImageAlt } from '@/composables/useImageAlt.js';
 import { useMarkdownLinks } from '@/composables/useMarkdownLinks.js';
 
 /**
@@ -20,15 +19,14 @@ export const useTicketImages = (props) => {
     props.ticket?.path ?? props.comment?.path ?? (props.ticketPath ?? '').replace(/[^/]*$/, 'comments/new.md');
   const resolve = (src) => imageSource(src, path(), props.root);
   const code = () => props.ticket?.code ?? props.code;
-  const { unescapeAlt } = useImageAlt();
 
-  // Adds a file to the ticket and gives the source and description that show it from this text.
+  // Adds a file to the ticket and gives the source that shows it from this text.
   const send = async (file, name) => {
     const isDescription = !!props.ticket;
     const image = await attachImage(code(), name, file);
     const markdown = isDescription ? image.markdown : image.comment_markdown;
     const end = markdown.lastIndexOf('](');
-    return { name: image.name, src: markdown.slice(end + 2, -1), alt: unescapeAlt(markdown.slice(2, end)) };
+    return { name: image.name, src: markdown.slice(end + 2, -1) };
   };
 
   return { code, resolve, send, remove: removeImage };

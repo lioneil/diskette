@@ -83,7 +83,7 @@ func TestAttachNamesTheFileWithoutReplacingOne(t *testing.T) {
 	s := setup(t)
 	code, folder := imageTicket(t, s)
 	first, err := s.Attach(code, "Login.png", pngData)
-	if err != nil || first.Name != "login.png" || first.Markdown != "![Login](images/login.png)" || first.CommentMarkdown != "![Login](../images/login.png)" {
+	if err != nil || first.Name != "login.png" || first.Markdown != "![](images/login.png)" || first.CommentMarkdown != "![](../images/login.png)" {
 		t.Fatalf("first: %+v %v", first, err)
 	}
 	if second, err := s.Attach(code, "login.png", []byte("GIF89a")); err != nil || second.Name != "login.gif" {
@@ -97,35 +97,29 @@ func TestAttachNamesTheFileWithoutReplacingOne(t *testing.T) {
 		t.Errorf("first file: %q %v", got, err)
 	}
 	dated, err := s.Attach(code, "截图.png", pngData)
-	if err != nil || dated.Name != "image-20261027-140200.png" || dated.Markdown != "![image-20261027-140200](images/image-20261027-140200.png)" {
+	if err != nil || dated.Name != "image-20261027-140200.png" || dated.Markdown != "![](images/image-20261027-140200.png)" {
 		t.Errorf("no usable name: %+v %v", dated, err)
 	}
-	marked, err := s.Attach(code, "a [b]\nc.png", pngData)
-	if err != nil || marked.Markdown != `![a \[b\] c](images/a-b-c.png)` {
-		t.Errorf("alternative text: %+v %v", marked, err)
-	}
-	ticked, err := s.Attach(code, "it`s <b>.png", pngData)
-	if err != nil || ticked.Markdown != "![it\\`s \\<b>](images/it-s-b.png)" {
-		t.Errorf("backtick and angle bracket: %+v %v", ticked, err)
-	}
 	for _, c := range []struct{ name, want string }{
-		{"v1.2 release", "![v1.2 release](images/v1-2-release.png)"},
-		{"shot.png", "![shot](images/shot.png)"},
-		{"Shot.JPEG", "![Shot](images/shot-2.png)"},
-		{"shot.jpg", "![shot](images/shot-3.png)"},
-		{"shot.jpe", "![shot](images/shot-4.png)"},
-		{"shot.jfif", "![shot](images/shot-5.png)"},
-		{"shot.gif", "![shot](images/shot-6.png)"},
-		{"shot.webp", "![shot](images/shot-7.png)"},
-		{"shot.Svg", "![shot](images/shot-8.png)"},
-		{"con.png", "![con](images/image-con.png)"},
-		{"PRN", "![PRN](images/image-prn.png)"},
-		{"aux.png", "![aux](images/image-aux.png)"},
-		{"nul.png", "![nul](images/image-nul.png)"},
-		{"com1.png", "![com1](images/image-com1.png)"},
-		{"lpt9.png", "![lpt9](images/image-lpt9.png)"},
-		{"com10.png", "![com10](images/com10.png)"},
-		{"console.png", "![console](images/console.png)"},
+		{"v1.2 release", "![](images/v1-2-release.png)"},
+		{"a [b]\nc.png", "![](images/a-b-c.png)"},
+		{"it`s <b>.png", "![](images/it-s-b.png)"},
+		{"shot.png", "![](images/shot.png)"},
+		{"Shot.JPEG", "![](images/shot-2.png)"},
+		{"shot.jpg", "![](images/shot-3.png)"},
+		{"shot.jpe", "![](images/shot-4.png)"},
+		{"shot.jfif", "![](images/shot-5.png)"},
+		{"shot.gif", "![](images/shot-6.png)"},
+		{"shot.webp", "![](images/shot-7.png)"},
+		{"shot.Svg", "![](images/shot-8.png)"},
+		{"con.png", "![](images/image-con.png)"},
+		{"PRN", "![](images/image-prn.png)"},
+		{"aux.png", "![](images/image-aux.png)"},
+		{"nul.png", "![](images/image-nul.png)"},
+		{"com1.png", "![](images/image-com1.png)"},
+		{"lpt9.png", "![](images/image-lpt9.png)"},
+		{"com10.png", "![](images/com10.png)"},
+		{"console.png", "![](images/console.png)"},
 	} {
 		if image, err := s.Attach(code, c.name, pngData); err != nil || image.Markdown != c.want {
 			t.Errorf("%q: %+v %v, want %s", c.name, image, err, c.want)

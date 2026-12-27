@@ -131,7 +131,7 @@ type docWriteInput struct {
 
 type attachInput struct {
 	Code string `json:"code" jsonschema:"the ticket's code, such as ABC-0001"`
-	Name string `json:"name,omitempty" jsonschema:"the image's file name, such as login.png, which names the file and its alternative text; the name of file when left out"`
+	Name string `json:"name,omitempty" jsonschema:"the image's file name, such as login.png, which names the file; the name of file when left out"`
 	Data string `json:"data,omitempty" jsonschema:"the image's bytes in base64; send this or file"`
 	File string `json:"file,omitempty" jsonschema:"the path of an image file on this machine, read only when this server runs over stdio; send this or data"`
 }
