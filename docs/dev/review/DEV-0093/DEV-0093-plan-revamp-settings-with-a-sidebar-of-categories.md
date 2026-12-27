@@ -126,17 +126,17 @@ NavRow: props { to, link: boolean, active, count, disabled }, slots { icon, defa
 ModalHeader: slots { prepend, default }
 ```
 
-- [ ] **Step 1:** Cut the sections and `AboutDetails` out of the two dialogs with no visible change.
-- [ ] **Step 2:** Add the categories and the sidebar, and lay out the dialog as the mockup shows it.
-- [ ] **Step 3:** Add the phone's list, back button and focus.
-- [ ] **Step 4:** Choosing About loads the project's details again, as `useAboutModal.js` does.
-- [ ] **Step 5:** Update `web/tests/SettingsModal.test.js`, check it in Chrome, and commit: `feat: list the settings by category in a sidebar`.
+- [x] **Step 1:** Cut the sections and `AboutDetails` out of the two dialogs with no visible change.
+- [x] **Step 2:** Add the categories and the sidebar, and lay out the dialog as the mockup shows it.
+- [x] **Step 3:** Add the phone's list, back button and focus.
+- [x] **Step 4:** Choosing About loads the project's details again, as `useAboutModal.js` does.
+- [x] **Step 5:** Update `web/tests/SettingsModal.test.js`, check it in Chrome, and commit: `feat: list the settings by category in a sidebar`.
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/SettingsModal.test.js`: the settings in their categories and opening on a named one.
-- [ ] **Feature** · N/A: the board's behavior is checked in Chrome, by the project's testing policy.
-- [ ] **Verification** · Spec VP-1 to VP-3.
+- [x] **Unit** · `web/tests/SettingsModal.test.js`: the settings in their categories each opened by name.
+- [x] **Feature** · N/A: the board's behavior is checked in Chrome, by the project's testing policy.
+- [x] **Verification** · Spec VP-1 to VP-3.
 
 ##### Manual *(covers VP-1 to VP-3)*
 
@@ -150,7 +150,7 @@ The User Testing Guide's steps, run in Chrome on a scratch board.
 
 ### Setup
 
-1. Make the scratch project:
+1. The scratch project is already made. To start over, run this again:
 
    ```
    /tmp/claude-1000/s/804230398688/scratchpad/settings/setup.sh
