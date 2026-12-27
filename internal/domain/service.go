@@ -38,6 +38,8 @@ type Service struct {
 	Via string
 	// warned holds the history warnings reported so far. Copies made by As share it.
 	warned map[string]bool
+	// left holds, for each ticket whose file could not be recorded, the stamp of that file. Copies made by As share it.
+	left *sync.Map
 
 	// Warn reports something that went wrong after a change was made, such as a link left unrewritten.
 	Warn func(message string)
@@ -72,7 +74,7 @@ func OpenBriefly(cfg *config.Config) (*Service, error) {
 }
 
 func newService(cfg *config.Config, ix *index.Index) *Service {
-	return &Service{cfg: cfg, ix: ix, Now: time.Now, GitEmail: func() string { return config.GitEmail(cfg.Dir) }, GitName: func() string { return config.GitName(cfg.Dir) }, MachineUser: config.MachineUser, Warn: func(string) {}, remote: &remoteState{}, warned: map[string]bool{}}
+	return &Service{cfg: cfg, ix: ix, Now: time.Now, GitEmail: func() string { return config.GitEmail(cfg.Dir) }, GitName: func() string { return config.GitName(cfg.Dir) }, MachineUser: config.MachineUser, Warn: func(string) {}, remote: &remoteState{}, warned: map[string]bool{}, left: &sync.Map{}}
 }
 
 func (s *Service) Close() error                             { return s.ix.Close() }

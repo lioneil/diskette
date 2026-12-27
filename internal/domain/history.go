@@ -79,6 +79,10 @@ func (s *Service) recordFound() {
 	if err == nil && len(waiting) == 0 {
 		return
 	}
+	// A running board looks every second, so it takes no lock for tickets that can still not be recorded.
+	if err == nil && s.stillLeft(waiting) {
+		return
+	}
 	// While git is writing, a ticket can be on disk before its history is.
 	if err == nil && store.GitWriting(s.cfg.Dir) {
 		return
@@ -89,6 +93,27 @@ func (s *Service) recordFound() {
 	if err != nil {
 		s.warnOnce(fail.As(err).Message)
 	}
+}
+
+// stillLeft reports whether every pending ticket was left waiting before and its file is as it was then.
+func (s *Service) stillLeft(waiting []index.Pending) bool {
+	for _, p := range waiting {
+		was, left := s.left.Load(p.Code)
+		t, found, err := s.ix.Get(p.Code)
+		if !left || err != nil || !found || was != fileStamp(s.abs(t.Path)) {
+			return false
+		}
+	}
+	return true
+}
+
+// fileStamp tells one version of a file from another without reading it, and is empty when there is no file.
+func fileStamp(path string) string {
+	info, err := os.Stat(path)
+	if err != nil {
+		return ""
+	}
+	return fmt.Sprint(path, info.ModTime().UnixNano(), info.Size())
 }
 
 // lockedRecord takes the lock and refreshes again before it reads the pending tickets, so a change whose command held
@@ -230,6 +255,8 @@ func (s *Service) readRecord(code string, row index.Pending, by actor) (r ticket
 			return r, false, nil
 		}
 	}
+	// Taken before the read, so an edit that follows the read gives another stamp.
+	stamp := fileStamp(r.path)
 	ticket, err := store.LoadTicket(r.path)
 	// A file that cannot be read in full is nobody's change yet, and neither is one in a merge conflict.
 	unreadable := ""
@@ -242,6 +269,7 @@ func (s *Service) readRecord(code string, row index.Pending, by actor) (r ticket
 		unreadable = "its description holds merge conflict markers"
 	}
 	if unreadable != "" {
+		s.left.Store(code, stamp)
 		if by.command {
 			s.warnOnce(fmt.Sprintf("the history of %s was not recorded: %s", code, unreadable))
 		}
