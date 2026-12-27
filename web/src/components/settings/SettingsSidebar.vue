@@ -4,7 +4,7 @@
 import Flex from '@/components/containers/Flex.vue';
 import Sheet from '@/components/containers/Sheet.vue';
 import IconChevronRight from '@/components/icons/IconChevronRight.vue';
-import NavRow from '@/components/sidebar/NavRow.vue';
+import NavRow from '@/components/containers/NavRow.vue';
 import { useSettingsCategories } from '@/composables/useSettingsCategories.js';
 
 const { categories, chosen, isPhone, choose, onKeydown } = useSettingsCategories();
