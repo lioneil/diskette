@@ -83,6 +83,10 @@ type Query struct {
 	Columns, Types, Priorities, Assignees, Labels, Sprints []string
 	Text                                                   string
 	All                                                    bool
+	// Dues are due values: a YYYY-MM-DD date, DueOverdue, or an empty string for no due date.
+	Dues []string
+	// Today is the YYYY-MM-DD day DueOverdue compares with.
+	Today string
 }
 
 // Open opens the project's index. A database from another schema, or a corrupt one, is deleted and
@@ -444,6 +448,26 @@ func (ix *Index) List(q Query) ([]api.Ticket, error) {
 		for _, l := range q.Labels {
 			args = append(args, l)
 		}
+	}
+	if len(q.Dues) > 0 {
+		var either []string
+		for _, due := range q.Dues {
+			if due != DueOverdue {
+				either = append(either, "due = ?")
+				args = append(args, due)
+				continue
+			}
+			// date() gives a value back unchanged only when it is a real YYYY-MM-DD day, so any other text is never
+			// late. A resolved column counts as done on its own, since a ticket moved by hand has no resolved time.
+			late := "date(due) = due AND due < ? AND resolved = ''"
+			args = append(args, q.Today)
+			for _, column := range ix.cfg.Workflow.Resolved {
+				late += " AND column_name != ?"
+				args = append(args, column)
+			}
+			either = append(either, "("+late+")")
+		}
+		where = append(where, "("+strings.Join(either, " OR ")+")")
 	}
 	if match := ftsQuery(q.Text); match != "" {
 		where = append(where, "code IN (SELECT code FROM tickets_fts WHERE tickets_fts MATCH ?)")

@@ -4,6 +4,7 @@ import (
 	"os"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/spf13/cobra"
 
@@ -342,6 +343,23 @@ var (
 	})
 )
 
+// completeQueryDue offers overdue, none and every due date in use, sorted, each once.
+var completeQueryDue = fromService(func(s *domain.Service, _ []string, _ string) ([]choice, error) {
+	all, err := indexed(s)
+	if err != nil {
+		return nil, err
+	}
+	var days []string
+	for _, t := range all {
+		if _, err := time.Parse(time.DateOnly, t.Due); err == nil {
+			days = append(days, t.Due)
+		}
+	}
+	slices.Sort(days)
+	out := []choice{{index.DueOverdue, "past their due date"}, {"none", "no due date"}}
+	return append(out, plain(slices.Compact(days))...), nil
+})
+
 // completeQuery completes a term of list: a query key and =, then after them a value of that key.
 func completeQuery(c *cobra.Command, args []string, toComplete string) ([]cobra.Completion, cobra.ShellCompDirective) {
 	key, typed, ok := strings.Cut(toComplete, "=")
@@ -367,6 +385,8 @@ func completeQuery(c *cobra.Command, args []string, toComplete string) ([]cobra.
 		values = completeLabel
 	case "sprint":
 		values = completeQuerySprint
+	case "due":
+		values = completeQueryDue
 	default:
 		return nothing()
 	}
