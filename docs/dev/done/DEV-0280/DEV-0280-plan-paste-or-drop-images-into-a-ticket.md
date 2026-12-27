@@ -55,7 +55,7 @@
 | Story | Criteria | VP | Task or test |
 |---|---|---|---|
 | US-1 | AC-1 to AC-12, AC-17, AC-20 to AC-22 | VP-1, VP-3 | Task 1, `internal/domain/images_test.go`; Task 4 |
-| US-2 | AC-13, AC-14, AC-40 | VP-4 | Task 3, Task 5, `web/tests/useEditorKit.test.js` |
+| US-2 | AC-13, AC-14, AC-40, AC-44 | VP-4 | Task 3, Task 5, `web/tests/useEditorKit.test.js` |
 | US-3 | AC-15 to AC-18, AC-39 to AC-42 | VP-4 | Task 3, Task 5 |
 | US-4 | AC-15, AC-19, AC-23 to AC-26, AC-38, AC-43 | VP-2, VP-4, VP-5 | Task 1, Task 3, Task 4, Task 5 |
 | US-5 | AC-11, AC-27 to AC-30 | VP-1, VP-6 | Task 1, Task 4 |
@@ -213,7 +213,7 @@ This phase gives agents and scripts the whole feature: a file goes in the ticket
 
 - [x] **Unit** · `web/tests/useEditorKit.test.js`: an image round-trips. The whole web suite: 2757 passed.
 - [x] **Feature** · N/A: happy-dom has no clipboard files, drags or layout; the Manual drives a real Chrome.
-- [x] **Verification** · Spec VP-4 again, for Task 5. Driven in Chrome on 2026-12-27: AC-15 to AC-19 and AC-39 to AC-43 pass. VP-5 was driven again and passes.
+- [x] **Verification** · Spec VP-4 again, for Task 5. Driven in Chrome on 2026-12-27: AC-15 to AC-19 and AC-39 to AC-44 pass. VP-5 was driven again and passes.
 - [x] **Verification** · Spec VP-3, VP-4, VP-5 and VP-6. Driven in Chrome on 2026-12-27 on a fresh build:
   - AC-1 to AC-12: pass (VP-3). Paste between two words, several dropped files with one refused, the picker by keyboard, both tabs, both editors, the row, the highlight and the announcements. A drag from a real desktop was not driven.
   - AC-13 to AC-19: pass (VP-4). The description by mouse and by keyboard, Remove image and undo, 390 px, and the same hash after a save with no change.

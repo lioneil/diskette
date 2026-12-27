@@ -62,6 +62,7 @@ A person who writes a ticket's description or a comment on the board can paste, 
 - AC-18: When the user presses Save or Enter in Image description, the field shall close and the cursor shall return to the text, with the edit still open. (US-3)
 - AC-39: When the user presses Escape in Image description, the old description shall return, the field shall close and the edit shall stay open. (US-3)
 - AC-40: The board shall show an image's description centered under it, in the editor and in the saved description and comments. (US-2, US-3)
+- AC-44: The board shall center an image on a line of its own, in the editor and in the saved description and comments. (US-2)
 - AC-41: While an image in the editor has no description, the board shall show "Describe the image" under it. (US-3)
 - AC-42: When the user clicks the words under an image in the editor, Image description shall open for that image. (US-3)
 - AC-43: While the pointer is over an image in the editor, the board shall show Remove image over it. (US-4)
@@ -137,7 +138,7 @@ The reasons shown are "Use a PNG, JPEG, GIF, WebP or SVG image.", "An image can 
 - **Expectations:** paste, drop and the picker each put the image where the cursor is, on both tabs.
 - **Verified when:** the saved Markdown holds the image at that place, and the row, the highlight and the announcements were seen.
 
-### VP-4: See, describe and remove an image (covers AC-13, AC-14, AC-15, AC-16, AC-17, AC-18, AC-19, AC-39, AC-40, AC-41, AC-42, AC-43)
+### VP-4: See, describe and remove an image (covers AC-13, AC-14, AC-15, AC-16, AC-17, AC-18, AC-19, AC-39, AC-40, AC-41, AC-42, AC-43, AC-44)
 - **Preconditions:** a saved description and a saved comment, each with an image.
 - **Expectations:** both open on the Visual tab with the image loaded, and the description is edited by mouse and by keyboard.
 - **Verified when:** the saved Markdown holds the new description, and an edit that changed nothing leaves the file's bytes unchanged, at 1440 px and 390 px.
@@ -164,3 +165,4 @@ The reasons shown are "Use a PNG, JPEG, GIF, WebP or SVG image.", "An image can 
 - 2026-12-27, user review: AC-18 changed from "Enter or Escape" to "Save or Enter", and AC-39 added: with a Save button, Escape puts the old description back.
 - 2026-12-27, user review: AC-40 to AC-43 added. The description shows under the image, in the editor and after saving. Wiki pages and documents keep their images without it.
 - 2026-12-27, user review: AC-17 changed from "shall be its file name without an image extension" to "no alternative text until the user writes one". A file name says nothing about the picture, and the board now shows the words under the image.
+- 2026-12-27, user review: AC-44 added. Images are centered by default, each on its own line. Wiki pages and documents do not change.

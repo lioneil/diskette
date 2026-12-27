@@ -15,7 +15,7 @@ updated: 2026-12-27T13:03:14+08:00
 
 ### Need / Pain / Gain
 
-An image in a ticket shows at its own size, up to the width of the text, and starts at the left. A full screenshot takes most of the drawer, even when the reader needs only a glance at it. There is no control for either on the board.
+An image in a ticket shows at its own size, up to the width of the text, and is centered. A full screenshot takes most of the drawer, even when the reader needs only a glance at it. There is no control for either on the board.
 
 ### Business Value
 
@@ -57,7 +57,7 @@ A viewer sees each image at its size and place, with no controls.
 
 #### Empty, loading and error states
 
-An image with no size or alignment shows as it does today. A size or an alignment in the file that Diskette cannot read is ignored, and the file is left as it is.
+An image with no size or alignment is centered at its own size, as today. A size or an alignment in the file that Diskette cannot read is ignored, and the file is left as it is.
 
 #### Live updates
 
