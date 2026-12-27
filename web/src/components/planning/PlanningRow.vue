@@ -350,6 +350,18 @@ const hiddenLabelsLabel = computed(() => listed(hiddenLabels.value, 'label'));
   overflow: hidden;
 }
 
+/* A date does not shrink, so on a dated row the labels give way down to the width of their count, and only then does the
+   title give up part of its share */
+.planning-row-summary:has(.planning-row-due) .planning-row-title {
+  flex-basis: 40%;
+  min-width: 0;
+}
+
+.planning-row-summary:has(.planning-row-due) .planning-row-labels {
+  flex-shrink: 1000;
+  min-width: 2.25rem;
+}
+
 .planning-row-status {
   grid-area: status;
   min-width: 92px;
