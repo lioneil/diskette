@@ -31,8 +31,8 @@ Settings lists its categories in a sidebar and shows one at a time, so a setting
 - AC-4: The dialog shall keep one height for every category, and a category that does not fit shall scroll while the sidebar stays. (US-1)
 - AC-5: When the user presses Up or Down in the sidebar, the board shall show the previous or the next category and go round at the ends, and Home and End shall show the first and the last. (US-2)
 - AC-6: The sidebar shall be a vertical `tablist` named "Settings", with one Tab stop, each category a `tab` that controls the `tabpanel` it labels. (US-2)
-- AC-7: When Settings opens, the focus shall be on the chosen category at desktop widths and on the first category on a phone. Tab shall stay inside the dialog. (US-2)
-- AC-8: Mod+, shall open and close Settings as before, and Escape, the close button and a press outside shall close it and give the focus back. (US-1, US-2)
+- AC-7: When Settings opens, the focus shall be on the chosen category at desktop widths and on the first category on a phone. Tab shall stay inside the dialog. When a phone's list widens into the sidebar, the focus shall move to the chosen tab. (US-2)
+- AC-8: Mod+, shall open and close Settings as before, and Escape, the close button and a press outside shall close it and give the focus back. Escape shall do so from the moment Settings is opened, also while the dialog is still loading. (US-1, US-2)
 - AC-9: At 760 px and narrower, Settings shall be a bottom sheet that lists the categories first. A picked category shall replace the list, with its name as the title and a button named "Back to Settings". (US-3)
 - AC-10: When the user goes back on a phone, the focus shall return to the category in the list. (US-3)
 - AC-11: About shall show what the About dialog shows, and shall ask the server for the newest version again when it is chosen. (US-4)
@@ -67,3 +67,5 @@ The parts are in the plan. The server, the CLI and MCP do not change.
 - 2026-12-27: Resizing across 760 px keeps the category on screen; a phone's list that is widened shows Appearance, or the category it last showed, which stays on screen when narrowed again.
 - 2026-12-27: A Settings dialog that fails to load closes, and the warning reads "Settings did not load. Reload the page and try again."
 - 2026-12-27: AC-7 and AC-8 needed two fixes every dialog gets: Tab no longer reaches a control with `tabindex="-1"`, and a press on the scrim no longer takes the focus from the opener.
+- 2026-12-27 (review): AC-8's Escape also applies while the dialog's code is loading.
+- 2026-12-27 (review): AC-7 moves the focus to the chosen tab when the phone's list widens into the sidebar.
