@@ -128,7 +128,7 @@ export const useMarkdownEditor = (props, { area, mount }, onSave, onCancel) => {
     if (isGone || editor.value || !mount.value) return;
     const kit = useEditorKit();
     linkAddress = kit.linkAddress;
-    const created = kit.createEditor(draft.value, mount.value, resolveImage, image.mounted);
+    const created = kit.createEditor(draft.value, mount.value, resolveImage, image.mounted, mentions.handles);
     created.setOptions({
       editorProps: {
         handleClickOn: image.onClickOn,

@@ -23,6 +23,7 @@ const leafText = (node) => (node.type.name === 'hardBreak' ? '\n' : '\uFFFC');
  * @property {(range: { from: number, to: number }, text: string) => boolean} insertMention - Replaces the range with
  *   the text, as a step of its own in the undo history.
  * @property {() => boolean} endMentionStep - Keeps what is typed next out of that step.
+ * @property {() => boolean} paintMentions - Colors the mentions again, for a team that changed.
  */
 
 /**
@@ -52,10 +53,11 @@ const mentionCommands = (editor) => /** @type {MentionCommands} */ (/** @type {u
  *   pick: (i: number) => void,
  *   close: () => void,
  *   onKeydown: (e: globalThis.KeyboardEvent) => boolean,
+ *   handles: () => string[],
  * }} The list's id, whether it is open, the members that match, the letters typed after @ in lower case, the index of
  *   the highlighted member, the list's place as a style, the function that highlights an index, the function that
- *   replaces what was typed with the handle of the member at an index, the function that closes the list, and the keydown
- *   handler, which tells whether the list took the key.
+ *   replaces what was typed with the handle of the member at an index, the function that closes the list, the keydown
+ *   handler, which tells whether the list took the key, and the function that gives the team's handles.
  */
 export const useMarkdownEditorMentions = (editor, area, tab, isReadonly) => {
   if (!editor) return useMarkdownEditorParts().mentions;
@@ -77,6 +79,7 @@ export const useMarkdownEditorMentions = (editor, area, tab, isReadonly) => {
   let named = null;
 
   const team = () => meta.value?.team ?? [];
+  const handles = () => team().map((member) => member.handle);
   const word = computed(() => match.value?.word.toLowerCase() ?? '');
   const members = computed(() => {
     if (!match.value) return [];
@@ -250,6 +253,12 @@ export const useMarkdownEditorMentions = (editor, area, tab, isReadonly) => {
     mounted?.on('update', onUpdate);
     mounted?.on('selectionUpdate', onSelectionUpdate);
   });
+  watch(
+    () => handles().join(),
+    () => {
+      if (editor.value) mentionCommands(editor.value).paintMentions();
+    },
+  );
   watch(tab, () => {
     dismissed = null;
     close();
@@ -306,5 +315,6 @@ export const useMarkdownEditorMentions = (editor, area, tab, isReadonly) => {
     pick,
     close,
     onKeydown,
+    handles,
   };
 };

@@ -7,6 +7,8 @@ import { useDiagramTheme } from '@/composables/useDiagramTheme.js';
 import { useHints } from '@/composables/useHints.js';
 import { useMarkdownLinks } from '@/composables/useMarkdownLinks.js';
 import { useMarkdownTables } from '@/composables/useMarkdownTables.js';
+import { useMentions } from '@/composables/useMentions.js';
+import { useMeta } from '@/composables/useMeta.js';
 import { useTheme } from '@/composables/useTheme.js';
 import { useWikiPages } from '@/composables/useWikiPages.js';
 import { useWikiRevisit } from '@/composables/useWikiRevisit.js';
@@ -19,6 +21,29 @@ const SAFE_EXTERNAL = /^(https?:|mailto:)/i;
 const UNAVAILABLE = 'This diagram type is not available in the board.';
 
 const { resolveLink, imageSource } = useMarkdownLinks();
+
+const { mentionsIn } = useMentions();
+
+// Puts each mention of a teammate in a span that colors it. Code is no mention, and a link keeps its own text.
+const markMentions = (frag, handles) => {
+  const walker = document.createTreeWalker(frag, NodeFilter.SHOW_TEXT);
+  const texts = [];
+  while (walker.nextNode()) {
+    const text = /** @type {globalThis.Text} */ (walker.currentNode);
+    if (!text.parentElement?.closest('code, pre, a')) texts.push(text);
+  }
+  for (const text of texts) {
+    // From the last, so the ranges before it keep their offsets.
+    for (const { from, to } of mentionsIn(text.data, handles).reverse()) {
+      const mention = text.splitText(from);
+      mention.splitText(to - from);
+      const span = document.createElement('span');
+      span.className = 'markdown-mention';
+      mention.replaceWith(span);
+      span.append(mention);
+    }
+  }
+};
 
 // A leading YAML front matter block is data about the file, not part of its text.
 const stripFrontmatter = (text) => {
@@ -84,11 +109,13 @@ const inTurn = (task) => {
  * https and mailto links leave the app. Any other scheme becomes plain text. In a wiki page, which gives `pages`, a link
  * to a page that is not among them becomes plain text too, and a link to a ticket opens it over the current address. A
  * table wider than its column can be focused and scrolled from the keyboard. With `captions`, an image that has a
- * description shows it underneath, as text.
+ * description shows it underneath, as text. With `mentions`, each `@handle` of a teammate outside code and links is
+ * colored.
  *
- * @param {{ source: string, path: string, root: string, pages?: string[] | null, captions?: boolean }} props - The
- *   Markdown text, the path of the file it came from, the tickets root, the paths of the wiki's pages when the text is a
- *   wiki page, and whether images show their descriptions.
+ * @param {{ source: string, path: string, root: string, pages?: string[] | null, captions?: boolean,
+ *   mentions?: boolean }} props - The Markdown text, the path of the file it came from, the tickets root, the paths of
+ *   the wiki's pages when the text is a wiki page, whether images show their descriptions, and whether mentions of the
+ *   team are colored.
  * @param {import('vue').Ref<globalThis.HTMLElement | null>} host - The element the Markdown is rendered into.
  * @returns {{
  *   onClick: (e: globalThis.MouseEvent) => void,
@@ -99,6 +126,8 @@ export const useMarkdown = (props, host) => {
   const tables = useMarkdownTables();
   const { routeFor } = useWikiPages();
   const { revisit } = useWikiRevisit();
+  const { meta } = useMeta();
+  const handles = () => (props.mentions ? (meta.value?.team.map((member) => member.handle) ?? []) : []);
   let turn = 0;
   let diagram = 0;
 
@@ -258,6 +287,7 @@ export const useMarkdown = (props, host) => {
     rewriteImages(frag);
     anchorHeadings(frag);
     wrapTables(frag);
+    if (props.mentions) markMentions(frag, handles());
     dropCaptions();
     el.replaceChildren(frag);
     if (props.captions) captionImages(el);
@@ -310,7 +340,9 @@ export const useMarkdown = (props, host) => {
   // The pages and the current path are part of a wiki page's links. They are compared as one text, so a list that loads
   // again with the same paths does not repaint.
   const linked = () => (props.pages ? JSON.stringify([props.pages, router.currentRoute.value.path]) : '');
-  watch([() => props.source, () => props.path, () => props.root, linked], paint);
+  // The team is compared as one text too.
+  const teammates = () => handles().join();
+  watch([() => props.source, () => props.path, () => props.root, linked, teammates], paint);
   watch(theme, repaintDiagrams);
   onScopeDispose(() => {
     turn++;
