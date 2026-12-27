@@ -135,7 +135,11 @@ An edit replaces the text and adds `edited`, the time of the change, to the fron
 
 ## Images
 
-The images of a ticket are in the `images/` folder inside the ticket folder, so they move and are committed with the ticket. Add one with:
+The images of a ticket are in the `images/` folder inside the ticket folder, so they move and are committed with the ticket.
+
+On the board, open the description or a comment for editing. Then paste an image, drop an image file on the editor, or press **Insert image** in the toolbar. The image appears in the text.
+
+From the command line, add one with:
 
 ```bash
 diskette attach DEV-0001 ~/Pictures/login.png
@@ -153,9 +157,9 @@ A document in the ticket folder uses the same path. A comment file is one folder
 ![login](../images/login.png)
 ```
 
-An image is a PNG, JPEG, GIF, WebP or SVG file of up to 10 MB. The content of the file decides its type and its extension. The name is made into a slug as a title is. A file without a usable name is called `image-<date>-<time>`. A taken name gets a number, such as `login-2.png`.
+An image is a PNG, JPEG, GIF, WebP or SVG file of up to 10 MB. The content of the file decides its type and its extension. The name is made into a slug as a title is. A file without a usable name is called `image-<date>-<time>`. A name that Windows reserves, such as `con`, gets `image-` before it. A taken name gets a number, such as `login-2.png`.
 
-Diskette keeps an image after you take it out of the text. Delete the file yourself when no text uses it.
+The board removes an image that you added in an edit when you cancel the edit, or when you save a text that no longer names it. It keeps the file while a saved text of the ticket or another open edit on the page names it. Any other image stays until someone deletes the file.
 
 ## Documents and local kinds
 
