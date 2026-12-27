@@ -40,10 +40,10 @@ Someone who writes a comment or a description on the board types `@` and picks a
 - AC-4: When the user types letters after `@`, the list shall keep the members whose name or handle contains them, in any case, with the matching letters in bold. (US-2)
 - AC-5: When no member matches, the list shall close, and it shall open again when a member matches. (US-2)
 - AC-6: When the user presses Up or Down, the list shall highlight the previous or the next member, and go round at the ends. (US-3)
-- AC-7: When the user presses Enter or Tab, or presses a member, the board shall replace `@` and the letters after it with that member's `@handle` and a space, with the cursor behind it. (US-3)
+- AC-7: When the user presses Enter or Tab, or presses a member, the board shall replace `@` and the letters after it with that member's `@handle` and a space, with the cursor behind it. Letters behind the cursor shall stay. (US-3)
 - AC-8: When a member is picked, Undo shall bring back what was typed. (US-3)
 - AC-9: When the user presses Escape, the list shall close with the text and the edit unchanged, and stay closed until another `@` is typed. (US-4)
-- AC-10: When the cursor leaves the letters after `@`, or the text loses the focus, the list shall close. (US-4)
+- AC-10: When the cursor leaves the letters after `@`, the text loses the focus, or the line scrolls out of view, the list shall close. (US-4)
 - AC-11: When the user presses Ctrl+Enter with the list open, the board shall save the text as typed. (US-4)
 
 ### The color
@@ -87,4 +87,6 @@ The composables and parts are in the plan. The server, the CLI, MCP and the API 
 
 ## Amendments
 
-None yet.
+- 2026-12-27, review: AC-7 changed: letters behind the cursor stay. Taking them too would remove the next word when `@` is typed right in front of it.
+- 2026-12-27, review: AC-10 changed: the list also closes when its line scrolls out of view. It stayed on screen with nothing to point at.
+- 2026-12-27, review: known limit of AC-12 recorded. A handle on the team written as `_@ada_` is colored in saved text, but the server reads no mention there.

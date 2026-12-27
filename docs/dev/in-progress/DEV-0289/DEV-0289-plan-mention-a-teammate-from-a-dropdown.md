@@ -75,7 +75,7 @@
   useTextAreaCaret() -> { boxAt(field: HTMLTextAreaElement, index: number): DOMRect }
   ```
 
-- [ ] **Step 1: The text rules.** `typedAfterAt` gives the letters between `@` and the end of `before`, or null, by this pattern:
+- [x] **Step 1: The text rules.** `typedAfterAt` gives the letters between `@` and the end of `before`, or null, by this pattern:
 
   ```
   /(?:^|[\s([{])@([\p{L}\p{N}-]*)$/u
@@ -88,13 +88,13 @@
   ```
 
   `isInCode` walks the runs of backticks and tildes as `stripCode` does, on the text before the cursor only. A run of three or more with no closing run is code. A shorter backtick run with no partner is code while no blank line follows it.
-- [ ] **Step 2: Watch the text.** On the Visual tab, a TipTap `update` whose transaction is typing opens the list or narrows it. A transaction that is a paste, or that has `addToHistory` false, does not open it. The text before the cursor comes from the cursor's own block, with an atom as one other character and a hard break as a line break, so its length gives the offsets. A `code_block`-like parent (`type.spec.code`) or a code mark at the cursor opens nothing. On the Markdown tab, the `input` event of the source field does the same, a paste excepted. A selection change only narrows or closes an open list. Escape closes it until the cursor leaves that `@`.
-- [ ] **Step 3: Keys.** In `onKeydown` of `useMarkdownEditor.js`, before anything else, the open list takes Up, Down, Enter, Tab and Escape with no modifier and stops them. A key pressed while an input method composes is left alone. Ctrl+Enter closes the list and saves.
-- [ ] **Step 4: Pick.** On the Visual tab, one transaction replaces the range with the text. On the Markdown tab, select the range and insert with `document.execCommand('insertText')`, falling back to `setRangeText` and an `input` event, as the insertion in `useMarkdownEditorImages.js` does, so Undo works. A press on a member keeps the focus in the text (`mousedown` prevented).
-- [ ] **Step 5: Draw and place.** A 280 px list of at most 232 px, 44 px rows at 760 px and under, under the line 6 px from it, or above when there is no room, 8 px from the edges of `window.visualViewport`. The side stays the same while the list is open, so it does not jump as it narrows. It follows scrolling and resizing. The highlighted member is scrolled into view, and the pointer moving over a member highlights it. `data-popover="mentions"` keeps the board's shortcuts off.
-- [ ] **Step 6: Tell assistive technology.** Set `aria-controls`, `aria-activedescendant` and `aria-autocomplete="list"` on the text while the list is open, and take the first two off when it closes. Announce the number of members when it changes.
-- [ ] **Step 7: The rest.** The shortcut row `{ keys: ['@'], label: 'Mention a team member', write: true }` in `writing`, and one paragraph in the Mentions part of `teams.md`: typing `@` on the board opens the list, and a handle on the team reads in the link color.
-- [ ] **Step 8: Test** the three functions in `web/tests/useMentions.test.js`, try the list in Chrome, and commit: `feat: mention a teammate from a list in the editor`.
+- [x] **Step 2: Watch the text.** On the Visual tab, a TipTap `update` whose transaction is typing opens the list or narrows it. A transaction that is a paste, or that has `addToHistory` false, does not open it. The text before the cursor comes from the cursor's own block, with an atom as one other character and a hard break as a line break, so its length gives the offsets. A `code_block`-like parent (`type.spec.code`) or a code mark at the cursor opens nothing. On the Markdown tab, the `input` event of the source field does the same, a paste excepted. A selection change only narrows or closes an open list. Escape closes it until the cursor leaves that `@`.
+- [x] **Step 3: Keys.** In `onKeydown` of `useMarkdownEditor.js`, before anything else, the open list takes Up, Down, Enter, Tab and Escape with no modifier and stops them. A key pressed while an input method composes is left alone. Ctrl+Enter closes the list and saves.
+- [x] **Step 4: Pick.** On the Visual tab, one transaction replaces the range with the text. On the Markdown tab, select the range and insert with `document.execCommand('insertText')`, falling back to `setRangeText` and an `input` event, as the insertion in `useMarkdownEditorImages.js` does, so Undo works. A press on a member keeps the focus in the text (`mousedown` prevented).
+- [x] **Step 5: Draw and place.** A 280 px list of at most 232 px, 44 px rows at 760 px and under, under the line 6 px from it, or above when there is no room, 8 px from the edges of `window.visualViewport`. The side stays the same while the list is open, so it does not jump as it narrows. It follows scrolling and resizing. The highlighted member is scrolled into view, and the pointer moving over a member highlights it. `data-popover="mentions"` keeps the board's shortcuts off.
+- [x] **Step 6: Tell assistive technology.** Set `aria-controls`, `aria-activedescendant` and `aria-autocomplete="list"` on the text while the list is open, and take the first two off when it closes. Announce the number of members when it changes.
+- [x] **Step 7: The rest.** The shortcut row `{ keys: ['@'], label: 'Mention a team member', write: true }` in `writing`, and one paragraph in the Mentions part of `teams.md`: typing `@` on the board opens the list, and a handle on the team reads in the link color.
+- [x] **Step 8: Test** the three functions in `web/tests/useMentions.test.js`, try the list in Chrome, and commit: `feat: mention a teammate from a list in the editor`.
 
 ### Task 2: the color
 
@@ -110,14 +110,14 @@
 - Consumes: `mentionsIn(text: string, handles: string[]): { from: number, to: number }[]`
 - Produces: `createEditor` takes a function that gives the team's handles; `Markdown.vue` gets `mentions: { type: Boolean, default: false }`
 
-- [ ] **Step 1: The editor.** A plugin decorates each mention outside code with the class `markdown-editor-mention`, worked out again when the document changes. The decoration is never part of the saved text.
-- [ ] **Step 2: Saved text.** With `mentions`, `useMarkdown` puts each mention of the rendered text in a `span` with the class `markdown-mention`, skipping `code`, `pre` and `a`. It paints again when the list of handles changes, compared as one text, so a live update with the same team does not repaint.
-- [ ] **Step 3: The style.** Both classes take `color: var(--accent)`, the color of `a`, and nothing else.
-- [ ] **Step 4: Try it** in Chrome in the four themes, and commit: `feat: show a mention of a teammate in the link color`.
+- [x] **Step 1: The editor.** A plugin decorates each mention outside code with the class `markdown-editor-mention`, worked out again when the document changes. The decoration is never part of the saved text.
+- [x] **Step 2: Saved text.** With `mentions`, `useMarkdown` puts each mention of the rendered text in a `span` with the class `markdown-mention`, skipping `code`, `pre` and `a`. It paints again when the list of handles changes, compared as one text, so a live update with the same team does not repaint.
+- [x] **Step 3: The style.** Both classes take `color: var(--accent)`, the color of `a`, and nothing else.
+- [x] **Step 4: Try it** in Chrome in the four themes, and commit: `feat: show a mention of a teammate in the link color`.
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/useMentions.test.js`: what opens the list, code, and which handles are mentions.
+- [x] **Unit** · `web/tests/useMentions.test.js`: what opens the list, code, and which handles are mentions.
 - [x] **Feature** · N/A: the board's behavior is checked in Chrome, by the project's testing policy.
 - [ ] **Verification** · Spec VP-1 to VP-4.
 
