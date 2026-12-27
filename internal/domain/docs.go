@@ -74,9 +74,8 @@ func (s *Service) docSkeleton(kind string, t api.Ticket) (string, error) {
 // one takes. A kind in local_kinds is first added to the tickets folder's .gitignore and its folder is made. The caller
 // holds the lock.
 func (s *Service) docSlot(code, kind string) (api.Ticket, *api.DocFile, string, error) {
-	// history is the folder of a ticket's history, which a local kind of the same name would keep out of git.
-	if !docKindPattern.MatchString(kind) || kind == "ticket" || kind == "comment" || kind == "history" {
-		return api.Ticket{}, nil, "", fail.New(fail.Validation, fmt.Sprintf("%q is not a document kind", kind), "use one lowercase word other than ticket, comment or history, such as spec or plan")
+	if !docKindPattern.MatchString(kind) || kind == "ticket" || kind == "comment" {
+		return api.Ticket{}, nil, "", fail.New(fail.Validation, fmt.Sprintf("%q is not a document kind", kind), "use one lowercase word other than ticket or comment, such as spec or plan")
 	}
 	t, err := s.Get(code)
 	if err != nil {
