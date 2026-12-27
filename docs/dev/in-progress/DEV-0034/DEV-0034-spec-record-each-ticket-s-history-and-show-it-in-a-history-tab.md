@@ -1,10 +1,10 @@
 # Record each ticket's history
 
-Every change to a ticket leaves a small file in the ticket's folder that says what changed, when, by whom and through what. The ticket's Feature checklist holds the details, and this spec states the bar.
+Every change to a ticket leaves a small file in the project's `.diskette` folder that says what changed, when, by whom and through what. The ticket's Feature checklist holds the details, and this spec states the bar.
 
 ## Decisions
 
-- **One file per change, in a `history/` folder of the ticket.** Two branches that both change a ticket then merge without a conflict in the history. The option rejected is one growing file, where both branches add a line at the end. The user approved it on 2026-12-28.
+- **One file per change, in `.diskette/history/<code>/`.** Two branches that both change a ticket then merge without a conflict in the history, also when one of them moves the ticket. The options rejected are one growing file, where both branches add a line at the end, and a `history/` folder in the ticket's folder, which moves with its column. The user approved it on 2026-12-28.
 - **A description edit records which sections changed.** The old and the new text stay out, because git has them and they would make the files large. The user approved it on 2026-12-28.
 - **Comments and images are not recorded.** A comment has its own author and time, and an image shows up as a change of the section that names it.
 - **The history explains the ticket's current values.** The first entry holds the values the ticket had when its history began, and each later entry holds what changed. Replaying them gives the values the ticket should have now. A ticket that differs was changed outside Diskette.
@@ -16,7 +16,7 @@ Every change to a ticket leaves a small file in the ticket's folder that says wh
 
 ## The file
 
-A ticket's folder gets `history/<code>-history-<date>-<time>-<milliseconds>-<handle>.yml`. The time in the name is in UTC, and the handle is `unknown` for a change with no known author.
+An entry is the file `.diskette/history/<code>/<code>-history-<date>-<time>-<milliseconds>-<handle>.yml`. The time in the name is in UTC, and the handle is `unknown` for a change with no known author.
 
 A new ticket:
 
@@ -93,7 +93,7 @@ document: spec
 - AC-4: When a command changes several tickets, each changed ticket shall get its own entry, an epic that follows its tickets included. (US-1)
 - AC-5: When a document is added to a ticket, the domain shall write a `document` entry with its kind. (US-1)
 - AC-6: When a change leaves every recorded field as it was, no entry shall be written. (US-1)
-- AC-7: When a ticket is renumbered, its history shall move with it and get a `renumber` entry with the old and the new code. A ticket that leaves a folder it shares with another ticket takes only its own `create` entry. (US-1)
+- AC-7: When a ticket is renumbered, its history shall move to the folder of the new code, file names included, and get a `renumber` entry with the old and the new code. A ticket that leaves a code it shares with another ticket takes only its own `create` entry. A new or renumbered ticket shall take a code that has no history. (US-1)
 - AC-8: When an entry cannot be written, the command shall fail with the reason. The ticket's change stays in its file, and the next command records it with no author. A `document` or `renumber` entry is written only by the command that made the change. (US-1)
 
 ### Changes by hand
@@ -104,7 +104,7 @@ document: spec
 
 ### Git
 
-- AC-12: When two clones change the same ticket and are merged, both clones' entries shall be kept with no conflict in the history files, and changes of different fields shall add no further entry. (US-3)
+- AC-12: When two clones change the same ticket and are merged, both clones' entries shall be kept with no conflict in the history files, also when one clone moved the ticket, and changes of different fields shall add no further entry. (US-3)
 - AC-13: Switching branches, pulling and rebuilding the index shall write no entry when the history explains the ticket, or when a ticket with no history is the one git has. (US-3)
 - AC-14: A new entry shall sort after the ticket's latest one, also when another clone's clock is ahead. (US-3)
 
@@ -113,7 +113,6 @@ document: spec
 - AC-15: When a ticket with no history changes, it shall first get a `create` entry with its `created` time, its reporter, no `via`, and the values it had before the change. (US-4)
 - AC-16: A history file that cannot be read shall be reported as a warning and skipped, and shall stop no command. (US-3)
 - AC-17: Reading tickets shall never fail because an entry could not be written: the reason is a warning, and the change is recorded later. (US-2)
-- AC-18: `history` shall not be accepted as a document kind. (US-1)
 
 ## Design
 
@@ -121,7 +120,7 @@ The parts are in the plan. The board, the API, the CLI's output and MCP's tools 
 
 ## Verification Plan
 
-### VP-1: Changes through Diskette (covers AC-1 to AC-8, AC-18)
+### VP-1: Changes through Diskette (covers AC-1 to AC-8)
 - **Preconditions:** a scratch project with a team, an epic with a ticket, and a served board.
 - **Expectations:** each change through the CLI, the board's API and MCP leaves one entry for each ticket it changed.
 - **Verified when:** the files match the spec's shapes for a create, an edit, a move, a link, a sprint change, an archive, a document and a renumber, a reorder writes nothing, and a history folder that cannot be written fails the command.
@@ -144,9 +143,10 @@ The parts are in the plan. The board, the API, the CLI's output and MCP's tools 
 ## Amendments
 
 - 2026-12-27, implementation: AC-8, the entry of a new document or of a new code that cannot be written is not tried again, because no ticket file says that it is missing.
-- 2026-12-27, implementation: AC-7, two tickets that share a folder also share its `history/`, and an edit entry does not say which of them it belongs to. The ticket that leaves takes the `create` entry with its title, or starts a new history when the titles are the same. The rest stays.
+- 2026-12-27, implementation: AC-7, two tickets that share a code also share its history folder, and an edit entry does not say which of them it belongs to. The ticket that leaves takes the `create` entry with its title, or starts a new history when the titles are the same. The rest stays.
 - 2026-12-27, implementation: AC-9, nothing is recorded for a ticket file in a merge conflict, one whose front matter cannot be read in full, or while two ticket files share a code. It is recorded once the file is fixed. A command that leaves a ticket unrecorded for a merge conflict or unreadable front matter warns once, naming the ticket and the reason.
 - 2026-12-27, implementation: AC-13, what a command that only reads, the running board or `reindex` finds waits while git holds `index.lock`, because a checkout can have written a ticket and not yet its history. A command that changes tickets, `doctor --fix` included, records at once. "The one git has" means the file as it is in git's index, so a staged file counts, and a hand edit that is staged or committed before the next command is not recorded for a ticket with no history.
 - 2026-12-27, implementation: AC-12 and AC-14, two clones must not give two different entries one file name. The milliseconds of a first entry come from its values, and an entry dated after the latest one follows it by less than a second, by an amount that comes from the change.
 - 2026-12-27, review: AC-15, for a change made by hand, the values the ticket had before are those of git's copy in its index, because the index can hold another branch's. What Diskette last read is used when git has no copy of the file.
-- 2026-12-27, review: AC-16, only a regular file of at most 1 MiB is read as an entry, and an entry is not written into a `history` folder that is a symbolic link: the command fails with the reason, as in AC-8.
+- 2026-12-27, review: AC-16, only a regular file of at most 1 MiB is read as an entry, and an entry is not written when `.diskette/history` or the code's folder in it is a symbolic link: the command fails with the reason, as in AC-8.
+- 2026-12-28, review: the history files are in `.diskette/history/<code>/`, no longer in a `history/` folder of the ticket. The ticket's folder is renamed by a move, so a move on one branch and an edit on another gave a merge conflict, or left the new entry behind where nothing read it. Files under a code stay where they are when a ticket moves. Three things follow. A ticket folder copied to another project leaves its history behind. Two tickets that share a code share a history, in one column or two. A code whose history outlived its ticket, as after `delete --hard`, is not given to a new ticket (AC-7). `history` is no longer reserved as a document kind, so AC-18 is removed.

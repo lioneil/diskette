@@ -1,6 +1,6 @@
 # Record each ticket's history
 
-**Goal:** every change of a ticket leaves a file in its `history/` folder with the time, the author, the tool and the changed values.
+**Goal:** every change of a ticket leaves a file in `.diskette/history/<code>/` with the time, the author, the tool and the changed values.
 
 **Architecture:** the index notes each ticket whose file changed, with the values it held before, in a `pending` table. `domain` drains that table while it holds the project's lock: it replays the ticket's history, compares the result with the ticket and writes what is missing. `mutate` drains it once before its change, with no author, and once after, with the acting handle. `Refresh` drains it with no author.
 
@@ -19,15 +19,16 @@
 
 ## Code grounding
 
-- Create: `internal/store/history.go`: the entry's type, its file name, reading a folder of entries in order, and writing one.
+- Create: `internal/store/history.go`: the entry's type, its file name, reading the entries of a code in order, writing one, and renaming a code's entries. The folder is under `config.Config.StateDir`.
   - Reuse: `CommentID` and `CommentFileName` in `internal/store/content.go` for the naming, `Write` in `internal/store/file.go`, and `go.yaml.in/yaml/v3`.
 - Create: `internal/domain/history.go`: the ticket's recorded state, its difference, the replay and the recorder.
   - Reuse: `mdlink.Find` for the links in a section, `lock.Acquire`, `s.Me` and `s.Now`.
 - Modify: `internal/index/index.go`: a `pending` table, filled by `refresh` in its transaction and by nothing else, read and cleared by two methods. `schemaVersion` becomes 8, and `Reset` keeps the table.
 - Modify: `internal/domain/service.go`: `Refresh` and `mutate`, and a `Via` field on `Service`.
 - Modify: `internal/domain/reindex.go`, `internal/domain/doctor.go`: they hold the lock without `mutate`, so each drains the table itself.
-- Modify: `internal/domain/docs.go`: `Doc` and `WriteDoc` record a new document, and `docSlot` refuses the kind `history`.
-- Modify: `internal/domain/renumber.go`: the old and the new code go into the renumbered ticket's entry, as `code: {from, to}` under `changes`. The files named after the old code are renamed by the existing walk.
+- Modify: `internal/domain/docs.go`: `Doc` and `WriteDoc` record a new document.
+- Modify: `internal/domain/renumber.go`: the old and the new code go into the renumbered ticket's entry, as `code: {from, to}` under `changes`. The files named after the old code are renamed by the existing walk, and the history by `store.RenameHistory`, or only the ticket's `create` entry when another ticket holds the old code. `freeCode` skips a code that has a history.
+- Modify: `internal/domain/create.go`: `Create` takes its code from `freeCode` in `internal/domain/renumber.go`.
 - Modify: `internal/cli/root.go` `service`, `internal/httpserver/server.go`, `internal/httpserver/mcp.go` `As`, and the CLI's `mcp` command: each sets `Via`.
 - Modify: `internal/store/git.go`: whether git has a file as it is on disk, beside `OnlyIgnored`.
 - Modify: `docs/wiki/guide/ticket-files.md`: the folder tree, the File names table, a History section, the document kinds and Editing by hand.
@@ -44,7 +45,7 @@
 
 | Story | Criteria | VP | Task or test |
 |---|---|---|---|
-| US-1 | AC-1 to AC-8, AC-18 | VP-1 | Task 1, `internal/domain/history_test.go` |
+| US-1 | AC-1 to AC-8 | VP-1 | Task 1, `internal/domain/history_test.go` |
 | US-2 | AC-9 to AC-11, AC-17 | VP-2 | Task 1, `internal/domain/history_test.go` |
 | US-3 | AC-12 to AC-14, AC-16 | VP-3 | Task 1, `internal/domain/history_test.go` |
 | US-4 | AC-15 | VP-4 | Task 1, `internal/domain/history_test.go` |
@@ -77,6 +78,13 @@ func (ix *Index) ClearPending(read map[string]string) error   // code to the fil
 // domain
 Service.Via string
 func (s *Service) record(by actor) error           // the caller holds the lock and has refreshed
+
+// store
+func HistoryDir(stateDir, code string) string
+func ReadHistory(stateDir, code string) ([]HistoryEntry, []error, error)
+func WriteHistory(stateDir, code string, e HistoryEntry) (time.Time, error)
+func RemoveHistory(stateDir, code string, e HistoryEntry) error
+func RenameHistory(stateDir, old, code string) error
 ```
 
 **The index's part.** For each added, updated or moved ticket, `refresh` inserts a `pending` row in the same transaction, with the row's old values as JSON (the ticket, its body, its links and its column). An existing row is kept, so the oldest values win. A removed ticket keeps a row until the table is drained, because a refresh that runs while a folder is renamed can miss the ticket once.
@@ -115,8 +123,8 @@ clear the pending row once its entries are written
 
 - [ ] **Step 1:** Add the entry, its file name and its folder in `store`, and the `pending` table in the index.
 - [ ] **Step 2:** Add the recorder, and call it from `mutate`, `Refresh`, `Reindex` and `Doctor`.
-- [ ] **Step 3:** Record documents and renumbering, refuse the kind, and set `Via` in the three entry points.
-- [ ] **Step 4:** Add `internal/domain/history_test.go`: create, edit, move and link through the domain; a reorder that writes nothing; a hand edit recorded once and before a command's change; a ticket with no history; a branch switch and a reindex that leave git's status empty; two clones merged with different fields; a clock behind the latest entry; a move that rewrites another ticket's link and records nothing there; a renumber.
+- [ ] **Step 3:** Record documents and renumbering, and set `Via` in the three entry points.
+- [ ] **Step 4:** Add `internal/domain/history_test.go`: create, edit, move and link through the domain; a reorder that writes nothing; a hand edit recorded once and before a command's change; a ticket with no history; a branch switch and a reindex that leave git's status empty; two clones merged with different fields, and with a move in one and an edit in the other; a clock behind the latest entry; a move that rewrites another ticket's link and records nothing there; a renumber.
 - [ ] **Step 5:** Update `docs/wiki/guide/ticket-files.md`, and commit.
 
 ### Testing

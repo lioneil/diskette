@@ -28,7 +28,7 @@ The record shows who moved a ticket, who reassigned it, when its priority change
 ### Acceptance Criteria
 
 1. [ ] **Given** a ticket is created, edited, moved, linked or unlinked, added to or removed from a sprint, archived or given a document, **when** the change is written through the CLI, MCP or the browser, **then** one entry is written with the acting handle, the time and the kind of change. A field change has its old and new value, and a move its old and new column.
-2. [ ] Each entry is its own file in the ticket's folder, committed with the ticket, so a fresh clone has the full history and a renumber or move keeps it.
+2. [ ] Each entry is its own file in `.diskette/history/<code>/`, committed with the project, so a fresh clone has the full history and a renumber or move keeps it.
 3. [ ] **Given** a ticket file is edited by hand, **when** the next diskette command or the server's refresh sees the change, **then** one entry records the changed fields with no known author, and seeing the same file again adds nothing.
 4. [ ] A git merge of two clones that both changed the same ticket keeps both clones' entries, with no conflict in the history files.
 
@@ -99,4 +99,4 @@ The Ticket files page of the wiki guide describes the history files.
 - Source: the user, who on 2026-12-26 described it as edit and move history like Jira's.
 - Design: N/A, nothing is drawn.
 - Related: DEV-0287, DEV-0282 (git conflicts in tickets), DEV-0016, DEV-0010, DEV-0003
-- Decided by the user on 2026-12-28: one file per change in the ticket's `history/` folder, and a description edit records the names of the changed sections.
+- Decided by the user on 2026-12-28: one file per change, and a description edit records the names of the changed sections. The files are in `.diskette/history/<code>/`, outside the ticket's folder, so that a move on one branch merges with an edit on another.

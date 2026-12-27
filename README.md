@@ -431,6 +431,7 @@ This is a project with one ticket, its spec and one sprint:
   config.yml        shared settings, in git
   sequence          the last code of each key, in git
   team.yml          the people and agents, in git
+  history/          a folder for each ticket, with a file for each change, in git
   local.yml         this clone's handle, written by diskette whoami, ignored by git
   state.sqlite      a local index, ignored by git
 docs/dev/
