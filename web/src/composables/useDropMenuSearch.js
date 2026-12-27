@@ -26,14 +26,15 @@ const tidy = (list) => {
  *
  * With `props.searchable`, a plain item stays while its label holds the query, ignoring case and the spaces around it,
  * and a pinned item always stays. A heading stays while an item under it does, and no separator is left first, last or
- * doubled. A searchable menu of checkbox items lists a Select all row first, then the pinned rows, then a separator.
+ * doubled. A menu of checkbox items that is searchable or has `props.selectAll` lists a Select all row first, then the
+ * pinned rows, then a separator.
  * The row ticks every plain item the query leaves listed (never a pinned, disabled or submenu item), reads Deselect all
  * once every one is ticked, is mixed while only some are, and names the number of matches under a query. A radio menu,
  * a menu with nothing to tick and an open submenu list none. A match is an item whose label holds the query, a pinned
  * row included; a heading, a separator and a back row never are. Once typing pauses for 500 ms while the menu is open,
  * the number of matches, the same one the Select all row names, is announced.
  *
- * @param {{ items?: import('@/composables/useDropMenu.js').MenuItem[], itemTitle: string, itemValue: string, role?: string, searchable?: boolean }} props - The menu's props: its items, the keys of an item that hold its text and its identity, the role of its items and
+ * @param {{ items?: import('@/composables/useDropMenu.js').MenuItem[], itemTitle: string, itemValue: string, role?: string, searchable?: boolean, selectAll?: boolean }} props - The menu's props: its items, the keys of an item that hold its text and its identity, the role of its items and
  *   whether its list narrows by a typed query.
  * @param {import('vue').ComputedRef<import('@/composables/useDropMenu.js').MenuItem[]>} listed - What the main panel
  *   lists before narrowing.
@@ -98,9 +99,10 @@ export const useDropMenuSearch = (props, listed, sub, isOpen, onPickAll = () => 
     () => narrowed.value.filter((it) => !it.separator && !it.heading && !it.back && holds(it)).length,
   );
   // What the main panel lists: the narrowed list, with a Select all row and a separator first when the menu is a
-  // searchable checkbox menu with something to tick. The pinned rows come right under the Select all row.
+  // checkbox menu with something to tick that is searchable or asks for the row. The pinned rows come right under the Select all row.
   const view = computed(() => {
-    if (!props.searchable || props.role !== 'menuitemcheckbox' || sub.value >= 0 || !targets.value.length) {
+    const hasBulkRow = (props.searchable || props.selectAll) && props.role === 'menuitemcheckbox';
+    if (!hasBulkRow || sub.value >= 0 || !targets.value.length) {
       return narrowed.value;
     }
     const ticked = targets.value.filter((it) => it.checked === true).length;

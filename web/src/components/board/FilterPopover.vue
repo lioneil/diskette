@@ -9,6 +9,7 @@ import Flex from '@/components/containers/Flex.vue';
 import { useFilterMenu } from '@/composables/useFilterMenu.js';
 import { makeDisabledProps } from '@/props/makeDisabledProps.js';
 import { makeSearchableProps } from '@/props/makeSearchableProps.js';
+import { makeSelectAllProps } from '@/props/makeSelectAllProps.js';
 
 /**
  * One filter menu. The model is the list of chosen values. `disabled` disables the button, and the menu cannot open.
@@ -16,11 +17,12 @@ import { makeSearchableProps } from '@/props/makeSearchableProps.js';
 const props = defineProps({
   ...makeDisabledProps(),
   ...makeSearchableProps(),
+  ...makeSelectAllProps(),
   /** The menu's name, drawn on its button. */
   text: { type: String, required: true },
   /** The menu's choices, each with a value and a label and, for a priority or a person, the data its glyph needs. */
   options: {
-    type: /** @type {import('vue').PropType<{ value: string, label: string, prio?: string, handle?: string, nobody?: boolean, type?: string, pinned?: boolean, resolved?: boolean }[]>} */ (
+    type: /** @type {import('vue').PropType<{ value: string, label: string, prio?: string, handle?: string, nobody?: boolean, type?: string, pinned?: boolean, resolved?: boolean, separator?: boolean }[]>} */ (
       Array
     ),
     required: true,
@@ -39,6 +41,7 @@ const { items, pick, pickAll } = useFilterMenu(() => props.options, selection);
     :no-data-text="noDataText"
     :search-aria-label="searchAriaLabel"
     :searchable="searchable"
+    :select-all="selectAll"
     @pick="pick"
     @pick-all="pickAll"
   >

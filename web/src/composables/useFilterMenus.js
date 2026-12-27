@@ -4,8 +4,8 @@ import { useFormat } from '@/composables/useFormat.js';
 import { useTicketView } from '@/composables/useTicketView.js';
 
 /**
- * @typedef {{ value: string, label: string, prio?: string, handle?: string, nobody?: boolean, type?: string, pinned?: boolean, resolved?: boolean }} MenuOption
- * @typedef {{ key: string, label: string, options: MenuOption[], noDataText?: string, searchable?: boolean, searchAriaLabel?: string }} FilterMenu
+ * @typedef {{ value: string, label: string, prio?: string, handle?: string, nobody?: boolean, type?: string, pinned?: boolean, resolved?: boolean, separator?: boolean }} MenuOption
+ * @typedef {{ key: string, label: string, options: MenuOption[], noDataText?: string, searchable?: boolean, searchAriaLabel?: string, selectAll?: boolean }} FilterMenu
  */
 
 // Orders two names alphabetically.
@@ -22,8 +22,8 @@ const byName = (a, b) => a.localeCompare(b);
  *     options?: { columns?: string[] },
  *   ) => FilterMenu[],
  * }} The function that gives one menu per key, in the order of the keys. Each menu offers the values the tickets
- *   have plus any chosen earlier that no ticket has any more; the Due menu offers Overdue, those dates in date order
- *   and No due date; the Column menu offers the given columns, then any chosen column that is not among them.
+ *   have plus any chosen earlier that no ticket has any more; the Due menu has a Select all row and offers Overdue,
+ *   those dates in date order and No due date, with a separator between the three; the Column menu offers the given columns, then any chosen column that is not among them.
  */
 export const useFilterMenus = () => {
   const { NONE, OVERDUE, PRIORITY_RANK, menuValues } = useTicketView();
@@ -72,19 +72,25 @@ export const useFilterMenus = () => {
           .sort(byName)
           .map((v) => ({ value: v, label: v })),
       }),
-      due: () => ({
-        key: 'due',
-        label: 'Due',
-        options: [
-          { value: OVERDUE, label: 'Overdue' },
-          // A value typed by hand that is not a day is left out, as the list query takes only days.
-          ...values('due', (t) => [t.due])
-            .filter(isDay)
-            .sort(byName)
-            .map((v) => ({ value: v, label: formatDay(v) })),
-          { value: NONE, label: 'No due date', pinned: true },
-        ],
-      }),
+      due: () => {
+        const chosen = filters.due ?? [];
+        // A value typed by hand that is not a day is offered only once chosen, so that it can be cleared.
+        const dates = values('due', (t) => [t.due])
+          .filter((v) => v !== OVERDUE && (isDay(v) || chosen.includes(v)))
+          .sort(byName)
+          .map((v) => ({ value: v, label: isDay(v) ? formatDay(v) : v }));
+        return {
+          key: 'due',
+          label: 'Due',
+          selectAll: true,
+          options: [
+            { value: OVERDUE, label: 'Overdue' },
+            ...(dates.length ? [{ separator: true }, ...dates] : []),
+            { separator: true },
+            { value: NONE, label: 'No due date' },
+          ],
+        };
+      },
       sprint: () => ({
         key: 'sprint',
         label: 'Sprint',

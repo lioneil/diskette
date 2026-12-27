@@ -51,6 +51,7 @@ useBoardFilterAnnouncement();
                 :options="m.options"
                 :search-aria-label="m.searchAriaLabel"
                 :searchable="m.searchable"
+                :select-all="m.selectAll"
                 :text="m.label"
               />
               <EpicFilter v-model="filters.epic" />

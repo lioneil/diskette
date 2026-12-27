@@ -12,6 +12,7 @@ import Sheet from '@/components/containers/Sheet.vue';
 import SheetGrabber from '@/components/containers/SheetGrabber.vue';
 import { useDropMenu } from '@/composables/useDropMenu.js';
 import { makeItemsProps } from '@/props/makeItemsProps.js';
+import { makeSelectAllProps } from '@/props/makeSelectAllProps.js';
 import { makeSearchableProps } from '@/props/makeSearchableProps.js';
 
 // A menu that opens under its trigger. Items are { key, label, checked, handle?, type?, prio?, dot?, icon?, danger?,
@@ -39,13 +40,15 @@ import { makeSearchableProps } from '@/props/makeSearchableProps.js';
 // ariaLabel from the panel to the list under the field, so only the list scrolls. A query narrows the rows, and a query
 // that matches none shows a dimmed No matches row that the arrows skip: after the pinned rows and a separator in a
 // checkbox menu, before them in a radio menu. A searchable checkbox menu opens with a Select all row that sends
-// pickAll with the keys it ticks. A menu that is not searchable draws no field and no extra wrapper.
+// pickAll with the keys it ticks. A menu that is not searchable draws no field and no extra wrapper, and has the Select
+// all row only with selectAll.
 // The prepend-item slot draws content above the rows, inside the list, and receives phone, whether the menu is the
 // phone's bottom sheet. An item with kbd (the keys of a shortcut, as KeyCombo takes them) ends its row in key caps, and
 // an item with href is a row that opens that address in a new tab. Up and Down on the closed trigger of a menu of
 // actions, which binds keys to its keydown, open the menu on its last and its first row.
 const props = defineProps({
   ...makeSearchableProps(),
+  ...makeSelectAllProps(),
   ...makeItemsProps({
     /** The rows of the menu, and the separators between them. */
     items: () => /** @type {import('@/composables/useDropMenu.js').MenuItem[]} */ ([]),
@@ -76,7 +79,7 @@ const props = defineProps({
  * - `pick` is sent with the key of the chosen item.
  * - `step` is sent with the new key when the closed trigger steps a radio menu with the arrow keys.
  * - `pickAll` is sent with the keys of every item the Select all row ticks and whether to tick them, when that row of a
- *   searchable checkbox menu is picked.
+ *   checkbox menu is picked.
  *
  * @type {{(e: 'pick', key: string): void, (e: 'step', key: string): void, (e: 'pickAll', keys: string[], checked: boolean): void}}
  */
