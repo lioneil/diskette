@@ -1,4 +1,5 @@
 import { computed, nextTick, onMounted, onScopeDispose, ref, shallowRef, watch } from 'vue';
+import { useMarkdownEditorImage } from '@/composables/useMarkdownEditorImage.js';
 import { useMarkdownEditorImages } from '@/composables/useMarkdownEditorImages.js';
 import { useMarkdownEditorLink } from '@/composables/useMarkdownEditorLink.js';
 import { useMarkdownEditorParts } from '@/composables/useMarkdownEditorParts.js';
@@ -31,6 +32,7 @@ const trimEnd = (text) => text.replace(/\s+$/, '');
  *   sourceMinHeight: import('vue').Ref<string>,
  *   isSaveOff: import('vue').ComputedRef<boolean>,
  *   isOffered: boolean,
+ *   isSending: import('vue').ComputedRef<boolean>,
  *   failure: import('vue').Ref<{ title: string, reason: string } | null>,
  *   onPaste: (e: globalThis.ClipboardEvent) => void,
  *   onDragover: (e: globalThis.DragEvent) => void,
@@ -45,12 +47,13 @@ const trimEnd = (text) => text.replace(/\s+$/, '');
  *   keepImages: () => void,
  * }} The open tab ('visual' or 'markdown'), whether the text needs the Markdown tab to keep its fidelity, the Markdown
  *   source and its least height as a CSS length, whether saving is off (also while an image is being sent), whether the
- *   editor takes images, the last refused one, the frame's paste and drag handlers, the keydown handler that runs before the editor
- *   sees a key (Ctrl+Enter saves, Escape closes the link box or leaves the image description, and otherwise cancels),
- *   the function that saves unless saving is off, the function that puts the cursor in the text once the editor has
- *   opened (at its start, or where it was when given null), the function that gives the text, whether it differs from
- *   the text the editor was last filled with or an image is being sent, the function that replaces it, outside the undo
- *   history, and the function that keeps the images that the text last saved or given out names.
+ *   editor takes images, whether one is being sent, the last refused one, the frame's paste and drag handlers, the
+ *   keydown handler that runs before the editor sees a key (Ctrl+Enter saves, Escape closes the link box or leaves the
+ *   image description, and otherwise cancels), the function that saves unless saving is off, the function that puts the
+ *   cursor in the text once the editor has opened (at its start, or where it was when given null), the function that
+ *   gives the text, whether it differs from the text the editor was last filled with or an image is being sent, the
+ *   function that replaces it, outside the undo history, and the function that keeps the images that the text last
+ *   saved or given out names.
  */
 export const useMarkdownEditor = (props, { area, mount }, onSave, onCancel) => {
   const tab = ref('visual');
@@ -72,7 +75,11 @@ export const useMarkdownEditor = (props, { area, mount }, onSave, onCancel) => {
 
   const isReadonly = () => props.readonly;
   const link = useMarkdownEditorLink(editor, (href) => linkAddress(href), isReadonly);
-  const images = useMarkdownEditorImages(editor, area, tab, isReadonly, props, (at) => focusText(at));
+  const image = useMarkdownEditorImage(editor, area, tab, isReadonly);
+  const images = useMarkdownEditorImages(editor, area, tab, isReadonly, props, {
+    focus: (at) => focusText(at),
+    read: () => text(),
+  });
   // The text the owner last took, which is what a save writes.
   let taken = '';
   const resolveImage = (src) => (props.images ? props.images.resolve(src) : src);
@@ -121,8 +128,8 @@ export const useMarkdownEditor = (props, { area, mount }, onSave, onCancel) => {
     const created = kit.createEditor(draft.value, mount.value, resolveImage);
     created.setOptions({
       editorProps: {
-        handleClickOn: images.onClickOn,
-        handleKeyDown: images.onKeyDown,
+        handleClickOn: image.onClickOn,
+        handleKeyDown: image.onKeyDown,
         attributes: {
           class: 'markdown markdown-editor-prose',
           role: 'textbox',
@@ -143,8 +150,8 @@ export const useMarkdownEditor = (props, { area, mount }, onSave, onCancel) => {
     });
     changed = false;
     editor.value = created;
-    created.on('transaction', images.sync);
-    images.sync();
+    created.on('transaction', image.sync);
+    image.sync();
   };
 
   const destroy = () => {
@@ -152,7 +159,7 @@ export const useMarkdownEditor = (props, { area, mount }, onSave, onCancel) => {
     editor.value = null;
     changed = false;
     link.close(false);
-    images.sync();
+    image.sync();
   };
 
   const open = async () => {
@@ -205,7 +212,7 @@ export const useMarkdownEditor = (props, { area, mount }, onSave, onCancel) => {
       e.preventDefault();
       e.stopPropagation();
       if (link.isOpen.value) link.close();
-      else if (e.target.closest('[data-component="MarkdownEditorImage"]')) images.leave();
+      else if (e.target.closest('[data-component="MarkdownEditorImage"]')) image.leave();
       else onCancel();
     }
   };
@@ -223,7 +230,7 @@ export const useMarkdownEditor = (props, { area, mount }, onSave, onCancel) => {
     destroy();
   });
 
-  useMarkdownEditorParts({ editor, tab, setTab, isReadonly, link, images });
+  useMarkdownEditorParts({ editor, tab, setTab, isReadonly, link, image, images });
 
   return {
     tab,
@@ -232,6 +239,7 @@ export const useMarkdownEditor = (props, { area, mount }, onSave, onCancel) => {
     sourceMinHeight,
     isSaveOff,
     isOffered: images.isOffered,
+    isSending: images.isSending,
     failure: images.failure,
     onPaste: images.onPaste,
     onDragover: images.onDragover,

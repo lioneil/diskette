@@ -60,9 +60,10 @@ const conflicted = computed(() => session.state.value === 'conflict');
       @cancel="discard"
       @save="save"
     >
-      <template #notice>
+      <template #notice="notice">
         <ConflictNotice
           :code="ticket.code"
+          :keep-disabled="notice.isSending"
           :state="session.state.value"
           :theirs="session.theirs.value"
           inset

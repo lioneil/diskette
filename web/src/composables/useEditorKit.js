@@ -9,6 +9,7 @@ import { closeHistory } from '@tiptap/pm/history';
 import { Plugin, PluginKey, TextSelection } from '@tiptap/pm/state';
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
 import { useHints } from '@/composables/useHints.js';
+import { useImageAlt } from '@/composables/useImageAlt.js';
 
 const { HINT, LINE, hintStart, lineStart, hintText } = useHints();
 
@@ -75,18 +76,20 @@ const labelEnd = (raw) => {
 };
 
 const ESCAPE = /\\([!-/:-@[-`{-~])/g;
+const { escapeAlt } = useImageAlt();
 
 // The description of an image written as raw, without its backslash escapes.
 const description = (raw) => raw.slice(2, labelEnd(raw)).replace(ESCAPE, '$1');
 
-// The Markdown of an image. An image read from a file is written as it was, and a changed description replaces only
-// the words between its brackets, so the address and the title keep the way they were written. One copied within the
-// editor has no written form and is built from its parts.
+// The Markdown of an image. One read from a file with its address in it is written as it was, and a changed description
+// replaces only the words between its brackets, so the address and the title keep the way they were written. A reference
+// image, whose address is in a definition the writer drops, and one copied within the editor are built from their parts.
 const imageMarkdown = (/** @type {import('@tiptap/pm/model').Attrs} */ { src, alt, title, raw }) => {
-  if (raw && description(raw) === alt) return raw;
-  const label = `![${alt.replace(/[[\]\\]/g, '\\$&')}`;
   const rest = raw?.slice(labelEnd(raw));
-  if (rest?.startsWith('](')) return `${label}${rest}`;
+  const isInline = !!rest?.startsWith('](');
+  if (isInline && description(raw) === alt) return raw;
+  const label = `![${escapeAlt(alt)}`;
+  if (isInline) return `${label}${rest}`;
   const address = /[\s()<>]/.test(src) ? `<${src.replace(/[<>\\\n]/g, encodeURIComponent)}>` : src;
   const titled = title ? ` "${title.replace(/["\\]/g, '\\$&')}"` : '';
   return `${label}](${address}${titled})`;

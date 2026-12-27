@@ -52,7 +52,8 @@ const props = defineProps({
 
 /**
  * The events the editor emits: `save` with the text, from the main button or Ctrl+Enter, and `cancel`, from Cancel or
- * Escape. `disabled` turns off both buttons and Ctrl+Enter; Escape still cancels.
+ * Escape. `disabled` turns off both buttons and Ctrl+Enter; Escape still cancels. The `notice` slot is told whether an
+ * image is being sent.
  *
  * @type {{(e: 'save', text: string): void, (e: 'cancel'): void}}
  */
@@ -68,6 +69,7 @@ const {
   sourceMinHeight,
   isSaveOff,
   isOffered,
+  isSending,
   failure,
   onPaste,
   onDragover,
@@ -160,7 +162,7 @@ defineExpose({ focus, text, isChanged, fill, keepImages });
     </Block>
     <MarkdownEditorSending v-if="isOffered" />
     <MarkdownEditorImage />
-    <slot name="notice" />
+    <slot :is-sending="isSending" name="notice" />
     <Banner
       v-if="failure"
       :body="failure.reason"

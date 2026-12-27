@@ -61,8 +61,9 @@ defineExpose({ focus });
     @cancel="cancel"
     @save="save"
   >
-    <template #notice>
+    <template #notice="notice">
       <ConflictNotice
+        :keep-disabled="notice.isSending"
         :state="session.state.value"
         :theirs="session.theirs.value"
         code="This comment"

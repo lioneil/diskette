@@ -3,10 +3,10 @@ import Flex from '@/components/containers/Flex.vue';
 import Sheet from '@/components/containers/Sheet.vue';
 import Button from '@/components/controls/Button.vue';
 import TextField from '@/components/controls/TextField.vue';
-import { useMarkdownEditorImages } from '@/composables/useMarkdownEditorImages.js';
+import { useMarkdownEditorImage } from '@/composables/useMarkdownEditorImage.js';
 
 // The selected image's description, between the text and the main buttons, and removing the image.
-const { isDescribing, alt, describe, leave, remove } = useMarkdownEditorImages();
+const { isDescribing, alt, describe, leave, remove } = useMarkdownEditorImage();
 </script>
 
 <template>
@@ -36,6 +36,6 @@ const { isDescribing, alt, describe, leave, remove } = useMarkdownEditorImages()
 
 <style scoped>
 .markdown-editor-image {
-  padding: 10px;
+  padding: calc(var(--space-2) + var(--space-0-5));
 }
 </style>

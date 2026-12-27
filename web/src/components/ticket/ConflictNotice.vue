@@ -22,6 +22,8 @@ defineProps({
   markdown: { type: Boolean, default: false },
   /** Whether the notice sits inside the editor's frame, with no margin around it. */
   inset: { type: Boolean, default: false },
+  /** Whether Keep mine is off, as while the edit's image is still being sent. */
+  keepDisabled: { type: Boolean, default: false },
 });
 
 /**
@@ -85,7 +87,16 @@ const { isOn: isShowing, toggle } = useToggle();
     <Flex gap="small" justify="end" wrap>
       <Button color="error" size="x-small" variant="soft" @click="emit('copy')" @mousedown.prevent>Copy mine</Button>
       <Button color="error" size="x-small" variant="soft" @click="emit('take')" @mousedown.prevent>Take theirs</Button>
-      <Button color="error" size="x-small" variant="soft" @click="emit('keep')" @mousedown.prevent>Keep mine</Button>
+      <Button
+        :disabled="keepDisabled"
+        color="error"
+        size="x-small"
+        variant="soft"
+        @click="emit('keep')"
+        @mousedown.prevent
+      >
+        Keep mine
+      </Button>
     </Flex>
   </Banner>
 </template>

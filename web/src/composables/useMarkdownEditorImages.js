@@ -1,5 +1,6 @@
 import { computed, nextTick, onScopeDispose, ref, watch } from 'vue';
 import { useAnnounce } from '@/composables/useAnnounce.js';
+import { useImageAlt } from '@/composables/useImageAlt.js';
 import { useMarkdownEditorParts } from '@/composables/useMarkdownEditorParts.js';
 
 const TYPES = ['image/png', 'image/jpeg', 'image/gif', 'image/webp', 'image/svg+xml'];
@@ -10,9 +11,10 @@ const UNREACHABLE = 'The board cannot reach Diskette. Add the image again once i
 // The name a browser gives every screenshot on the clipboard, which says nothing about the image.
 const PASTE_NAME = 'image.png';
 
-// Why a file is not worth sending, or an empty string when it is.
+// Why a file is not worth sending, or an empty string when it is. A file the browser gives no type is left to the server,
+// which reads the content.
 const refusal = (file) => {
-  if (!TYPES.includes(file.type)) return WRONG_TYPE;
+  if (file.type && !TYPES.includes(file.type)) return WRONG_TYPE;
   return file.size > MAX_SIZE ? TOO_LARGE : '';
 };
 
@@ -23,17 +25,42 @@ const reasonOf = (error) => {
   return error.status === 422 ? WRONG_TYPE : error.message;
 };
 
+// Whether a file is a dropped folder: it has no type and cannot be read, and its send fails as an unreachable server does.
+const isFolder = async (file) => {
+  if (file.type) return false;
+  try {
+    await file.slice(0, 1).arrayBuffer();
+    return false;
+  } catch {
+    return true;
+  }
+};
+
 // A file's label at the start of a sentence, for a pasted screenshot that has no name.
 const heading = (label) => (label === 'image' ? 'Image' : label);
+
+// Whether a clipboard's text says nothing but the names of its files, as some file managers put beside a copied file.
+const isOnlyNames = (text, files) => {
+  const names = files.map((file) => file.name);
+  return text
+    .split(/[\r\n]+/)
+    .map((line) => line.trim())
+    .every((line) => !line || names.includes(line));
+};
+
+// The editors on the page that take images, each with its ticket's code, the text it has now and the files it is to
+// remove.
+const openEditors = new Set();
 
 /**
  * Where the images of an editor's text come from.
  *
  * @typedef {object} EditorImages
+ * @property {() => string} code - The code of the ticket the text belongs to.
  * @property {(src: string) => string} resolve - The URL that shows an image's source, empty for one not loaded.
  * @property {(file: File, name: string) => Promise<{ name: string, src: string, alt: string }>} send - Adds a file,
  *   named by the sender or by the server when name is empty.
- * @property {(name: string, keepalive?: boolean) => Promise<void>} remove - Removes a file that send added.
+ * @property {(code: string, name: string, keepalive?: boolean) => Promise<void>} remove - Removes a file of a ticket.
  */
 
 /**
@@ -55,29 +82,23 @@ const heading = (label) => (label === 'image' ? 'Image' : label);
 const imageCommands = (editor) => /** @type {ImageCommands | undefined} */ (/** @type {unknown} */ (editor?.commands));
 
 /**
- * Provides the images of the Markdown editor: taking files that are pasted, dropped or picked and sending them one
- * after another, removing the ones the edit added and did not keep, and the selected image with its description. The
- * editor makes it from what it works on; the parts call with nothing and get the editor's.
+ * Provides the adding of images to the Markdown editor: taking files that are pasted, dropped or picked and sending them
+ * one after another, and removing the ones the edit added and did not keep. The editor makes it from what it works on;
+ * the parts call with nothing and get the editor's.
  *
  * A file the edit added is removed when the editor's scope ends, or the page goes away, unless the kept text names it.
- * The kept text is empty until keep is called. The server refuses to remove a file that a saved text names.
+ * The kept text is empty until keep is called. While another open edit of the same ticket names the file, that edit takes
+ * it over and removes it when it ends. The server refuses to remove a file that a saved text names.
  *
  * @param {import('vue').ShallowRef<import('@tiptap/core').Editor | null>} [editor] - TipTap, once it is mounted.
  * @param {import('vue').ComputedRef<globalThis.HTMLElement | undefined>} [area] - The editor's root element.
  * @param {import('vue').Ref<string>} [tab] - The open tab: 'visual' or 'markdown'.
  * @param {() => boolean} [isReadonly] - Whether the text takes no typing.
  * @param {{ images?: EditorImages | null }} [props] - The editor's props; without images it takes no files.
- * @param {(at: 'start' | null) => void} [focusText] - Puts the cursor in the text.
+ * @param {object} [text] - The editor's text.
+ * @param {(at: 'start' | null) => void} text.focus - Puts the cursor in the text.
+ * @param {() => string} text.read - The text as it is now, on either tab.
  * @returns {{
- *   isDescribing: import('vue').ComputedRef<boolean>,
- *   alt: import('vue').Ref<string | null>,
- *   sync: () => void,
- *   describe: (text: string) => void,
- *   leave: () => void,
- *   remove: () => void,
- *   onClickOn: (view: object, pos: number, node: import('@tiptap/pm/model').Node, nodePos: number,
- *     event: globalThis.MouseEvent, direct: boolean) => boolean,
- *   onKeyDown: (view: object, e: globalThis.KeyboardEvent) => boolean,
  *   isOffered: boolean,
  *   isAttachable: import('vue').ComputedRef<boolean>,
  *   isSending: import('vue').ComputedRef<boolean>,
@@ -91,82 +112,18 @@ const imageCommands = (editor) => /** @type {ImageCommands | undefined} */ (/** 
  *   pick: () => void,
  *   onPick: (e: globalThis.Event) => void,
  *   onPickCancel: () => void,
- *   ignoreValue: () => void,
  *   onPaste: (e: globalThis.ClipboardEvent) => void,
  *   onDragover: (e: globalThis.DragEvent) => void,
  *   onDragleave: (e: globalThis.DragEvent) => void,
  *   onDrop: (e: globalThis.DragEvent) => void,
- * }} Whether the selected image is being described, its description (null while no image is selected), the function
- *   that reads them from the editor after each of its transactions, the function that changes the description, the
- *   function that returns the cursor to the text behind the image, the function that takes the image out of the text,
- *   and the editor's click and key handlers: a click on an image selects it and puts the cursor in its description, and
- *   Tab goes there from a selected image, also in a list or a table, where the editor would use the key itself. Then
- *   whether the editor has images at all, whether it takes a file now, whether files are being sent, the name of the one
- *   being sent (empty between sends), the element of the row in the Visual tab's text and whether the row is shown
+ * }} Whether the editor has images at all, whether it takes a file now, whether files are being sent, the name of the
+ *   one being sent (empty between sends), the element of the row in the Visual tab's text and whether the row is shown
  *   there, whether a file is held over the editor, the last refused file (null once dismissed), the function that
  *   dismisses it, the function that marks a text as the one that stays, the function that opens the file picker, the
- *   picker's change and cancel handlers, the handler
- *   that drops its value, and the frame's paste and drag handlers.
+ *   picker's change and cancel handlers, and the frame's paste and drag handlers.
  */
-export const useMarkdownEditorImages = (editor, area, tab, isReadonly, props, focusText) => {
+export const useMarkdownEditorImages = (editor, area, tab, isReadonly, props, text) => {
   if (!editor) return useMarkdownEditorParts().images;
-  /** @type {import('vue').Ref<string | null>} */
-  const alt = ref(null);
-  const isDescribing = computed(() => alt.value !== null && tab.value === 'visual' && !isReadonly());
-
-  // The selection as an image, read afresh each time, since an edit or an undo moves it.
-  const selected = () => {
-    const { from, to, node } = /** @type {import('@tiptap/pm/state').NodeSelection} */ (editor.value.state.selection);
-    return node?.type.name === 'image' ? { from, to, node } : null;
-  };
-
-  const sync = () => {
-    alt.value = editor.value ? (selected()?.node.attrs.alt ?? null) : null;
-  };
-
-  const focusField = async () => {
-    await nextTick();
-    const strip = area.value?.querySelector('[data-component="MarkdownEditorImage"]');
-    const field = strip?.querySelector('input');
-    field?.focus({ preventScroll: true });
-    field?.select();
-    // The whole strip, so Remove image is in view with the field.
-    strip?.scrollIntoView({ block: 'nearest' });
-  };
-
-  const describe = (text) => {
-    const image = selected();
-    if (!image || isReadonly()) return;
-    // A replaced node, and no single changed attribute, lets the history group the keys typed between two pauses.
-    editor.value
-      .chain()
-      .command(({ tr }) => !!tr.setNodeMarkup(image.from, undefined, { ...image.node.attrs, alt: text }))
-      .setNodeSelection(image.from)
-      .run();
-  };
-
-  const leave = () => {
-    const image = selected();
-    if (image) editor.value.chain().setTextSelection(image.to).focus(null, { scrollIntoView: false }).run();
-  };
-
-  const remove = () => {
-    if (selected() && !isReadonly()) editor.value.chain().deleteSelection().focus().run();
-  };
-
-  const onClickOn = (view, pos, node, nodePos, event, direct) => {
-    if (!direct || node.type.name !== 'image' || isReadonly()) return false;
-    editor.value.commands.setNodeSelection(nodePos);
-    focusField();
-    return true;
-  };
-
-  const onKeyDown = (view, e) => {
-    if (e.key !== 'Tab' || e.shiftKey || e.ctrlKey || e.altKey || e.metaKey || !isDescribing.value) return false;
-    focusField();
-    return true;
-  };
-
   const { announce } = useAnnounce();
   const isOffered = !!props.images;
   const isAttachable = computed(() => !!props.images && !isReadonly());
@@ -183,6 +140,11 @@ export const useMarkdownEditorImages = (editor, area, tab, isReadonly, props, fo
   let isGone = false;
   // A drag that started in this page moves text or an image around, and brings no file.
   let isFromPage = false;
+  const { escapeAlt } = useImageAlt();
+  // The ticket is read now: the drawer may show another one by the time a file is removed.
+  const code = props.images?.code();
+  const self = { code, read: text?.read, added };
+  if (props.images) openEditors.add(self);
 
   const lines = [];
   let speaking;
@@ -202,14 +164,21 @@ export const useMarkdownEditorImages = (editor, area, tab, isReadonly, props, fo
 
   const discard = (name, keepalive) => {
     // A refusal means that another text uses the file, so there is nothing to tell.
-    props.images.remove(name, keepalive).catch(() => {});
+    props.images.remove(code, name, keepalive).catch(() => {});
   };
 
-  const clean = (keepalive) => {
+  // Removes the added files the kept text does not name. A request that outlives the page is sent when the page goes,
+  // and then every unsaved text goes with it, so no other edit is asked.
+  const clean = (isLeaving = false) => {
     for (const name of added) {
-      if (kept.includes(`images/${name}`)) continue;
+      const image = `images/${name}`;
+      if (kept.includes(image)) continue;
       added.delete(name);
-      discard(name, keepalive);
+      const user =
+        !isLeaving &&
+        [...openEditors].find((other) => other !== self && other.code === code && other.read().includes(image));
+      if (user) user.added.add(name);
+      else discard(name, isLeaving);
     }
   };
 
@@ -227,13 +196,13 @@ export const useMarkdownEditorImages = (editor, area, tab, isReadonly, props, fo
     }
   };
 
-  const insert = ({ src, alt: text }) => {
+  const insert = ({ src, alt }) => {
     if (isInText.value && editor.value) {
       // Read again for the second command: each read of the commands holds one transaction.
-      imageCommands(editor.value).insertSentImage({ src, alt: text });
+      imageCommands(editor.value).insertSentImage({ src, alt });
       imageCommands(editor.value).endImageStep();
     } else {
-      insertSource(`![${text.replace(/[[\]\\]/g, '\\$&')}](${src})`);
+      insertSource(`![${escapeAlt(alt)}](${src})`);
     }
   };
 
@@ -254,15 +223,16 @@ export const useMarkdownEditorImages = (editor, area, tab, isReadonly, props, fo
     try {
       image = await props.images.send(file, name);
     } catch (error) {
-      if (!isGone) refuse(label, reasonOf(error));
-      return;
-    }
-    // An answer that comes after the editor is gone has no text to go in.
-    if (isGone) {
-      discard(image.name);
+      const reason = (await isFolder(file)) ? WRONG_TYPE : reasonOf(error);
+      if (!isGone) refuse(label, reason);
       return;
     }
     added.add(image.name);
+    // An answer that comes after the editor is gone has no text to go in.
+    if (isGone) {
+      clean();
+      return;
+    }
     insert(image);
     say(`${heading(label)} added`);
   };
@@ -295,18 +265,15 @@ export const useMarkdownEditorImages = (editor, area, tab, isReadonly, props, fo
   // there or on the button already.
   const onPickCancel = () => {
     const held = document.activeElement?.closest('.markdown-editor-prose, textarea, [data-tool="image"]');
-    if (!held || !area.value?.contains(held)) focusText(null);
+    if (!held || !area.value?.contains(held)) text.focus(null);
   };
 
   // Opens the file picker through its hidden field.
   const pick = () => {
     /** @type {globalThis.HTMLElement | null | undefined} */ (
-      area.value?.querySelector('[data-component="MarkdownEditorPicker"] input')
+      area.value?.querySelector('[data-component="MarkdownEditorPicker"]')
     )?.click();
   };
-
-  // The picker's field keeps no value of its own.
-  const ignoreValue = () => {};
 
   const onPick = (e) => {
     const files = [...e.target.files];
@@ -318,11 +285,11 @@ export const useMarkdownEditorImages = (editor, area, tab, isReadonly, props, fo
 
   // A word processor or a spreadsheet puts a picture of the copied text beside it, and there the text is what is meant.
   const onPaste = (e) => {
-    const { files } = e.clipboardData;
-    if (!isAttachable.value || !files.length || e.clipboardData.getData('text/plain').trim()) return;
+    const files = [...e.clipboardData.files];
+    if (!isAttachable.value || !files.length || !isOnlyNames(e.clipboardData.getData('text/plain'), files)) return;
     e.preventDefault();
     e.stopPropagation();
-    take([...files], true);
+    take(files, true);
   };
 
   // A drag this editor takes: files from outside the page.
@@ -347,7 +314,7 @@ export const useMarkdownEditorImages = (editor, area, tab, isReadonly, props, fo
     e.stopPropagation();
     isDropping.value = false;
     // A drop moves no focus, and a letter typed with the focus on the page runs a shortcut.
-    focusText(null);
+    text.focus(null);
     take([...e.dataTransfer.files]);
   };
 
@@ -357,8 +324,8 @@ export const useMarkdownEditorImages = (editor, area, tab, isReadonly, props, fo
   };
 
   // Marks the text whose images stay when the editor goes.
-  const keep = (text) => {
-    kept = text;
+  const keep = (value) => {
+    kept = value;
   };
 
   // A Markdown tab that switches to the Visual tab for the first time mounts the editor, perhaps during a send.
@@ -394,18 +361,11 @@ export const useMarkdownEditorImages = (editor, area, tab, isReadonly, props, fo
     isGone = true;
     clearTimeout(speaking);
     for (const [type, listener] of Object.entries(listeners)) window.removeEventListener(type, listener, true);
+    openEditors.delete(self);
     clean();
   });
 
   return {
-    isDescribing,
-    alt,
-    sync,
-    describe,
-    leave,
-    remove,
-    onClickOn,
-    onKeyDown,
     isOffered,
     isAttachable,
     isSending,
@@ -419,7 +379,6 @@ export const useMarkdownEditorImages = (editor, area, tab, isReadonly, props, fo
     pick,
     onPick,
     onPickCancel,
-    ignoreValue,
     onPaste,
     onDragover,
     onDragleave,

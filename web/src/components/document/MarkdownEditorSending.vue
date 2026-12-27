@@ -31,8 +31,8 @@ const { sending, row, isInText } = useMarkdownEditorImages();
 <style scoped>
 /* Written twice, which lifts the dashed edge above the sheet's solid one. */
 .markdown-editor-sending.markdown-editor-sending {
-  margin: 8px 0;
-  padding: 10px 12px;
+  margin: var(--space-2) 0;
+  padding: calc(var(--space-2) + var(--space-0-5)) var(--space-3);
   border-style: dashed;
   font-size: var(--fs-ui);
   color: var(--text-dim);
@@ -40,7 +40,7 @@ const { sending, row, isInText } = useMarkdownEditorImages();
 }
 /* Under the source there is no text padding to inset the row. */
 .markdown-editor-sending-under.markdown-editor-sending {
-  margin-inline: 10px;
+  margin-inline: calc(var(--space-2) + var(--space-0-5));
 }
 .markdown-editor-sending-spinner {
   flex: none;
