@@ -4,8 +4,8 @@ import Button from '@/components/controls/Button.vue';
 import IconTrash2 from '@/components/icons/IconTrash2.vue';
 import { useMarkdownEditorImage } from '@/composables/useMarkdownEditorImage.js';
 
-// The button over an image's top right corner that takes it out of the text. It shows on the selected image, under the
-// pointer and on keyboard focus.
+// The button over an image's top right corner that takes it out of the text. It shows on the selected image and under
+// the pointer. Only the selected image's button is a Tab stop, so Tab leaves a text with many images in one step.
 defineProps({
   /** The image. */
   image: {
@@ -27,6 +27,7 @@ const { remove } = useMarkdownEditorImage();
     tag="span"
   >
     <Button
+      :tabindex="image.isSelected ? undefined : -1"
       aria-label="Remove image"
       class="markdown-editor-image-remove-button"
       icon

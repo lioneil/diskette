@@ -46,15 +46,15 @@ const trimEnd = (text) => text.replace(/\s+$/, '');
  *   isChanged: () => boolean,
  *   fill: (value: string) => void,
  *   keepImages: () => void,
- * }} The open tab ('visual' or 'markdown'), whether the text needs the Markdown tab to keep its fidelity, the Markdown
- *   source and its least height as a CSS length, whether saving is off (also while an image is being sent), whether the
- *   editor takes images, whether one is being sent, the images the Visual tab draws, the last refused one, the frame's paste and drag handlers, the
- *   keydown handler that runs before the editor sees a key (Ctrl+Enter saves, Escape closes the link box or puts back
- *   the image description, and otherwise cancels), the function that saves unless saving is off, the function that puts the
- *   cursor in the text once the editor has opened (at its start, or where it was when given null), the function that
- *   gives the text, whether it differs from the text the editor was last filled with or an image is being sent, the
- *   function that replaces it, outside the undo history, and the function that keeps the images that the text last
- *   saved or given out names.
+ * }} The open tab ('visual' or 'markdown'), whether the text needs the Markdown tab to keep its fidelity, the
+ *   Markdown source and its least height as a CSS length, whether saving is off (also while an image is being sent),
+ *   whether the editor takes images, whether one is being sent, the images the Visual tab draws, the last refused
+ *   one, the frame's paste and drag handlers, the keydown handler that runs before the editor sees a key (Ctrl+Enter
+ *   saves, Escape closes the link box or puts back the image description, and otherwise cancels), the function that
+ *   saves unless saving is off, the function that puts the cursor in the text once the editor has opened (at its
+ *   start, or where it was when given null), the function that gives the text, whether it differs from the text the
+ *   editor was last filled with or an image is being sent, the function that replaces it, outside the undo history,
+ *   and the function that keeps the images that the text last saved or given out names.
  */
 export const useMarkdownEditor = (props, { area, mount }, onSave, onCancel) => {
   const tab = ref('visual');
