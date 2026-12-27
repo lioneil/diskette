@@ -10,7 +10,6 @@ import (
 	"iter"
 	"maps"
 	"os"
-	"path/filepath"
 	"reflect"
 	"slices"
 	"strings"
@@ -36,7 +35,7 @@ type actor struct {
 	handle, via string
 	created     map[string]bool
 	renumbered  map[string]renumbering // by the new code
-	// shared holds the codes whose folder another ticket left, so what the index held for them may be that ticket.
+	// shared holds the codes another ticket left, so what the index held for them may be that ticket.
 	shared    map[string]bool
 	documents []addedDoc
 }
@@ -133,10 +132,10 @@ func (s *Service) lockedRecord() error {
 
 // ticketRecord is what record read of one ticket.
 type ticketRecord struct {
-	code, path, folder, hash string
-	now                      map[string]any
-	created                  string
-	entries                  []store.HistoryEntry
+	code, path, hash string
+	now              map[string]any
+	created          string
+	entries          []store.HistoryEntry
 	// before holds the values a ticket with no history had until now, nil when there are none, and beforeCreated its
 	// created time then.
 	before        map[string]any
@@ -246,12 +245,11 @@ func (s *Service) readRecord(code string, row index.Pending, by actor) (r ticket
 		return r, false, err
 	}
 	r.code, r.path = code, s.abs(t.Path)
-	r.folder = filepath.Dir(r.path)
 	// A ticket with no history, new to the index and left alone by the command, has nothing to record. That is every
 	// ticket of a new index, so its file is not read again.
 	documented := slices.ContainsFunc(by.documents, func(d addedDoc) bool { return d.code == code })
 	if _, renumbered := by.renumbered[code]; row.Before == nil && !row.Created && !by.created[code] && !renumbered && !documented {
-		if _, err := os.Stat(store.HistoryDir(r.folder)); errors.Is(err, fs.ErrNotExist) {
+		if _, err := os.Stat(store.HistoryDir(s.cfg.StateDir(), code)); errors.Is(err, fs.ErrNotExist) {
 			return r, false, nil
 		}
 	}
@@ -276,7 +274,7 @@ func (s *Service) readRecord(code string, row index.Pending, by actor) (r ticket
 		return r, true, nil
 	}
 	r.hash = ticket.Doc.Hash
-	entries, bad, err := store.ReadHistory(r.folder, code)
+	entries, bad, err := store.ReadHistory(s.cfg.StateDir(), code)
 	if err != nil {
 		return r, true, err
 	}
@@ -312,7 +310,7 @@ func (s *Service) writeRecord(r ticketRecord, row index.Pending, by actor) (star
 	}
 	started = len(r.entries) > 0
 	put := func(e store.HistoryEntry) error {
-		at, err := store.WriteHistory(r.folder, r.code, e)
+		at, err := store.WriteHistory(s.cfg.StateDir(), r.code, e)
 		if err != nil {
 			return err
 		}
@@ -579,13 +577,13 @@ func difference(was, now map[string]any) map[string]any {
 	return changes
 }
 
-// moveHistory gives the ticket leaving a shared folder the create entry that is its own: the one with its title, when
-// no ticket that stays has that title too. The other entries cannot be told apart and stay.
-func moveHistory(folder, target, old, code, title string, staying []string) error {
+// takeCreate gives the ticket leaving a shared code the create entry that is its own: the one with its title, when no
+// ticket that stays has that title too. The other entries cannot be told apart and stay.
+func takeCreate(stateDir, old, code, title string, staying []string) error {
 	if slices.Contains(staying, title) {
 		return nil
 	}
-	entries, _, err := store.ReadHistory(folder, old)
+	entries, _, err := store.ReadHistory(stateDir, old)
 	if err != nil {
 		return err
 	}
@@ -593,10 +591,10 @@ func moveHistory(folder, target, old, code, title string, staying []string) erro
 		if e.Action != "create" || e.State["title"] != title {
 			continue
 		}
-		if _, err := store.WriteHistory(target, code, e); err != nil {
+		if _, err := store.WriteHistory(stateDir, code, e); err != nil {
 			return err
 		}
-		if err := store.RemoveHistory(folder, old, e); err != nil && !errors.Is(err, fs.ErrNotExist) {
+		if err := store.RemoveHistory(stateDir, old, e); err != nil && !errors.Is(err, fs.ErrNotExist) {
 			return err
 		}
 	}

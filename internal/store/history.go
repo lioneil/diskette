@@ -20,7 +20,7 @@ type Change struct {
 	To   any `yaml:"to"`
 }
 
-// HistoryEntry is one change of a ticket, kept as its own file in the ticket's history folder, so two branches that
+// HistoryEntry is one change of a ticket, kept as its own file in the history folder of its code, so two branches that
 // change the same ticket add different files. By is empty when the author is unknown, and Via is empty for a change
 // made outside Diskette. A value is a string, an int, a []string, or for body a map[string]string from a section's
 // name to the fingerprint of its text.
@@ -43,8 +43,9 @@ var HistoryFields = []string{"code", "column", "title", "type", "priority", "ass
 // historyTime is the layout of an entry's time, with milliseconds, which order the entries of one second.
 const historyTime = "2006-01-02T15:04:05.000Z07:00"
 
-// HistoryDir is the folder of a ticket folder that holds its history.
-func HistoryDir(folder string) string { return filepath.Join(folder, "history") }
+// HistoryDir is the folder that holds the history of code, under the project's state folder. It is outside the ticket's
+// folder, which a move renames: git would then conflict with, or leave behind, an entry another branch added.
+func HistoryDir(stateDir, code string) string { return filepath.Join(stateDir, "history", code) }
 
 // HistoryFileName names an entry by its time in UTC, to the millisecond, and its author, such as
 // ABC-0001-history-20261228-011000-120-ada.yml. An author who is not a handle is named unknown.
@@ -56,10 +57,10 @@ func HistoryFileName(code string, at time.Time, handle string) string {
 	return fmt.Sprintf("%s-history-%s-%03d-%s.yml", code, at.Format("20060102-150405"), at.Nanosecond()/int(time.Millisecond), handle)
 }
 
-// ReadHistory reads the entries of code in a ticket folder, ordered by time and then file name. A file that cannot be
-// read is left out, and its reason is returned in bad.
-func ReadHistory(folder, code string) (entries []HistoryEntry, bad []error, err error) {
-	dir := HistoryDir(folder)
+// ReadHistory reads the entries of code, ordered by time and then file name. A file that cannot be read is left out, and
+// its reason is returned in bad.
+func ReadHistory(stateDir, code string) (entries []HistoryEntry, bad []error, err error) {
+	dir := HistoryDir(stateDir, code)
 	files, err := os.ReadDir(dir)
 	if errors.Is(err, fs.ErrNotExist) {
 		return nil, nil, nil
@@ -163,10 +164,10 @@ func historyValue(v any) any {
 	return v
 }
 
-// WriteHistory writes e as a new file in the history folder of the ticket folder. An entry never replaces another, so
-// one whose name is taken is dated a millisecond later. It returns the time the entry was written with.
-func WriteHistory(folder, code string, e HistoryEntry) (time.Time, error) {
-	dir, err := writableHistory(folder)
+// WriteHistory writes e as a new file in the history of code. An entry never replaces another, so one whose name is
+// taken is dated a millisecond later. It returns the time the entry was written with.
+func WriteHistory(stateDir, code string, e HistoryEntry) (time.Time, error) {
+	dir, err := writableHistory(stateDir, code)
 	if err != nil {
 		return e.At, err
 	}
@@ -193,27 +194,62 @@ func WriteHistory(folder, code string, e HistoryEntry) (time.Time, error) {
 }
 
 // RemoveHistory deletes the file of an entry of code.
-func RemoveHistory(folder, code string, e HistoryEntry) error {
-	dir, err := writableHistory(folder)
+func RemoveHistory(stateDir, code string, e HistoryEntry) error {
+	dir, err := writableHistory(stateDir, code)
 	if err != nil {
 		return err
 	}
 	return os.Remove(filepath.Join(dir, HistoryFileName(code, e.At, e.By)))
 }
 
-// writableHistory is the history folder of a ticket folder, refused when something other than a folder has its name,
-// since a symbolic link would take a write outside the ticket.
-func writableHistory(folder string) (string, error) {
-	dir := HistoryDir(folder)
-	info, err := os.Lstat(dir)
+// RenameHistory gives every entry of code old to code, with the new code in its file name. The caller picks a code
+// that has no history, so no entry is replaced. After a failure each entry is still under one of the two codes.
+func RenameHistory(stateDir, old, code string) error {
+	from, err := writableHistory(stateDir, old)
+	if err != nil {
+		return err
+	}
+	to, err := writableHistory(stateDir, code)
+	if err != nil {
+		return err
+	}
+	files, err := os.ReadDir(from)
 	if errors.Is(err, fs.ErrNotExist) {
-		return dir, nil
+		return nil
 	}
 	if err != nil {
-		return "", err
+		return err
 	}
-	if !info.IsDir() {
-		return "", fmt.Errorf("%s is a symbolic link or a file, and history is written only into a folder", dir)
+	if err := os.MkdirAll(to, 0o755); err != nil {
+		return err
+	}
+	for _, f := range files {
+		if rest, ok := strings.CutPrefix(f.Name(), old+"-"); ok {
+			if err := Rename(filepath.Join(from, f.Name()), filepath.Join(to, code+"-"+rest)); err != nil {
+				return err
+			}
+		}
+	}
+	// The folder stays when it holds a file that is no entry.
+	_ = os.Remove(from)
+	return nil
+}
+
+// writableHistory is the history folder of code, refused when something other than a folder has its name or the name of
+// the folder that holds it, since a symbolic link would take a write outside the project.
+func writableHistory(stateDir, code string) (string, error) {
+	dir := HistoryDir(stateDir, code)
+	for _, path := range []string{filepath.Dir(dir), dir} {
+		info, err := os.Lstat(path)
+		if errors.Is(err, fs.ErrNotExist) {
+			continue
+		}
+		if err != nil {
+			return "", err
+		}
+		if !info.IsDir() {
+			return "", fmt.Errorf("%s is a symbolic link or a file, and history is written only into a folder", path)
+		}
 	}
 	return dir, nil
 }

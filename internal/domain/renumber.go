@@ -103,6 +103,17 @@ func (s *Service) renumber(path string, pre *reservation, by *actor) (Renumbered
 			shared++
 		}
 	}
+	// A ticket with the old code in another folder or column shares the history of that code.
+	holders, err := store.CodeFiles(s.cfg.TicketsDir(), s.cfg.Workflow.Columns, old)
+	if err != nil {
+		return out, err
+	}
+	var staying []string
+	for _, other := range holders {
+		if d, err := store.Read(other); err == nil && other != path {
+			staying = append(staying, d.Get("title"))
+		}
+	}
 	code, warning, err := s.freeCode(s.keyOf(old), pre)
 	if err != nil {
 		return out, err
@@ -131,15 +142,14 @@ func (s *Service) renumber(path string, pre *reservation, by *actor) (Renumbered
 			return store.Rename(p, renamed)
 		})
 	} else {
-		if err = s.split(path, target, moves, &out); err == nil {
-			var staying []string
-			for _, other := range tickets {
-				if d, err := store.Read(other); err == nil && other != path && filepath.Dir(other) == folder {
-					staying = append(staying, d.Get("title"))
-				}
-			}
+		err = s.split(path, target, moves, &out)
+	}
+	if err == nil {
+		if len(holders) > 1 {
 			by.shared[old] = true
-			err = moveHistory(folder, target, old, code, title, staying)
+			err = takeCreate(s.cfg.StateDir(), old, code, title, staying)
+		} else {
+			err = store.RenameHistory(s.cfg.StateDir(), old, code)
 		}
 	}
 	if err != nil {
@@ -181,9 +191,6 @@ func (s *Service) split(path, target string, moves mdlink.Moves, out *Renumbered
 		return err
 	}
 	return filepath.WalkDir(folder, func(p string, d fs.DirEntry, err error) error {
-		if err == nil && d.IsDir() && p == store.HistoryDir(folder) {
-			return fs.SkipDir
-		}
 		if err != nil || d.IsDir() {
 			return err
 		}

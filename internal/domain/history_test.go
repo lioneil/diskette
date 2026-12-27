@@ -26,11 +26,7 @@ func recording(t *testing.T, s *Service) *Service {
 
 func historyOf(t *testing.T, s *Service, code string) []store.HistoryEntry {
 	t.Helper()
-	tk, err := s.Get(code)
-	if err != nil {
-		t.Fatal(err)
-	}
-	entries, bad, err := store.ReadHistory(filepath.Dir(s.abs(tk.Path)), code)
+	entries, bad, err := store.ReadHistory(s.cfg.StateDir(), code)
 	if err != nil || len(bad) > 0 {
 		t.Fatalf("history of %s: %v %v", code, err, bad)
 	}
@@ -91,11 +87,7 @@ func editByHand(t *testing.T, s *Service, code, old, text string) {
 // forget deletes a ticket's history, as for a ticket filed before histories were kept.
 func forget(t *testing.T, s *Service, code string) {
 	t.Helper()
-	tk, err := s.Get(code)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := os.RemoveAll(store.HistoryDir(filepath.Dir(s.abs(tk.Path)))); err != nil {
+	if err := os.RemoveAll(store.HistoryDir(s.cfg.StateDir(), code)); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -211,11 +203,10 @@ func TestSwitchingBranchesAndReindexingRecordNothing(t *testing.T) {
 	}
 }
 
-func TestTwoClonesKeepBothEntries(t *testing.T) {
-	a, bare := gitSetup(t, "")
-	a = recording(t, a)
-	withHistory, without := create(t, a, "A"), create(t, a, "B")
-	forget(t, a, without)
+// cloneOf pushes what a has and returns a service on a second clone of it. Both clocks are in one second, so the two
+// clones' ticket files agree on when they were updated, and b's clock is the later one.
+func cloneOf(t *testing.T, a *Service, bare string) *Service {
+	t.Helper()
 	commitAll(t, a.cfg.Dir, "base")
 	gitIn(t, a.cfg.Dir, "push", "-q", "origin", "HEAD")
 
@@ -235,28 +226,64 @@ func TestTwoClonesKeepBothEntries(t *testing.T) {
 	if _, err := b.Refresh(); err != nil {
 		t.Fatal(err)
 	}
-	// Both clocks are in one second, so the two files agree on when they were updated.
 	at := a.Now().Add(time.Minute)
 	a.Now = func() time.Time { return at.Add(100 * time.Millisecond) }
 	b.Now = func() time.Time { return at.Add(200 * time.Millisecond) }
+	return b
+}
 
-	body := "### Goal\n\nOne.\n\n### Notes\n\nTheirs.\n"
-	for _, code := range []string{withHistory, without} {
-		setPriority(t, a, code, "Low")
-		if _, err := b.Update(code, Edit{Body: &body}); err != nil {
-			t.Fatal(err)
-		}
-	}
-	commitAll(t, a.cfg.Dir, "priority")
-	commitAll(t, work, "body")
-	gitIn(t, work, "pull", "-q", "--no-rebase", "--no-edit", "origin")
-	gitIn(t, a.cfg.Dir, "pull", "-q", "--no-rebase", "--no-edit", work, "HEAD")
+// mergeClones commits both clones' changes, merges them in b and then in a, and lets a look at the result.
+func mergeClones(t *testing.T, a, b *Service) {
+	t.Helper()
+	commitAll(t, a.cfg.Dir, "ours")
+	commitAll(t, b.cfg.Dir, "theirs")
+	gitIn(t, b.cfg.Dir, "pull", "-q", "--no-rebase", "--no-edit", "origin")
+	gitIn(t, a.cfg.Dir, "pull", "-q", "--no-rebase", "--no-edit", b.cfg.Dir, "HEAD")
 	if _, err := a.Refresh(); err != nil {
 		t.Fatal(err)
 	}
-	wantActions(t, a, withHistory, "create", "edit priority", "edit body")
-	wantActions(t, a, without, "create", "edit priority", "edit body")
-	wantClean(t, a, "the merge")
+}
+
+func TestTwoClonesKeepBothEntries(t *testing.T) {
+	t.Run("two fields", func(t *testing.T) {
+		a, bare := gitSetup(t, "")
+		a = recording(t, a)
+		withHistory, without := create(t, a, "A"), create(t, a, "B")
+		forget(t, a, without)
+		b := cloneOf(t, a, bare)
+
+		body := "### Goal\n\nOne.\n\n### Notes\n\nTheirs.\n"
+		for _, code := range []string{withHistory, without} {
+			setPriority(t, a, code, "Low")
+			if _, err := b.Update(code, Edit{Body: &body}); err != nil {
+				t.Fatal(err)
+			}
+		}
+		mergeClones(t, a, b)
+		wantActions(t, a, withHistory, "create", "edit priority", "edit body")
+		wantActions(t, a, without, "create", "edit priority", "edit body")
+		wantClean(t, a, "the merge")
+	})
+	// A move renames the ticket's folder, which must not carry the other clone's entry with it or leave it behind.
+	for name, kept := range map[string]bool{"a move and an edit": true, "a move and an edit with no history": false} {
+		t.Run(name, func(t *testing.T) {
+			a, bare := gitSetup(t, "")
+			a = recording(t, a)
+			code := create(t, a, "A")
+			if !kept {
+				forget(t, a, code)
+			}
+			b := cloneOf(t, a, bare)
+
+			if _, err := a.Move(code, "todo", nil); err != nil {
+				t.Fatal(err)
+			}
+			setPriority(t, b, code, "Low")
+			mergeClones(t, a, b)
+			wantActions(t, a, code, "create", "move column", "edit priority")
+			wantClean(t, a, "the merge")
+		})
+	}
 }
 
 func TestAnEntrySortsAfterOneFromAClockAhead(t *testing.T) {

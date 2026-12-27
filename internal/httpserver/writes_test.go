@@ -236,10 +236,6 @@ func files(t *testing.T, dir string) map[string]string {
 	out := map[string]string{}
 	root := filepath.Join(dir, "docs", "dev")
 	err := filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
-		// A history file names its time and whether the board or the command made the change, which always differ.
-		if err == nil && d.IsDir() && d.Name() == "history" {
-			return fs.SkipDir
-		}
 		if err != nil || d.IsDir() {
 			return err
 		}
