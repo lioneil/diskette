@@ -4,8 +4,10 @@ import (
 	"bytes"
 	"errors"
 	"io/fs"
+	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 )
@@ -60,4 +62,61 @@ func OnlyIgnored(dir, folder string) bool {
 		return false
 	}
 	return bytes.Count(out, []byte{0}) == files
+}
+
+// GitHas returns the files among paths that are on disk as git has them: tracked, and the same as in git's index, so a
+// file a checkout or a pull wrote counts and one edited since does not. It returns none when git cannot tell. git runs
+// in dir, the project folder.
+func GitHas(dir string, paths []string) map[string]bool {
+	has := map[string]bool{}
+	list := func(args []string, batch []string) ([]string, bool) {
+		cmd := exec.Command("git", append(append([]string{"--literal-pathspecs", "--no-optional-locks"}, args...), batch...)...)
+		cmd.Dir = dir
+		out, err := cmd.Output()
+		if err != nil {
+			return nil, false
+		}
+		var files []string
+		for _, f := range strings.Split(string(out), "\x00") {
+			if f != "" {
+				files = append(files, filepath.Join(dir, filepath.FromSlash(f)))
+			}
+		}
+		return files, true
+	}
+	// Windows limits the length of a command line, so the paths go a hundred at a time.
+	for batch := range slices.Chunk(paths, 100) {
+		tracked, ok := list([]string{"ls-files", "-z", "--"}, batch)
+		if !ok {
+			return map[string]bool{}
+		}
+		changed, ok := list([]string{"diff", "--name-only", "--relative", "--no-renames", "-z", "--"}, batch)
+		if !ok {
+			return map[string]bool{}
+		}
+		for _, f := range tracked {
+			has[f] = true
+		}
+		for _, f := range changed {
+			delete(has, f)
+		}
+	}
+	return has
+}
+
+// GitWriting reports whether git holds the lock of its index, as it does while a checkout, a merge or a pull is writing
+// files. It is false when git cannot tell.
+func GitWriting(dir string) bool {
+	cmd := exec.Command("git", "rev-parse", "--git-path", "index.lock")
+	cmd.Dir = dir
+	out, err := cmd.Output()
+	if err != nil {
+		return false
+	}
+	path := strings.TrimSpace(string(out))
+	if !filepath.IsAbs(path) {
+		path = filepath.Join(dir, path)
+	}
+	_, err = os.Lstat(path)
+	return err == nil
 }

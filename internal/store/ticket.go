@@ -187,3 +187,16 @@ func codeNumber(code string) int {
 	}
 	return n
 }
+
+// CodeFiles lists the ticket files that carry code, in every column.
+func CodeFiles(ticketsDir string, columns []string, code string) ([]string, error) {
+	var out []string
+	for _, column := range columns {
+		files, err := filesIn(filepath.Join(ticketsDir, column, code))
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, files...)
+	}
+	return out, nil
+}
