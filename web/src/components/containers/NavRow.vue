@@ -24,15 +24,11 @@ const props = defineProps({
 });
 
 /** The element the row renders as: a router link, a button or an inert span. */
-const root = computed(() => {
-  if (props.to !== undefined) return RouterLink;
-  return props.link ? Button : 'span';
-});
+const root = computed(() => (props.to !== undefined && RouterLink) || (props.link ? Button : 'span'));
 /** What that element takes: a router link its route, from which it computes its own `href`, and a button no look. */
-const rootProps = computed(() => {
-  if (props.to !== undefined) return { to: props.to };
-  return props.link ? { unstyled: true } : {};
-});
+const rootProps = computed(
+  () => (props.to !== undefined && { to: props.to }) || (props.link && { unstyled: true }) || {},
+);
 const current = computed(() => (props.active && props.to !== undefined ? 'page' : undefined));
 </script>
 

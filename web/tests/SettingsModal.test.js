@@ -56,7 +56,6 @@ describe('SettingsModal categories', () => {
       expect(tab(title).getAttribute('aria-selected')).toBe('true');
     }
   });
-
 });
 
 const text = (el) => el.textContent.replace(/\s+/g, ' ').trim();

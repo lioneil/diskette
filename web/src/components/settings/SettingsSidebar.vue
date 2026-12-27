@@ -30,8 +30,8 @@ const { categories, chosen, choose, onKeydown } = useSettingsCategories();
         :tabindex="category.key === chosen ? undefined : -1"
         aria-controls="settings-panel"
         class="settings-sidebar-row"
-        role="tab"
         link
+        role="tab"
         @click="choose(category.key)"
       >
         <template #icon><component :is="category.icon" class="settings-sidebar-icon" size="default" /></template>
