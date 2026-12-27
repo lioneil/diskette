@@ -110,7 +110,7 @@ func (s *Service) lockedRecord() error {
 type ticketRecord struct {
 	code, path, folder, hash string
 	now                      map[string]any
-	created, reporter        string
+	created                  string
 	entries                  []store.HistoryEntry
 	// before holds the values of a ticket with no history as the index last had them, nil when there are none.
 	before map[string]any
@@ -239,7 +239,7 @@ func (s *Service) readRecord(code string, row index.Pending, by actor) (r ticket
 		s.warnOnce("skipped " + reason.Error())
 	}
 	current := ticket.API(s.cfg.Dir)
-	r.now, r.created, r.reporter, r.entries = recorded(current, ticket.Doc.GetLinks()), current.Created, current.Reporter, entries
+	r.now, r.created, r.entries = recorded(current, ticket.Doc.GetLinks()), current.Created, entries
 	if row.Before != nil && !by.shared[code] {
 		r.before = recorded(row.Before.Ticket, row.Before.Links)
 	}
@@ -284,12 +284,13 @@ func (s *Service) writeRecord(r ticketRecord, row index.Pending, by actor, inGit
 	// begin starts a history with the values the ticket had before the change at hand, dated when it was created. The
 	// milliseconds come from the values, so two clones that start from the same ticket write the same file, and two
 	// that start from different ones write two.
-	begin := func(state map[string]any) error {
-		at, err := time.Parse(time.RFC3339, r.created)
+	begin := func(state map[string]any, created string) error {
+		at, err := time.Parse(time.RFC3339, created)
 		if err != nil {
 			at = s.Now()
 		}
-		return put(store.HistoryEntry{At: at.Truncate(time.Second).Add(spread(state)), By: r.reporter, Action: "create", State: state})
+		reporter, _ := state["reporter"].(string)
+		return put(store.HistoryEntry{At: at.Truncate(time.Second).Add(spread(state)), By: reporter, Action: "create", State: state})
 	}
 
 	renumbered, isRenumbered := by.renumbered[r.code]
@@ -301,7 +302,7 @@ func (s *Service) writeRecord(r ticketRecord, row index.Pending, by actor, inGit
 			if was == nil {
 				was = r.now
 			}
-			if err := begin(was); err != nil {
+			if err := begin(was, r.created); err != nil {
 				return started, err
 			}
 		}
@@ -322,7 +323,7 @@ func (s *Service) writeRecord(r ticketRecord, row index.Pending, by actor, inGit
 		}
 	case r.before != nil && (by.command || !inGit):
 		if changes := difference(r.before, r.now); len(changes) > 0 {
-			if err := begin(r.before); err != nil {
+			if err := begin(r.before, r.created); err != nil {
 				return started, err
 			}
 			if err := change(changes); err != nil {
@@ -335,7 +336,7 @@ func (s *Service) writeRecord(r ticketRecord, row index.Pending, by actor, inGit
 			continue
 		}
 		if !started {
-			if err := begin(r.now); err != nil {
+			if err := begin(r.now, r.created); err != nil {
 				return started, err
 			}
 		}
