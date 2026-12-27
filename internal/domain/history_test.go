@@ -341,3 +341,28 @@ func TestAHandEditMadeWhileATicketIsRecordedIsKept(t *testing.T) {
 		t.Errorf("hand edit: by %q", entries[2].By)
 	}
 }
+
+func TestACommandThatFailsPartwayStillNamesItsAuthor(t *testing.T) {
+	s := recording(t, setup(t))
+	a, b := create(t, s, "A"), create(t, s, "B")
+	sprint, err := s.NewSprint(SprintInput{Name: "One"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	tk, err := s.Get(b)
+	if err != nil {
+		t.Fatal(err)
+	}
+	folder := filepath.Dir(s.abs(tk.Path))
+	if err := os.Chmod(folder, 0o555); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { os.Chmod(folder, 0o755) })
+	if _, err := s.AddToSprint(sprint.Code, []string{a, b}); err == nil {
+		t.Skip("the folder's permissions do not stop a write here")
+	}
+	entries := wantActions(t, s, a, "create", "edit sprint")
+	if entries[1].By != "ada" || entries[1].Via != "cli" {
+		t.Errorf("partial change: by %q via %q", entries[1].By, entries[1].Via)
+	}
+}

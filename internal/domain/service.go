@@ -137,6 +137,10 @@ func (s *Service) mutateAs(by *actor, fn func() error) error {
 		return err
 	}
 	if err := fn(); err != nil {
+		// What fn wrote before it failed is still the command's change. Its error is the one to return.
+		if unrecorded := s.refreshAndRecord(*by, stuck); unrecorded != nil {
+			s.warnOnce(fail.As(unrecorded).Message)
+		}
 		return err
 	}
 	if _, err := s.ix.Refresh(); err != nil {
@@ -147,11 +151,16 @@ func (s *Service) mutateAs(by *actor, fn func() error) error {
 		err = s.reconcile()
 	}
 	// The change is made by now, so it is recorded even when a step after it failed.
-	_, unrecorded := s.ix.Refresh()
-	if unrecorded == nil {
-		_, unrecorded = s.record(*by, stuck)
+	return first(err, s.refreshAndRecord(*by, stuck))
+}
+
+// refreshAndRecord records what changed on disk since the last refresh, and whatever was pending, as by's changes.
+func (s *Service) refreshAndRecord(by actor, stuck map[string]string) error {
+	if _, err := s.ix.Refresh(); err != nil {
+		return err
 	}
-	return first(err, unrecorded)
+	_, err := s.record(by, stuck)
+	return err
 }
 
 // load reads an indexed ticket's file.

@@ -40,6 +40,10 @@ func (s *Service) Doctor(fix bool) ([]api.Problem, error) {
 			return r.Ticket.Code, err
 		})
 		if err != nil {
+			// The repairs made before the failure are still the command's changes.
+			if unrecorded := s.refreshAndRecord(by, stuck); unrecorded != nil {
+				s.warnOnce(fail.As(unrecorded).Message)
+			}
 			return nil, err
 		}
 		if _, err := s.ix.Refresh(); err != nil {
