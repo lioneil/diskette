@@ -84,7 +84,21 @@ func ReadHistory(folder, code string) (entries []HistoryEntry, bad []error, err 
 	return entries, bad, nil
 }
 
+// maxHistoryEntry is far above the size of any entry Diskette writes.
+const maxHistoryEntry = 1 << 20
+
 func readHistoryEntry(path string) (HistoryEntry, error) {
+	// Git carries symbolic links, so an entry of a cloned project could name a file that never ends.
+	info, err := os.Lstat(path)
+	if err != nil {
+		return HistoryEntry{}, err
+	}
+	if !info.Mode().IsRegular() {
+		return HistoryEntry{}, errors.New("not a regular file")
+	}
+	if info.Size() > maxHistoryEntry {
+		return HistoryEntry{}, errors.New("too large for a history entry")
+	}
 	data, err := os.ReadFile(path)
 	if err != nil {
 		return HistoryEntry{}, err
@@ -152,7 +166,10 @@ func historyValue(v any) any {
 // WriteHistory writes e as a new file in the history folder of the ticket folder. An entry never replaces another, so
 // one whose name is taken is dated a millisecond later. It returns the time the entry was written with.
 func WriteHistory(folder, code string, e HistoryEntry) (time.Time, error) {
-	dir := HistoryDir(folder)
+	dir, err := writableHistory(folder)
+	if err != nil {
+		return e.At, err
+	}
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return e.At, err
 	}
@@ -177,7 +194,28 @@ func WriteHistory(folder, code string, e HistoryEntry) (time.Time, error) {
 
 // RemoveHistory deletes the file of an entry of code.
 func RemoveHistory(folder, code string, e HistoryEntry) error {
-	return os.Remove(filepath.Join(HistoryDir(folder), HistoryFileName(code, e.At, e.By)))
+	dir, err := writableHistory(folder)
+	if err != nil {
+		return err
+	}
+	return os.Remove(filepath.Join(dir, HistoryFileName(code, e.At, e.By)))
+}
+
+// writableHistory is the history folder of a ticket folder, refused when something other than a folder has its name,
+// since a symbolic link would take a write outside the ticket.
+func writableHistory(folder string) (string, error) {
+	dir := HistoryDir(folder)
+	info, err := os.Lstat(dir)
+	if errors.Is(err, fs.ErrNotExist) {
+		return dir, nil
+	}
+	if err != nil {
+		return "", err
+	}
+	if !info.IsDir() {
+		return "", fmt.Errorf("%s is a symbolic link or a file, and history is written only into a folder", dir)
+	}
+	return dir, nil
 }
 
 // historyBytes renders an entry, with the fields in the order of HistoryFields and each value on one line.
