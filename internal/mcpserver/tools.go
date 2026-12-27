@@ -3,10 +3,6 @@ package mcpserver
 import (
 	"context"
 	"encoding/base64"
-	"errors"
-	"io"
-	"io/fs"
-	"os"
 	"path/filepath"
 	"strings"
 
@@ -255,6 +251,10 @@ func (h *handlers) image(in attachInput) (string, []byte, error) {
 	if in.File != "" && !h.localFiles {
 		return "", nil, fail.New(fail.Validation, "ticket_attach cannot read a file on this address", "send its bytes in base64 as data, with a name")
 	}
+	// A client that may not send a file is not told about file.
+	if !h.localFiles && in.Data == "" {
+		return "", nil, fail.New(fail.Validation, "ticket_attach needs data", "data is the image's bytes in base64")
+	}
 	if (in.Data == "") == (in.File == "") {
 		return "", nil, fail.New(fail.Validation, "ticket_attach needs either data or file", "data is the image's bytes in base64, and file is the path of an image file")
 	}
@@ -265,37 +265,11 @@ func (h *handlers) image(in attachInput) (string, []byte, error) {
 		}
 		return in.Name, data, nil
 	}
-	data, err := ReadImage(in.File)
+	data, err := domain.ReadImage(in.File)
 	if in.Name != "" {
 		return in.Name, data, err
 	}
 	return filepath.Base(in.File), data, err
-}
-
-// ReadImage reads the image file at path for Attach. It refuses what is no regular file, and a file over the limit
-// from its size, so that neither is read.
-func ReadImage(path string) ([]byte, error) {
-	info, err := os.Stat(path)
-	if errors.Is(err, fs.ErrNotExist) {
-		return nil, fail.New(fail.NotFound, "no file "+path, "")
-	}
-	if err != nil {
-		return nil, err
-	}
-	// A device or a pipe reports no size and may never end.
-	if !info.Mode().IsRegular() {
-		return nil, fail.New(fail.Validation, path+" is not a file", "name an image file")
-	}
-	if info.Size() > domain.MaxImage {
-		return nil, fail.New(fail.Validation, filepath.Base(path)+" is over 10 MB", "an image can be up to 10 MB")
-	}
-	f, err := os.Open(path)
-	if err != nil {
-		return nil, err
-	}
-	defer f.Close()
-	// The file may have grown since its size was read. One byte over the limit is enough for Attach to refuse it.
-	return io.ReadAll(io.LimitReader(f, domain.MaxImage+1))
 }
 
 func (h *handlers) sprintAdd(_ context.Context, _ *mcp.CallToolRequest, in sprintAddInput) (*mcp.CallToolResult, any, error) {

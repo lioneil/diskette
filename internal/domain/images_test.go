@@ -25,12 +25,13 @@ func TestAttachTakesTheTypeFromTheContent(t *testing.T) {
 	s := setup(t)
 	code, _ := imageTicket(t, s)
 	for _, c := range []struct{ name, data, want string }{
-		{"a.txt", string(pngData), "a.png"},
+		{"a.txt", string(pngData), "a-txt.png"},
 		{"b.png", "\xff\xd8\xff\xe0", "b.jpg"},
 		{"c.png", "GIF89a", "c.gif"},
 		{"d.png", "RIFF\x00\x00\x00\x00WEBPVP8 ", "d.webp"},
 		{"e.png", "\ufeff<?xml version=\"1.0\" encoding=\"ISO-8859-1\"?>\n<!-- drawn -->\n<!DOCTYPE svg>\n<SVG/>", "e.svg"},
 		{`C:\shots/Untitled.png`, string(pngData), "untitled.png"},
+		{"ai.svg", "<?xml version=\"1.0\"?>\n<!DOCTYPE svg PUBLIC \"-//W3C//DTD SVG 1.1//EN\" \"x.dtd\" [\n<!ENTITY ns_svg \"http://www.w3.org/2000/svg\">\n]>\n<svg xmlns=\"&ns_svg;\" width=\"1\"/>\n", "ai.svg"},
 	} {
 		image, err := s.Attach(code, c.name, []byte(c.data))
 		if err != nil || image.Name != c.want {
@@ -102,6 +103,33 @@ func TestAttachNamesTheFileWithoutReplacingOne(t *testing.T) {
 	marked, err := s.Attach(code, "a [b]\nc.png", pngData)
 	if err != nil || marked.Markdown != `![a \[b\] c](images/a-b-c.png)` {
 		t.Errorf("alternative text: %+v %v", marked, err)
+	}
+	ticked, err := s.Attach(code, "it`s <b>.png", pngData)
+	if err != nil || ticked.Markdown != "![it\\`s \\<b>](images/it-s-b.png)" {
+		t.Errorf("backtick and angle bracket: %+v %v", ticked, err)
+	}
+	for _, c := range []struct{ name, want string }{
+		{"v1.2 release", "![v1.2 release](images/v1-2-release.png)"},
+		{"shot.png", "![shot](images/shot.png)"},
+		{"Shot.JPEG", "![Shot](images/shot-2.png)"},
+		{"shot.jpg", "![shot](images/shot-3.png)"},
+		{"shot.jpe", "![shot](images/shot-4.png)"},
+		{"shot.jfif", "![shot](images/shot-5.png)"},
+		{"shot.gif", "![shot](images/shot-6.png)"},
+		{"shot.webp", "![shot](images/shot-7.png)"},
+		{"shot.Svg", "![shot](images/shot-8.png)"},
+		{"con.png", "![con](images/image-con.png)"},
+		{"PRN", "![PRN](images/image-prn.png)"},
+		{"aux.png", "![aux](images/image-aux.png)"},
+		{"nul.png", "![nul](images/image-nul.png)"},
+		{"com1.png", "![com1](images/image-com1.png)"},
+		{"lpt9.png", "![lpt9](images/image-lpt9.png)"},
+		{"com10.png", "![com10](images/com10.png)"},
+		{"console.png", "![console](images/console.png)"},
+	} {
+		if image, err := s.Attach(code, c.name, pngData); err != nil || image.Markdown != c.want {
+			t.Errorf("%q: %+v %v, want %s", c.name, image, err, c.want)
+		}
 	}
 }
 

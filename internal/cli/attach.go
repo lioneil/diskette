@@ -6,7 +6,6 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/lioneil/diskette/internal/domain"
-	"github.com/lioneil/diskette/internal/mcpserver"
 )
 
 func (a *app) attachCmd() *cobra.Command {
@@ -20,7 +19,7 @@ func (a *app) attachCmd() *cobra.Command {
 		ValidArgsFunction: positional(completeTicket, completeFile),
 		RunE: func(_ *cobra.Command, argv []string) error {
 			return a.with(func(s *domain.Service) error {
-				data, err := mcpserver.ReadImage(argv[1])
+				data, err := domain.ReadImage(argv[1])
 				if err != nil {
 					return err
 				}

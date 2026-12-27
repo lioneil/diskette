@@ -26,7 +26,12 @@ var (
 	// imageNamePattern matches the names Attach gives. A name that matches has no folder in it.
 	imageNamePattern = regexp.MustCompile(`^[a-z0-9][a-z0-9-]*\.(png|jpg|gif|webp|svg)$`)
 	usableName       = regexp.MustCompile(`[a-z0-9]`)
-	altEscaper       = strings.NewReplacer(`\`, `\\`, `[`, `\[`, `]`, `\]`, "\r\n", " ", "\n", " ", "\r", " ")
+	// A code span and an HTML tag bind tighter than an image, so a backtick or a < in the text would break it apart.
+	altEscaper = strings.NewReplacer(`\`, `\\`, `[`, `\[`, `]`, `\]`, "`", "\\`", `<`, `\<`, "\r\n", " ", "\n", " ", "\r", " ")
+	// knownExtensions are the endings cut from a sender's file name. Any other text after a dot belongs to the name.
+	knownExtensions = map[string]bool{".png": true, ".jpg": true, ".jpeg": true, ".jpe": true, ".jfif": true, ".gif": true, ".webp": true, ".svg": true}
+	// reservedName matches the file names Windows keeps for its devices, with any extension.
+	reservedName = regexp.MustCompile(`^(con|prn|aux|nul|com[1-9]|lpt[1-9])$`)
 )
 
 // Attach writes data as an image in the images folder of the ticket. name is what the sender calls the file: it gives
@@ -41,7 +46,7 @@ func (s *Service) Attach(code, name string, data []byte) (api.Image, error) {
 		subject = "the file"
 	}
 	if len(data) > MaxImage {
-		return out, fail.New(fail.Validation, subject+" is over 10 MB", "an image can be up to 10 MB")
+		return out, tooLarge(subject)
 	}
 	ext := imageExtension(data)
 	if ext == "" {
@@ -52,12 +57,18 @@ func (s *Service) Attach(code, name string, data []byte) (api.Image, error) {
 		if err != nil {
 			return err
 		}
-		alt := strings.TrimSuffix(name, filepath.Ext(name))
+		alt := name
+		if e := filepath.Ext(name); knownExtensions[strings.ToLower(e)] {
+			alt = strings.TrimSuffix(name, e)
+		}
 		base := store.Slug(alt)
 		// The slug of a name with nothing usable in it is a fixed word, which a file may really be called.
 		if !usableName.MatchString(strings.ToLower(alt)) {
 			base = "image-" + s.Now().Format("20060102-150405")
 			alt = base
+		}
+		if reservedName.MatchString(base) {
+			base = "image-" + base
 		}
 		dir := filepath.Join(filepath.Dir(s.abs(t.Path)), "images")
 		if err := os.MkdirAll(dir, 0o755); err != nil {
@@ -81,6 +92,37 @@ func (s *Service) Attach(code, name string, data []byte) (api.Image, error) {
 		return nil
 	})
 	return out, err
+}
+
+// ReadImage reads the image file at path for Attach. It refuses what is no regular file, and a file over the limit
+// from its size, so that neither is read.
+func ReadImage(path string) ([]byte, error) {
+	info, err := os.Stat(path)
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil, fail.New(fail.NotFound, "no file "+path, "")
+	}
+	if err != nil {
+		return nil, err
+	}
+	// A device or a pipe reports no size and may never end.
+	if !info.Mode().IsRegular() {
+		return nil, fail.New(fail.Validation, path+" is not a file", "name an image file")
+	}
+	if info.Size() > MaxImage {
+		return nil, tooLarge(filepath.Base(path))
+	}
+	f, err := os.Open(path)
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+	// The file may have grown since its size was read. One byte over the limit is enough for Attach to refuse it.
+	return io.ReadAll(io.LimitReader(f, MaxImage+1))
+}
+
+// tooLarge is the refusal of a file over MaxImage.
+func tooLarge(subject string) error {
+	return fail.New(fail.Validation, subject+" is over 10 MB", "an image can be up to 10 MB")
 }
 
 // RemoveImage removes one image of the ticket, and the images folder when that was the last file in it. It refuses an
@@ -152,6 +194,8 @@ func imageExtension(data []byte) string {
 // isSVG reports whether data is an XML document whose first element is svg. DetectContentType does not know SVG.
 func isSVG(data []byte) bool {
 	d := xml.NewDecoder(bytes.NewReader(bytes.TrimPrefix(data, []byte("\ufeff"))))
+	// A strict decoder fails on an entity a doctype declares, which older drawing programs use. Loose, it keeps the text.
+	d.Strict = false
 	// Only the tags up to the first element are read, which are ASCII in the other encodings a drawing program declares.
 	d.CharsetReader = func(_ string, r io.Reader) (io.Reader, error) { return r, nil }
 	for {
