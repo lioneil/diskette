@@ -107,9 +107,17 @@ describe('useTicketsView', () => {
     expect(one.count.value).toBe('1 of 1 ticket');
   });
 
-  it('offers the six menus with the hidden columns while Show archived is on', async () => {
+  it('offers the seven menus with the hidden columns while Show archived is on', async () => {
     const view = await load();
-    expect(view.menus.value.map((m) => m.key)).toEqual(['type', 'priority', 'assignee', 'label', 'sprint', 'column']);
+    expect(view.menus.value.map((m) => m.key)).toEqual([
+      'type',
+      'priority',
+      'assignee',
+      'label',
+      'due',
+      'sprint',
+      'column',
+    ]);
     const labels = () => view.menus.value.find((m) => m.key === 'column').options.map((o) => o.value);
     expect(labels()).toEqual(['backlog', 'todo', 'in-progress', 'done']);
     view.pickExtra('archived');
@@ -185,7 +193,7 @@ describe('useTicketsView', () => {
     view.pickExtra('archived');
     await nextTick();
     expect(JSON.parse(localStorage.getItem('diskette.tickets.view'))).toEqual({
-      filters: { type: ['bug'], priority: [], assignee: [], label: [], sprint: [], column: [], epic: [] },
+      filters: { type: ['bug'], priority: [], assignee: [], label: [], due: [], sprint: [], column: [], epic: [] },
       sortBy: [{ key: 'points', order: 'desc' }],
       archived: true,
       itemsPerPage: 50,
@@ -411,7 +419,7 @@ describe('useTicketsView with sprints off', () => {
 
   it('leaves the Sprint menu and sort row out while sprints are off', async () => {
     const off = await load(undefined, [A1, A2, A3], false);
-    expect(off.menus.value.map((m) => m.key)).toEqual(['type', 'priority', 'assignee', 'label', 'column']);
+    expect(off.menus.value.map((m) => m.key)).toEqual(['type', 'priority', 'assignee', 'label', 'due', 'column']);
     expect(sortKeys(off)).not.toContain('sprint');
     const on = await load(undefined, [A1, A2, A3], true);
     expect(on.menus.value.map((m) => m.key)).toContain('sprint');

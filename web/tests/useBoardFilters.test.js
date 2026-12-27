@@ -29,7 +29,7 @@ describe('useBoardFilters menus', () => {
       { sprints: false, columns: [{ name: 'todo' }] },
       null,
     ]) {
-      expect(keys(await load(meta))).toEqual(['type', 'priority', 'assignee', 'label']);
+      expect(keys(await load(meta))).toEqual(['type', 'priority', 'assignee', 'label', 'due']);
     }
   });
 

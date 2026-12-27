@@ -396,7 +396,7 @@ describe('TicketsMainWindow', () => {
       it('draws the Epic menu after Column', async () => {
         tickets.state = 'ready';
         await mount({ list: [epic, child, loose], sprints: false });
-        expect(buttonTexts()).toEqual(['Type', 'Priority', 'Assignee', 'Label', 'Column', 'Epic']);
+        expect(buttonTexts()).toEqual(['Type', 'Priority', 'Assignee', 'Label', 'Due', 'Column', 'Epic']);
       });
 
       it('disables the Epic button while no ticket is listed', async () => {

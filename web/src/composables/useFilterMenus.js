@@ -1,4 +1,5 @@
 import { useBoard } from '@/composables/useBoard.js';
+import { useDueDate } from '@/composables/useDueDate.js';
 import { useFormat } from '@/composables/useFormat.js';
 import { useTicketView } from '@/composables/useTicketView.js';
 
@@ -17,16 +18,17 @@ const byName = (a, b) => a.localeCompare(b);
  *   buildMenus: (
  *     tickets: object[],
  *     filters: Record<string, string[]>,
- *     keys: ('type' | 'priority' | 'assignee' | 'label' | 'sprint' | 'column')[],
+ *     keys: ('type' | 'priority' | 'assignee' | 'label' | 'due' | 'sprint' | 'column')[],
  *     options?: { columns?: string[] },
  *   ) => FilterMenu[],
  * }} The function that gives one menu per key, in the order of the keys. Each menu offers the values the tickets
- *   have plus any chosen earlier that no ticket has any more; the Column menu offers the given columns, then any
- *   chosen column that is not among them.
+ *   have plus any chosen earlier that no ticket has any more; the Due menu offers Overdue, those dates in date order
+ *   and No due date; the Column menu offers the given columns, then any chosen column that is not among them.
  */
 export const useFilterMenus = () => {
-  const { NONE, PRIORITY_RANK, menuValues } = useTicketView();
-  const { cap } = useFormat();
+  const { NONE, OVERDUE, PRIORITY_RANK, menuValues } = useTicketView();
+  const { cap, formatDay } = useFormat();
+  const { isDay } = useDueDate();
   const { columnTitle } = useBoard();
 
   const buildMenus = (tickets, filters, keys, options = {}) => {
@@ -69,6 +71,19 @@ export const useFilterMenus = () => {
         options: values('label', (t) => t.labels ?? [])
           .sort(byName)
           .map((v) => ({ value: v, label: v })),
+      }),
+      due: () => ({
+        key: 'due',
+        label: 'Due',
+        options: [
+          { value: OVERDUE, label: 'Overdue' },
+          // A value typed by hand that is not a day is left out, as the list query takes only days.
+          ...values('due', (t) => [t.due])
+            .filter(isDay)
+            .sort(byName)
+            .map((v) => ({ value: v, label: formatDay(v) })),
+          { value: NONE, label: 'No due date', pinned: true },
+        ],
       }),
       sprint: () => ({
         key: 'sprint',

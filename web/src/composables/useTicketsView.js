@@ -3,6 +3,7 @@ import { listTickets } from '@/api/tickets.js';
 import { PREFERENCES } from '@/preferences.js';
 import { useBoard } from '@/composables/useBoard.js';
 import { useDebounce } from '@/composables/useDebounce.js';
+import { useDueDate } from '@/composables/useDueDate.js';
 import { useFilterMenus } from '@/composables/useFilterMenus.js';
 import { useLiveUpdates } from '@/composables/useLiveUpdates.js';
 import { useSprintsSetting } from '@/composables/useSprintsSetting.js';
@@ -11,6 +12,7 @@ import { useTicketView } from '@/composables/useTicketView.js';
 
 const { PRIORITY_RANK, compareCodes, matchesFilters } = useTicketView();
 const { matchesText } = useTicketMatch();
+const { isOverdue } = useDueDate();
 
 const STORAGE_KEY = PREFERENCES.ticketsView;
 
@@ -22,11 +24,12 @@ const SORT_FIELDS = [
   { key: 'priority', label: 'Priority' },
   { key: 'assignee', label: 'Assignee' },
   { key: 'sprint', label: 'Sprint' },
+  { key: 'due', label: 'Due' },
   { key: 'points', label: 'Points' },
   { key: 'updated', label: 'Updated' },
 ];
-/** @type {('type' | 'priority' | 'assignee' | 'label' | 'sprint' | 'column')[]} */
-const MENU_KEYS = ['type', 'priority', 'assignee', 'label', 'sprint', 'column'];
+/** @type {('type' | 'priority' | 'assignee' | 'label' | 'due' | 'sprint' | 'column')[]} */
+const MENU_KEYS = ['type', 'priority', 'assignee', 'label', 'due', 'sprint', 'column'];
 // Every filter the page keeps: the menus' and the Epic menu's, which the toolbar draws apart from its menus.
 const FILTER_KEYS = [...MENU_KEYS, 'epic'];
 /** @type {{ key: string, order: 'asc' | 'desc' }[]} */
@@ -36,7 +39,16 @@ const DEFAULT_SORT = [{ key: 'updated', order: 'desc' }];
 const ITEMS_PER_PAGE_OPTIONS = [25, 50, 100];
 
 const text = ref('');
-const filters = reactive({ type: [], priority: [], assignee: [], label: [], sprint: [], column: [], epic: [] });
+const filters = reactive({
+  type: [],
+  priority: [],
+  assignee: [],
+  label: [],
+  due: [],
+  sprint: [],
+  column: [],
+  epic: [],
+});
 const sortBy = ref(structuredClone(DEFAULT_SORT));
 const itemsPerPage = ref(50);
 const archived = ref(false);
@@ -158,7 +170,7 @@ const clearAll = () => {
 
 const rows = computed(() => {
   const query = text.value.trim().toLowerCase();
-  return source.value.filter((t) => matchesText(t, query) && matchesFilters(t, filters));
+  return source.value.filter((t) => matchesText(t, query) && matchesFilters(t, filters, isOverdue));
 });
 const listed = computed(() => source.value.length);
 
@@ -271,7 +283,7 @@ const wire = () => {
  *
  * @returns {{
  *   text: import('vue').Ref<string>,
- *   filters: { type: string[], priority: string[], assignee: string[], label: string[], sprint: string[], column: string[], epic: string[] },
+ *   filters: { type: string[], priority: string[], assignee: string[], label: string[], due: string[], sprint: string[], column: string[], epic: string[] },
  *   sortBy: import('vue').Ref<{ key: string, order: 'asc' | 'desc' }[]>,
  *   itemsPerPage: import('vue').Ref<number>,
  *   itemsPerPageOptions: number[],
@@ -295,7 +307,7 @@ const wire = () => {
  *   extraItems: import('vue').ComputedRef<object[]>,
  *   pickExtra: (key: string) => void,
  * }} The search text, the values chosen in each menu, the sort, the page size, the page sizes on offer (25, 50 or 100),
- *   the switch, the menus (six, or five while sprints are off), whether any menu narrows the list, the calls that empty
+ *   the switch, the menus (seven, or six while sprints are off), whether any menu narrows the list, the calls that empty
  *   them, the tickets that pass, the sentence that counts them, whether any ticket is listed, the archived fetch's
  *   error, whether that fetch is running, whether the switch is on and the first archived list has not answered,
  *   whether the Tickets page is on screen (the page sets it), the retry of the fetch, the comparisons for the table's

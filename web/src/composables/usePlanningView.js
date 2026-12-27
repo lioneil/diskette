@@ -18,7 +18,7 @@ const FIELDS = [
   { key: 'code', label: 'Code', natural: 'asc' },
   { key: 'updated', label: 'Last update', natural: 'desc' },
 ];
-const DEFAULT_FILTERS = { type: [], priority: [], assignee: [], label: [], column: [], epic: [] };
+const DEFAULT_FILTERS = { type: [], priority: [], assignee: [], label: [], due: [], column: [], epic: [] };
 /** @type {{ field: string, direction: 'asc' | 'desc', doneLast: boolean }} */
 const DEFAULT_SORT = { field: 'planning', direction: 'asc', doneLast: true };
 
@@ -147,7 +147,7 @@ const wire = () => {
  * that orders its rows.
  *
  * @returns {{
- *   filters: { type: string[], priority: string[], assignee: string[], label: string[], column: string[], epic: string[] },
+ *   filters: { type: string[], priority: string[], assignee: string[], label: string[], due: string[], column: string[], epic: string[] },
  *   sort: { field: string, direction: 'asc' | 'desc', doneLast: boolean },
  *   menus: import('vue').ComputedRef<{ key: string, label: string, options: { value: string, label: string, prio?: string, handle?: string, nobody?: boolean, type?: string, pinned?: boolean }[], noDataText?: string, searchable?: boolean, searchAriaLabel?: string }[]>,
  *   anyMenuFilter: import('vue').ComputedRef<boolean>,
@@ -183,7 +183,7 @@ export const usePlanningView = () => {
     return buildMenus(
       tickets.value.filter((t) => t.type !== 'epic'),
       filters,
-      ['type', 'priority', 'assignee', 'label', 'column'],
+      ['type', 'priority', 'assignee', 'label', 'due', 'column'],
       { columns: names },
     );
   });

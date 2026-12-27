@@ -1,5 +1,6 @@
 import { computed, ref } from 'vue';
 import { useBoard } from '@/composables/useBoard.js';
+import { useDueDate } from '@/composables/useDueDate.js';
 import { usePlanningGroups } from '@/composables/usePlanningGroups.js';
 import { useTicketMatch } from '@/composables/useTicketMatch.js';
 import { usePlanningView } from '@/composables/usePlanningView.js';
@@ -36,6 +37,7 @@ export const usePlanningFilter = () => {
   const { tickets, columns } = useBoard();
   const { matchesText } = useTicketMatch();
   const { matchesFilters } = useTicketView();
+  const { isOverdue } = useDueDate();
   const { filters, sort, anyMenuFilter, orderRows } = usePlanningView();
 
   const resolved = computed(() => new Set(columns.value.filter((c) => c.resolved).map((c) => c.name)));
@@ -45,7 +47,7 @@ export const usePlanningFilter = () => {
   const viewRowsFor = (group) => orderRows(rowsFor(group), isResolved);
 
   const shownRowsFor = (group) =>
-    viewRowsFor(group).filter((t) => matchesText(t, query.value) && matchesFilters(t, filters));
+    viewRowsFor(group).filter((t) => matchesText(t, query.value) && matchesFilters(t, filters, isOverdue));
 
   const matchText = (group) =>
     rowsFor(group).length ? `${shownRowsFor(group).length} of ${rowsFor(group).length} match` : '';
