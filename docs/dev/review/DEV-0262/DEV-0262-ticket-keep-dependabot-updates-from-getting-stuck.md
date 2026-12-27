@@ -35,8 +35,8 @@ The weekly minor and patch updates arrive as one pull request for the web packag
 ### Done when
 
 - [ ] The next weekly run opens at most one minor and patch pull request for the web packages and one for the Go modules, and each merges by itself when its checks pass and it is up to date.
-- [ ] A run of the new workflow started by hand lists the open Dependabot pull requests older than two days in one issue, each with what it waits for.
-- [ ] A second run edits that issue and opens no other, and a run with nothing to list closes it.
+- [x] A run of the new workflow started by hand lists the open Dependabot pull requests older than two days in one issue, each with what it waits for.
+- [x] A second run edits that issue and opens no other, and a run with nothing to list closes it.
 - [x] `docs/wiki/work/dependabot.md` and `README.md` describe the groups, the up-to-date rule, the issue and the way to bring an update up to date.
 
 ### Amendments
@@ -50,3 +50,4 @@ The weekly minor and patch updates arrive as one pull request for the web packag
 - 2026-12-26, design: Done when 1 is proven by the first Dependabot run after the merge.
 - 2026-12-26, review: Done when 2 and 3 are proven by runs started by hand after the merge, because GitHub starts a workflow by hand only when it is on `main`. The script was run locally first, with its writes to GitHub intercepted: it opened, edited, commented on and closed the issue as described.
 - 2026-12-26, first run: Dependabot opened one npm pull request with 17 minor and patch updates (#203) and a separate one for TypeScript 7 (#204). #203 failed the type check, because `vue-tsc` 3.4 misreads a model declared with `default: undefined`, so `ControlSelection.vue` leaves that default out. #204 fails because `vue-tsc` 3.4.4 cannot load TypeScript 7, so the npm entry ignores TypeScript 7 and later.
+- 2026-12-27, runs by hand: the first run opened issue #214 with #197 and its two reasons, behind `main` and auto-merge off (run 52065954178). The second updated the same issue (run 52066069506). #197 was then closed in favor of DEV-0293, and the third run closed the issue (run 52066173319). Done when 1 still waits for the next weekly Dependabot run.
