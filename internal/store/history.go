@@ -98,11 +98,9 @@ func readHistoryEntry(path string) (HistoryEntry, error) {
 		Changes  map[string]any `yaml:"changes"`
 		Document string         `yaml:"document"`
 	}
-	if err := yaml.Unmarshal(data, &raw); err != nil {
-		return HistoryEntry{}, err
-	}
-	if raw.At.IsZero() || raw.Action == "" {
-		return HistoryEntry{}, errors.New("an entry needs at and action")
+	// The reason YAML gives names Go types and spans lines, so it is left out of the warning.
+	if err := yaml.Unmarshal(data, &raw); err != nil || raw.At.IsZero() || raw.Action == "" {
+		return HistoryEntry{}, errors.New("not a history entry")
 	}
 	e := HistoryEntry{At: raw.At, By: raw.By, Via: raw.Via, Action: raw.Action, Document: raw.Document}
 	if raw.State != nil {
