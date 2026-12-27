@@ -58,7 +58,7 @@ A person who writes a ticket's description or a comment on the board can paste, 
 - AC-14: When a text with a Markdown image is opened, the editor shall open on the Visual tab and save the image's Markdown unchanged. (US-2)
 - AC-15: When an image is selected by a click or an arrow key, the editor shall show Image description under the image, with Save inside the field, and Remove image over the image's top right corner. (US-3, US-4)
 - AC-16: When the user types in Image description, the image's alternative text shall change with it. (US-3)
-- AC-17: The alternative text of a new image shall be its file name without an image extension. (US-3)
+- AC-17: A new image shall have no alternative text until the user writes one, whichever way it is attached. (US-3)
 - AC-18: When the user presses Save or Enter in Image description, the field shall close and the cursor shall return to the text, with the edit still open. (US-3)
 - AC-39: When the user presses Escape in Image description, the old description shall return, the field shall close and the edit shall stay open. (US-3)
 - AC-40: The board shall show an image's description centered under it, in the editor and in the saved description and comments. (US-2, US-3)
@@ -163,3 +163,4 @@ The reasons shown are "Use a PNG, JPEG, GIF, WebP or SVG image.", "An image can 
 - 2026-12-27, user review: AC-15 changed: the field moves from between the text and the buttons to under its image, with Save as an icon inside it, and Remove image becomes an icon over the image.
 - 2026-12-27, user review: AC-18 changed from "Enter or Escape" to "Save or Enter", and AC-39 added: with a Save button, Escape puts the old description back.
 - 2026-12-27, user review: AC-40 to AC-43 added. The description shows under the image, in the editor and after saving. Wiki pages and documents keep their images without it.
+- 2026-12-27, user review: AC-17 changed from "shall be its file name without an image extension" to "no alternative text until the user writes one". A file name says nothing about the picture, and the board now shows the words under the image.

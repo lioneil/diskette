@@ -207,6 +207,7 @@ This phase gives agents and scripts the whole feature: a file goes in the ticket
 - [ ] **Step 1:** Draw each image of the Visual tab with its description, its field and Remove image, as the mockup `progress/mockup/amend.html` shows.
 - [ ] **Step 2:** Show the description under the images of the saved description and comments.
 - [ ] **Step 3:** Check in Chrome at 1440 and 390 px in every theme, and commit: `feat: show an image's description under it`.
+- [ ] **Step 4:** Attach a new image with an empty description, on the board, the CLI, MCP and the API, and commit: `feat: leave a new image without a description`.
 
 ### Testing
 
