@@ -27,7 +27,7 @@
 - Modify: `internal/domain/service.go`: `Refresh` and `mutate`, and a `Via` field on `Service`.
 - Modify: `internal/domain/reindex.go`, `internal/domain/doctor.go`: they hold the lock without `mutate`, so each drains the table itself.
 - Modify: `internal/domain/docs.go`: `Doc` and `WriteDoc` record a new document, and `docSlot` refuses the kind `history`.
-- Modify: `internal/domain/renumber.go`: the old code goes into the renumbered ticket's entry. The files named after the old code are renamed by the existing walk.
+- Modify: `internal/domain/renumber.go`: the old and the new code go into the renumbered ticket's entry, as `code: {from, to}` under `changes`. The files named after the old code are renamed by the existing walk.
 - Modify: `internal/cli/root.go` `service`, `internal/httpserver/server.go`, `internal/httpserver/mcp.go` `As`, and the CLI's `mcp` command: each sets `Via`.
 - Modify: `internal/store/git.go`: whether git has a file as it is on disk, beside `OnlyIgnored`.
 - Modify: `docs/wiki/guide/ticket-files.md`: the folder tree, the File names table, a History section, the document kinds and Editing by hand.

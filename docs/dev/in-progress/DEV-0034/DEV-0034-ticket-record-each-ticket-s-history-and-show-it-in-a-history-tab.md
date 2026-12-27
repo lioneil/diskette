@@ -68,7 +68,7 @@ Unchanged: a refused write records nothing.
 
 #### Empty, loading and error states
 
-An entry that cannot be written fails the change with the reason, so the history never misses a change that was saved.
+An entry that cannot be written fails the command with the reason. The change stays in the ticket's file, and the next command records it with no author, so the history never misses a change that was saved.
 
 #### Live updates
 
@@ -99,4 +99,4 @@ The Ticket files page of the wiki guide describes the history files.
 - Source: the user, who on 2026-12-26 described it as edit and move history like Jira's.
 - Design: N/A, nothing is drawn.
 - Related: DEV-0287, DEV-0282 (git conflicts in tickets), DEV-0016, DEV-0010, DEV-0003
-- For the spec: the file names, the entry's fields, and how a change of the description's text is stored.
+- Decided by the user on 2026-12-28: one file per change in the ticket's `history/` folder, and a description edit records the names of the changed sections.
