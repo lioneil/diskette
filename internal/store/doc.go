@@ -137,6 +137,9 @@ func (d *Doc) find(key string) int {
 	return -1
 }
 
+// Partial reports whether the frontmatter could not be read in full, as while a merge conflict is in it.
+func (d *Doc) Partial() bool { return d.partial }
+
 // Get returns a scalar field's value, or "" when the field is missing, null or not a scalar.
 func (d *Doc) Get(key string) string {
 	i := d.find(key)
