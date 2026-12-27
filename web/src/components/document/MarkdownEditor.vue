@@ -70,6 +70,7 @@ const {
   isSaveOff,
   isOffered,
   isSending,
+  images: shownImages,
   failure,
   onPaste,
   onDragover,
@@ -161,7 +162,7 @@ defineExpose({ focus, text, isChanged, fill, keepImages });
       />
     </Block>
     <MarkdownEditorSending v-if="isOffered" />
-    <MarkdownEditorImage />
+    <MarkdownEditorImage v-for="image in shownImages" :key="image.key" :image="image" />
     <slot :is-sending="isSending" name="notice" />
     <Banner
       v-if="failure"
@@ -330,13 +331,30 @@ defineExpose({ focus, text, isChanged, fill, keepImages });
   color: var(--text-dim);
   pointer-events: none;
 }
-/* An image reads as in the rendered Markdown. ProseMirror also adds an img of its own to place the cursor, which has
-   no source. */
+/* An image reads as in the rendered Markdown, with its description under it. The element for the description comes
+   first in the markup, so the column is reversed. ProseMirror also adds an img of its own to place the cursor, which
+   has no source. */
+.markdown-editor-visual :deep(.markdown-editor-figure) {
+  display: inline-flex;
+  flex-direction: column-reverse;
+  max-width: 100%;
+  margin: 6px 0 8px;
+  vertical-align: top;
+}
+.markdown-editor-visual :deep(.markdown-editor-figure-frame) {
+  position: relative;
+  align-self: flex-start;
+  max-width: 100%;
+}
 .markdown-editor-visual :deep(img[data-source]) {
+  display: block;
   max-width: 100%;
   height: auto;
   border-radius: var(--radius-sm);
   cursor: pointer;
+}
+.markdown-editor-visual :deep(.markdown-editor-prose[contenteditable='false'] img[data-source]) {
+  cursor: auto;
 }
 .markdown-editor-visual :deep(img[data-selected]) {
   outline: 2px solid var(--accent);

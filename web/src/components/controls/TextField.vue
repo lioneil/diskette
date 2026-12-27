@@ -16,7 +16,8 @@ import { makeControlProps } from '@/props/makeControlProps.js';
 /**
  * A labelled single-line field. Enter emits commit and Escape emits cancel, both with the default prevented so
  * the drawer's own Escape handling leaves the drawer open. The class and style go to the root, and other attributes
- * go to the input. The append slot puts content beside the box, level with the input.
+ * go to the input. The append slot puts content beside the box, level with the input, and the append-inner slot puts
+ * it inside the box, at its end.
  */
 const props = defineProps({
   ...makeControlProps(),
@@ -79,6 +80,7 @@ const { describedBy, showsHint } = useDescribedBy({ hintId, hasHint, errorId, is
         @keydown.enter="onEnter"
         @keydown.esc="onEscape"
       />
+      <template v-if="$slots['append-inner']" #append><slot name="append-inner" /></template>
     </ControlField>
     <Block v-if="$slots.append" class="text-field-append"><slot name="append" /></Block>
     <ControlDetails

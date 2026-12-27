@@ -1,3 +1,4 @@
+import { shallowReactive } from 'vue';
 import { Editor, Extension, Mark, Node } from '@tiptap/core';
 import StarterKit from '@tiptap/starter-kit';
 import Bold from '@tiptap/extension-bold';
@@ -97,8 +98,10 @@ const imageMarkdown = (/** @type {import('@tiptap/pm/model').Attrs} */ { src, al
 
 // An image in a line of text: an atom that saves back as it was written. The img it draws takes its URL from resolve
 // and keeps the source as written in data-source. Only such an img is read back, so copy and paste within the editor
-// keeps an image while one of a pasted web page stays out of the text.
-const imageNode = (resolve) => {
+// keeps an image while one of a pasted web page stays out of the text. In a mounted editor each image is added to
+// mounted while it is drawn, with the elements its owner draws the description and the Remove button in.
+const imageNode = (resolve, mounted) => {
+  let count = 0;
   // The attributes of the img that shows the node. An img with an empty src would load the page itself, so a source
   // that is not loaded leaves it out.
   const shownImage = (/** @type {import('@tiptap/pm/model').Attrs} */ { src, alt, title }) => ({
@@ -124,18 +127,64 @@ const imageNode = (resolve) => {
     }),
     parseHTML: () => [{ tag: 'img[data-source]' }],
     renderHTML: ({ node }) => ['img', shownImage(node.attrs)],
-    // The img says it is selected with an attribute, since the editor's scoped styles name only their own classes.
+    // The img says it is selected with an attribute, since the editor's scoped styles name only their own classes. The
+    // view is updated in place, so a field drawn in it keeps the focus and the caret while the description changes.
     addNodeView:
       () =>
-      ({ node }) => {
-        const dom = document.createElement('img');
-        for (const [name, value] of Object.entries(shownImage(node.attrs))) {
-          if (value !== null) dom.setAttribute(name, value);
-        }
+      ({ node, getPos }) => {
+        const dom = document.createElement('span');
+        dom.className = 'markdown-editor-figure';
+        dom.dataset.component = 'MarkdownEditorImage';
+        // The element under the image comes first and the style draws it last, so Tab reaches the field before the
+        // button over the image.
+        const below = dom.appendChild(document.createElement('span'));
+        const frame = dom.appendChild(document.createElement('span'));
+        frame.className = 'markdown-editor-figure-frame';
+        frame.dataset.imageFrame = '';
+        const img = frame.appendChild(document.createElement('img'));
+        const corner = frame.appendChild(document.createElement('span'));
+        const image = shallowReactive({
+          key: ++count,
+          dom,
+          below,
+          corner,
+          getPos,
+          alt: '',
+          opened: '',
+          isSelected: false,
+        });
+        const show = (/** @type {import('@tiptap/pm/model').Attrs} */ attrs) => {
+          for (const [name, value] of Object.entries(shownImage(attrs))) {
+            if (value === null) img.removeAttribute(name);
+            else img.setAttribute(name, value);
+          }
+          image.alt = attrs.alt;
+        };
+        show(node.attrs);
+        mounted?.add(image);
         return {
           dom,
-          selectNode: () => dom.setAttribute('data-selected', ''),
-          deselectNode: () => dom.removeAttribute('data-selected'),
+          update: (next) => {
+            if (next.type.name !== 'image') return false;
+            show(next.attrs);
+            return true;
+          },
+          selectNode: () => {
+            img.setAttribute('data-selected', '');
+            if (!image.isSelected) image.opened = image.alt;
+            image.isSelected = true;
+          },
+          deselectNode: () => {
+            img.removeAttribute('data-selected');
+            image.isSelected = false;
+          },
+          // What happens in the owner's elements is not the editor's: typing, pasting and undoing in the field act on
+          // the field.
+          stopEvent: (e) =>
+            below.contains(/** @type {globalThis.Node} */ (e.target)) ||
+            corner.contains(/** @type {globalThis.Node} */ (e.target)),
+          ignoreMutation: (mutation) => mutation.type !== 'selection' || below.contains(mutation.target),
+          destroy: () => mounted?.delete(image),
         };
       },
     parseMarkdown: (token) => ({
@@ -339,9 +388,9 @@ const TrimmedTable = Table.extend({
   },
 });
 
-const extensions = (resolveImage) => [
+const extensions = (resolveImage, images) => [
   ...starterKit(),
-  imageNode(resolveImage),
+  imageNode(resolveImage, images),
   SendingImage,
   TrimmedTable.configure({ View: ScrollingTableView }),
   TableKit.configure({ table: false }),
@@ -357,9 +406,9 @@ const extensions = (resolveImage) => [
 const trimEnd = (text) => text.replace(/\s+$/, '');
 
 // An editor holding the Markdown text, mounted in element, or headless without one. resolveImage turns an image's
-// source into the URL that shows it.
-const createEditor = (text, element = null, resolveImage = (src) => src) => {
-  return new Editor({ element, extensions: extensions(resolveImage), content: text, contentType: 'markdown' });
+// source into the URL that shows it, and images takes the ones the editor draws.
+const createEditor = (text, element = null, resolveImage = (src) => src, images = undefined) => {
+  return new Editor({ element, extensions: extensions(resolveImage, images), content: text, contentType: 'markdown' });
 };
 
 // What the visual editor makes of body: the Markdown it would save if nothing were typed, and whether that differs
@@ -395,11 +444,12 @@ const linkAddress = (typed) => {
  *     text: string,
  *     element?: globalThis.HTMLElement | null,
  *     resolveImage?: (src: string) => string,
+ *     images?: Set<import('@/composables/useMarkdownEditorImage.js').ShownImage>,
  *   ) => import('@tiptap/core').Editor,
  *   fidelity: (body: string) => { serialized: string, isMarkdownNeeded: boolean },
  *   linkAddress: (typed: string) => string | null,
  * }} The function that makes an editor holding the Markdown text, mounted in the element or headless without one and
- *   showing each image from the URL resolveImage gives for its source, the
+ *   showing each image from the URL resolveImage gives for its source and keeping in images the ones it draws, the
  *   function that gives what the visual editor makes of a body (the Markdown it would save if nothing were typed, and
  *   whether that differs from the body once trailing whitespace is trimmed from both, which opens the body on the
  *   Markdown tab), and the function that gives the address to link to for what was typed, or null when it is not a web

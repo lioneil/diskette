@@ -84,12 +84,12 @@ const conflicted = computed(() => session.state.value === 'conflict');
       @keydown.enter.self.prevent="open"
       @keydown.space.self.prevent="open"
     >
-      <Markdown v-if="ticket.body?.trim()" :path="ticket.path" :root="root" :source="ticket.body" />
+      <Markdown v-if="ticket.body?.trim()" :path="ticket.path" :root="root" :source="ticket.body" captions />
       <MarkdownWindow v-else>No description yet. Click to add one.</MarkdownWindow>
       <Block :id="`${id}-hint`" hidden tag="span">Click to edit</Block>
     </Block>
     <template v-else>
-      <Markdown v-if="ticket.body?.trim()" :path="ticket.path" :root="root" :source="ticket.body" />
+      <Markdown v-if="ticket.body?.trim()" :path="ticket.path" :root="root" :source="ticket.body" captions />
       <MarkdownWindow v-else>
         No description. Add one with <code>diskette edit {{ ticket.code }} --body</code>.
       </MarkdownWindow>

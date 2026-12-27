@@ -1,41 +1,28 @@
 <script setup>
-import Flex from '@/components/containers/Flex.vue';
-import Sheet from '@/components/containers/Sheet.vue';
-import Button from '@/components/controls/Button.vue';
-import TextField from '@/components/controls/TextField.vue';
+import MarkdownEditorImageField from '@/components/document/MarkdownEditorImageField.vue';
+import MarkdownEditorImageRemove from '@/components/document/MarkdownEditorImageRemove.vue';
+import MarkdownImageCaption from '@/components/document/MarkdownImageCaption.vue';
 import { useMarkdownEditorImage } from '@/composables/useMarkdownEditorImage.js';
 
-// The selected image's description, between the text and the main buttons, and removing the image.
-const { isDescribing, alt, describe, leave, remove } = useMarkdownEditorImage();
+// What one image of the Visual tab shows with it, drawn into the elements the editor gave the image: its description
+// underneath, or the field that edits it while the image is selected, and the Remove button over its corner.
+defineProps({
+  /** The image. */
+  image: {
+    type: /** @type {import('vue').PropType<import('@/composables/useMarkdownEditorImage.js').ShownImage>} */ (Object),
+    required: true,
+  },
+});
+
+const { isEditable, open } = useMarkdownEditorImage();
 </script>
 
 <template>
-  <Sheet
-    v-if="isDescribing"
-    bg-color="surface-2"
-    border="t"
-    class="markdown-editor-image"
-    data-component="MarkdownEditorImage"
-  >
-    <Flex direction="column" gap="small">
-      <TextField
-        :model-value="alt ?? ''"
-        autocomplete="off"
-        hide-details
-        label="Image description"
-        placeholder="Describe the image"
-        @commit="leave"
-        @update:model-value="describe"
-      />
-      <Flex justify="end">
-        <Button @click="remove">Remove image</Button>
-      </Flex>
-    </Flex>
-  </Sheet>
+  <Teleport :to="image.below">
+    <MarkdownEditorImageField v-if="image.isSelected && isEditable" :alt="image.alt" />
+    <MarkdownImageCaption v-else :clickable="isEditable" :text="image.alt" @click="open(image)" @mousedown.prevent />
+  </Teleport>
+  <Teleport v-if="isEditable" :to="image.corner">
+    <MarkdownEditorImageRemove :image="image" />
+  </Teleport>
 </template>
-
-<style scoped>
-.markdown-editor-image {
-  padding: calc(var(--space-2) + var(--space-0-5));
-}
-</style>

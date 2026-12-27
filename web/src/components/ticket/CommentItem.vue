@@ -42,7 +42,7 @@ const { list, canChange, editedAt, isEditing, open, close } = useCommentItem(pro
         @close="close"
       />
       <template v-else>
-        <Markdown :path="comment.path" :root="root" :source="comment.body" size="small" />
+        <Markdown :path="comment.path" :root="root" :source="comment.body" captions size="small" />
         <CommentActions v-if="canChange" :comment="comment" @delete="list.remove(comment)" @edit="open" />
       </template>
     </Flex>

@@ -33,6 +33,7 @@ const trimEnd = (text) => text.replace(/\s+$/, '');
  *   isSaveOff: import('vue').ComputedRef<boolean>,
  *   isOffered: boolean,
  *   isSending: import('vue').ComputedRef<boolean>,
+ *   images: Set<import('@/composables/useMarkdownEditorImage.js').ShownImage>,
  *   failure: import('vue').Ref<{ title: string, reason: string } | null>,
  *   onPaste: (e: globalThis.ClipboardEvent) => void,
  *   onDragover: (e: globalThis.DragEvent) => void,
@@ -47,9 +48,9 @@ const trimEnd = (text) => text.replace(/\s+$/, '');
  *   keepImages: () => void,
  * }} The open tab ('visual' or 'markdown'), whether the text needs the Markdown tab to keep its fidelity, the Markdown
  *   source and its least height as a CSS length, whether saving is off (also while an image is being sent), whether the
- *   editor takes images, whether one is being sent, the last refused one, the frame's paste and drag handlers, the
- *   keydown handler that runs before the editor sees a key (Ctrl+Enter saves, Escape closes the link box or leaves the
- *   image description, and otherwise cancels), the function that saves unless saving is off, the function that puts the
+ *   editor takes images, whether one is being sent, the images the Visual tab draws, the last refused one, the frame's paste and drag handlers, the
+ *   keydown handler that runs before the editor sees a key (Ctrl+Enter saves, Escape closes the link box or puts back
+ *   the image description, and otherwise cancels), the function that saves unless saving is off, the function that puts the
  *   cursor in the text once the editor has opened (at its start, or where it was when given null), the function that
  *   gives the text, whether it differs from the text the editor was last filled with or an image is being sent, the
  *   function that replaces it, outside the undo history, and the function that keeps the images that the text last
@@ -75,7 +76,7 @@ export const useMarkdownEditor = (props, { area, mount }, onSave, onCancel) => {
 
   const isReadonly = () => props.readonly;
   const link = useMarkdownEditorLink(editor, (href) => linkAddress(href), isReadonly);
-  const image = useMarkdownEditorImage(editor, area, tab, isReadonly);
+  const image = useMarkdownEditorImage(editor, area, isReadonly);
   const images = useMarkdownEditorImages(editor, area, tab, isReadonly, props, {
     focus: (at) => focusText(at),
     read: () => text(),
@@ -125,7 +126,7 @@ export const useMarkdownEditor = (props, { area, mount }, onSave, onCancel) => {
     if (isGone || editor.value || !mount.value) return;
     const kit = useEditorKit();
     linkAddress = kit.linkAddress;
-    const created = kit.createEditor(draft.value, mount.value, resolveImage);
+    const created = kit.createEditor(draft.value, mount.value, resolveImage, image.mounted);
     created.setOptions({
       editorProps: {
         handleClickOn: image.onClickOn,
@@ -150,8 +151,6 @@ export const useMarkdownEditor = (props, { area, mount }, onSave, onCancel) => {
     });
     changed = false;
     editor.value = created;
-    created.on('transaction', image.sync);
-    image.sync();
   };
 
   const destroy = () => {
@@ -159,7 +158,6 @@ export const useMarkdownEditor = (props, { area, mount }, onSave, onCancel) => {
     editor.value = null;
     changed = false;
     link.close(false);
-    image.sync();
   };
 
   const open = async () => {
@@ -212,8 +210,11 @@ export const useMarkdownEditor = (props, { area, mount }, onSave, onCancel) => {
       e.preventDefault();
       e.stopPropagation();
       if (link.isOpen.value) link.close();
-      else if (e.target.closest('[data-component="MarkdownEditorImage"]')) image.leave();
-      else onCancel();
+      else {
+        const figure = e.target.closest('[data-component="MarkdownEditorImage"]');
+        if (figure) image.revert(figure);
+        else onCancel();
+      }
     }
   };
 
@@ -240,6 +241,7 @@ export const useMarkdownEditor = (props, { area, mount }, onSave, onCancel) => {
     isSaveOff,
     isOffered: images.isOffered,
     isSending: images.isSending,
+    images: image.mounted,
     failure: images.failure,
     onPaste: images.onPaste,
     onDragover: images.onDragover,
