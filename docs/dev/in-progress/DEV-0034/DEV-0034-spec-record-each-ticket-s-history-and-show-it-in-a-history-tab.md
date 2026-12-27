@@ -93,8 +93,8 @@ document: spec
 - AC-4: When a command changes several tickets, each changed ticket shall get its own entry, an epic that follows its tickets included. (US-1)
 - AC-5: When a document is added to a ticket, the domain shall write a `document` entry with its kind. (US-1)
 - AC-6: When a change leaves every recorded field as it was, no entry shall be written. (US-1)
-- AC-7: When a ticket is renumbered, its history shall move with it and get a `renumber` entry with the old and the new code. (US-1)
-- AC-8: When an entry cannot be written, the command shall fail with the reason. The ticket's change stays in its file, and the next command records it with no author. (US-1)
+- AC-7: When a ticket is renumbered, its history shall move with it and get a `renumber` entry with the old and the new code. A ticket that leaves a folder it shares with another ticket takes only its own `create` entry. (US-1)
+- AC-8: When an entry cannot be written, the command shall fail with the reason. The ticket's change stays in its file, and the next command records it with no author. A `document` or `renumber` entry is written only by the command that made the change. (US-1)
 
 ### Changes by hand
 
@@ -143,4 +143,8 @@ The parts are in the plan. The board, the API, the CLI's output and MCP's tools 
 
 ## Amendments
 
-None yet.
+- 2026-12-28, implementation: AC-8, the entry of a new document or of a new code that cannot be written is not tried again, because no ticket file says that it is missing.
+- 2026-12-28, implementation: AC-7, two tickets that share a folder also share its `history/`, and an edit entry does not say which of them it belongs to. The ticket that leaves takes the `create` entry with its title, or starts a new history when the titles are the same. The rest stays.
+- 2026-12-28, implementation: AC-9, nothing is recorded for a ticket file in a merge conflict, one whose front matter cannot be read in full, or while two ticket files share a code. It is recorded once the file is fixed.
+- 2026-12-28, implementation: AC-13, what a read or the running board finds waits while git holds `index.lock`, because a checkout can have written a ticket and not yet its history. "The one git has" means the file as it is in git's index, so a staged file counts.
+- 2026-12-28, implementation: AC-12 and AC-14, two clones must not give two different entries one file name. The milliseconds of a first entry come from its values, and an entry dated after the latest one follows it by less than a second, by an amount that comes from the change.

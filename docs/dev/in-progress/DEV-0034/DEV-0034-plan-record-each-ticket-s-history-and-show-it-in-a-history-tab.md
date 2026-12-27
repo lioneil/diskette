@@ -79,7 +79,7 @@ Service.Via string
 func (s *Service) record(by actor) error           // the caller holds the lock and has refreshed
 ```
 
-**The index's part.** For each added, updated or moved ticket, `refresh` inserts a `pending` row in the same transaction, with the row's old values as JSON (the ticket, its body, its links and its column). An existing row is kept, so the oldest values win. A removed ticket's row is deleted.
+**The index's part.** For each added, updated or moved ticket, `refresh` inserts a `pending` row in the same transaction, with the row's old values as JSON (the ticket, its body, its links and its column). An existing row is kept, so the oldest values win. A removed ticket keeps a row until the table is drained, because a refresh that runs while a folder is renamed can miss the ticket once.
 
 **The recorder, for each pending ticket:**
 
@@ -103,7 +103,7 @@ clear the pending row once its entries are written
 
 - `replay` starts with the first `create` entry's state and applies each later entry's `to` values. `body` is applied section by section.
 - `difference` compares field by field. A list compares in order. `action` is `move` when only `column` differs, `renumber` when the code changed, else `edit`.
-- The time of a new entry is now, or one millisecond after the ticket's latest entry when that is later.
+- The time of a new entry is now. When that is not after the ticket's latest entry, it follows that entry by 1 ms plus an amount under a second that comes from the change.
 - A section starts at a heading of level 1 to 3 outside fenced code, and is named by the heading's text. Text before the first heading has an empty name, and sections with one name count as one. The fingerprint is the first 8 hex digits of the SHA-256 of the section's text, with line endings and trailing space evened out, and each relative link reduced to its file name.
 - `create` is written with no values left out by guess: an empty field is left out of `state`, and reads as empty.
 
