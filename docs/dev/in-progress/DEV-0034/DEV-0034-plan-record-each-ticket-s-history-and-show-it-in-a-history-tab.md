@@ -139,7 +139,7 @@ The User Testing Guide's steps, and the same changes through MCP and in two clon
 
 ## User Testing Guide
 
-*Rehearsed 2026-12-28: driven once, 3 steps corrected and re-driven.*
+*Rehearsed 2026-12-28: driven once, 1 step corrected and re-driven.*
 
 *Needs you: Setup step 2 (start the board).*
 
@@ -162,6 +162,7 @@ The User Testing Guide's steps, and the same changes through MCP and in two clon
 
    ```
    cd /tmp/claude-1000/s/804230398688/scratchpad/history/project
+   export XDG_CONFIG_HOME=/tmp/claude-1000/s/804230398688/scratchpad/history/config
    ```
 
 ### Walkthrough *(covers VP-1, VP-2, VP-4)*
@@ -169,20 +170,68 @@ The User Testing Guide's steps, and the same changes through MCP and in two clon
 1. On the board, drag `INK-0001` to In progress. Read its history, and expect a `create` entry from the setup, with `via: cli`, and a `move` entry with `by: ada` and `via: web`:
 
    ```
-   tail -n +1 docs/dev/*/INK-0001/history/*
+   tail -n +1 .diskette/history/INK-0001/*
    ```
 
 2. Open `INK-0001` on the board, set the priority to High and change its description. Run the same command, and expect an `edit` entry for each save, with the old and the new priority and the name of the section.
 3. Drag `INK-0003` to another place in the same lane. List its history, and expect only the one file from the setup:
 
    ```
-   ls docs/dev/*/INK-0003/history
+   ls .diskette/history/INK-0003
    ```
 
 4. Keep the board open in the browser. Open the file of `INK-0004` in your editor, change its title and save. Wait two seconds, then expect the `create` entry and one `edit` entry with no `by` and no `via`:
 
    ```
-   tail -n +1 docs/dev/*/INK-0004/history/*
+   tail -n +1 .diskette/history/INK-0004/*
+   ```
+
+### Two clones *(covers VP-3)*
+
+5. Commit what you have, and make a second clone:
+
+   ```
+   git add -A
+   git commit -m "Try the history"
+   git clone -q . ../clone
+   cd ../clone
+   git config --local user.name "Ada Lovelace"
+   git config --local user.email "ada@example.com"
+   /tmp/claude-1000/s/804230398688/scratchpad/history/diskette whoami ada
+   ```
+
+6. In the clone, move `INK-0003` to another column and commit:
+
+   ```
+   /tmp/claude-1000/s/804230398688/scratchpad/history/diskette move INK-0003 todo
+   git add -A
+   git commit -m "Move INK-0003"
+   ```
+
+7. In the first project, change the priority of the same ticket, commit, and merge the clone. Expect a `CONFLICT` in the ticket's file only, and none in `.diskette/history/`. Both clones set the ticket's `updated` time, which git cannot merge:
+
+   ```
+   cd ../project
+   /tmp/claude-1000/s/804230398688/scratchpad/history/diskette edit INK-0003 --priority Low
+   git add -A
+   git commit -m "Lower the priority of INK-0003"
+   git pull --no-rebase --no-edit ../clone
+   ```
+
+8. Keep the first of the two `updated` lines, and finish the merge:
+
+   ```
+   sed -i '/^<<<<<<< /d; /^=======$/,/^>>>>>>> /d' docs/dev/todo/INK-0003/INK-0003-ticket-*.md
+   git add -A
+   git commit --no-edit
+   ```
+
+9. Read the history of the merged ticket. Expect a `create`, a `move` and an `edit` entry, and no output from `git status`:
+
+   ```
+   /tmp/claude-1000/s/804230398688/scratchpad/history/diskette list
+   tail -n +1 .diskette/history/INK-0003/*
+   git status --short
    ```
 
 ### Cleanup
@@ -192,5 +241,5 @@ The User Testing Guide's steps, and the same changes through MCP and in two clon
 
    ```
    cd /tmp/claude-1000/s/804230398688/scratchpad/history
-   rm -r project config diskette
+   rm -r project clone config diskette
    ```
