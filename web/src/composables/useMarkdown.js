@@ -191,14 +191,13 @@ export const useMarkdown = (props, host) => {
 
   // Runs after the headings are named, so a description is no part of an anchor.
   const captionImages = (el) => {
-    for (const img of el.querySelectorAll('img[alt]')) {
-      const text = img.getAttribute('alt').trim();
-      if (!text) continue;
+    for (const img of el.querySelectorAll('img')) {
+      const text = (img.getAttribute('alt') ?? '').trim();
       const figure = document.createElement('span');
       figure.className = 'markdown-figure';
       img.replaceWith(figure);
       figure.append(img);
-      render(h(MarkdownImageCaption, { text }), figure);
+      if (text) render(h(MarkdownImageCaption, { text }), figure);
       figures.push(figure);
     }
   };

@@ -335,15 +335,17 @@ defineExpose({ focus, text, isChanged, fill, keepImages });
    first in the markup, so the column is reversed. ProseMirror also adds an img of its own to place the cursor, which
    has no source. */
 .markdown-editor-visual :deep(.markdown-editor-figure) {
-  display: inline-flex;
-  flex-direction: column-reverse;
-  max-width: 100%;
+  display: inline-grid;
+  grid-template-columns: fit-content(100%);
+  justify-content: center;
+  width: 100%;
   margin: 6px 0 8px;
   vertical-align: top;
 }
 .markdown-editor-visual :deep(.markdown-editor-figure-frame) {
   position: relative;
-  align-self: flex-start;
+  order: -1;
+  justify-self: center;
   max-width: 100%;
 }
 .markdown-editor-visual :deep(img[data-source]) {
