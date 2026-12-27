@@ -3,6 +3,7 @@ package domain
 import (
 	"github.com/lioneil/diskette/internal/fail"
 	"github.com/lioneil/diskette/internal/lock"
+	"github.com/lioneil/diskette/internal/store"
 )
 
 // Reindex empties the index and rebuilds it from the ticket files under the lock, and returns how many tickets it
@@ -28,8 +29,11 @@ func (s *Service) Reindex() (int, error) {
 	for _, w := range ch.Warnings {
 		s.Warn(w)
 	}
-	if _, err := s.record(actor{}, nil); err != nil {
-		s.Warn(fail.As(err).Message)
+	// While git is writing, a ticket can be on disk before its history is, so the pending tickets wait.
+	if !store.GitWriting(s.cfg.Dir) {
+		if _, err := s.record(actor{}, nil); err != nil {
+			s.Warn(fail.As(err).Message)
+		}
 	}
 	return len(ch.Added), nil
 }
