@@ -30,7 +30,8 @@ People and agents are named correctly the first time, so a comment is not refuse
 3. [ ] **Given** the list is open, **when** the user presses Enter or Tab, or presses a member, **then** the text typed after `@` is replaced by that member's `@handle` and a space.
 4. [ ] The list opens on the Visual tab and on the Markdown tab, and never inside a code span, a code block or an email address, which is where `mentions` in `internal/domain/comments.go` reads no mention.
 5. [ ] The saved text is plain `@handle`, the same as the CLI and MCP write.
-6. [ ] The list is mocked up and agreed before it is built.
+6. [x] The list is mocked up and agreed before it is built.
+7. [ ] A `@handle` on the team reads in the link color, in the Visual tab and in saved descriptions and comments. A handle that is not on the team stays plain.
 
 ### Feature checklist
 
@@ -56,7 +57,7 @@ The text is linked to the list with `aria-controls` and `aria-activedescendant`,
 
 #### Components and styling
 
-Reuses the shared Markdown editor from DEV-0035, `Avatar.vue` and the popover's placement. New: the list of members. A mockup is approved before it is built.
+Reuses the shared Markdown editor from DEV-0035, `Avatar.vue` and the popover's placement. New: the list of members. The mockup was approved on 2026-12-27.
 
 #### Responsive layout
 
@@ -89,7 +90,7 @@ The mentions part of the Teams page of the wiki guide.
 ### Out of Scope
 
 - Notifying the person who is named.
-- Showing a mention as a chip or a link in the rendered text.
+- Making a mention a chip or something to press.
 - Refusing an unknown `@handle` in a description, which is accepted today.
 - Completing `[[` or ticket codes.
 
