@@ -8,7 +8,7 @@
 
 ## Global constraints
 
-- The approved look is the mockup at `docs/dev/in-progress/DEV-0289/progress/mockup/index.html`, with the choices "On one line" and "At the cursor".
+- The approved look is the mockup at `docs/dev/review/DEV-0289/progress/mockup/index.html`, with the choices "On one line" and "At the cursor".
 - The strings are exactly: "Team members" (the list's name), "Agent", "1 team member" and "3 team members" (announced), "Mention a team member" (the shortcut row).
 - No ticket codes or process words in source, tests or source commits. Commit subjects are imperative Conventional Commits with no body, no trailer and no attribution.
 - No em or en dashes, in code comments too.
@@ -119,7 +119,7 @@
 
 - [x] **Unit** · `web/tests/useMentions.test.js`: what opens the list, code, and which handles are mentions.
 - [x] **Feature** · N/A: the board's behavior is checked in Chrome, by the project's testing policy.
-- [ ] **Verification** · Spec VP-1 to VP-4.
+- [x] **Verification** · Spec VP-1 to VP-4.
 
 ##### Manual *(covers VP-1 to VP-4)*
 
@@ -127,3 +127,44 @@ The User Testing Guide's steps, run in Chrome on a scratch board.
 
 ## User Testing Guide
 
+*Rehearsed 2026-12-27: driven once, 1 step corrected and re-driven.*
+*Needs you: Setup step 2 (start the board), and Walkthrough step 11 (a phone).*
+
+### Setup
+
+1. The scratch project is already made by a script: a team of seven with two agents, and a ticket `INK-0001` with a description and a comment. To make it again from the start:
+
+   ```
+   /tmp/claude-1000/s/804230398688/scratchpad/mentions/setup.sh
+   ```
+
+2. Start the board, and leave it running:
+
+   ```
+   cd /tmp/claude-1000/s/804230398688/scratchpad/mentions/project
+   export XDG_CONFIG_HOME=/tmp/claude-1000/s/804230398688/scratchpad/mentions/config
+   /storage/development/lioneil/diskette/diskette serve --port 7792
+   ```
+
+### Walkthrough *(covers VP-1 to VP-4)*
+
+1. Open http://127.0.0.1:7792/tickets/INK-0001. Expect `@mara` in the description and `@ada` in the comment in the link color. Expect `@bob` and the `@sam` in code to stay plain.
+2. Press Add a comment and type `Can you check it, @`. Expect the list of seven members, with "Agent" on Claude and Review Bot.
+3. Type `ar`. Expect Mara Silva alone, with "ar" in bold in the name and the handle. Press Enter. Expect `@mara` in the link color, and a space behind it.
+4. Type `and @re`. Expect Review Bot and Sam Reyes. Press Down, then Tab. Expect `@sam`.
+5. Type `or @zed`. Expect the list to close at `z`, and `@zed` to stay plain.
+6. Type a space and `@`, then press Escape. Expect the list closed and the comment still open. Press Backspace.
+7. Open the Markdown tab. Type `@yu`, and click Yuki Tanaka. Expect `@yuki` and a space in the text. Press Ctrl+Z, and expect `@yu` back.
+8. Type a space, a backtick and ` @`. Expect no list, because the text is code. Press Ctrl+Enter. Expect "zed is not on the team" and the text kept, since a comment can name only members. Delete everything behind `@sam` and press Ctrl+Enter. Expect the comment posted with `@mara` and `@sam` in the link color.
+9. Click the description, put the cursor at the end of the first paragraph, and type ` @cla` and Enter. Press Save, and expect `@claude` in the link color.
+10. Press `?` and scroll down. Expect `@` as "Mention a team member" under While writing.
+11. Optional, on a phone in the same network: stop the board, start it with `serve --port 7792 --http`, open this computer's address with `:7792` and try step 2 again. Any device on the network can change this scratch board while it runs. Expect the list beside the line and above the keyboard. A narrow browser window shows the same layout without the keyboard.
+
+### Cleanup
+
+1. Stop the board with Ctrl+C.
+2. Remove the project:
+
+   ```
+   rm -r /tmp/claude-1000/s/804230398688/scratchpad/mentions
+   ```
