@@ -9,8 +9,8 @@ const trimEnd = (text) => text.replace(/\s+$/, '');
 
 /**
  * Provides the Markdown editor's behavior: TipTap on the Visual tab and the source on the Markdown tab, shared with the
- * toolbar, the tabs, the link box, the images and the list of mentions. It opens on mount, on the Markdown tab when the Visual tab
- * would change how the text is saved.
+ * toolbar, the tabs, the link box, the images and the list of mentions. It opens on mount, on the Markdown tab when the
+ * Visual tab would change how the text is saved.
  *
  * @param {object} props - The editor's props.
  * @param {string} props.source - The Markdown the editor opens with, read once.
@@ -51,8 +51,8 @@ const trimEnd = (text) => text.replace(/\s+$/, '');
  *   Markdown source and its least height as a CSS length, whether saving is off (also while an image is being sent),
  *   whether the editor takes images, whether one is being sent, the images the Visual tab draws, the last refused
  *   one, the frame's paste and drag handlers, the keydown handler that runs before the editor sees a key (Ctrl+Enter
- *   saves, the open list of mentions takes its own keys, Escape closes the link box or puts back the image description, and otherwise cancels), the function that
- *   saves unless saving is off, the function that puts the cursor in the text once the editor has opened (at its
+ *   saves, the open list of mentions takes its own keys, Escape closes the link box or puts back the image
+ *   description, and otherwise cancels), the function that saves unless saving is off, the function that puts the cursor in the text once the editor has opened (at its
  *   start, or where it was when given null), the function that gives the text, whether it differs from the text the
  *   editor was last filled with or an image is being sent, the function that replaces it, outside the undo history,
  *   and the function that keeps the images that the text last saved or given out names.

@@ -301,7 +301,7 @@ defineExpose({ focus, text, isChanged, fill, keepImages });
 .markdown-editor-visual :deep(strong) {
   font-weight: 600;
 }
-.markdown-editor-visual :deep(.markdown-editor-mention) {
+.markdown-editor-visual :deep(.markdown-editor-handle) {
   color: var(--accent);
 }
 .markdown-editor-visual :deep(ul[data-type='taskList']) {

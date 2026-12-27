@@ -17,8 +17,8 @@ const KEY = Symbol('markdown-editor-parts');
  *   selected image.
  * @property {ReturnType<typeof import('@/composables/useMarkdownEditorImages.js').useMarkdownEditorImages>} images -
  *   The adding of images.
- * @property {ReturnType<typeof import('@/composables/useMarkdownEditorMentions.js').useMarkdownEditorMentions>} mentions - The
- *   list of the team that opens on `@`.
+ * @property {ReturnType<typeof import('@/composables/useMarkdownEditorMentions.js').useMarkdownEditorMentions>}
+ *   mentions - The list of the team that opens on `@`.
  */
 
 /**

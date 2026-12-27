@@ -1,17 +1,23 @@
-import { computed, nextTick, onScopeDispose, ref, shallowRef, useId, watch } from 'vue';
+import { computed, nextTick, onScopeDispose, shallowRef, useId, watch } from 'vue';
 import { useAnnounce } from '@/composables/useAnnounce.js';
 import { useListNavigation } from '@/composables/useListNavigation.js';
+import { useMarkdownEditorMentionPlace } from '@/composables/useMarkdownEditorMentionPlace.js';
 import { useMarkdownEditorParts } from '@/composables/useMarkdownEditorParts.js';
 import { useMentions } from '@/composables/useMentions.js';
 import { useMeta } from '@/composables/useMeta.js';
-import { useTextAreaCaret } from '@/composables/useTextAreaCaret.js';
 
-const HEIGHT = 232;
-// Two rows: with less room than this on its side, the list takes the other side.
-const LEAST_HEIGHT = 96;
-const GAP = 6;
-const EDGE = 8;
 const ATTRIBUTES = ['aria-controls', 'aria-activedescendant'];
+
+// Where the character at `at` of value is in next, or null when it was deleted.
+const movedAt = (at, value, next) => {
+  let start = 0;
+  while (start < value.length && value[start] === next[start]) start++;
+  if (at < start) return at;
+  let end = 0;
+  const most = Math.min(value.length, next.length) - start;
+  while (end < most && value.at(-1 - end) === next.at(-1 - end)) end++;
+  return at >= value.length - end ? at + next.length - value.length : null;
+};
 
 // The text of an inline atom, one character long so that the text keeps the block's offsets.
 const leafText = (node) => (node.type.name === 'hardBreak' ? '\n' : '\uFFFC');
@@ -24,6 +30,14 @@ const leafText = (node) => (node.type.name === 'hardBreak' ? '\n' : '\uFFFC');
  *   the text, as a step of its own in the undo history.
  * @property {() => boolean} endMentionStep - Keeps what is typed next out of that step.
  * @property {() => boolean} paintMentions - Colors the mentions again, for a team that changed.
+ */
+
+/**
+ * What the editor kit keeps for mentions, loaded with TipTap.
+ *
+ * @typedef {object} MentionStorage
+ * @property {(transaction: import('@tiptap/pm/state').Transaction) => string | null} typedText - The text a change
+ *   typed at the cursor, empty for a deletion there, or null for a change that is not typing.
  */
 
 /**
@@ -62,17 +76,16 @@ const mentionCommands = (editor) => /** @type {MentionCommands} */ (/** @type {u
 export const useMarkdownEditorMentions = (editor, area, tab, isReadonly) => {
   if (!editor) return useMarkdownEditorParts().mentions;
   const { typedAfterAt, isInCode } = useMentions();
-  const { boxAt } = useTextAreaCaret();
   const { announce } = useAnnounce();
   const { meta } = useMeta();
   const id = useId();
   // Where the @ being typed is, where the cursor is and the letters between, or null away from one.
   /** @type {import('vue').ShallowRef<{ at: number, end: number, word: string } | null>} */
   const match = shallowRef(null);
-  const position = ref({});
-  // The @ whose list Escape closed, and the side of the line the open list is on.
+  // The @ whose list Escape closed, moved along as the text before it changes, and on the Markdown tab the source it is
+  // counted in.
   let dismissed = null;
-  let side = '';
+  let dismissedIn = '';
   // Where the last pick on the Markdown tab replaced text, and the text it replaced.
   let replaced = null;
   // The element that names the list to assistive technology.
@@ -114,16 +127,18 @@ export const useMarkdownEditorMentions = (editor, area, tab, isReadonly) => {
       before = source.value.slice(0, end);
     }
     const letters = typedAfterAt(before);
-    if (letters === null || isInCode(before)) return null;
+    // The Visual tab shows code by its marks and blocks, so a backtick there is a plain character.
+    if (letters === null || (tab.value !== 'visual' && isInCode(before))) return null;
     return { at: end - letters.length - 1, end, word: letters };
   };
+
+  const { position, place, release } = useMarkdownEditorMentionPlace(id, editor, area, tab, match, close);
 
   // Follows the cursor. Only typing opens the list; a move of the cursor narrows or closes it.
   const look = (isTyping) => {
     if (isReadonly()) return close();
     const found = typed();
-    if (found?.at !== dismissed) dismissed = null;
-    if (!found || dismissed !== null) return close();
+    if (!found || found.at === dismissed) return close();
     if (!isTyping && match.value?.at !== found.at) return close();
     const isSame = match.value?.end === found.end && match.value.word === found.word && match.value.at === found.at;
     if (!isSame) match.value = found;
@@ -165,37 +180,12 @@ export const useMarkdownEditorMentions = (editor, area, tab, isReadonly) => {
     else if (e.key === 'Enter' || e.key === 'Tab') pick(list.selected.value);
     else if (e.key === 'Escape') {
       dismissed = match.value.at;
+      dismissedIn = tab.value === 'visual' ? '' : field().value;
       close();
     } else return false;
     e.preventDefault();
     e.stopPropagation();
     return true;
-  };
-
-  // Puts the list under the line of the @, or above it without room, inside the part of the window that shows, which a
-  // phone's keyboard shortens. The side holds while the list is open, so it does not jump as the list narrows.
-  const place = () => {
-    const element = document.getElementById(id);
-    if (!element || !match.value) return;
-    const { at } = match.value;
-    const line = tab.value === 'visual' ? editor.value.view.coordsAtPos(at, 1) : boxAt(field(), at);
-    const view = window.visualViewport;
-    const [left, top, width, height] = view
-      ? [view.offsetLeft, view.offsetTop, view.width, view.height]
-      : [0, 0, window.innerWidth, window.innerHeight];
-    // The list's full height, its borders included.
-    const full = Math.min(element.scrollHeight + element.offsetHeight - element.clientHeight, HEIGHT);
-    // Where the list would start below the line and end above it, kept inside what shows.
-    const start = Math.max(top + EDGE, line.bottom + GAP);
-    const end = Math.min(top + height - EDGE, line.top - GAP);
-    const room = { below: top + height - EDGE - start, above: end - top - EDGE };
-    side ||= full <= room.below || room.below >= room.above ? 'below' : 'above';
-    const other = side === 'below' ? 'above' : 'below';
-    if (room[side] < Math.min(full, LEAST_HEIGHT) && room[other] > room[side]) side = other;
-    const tallest = Math.max(0, Math.min(HEIGHT, room[side]));
-    const x = Math.max(left + EDGE, Math.min(line.left - GAP, left + width - element.offsetWidth - EDGE));
-    const y = side === 'below' ? start : end - Math.min(full, tallest);
-    position.value = { left: `${x}px`, top: `${y}px`, maxHeight: `${tallest}px` };
   };
 
   const scrollToSelected = () => {
@@ -206,7 +196,7 @@ export const useMarkdownEditorMentions = (editor, area, tab, isReadonly) => {
     [match, members],
     async () => {
       if (!isOpen.value) {
-        side = '';
+        release();
         return;
       }
       place();
@@ -240,16 +230,28 @@ export const useMarkdownEditorMentions = (editor, area, tab, isReadonly) => {
     },
   );
 
+  // Runs before the selection and the update are told of, so both read the moved place.
+  const onTransaction = ({ transaction }) => {
+    if (tab.value !== 'visual' || dismissed === null || !transaction.docChanged) return;
+    const moved = transaction.mapping.mapResult(dismissed, 1);
+    dismissed = moved.deletedAfter ? null : moved.pos;
+  };
+  // Another @ that is typed ends what Escape closed.
+  const lookAfter = (typed) => {
+    if (typed?.includes('@')) dismissed = null;
+    look(typed !== null);
+  };
   const onUpdate = ({ transaction }) => {
     if (tab.value !== 'visual') return;
-    const isPasted = transaction.getMeta('paste') || ['paste', 'drop'].includes(transaction.getMeta('uiEvent'));
-    // The history plugin marks an undo and a redo with its own key.
-    look(!isPasted && transaction.getMeta('addToHistory') !== false && !transaction.getMeta('history$'));
+    const storage = /** @type {{ mentions: MentionStorage }} */ (/** @type {unknown} */ (editor.value.storage));
+    // A change made while the text has no focus, as a command can make, is not typing.
+    lookAfter(editor.value.isFocused ? storage.mentions.typedText(transaction) : null);
   };
   const onSelectionUpdate = () => {
     if (tab.value === 'visual') look(false);
   };
   watch(editor, (mounted) => {
+    mounted?.on('transaction', onTransaction);
     mounted?.on('update', onUpdate);
     mounted?.on('selectionUpdate', onSelectionUpdate);
   });
@@ -278,7 +280,14 @@ export const useMarkdownEditorMentions = (editor, area, tab, isReadonly) => {
   const onInput = (e) => {
     if (!isSource(e.target)) return;
     if (e.inputType === 'historyUndo') keepUndone(e.target);
-    look(!!e.inputType && !/^(insertFromPaste|insertFromDrop|history)/.test(e.inputType));
+    const { value } = e.target;
+    if (dismissed !== null) dismissed = movedAt(dismissed, dismissedIn, value);
+    dismissedIn = value;
+    const isTyped =
+      document.activeElement === e.target &&
+      !!e.inputType &&
+      !/^(insertFromPaste|insertFromDrop|history)/.test(e.inputType);
+    lookAfter(isTyped ? (e.data ?? '') : null);
   };
   const onSelectionChange = () => {
     if (match.value && isSource(document.activeElement)) look(false);
@@ -286,22 +295,14 @@ export const useMarkdownEditorMentions = (editor, area, tab, isReadonly) => {
   const onFocusout = (e) => {
     if (e.target === textElement()) close();
   };
-  // The list follows its line as the page scrolls or the window changes size.
-  const onMove = (e) => {
-    if (isOpen.value && e.target !== document.getElementById(id)) place();
-  };
-  const listeners = /** @type {[globalThis.EventTarget | null, string, (e: globalThis.Event) => void][]} */ ([
-    [document, 'input', onInput],
-    [document, 'focusout', onFocusout],
-    [document, 'selectionchange', onSelectionChange],
-    [window, 'scroll', onMove],
-    [window, 'resize', onMove],
-    [window.visualViewport, 'resize', onMove],
-    [window.visualViewport, 'scroll', onMove],
+  const listeners = /** @type {[string, (e: globalThis.Event) => void][]} */ ([
+    ['input', onInput],
+    ['focusout', onFocusout],
+    ['selectionchange', onSelectionChange],
   ]);
-  for (const [target, type, listener] of listeners) target?.addEventListener(type, listener, true);
+  for (const [type, listener] of listeners) document.addEventListener(type, listener, true);
   onScopeDispose(() => {
-    for (const [target, type, listener] of listeners) target?.removeEventListener(type, listener, true);
+    for (const [type, listener] of listeners) document.removeEventListener(type, listener, true);
   });
 
   return {

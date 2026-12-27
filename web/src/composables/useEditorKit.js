@@ -6,8 +6,9 @@ import Italic from '@tiptap/extension-italic';
 import { Table, TableKit, TableView, renderTableToMarkdown } from '@tiptap/extension-table';
 import { TaskItem, TaskList } from '@tiptap/extension-list';
 import { Markdown } from '@tiptap/markdown';
-import { closeHistory } from '@tiptap/pm/history';
+import { closeHistory, isHistoryTransaction } from '@tiptap/pm/history';
 import { Plugin, PluginKey, TextSelection } from '@tiptap/pm/state';
+import { ReplaceStep } from '@tiptap/pm/transform';
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
 import { useHints } from '@/composables/useHints.js';
 import { useImageAlt } from '@/composables/useImageAlt.js';
@@ -289,11 +290,28 @@ const mentionDecorations = (doc, handles) => {
     let text = '';
     node.forEach((child) => (text += mentionable(child)));
     for (const { from, to } of mentionsIn(text, handles)) {
-      found.push(Decoration.inline(pos + 1 + from, pos + 1 + to, { class: 'markdown-editor-mention' }));
+      found.push(Decoration.inline(pos + 1 + from, pos + 1 + to, { class: 'markdown-editor-handle' }));
     }
     return false;
   });
   return DecorationSet.create(doc, found);
+};
+
+// The text a change typed at the cursor, empty for a deletion there, or null for a change that is not typing: a paste,
+// a drop, an undo, a change that wraps or marks the text, or one that leaves the cursor somewhere else.
+const typedText = (transaction) => {
+  const { steps } = transaction;
+  const isMoved = transaction.getMeta('paste') || ['paste', 'drop'].includes(transaction.getMeta('uiEvent'));
+  if (isMoved || transaction.getMeta('addToHistory') === false || isHistoryTransaction(transaction)) return null;
+  if (!steps.length || !steps.every((step) => step instanceof ReplaceStep)) return null;
+  const last = /** @type {ReplaceStep} */ (steps.at(-1));
+  if (last.from + last.slice.size !== transaction.selection.from) return null;
+  return steps
+    .map((step) => {
+      const { content } = /** @type {ReplaceStep} */ (step).slice;
+      return content.textBetween(0, content.size);
+    })
+    .join('');
 };
 
 // The color of a teammate's mention, a decoration so it is never part of the saved text, and the commands of the list
@@ -301,6 +319,7 @@ const mentionDecorations = (doc, handles) => {
 const mentionsExtension = (handles) =>
   Extension.create({
     name: 'mentions',
+    addStorage: () => ({ typedText }),
     addProseMirrorPlugins: () => [
       new Plugin({
         key: MENTIONS,

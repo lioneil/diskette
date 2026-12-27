@@ -24,13 +24,14 @@ const { resolveLink, imageSource } = useMarkdownLinks();
 
 const { mentionsIn } = useMentions();
 
-// Puts each mention of a teammate in a span that colors it. Code is no mention, and a link keeps its own text.
+// Puts each mention of a teammate in a span that colors it. Code is no mention, a link keeps its own text, and a hint
+// stays gray, as in the editor.
 const markMentions = (frag, handles) => {
   const walker = document.createTreeWalker(frag, NodeFilter.SHOW_TEXT);
   const texts = [];
   while (walker.nextNode()) {
     const text = /** @type {globalThis.Text} */ (walker.currentNode);
-    if (!text.parentElement?.closest('code, pre, a')) texts.push(text);
+    if (!text.parentElement?.closest('code, pre, a, .editor-hint')) texts.push(text);
   }
   for (const text of texts) {
     // From the last, so the ranges before it keep their offsets.
