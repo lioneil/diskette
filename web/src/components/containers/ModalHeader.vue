@@ -18,7 +18,7 @@ const { close, closable, autofocusClose, flush, titleId } = useModal();
 
 <template>
   <Flex :class="['modal-header', { flushed: flush }]" align="center" justify="space-between">
-    <Flex v-if="$slots.prepend" align="center" class="modal-header-lead" gap="none">
+    <Flex v-if="$slots.prepend" align="center" gap="small">
       <slot name="prepend" />
       <h2 :id="titleId" class="modal-header-title">{{ props.title }}</h2>
     </Flex>
@@ -33,10 +33,6 @@ const { close, closable, autofocusClose, flush, titleId } = useModal();
 <style scoped>
 .modal-header {
   margin-bottom: 14px;
-}
-
-.modal-header-lead {
-  gap: 6px;
 }
 
 .modal-header-title {

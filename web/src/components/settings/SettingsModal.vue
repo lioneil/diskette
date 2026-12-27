@@ -87,18 +87,18 @@ const { chosen, isPhone, isListShown, heading, showList } = useSettingsCategorie
 .settings-modal-panel {
   min-width: 0;
   margin: 0;
-  padding: 22px 60px 20px 20px;
+  padding: 22px 60px var(--space-5) var(--space-5);
 }
 
 .settings-modal-close {
   position: absolute;
-  top: 12px;
+  top: var(--space-3);
   right: 14px;
 }
 
 @media (max-width: 760px) {
   .settings-modal-panel {
-    padding: 16px 14px 20px;
+    padding: var(--space-4) 14px var(--space-5);
   }
 }
 </style>

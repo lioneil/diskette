@@ -53,16 +53,16 @@ const { categories, chosen, isPhone, choose, onKeydown } = useSettingsCategories
 
 .settings-sidebar-title {
   margin: 0;
-  padding: 18px 20px 6px;
+  padding: 18px var(--space-5) var(--space-1-5);
   font-size: var(--fs-title-sm);
 }
 
 .settings-sidebar-list {
-  padding: 12px 10px;
+  padding: var(--space-3) 10px;
 }
 
 .settings-sidebar .settings-sidebar-row {
-  padding: 8px 10px;
+  padding: var(--space-2) 10px;
 }
 
 .settings-sidebar .settings-sidebar-row:focus-visible {
@@ -71,7 +71,7 @@ const { categories, chosen, isPhone, choose, onKeydown } = useSettingsCategories
 
 /* With the row's own gap, the icon is 10px from the label. */
 .settings-sidebar-icon {
-  margin-right: 2px;
+  margin-right: var(--space-0-5);
 }
 
 .settings-sidebar-chevron {
