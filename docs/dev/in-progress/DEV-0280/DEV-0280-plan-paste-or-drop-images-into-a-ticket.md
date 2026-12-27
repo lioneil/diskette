@@ -57,7 +57,7 @@
 | US-1 | AC-1 to AC-12, AC-17, AC-20 to AC-22 | VP-1, VP-3 | Task 1, `internal/domain/images_test.go`; Task 4 |
 | US-2 | AC-13, AC-14 | VP-4 | Task 3, `web/tests/useEditorKit.test.js` |
 | US-3 | AC-15 to AC-18 | VP-4 | Task 3 |
-| US-4 | AC-15, AC-19, AC-23 to AC-26 | VP-2, VP-4, VP-5 | Task 1, Task 3, Task 4 |
+| US-4 | AC-15, AC-19, AC-23 to AC-26, AC-38 | VP-2, VP-4, VP-5 | Task 1, Task 3, Task 4 |
 | US-5 | AC-11, AC-27 to AC-30 | VP-1, VP-6 | Task 1, Task 4 |
 | US-6 | AC-3, AC-12, AC-13 | VP-3, VP-4 | Task 4, User Testing Guide step 13 |
 | US-7 | AC-20 to AC-22, AC-27, AC-28, AC-31 to AC-35 | VP-1 | Task 1, Task 2 |

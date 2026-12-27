@@ -45,9 +45,9 @@ A person who writes a ticket's description or a comment on the board can paste, 
 - AC-4: When several files are added at once, the board shall add each one in the order given. (US-1)
 - AC-5: While a file is held over an editor, the editor shall show "Drop the image to add it". (US-1)
 - AC-6: While a file is being sent, the editor shall show a row with its name in place of the image. (US-1)
-- AC-7: While a file is being sent, Save and Post shall be off, the Ctrl+Enter key included. (US-1)
+- AC-7: While a file is being sent, Save, Post and Keep mine shall be off, the Ctrl+Enter key included. (US-1)
 - AC-8: When an image is added, the cursor shall be behind it. (US-1)
-- AC-9: When a clipboard holds both text and an image, the board shall paste the text. (US-1)
+- AC-9: When a clipboard holds an image and a text other than the names of its files, the board shall paste the text. (US-1)
 - AC-10: When a file is added on the Markdown tab, the board shall write its Markdown at the cursor. (US-1)
 - AC-11: The board shall announce the start, the end and the failure of each send. (US-1, US-5)
 - AC-12: Insert image shall work on both tabs. (US-1, US-6)
@@ -58,19 +58,20 @@ A person who writes a ticket's description or a comment on the board can paste, 
 - AC-14: When a text with a Markdown image is opened, the editor shall open on the Visual tab and save the image's Markdown unchanged. (US-2)
 - AC-15: When an image is selected by a click or an arrow key, the editor shall show its description and Remove image between the text and the buttons. (US-3, US-4)
 - AC-16: When the user types in Image description, the image's alternative text shall change with it. (US-3)
-- AC-17: The alternative text of a new image shall be its file name without the extension. (US-3)
+- AC-17: The alternative text of a new image shall be its file name without an image extension. (US-3)
 - AC-18: When the user presses Enter or Escape in Image description, the field shall close and the cursor shall return to the text, with the edit still open. (US-3)
 - AC-19: When the user presses Remove image, the image shall leave the text, and Undo shall bring it back. (US-4)
 
 ### Files
 
 - AC-20: When an image is attached, the domain shall write it in `images/` in the ticket's folder. (US-1, US-7)
-- AC-21: The file name shall be the slug of the given name, or `image-<date>-<time>` when there is no usable name, with the extension of the content's type. (US-1, US-7)
+- AC-21: The file name shall be the slug of the given name, or `image-<date>-<time>` when there is no usable name, with the extension of the content's type. A name that Windows reserves, such as `con`, shall get `image-` before it. (US-1, US-7)
 - AC-22: When the name is taken, the domain shall add the next free number, such as `login-2.png`, and never replace a file. (US-1, US-7)
 - AC-23: When an edit ends without a save, the board shall remove the files that the edit added. (US-4)
 - AC-24: When an edit is saved, the board shall remove the files it added that the saved text does not name. (US-4)
 - AC-25: If a text of the ticket names the image, then the API shall refuse to remove it with 409. (US-4)
 - AC-26: When Copy mine closes an editor, the board shall keep the files that the copied text names. (US-4)
+- AC-38: While another open edit on the page names a file that an ended edit added, the board shall keep the file until that edit ends. (US-4)
 
 ### Refusals
 
@@ -136,7 +137,7 @@ The reasons shown are "Use a PNG, JPEG, GIF, WebP or SVG image.", "An image can 
 - **Expectations:** both open on the Visual tab with the image loaded, and the description is edited by mouse and by keyboard.
 - **Verified when:** the saved Markdown holds the new description, and an edit that changed nothing leaves the file's bytes unchanged, at 1440 px and 390 px.
 
-### VP-5: No file is left behind (covers AC-23, AC-24, AC-26)
+### VP-5: No file is left behind (covers AC-23, AC-24, AC-26, AC-38)
 - **Preconditions:** an open edit that added two images.
 - **Expectations:** Cancel, leaving the ticket and a save without one image each remove what no text names.
 - **Verified when:** the `images/` folder holds only the images that the saved or copied text names.
@@ -148,4 +149,9 @@ The reasons shown are "Use a PNG, JPEG, GIF, WebP or SVG image.", "An image can 
 
 ## Amendments
 
-None yet.
+- 2026-12-27, review: AC-7 changed from "Save and Post shall be off" to "Save, Post and Keep mine shall be off". Keep mine saved the text without the image and said nothing.
+- 2026-12-27, review: AC-9 changed from "holds both text and an image" to "holds an image and a text other than the names of its files". macOS is reported to put a copied file's name on the clipboard as text.
+- 2026-12-27, review: AC-17 changed from "without the extension" to "without an image extension". A name such as `v1.2 release` was cut at its dot.
+- 2026-12-27, review: AC-21 changed: a name that Windows reserves gets `image-` before it. Some Windows versions cannot check out a repository with `con.png`.
+- 2026-12-27, review: AC-38 added. Cancel in the description removed a file that an open comment named.
+- 2026-12-27, review: known limits of AC-23 recorded. A file stays when the page goes away before the server's answer arrives, or when the server cannot be reached. An unsaved text in another browser does not keep a file.
