@@ -1,18 +1,14 @@
 <script setup>
 // The This board category of the Settings dialog: the project, its folder, where the board is served and who you are.
-import { computed } from 'vue';
 import DescriptionDetails from '@/components/containers/DescriptionDetails.vue';
 import DescriptionList from '@/components/containers/DescriptionList.vue';
 import DescriptionTerm from '@/components/containers/DescriptionTerm.vue';
 import SkeletonLines from '@/components/feedback/SkeletonLines.vue';
 import SettingsCard from '@/components/settings/SettingsCard.vue';
 import SettingsSection from '@/components/settings/SettingsSection.vue';
-import { useMeta } from '@/composables/useMeta.js';
-import { useSettingsModal } from '@/composables/useSettingsModal.js';
+import { useSettingsDetailsSection } from '@/composables/useSettingsDetailsSection.js';
 
-const { meta } = useMeta();
-const { address, keysLine, identityLine } = useSettingsModal();
-const me = computed(() => meta.value?.me);
+const { meta, me, address, keysLine, identityLine } = useSettingsDetailsSection();
 </script>
 
 <template>
