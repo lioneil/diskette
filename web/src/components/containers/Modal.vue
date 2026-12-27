@@ -66,7 +66,7 @@ useFocusTrap(useComponentElement(dialog), true);
     gap="none"
     v-bind="rootAttrs"
     justify="center"
-    @mousedown.self="emit('close')"
+    @mousedown.self.prevent="emit('close')"
   >
     <Sheet
       v-bind="elementAttrs"
