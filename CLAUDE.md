@@ -37,6 +37,10 @@ Sprints are one week, with about 45 points committed. 40 hours at 2 points an ho
 
 A design the user started or approved (the decisions, the mockup, the shapes) covers every component, prop, event, composable and focus step needed to build it. Record such a detail in the plan, and in the spec's Amendments when it adds behaviour, and build it without asking again. Ask again only for new scope, a different architecture, or a visible change the approved mockup does not show.
 
+## Mockups
+
+Before making a UI mockup, read `docs/wiki/work/mockups.md` and start from its template. It is the standard for every mockup: controls styled like the board, a "Your choices" card with a Copy choices button, and a check that the page loads from disk in a normal browser.
+
 ## Testing effort
 
 By default, work adds no test. A test is added when a bug has regressed and has been met twice, and in these cases:
