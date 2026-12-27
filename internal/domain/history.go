@@ -140,6 +140,13 @@ func (s *Service) record(by actor, stuck map[string]string) (map[string]string, 
 
 	failed := map[string]string{}
 	var firstErr error
+	// unstarted keeps a new ticket whose history has no entry yet, so a later command still starts it.
+	unstarted := func(code string) error {
+		if !by.created[code] {
+			return nil
+		}
+		return s.ix.MarkCreated(code)
+	}
 	report := func(code, hash string, err error) {
 		failed[code] = hash
 		reason := fail.New(fail.Internal, fmt.Sprintf("the history of %s was not written: %v", code, err), "the change is in the ticket's file, and a later command records it")
@@ -156,6 +163,9 @@ func (s *Service) record(by actor, stuck map[string]string) (map[string]string, 
 		switch {
 		case err != nil:
 			report(code, r.hash, err)
+			if err := unstarted(code); err != nil {
+				return failed, err
+			}
 		case r.now == nil:
 			if !keep {
 				cleared = append(cleared, code)
@@ -175,8 +185,8 @@ func (s *Service) record(by actor, stuck map[string]string) (map[string]string, 
 		started, err := s.writeRecord(r, rows[r.code], by, inGit[r.path])
 		if err != nil {
 			report(r.code, r.hash, err)
-			if by.created[r.code] && !started {
-				if err := s.ix.MarkCreated(r.code); err != nil {
+			if !started {
+				if err := unstarted(r.code); err != nil {
 					return failed, err
 				}
 			}
