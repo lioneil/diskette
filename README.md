@@ -542,7 +542,7 @@ See [Commands](https://github.com/lioneil/diskette/wiki/Commands) in the wiki.
 
 The settings of a project are in `.diskette/config.yml`, which the team shares through git.
 
-- `sprints` turns sprints on or off for everyone. It is on by default. You can also change it with `diskette sprint on` and `diskette sprint off`, or in the Settings of the board.
+- `sprints` turns sprints on or off for everyone. It is on by default. You can also change it with `diskette sprint on` and `diskette sprint off`, or on the board, in the Project category of Settings.
 - `serve.port` is the first port that `diskette serve` tries. The default is 7700, and the `--port` flag overrides it.
 - `sequence.remote` is the git remote that reserves the ticket codes. Set it to `off` to turn off the reservation.
 

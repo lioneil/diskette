@@ -2,7 +2,7 @@
 
 **Goal:** Settings shows one category at a time beside a sidebar, with About as the last one.
 
-**Architecture:** `useSettingsCategories` holds the categories and the chosen one. `useSettingsModal.open(category)` names the first to show. `SettingsModal.vue` draws the dialog, `SettingsSidebar.vue` the tabs, and one section component each category. `AboutDetails.vue` is shared by the About dialog and the About category.
+**Architecture:** `useSettingsCategories` holds the categories and the chosen one. `useSettingsModal.open(category)` names the first to show. `SettingsModal.vue` draws the dialog, `SettingsSidebar.vue` the tabs, `SettingsHeader.vue` and `SettingsList.vue` the phone's header and list, and one section component each category. `useSettingsModalLoad` loads the dialog when it is first opened. `AboutDetails.vue` is shared by the About dialog and the About category.
 
 **Tech stack:** Vue 3. No new dependency.
 
@@ -18,17 +18,69 @@
 
 ## Code grounding
 
-- Create: `web/src/composables/useSettingsCategories.js`: the list (key, title, icon) and the chosen key at module level, the step by an arrow key. The step mirrors `useMarkdownEditorTabs.js`.
-- Modify: `web/src/composables/useSettingsModal.js`: `open(category = 'appearance')`. Callers that pass an event or an argument by accident: `useCommands.js`, `useUserMenuDropdown.js` (`modals[key]?.()`), `useShortcuts.js`; each passes nothing.
-- Modify: `web/src/components/sidebar/NavRow.vue`: `makeTagProps` with a `span` default, so a row can be a button. Existing callers keep a link or a span.
-- Create: `web/src/components/settings/SettingsSidebar.vue`: molecule of `Flex` and `NavRow`, the `tablist`.
-- Create: `web/src/components/settings/SettingsAppearanceSection.vue`, `SettingsBoardSection.vue`, `SettingsDetailsSection.vue` (This board) and `SettingsAboutSection.vue`, cut from `SettingsModal.vue` with no change of markup, as `SettingsProjectSection.vue` already is.
-- Create: `web/src/components/about/AboutDetails.vue`: the body of `AboutModal.vue`, with its styles.
-- Modify: `web/src/components/settings/SettingsModal.vue`, `web/src/components/about/AboutModal.vue`.
-  - `Modal` draws its header from `title`, so Settings leaves `title` out, passes `aria-label="Settings"`, and draws its own heading and close button. On a phone it draws `ModalHeader` with the back button.
-- Icons: `IconSun`, `IconColumns3` and `IconInfo` exist. New Lucide icons: `IconFolder.vue` and `IconServer.vue`.
-- Tests: `web/tests/SettingsModal.test.js` opens each category it checks. No new test file.
-- Classes: named after each component, and searched in `web/src` first.
+- Create: `web/src/composables/useSettingsCategories.js`
+  - Reuse: the step by an arrow key mirrors `onKeydown` in `useMarkdownEditorTabs.js`; the width comes from `useMediaQuery`.
+  - Composable state: the list, the chosen key and the phone's list flag are at module level, and `wire` creates the watchers once in a detached `effectScope`.
+  - Docs: `@returns` on the composable, and a one-sentence block on `wire`, `choose`, `showList` and `onKeydown`.
+- Modify: `web/src/composables/useSettingsModal.js`
+  - Reuse: `useOverlay`. `open(category)` records what was asked for, and the This board values move out.
+  - Shared defaults: `open` gains an optional argument. `useCommands.js`, `useUserMenuDropdown.js` (`modals[key]?.()`) and `useShortcuts.js` pass nothing.
+- Create: `web/src/composables/useSettingsDetailsSection.js`
+  - Reuse: `useMeta` and `useFormat().listed`, with the code `useSettingsModal.js` had. It loads with the dialog, out of the first load.
+  - Docs: `@returns` on the composable.
+- Create: `web/src/composables/useSettingsModalLoad.js`
+  - Reuse: `useSettingsModal` and `useToast`. Vue's `defineAsyncComponent` with `loadingComponent` and `delay: 0`.
+  - Composable state: per call, and `App.vue` is the one caller. `isWanted` follows `isOpen` until the dialog has loaded, so a dialog canceled while loading takes its Escape listener with it.
+- Modify: `web/src/App.vue`
+  - Reuse: `useSettingsModalLoad`. The static import of `SettingsModal.vue` goes.
+- Modify: `web/src/composables/useFocusTrap.js`
+  - Reuse: the existing trap. A control with `tabindex="-1"` is no Tab stop.
+  - Shared defaults: every caller gets it: `Modal.vue`, `ItemDetail.vue`, `useEpicsSheet.js`, `useWikiPagesSheet.js` and `useSprintChip.js`.
+- Modify: `web/src/components/containers/Modal.vue`
+  - Shared defaults: a press on the scrim is prevented, so every dialog leaves the focus with its opener.
+- Modify: `web/src/components/containers/ModalHeader.vue`
+  - Reuse: `Flex`. A new `prepend` slot draws before the title, in a `Flex` with `gap="small"`.
+  - Tier and composition: molecule, as before. No new class.
+- Create: `web/src/components/containers/NavRow.vue`, moved from `sidebar/NavRow.vue`
+  - Folder: two features draw it and no prop holds domain data.
+  - Props: a new `link` boolean, as Vuetify's `VListItem` names a row that is clickable with no address. `disabled` comes from `makeDisabledProps`.
+  - Reuse: `Button` with `unstyled` for a `link` row. An unstyled `Button` keeps the browser's button look, so the row resets it.
+  - Tier and composition: molecule of `Button`, `Flex` and `Block`. An `append` slot draws after the count.
+  - Shared defaults: a row with no `to` and no `link` is a `span`, so `Sidebar.vue`'s rows do not change.
+- Modify: `web/src/components/sidebar/Sidebar.vue`
+  - Reuse: the import follows `NavRow` to `containers/`.
+- Modify: `web/src/components/settings/SettingsModal.vue`
+  - Tier and composition: `Modal`, `ModalBody`, `Flex`, `Block` and `CloseButton`. `Modal` draws its header from `title`, so Settings leaves `title` out and passes `aria-label="Settings"`.
+  - Classes: `settings-modal-*`. Layout: the new `Flex` passes `gap="none"`.
+- Create: `web/src/components/settings/SettingsSidebar.vue`
+  - Tier and composition: molecule of `Sheet`, `Flex` and `NavRow`, the `tablist`.
+  - Classes: `settings-sidebar-*`. State: `useSettingsCategories`.
+- Create: `web/src/components/settings/SettingsList.vue`
+  - Tier and composition: molecule of `Flex` and `NavRow`, the phone's list.
+  - Classes: `settings-list-*`, searched in `web/src`. State: `useSettingsCategories`.
+  - Icons: `IconChevronRight` exists.
+- Create: `web/src/components/settings/SettingsHeader.vue`
+  - Tier and composition: molecule of `ModalHeader`, `Button` and `IconArrowLeft`. State: `useSettingsCategories`. No class.
+- Create: `web/src/components/settings/SettingsModalLoading.vue`
+  - Reuse: `useEscapeClose` and `useSettingsModal`. It draws nothing. No class.
+- Create: `web/src/components/settings/SettingsAppearanceSection.vue`, `SettingsBoardSection.vue`, `SettingsDetailsSection.vue` (This board) and `SettingsAboutSection.vue`
+  - Reuse: cut from `SettingsModal.vue` with no change of markup, as `SettingsProjectSection.vue` already is. `SettingsDetailsSection` reads `useSettingsDetailsSection`.
+  - Folder: `SettingsAboutSection.vue` imports `about/AboutDetails.vue`.
+- Modify: `web/src/components/settings/SettingsSection.vue`
+  - Classes: `settings-section-title`, hidden on a phone, where the header names the category.
+- Create: `web/src/components/about/AboutDetails.vue`
+  - Reuse: the body of `AboutModal.vue`, with its styles.
+  - Folder: it stays in `about/`, though `settings/` imports it too. Its content is what About says (the logo, the description, the version, the license and the source), so it belongs to that feature and no shared folder's purpose covers it.
+- Create: `web/src/composables/useAboutDetails.js`
+  - Reuse: `useMeta`. It asks for the newest version each time About comes on screen.
+- Modify: `web/src/composables/useAboutModal.js`, `web/src/components/about/AboutModal.vue`
+  - Reuse: the fetch moves to `useAboutDetails`, and `open` returns nothing.
+- Create: `web/src/components/icons/IconFolder.vue`, `IconServer.vue`
+  - Icons: Lucide. `IconSun`, `IconColumns3` and `IconInfo` exist.
+- Modify: `web/tests/SettingsModal.test.js`
+  - Tests: opens each category it checks. No new test file.
+- Modify: `README.md`
+  - The configuration section names the Project category.
 - Storage: none. Layers: only the web board.
 
 ## Traceability
@@ -51,8 +103,27 @@
 **Interfaces:**
 
 ```
-useSettingsCategories() -> { categories, chosen: Ref<string>, choose(key: string): void, onKeydown(e: KeyboardEvent): void }
-useSettingsModal().open(category?: string): void
+useSettingsCategories() -> {
+    categories: { key, title, icon }[]
+    chosen: Ref<string>
+    isPhone: Ref<boolean>
+    isListShown: Ref<boolean>
+    heading: ComputedRef<string | undefined>
+    choose(key: string): void
+    showList(): void
+    onKeydown(e: KeyboardEvent): void
+}
+useSettingsModal() -> {
+    isOpen: ComputedRef<boolean>
+    asked: ShallowRef<{ category?: string }>
+    open(category?: string): void
+    close(): void
+    toggle(): void
+}
+useSettingsDetailsSection() -> { meta, me, address, keysLine, identityLine }
+useSettingsModalLoad() -> { SettingsModal: Component, isWanted: Ref<boolean> }
+NavRow: props { to, link: boolean, active, count, disabled }, slots { icon, default, append }
+ModalHeader: slots { prepend, default }
 ```
 
 - [ ] **Step 1:** Cut the sections and `AboutDetails` out of the two dialogs with no visible change.
