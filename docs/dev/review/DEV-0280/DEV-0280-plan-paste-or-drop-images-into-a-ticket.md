@@ -133,7 +133,7 @@ This phase gives agents and scripts the whole feature: a file goes in the ticket
 
 ##### Manual *(covers VP-1, VP-2)*
 
-1. In a scratch project with ticket `INK-0001`, run `diskette attach INK-0001 "Login page.png"`, and expect `![Login page](images/login-page.png)`.
+1. In a scratch project with ticket `INK-0001`, run `diskette attach INK-0001 "Login page.png"`, and expect `![](images/login-page.png)`.
 2. Run it again, and expect `images/login-page-2.png`.
 3. Attach a JPEG, a GIF, a WebP and an SVG, and expect one file each with its own extension.
 4. Attach a PDF named `scan.png` and a file of 10485761 bytes, and expect each refusal with no new file.
@@ -204,16 +204,16 @@ This phase gives agents and scripts the whole feature: a file goes in the ticket
 **Kind:** core (the node view must not change what is saved)
 **Breaking cases:** typing in the field keeps the focus after each key (targets a node view made again on each change); Escape after a second edit restores the description of the second opening (targets a stale start value)
 
-- [ ] **Step 1:** Draw each image of the Visual tab with its description, its field and Remove image, as the mockup `progress/mockup/amend.html` shows.
-- [ ] **Step 2:** Show the description under the images of the saved description and comments.
-- [ ] **Step 3:** Check in Chrome at 1440 and 390 px in every theme, and commit: `feat: show an image's description under it`.
-- [ ] **Step 4:** Attach a new image with an empty description, on the board, the CLI, MCP and the API, and commit: `feat: leave a new image without a description`.
+- [x] **Step 1:** Draw each image of the Visual tab with its description, its field and Remove image, as the mockup `progress/mockup/amend.html` shows.
+- [x] **Step 2:** Show the description under the images of the saved description and comments.
+- [x] **Step 3:** Check in Chrome at 1440 and 390 px in every theme, and commit: `feat: show an image's description under it`.
+- [x] **Step 4:** Attach a new image with an empty description, on the board, the CLI, MCP and the API, and commit: `feat: leave a new image without a description`.
 
 ### Testing
 
 - [x] **Unit** · `web/tests/useEditorKit.test.js`: an image round-trips. The whole web suite: 2757 passed.
 - [x] **Feature** · N/A: happy-dom has no clipboard files, drags or layout; the Manual drives a real Chrome.
-- [ ] **Verification** · Spec VP-4 again, for Task 5.
+- [x] **Verification** · Spec VP-4 again, for Task 5. Driven in Chrome on 2026-12-27: AC-15 to AC-19 and AC-39 to AC-43 pass. VP-5 was driven again and passes.
 - [x] **Verification** · Spec VP-3, VP-4, VP-5 and VP-6. Driven in Chrome on 2026-12-27 on a fresh build:
   - AC-1 to AC-12: pass (VP-3). Paste between two words, several dropped files with one refused, the picker by keyboard, both tabs, both editors, the row, the highlight and the announcements. A drag from a real desktop was not driven.
   - AC-13 to AC-19: pass (VP-4). The description by mouse and by keyboard, Remove image and undo, 390 px, and the same hash after a save with no change.
@@ -264,17 +264,17 @@ This phase gives agents and scripts the whole feature: a file goes in the ticket
 
 ### Walkthrough *(covers VP-1 to VP-6)*
 
-1. Open http://127.0.0.1:7790/tickets/INK-0001 and click the description. Take a screenshot to the clipboard, put the cursor after the first sentence and press Ctrl+V. Expect the image there.
-2. Click the image, type `The export button after a click` in Image description and press Enter. Expect the cursor back in the text.
-3. Press Save. Expect the image in the description, and `ls docs/dev/*/INK-0001/images` to show one file.
-4. Click the description again. Expect the Visual tab with the image.
+1. Open http://127.0.0.1:7790/tickets/INK-0001 and click the description. Take a screenshot to the clipboard, put the cursor after the first sentence and press Ctrl+V. Expect the image there, with "Describe the image" under it.
+2. Click the image. Expect a field under it with a Save icon inside, and a Remove icon over the image. Type `The export button after a click` and press the Save icon. Expect those words centered under the image.
+3. Press the main Save button. Expect the image in the description with its words under it, and `ls docs/dev/*/INK-0001/images` to show one file.
+4. Click the description again. Expect the Visual tab with the image. Click the words under it, type something else and press Escape. Expect the old words back and the editor still open.
 5. Drag `Login page.png` and `sales.pdf` over the editor together. Expect "Drop the image to add it". Drop them, and expect the image added and "sales.pdf was not added".
-6. Click the new image and press Remove image. Press Ctrl+Z, and expect it back.
+6. Move the pointer over the new image and press the Remove icon at its top right. Press Ctrl+Z, and expect it back.
 7. Press Cancel, then Discard. Expect `ls docs/dev/*/INK-0001/images` to show only the file of step 3.
-8. Press Add a comment. Press Insert image, the picture icon after Link in the toolbar, and pick `Wide table.jpg`. If the icon is out of view, swipe the toolbar sideways, or hold Shift and turn the mouse wheel over it. Expect it no wider than the text. Press Post, and expect it in the comment.
-9. Press Edit on that comment, open the Markdown tab and expect `![Wide table](../images/wide-table.jpg)`. Press Cancel.
+8. Press Add a comment. Press Insert image, the picture icon after Link in the toolbar, and pick `Wide table.jpg`. If the icon is out of view, swipe the toolbar sideways, or hold Shift and turn the mouse wheel over it. Expect it no wider than the text. Press Post, and expect it in the comment with no words under it.
+9. Press Edit on that comment, open the Markdown tab and expect `![](../images/wide-table.jpg)`. Press Cancel.
 10. Click the description to edit it, and drop `recording.gif` on the editor. Expect "An image can be up to 10 MB." and the text kept. Press Cancel.
-11. In the second terminal, attach a file, and expect its Markdown:
+11. In the second terminal, attach a file, and expect `![](images/login-page.png)`:
 
     ```
     dk attach INK-0001 "../pictures/Login page.png"
@@ -292,7 +292,7 @@ This phase gives agents and scripts the whole feature: a file goes in the ticket
       ```
 
     - Press Cancel on the description, then Discard.
-    - Press Post on the comment. Expect the image in the comment.
+    - Press Post on the comment. Expect the image in the comment, with "login" under it.
 14. On a phone, open a board served with `--host` and `--allow-writes`, edit the description and press Insert image. Expect the phone's own picker with the camera and the library.
 
 ### Cleanup
