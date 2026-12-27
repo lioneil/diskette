@@ -46,16 +46,18 @@ const wire = () => {
   );
 };
 
+/** Shows a category, in place of the list on a phone. */
 const choose = (key) => {
   chosen.value = key;
   isListShown.value = false;
 };
 
+/** Goes back to the list of categories, on a phone. */
 const showList = () => {
   isListShown.value = true;
 };
 
-// Up and Down show the previous or the next category and go round at the ends; Home and End show the first and last.
+/** Moves to the previous or next category on Up and Down, going round at the ends, or to either end on Home and End. */
 const onKeydown = (e) => {
   const count = CATEGORIES.length;
   const at = CATEGORIES.findIndex((category) => category.key === chosen.value);
