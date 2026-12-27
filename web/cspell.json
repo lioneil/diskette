@@ -67,7 +67,9 @@
     "barwrap",
     "linkpop",
     "langium",
-    "prosemirror"
+    "prosemirror",
+    "textblock",
+    "activedescendant"
   ],
   "flagWords": [
     "colour",

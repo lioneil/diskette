@@ -2,14 +2,15 @@ import { computed, nextTick, onMounted, onScopeDispose, ref, shallowRef, watch }
 import { useMarkdownEditorImage } from '@/composables/useMarkdownEditorImage.js';
 import { useMarkdownEditorImages } from '@/composables/useMarkdownEditorImages.js';
 import { useMarkdownEditorLink } from '@/composables/useMarkdownEditorLink.js';
+import { useMarkdownEditorMentions } from '@/composables/useMarkdownEditorMentions.js';
 import { useMarkdownEditorParts } from '@/composables/useMarkdownEditorParts.js';
 
 const trimEnd = (text) => text.replace(/\s+$/, '');
 
 /**
  * Provides the Markdown editor's behavior: TipTap on the Visual tab and the source on the Markdown tab, shared with the
- * toolbar, the tabs, the link box and the images. It opens on mount, on the Markdown tab when the Visual tab
- * would change how the text is saved.
+ * toolbar, the tabs, the link box, the images and the list of mentions. It opens on mount, on the Markdown tab when the
+ * Visual tab would change how the text is saved.
  *
  * @param {object} props - The editor's props.
  * @param {string} props.source - The Markdown the editor opens with, read once.
@@ -50,8 +51,8 @@ const trimEnd = (text) => text.replace(/\s+$/, '');
  *   Markdown source and its least height as a CSS length, whether saving is off (also while an image is being sent),
  *   whether the editor takes images, whether one is being sent, the images the Visual tab draws, the last refused
  *   one, the frame's paste and drag handlers, the keydown handler that runs before the editor sees a key (Ctrl+Enter
- *   saves, Escape closes the link box or puts back the image description, and otherwise cancels), the function that
- *   saves unless saving is off, the function that puts the cursor in the text once the editor has opened (at its
+ *   saves, the open list of mentions takes its own keys, Escape closes the link box or puts back the image
+ *   description, and otherwise cancels), the function that saves unless saving is off, the function that puts the cursor in the text once the editor has opened (at its
  *   start, or where it was when given null), the function that gives the text, whether it differs from the text the
  *   editor was last filled with or an image is being sent, the function that replaces it, outside the undo history,
  *   and the function that keeps the images that the text last saved or given out names.
@@ -81,6 +82,7 @@ export const useMarkdownEditor = (props, { area, mount }, onSave, onCancel) => {
     focus: (at) => focusText(at),
     read: () => text(),
   });
+  const mentions = useMarkdownEditorMentions(editor, area, tab, isReadonly);
   // The text the owner last took, which is what a save writes.
   let taken = '';
   const resolveImage = (src) => (props.images ? props.images.resolve(src) : src);
@@ -126,7 +128,7 @@ export const useMarkdownEditor = (props, { area, mount }, onSave, onCancel) => {
     if (isGone || editor.value || !mount.value) return;
     const kit = useEditorKit();
     linkAddress = kit.linkAddress;
-    const created = kit.createEditor(draft.value, mount.value, resolveImage, image.mounted);
+    const created = kit.createEditor(draft.value, mount.value, resolveImage, image.mounted, mentions.handles);
     created.setOptions({
       editorProps: {
         handleClickOn: image.onClickOn,
@@ -202,9 +204,11 @@ export const useMarkdownEditor = (props, { area, mount }, onSave, onCancel) => {
 
   // Runs before the editor sees the key, so Ctrl+Enter saves where TipTap would add a line break.
   const onKeydown = (e) => {
+    if (mentions.onKeydown(e)) return;
     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
       e.preventDefault();
       e.stopPropagation();
+      mentions.close();
       save();
     } else if (e.key === 'Escape') {
       e.preventDefault();
@@ -231,7 +235,7 @@ export const useMarkdownEditor = (props, { area, mount }, onSave, onCancel) => {
     destroy();
   });
 
-  useMarkdownEditorParts({ editor, tab, setTab, isReadonly, link, image, images });
+  useMarkdownEditorParts({ editor, tab, setTab, isReadonly, link, image, images, mentions });
 
   return {
     tab,

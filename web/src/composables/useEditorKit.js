@@ -6,11 +6,13 @@ import Italic from '@tiptap/extension-italic';
 import { Table, TableKit, TableView, renderTableToMarkdown } from '@tiptap/extension-table';
 import { TaskItem, TaskList } from '@tiptap/extension-list';
 import { Markdown } from '@tiptap/markdown';
-import { closeHistory } from '@tiptap/pm/history';
+import { closeHistory, isHistoryTransaction } from '@tiptap/pm/history';
 import { Plugin, PluginKey, TextSelection } from '@tiptap/pm/state';
+import { ReplaceStep } from '@tiptap/pm/transform';
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
 import { useHints } from '@/composables/useHints.js';
 import { useImageAlt } from '@/composables/useImageAlt.js';
+import { useMentions } from '@/composables/useMentions.js';
 
 const { HINT, LINE, hintStart, lineStart, hintText } = useHints();
 
@@ -269,6 +271,86 @@ const SendingImage = Extension.create({
     ),
 });
 
+const MENTIONS = new PluginKey('mentions');
+const { mentionsIn } = useMentions();
+
+// The text of an inline node as the mentions of its block are read: code reads as spaces, as the server leaves it out.
+const mentionable = (node) => {
+  if (node.type.name === 'hardBreak') return '\n';
+  const isRead = node.isText && !node.marks.some((mark) => mark.type.spec.code);
+  return isRead ? node.text : ' '.repeat(node.nodeSize);
+};
+
+// A decoration on each mention of a teammate outside code.
+const mentionDecorations = (doc, handles) => {
+  const found = [];
+  doc.descendants((node, pos) => {
+    if (!node.isTextblock) return true;
+    if (node.type.spec.code) return false;
+    let text = '';
+    node.forEach((child) => (text += mentionable(child)));
+    for (const { from, to } of mentionsIn(text, handles)) {
+      found.push(Decoration.inline(pos + 1 + from, pos + 1 + to, { class: 'markdown-editor-handle' }));
+    }
+    return false;
+  });
+  return DecorationSet.create(doc, found);
+};
+
+// The text a change typed at the cursor, empty for a deletion there, or null for a change that is not typing: a paste,
+// a drop, an undo, a change that wraps or marks the text, or one that leaves the cursor somewhere else.
+const typedText = (transaction) => {
+  const { steps } = transaction;
+  const isMoved = transaction.getMeta('paste') || ['paste', 'drop'].includes(transaction.getMeta('uiEvent'));
+  if (isMoved || transaction.getMeta('addToHistory') === false || isHistoryTransaction(transaction)) return null;
+  if (!steps.length || !steps.every((step) => step instanceof ReplaceStep)) return null;
+  const last = /** @type {ReplaceStep} */ (steps.at(-1));
+  if (last.from + last.slice.size !== transaction.selection.from) return null;
+  return steps
+    .map((step) => {
+      const { content } = /** @type {ReplaceStep} */ (step).slice;
+      return content.textBetween(0, content.size);
+    })
+    .join('');
+};
+
+// The color of a teammate's mention, a decoration so it is never part of the saved text, and the commands of the list
+// that writes one.
+const mentionsExtension = (handles) =>
+  Extension.create({
+    name: 'mentions',
+    addStorage: () => ({ typedText }),
+    addProseMirrorPlugins: () => [
+      new Plugin({
+        key: MENTIONS,
+        state: {
+          init: (config, state) => mentionDecorations(state.doc, handles()),
+          apply: (tr, found, before, state) =>
+            tr.docChanged || tr.getMeta(MENTIONS) ? mentionDecorations(state.doc, handles()) : found,
+        },
+        props: { decorations: (state) => MENTIONS.getState(state) },
+      }),
+    ],
+    addCommands: () =>
+      /** @type {Partial<import('@tiptap/core').RawCommands>} */ (
+        /** @type {unknown} */ ({
+          // A step of its own, so Undo brings back what was typed.
+          insertMention:
+            (range, text) =>
+            ({ tr }) =>
+              !!closeHistory(tr).insertText(text, range.from, range.to).scrollIntoView(),
+          endMentionStep:
+            () =>
+            ({ tr }) =>
+              !!closeHistory(tr),
+          paintMentions:
+            () =>
+            ({ tr }) =>
+              !!tr.setMeta(MENTIONS, true).setMeta('addToHistory', false),
+        })
+      ),
+  });
+
 // Tiptap's paragraph reads a lone image as a block of its own, which an image in a line of text cannot be, so a lone
 // image stays in its paragraph.
 const withImageInLine = (paragraph) =>
@@ -388,10 +470,11 @@ const TrimmedTable = Table.extend({
   },
 });
 
-const extensions = (resolveImage, images) => [
+const extensions = (resolveImage, images, handles) => [
   ...starterKit(),
   imageNode(resolveImage, images),
   SendingImage,
+  mentionsExtension(handles),
   TrimmedTable.configure({ View: ScrollingTableView }),
   TableKit.configure({ table: false }),
   TaskList,
@@ -406,9 +489,15 @@ const extensions = (resolveImage, images) => [
 const trimEnd = (text) => text.replace(/\s+$/, '');
 
 // An editor holding the Markdown text, mounted in element, or headless without one. resolveImage turns an image's
-// source into the URL that shows it, and images takes the ones the editor draws.
-const createEditor = (text, element = null, resolveImage = (src) => src, images = undefined) => {
-  return new Editor({ element, extensions: extensions(resolveImage, images), content: text, contentType: 'markdown' });
+// source into the URL that shows it, images takes the ones the editor draws, and handles gives the team whose mentions
+// are colored.
+const createEditor = (text, element = null, resolveImage = (src) => src, images = undefined, handles = () => []) => {
+  return new Editor({
+    element,
+    extensions: extensions(resolveImage, images, handles),
+    content: text,
+    contentType: 'markdown',
+  });
 };
 
 // What the visual editor makes of body: the Markdown it would save if nothing were typed, and whether that differs
@@ -445,11 +534,13 @@ const linkAddress = (typed) => {
  *     element?: globalThis.HTMLElement | null,
  *     resolveImage?: (src: string) => string,
  *     images?: Set<import('@/composables/useMarkdownEditorImage.js').ShownImage>,
+ *     handles?: () => string[],
  *   ) => import('@tiptap/core').Editor,
  *   fidelity: (body: string) => { serialized: string, isMarkdownNeeded: boolean },
  *   linkAddress: (typed: string) => string | null,
  * }} The function that makes an editor holding the Markdown text, mounted in the element or headless without one and
- *   showing each image from the URL resolveImage gives for its source and keeping in images the ones it draws, the
+ *   showing each image from the URL resolveImage gives for its source, keeping in images the ones it draws and coloring
+ *   the mentions of the handles handles gives, the
  *   function that gives what the visual editor makes of a body (the Markdown it would save if nothing were typed, and
  *   whether that differs from the body once trailing whitespace is trimmed from both, which opens the body on the
  *   Markdown tab), and the function that gives the address to link to for what was typed, or null when it is not a web

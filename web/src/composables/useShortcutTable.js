@@ -117,10 +117,11 @@ const GROUPS = [
   {
     scope: 'writing',
     title: 'While writing',
-    // The open editor handles both keys, so neither has an action here.
+    // The open editor handles these keys, so none has an action here.
     rows: [
       { keys: ['Mod', 'Enter'], label: 'Save the text or post the comment', write: true },
       { keys: ['Esc'], label: 'Cancel the edit', write: true },
+      { keys: ['@'], label: 'Mention a team member', write: true },
     ],
   },
 ];

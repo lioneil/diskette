@@ -26,6 +26,8 @@ const props = defineProps({
   },
   /** Whether images are centered, each with its description underneath. */
   captions: { type: Boolean, default: false },
+  /** Whether each `@handle` of a teammate is colored. */
+  mentions: { type: Boolean, default: false },
 });
 
 /** @type {import('vue').ShallowRef<{ $el: HTMLElement } | null>} */
@@ -122,6 +124,9 @@ const { onClick } = useMarkdown(props, host);
 }
 .markdown :deep(strong) {
   font-weight: 600;
+}
+.markdown :deep(.markdown-mention) {
+  color: var(--accent);
 }
 .markdown :deep(blockquote) {
   padding: 1px 0 1px 12px;
