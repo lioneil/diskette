@@ -158,7 +158,8 @@ func (s *Service) record(by actor, stuck map[string]string) (map[string]string, 
 		}
 	}
 	var read []ticketRecord
-	var cleared, unsure []string
+	var unsure []string
+	cleared := map[string]string{}
 	for _, code := range slices.SortedFunc(maps.Keys(codes), compareCodes) {
 		r, keep, err := s.readRecord(code, rows[code], by)
 		switch {
@@ -169,7 +170,7 @@ func (s *Service) record(by actor, stuck map[string]string) (map[string]string, 
 			}
 		case r.now == nil:
 			if !keep {
-				cleared = append(cleared, code)
+				cleared[code] = r.hash
 			}
 		default:
 			read = append(read, r)
@@ -193,9 +194,9 @@ func (s *Service) record(by actor, stuck map[string]string) (map[string]string, 
 			}
 			continue
 		}
-		cleared = append(cleared, r.code)
+		cleared[r.code] = r.hash
 	}
-	if err := s.ix.ClearPending(cleared...); err != nil {
+	if err := s.ix.ClearPending(cleared); err != nil {
 		return failed, err
 	}
 	return failed, firstErr
@@ -208,12 +209,13 @@ func (s *Service) readRecord(code string, row index.Pending, by actor) (r ticket
 	if err != nil || !ok {
 		return r, false, err
 	}
+	r.hash = t.Hash
 	// Two ticket files under one code belong to two tickets, which diskette doctor tells apart.
 	files, err := store.CodeFiles(s.cfg.TicketsDir(), s.cfg.Workflow.Columns, code)
 	if err != nil || len(files) > 1 {
 		return r, false, err
 	}
-	r = ticketRecord{code: code, path: s.abs(t.Path), hash: t.Hash}
+	r.code, r.path = code, s.abs(t.Path)
 	r.folder = filepath.Dir(r.path)
 	// A ticket with no history, new to the index and left alone by the command, has nothing to record. That is every
 	// ticket of a new index, so its file is not read again.

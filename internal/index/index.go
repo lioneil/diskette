@@ -508,9 +508,10 @@ func (ix *Index) MarkCreated(code string) error {
 	return err
 }
 
-// ClearPending drops the pending rows of codes.
-func (ix *Index) ClearPending(codes ...string) error {
-	if len(codes) == 0 {
+// ClearPending drops the pending row of each code in read while the index holds the file hash given for it, an empty one
+// for a ticket the index does not hold. A ticket whose file is no longer the one that was read keeps its row.
+func (ix *Index) ClearPending(read map[string]string) error {
+	if len(read) == 0 {
 		return nil
 	}
 	tx, err := ix.db.Begin()
@@ -518,8 +519,8 @@ func (ix *Index) ClearPending(codes ...string) error {
 		return err
 	}
 	defer tx.Rollback()
-	for _, code := range codes {
-		if _, err := tx.Exec(`DELETE FROM pending WHERE code = ?`, code); err != nil {
+	for code, hash := range read {
+		if _, err := tx.Exec(`DELETE FROM pending WHERE code = ? AND coalesce((SELECT hash FROM tickets WHERE code = ?), '') = ?`, code, code, hash); err != nil {
 			return err
 		}
 	}

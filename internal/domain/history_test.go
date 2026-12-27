@@ -304,3 +304,40 @@ func TestARenumberMovesTheHistoryToTheNewCode(t *testing.T) {
 		t.Errorf("renumber: %+v", entries[1])
 	}
 }
+
+func TestAHandEditMadeWhileATicketIsRecordedIsKept(t *testing.T) {
+	s := recording(t, setup(t))
+	code := create(t, s, "A")
+	other, err := Open(s.cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { other.Close() })
+	tk, err := s.Get(code)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The first time the clock is read after the command wrote the file is to date its entry, when the file has been
+	// read and the pending ticket is not cleared yet.
+	now, edited := s.Now(), false
+	s.Now = func() time.Time {
+		data, err := os.ReadFile(s.abs(tk.Path))
+		if err == nil && !edited && strings.Contains(string(data), "priority: Low") {
+			edited = true
+			editByHand(t, s, code, "title: A", "title: By hand")
+			if _, err := other.RefreshIndex(); err != nil {
+				t.Error(err)
+			}
+		}
+		return now
+	}
+	setPriority(t, s, code, "Low")
+	if _, err := s.Refresh(); err != nil {
+		t.Fatal(err)
+	}
+	setPriority(t, s, code, "High")
+	entries := wantActions(t, s, code, "create", "edit priority", "edit title", "edit priority")
+	if entries[2].By != "" {
+		t.Errorf("hand edit: by %q", entries[2].By)
+	}
+}
