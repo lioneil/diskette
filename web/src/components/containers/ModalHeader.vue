@@ -5,8 +5,9 @@ import IconX from '@/components/icons/IconX.vue';
 import { useModal } from '@/composables/useModal.js';
 
 /**
- * The header row of a `Modal`: its title, anything in the slot, and the close button. `Modal` draws it for its
- * `title`; a dialog with its own heading row puts one in the default slot.
+ * The header row of a `Modal`: its title, anything in the slot, and the close button. The `prepend` slot draws before
+ * the title, such as a back button. `Modal` draws the header for its `title`; a dialog with its own heading row puts
+ * one in the default slot.
  */
 const props = defineProps({
   /** The heading text, which the dialog names itself by. */
@@ -17,7 +18,11 @@ const { close, closable, autofocusClose, flush, titleId } = useModal();
 
 <template>
   <Flex :class="['modal-header', { flushed: flush }]" align="center" justify="space-between">
-    <h2 v-if="props.title" :id="titleId" class="modal-header-title">{{ props.title }}</h2>
+    <Flex v-if="$slots.prepend" align="center" gap="small">
+      <slot name="prepend" />
+      <h2 :id="titleId" class="modal-header-title">{{ props.title }}</h2>
+    </Flex>
+    <h2 v-else-if="props.title" :id="titleId" class="modal-header-title">{{ props.title }}</h2>
     <slot />
     <Button v-if="closable" v-autofocus="autofocusClose" aria-label="Close" icon @click="close()">
       <IconX />

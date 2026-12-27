@@ -15,7 +15,7 @@ const props = defineProps({
 
 <template>
   <Flex data-component="SettingsSection" direction="column" gap="small" tag="section">
-    <SectionLabel tag="h3">{{ props.title }}</SectionLabel>
+    <SectionLabel class="settings-section-title" tag="h3">{{ props.title }}</SectionLabel>
     <p v-if="props.text || $slots.text" class="settings-section-text">
       <slot name="text">{{ props.text }}</slot>
     </p>
@@ -29,5 +29,12 @@ const props = defineProps({
   font-size: var(--fs-md);
   color: var(--text-dim);
   line-height: 1.5;
+}
+
+/* A phone's header already names the category. */
+@media (max-width: 760px) {
+  .settings-section-title {
+    display: none;
+  }
 }
 </style>

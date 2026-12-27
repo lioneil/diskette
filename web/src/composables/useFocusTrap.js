@@ -14,9 +14,12 @@ export const useFocusTrap = (container, active) => {
   const focusables = () => {
     const el = toValue(container);
     if (!el) return [];
-    // Enabled, rendered and reachable, in document order. offsetParent is null for display: none, and a control
-    // inside an inert element, such as the ticket under a covering document, cannot take the focus.
-    return [...el.querySelectorAll(SEL)].filter((n) => !n.disabled && n.offsetParent !== null && !n.closest('[inert]'));
+    // Enabled, rendered and reachable by Tab, in document order. offsetParent is null for display: none, a control
+    // inside an inert element, such as the ticket under a covering document, cannot take the focus, and Tab skips a
+    // control with tabindex -1, such as a tab that is not the chosen one.
+    return [...el.querySelectorAll(SEL)].filter(
+      (n) => !n.disabled && n.offsetParent !== null && !n.closest('[inert]') && n.getAttribute('tabindex') !== '-1',
+    );
   };
 
   const onKey = (e) => {
@@ -27,7 +30,7 @@ export const useFocusTrap = (container, active) => {
     if (!items.length) return;
     const at = document.activeElement;
     // A browser makes a wide code block a Tab stop with no tabindex, so it counts as inside though SEL misses it.
-    const isInside = items.includes(at) || (toValue(container).contains(at) && !at.hasAttribute('tabindex'));
+    const isInside = toValue(container).contains(at) && (at.matches(SEL) || !at.hasAttribute('tabindex'));
     const hasItem = (where) => items.some((n) => at.compareDocumentPosition(n) & where);
     if (e.shiftKey && !(isInside && hasItem(Node.DOCUMENT_POSITION_PRECEDING))) {
       e.preventDefault();

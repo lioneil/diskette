@@ -9,7 +9,7 @@ import IllustrationPlanning from '@/components/illustrations/IllustrationPlannin
 import IllustrationTickets from '@/components/illustrations/IllustrationTickets.vue';
 import IllustrationReports from '@/components/illustrations/IllustrationReports.vue';
 import IllustrationWiki from '@/components/illustrations/IllustrationWiki.vue';
-import NavRow from '@/components/sidebar/NavRow.vue';
+import NavRow from '@/components/containers/NavRow.vue';
 import { useBoardCount } from '@/composables/useBoardCount.js';
 import { useCurrentView } from '@/composables/useCurrentView.js';
 import { useSidebar } from '@/composables/useSidebar.js';
