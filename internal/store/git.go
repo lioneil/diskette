@@ -7,7 +7,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"slices"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -64,44 +64,43 @@ func OnlyIgnored(dir, folder string) bool {
 	return bytes.Count(out, []byte{0}) == files
 }
 
-// GitHas returns the files among paths that are on disk as git has them: tracked, and the same as in git's index, so a
-// file a checkout or a pull wrote counts and one edited since does not. It returns none when git cannot tell. git runs
-// in dir, the project folder.
-func GitHas(dir string, paths []string) map[string]bool {
-	has := map[string]bool{}
-	list := func(args []string, batch []string) ([]string, bool) {
-		cmd := exec.Command("git", append(append([]string{"--literal-pathspecs", "--no-optional-locks"}, args...), batch...)...)
-		cmd.Dir = dir
-		out, err := cmd.Output()
+// GitCopies returns, for each of paths that is in git's index, the file as the index holds it, which is what a checkout
+// or a pull wrote until an edit is staged. It returns none when git cannot tell. git runs in dir, the project folder.
+func GitCopies(dir string, paths []string) map[string][]byte {
+	var names strings.Builder
+	for _, path := range paths {
+		rel, err := filepath.Rel(dir, path)
 		if err != nil {
-			return nil, false
+			return nil
 		}
-		var files []string
-		for _, f := range strings.Split(string(out), "\x00") {
-			if f != "" {
-				files = append(files, filepath.Join(dir, filepath.FromSlash(f)))
-			}
-		}
-		return files, true
+		names.WriteString(":./" + filepath.ToSlash(rel) + "\n")
 	}
-	// Windows limits the length of a command line, so the paths go a hundred at a time.
-	for batch := range slices.Chunk(paths, 100) {
-		tracked, ok := list([]string{"ls-files", "-z", "--"}, batch)
-		if !ok {
-			return map[string]bool{}
-		}
-		changed, ok := list([]string{"diff", "--name-only", "--relative", "--no-renames", "-z", "--"}, batch)
-		if !ok {
-			return map[string]bool{}
-		}
-		for _, f := range tracked {
-			has[f] = true
-		}
-		for _, f := range changed {
-			delete(has, f)
-		}
+	cmd := exec.Command("git", "cat-file", "--batch")
+	cmd.Dir = dir
+	cmd.Stdin = strings.NewReader(names.String())
+	out, err := cmd.Output()
+	if err != nil {
+		return nil
 	}
-	return has
+	copies := map[string][]byte{}
+	// Each answer, in the order asked, is a line ending in missing, or one ending in the size of the content that follows.
+	for _, path := range paths {
+		header, rest, ok := bytes.Cut(out, []byte("\n"))
+		if !ok {
+			break
+		}
+		out = rest
+		fields := strings.Fields(string(header))
+		if len(fields) == 0 {
+			break
+		}
+		size, err := strconv.Atoi(fields[len(fields)-1])
+		if err != nil || size >= len(out) {
+			continue
+		}
+		copies[path], out = out[:size], out[size+1:]
+	}
+	return copies
 }
 
 // GitWriting reports whether git holds the lock of its index, as it does while a checkout, a merge or a pull is writing

@@ -25,8 +25,21 @@ func LoadTicket(path string) (*Ticket, error) {
 	if err != nil {
 		return nil, err
 	}
+	return ticketAt(path, d), nil
+}
+
+// ParseTicket reads a ticket from the bytes of a file at path, such as a copy git holds.
+func ParseTicket(path string, data []byte) (*Ticket, error) {
+	d, err := Parse(data)
+	if err != nil {
+		return nil, err
+	}
+	return ticketAt(path, d), nil
+}
+
+func ticketAt(path string, d *Doc) *Ticket {
 	dir := filepath.Dir(path)
-	return &Ticket{Code: filepath.Base(dir), Column: filepath.Base(filepath.Dir(dir)), Path: path, Doc: d}, nil
+	return &Ticket{Code: filepath.Base(dir), Column: filepath.Base(filepath.Dir(dir)), Path: path, Doc: d}
 }
 
 // API is the ticket's JSON shape, with Path relative to projectDir.

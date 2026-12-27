@@ -377,3 +377,27 @@ func TestAReindexKeepsAHandEditOfATicketWithNoHistory(t *testing.T) {
 	}
 	wantActions(t, s, code, "create", "edit priority")
 }
+
+func TestAFirstEntryHoldsNoValuesOfAnotherBranch(t *testing.T) {
+	s, _ := gitSetup(t, "")
+	s = recording(t, s)
+	code := create(t, s, "A")
+	forget(t, s, code)
+	dir := s.cfg.Dir
+	commitAll(t, dir, "base")
+	gitIn(t, dir, "checkout", "-q", "-b", "other")
+	editByHand(t, s, code, "title: A", "title: Other branch")
+	commitAll(t, dir, "title")
+	if _, err := s.Refresh(); err != nil {
+		t.Fatal(err)
+	}
+	gitIn(t, dir, "checkout", "-q", "-")
+	editByHand(t, s, code, "priority: Medium", "priority: Low")
+	if _, err := s.Refresh(); err != nil {
+		t.Fatal(err)
+	}
+	entries := wantActions(t, s, code, "create", "edit priority")
+	if got := entries[0].State["title"]; got != "A" {
+		t.Errorf("first title: %v", got)
+	}
+}

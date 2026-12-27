@@ -112,8 +112,10 @@ type ticketRecord struct {
 	now                      map[string]any
 	created                  string
 	entries                  []store.HistoryEntry
-	// before holds the values of a ticket with no history as the index last had them, nil when there are none.
-	before map[string]any
+	// before holds the values a ticket with no history had until now, nil when there are none, and beforeCreated its
+	// created time then.
+	before        map[string]any
+	beforeCreated string
 }
 
 // record brings the history of every pending ticket, and of every ticket by names, up to date. The caller holds the
@@ -179,12 +181,15 @@ func (s *Service) record(by actor, stuck map[string]string) (map[string]string, 
 			}
 		}
 	}
-	var inGit map[string]bool
+	var copies map[string][]byte
 	if len(unsure) > 0 {
-		inGit = store.GitHas(s.cfg.Dir, unsure)
+		copies = store.GitCopies(s.cfg.Dir, unsure)
 	}
 	for _, r := range read {
-		started, err := s.writeRecord(r, rows[r.code], by, inGit[r.path])
+		if data, ok := copies[r.path]; ok {
+			s.takeGitValues(&r, data)
+		}
+		started, err := s.writeRecord(r, rows[r.code], by)
 		if err != nil {
 			report(r.code, r.hash, err)
 			if !started {
@@ -241,14 +246,24 @@ func (s *Service) readRecord(code string, row index.Pending, by actor) (r ticket
 	current := ticket.API(s.cfg.Dir)
 	r.now, r.created, r.entries = recorded(current, ticket.Doc.GetLinks()), current.Created, entries
 	if row.Before != nil && !by.shared[code] {
-		r.before = recorded(row.Before.Ticket, row.Before.Links)
+		r.before, r.beforeCreated = recorded(row.Before.Ticket, row.Before.Links), row.Before.Ticket.Created
 	}
 	return r, false, nil
 }
 
-// writeRecord writes the entries a ticket's history is missing. started reports that the history has an entry, and
-// inGit that the ticket's file is the one git has.
-func (s *Service) writeRecord(r ticketRecord, row index.Pending, by actor, inGit bool) (started bool, err error) {
+// takeGitValues makes git's copy of a ticket the values it had before a change that no command made. The index can
+// hold those of another branch. A copy that cannot be read in full leaves the index's values.
+func (s *Service) takeGitValues(r *ticketRecord, data []byte) {
+	ticket, err := store.ParseTicket(r.path, data)
+	if err != nil || ticket.Doc.Partial() || mdlink.Conflicted(ticket.Doc.Body) {
+		return
+	}
+	current := ticket.API(s.cfg.Dir)
+	r.before, r.beforeCreated = recorded(current, ticket.Doc.GetLinks()), current.Created
+}
+
+// writeRecord writes the entries a ticket's history is missing. started reports that the history has an entry.
+func (s *Service) writeRecord(r ticketRecord, row index.Pending, by actor) (started bool, err error) {
 	var latest time.Time
 	for _, e := range r.entries {
 		if e.At.After(latest) {
@@ -321,9 +336,9 @@ func (s *Service) writeRecord(r ticketRecord, row index.Pending, by actor, inGit
 		if err := add(store.HistoryEntry{Action: "create", State: r.now}); err != nil {
 			return started, err
 		}
-	case r.before != nil && (by.command || !inGit):
+	case r.before != nil:
 		if changes := difference(r.before, r.now); len(changes) > 0 {
-			if err := begin(r.before, r.created); err != nil {
+			if err := begin(r.before, r.beforeCreated); err != nil {
 				return started, err
 			}
 			if err := change(changes); err != nil {
