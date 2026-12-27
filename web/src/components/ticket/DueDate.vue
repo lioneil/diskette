@@ -12,7 +12,12 @@ import { useDueDate } from '@/composables/useDueDate.js';
  */
 const props = defineProps({
   /** The ticket: its `due`, `column` and `resolved`. */
-  ticket: { type: Object, required: true },
+  ticket: {
+    type: /** @type {import('vue').PropType<Pick<import('@/api/tickets.js').Ticket, 'due' | 'column' | 'resolved'>>} */ (
+      Object
+    ),
+    required: true,
+  },
   /** Whether the calendar icon is left out, as under a column heading that says what the date is. */
   hideIcon: { type: Boolean, default: false },
 });
@@ -41,7 +46,8 @@ const due = computed(() => dueOf(props.ticket));
 <style scoped>
 .due-date {
   flex-shrink: 0;
-  color: var(--color-label);
+  /* A tinted surface sets the mix, to keep the date readable on it */
+  color: color-mix(in srgb, var(--color-label), var(--text) var(--due-date-mix, 0%));
   font-size: var(--fs-xs);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;

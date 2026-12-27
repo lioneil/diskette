@@ -36,7 +36,7 @@ import { usePlanningRowSelect } from '@/composables/usePlanningRowSelect.js';
  */
 const props = defineProps({
   /** The ticket: `code`, `title`, `type`, `labels`, `due`, `column`, `resolved`, `priority`, `assignee` and `points`. */
-  ticket: { type: Object, required: true },
+  ticket: { type: /** @type {import('vue').PropType<import('@/api/tickets.js').Ticket>} */ (Object), required: true },
   /** Whether the drag handle shows, on hover and focus. */
   handle: { type: Boolean, default: false },
   /** The row list the row belongs to, `main` or `closed`, one Tab stop each. */
@@ -69,15 +69,24 @@ const rowRef = useTemplateRef('row');
 const labelsRef = useTemplateRef('labels');
 const row = useComponentElement(rowRef);
 const labelsBox = useComponentElement(labelsRef);
+const summaryRef = useTemplateRef('summary');
+const summary = useComponentElement(summaryRef);
+
+const { dueOf } = useDueDate();
 
 /** The labels the row draws as chips, the first three that fit whole, and the rest counted in the "+N" chip. */
-const { dueOf } = useDueDate();
-const { shown: shownLabels, hidden: hiddenLabels } = useChipFit(
+const {
+  shown: shownLabels,
+  hidden: hiddenLabels,
+  isCountShown,
+} = useChipFit(
   labelsBox,
   row,
   () => props.ticket.labels,
   3,
   () => dueOf(props.ticket)?.text,
+  // A dated row holds its title at a minimum width, so its summary overflows when the count chip leaves no room for it.
+  summary,
 );
 
 /** The hidden labels as a phrase, "label mcp" or "labels mcp and server", for the count chip's tooltip. */
@@ -151,20 +160,22 @@ const hiddenLabelsLabel = computed(() => listed(hiddenLabels.value, 'label'));
           <VisuallyHidden>{{ cap(ticket.type) }}</VisuallyHidden>
         </Flex>
         <Block class="planning-row-code" tag="span">{{ ticket.code }}</Block>
-        <Flex align="center" class="planning-row-summary" gap="small" tag="span">
+        <Flex ref="summary" align="center" class="planning-row-summary" gap="small" tag="span">
           <Block :title="ticket.title" class="planning-row-title" tag="span">{{ ticket.title }}</Block>
           <VisuallyHidden v-if="labelsLabel">{{ labelsLabel }}</VisuallyHidden>
           <Flex v-if="labelsLabel || ticket.due" class="planning-row-extras" gap="small" tag="span">
             <Flex
               v-if="labelsLabel"
               ref="labels"
+              :class="['planning-row-labels', { 'planning-row-labels-counted': !shownLabels.length && isCountShown }]"
               aria-hidden="true"
-              class="planning-row-labels"
               gap="x-small"
               tag="span"
             >
               <LabelChip v-for="l in shownLabels" :key="l" :text="l" size="small" />
-              <Chip v-if="hiddenLabels.length" :title="hiddenLabelsLabel" size="small">+{{ hiddenLabels.length }}</Chip>
+              <Chip v-if="hiddenLabels.length && isCountShown" :title="hiddenLabelsLabel" size="small"
+                >+{{ hiddenLabels.length }}</Chip
+              >
             </Flex>
             <DueDate :ticket="ticket" class="planning-row-due" />
           </Flex>
@@ -276,6 +287,7 @@ const hiddenLabelsLabel = computed(() => listed(hiddenLabels.value, 'label'));
 }
 
 .planning-row-selected {
+  --due-date-mix: 35%;
   background: var(--accent-soft);
 }
 
@@ -350,16 +362,19 @@ const hiddenLabelsLabel = computed(() => listed(hiddenLabels.value, 'label'));
   overflow: hidden;
 }
 
-/* A date does not shrink, so on a dated row the labels give way down to the width of their count, and only then does the
-   title give up part of its share */
+/* A date does not shrink, so on a dated row the labels give way first. A count chip on its own keeps its width while the
+   title gives up its share, down to a width that still reads. The count goes when even that leaves it no room. */
 .planning-row-summary:has(.planning-row-due) .planning-row-title {
   flex-basis: 40%;
-  min-width: 0;
+  min-width: 7.5rem;
 }
 
 .planning-row-summary:has(.planning-row-due) .planning-row-labels {
   flex-shrink: 1000;
-  min-width: 2.25rem;
+}
+
+.planning-row-summary:has(.planning-row-due) .planning-row-labels-counted {
+  min-width: max-content;
 }
 
 .planning-row-status {
@@ -469,6 +484,44 @@ const hiddenLabelsLabel = computed(() => listed(hiddenLabels.value, 'label'));
   }
 
   .planning-row-handle {
+    display: none;
+  }
+}
+
+/* A dated row takes the three lines sooner, below the width that leaves its title room beside the date */
+@container planning-row (560px <= width < 640px) {
+  .planning-row-grid:has(.planning-row-due) {
+    grid-template-columns: auto auto minmax(0, 1fr) auto auto 26px;
+    grid-template-areas:
+      'glyph code . priority assignee points'
+      'title title title title title title'
+      'status status labels labels labels labels';
+    padding: 8px;
+  }
+
+  .planning-row-summary:has(.planning-row-due) {
+    display: contents;
+  }
+
+  .planning-row-summary:has(.planning-row-due) .planning-row-title {
+    min-width: 0;
+  }
+
+  .planning-row-summary:has(.planning-row-due) .planning-row-extras {
+    display: flex;
+    grid-area: labels;
+    min-width: 0;
+  }
+
+  .planning-row-summary:has(.planning-row-due) .planning-row-due {
+    order: -1;
+  }
+
+  .planning-row-grid:has(.planning-row-due) .planning-row-status {
+    min-width: 0;
+  }
+
+  .planning-row-grid:has(.planning-row-due) .planning-row-handle {
     display: none;
   }
 }

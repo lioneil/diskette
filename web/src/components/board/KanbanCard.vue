@@ -36,7 +36,7 @@ import { useTicketRoute } from '@/composables/useTicketRoute.js';
 
 const props = defineProps({
   /** The ticket the card shows. */
-  ticket: { type: Object, required: true },
+  ticket: { type: /** @type {import('vue').PropType<import('@/api/tickets.js').Ticket>} */ (Object), required: true },
 });
 
 const { code } = useTicketRoute();
@@ -173,6 +173,7 @@ const { cover, onError: onCoverError } = useTicketCover(() => props.ticket);
   box-shadow: 0 0 0 1px var(--accent);
 }
 .kanban-card.kanban-card-selected {
+  --due-date-mix: 35%;
   background: var(--accent-soft);
 }
 .kanban-card.kanban-card-selected:hover,
