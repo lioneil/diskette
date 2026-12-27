@@ -4,6 +4,8 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"testing/fstest"
@@ -51,6 +53,22 @@ func TestTheMCPEndpointActsAsTheTokensHandle(t *testing.T) {
 	}
 	if ticket, err := svc.Get("ABC-0001"); err != nil || ticket.Reporter != "claude" {
 		t.Errorf("reporter: %+v %v", ticket, err)
+	}
+	// A token must not copy a file of the machine that serves the board into a ticket.
+	image := filepath.Join(t.TempDir(), "secret.png")
+	if err := os.WriteFile(image, []byte("\x89PNG\r\n\x1a\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	res, err = cs.CallTool(context.Background(), &mcp.CallToolParams{Name: "ticket_attach", Arguments: map[string]any{"code": "ABC-0001", "file": image}})
+	if err != nil || !res.IsError || !strings.Contains(res.Content[0].(*mcp.TextContent).Text, "ticket_attach cannot read a file on this address") {
+		t.Errorf("attach a file: %+v %v", res, err)
+	}
+	ticket, err := svc.Get("ABC-0001")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(filepath.Join(svc.Config().Dir, filepath.Dir(ticket.Path), "images")); !os.IsNotExist(err) {
+		t.Errorf("images folder: %v", err)
 	}
 	for _, header := range [][]string{nil, {"Authorization", "Bearer dsk_bad"}, {"Authorization", "dsk_good"}, {"Authorization", "Bearer "}, {"Authorization", "bearer "}} {
 		r := httptest.NewRequest(http.MethodPost, "/mcp", strings.NewReader(`{"jsonrpc":"2.0","id":1,"method":"tools/list"}`))
