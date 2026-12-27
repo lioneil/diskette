@@ -44,7 +44,7 @@ The editor's toolbar gets an Insert image button after Link, which opens the fil
 
 #### Accessibility
 
-The button's name is Insert image. The image's alternative text starts as the file name and can be edited. The upload's start, end and failure are announced.
+The button's name is Insert image. A new image has no alternative text until the user writes its description. The upload's start, end and failure are announced.
 
 #### Components and styling
 
