@@ -104,6 +104,10 @@ func (s *Service) renumber(path string, pre *reservation, by *actor) (Renumbered
 			shared++
 		}
 	}
+	// A history that cannot be written is refused before the ticket is renamed away from it.
+	if _, err := store.WritableHistory(s.cfg.StateDir(), old); err != nil {
+		return out, err
+	}
 	// A ticket with the old code in another folder or column shares the history of that code.
 	holders, err := store.CodeFiles(s.cfg.TicketsDir(), s.cfg.Workflow.Columns, old)
 	if err != nil {

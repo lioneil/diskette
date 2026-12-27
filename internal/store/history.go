@@ -167,7 +167,7 @@ func historyValue(v any) any {
 // WriteHistory writes e as a new file in the history of code. An entry never replaces another, so one whose name is
 // taken is dated a millisecond later. It returns the time the entry was written with.
 func WriteHistory(stateDir, code string, e HistoryEntry) (time.Time, error) {
-	dir, err := writableHistory(stateDir, code)
+	dir, err := WritableHistory(stateDir, code)
 	if err != nil {
 		return e.At, err
 	}
@@ -195,7 +195,7 @@ func WriteHistory(stateDir, code string, e HistoryEntry) (time.Time, error) {
 
 // RemoveHistory deletes the file of an entry of code.
 func RemoveHistory(stateDir, code string, e HistoryEntry) error {
-	dir, err := writableHistory(stateDir, code)
+	dir, err := WritableHistory(stateDir, code)
 	if err != nil {
 		return err
 	}
@@ -205,11 +205,11 @@ func RemoveHistory(stateDir, code string, e HistoryEntry) error {
 // RenameHistory gives every entry of code old to code, with the new code in its file name. The caller picks a code
 // that has no history, so no entry is replaced. After a failure each entry is still under one of the two codes.
 func RenameHistory(stateDir, old, code string) error {
-	from, err := writableHistory(stateDir, old)
+	from, err := WritableHistory(stateDir, old)
 	if err != nil {
 		return err
 	}
-	to, err := writableHistory(stateDir, code)
+	to, err := WritableHistory(stateDir, code)
 	if err != nil {
 		return err
 	}
@@ -235,9 +235,9 @@ func RenameHistory(stateDir, old, code string) error {
 	return nil
 }
 
-// writableHistory is the history folder of code, refused when something other than a folder has its name or the name of
+// WritableHistory is the history folder of code, refused when something other than a folder has its name or the name of
 // the folder that holds it, since a symbolic link would take a write outside the project.
-func writableHistory(stateDir, code string) (string, error) {
+func WritableHistory(stateDir, code string) (string, error) {
 	dir := HistoryDir(stateDir, code)
 	for _, path := range []string{filepath.Dir(dir), dir} {
 		info, err := os.Lstat(path)
