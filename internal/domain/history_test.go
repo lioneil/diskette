@@ -366,3 +366,14 @@ func TestACommandThatFailsPartwayStillNamesItsAuthor(t *testing.T) {
 		t.Errorf("partial change: by %q via %q", entries[1].By, entries[1].Via)
 	}
 }
+
+func TestAReindexKeepsAHandEditOfATicketWithNoHistory(t *testing.T) {
+	s := recording(t, setup(t))
+	code := create(t, s, "A")
+	forget(t, s, code)
+	editByHand(t, s, code, "priority: Medium", "priority: Low")
+	if _, err := s.Reindex(); err != nil {
+		t.Fatal(err)
+	}
+	wantActions(t, s, code, "create", "edit priority")
+}

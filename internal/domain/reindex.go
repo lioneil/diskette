@@ -14,6 +14,10 @@ func (s *Service) Reindex() (int, error) {
 		return 0, err
 	}
 	defer l.Release()
+	// A hand edit is told by the values the index holds, so it is noted before they are emptied.
+	if _, err := s.ix.Refresh(); err != nil {
+		return 0, err
+	}
 	if err := s.ix.Reset(); err != nil {
 		return 0, err
 	}
