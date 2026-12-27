@@ -1,25 +1,23 @@
 <script setup>
-// The categories of the Settings dialog. Beside the chosen category they are vertical tabs under the dialog's title,
-// and on a phone they are a list of buttons that each open one.
+// The categories of the Settings dialog beside the chosen one: vertical tabs under the dialog's title.
 import Flex from '@/components/containers/Flex.vue';
-import Sheet from '@/components/containers/Sheet.vue';
-import IconChevronRight from '@/components/icons/IconChevronRight.vue';
 import NavRow from '@/components/containers/NavRow.vue';
+import Sheet from '@/components/containers/Sheet.vue';
 import { useSettingsCategories } from '@/composables/useSettingsCategories.js';
 
-const { categories, chosen, isPhone, choose, onKeydown } = useSettingsCategories();
+const { categories, chosen, choose, onKeydown } = useSettingsCategories();
 </script>
 
 <template>
-  <Sheet :bg-color="isPhone ? 'surface' : 'bg'" :border="isPhone ? false : 'e'" class="settings-sidebar">
-    <h2 v-if="!isPhone" class="settings-sidebar-title">Settings</h2>
+  <Sheet bg-color="bg" border="e" class="settings-sidebar">
+    <h2 class="settings-sidebar-title">Settings</h2>
     <Flex
-      :aria-label="isPhone ? undefined : 'Settings'"
-      :aria-orientation="isPhone ? undefined : 'vertical'"
-      :role="isPhone ? undefined : 'tablist'"
+      aria-label="Settings"
+      aria-orientation="vertical"
       class="settings-sidebar-list"
       direction="column"
       gap="xx-small"
+      role="tablist"
       @keydown="onKeydown"
     >
       <NavRow
@@ -27,18 +25,17 @@ const { categories, chosen, isPhone, choose, onKeydown } = useSettingsCategories
         :id="`settings-tab-${category.key}`"
         :key="category.key"
         v-autofocus="category.key === chosen"
-        :active="!isPhone && category.key === chosen"
-        :aria-controls="isPhone ? undefined : 'settings-panel'"
-        :aria-selected="isPhone ? undefined : category.key === chosen"
-        :role="isPhone ? undefined : 'tab'"
-        :tabindex="isPhone || category.key === chosen ? undefined : -1"
+        :active="category.key === chosen"
+        :aria-selected="category.key === chosen"
+        :tabindex="category.key === chosen ? undefined : -1"
+        aria-controls="settings-panel"
         class="settings-sidebar-row"
+        role="tab"
         link
         @click="choose(category.key)"
       >
         <template #icon><component :is="category.icon" class="settings-sidebar-icon" size="default" /></template>
         {{ category.title }}
-        <template v-if="isPhone" #append><IconChevronRight class="settings-sidebar-chevron" size="default" /></template>
       </NavRow>
     </Flex>
   </Sheet>
@@ -72,25 +69,5 @@ const { categories, chosen, isPhone, choose, onKeydown } = useSettingsCategories
 /* With the row's own gap, the icon is 10px from the label. */
 .settings-sidebar-icon {
   margin-right: var(--space-0-5);
-}
-
-.settings-sidebar-chevron {
-  margin-left: auto;
-}
-
-@media (max-width: 760px) {
-  .settings-sidebar {
-    width: 100%;
-  }
-
-  .settings-sidebar-list {
-    padding: 10px;
-  }
-
-  .settings-sidebar .settings-sidebar-row {
-    min-height: 44px;
-    color: var(--text);
-    font-size: 16px;
-  }
 }
 </style>

@@ -12,6 +12,7 @@ import SettingsAppearanceSection from '@/components/settings/SettingsAppearanceS
 import SettingsBoardSection from '@/components/settings/SettingsBoardSection.vue';
 import SettingsDetailsSection from '@/components/settings/SettingsDetailsSection.vue';
 import SettingsHeader from '@/components/settings/SettingsHeader.vue';
+import SettingsList from '@/components/settings/SettingsList.vue';
 import SettingsProjectSection from '@/components/settings/SettingsProjectSection.vue';
 import SettingsSidebar from '@/components/settings/SettingsSidebar.vue';
 import { useSettingsCategories } from '@/composables/useSettingsCategories.js';
@@ -42,7 +43,8 @@ const { chosen, isPhone, isListShown } = useSettingsCategories();
       >
         <SettingsHeader v-if="isPhone" />
         <Flex class="settings-modal-window" gap="none">
-          <SettingsSidebar v-if="!isPhone || isListShown" />
+          <SettingsList v-if="isListShown" />
+          <SettingsSidebar v-if="!isPhone" />
           <ModalBody
             v-if="!isPhone || !isListShown"
             id="settings-panel"

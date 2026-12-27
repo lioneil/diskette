@@ -57,7 +57,6 @@ const showList = () => {
 
 // Up and Down show the previous or the next category and go round at the ends; Home and End show the first and last.
 const onKeydown = (e) => {
-  if (isPhone.value) return;
   const count = CATEGORIES.length;
   const at = CATEGORIES.findIndex((category) => category.key === chosen.value);
   const to = { ArrowDown: (at + 1) % count, ArrowUp: (at + count - 1) % count, Home: 0, End: count - 1 }[e.key];
