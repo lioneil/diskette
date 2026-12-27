@@ -12,7 +12,7 @@ labels: [v1]
 sprint: SPRINT-0012
 ---
 
-Revamp the Settings UI with a sidebar of topics: Appearance, Board and This board today, each a category that shows its own settings beside the list, so Settings stays easy to scan as more settings are added.
+Revamp the Settings UI with a sidebar of topics: Appearance, Board, Project, This board and About, each a category that shows its own settings beside the list, so Settings stays easy to scan as more settings are added.
 
 ### Need / Pain / Gain
 
@@ -28,9 +28,9 @@ As someone changing how the board works for me, I want Settings to list its cate
 
 ### Acceptance Criteria
 
-1. [ ] **Given** Settings is open, **then** a sidebar lists its categories in this order: Appearance, Board, This board, and the area beside it shows the chosen category's settings.
+1. [ ] **Given** Settings is open, **then** a sidebar lists its categories in this order: Appearance, Board, Project, This board, About, and the area beside it shows the chosen category's settings.
 2. [ ] Choosing a category shows its settings at once; the first category is chosen when Settings opens, unless a category was named when opening it.
-3. [ ] Every existing setting keeps its behaviour, wording and storage: the theme, the Done column window and the board details.
+3. [ ] Every existing setting keeps its behaviour, wording and storage: the theme, the epics switch, the sprints switch and the board details.
 4. [ ] Mod+, still opens Settings, and Escape and the close button still close it.
 5. [ ] At 390 px the categories become a list that opens each category as its own view, with a back control to the list.
 6. [ ] The chosen category can be named when Settings is opened, so another feature can open it on its own category (for example a "Change in Settings" link).
@@ -39,7 +39,7 @@ As someone changing how the board works for me, I want Settings to list its cate
 
 #### Settings entry
 
-This ticket reshapes Settings itself. No new setting is added; the existing ones move into their categories unchanged: Theme under Appearance, Done column under Board, the project details under This board. The chosen category is not remembered: Settings always opens on the first one, unless a category is named when opening it.
+This ticket reshapes Settings itself. No new setting is added; the existing ones move into their categories unchanged: Theme under Appearance, Epics under Board, Sprints under Project, the project details under This board. About shows what the About dialog shows. The chosen category is not remembered: Settings always opens on the first one, unless a category is named when opening it.
 
 #### Keyboard shortcut
 
@@ -99,4 +99,5 @@ The README's mention of the board's settings, if any, names the categories. No `
 
 - Asked for by the user on 2026-11-03: "Settings page UI revamp: Add a sidebar of topics/categories to the settings page."
 - Settings today: `web/src/components/settings/SettingsModal.vue`, opened through `useSettingsModal.js`; the Board category arrived with DEV-0057 (the Done column window).
-- Open question: whether Settings stays a modal with a sidebar or becomes a page with its own route; this ticket assumes the modal and lists a page as out of scope.
+- Decided 2026-12-27: the title is inside a gray sidebar, each category has an icon, and About joins as the last category.
+- Decided: Settings stays a modal, as this ticket assumed. The question was whether Settings stays a modal with a sidebar or becomes a page with its own route; this ticket assumes the modal and lists a page as out of scope.
