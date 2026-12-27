@@ -29,7 +29,7 @@ import { useTicketsView } from '@/composables/useTicketsView.js';
  * column, priority, due date, assignee and points, the assignee without a name. While the page is loading the table draws skeleton rows.
  */
 
-/** @type {{ key: string, title: string, width?: number, align?: 'end', primary?: boolean, stackHidden?: boolean, stackEnd?: boolean }[]} */
+/** @type {{ key: string, title: string, width?: number, align?: 'end', primary?: boolean, stackHidden?: boolean, stackEnd?: boolean, stackBefore?: string }[]} */
 const HEADERS = [
   { key: 'code', title: 'Code', width: 92, stackHidden: true },
   { key: 'title', title: 'Title', primary: true },
@@ -38,7 +38,8 @@ const HEADERS = [
   { key: 'priority', title: 'Priority', width: 104 },
   { key: 'assignee', title: 'Assignee', width: 124, stackEnd: true },
   { key: 'sprint', title: 'Sprint', width: 108, stackHidden: true },
-  { key: 'due', title: 'Due', width: 116 },
+  // A stacked row ends with the assignee at its right end, so the date goes before it, after the priority.
+  { key: 'due', title: 'Due', width: 116, stackBefore: 'assignee' },
   { key: 'points', title: 'Points', width: 88, align: 'end' },
   { key: 'updated', title: 'Updated', width: 104, stackHidden: true },
 ];

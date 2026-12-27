@@ -21,7 +21,7 @@ import { makeItemsProps } from '@/props/makeItemsProps.js';
  */
 const props = defineProps({
   ...makeItemsProps({ itemValue: 'id' }),
-  /** The columns: the key each cell reads, its heading, its width in pixels, whether it sorts, its alignment, whether it leads a stacked row, whether a stacked row leaves it out, and whether a stacked row puts it and the cells after it at the right end. */
+  /** The columns: the key each cell reads, its heading, its width in pixels, whether it sorts, its alignment, whether it leads a stacked row, whether a stacked row leaves it out, whether a stacked row puts it and the cells after it at the right end, and the key of the column a stacked row draws it before. */
   headers: {
     type: /** @type {import('vue').PropType<{ key: string, title: string, width?: number, sortable?: boolean, align?: 'start' | 'end', primary?: boolean, stackHidden?: boolean, stackEnd?: boolean }[]>} */ (
       Array
