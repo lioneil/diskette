@@ -246,13 +246,15 @@ func (s *Service) writeRecord(r ticketRecord, row index.Pending, by actor, inGit
 		}
 		return nil
 	}
-	// add dates an entry now, or just after the latest one when another clone's clock is ahead.
+	// add dates an entry now, or just after the latest one when that is not earlier, as when another clone's clock is
+	// ahead. Two clones can then start from the same latest entry, so how far after comes from the change itself, which
+	// gives two different changes two file names.
 	add := func(e store.HistoryEntry) error {
+		e.By, e.Via = by.handle, by.via
 		e.At = s.Now().Truncate(time.Millisecond)
 		if !latest.IsZero() && !e.At.After(latest) {
-			e.At = latest.Add(time.Millisecond)
+			e.At = latest.Add(time.Millisecond + spread(e.Action, e.Document, e.State, e.Changes))
 		}
-		e.By, e.Via = by.handle, by.via
 		return put(e)
 	}
 	change := func(changes map[string]any) error {
@@ -266,8 +268,7 @@ func (s *Service) writeRecord(r ticketRecord, row index.Pending, by actor, inGit
 		if err != nil {
 			at = s.Now()
 		}
-		sum := sha256.Sum256([]byte(fmt.Sprint(state)))
-		return put(store.HistoryEntry{At: at.Truncate(time.Second).Add(time.Duration(binary.BigEndian.Uint16(sum[:])%1000) * time.Millisecond), By: r.reporter, Action: "create", State: state})
+		return put(store.HistoryEntry{At: at.Truncate(time.Second).Add(spread(state)), By: r.reporter, Action: "create", State: state})
 	}
 
 	renumbered, isRenumbered := by.renumbered[r.code]
@@ -333,6 +334,13 @@ func compareCodes(a, b string) int {
 		return 1
 	}
 	return 0
+}
+
+// spread is a time under a second that is the same for the same values and, almost always, another for others.
+func spread(values ...any) time.Duration {
+	// Sprint writes a map's keys in order, so equal values give equal text.
+	sum := sha256.Sum256([]byte(fmt.Sprint(values...)))
+	return time.Duration(binary.BigEndian.Uint16(sum[:])%1000) * time.Millisecond
 }
 
 // action names a change by the fields it holds.
