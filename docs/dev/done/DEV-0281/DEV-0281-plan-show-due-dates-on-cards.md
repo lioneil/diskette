@@ -8,7 +8,7 @@
 
 ## Global constraints
 
-- The approved look is the mockup at `docs/dev/review/DEV-0281/progress/mockup/index.html`, with "On the top row, beside the points" and "Colored text".
+- The approved look is the mockup at `docs/dev/done/DEV-0281/progress/mockup/index.html`, with "On the top row, beside the points" and "Colored text".
 - The strings are exactly: "Overdue, Dec 24", "Due today", "Due tomorrow", "Jan 15", "Due" (the menu, the column and the sort field), "Overdue" and "No due date" (menu options).
 - Late means: the date is before today, the ticket has no resolved time, and its column is not one the project marks resolved.
 - Dates compare as `YYYY-MM-DD` text. A due date of any other shape is never late and never due soon.
