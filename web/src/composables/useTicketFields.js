@@ -66,7 +66,7 @@ const pointsText = (n) => `${n} ${n === 1 ? 'point' : 'points'}`;
 export const useTicketFields = (ticket, writes, els) => {
   const { meta, canWrite } = useMeta();
   const { formatDay, formatShortDay } = useFormat();
-  const { isOverdue } = useDueDate();
+  const { isDay, isOverdue } = useDueDate();
   const { priorityItems, assigneeItems } = useFieldMenus();
 
   const draft = ref({ points: '', due: '', label: '' });
@@ -112,8 +112,8 @@ export const useTicketFields = (ticket, writes, els) => {
         ? { term: 'Due date', text: 'No due date', label: 'Due: none', empty: true }
         : {
             term: 'Due date',
-            text: `Due ${formatShortDay(t.due)}`,
-            label: `Due: ${formatDay(t.due)}`,
+            text: `Due ${isDay(t.due) ? formatShortDay(t.due) : t.due}`,
+            label: `Due: ${isDay(t.due) ? formatDay(t.due) : t.due}`,
             empty: false,
             color: isOverdue(t) ? 'error' : 'default',
           },
