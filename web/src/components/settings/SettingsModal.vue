@@ -6,14 +6,12 @@ import Block from '@/components/containers/Block.vue';
 import Flex from '@/components/containers/Flex.vue';
 import Modal from '@/components/containers/Modal.vue';
 import ModalBody from '@/components/containers/ModalBody.vue';
-import ModalHeader from '@/components/containers/ModalHeader.vue';
-import Button from '@/components/controls/Button.vue';
 import CloseButton from '@/components/controls/CloseButton.vue';
-import IconArrowLeft from '@/components/icons/IconArrowLeft.vue';
 import SettingsAboutSection from '@/components/settings/SettingsAboutSection.vue';
 import SettingsAppearanceSection from '@/components/settings/SettingsAppearanceSection.vue';
 import SettingsBoardSection from '@/components/settings/SettingsBoardSection.vue';
 import SettingsDetailsSection from '@/components/settings/SettingsDetailsSection.vue';
+import SettingsHeader from '@/components/settings/SettingsHeader.vue';
 import SettingsProjectSection from '@/components/settings/SettingsProjectSection.vue';
 import SettingsSidebar from '@/components/settings/SettingsSidebar.vue';
 import { useSettingsCategories } from '@/composables/useSettingsCategories.js';
@@ -28,7 +26,7 @@ const SECTIONS = {
 };
 
 const { isOpen, close } = useSettingsModal();
-const { chosen, isPhone, isListShown, heading, showList } = useSettingsCategories();
+const { chosen, isPhone, isListShown } = useSettingsCategories();
 </script>
 
 <template>
@@ -42,11 +40,7 @@ const { chosen, isPhone, isListShown, heading, showList } = useSettingsCategorie
         data-component="SettingsModal"
         @close="close"
       >
-        <ModalHeader v-if="isPhone" :title="heading">
-          <template v-if="!isListShown" #prepend>
-            <Button v-autofocus aria-label="Back to Settings" icon @click="showList"><IconArrowLeft /></Button>
-          </template>
-        </ModalHeader>
+        <SettingsHeader v-if="isPhone" />
         <Flex class="settings-modal-window" gap="none">
           <SettingsSidebar v-if="!isPhone || isListShown" />
           <ModalBody
