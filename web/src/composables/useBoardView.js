@@ -1,5 +1,6 @@
 import { computed, effectScope, reactive, ref, watch } from 'vue';
 import { PREFERENCES } from '@/preferences.js';
+import { useDueDate } from '@/composables/useDueDate.js';
 import { useTicketMatch } from '@/composables/useTicketMatch.js';
 import { useTicketView } from '@/composables/useTicketView.js';
 import { useBoard } from './useBoard.js';
@@ -13,10 +14,11 @@ import { useMeta } from './useMeta.js';
 const { matchesText } = useTicketMatch();
 const { NONE, PRIORITY_RANK, matchesFilters, compareCodes } = useTicketView();
 const { isShowingAll, windowStart, resolvedAt, isRecent } = useDoneWindow();
+const { isOverdue } = useDueDate();
 // Called as this module loads, so the saved lane sorts are restored before anything reads a lane's sort.
 const { laneSort, SORT_FIELDS } = useLaneSorts();
 
-const DEFAULT_FILTERS = { type: [], priority: [], assignee: [], label: [], epic: [] };
+const DEFAULT_FILTERS = { type: [], priority: [], assignee: [], label: [], due: [], epic: [] };
 const DEFAULT_SORT = { field: 'manual' };
 
 const NONE_RANK = 99;
@@ -24,7 +26,7 @@ const NONE_RANK = 99;
 const filterTickets = (tickets, text, filters) => {
   const q = (text || '').trim().toLowerCase();
   const f = filters || DEFAULT_FILTERS;
-  return tickets.filter((t) => matchesText(t, q) && matchesFilters(t, f));
+  return tickets.filter((t) => matchesText(t, q) && matchesFilters(t, f, isOverdue));
 };
 
 // The sorts that list the newest first, each with the time it reads from a ticket.
@@ -195,7 +197,7 @@ const isolateColumn = (name) => {
  *
  * @returns {{
  *   text: import('vue').Ref<string>,
- *   filters: { type: string[], priority: string[], assignee: string[], label: string[], epic: string[] },
+ *   filters: { type: string[], priority: string[], assignee: string[], label: string[], due: string[], epic: string[] },
  *   sort: { field: string },
  *   filtering: import('vue').ComputedRef<boolean>,
  *   viewColumns: import('vue').ComputedRef<{ name: string, tickets: import('@/api/tickets.js').Ticket[], total: number, hidden: number }[]>,
@@ -205,7 +207,7 @@ const isolateColumn = (name) => {
  *   isolated: (name: string) => boolean,
  *   isolateColumn: (name: string) => void,
  *   sortOf: (name: string) => string,
- *   DEFAULT_FILTERS: { type: string[], priority: string[], assignee: string[], label: string[], epic: string[] },
+ *   DEFAULT_FILTERS: { type: string[], priority: string[], assignee: string[], label: string[], due: string[], epic: string[] },
  *   NONE: string,
  *   PRIORITY_RANK: Record<string, number>,
  * }} The filter text, the values chosen in each filter menu, the sort (its field is one useLaneSorts lists), whether the

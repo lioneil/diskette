@@ -281,7 +281,7 @@ describe('PlanningMainWindow filter and sort', () => {
       ],
     });
     const names = [...root.querySelectorAll('.planning-toolbar-filters button')].map((b) => accessibleName(b));
-    expect(names).toEqual(['Type', 'Priority', 'Assignee', 'Label', 'Column', 'Epic']);
+    expect(names).toEqual(['Type', 'Priority', 'Assignee', 'Label', 'Due', 'Column', 'Epic']);
     buttonNamed('Epic').click();
     await nextTick();
     await nextTick();

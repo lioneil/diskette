@@ -1,6 +1,8 @@
 package domain
 
 import (
+	"time"
+
 	"github.com/lioneil/diskette/internal/api"
 	"github.com/lioneil/diskette/internal/fail"
 	"github.com/lioneil/diskette/internal/index"
@@ -35,6 +37,7 @@ func (s *Service) Tickets(q index.Query) ([]api.Ticket, error) {
 			q.Assignees[i] = me.Handle
 		}
 	}
+	q.Today = s.Now().Format(time.DateOnly)
 	tickets, err := s.List(q)
 	if err != nil {
 		return nil, err

@@ -9,6 +9,7 @@ import VisuallyHidden from '@/components/display/VisuallyHidden.vue';
 import Badge from '@/components/feedback/Badge.vue';
 import StatusDot from '@/components/feedback/StatusDot.vue';
 import Avatar from '@/components/images/Avatar.vue';
+import DueDate from '@/components/ticket/DueDate.vue';
 import PriorityMark from '@/components/ticket/PriorityMark.vue';
 import TicketLine from '@/components/ticket/TicketLine.vue';
 import TypeGlyph from '@/components/ticket/TypeGlyph.vue';
@@ -21,22 +22,24 @@ import { useTicketsTable } from '@/composables/useTicketsTable.js';
 import { useTicketsView } from '@/composables/useTicketsView.js';
 
 /**
- * The Tickets page's table: one row per ticket with its code, title, type, column, priority, assignee, sprint, points
- * and last update, sorted by a pressed heading: ascending, descending, then in planning order. A row opens the
+ * The Tickets page's table: one row per ticket with its code, title, type, column, priority, assignee, sprint, due
+ * date, points and last update, sorted by a pressed heading: ascending, descending, then in planning order. A row opens the
  * ticket in the drawer. The table shows one page of the rows, the page kept in the address and the page size saved.
  * At 760 px and narrower each row is two lines, the type glyph, code and title first, then the
- * column, priority, assignee and points without names. While the page is loading the table draws skeleton rows.
+ * column, priority, due date, assignee and points, the assignee without a name. While the page is loading the table draws skeleton rows.
  */
 
-/** @type {{ key: string, title: string, width?: number, align?: 'end', primary?: boolean, stackHidden?: boolean, stackEnd?: boolean }[]} */
+/** @type {{ key: string, title: string, width?: number, align?: 'end', primary?: boolean, stackHidden?: boolean, stackEnd?: boolean, stackBefore?: string }[]} */
 const HEADERS = [
   { key: 'code', title: 'Code', width: 92, stackHidden: true },
   { key: 'title', title: 'Title', primary: true },
-  { key: 'type', title: 'Type', width: 112, stackHidden: true },
-  { key: 'column', title: 'Column', width: 128 },
-  { key: 'priority', title: 'Priority', width: 112 },
-  { key: 'assignee', title: 'Assignee', width: 132, stackEnd: true },
-  { key: 'sprint', title: 'Sprint', width: 116, stackHidden: true },
+  { key: 'type', title: 'Type', width: 100, stackHidden: true },
+  { key: 'column', title: 'Column', width: 116 },
+  { key: 'priority', title: 'Priority', width: 104 },
+  { key: 'assignee', title: 'Assignee', width: 124, stackEnd: true },
+  { key: 'sprint', title: 'Sprint', width: 108, stackHidden: true },
+  // A stacked row ends with the assignee at its right end, so the date goes before it, after the priority.
+  { key: 'due', title: 'Due', width: 116, stackBefore: 'assignee' },
   { key: 'points', title: 'Points', width: 88, align: 'end' },
   { key: 'updated', title: 'Updated', width: 104, stackHidden: true },
 ];
@@ -113,6 +116,9 @@ defineExpose({ focusRow });
     </template>
     <template #[`item.sprint`]="{ item }">
       <Block v-if="ticket(item).sprint" class="tickets-table-dim" tag="span">{{ ticket(item).sprint }}</Block>
+    </template>
+    <template #[`item.due`]="{ item, isStacked }">
+      <DueDate :hide-icon="!isStacked" :ticket="ticket(item)" class="tickets-table-cell" />
     </template>
     <template #[`item.points`]="{ item }">
       <template v-if="ticket(item).points != null">

@@ -407,7 +407,7 @@ Examples:
 ## diskette list
 
 ```text
-Each QUERY term is key=value (status, column, type, priority, assignee, label, sprint) or free text. sprint=current names the active sprint, sprint=none the tickets in no sprint and assignee=me the handle diskette whoami prints. Repeating a key matches any of its values; different keys must all match. Tickets list in one order: by rank, then by code, with unranked tickets last.
+Each QUERY term is key=value (status, column, type, priority, assignee, label, sprint, due) or free text. sprint=current names the active sprint, sprint=none the tickets in no sprint, assignee=me the handle diskette whoami prints, due=overdue the tickets past their due date and due=none the ones with no due date. due also takes a YYYY-MM-DD date. Repeating a key matches any of its values; different keys must all match. Tickets list in one order: by rank, then by code, with unranked tickets last.
 
 Usage:
   diskette list [QUERY...] [flags]

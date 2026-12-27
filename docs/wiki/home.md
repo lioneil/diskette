@@ -31,4 +31,4 @@ The notes on how Diskette is built are for people who change it:
 - [About these pages](README.md)
 - [Coding guides](coding/README.md)
 - [System tray internals](tray.md)
-- Working notes: [releases](work/releases.md), [install script](work/install-script.md), [Dependabot](work/dependabot.md), [third-party licenses](work/third-party-licenses.md), [story points](work/story-points.md), [review checklist](work/review-checklist.md) and [retro lessons](work/retro-lessons.md)
+- Working notes: [releases](work/releases.md), [install script](work/install-script.md), [Dependabot](work/dependabot.md), [third-party licenses](work/third-party-licenses.md), [story points](work/story-points.md), [mockups](work/mockups.md), [review checklist](work/review-checklist.md) and [retro lessons](work/retro-lessons.md)

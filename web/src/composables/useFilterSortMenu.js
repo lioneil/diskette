@@ -40,15 +40,19 @@ export const useFilterSortMenu = (view) => {
         submenuLabel: m.label,
         badge: n ? String(n) : undefined,
         submenu: m.options.length
-          ? m.options.map((o) => ({
-              key: `${m.key}:${o.value}`,
-              label: o.label,
-              prio: o.prio,
-              handle: o.handle,
-              nobody: o.nobody,
-              role: 'menuitemcheckbox',
-              checked: filters[m.key].includes(o.value),
-            }))
+          ? m.options.map((o) =>
+              o.separator
+                ? { separator: true }
+                : {
+                    key: `${m.key}:${o.value}`,
+                    label: o.label,
+                    prio: o.prio,
+                    handle: o.handle,
+                    nobody: o.nobody,
+                    role: 'menuitemcheckbox',
+                    checked: filters[m.key].includes(o.value),
+                  },
+            )
           : [{ key: `empty:${m.key}`, label: m.noDataText ?? 'No items', disabled: true }],
       };
     }),

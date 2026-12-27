@@ -16,6 +16,7 @@ import IconFileText from '@/components/icons/IconFileText.vue';
 import IconMessageSquare from '@/components/icons/IconMessageSquare.vue';
 import IconTimer from '@/components/icons/IconTimer.vue';
 import Avatar from '@/components/images/Avatar.vue';
+import DueDate from '@/components/ticket/DueDate.vue';
 import LabelChip from '@/components/ticket/LabelChip.vue';
 import ListItem from '@/components/containers/ListItem.vue';
 import PriorityMark from '@/components/ticket/PriorityMark.vue';
@@ -35,7 +36,7 @@ import { useTicketRoute } from '@/composables/useTicketRoute.js';
 
 const props = defineProps({
   /** The ticket the card shows. */
-  ticket: { type: Object, required: true },
+  ticket: { type: /** @type {import('vue').PropType<import('@/api/tickets.js').Ticket>} */ (Object), required: true },
 });
 
 const { code } = useTicketRoute();
@@ -97,8 +98,11 @@ const { cover, onError: onCoverError } = useTicketCover(() => props.ticket);
             <VisuallyHidden>{{ cap(ticket.type) }}</VisuallyHidden>
             {{ ticket.code }}
           </Flex>
-          <Badge v-if="ticket.points" :title="pointsLabel" aria-hidden="true">{{ ticket.points }}</Badge>
-          <VisuallyHidden v-if="ticket.points">{{ pointsLabel }}</VisuallyHidden>
+          <Flex align="center" gap="small" tag="span">
+            <DueDate :ticket="ticket" />
+            <Badge v-if="ticket.points" :title="pointsLabel" aria-hidden="true">{{ ticket.points }}</Badge>
+            <VisuallyHidden v-if="ticket.points">{{ pointsLabel }}</VisuallyHidden>
+          </Flex>
         </Flex>
         <p class="kanban-card-title">{{ ticket.title }}</p>
         <Flex v-if="ticket.labels?.length" gap="x-small" wrap>
@@ -169,6 +173,7 @@ const { cover, onError: onCoverError } = useTicketCover(() => props.ticket);
   box-shadow: 0 0 0 1px var(--accent);
 }
 .kanban-card.kanban-card-selected {
+  --due-date-mix: 35%;
   background: var(--accent-soft);
 }
 .kanban-card.kanban-card-selected:hover,

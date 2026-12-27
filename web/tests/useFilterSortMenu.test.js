@@ -37,6 +37,7 @@ describe('useFilterSortMenu', () => {
       'menu:priority',
       'menu:assignee',
       'menu:label',
+      'menu:due',
       'menu:column',
       'menu:epic',
       '-',

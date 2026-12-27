@@ -70,6 +70,26 @@ const nextSortBy = (sortBy, key, mustSort) => {
 };
 
 /**
+ * Returns the columns in the order a stacked row draws them: one with `stackBefore` moves to just before the column of
+ * that key, and keeps its place when no column has it.
+ *
+ * @param {Header[]} headers - The columns in table order.
+ * @returns {Header[]} The columns in stacked order.
+ */
+const stackOrder = (headers) => {
+  const order = [...headers];
+  for (const header of headers.filter((h) => headers.some((other) => other.key === h.stackBefore))) {
+    order.splice(order.indexOf(header), 1);
+    order.splice(
+      order.findIndex((other) => other.key === header.stackBefore),
+      0,
+      header,
+    );
+  }
+  return order;
+};
+
+/**
  * @typedef {{
  *   key: string,
  *   title: string,
@@ -79,6 +99,7 @@ const nextSortBy = (sortBy, key, mustSort) => {
  *   primary?: boolean,
  *   stackHidden?: boolean,
  *   stackEnd?: boolean,
+ *   stackBefore?: string,
  * }} Header
  */
 
@@ -140,7 +161,10 @@ export const useDataTable = (props, root, onSort, onRow, onPage, onItemsPerPage)
     const start = (props.page - 1) * props.itemsPerPage;
     return sorted.value.slice(start, start + props.itemsPerPage);
   });
-  const cells = computed(() => props.headers.filter((header) => !(isStacked.value && header.stackHidden)));
+  const cells = computed(() => {
+    if (!isStacked.value) return props.headers;
+    return stackOrder(props.headers.filter((header) => !header.stackHidden));
+  });
   const isFixed = computed(() => !isStacked.value && props.headers.some((header) => header.width));
   const skeletonRows = Array.from({ length: 8 }, (_, index) => index);
   // A stacked cell is as wide as its content, so its bar has a length of its own.

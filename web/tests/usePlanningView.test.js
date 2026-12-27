@@ -158,7 +158,7 @@ describe('usePlanningView', () => {
     pickSort('points');
     await nextTick();
     expect(JSON.parse(localStorage.getItem('diskette.planning.view'))).toEqual({
-      filters: { type: ['bug'], priority: [], assignee: [], label: [], column: [], epic: [] },
+      filters: { type: ['bug'], priority: [], assignee: [], label: [], due: [], column: [], epic: [] },
       sort: { field: 'points', direction: 'asc', doneLast: true },
     });
     expect(localStorage.getItem('diskette.board.view')).toBeNull();
@@ -222,9 +222,9 @@ describe('usePlanningView', () => {
       return view;
     };
 
-    it('lists the five menus buildMenus makes, with no Epic menu of its own', async () => {
+    it('lists the six menus buildMenus makes, with no Epic menu of its own', async () => {
       const { menus } = await withEpics();
-      expect(menus.value.map((m) => m.key)).toEqual(['type', 'priority', 'assignee', 'label', 'column']);
+      expect(menus.value.map((m) => m.key)).toEqual(['type', 'priority', 'assignee', 'label', 'due', 'column']);
     });
 
     it('clear empties the Epic filter with the others', async () => {

@@ -85,7 +85,7 @@ An argument marked with `?` is optional. Codes look like `DEV-0001`, dates are `
 | `wiki_list` | none | the wiki pages with their titles |
 | `wiki_get` | `page` (string) | a wiki page with its text and hash. The page is a path such as `coding/home` |
 
-`query` takes `key=value` terms and free words. The keys are `status` or `column`, `type`, `priority`, `assignee`, `label` and `sprint`. `assignee=me` is the agent, `sprint=current` the active sprint and `sprint=none` the tickets in no sprint.
+`query` takes `key=value` terms and free words. The keys are `status` or `column`, `type`, `priority`, `assignee`, `label`, `sprint` and `due`. `assignee=me` is the agent, `sprint=current` the active sprint and `sprint=none` the tickets in no sprint. `due=overdue` is the tickets past their due date and `due=none` the ones with no due date, and `due` also takes a `YYYY-MM-DD` date.
 
 ### Tickets and documents
 

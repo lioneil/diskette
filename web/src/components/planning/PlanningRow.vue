@@ -12,6 +12,7 @@ import OverflowButton from '@/components/controls/OverflowButton.vue';
 import VisuallyHidden from '@/components/display/VisuallyHidden.vue';
 import Badge from '@/components/feedback/Badge.vue';
 import IconGripVertical from '@/components/icons/IconGripVertical.vue';
+import DueDate from '@/components/ticket/DueDate.vue';
 import LabelChip from '@/components/ticket/LabelChip.vue';
 import PriorityMark from '@/components/ticket/PriorityMark.vue';
 import TypeGlyph from '@/components/ticket/TypeGlyph.vue';
@@ -19,13 +20,14 @@ import { useAvatar } from '@/composables/useAvatar.js';
 import { useChipFit } from '@/composables/useChipFit.js';
 import { useComponentElement } from '@/composables/useComponentElement.js';
 import { useContextMenu } from '@/composables/useContextMenu.js';
+import { useDueDate } from '@/composables/useDueDate.js';
 import { useFormat } from '@/composables/useFormat.js';
 import { usePlanningDrag } from '@/composables/usePlanningDrag.js';
 import { usePlanningRowMenu } from '@/composables/usePlanningRowMenu.js';
 import { usePlanningRowSelect } from '@/composables/usePlanningRowSelect.js';
 
 /**
- * One ticket in a Planning group: its type, code, title, labels, column, priority, assignee and points, as a row button
+ * One ticket in a Planning group: its type, code, title, labels, due date, column, priority, assignee and points, as a row button
  * that opens the ticket in the drawer, with an actions button beside it. The actions button, a right click, the Menu key
  * and Shift+F10 open the row menu. The drag handle shows on hover and focus that the row can be dragged; the drag itself
  * is handled by the list the row is in. The row keeps to one line: the title ends in an ellipsis when it does not fit,
@@ -33,8 +35,8 @@ import { usePlanningRowSelect } from '@/composables/usePlanningRowSelect.js';
  * rows in it fade in place, and the lifted copy of a selected row shows a badge with how many rows go with it.
  */
 const props = defineProps({
-  /** The ticket: `code`, `title`, `type`, `labels`, `column`, `priority`, `assignee` and `points`. */
-  ticket: { type: Object, required: true },
+  /** The ticket: `code`, `title`, `type`, `labels`, `due`, `column`, `resolved`, `priority`, `assignee` and `points`. */
+  ticket: { type: /** @type {import('vue').PropType<import('@/api/tickets.js').Ticket>} */ (Object), required: true },
   /** Whether the drag handle shows, on hover and focus. */
   handle: { type: Boolean, default: false },
   /** The row list the row belongs to, `main` or `closed`, one Tab stop each. */
@@ -67,9 +69,25 @@ const rowRef = useTemplateRef('row');
 const labelsRef = useTemplateRef('labels');
 const row = useComponentElement(rowRef);
 const labelsBox = useComponentElement(labelsRef);
+const summaryRef = useTemplateRef('summary');
+const summary = useComponentElement(summaryRef);
+
+const { dueOf } = useDueDate();
 
 /** The labels the row draws as chips, the first three that fit whole, and the rest counted in the "+N" chip. */
-const { shown: shownLabels, hidden: hiddenLabels } = useChipFit(labelsBox, row, () => props.ticket.labels, 3);
+const {
+  shown: shownLabels,
+  hidden: hiddenLabels,
+  isCountShown,
+} = useChipFit(
+  labelsBox,
+  row,
+  () => props.ticket.labels,
+  3,
+  () => dueOf(props.ticket)?.text,
+  // A dated row holds its title at a minimum width, so its summary overflows when the count chip leaves no room for it.
+  summary,
+);
 
 /** The hidden labels as a phrase, "label mcp" or "labels mcp and server", for the count chip's tooltip. */
 const hiddenLabelsLabel = computed(() => listed(hiddenLabels.value, 'label'));
@@ -126,7 +144,7 @@ const hiddenLabelsLabel = computed(() => listed(hiddenLabels.value, 'label'));
       <Grid
         :class="[
           'planning-row-grid',
-          { 'planning-row-grid-handled': handle, 'planning-row-grid-labelled': labelsLabel },
+          { 'planning-row-grid-handled': handle, 'planning-row-grid-extras': labelsLabel || ticket.due },
         ]"
         :template="
           handle ? '16px auto auto minmax(0, 1fr) auto auto auto 26px' : 'auto auto minmax(0, 1fr) auto auto auto 26px'
@@ -142,12 +160,24 @@ const hiddenLabelsLabel = computed(() => listed(hiddenLabels.value, 'label'));
           <VisuallyHidden>{{ cap(ticket.type) }}</VisuallyHidden>
         </Flex>
         <Block class="planning-row-code" tag="span">{{ ticket.code }}</Block>
-        <Flex align="center" class="planning-row-summary" gap="small" tag="span">
+        <Flex ref="summary" align="center" class="planning-row-summary" gap="small" tag="span">
           <Block :title="ticket.title" class="planning-row-title" tag="span">{{ ticket.title }}</Block>
           <VisuallyHidden v-if="labelsLabel">{{ labelsLabel }}</VisuallyHidden>
-          <Flex v-if="labelsLabel" ref="labels" aria-hidden="true" class="planning-row-labels" gap="x-small" tag="span">
-            <LabelChip v-for="l in shownLabels" :key="l" :text="l" size="small" />
-            <Chip v-if="hiddenLabels.length" :title="hiddenLabelsLabel" size="small">+{{ hiddenLabels.length }}</Chip>
+          <Flex v-if="labelsLabel || ticket.due" class="planning-row-extras" gap="small" tag="span">
+            <Flex
+              v-if="labelsLabel"
+              ref="labels"
+              :class="['planning-row-labels', { 'planning-row-labels-counted': !shownLabels.length && isCountShown }]"
+              aria-hidden="true"
+              gap="x-small"
+              tag="span"
+            >
+              <LabelChip v-for="l in shownLabels" :key="l" :text="l" size="small" />
+              <Chip v-if="hiddenLabels.length && isCountShown" :title="hiddenLabelsLabel" size="small"
+                >+{{ hiddenLabels.length }}</Chip
+              >
+            </Flex>
+            <DueDate :ticket="ticket" class="planning-row-due" />
           </Flex>
         </Flex>
         <ColumnStatus :column="ticket.column" class="planning-row-status" />
@@ -257,6 +287,7 @@ const hiddenLabelsLabel = computed(() => listed(hiddenLabels.value, 'label'));
 }
 
 .planning-row-selected {
+  --due-date-mix: 35%;
   background: var(--accent-soft);
 }
 
@@ -320,10 +351,30 @@ const hiddenLabelsLabel = computed(() => listed(hiddenLabels.value, 'label'));
   white-space: nowrap;
 }
 
+/* Until the row is narrow, the labels and the date are items of the summary itself, so the labels give way to both */
+.planning-row-extras {
+  display: contents;
+}
+
 .planning-row-labels {
   flex: 0 1 auto;
   min-width: 0;
   overflow: hidden;
+}
+
+/* A date does not shrink, so on a dated row the labels give way first. A count chip on its own keeps its width while the
+   title gives up its share, down to a width that still reads. The count goes when even that leaves it no room. */
+.planning-row-summary:has(.planning-row-due) .planning-row-title {
+  flex-basis: 40%;
+  min-width: 7.5rem;
+}
+
+.planning-row-summary:has(.planning-row-due) .planning-row-labels {
+  flex-shrink: 1000;
+}
+
+.planning-row-summary:has(.planning-row-due) .planning-row-labels-counted {
+  min-width: max-content;
 }
 
 .planning-row-status {
@@ -410,22 +461,67 @@ const hiddenLabelsLabel = computed(() => listed(hiddenLabels.value, 'label'));
     min-width: 0;
   }
 
-  .planning-row-labels {
+  /* The date and the labels share the last line, the date first */
+  .planning-row-extras {
+    display: flex;
     grid-area: labels;
+    min-width: 0;
   }
 
-  .planning-row-grid.planning-row-grid-labelled {
+  .planning-row-due {
+    order: -1;
+  }
+
+  .planning-row-grid.planning-row-grid-extras {
     grid-template-areas:
       'glyph code . priority assignee points'
       'title title title title title title'
       'status status labels labels labels labels';
   }
 
-  .planning-row-grid-labelled .planning-row-status {
+  .planning-row-grid-extras .planning-row-status {
     min-width: 0;
   }
 
   .planning-row-handle {
+    display: none;
+  }
+}
+
+/* A dated row takes the three lines sooner, below the width that leaves its title room beside the date */
+@container planning-row (560px <= width < 640px) {
+  .planning-row-grid:has(.planning-row-due) {
+    grid-template-columns: auto auto minmax(0, 1fr) auto auto 26px;
+    grid-template-areas:
+      'glyph code . priority assignee points'
+      'title title title title title title'
+      'status status labels labels labels labels';
+    padding: 8px;
+  }
+
+  .planning-row-summary:has(.planning-row-due) {
+    display: contents;
+  }
+
+  .planning-row-summary:has(.planning-row-due) .planning-row-title {
+    min-width: 0;
+  }
+
+  .planning-row-summary:has(.planning-row-due) .planning-row-extras {
+    display: flex;
+    grid-area: labels;
+    min-width: 0;
+  }
+
+  .planning-row-summary:has(.planning-row-due) .planning-row-due {
+    order: -1;
+  }
+
+  .planning-row-grid:has(.planning-row-due) .planning-row-status {
+    min-width: 0;
+  }
+
+  .planning-row-grid:has(.planning-row-due) .planning-row-handle {
     display: none;
   }
 }

@@ -123,10 +123,10 @@ describe('BoardToolbar Epic menu', () => {
 
   it('draws the Epic menu after Label and before Clear', async () => {
     mountToolbar();
-    expect(names()).toEqual(['Type', 'Priority', 'Assignee', 'Label', 'Epic']);
+    expect(names()).toEqual(['Type', 'Priority', 'Assignee', 'Label', 'Due', 'Epic']);
     useBoardView().filters.epic = ['E-1'];
     await nextTick();
-    expect(names()).toEqual(['Type', 'Priority', 'Assignee', 'Label', 'Epic 1', 'Clear']);
+    expect(names()).toEqual(['Type', 'Priority', 'Assignee', 'Label', 'Due', 'Epic 1', 'Clear']);
   });
 
   it('lists the epics while the board hides epic cards, and a pick narrows the board', async () => {

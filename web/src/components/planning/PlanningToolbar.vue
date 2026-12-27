@@ -38,7 +38,7 @@ const isPhone = useMediaQuery('(max-width: 760px)');
   >
     <FilterSortMenu v-if="isPhone" :count="count" :disabled="disabled" :items="items" @pick="pick" />
     <template v-else>
-      <Flex align="center" class="planning-toolbar-filters" gap="x-small">
+      <Flex align="center" class="planning-toolbar-filters" gap="none">
         <FilterPopover
           v-for="m in menus"
           :key="m.key"
@@ -48,6 +48,7 @@ const isPhone = useMediaQuery('(max-width: 760px)');
           :options="m.options"
           :search-aria-label="m.searchAriaLabel"
           :searchable="m.searchable"
+          :select-all="m.selectAll"
           :text="m.label"
         />
         <EpicFilter v-model="filters.epic" :disabled="disabled" />

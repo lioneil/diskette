@@ -67,12 +67,12 @@ const hasLead = (it) => !!(it.handle || it.nobody || it.glyph || it.type || it.p
  * text matches no item. `useDropMenuSearch` does the narrowing. Once typing pauses for 500 ms the number of matches is announced, and the text is cleared
  * when the menu opens and when it closes.
  *
- * A searchable menu of checkbox items also lists a Select all row first, then the pinned rows, then a separator. The
+ * A menu of checkbox items that is searchable or has `props.selectAll` also lists a Select all row first, then the pinned rows, then a separator. The
  * row ticks every plain item the query leaves listed (never a pinned, disabled or submenu item), reads Deselect all
  * once every one is ticked, is mixed while only some are, and names the number of matches under a query. A pick on it
  * calls `onPickAll` once and never `onPick`. A radio menu, a menu with nothing to tick and an open submenu list none.
  *
- * @param {{ items?: MenuItem[], itemTitle: string, itemValue: string, role?: string, name?: string, keepOpen?: boolean, openOnArrow?: boolean, searchable?: boolean }} props - The menu's props: its items,
+ * @param {{ items?: MenuItem[], itemTitle: string, itemValue: string, role?: string, name?: string, keepOpen?: boolean, openOnArrow?: boolean, searchable?: boolean, selectAll?: boolean }} props - The menu's props: its items,
  *   the keys of an item that hold its text and its identity, the role of its items, the name a screen reader hears
  *   with a new choice, whether it stays open after a pick, and whether Down alone opens it from the closed trigger
  *   and the arrows do not step the choice, and whether its list narrows by a typed query.

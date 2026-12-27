@@ -1,4 +1,5 @@
 import { computed, nextTick, onScopeDispose, ref, watch } from 'vue';
+import { useDueDate } from '@/composables/useDueDate.js';
 import { useFieldMenus } from '@/composables/useFieldMenus.js';
 import { useFieldSave } from '@/composables/useFieldSave.js';
 import { useFormat } from '@/composables/useFormat.js';
@@ -12,15 +13,6 @@ const POP_NAME = { points: 'Edit points', due: 'Edit due date', labels: 'Edit la
 const FOCUSABLE = 'button:not(:disabled), input:not(:disabled), [href]';
 
 const pointsText = (n) => `${n} ${n === 1 ? 'point' : 'points'}`;
-const shortDay = (iso) =>
-  new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
-const pad = (n) => String(n).padStart(2, '0');
-
-// Today as a calendar day in the viewer's zone, to compare with a due date.
-const today = () => {
-  const d = new Date();
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-};
 
 /**
  * Provides what the drawer's field chips do. The menus hold the items of each menu and the chips the three fields
@@ -73,7 +65,8 @@ const today = () => {
  */
 export const useTicketFields = (ticket, writes, els) => {
   const { meta, canWrite } = useMeta();
-  const { formatDay } = useFormat();
+  const { formatDay, formatShortDay } = useFormat();
+  const { isDay, isOverdue } = useDueDate();
   const { priorityItems, assigneeItems } = useFieldMenus();
 
   const draft = ref({ points: '', due: '', label: '' });
@@ -119,10 +112,10 @@ export const useTicketFields = (ticket, writes, els) => {
         ? { term: 'Due date', text: 'No due date', label: 'Due: none', empty: true }
         : {
             term: 'Due date',
-            text: `Due ${shortDay(t.due)}`,
-            label: `Due: ${formatDay(t.due)}`,
+            text: `Due ${isDay(t.due) ? formatShortDay(t.due) : t.due}`,
+            label: `Due: ${isDay(t.due) ? formatDay(t.due) : t.due}`,
             empty: false,
-            color: !t.resolved && t.due < today() ? 'error' : 'default',
+            color: isOverdue(t) ? 'error' : 'default',
           },
     labels: (t) =>
       t.labels?.length

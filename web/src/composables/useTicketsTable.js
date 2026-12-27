@@ -11,6 +11,8 @@ import { useTicketRoute } from '@/composables/useTicketRoute.js';
  *   priority: string,
  *   assignee?: string,
  *   sprint?: string,
+ *   due?: string,
+ *   resolved?: string,
  *   points?: number,
  *   updated?: string,
  * }} TableTicket

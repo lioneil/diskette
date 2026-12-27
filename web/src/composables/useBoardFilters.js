@@ -10,7 +10,7 @@ import { useFormat } from '@/composables/useFormat.js';
  * Provides the filter menus and the count they produce, for the board's toolbar.
  *
  * @returns {{
- *   menus: import('vue').ComputedRef<{ key: string, label: string, options: { value: string, label: string, prio?: string, handle?: string, nobody?: boolean, type?: string, pinned?: boolean }[], noDataText?: string, searchable?: boolean, searchAriaLabel?: string }[]>,
+ *   menus: import('vue').ComputedRef<import('@/composables/useFilterMenus.js').FilterMenu[]>,
  *   anyMenuFilter: import('vue').ComputedRef<boolean>,
  *   filtering: import('vue').ComputedRef<boolean>,
  *   count: import('vue').ComputedRef<string>,
@@ -31,8 +31,8 @@ export const useBoardFilters = () => {
 
   const onBoard = computed(() => tickets.value.filter((t) => isOnBoard(t) && isInScope(t)));
 
-  /** @type {('type' | 'priority' | 'assignee' | 'label')[]} */
-  const keys = ['type', 'priority', 'assignee', 'label'];
+  /** @type {('type' | 'priority' | 'assignee' | 'label' | 'due')[]} */
+  const keys = ['type', 'priority', 'assignee', 'label', 'due'];
   const menus = computed(() => buildMenus(onBoard.value, filters, keys));
 
   const anyMenuFilter = computed(() => Object.keys(DEFAULT_FILTERS).some((k) => filters[k].length));

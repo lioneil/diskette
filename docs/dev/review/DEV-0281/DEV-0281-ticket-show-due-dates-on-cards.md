@@ -6,7 +6,7 @@ reporter: lioneil
 labels: [v1, web]
 points: 3
 created: 2026-12-26T11:35:13+08:00
-updated: 2026-12-26T14:47:58+08:00
+updated: 2026-12-27T17:14:42+08:00
 sprint: SPRINT-0012
 rank: 21914
 ---
@@ -47,11 +47,11 @@ The text says the state, such as "Overdue, Dec 24", so color is never the only s
 
 #### Components and styling
 
-The card's footer, the Planning row and a Due column in the Tickets table. Overdue uses the error color and due today or tomorrow the warning color, both from the shared color props.
+The card's top row beside the points, the Planning row and a Due column in the Tickets table, as colored text with a calendar icon. Overdue uses the error color and due today or tomorrow the warning color, both from the shared color props.
 
 #### Responsive layout
 
-At 390 px the card shows the short date. The Tickets table keeps its own sideways scroll.
+At 390 px the card shows the same words, which fit beside the points. The Tickets table keeps its own sideways scroll.
 
 #### Read-only board
 
@@ -89,4 +89,5 @@ The Commands page of the wiki guide and `diskette list --help` name the new term
 - Design: a mockup is approved before the UI is built.
 - Related: none.
 - Decided 2026-12-26: a ticket in the last column shows its date without a warning color.
+- Decided 2026-12-27: the date is on the card's top row beside the points, as colored text. The bottom row is full and already cuts off sprint names.
 - Open questions: none.
