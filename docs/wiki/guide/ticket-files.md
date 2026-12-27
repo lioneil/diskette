@@ -180,7 +180,7 @@ The kinds listed in `local_kinds` stay on your computer. `progress` is the defau
 
 ## History
 
-Every change of a ticket adds a file to the `history/` folder in the ticket folder. Commit these files with the ticket. Each change is its own file, so two branches that change the same ticket merge without a conflict in the history. The date and time in the file name are in UTC, and the handle is `unknown` when the author is not known.
+Every change of a ticket adds a file to the `history/` folder in the ticket folder. Commit these files with the ticket. A new one is untracked, so add it with `git add`: `git commit -a` leaves it out, and a stash needs `-u` to take it along. Each change is its own file, so two branches that change the same ticket merge without a conflict in the history. The date and time in the file name are in UTC, and the handle is `unknown` when the author is not known.
 
 ```yaml
 at: 2026-12-28T09:14:02.511+08:00
@@ -193,7 +193,7 @@ changes:
 
 | Key | Meaning |
 |---|---|
-| `at` | when the change was recorded, in RFC 3339 with milliseconds |
+| `at` | when the change was recorded, in RFC 3339 with milliseconds. An entry is dated just after the latest one when a clock was ahead, so its time can be later than the real one |
 | `by` | the handle that made the change, left out when it is not known |
 | `via` | `cli`, `web` or `mcp`, left out for a change made outside Diskette |
 | `action` | `create`, `edit`, `move`, `renumber` or `document`. It is `move` when only the column changed |
@@ -205,9 +205,11 @@ The recorded fields are `column`, `title`, `type`, `priority`, `assignee`, `repo
 
 Replaying the entries gives the values the ticket should have. When a ticket file differs from them, the next command or the running board records the difference with no `by` and no `via`. Switching branches and pulling bring the ticket and its history together, so they record nothing.
 
-A ticket with no history gets one at its next change. The first entry is dated with the time the ticket was created, names its reporter and holds the values from before the change. A hand edit of such a ticket is recorded unless the file is the one git has in its index.
+A ticket with no history gets one at its next change. The first entry is dated with the time the ticket was created, names its reporter and holds the values from before the change. For a hand edit, those are the values of the copy git has in its index, or the last ones Diskette read when git has no copy. A hand edit that is staged or committed before the next command, or before the running board sees it, is therefore not recorded for such a ticket.
 
-Diskette records nothing while a ticket file is in a merge conflict, or while two ticket files share a code. It waits to record what it finds while git holds `index.lock`. A history file that cannot be read is skipped with a warning.
+Diskette records nothing for a ticket file that is in a merge conflict or whose front matter cannot be read in full, and a command that leaves such a ticket unrecorded warns. It also records nothing while two ticket files share a code. While git holds `index.lock`, the running board, the commands that only read and `diskette reindex` wait to record what they find. A command that changes tickets, `diskette doctor --fix` included, records it at once.
+
+A history file that cannot be read is skipped with a warning. Only a regular file of at most 1 MiB is read, and nothing is written into a `history` folder that is a symbolic link.
 
 ## Columns
 
