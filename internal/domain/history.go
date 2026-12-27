@@ -9,6 +9,7 @@ import (
 	"io/fs"
 	"iter"
 	"maps"
+	"os"
 	"path/filepath"
 	"reflect"
 	"slices"
@@ -172,7 +173,7 @@ func (s *Service) record(by actor, stuck map[string]string) (map[string]string, 
 			}
 		default:
 			read = append(read, r)
-			if !by.command && len(r.entries) == 0 && r.before != nil {
+			if !by.command && len(r.entries) == 0 && r.before != nil && len(difference(r.before, r.now)) > 0 {
 				unsure = append(unsure, r.path)
 			}
 		}
@@ -214,6 +215,14 @@ func (s *Service) readRecord(code string, row index.Pending, by actor) (r ticket
 	}
 	r = ticketRecord{code: code, path: s.abs(t.Path), hash: t.Hash}
 	r.folder = filepath.Dir(r.path)
+	// A ticket with no history, new to the index and left alone by the command, has nothing to record. That is every
+	// ticket of a new index, so its file is not read again.
+	documented := slices.ContainsFunc(by.documents, func(d addedDoc) bool { return d.code == code })
+	if _, renumbered := by.renumbered[code]; row.Before == nil && !row.Created && !by.created[code] && !renumbered && !documented {
+		if _, err := os.Stat(store.HistoryDir(r.folder)); errors.Is(err, fs.ErrNotExist) {
+			return r, false, nil
+		}
+	}
 	ticket, err := store.LoadTicket(r.path)
 	// A file that cannot be read is warned about by the refresh, and one in a merge conflict is nobody's change yet.
 	if err != nil || ticket.Doc.Partial() || mdlink.Conflicted(ticket.Doc.Body) {
