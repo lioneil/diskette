@@ -136,6 +136,9 @@ func copyTicket(t *testing.T, s *Service, from, to, column string) string {
 	}
 	var ticket string
 	for _, e := range entries {
+		if e.IsDir() {
+			continue
+		}
 		data, err := os.ReadFile(filepath.Join(src, e.Name()))
 		if err != nil {
 			t.Fatal(err)

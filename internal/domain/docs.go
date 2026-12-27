@@ -26,7 +26,8 @@ var docKindPattern = regexp.MustCompile(`^[a-z][a-z0-9]*$`)
 func (s *Service) Doc(code, kind string) (api.DocFile, bool, error) {
 	var out api.DocFile
 	created := false
-	err := s.mutate(func() error {
+	by := s.acting()
+	err := s.mutateAs(&by, func() error {
 		t, existing, path, err := s.docSlot(code, kind)
 		if err != nil {
 			return err
@@ -47,6 +48,7 @@ func (s *Service) Doc(code, kind string) (api.DocFile, bool, error) {
 			return err
 		}
 		out, created = api.DocFile{Kind: kind, Path: s.rel(path)}, true
+		by.documents = append(by.documents, addedDoc{code, kind})
 		return nil
 	})
 	return out, created, err
@@ -72,8 +74,9 @@ func (s *Service) docSkeleton(kind string, t api.Ticket) (string, error) {
 // one takes. A kind in local_kinds is first added to the tickets folder's .gitignore and its folder is made. The caller
 // holds the lock.
 func (s *Service) docSlot(code, kind string) (api.Ticket, *api.DocFile, string, error) {
-	if !docKindPattern.MatchString(kind) || kind == "ticket" || kind == "comment" {
-		return api.Ticket{}, nil, "", fail.New(fail.Validation, fmt.Sprintf("%q is not a document kind", kind), "use one lowercase word other than ticket or comment, such as spec or plan")
+	// history is the folder of a ticket's history, which a local kind of the same name would keep out of git.
+	if !docKindPattern.MatchString(kind) || kind == "ticket" || kind == "comment" || kind == "history" {
+		return api.Ticket{}, nil, "", fail.New(fail.Validation, fmt.Sprintf("%q is not a document kind", kind), "use one lowercase word other than ticket, comment or history, such as spec or plan")
 	}
 	t, err := s.Get(code)
 	if err != nil {
@@ -129,7 +132,8 @@ func (s *Service) ReadDoc(code, kind string) (api.DocContent, error) {
 // overwritten; a new document is written only when no hash is sent.
 func (s *Service) WriteDoc(code, kind, content, expectedHash string) (api.DocContent, error) {
 	var out api.DocContent
-	err := s.mutate(func() error {
+	by := s.acting()
+	err := s.mutateAs(&by, func() error {
 		_, existing, path, err := s.docSlot(code, kind)
 		if err != nil {
 			return err
@@ -148,6 +152,9 @@ func (s *Service) WriteDoc(code, kind, content, expectedHash string) (api.DocCon
 			return err
 		}
 		out = api.DocContent{Kind: kind, Path: s.rel(path), Hash: hash, Content: string(data)}
+		if existing == nil {
+			by.documents = append(by.documents, addedDoc{code, kind})
+		}
 		return nil
 	})
 	return out, err

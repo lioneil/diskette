@@ -34,6 +34,11 @@ type Service struct {
 	// MachineUser returns the operating system login and the account's full name, used to make me when git gives no
 	// handle.
 	MachineUser func() (login, name string)
+	// Via is what this service's changes are recorded as made through: cli, web or mcp.
+	Via string
+	// warned holds the history warnings reported so far. Copies made by As share it.
+	warned map[string]bool
+
 	// Warn reports something that went wrong after a change was made, such as a link left unrewritten.
 	Warn func(message string)
 
@@ -67,13 +72,27 @@ func OpenBriefly(cfg *config.Config) (*Service, error) {
 }
 
 func newService(cfg *config.Config, ix *index.Index) *Service {
-	return &Service{cfg: cfg, ix: ix, Now: time.Now, GitEmail: func() string { return config.GitEmail(cfg.Dir) }, GitName: func() string { return config.GitName(cfg.Dir) }, MachineUser: config.MachineUser, Warn: func(string) {}, remote: &remoteState{}}
+	return &Service{cfg: cfg, ix: ix, Now: time.Now, GitEmail: func() string { return config.GitEmail(cfg.Dir) }, GitName: func() string { return config.GitName(cfg.Dir) }, MachineUser: config.MachineUser, Warn: func(string) {}, remote: &remoteState{}, warned: map[string]bool{}}
 }
 
 func (s *Service) Close() error                             { return s.ix.Close() }
 func (s *Service) Config() *config.Config                   { return s.cfg }
-func (s *Service) Refresh() (index.Changes, error)          { return s.ix.Refresh() }
 func (s *Service) List(q index.Query) ([]api.Ticket, error) { return s.ix.List(q) }
+
+// Refresh brings the index up to date with the files, and records in their histories the changes it finds that no
+// command made.
+func (s *Service) Refresh() (index.Changes, error) {
+	ch, err := s.ix.Refresh()
+	if err != nil {
+		return ch, err
+	}
+	s.recordFound()
+	return ch, nil
+}
+
+// RefreshIndex brings the index up to date without recording anything, for work that must not take the lock or write a
+// file. The changes it finds are recorded later.
+func (s *Service) RefreshIndex() (index.Changes, error) { return s.ix.Refresh() }
 
 // Get returns an indexed ticket. Callers refresh first when the files may have changed.
 func (s *Service) Get(code string) (api.Ticket, error) {
@@ -88,8 +107,15 @@ func (s *Service) Get(code string) (api.Ticket, error) {
 }
 
 // mutate runs fn holding the repo lock, with the index refreshed before and after, then logs any scope change of the
-// active sprint. It refuses to start while the active sprint file cannot be loaded or rewritten.
+// active sprint and records the changes in the tickets' histories. It refuses to start while the active sprint file
+// cannot be loaded or rewritten.
 func (s *Service) mutate(fn func() error) error {
+	by := s.acting()
+	return s.mutateAs(&by, fn)
+}
+
+// mutateAs is mutate for a command that resolved its actor already, or that fn tells what it did.
+func (s *Service) mutateAs(by *actor, fn func() error) error {
 	l, err := lock.Acquire(s.cfg.StateDir())
 	if err != nil {
 		return err
@@ -97,6 +123,11 @@ func (s *Service) mutate(fn func() error) error {
 	defer l.Release()
 	if _, err := s.ix.Refresh(); err != nil {
 		return err
+	}
+	// What changed before this command is recorded first, so it is not taken for the command's own.
+	stuck, err := s.record(actor{}, nil)
+	if err != nil {
+		s.warnOnce(fail.As(err).Message)
 	}
 	if err := s.checkActiveWritable(); err != nil {
 		return err
@@ -111,10 +142,16 @@ func (s *Service) mutate(fn func() error) error {
 	if _, err := s.ix.Refresh(); err != nil {
 		return err
 	}
-	if err := s.follow(before); err != nil {
-		return err
+	err = s.follow(before)
+	if err == nil {
+		err = s.reconcile()
 	}
-	return s.reconcile()
+	// The change is made by now, so it is recorded even when a step after it failed.
+	_, unrecorded := s.ix.Refresh()
+	if unrecorded == nil {
+		_, unrecorded = s.record(*by, stuck)
+	}
+	return first(err, unrecorded)
 }
 
 // load reads an indexed ticket's file.

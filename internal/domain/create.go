@@ -57,7 +57,8 @@ func (s *Service) Create(in NewTicket) (api.Ticket, error) {
 		return api.Ticket{}, err
 	}
 	var code, warning string
-	err = s.mutate(func() error {
+	by := s.actorOf(me, meErr)
+	err = s.mutateAs(&by, func() error {
 		if err := first(checkTitle(in.Title), s.checkType(in.Type), checkPriority(in.Priority), s.checkAssignee(in.Assignee), checkDue(in.Due), checkPoints(in.Points), s.checkParent(in.Parent, in.Type), s.checkColumn(in.Column), s.checkKey(in.Key)); err != nil {
 			return err
 		}
@@ -114,8 +115,11 @@ func (s *Service) Create(in NewTicket) (api.Ticket, error) {
 		if err := os.MkdirAll(dir, 0o755); err != nil {
 			return err
 		}
-		_, err = store.Write(filepath.Join(dir, store.FileName(code, store.Slug(in.Title))), data, "")
-		return err
+		if _, err = store.Write(filepath.Join(dir, store.FileName(code, store.Slug(in.Title))), data, ""); err != nil {
+			return err
+		}
+		by.created[code] = true
+		return nil
 	})
 	if err != nil {
 		return api.Ticket{}, err

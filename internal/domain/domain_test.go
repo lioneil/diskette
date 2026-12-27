@@ -424,6 +424,10 @@ func snapshot(t *testing.T, s *Service) map[string]string {
 	t.Helper()
 	files := map[string]string{}
 	err := filepath.WalkDir(s.Config().TicketsDir(), func(path string, d os.DirEntry, err error) error {
+		// Every change adds a history file, which these comparisons leave out.
+		if err == nil && d.IsDir() && d.Name() == "history" {
+			return filepath.SkipDir
+		}
 		if err != nil || d.IsDir() {
 			return err
 		}

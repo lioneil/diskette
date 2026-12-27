@@ -1,6 +1,9 @@
 package domain
 
-import "github.com/lioneil/diskette/internal/lock"
+import (
+	"github.com/lioneil/diskette/internal/fail"
+	"github.com/lioneil/diskette/internal/lock"
+)
 
 // Reindex empties the index and rebuilds it from the ticket files under the lock, and returns how many tickets it
 // indexed. What the rebuild skips is reported through Warn. It does not go through mutate, so a sprint file that
@@ -20,6 +23,9 @@ func (s *Service) Reindex() (int, error) {
 	}
 	for _, w := range ch.Warnings {
 		s.Warn(w)
+	}
+	if _, err := s.record(actor{}, nil); err != nil {
+		s.Warn(fail.As(err).Message)
 	}
 	return len(ch.Added), nil
 }

@@ -37,12 +37,13 @@ func (s *Service) Renumber(ref string) (Renumbered, error) {
 		return Renumbered{}, err
 	}
 	var out Renumbered
-	err = s.mutate(func() error {
+	by := s.acting()
+	err = s.mutateAs(&by, func() error {
 		path, err := s.ticketFile(ref)
 		if err != nil {
 			return err
 		}
-		out, err = s.renumber(path, pre)
+		out, err = s.renumber(path, pre, &by)
 		return err
 	})
 	if err != nil {
@@ -88,7 +89,7 @@ func (s *Service) keyOf(code string) string {
 // and every file in it named after the old code take the new code. Sharing it, the ticket file and the documents with
 // its subject move to a new folder and everything else stays. The old code is replaced in the moved Markdown files
 // and links to the moved files are rewritten. The caller holds the lock and has refreshed the index.
-func (s *Service) renumber(path string, pre *reservation) (Renumbered, error) {
+func (s *Service) renumber(path string, pre *reservation, by *actor) (Renumbered, error) {
 	folder := filepath.Dir(path)
 	old := filepath.Base(folder)
 	out := Renumbered{Old: old}
@@ -108,6 +109,11 @@ func (s *Service) renumber(path string, pre *reservation) (Renumbered, error) {
 	}
 	out.Ticket.Code = code
 	out.Ticket.Warning = warning
+	var before map[string]any
+	title := ""
+	if t, err := store.LoadTicket(path); err == nil {
+		before, title = recorded(t.API(s.cfg.Dir), t.Doc.GetLinks()), t.Doc.Get("title")
+	}
 	target := filepath.Join(filepath.Dir(folder), code)
 	moves := mdlink.Moves{}
 	if shared == 1 {
@@ -125,7 +131,16 @@ func (s *Service) renumber(path string, pre *reservation) (Renumbered, error) {
 			return store.Rename(p, renamed)
 		})
 	} else {
-		err = s.split(path, target, moves, &out)
+		if err = s.split(path, target, moves, &out); err == nil {
+			var staying []string
+			for _, other := range tickets {
+				if d, err := store.Read(other); err == nil && other != path && filepath.Dir(other) == folder {
+					staying = append(staying, d.Get("title"))
+				}
+			}
+			by.shared[old] = true
+			err = moveHistory(folder, target, old, code, title, staying)
+		}
 	}
 	if err != nil {
 		return out, err
@@ -133,6 +148,7 @@ func (s *Service) renumber(path string, pre *reservation) (Renumbered, error) {
 	if err := replaceCode(target, old, code); err != nil {
 		return out, err
 	}
+	by.renumbered[code] = renumbering{old, before}
 	s.rewriteLinks(moves)
 	out.Mentions, err = s.mentions(old, target, folder)
 	return out, err
@@ -165,6 +181,9 @@ func (s *Service) split(path, target string, moves mdlink.Moves, out *Renumbered
 		return err
 	}
 	return filepath.WalkDir(folder, func(p string, d fs.DirEntry, err error) error {
+		if err == nil && d.IsDir() && p == store.HistoryDir(folder) {
+			return fs.SkipDir
+		}
 		if err != nil || d.IsDir() {
 			return err
 		}
