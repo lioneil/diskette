@@ -479,7 +479,8 @@ func fingerprints(body string) map[string]string {
 		for i := range lines {
 			lines[i] = strings.TrimRight(lines[i], " \t\r")
 		}
-		texts[section.Name] += strings.TrimRight(strings.Join(lines, "\n"), "\n") + "\n"
+		// An entry names its sections in YAML, which cannot give invalid UTF-8 back as text.
+		texts[strings.ToValidUTF8(section.Name, "\uFFFD")] += strings.TrimRight(strings.Join(lines, "\n"), "\n") + "\n"
 	}
 	out := make(map[string]string, len(texts))
 	for name, text := range texts {
