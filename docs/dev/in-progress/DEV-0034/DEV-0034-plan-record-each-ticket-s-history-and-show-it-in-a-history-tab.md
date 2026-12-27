@@ -72,7 +72,7 @@ type HistoryEntry struct {
 
 // index
 func (ix *Index) Pending() ([]Pending, error)      // Code, Before *Snapshot (nil when the ticket was new to the index)
-func (ix *Index) ClearPending(codes ...string) error
+func (ix *Index) ClearPending(read map[string]string) error   // code to the file hash that was read
 
 // domain
 Service.Via string
