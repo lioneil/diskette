@@ -33,8 +33,7 @@ const { categories, chosen, isPhone, choose, onKeydown } = useSettingsCategories
         :role="isPhone ? undefined : 'tab'"
         :tabindex="isPhone || category.key === chosen ? undefined : -1"
         class="settings-sidebar-row"
-        tag="button"
-        type="button"
+        link
         @click="choose(category.key)"
       >
         <template #icon><component :is="category.icon" class="settings-sidebar-icon" size="default" /></template>
