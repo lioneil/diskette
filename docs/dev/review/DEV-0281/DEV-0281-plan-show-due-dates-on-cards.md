@@ -8,7 +8,7 @@
 
 ## Global constraints
 
-- The approved look is the mockup at `docs/dev/in-progress/DEV-0281/progress/mockup/index.html`, with "On the top row, beside the points" and "Colored text".
+- The approved look is the mockup at `docs/dev/review/DEV-0281/progress/mockup/index.html`, with "On the top row, beside the points" and "Colored text".
 - The strings are exactly: "Overdue, Dec 24", "Due today", "Due tomorrow", "Jan 15", "Due" (the menu, the column and the sort field), "Overdue" and "No due date" (menu options).
 - Late means: the date is before today, the ticket has no resolved time, and its column is not one the project marks resolved.
 - Dates compare as `YYYY-MM-DD` text. A due date of any other shape is never late and never due soon.
@@ -63,14 +63,14 @@
 
 **Files:** `internal/index/query.go`, `internal/index/index.go`, `internal/domain/list.go`, `internal/cli/complete.go`, `internal/cli/list.go`, `internal/mcpserver/tools.go`, `internal/index/query_test.go`, `docs/wiki/guide/commands.md`, `docs/wiki/guide/ai-agents-and-mcp.md`
 
-- [ ] **Step 1:** `ParseQuery` reads `due=overdue`, `due=none` and a `YYYY-MM-DD` date into `Query.Dues`. Any other value fails with `fail.Validation`:
+- [x] **Step 1:** `ParseQuery` reads `due=overdue`, `due=none` and a `YYYY-MM-DD` date into `Query.Dues`. Any other value fails with `fail.Validation`:
 
   ```
   error: due "late" is not overdue, none or a YYYY-MM-DD date
   ```
-- [ ] **Step 2:** `List` matches any of the values. Overdue compares with the day `Tickets` sets, and leaves out resolved tickets, resolved columns and dates of another shape.
-- [ ] **Step 3:** Completion, the help text and the MCP schema name the term: "due=overdue the tickets past their due date and due=none the ones with no due date". The wiki's command page repeats the help text.
-- [ ] **Step 4:** Test the parse and the overdue list, then commit: `feat: list tickets by due date`.
+- [x] **Step 2:** `List` matches any of the values. Overdue compares with the day `Tickets` sets, and leaves out resolved tickets, resolved columns and dates of another shape.
+- [x] **Step 3:** Completion, the help text and the MCP schema name the term: "due=overdue the tickets past their due date and due=none the ones with no due date". The wiki's command page repeats the help text.
+- [x] **Step 4:** Test the parse and the overdue list, then commit: `feat: list tickets by due date`.
 
 ### Task 2: the date in the lists
 
@@ -90,12 +90,12 @@ useDueDate() -> {
 <DueDate :ticket="ticket" />
 ```
 
-- [ ] **Step 1:** Write `useToday`, `useDueDate` and `DueDate.vue`. The tooltip is "Due Dec 24, 2026".
-- [ ] **Step 2:** The card: the date and the points are one group at the end of the top row. A ticket with no points still shows its date at the end.
-- [ ] **Step 3:** The Planning row: the date is inside the summary after the labels, and does not shrink, so the title and the labels give way. Under 560 px it is on the last line between the column and the labels.
-- [ ] **Step 4:** The table: a Due column of 116 px after Sprint, with no icon, and these widths: Type 100, Column 116, Priority 104, Assignee 124, Sprint 108. On a phone it follows the priority, with its icon.
-- [ ] **Step 5:** The drawer's field uses `isOverdue`.
-- [ ] **Step 6:** Test, then commit: `feat: show due dates on cards, planning rows and the tickets table`.
+- [x] **Step 1:** Write `useToday`, `useDueDate` and `DueDate.vue`. The tooltip is "Due Dec 24, 2026".
+- [x] **Step 2:** The card: the date and the points are one group at the end of the top row. A ticket with no points still shows its date at the end.
+- [x] **Step 3:** The Planning row: the date is inside the summary after the labels, and does not shrink, so the title and the labels give way. Under 560 px it is on the last line between the column and the labels.
+- [x] **Step 4:** The table: a Due column of 116 px after Sprint, with no icon, and these widths: Type 100, Column 116, Priority 104, Assignee 124, Sprint 108. On a phone it follows the priority, with its icon.
+- [x] **Step 5:** The drawer's field uses `isOverdue`.
+- [x] **Step 6:** Test, then commit: `feat: show due dates on cards, planning rows and the tickets table`.
 
 ### Task 3: the filter
 
@@ -104,22 +104,24 @@ useDueDate() -> {
 
 **Files:** the view composables, `PlanningToolbar.vue`, their existing tests where a list of keys changed, and the guide's filter pages
 
-- [ ] **Step 1:** Add the `due` key, the menu and the match. The menu's dates read "Dec 24, 2026". It has no search field.
-- [ ] **Step 2:** Make `due` sortable on the Tickets page, tickets with no date ordered as tickets with no sprint are.
-- [ ] **Step 3:** Remove the gap between the Planning menus.
-- [ ] **Step 4:** Commit: `feat: filter the board by due date`.
+- [x] **Step 1:** Add the `due` key, the menu and the match. The menu's dates read "Dec 24, 2026". It has no search field.
+- [x] **Step 2:** Make `due` sortable on the Tickets page, tickets with no date ordered as tickets with no sprint are.
+- [x] **Step 3:** Remove the gap between the Planning menus.
+- [x] **Step 4:** Commit: `feat: filter the board by due date`.
 
 ### Testing
 
-- [ ] **Unit** · `internal/index/query_test.go` and `web/tests/useDueDate.test.js`.
-- [ ] **Feature** · N/A: the board's behavior is checked in Chrome, by the project's testing policy.
-- [ ] **Verification** · Spec VP-1 to VP-4.
+- [x] **Unit** · `internal/index/query_test.go` and `web/tests/useDueDate.test.js`. The full suites run after the sign-off.
+- [x] **Feature** · N/A: the board's behavior is checked in Chrome, by the project's testing policy.
+- [x] **Verification** · Spec VP-1 to VP-4.
 
 ##### Manual *(covers VP-1 to VP-4)*
 
-The User Testing Guide's steps, run in Chrome on a scratch board.
+The User Testing Guide's steps, run in Chrome on a scratch board, plus midnight with a moved clock, a typed date, the four themes and the row at every width from 1440 px to 390 px.
 
 ## User Testing Guide
+
+*Rehearsed 2026-12-27: driven once, 2 steps corrected and re-driven.*
 
 *Needs you: Setup step 2 (start the board).*
 
@@ -144,7 +146,7 @@ The User Testing Guide's steps, run in Chrome on a scratch board.
 2. Expect a gray date on `INK-0004`, no date on `INK-0005`, and a gray date on `INK-0006`, which is in Done.
 3. Open the Due menu and tick Overdue. Expect only `INK-0001`. Reload, and expect the same.
 4. Untick Overdue and tick No due date. Expect only `INK-0005`. Press Clear.
-5. Open Planning, and expect the same dates on the rows, with the toolbar on one line.
+5. Open Planning, and expect the same dates on the rows, with the toolbar on one line. `INK-0006` is done and has no row here.
 6. Open Tickets, and press the Due heading. Expect the rows sorted by date.
 7. Narrow the window to a phone's width, and expect the dates on all three pages with no sideways scroll.
 8. In a second terminal, list the late tickets, and expect only `INK-0001`:
@@ -157,8 +159,9 @@ The User Testing Guide's steps, run in Chrome on a scratch board.
 ### Cleanup
 
 1. Stop the board with Ctrl+C.
-2. Remove the scratch project:
+2. Remove the scratch project, and keep the script that made it:
 
    ```
-   rm -r /tmp/claude-1000/s/804230398688/scratchpad/due
+   cd /tmp/claude-1000/s/804230398688/scratchpad/due
+   rm -r project config
    ```

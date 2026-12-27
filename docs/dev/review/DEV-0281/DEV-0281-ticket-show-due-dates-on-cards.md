@@ -6,7 +6,7 @@ reporter: lioneil
 labels: [v1, web]
 points: 3
 created: 2026-12-26T11:35:13+08:00
-updated: 2026-12-27T16:16:33+08:00
+updated: 2026-12-27T17:14:42+08:00
 sprint: SPRINT-0012
 rank: 21914
 ---

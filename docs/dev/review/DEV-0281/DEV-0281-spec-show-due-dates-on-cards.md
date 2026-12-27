@@ -85,4 +85,5 @@ The parts are in the plan. No ticket file changes, and no setting is added.
 
 ## Amendments
 
-None yet.
+- 2026-12-27, review: AC-8 is more exact about a crowded row. The labels give way before the title does, and a dated row takes its three-line layout earlier when the title would have less than about 120 px. A row with five labels left the title 23 px.
+- 2026-12-27, review: AC-12 is more exact about the menu. It has Select all and dividers, as the approved mockup shows, and no search field.
