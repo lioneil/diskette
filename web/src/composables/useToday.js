@@ -1,5 +1,8 @@
 import { effectScope, onScopeDispose, ref } from 'vue';
 
+// The longest wait before the day is read again. A timer's clock stops while a computer sleeps, so a long wait ends late.
+const LONGEST_WAIT = 60_000;
+
 const pad = (/** @type {number} */ n) => String(n).padStart(2, '0');
 
 // The calendar day of a moment in the viewer's zone, written as a due date is.
@@ -11,7 +14,10 @@ const today = ref(dayOf(new Date()));
 /** @type {import('vue').EffectScope | undefined} */
 let scope;
 
-/** Keeps today current: a timer runs at the next midnight, and a page that is shown again reads the day again. */
+/**
+ * Keeps today current: a timer reads the day at least once a minute and at the next midnight, and a page that is shown
+ * or focused again reads it at once.
+ */
 const wire = () => {
   /** @type {ReturnType<typeof setTimeout> | undefined} */
   let timer;
@@ -21,14 +27,18 @@ const wire = () => {
     const now = new Date();
     today.value = dayOf(now);
     const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-    timer = setTimeout(check, midnight.getTime() - now.getTime());
+    timer = setTimeout(check, Math.min(midnight.getTime() - now.getTime(), LONGEST_WAIT));
   };
   check();
-  // A computer that slept may run the timer late. Unit tests without a page have no document.
+  // Unit tests without a page have no document or window.
   globalThis.document?.addEventListener('visibilitychange', check);
+  globalThis.window?.addEventListener('focus', check);
+  globalThis.window?.addEventListener('pageshow', check);
   onScopeDispose(() => {
     clearTimeout(timer);
     globalThis.document?.removeEventListener('visibilitychange', check);
+    globalThis.window?.removeEventListener('focus', check);
+    globalThis.window?.removeEventListener('pageshow', check);
   });
 };
 
