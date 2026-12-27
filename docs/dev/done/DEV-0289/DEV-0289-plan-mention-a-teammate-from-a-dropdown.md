@@ -8,7 +8,7 @@
 
 ## Global constraints
 
-- The approved look is the mockup at `docs/dev/review/DEV-0289/progress/mockup/index.html`, with the choices "On one line" and "At the cursor".
+- The approved look is the mockup at `docs/dev/done/DEV-0289/progress/mockup/index.html`, with the choices "On one line" and "At the cursor".
 - The strings are exactly: "Team members" (the list's name), "Agent", "1 team member" and "3 team members" (announced), "Mention a team member" (the shortcut row).
 - No ticket codes or process words in source, tests or source commits. Commit subjects are imperative Conventional Commits with no body, no trailer and no attribution.
 - No em or en dashes, in code comments too.
