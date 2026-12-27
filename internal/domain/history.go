@@ -231,8 +231,20 @@ func (s *Service) readRecord(code string, row index.Pending, by actor) (r ticket
 		}
 	}
 	ticket, err := store.LoadTicket(r.path)
-	// A file that cannot be read is warned about by the refresh, and one in a merge conflict is nobody's change yet.
-	if err != nil || ticket.Doc.Partial() || mdlink.Conflicted(ticket.Doc.Body) {
+	// A file that cannot be read in full is nobody's change yet, and neither is one in a merge conflict.
+	unreadable := ""
+	switch {
+	case err != nil:
+		unreadable = "its file cannot be read: " + err.Error()
+	case ticket.Doc.Partial():
+		unreadable = "its front matter cannot be read in full"
+	case mdlink.Conflicted(ticket.Doc.Body):
+		unreadable = "its description holds merge conflict markers"
+	}
+	if unreadable != "" {
+		if by.command {
+			s.warnOnce(fmt.Sprintf("the history of %s was not recorded: %s", code, unreadable))
+		}
 		return r, true, nil
 	}
 	r.hash = ticket.Doc.Hash
