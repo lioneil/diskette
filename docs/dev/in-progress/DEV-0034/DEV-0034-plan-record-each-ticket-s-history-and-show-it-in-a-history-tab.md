@@ -131,6 +131,8 @@ The User Testing Guide's steps, and the same changes through MCP and in two clon
 
 ## User Testing Guide
 
+*Rehearsed 2026-12-28: driven once, 3 steps corrected and re-driven.*
+
 *Needs you: Setup step 2 (start the board).*
 
 ### Setup
@@ -156,20 +158,20 @@ The User Testing Guide's steps, and the same changes through MCP and in two clon
 
 ### Walkthrough *(covers VP-1, VP-2, VP-4)*
 
-1. On the board, drag `INK-0001` to In progress. Read its history, and expect a `create` entry and a `move` entry with your handle and `via: web`:
+1. On the board, drag `INK-0001` to In progress. Read its history, and expect a `create` entry from the setup, with `via: cli`, and a `move` entry with `by: ada` and `via: web`:
 
    ```
    tail -n +1 docs/dev/*/INK-0001/history/*
    ```
 
 2. Open `INK-0001` on the board, set the priority to High and change its description. Run the same command, and expect an `edit` entry for each save, with the old and the new priority and the name of the section.
-3. Drag `INK-0003` to another place in the same lane, and expect no new file:
+3. Drag `INK-0003` to another place in the same lane. List its history, and expect only the one file from the setup:
 
    ```
-   git status --short
+   ls docs/dev/*/INK-0003/history
    ```
 
-4. Open the file of `INK-0004` in your editor, change its title and save. Expect one `edit` entry with no `by` and no `via`:
+4. Keep the board open in the browser. Open the file of `INK-0004` in your editor, change its title and save. Wait two seconds, then expect the `create` entry and one `edit` entry with no `by` and no `via`:
 
    ```
    tail -n +1 docs/dev/*/INK-0004/history/*
