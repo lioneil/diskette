@@ -57,7 +57,7 @@
 | US-1 | AC-1 to AC-12, AC-17, AC-20 to AC-22 | VP-1, VP-3 | Task 1, `internal/domain/images_test.go`; Task 4 |
 | US-2 | AC-13, AC-14 | VP-4 | Task 3, `web/tests/useEditorKit.test.js` |
 | US-3 | AC-15 to AC-18 | VP-4 | Task 3 |
-| US-4 | AC-15, AC-19, AC-23 to AC-26, AC-38 | VP-2, VP-4, VP-5 | Task 1, Task 3, Task 4 |
+| US-4 | AC-15, AC-19, AC-23 to AC-26, AC-38 to AC-43 | VP-2, VP-4, VP-5 | Task 1, Task 3, Task 4 |
 | US-5 | AC-11, AC-27 to AC-30 | VP-1, VP-6 | Task 1, Task 4 |
 | US-6 | AC-3, AC-12, AC-13 | VP-3, VP-4 | Task 4, User Testing Guide step 13 |
 | US-7 | AC-20 to AC-22, AC-27, AC-28, AC-31 to AC-35 | VP-1 | Task 1, Task 2 |
@@ -199,10 +199,20 @@ This phase gives agents and scripts the whole feature: a file goes in the ticket
 - [x] **Step 6: The button.** `image` is after `link` in the insert group, with `IconImage`. It works on both tabs, so `canRun('image')` depends only on `images` and `readonly`, and without `images` the tool is not shown. On the Markdown tab it is the toolbar's one Tab stop.
 - [x] **Step 7: Check in Chrome** at 1440 and 390 px in light and dark: paste, drop, the picker, both tabs, both editors, hover, focus and Tab order, the highlight, the row, each refusal, the server stopped while a file is sent, Cancel during a send, Discard, leaving the ticket, and a link from a comment to an image that another comment added. Then run `cd web && npm run lint && npm run build`, check the initial JavaScript against 150 KB, and commit: `feat: paste, drop and pick images on the board`.
 
+### Task 5: the description under its image
+
+**Kind:** core (the node view must not change what is saved)
+**Breaking cases:** typing in the field keeps the focus after each key (targets a node view made again on each change); Escape after a second edit restores the description of the second opening (targets a stale start value)
+
+- [ ] **Step 1:** Draw each image of the Visual tab with its description, its field and Remove image, as the mockup `progress/mockup/amend.html` shows.
+- [ ] **Step 2:** Show the description under the images of the saved description and comments.
+- [ ] **Step 3:** Check in Chrome at 1440 and 390 px in every theme, and commit: `feat: show an image's description under it`.
+
 ### Testing
 
 - [x] **Unit** · `web/tests/useEditorKit.test.js`: an image round-trips. The whole web suite: 2757 passed.
 - [x] **Feature** · N/A: happy-dom has no clipboard files, drags or layout; the Manual drives a real Chrome.
+- [ ] **Verification** · Spec VP-4 again, for Task 5.
 - [x] **Verification** · Spec VP-3, VP-4, VP-5 and VP-6. Driven in Chrome on 2026-12-27 on a fresh build:
   - AC-1 to AC-12: pass (VP-3). Paste between two words, several dropped files with one refused, the picker by keyboard, both tabs, both editors, the row, the highlight and the announcements. A drag from a real desktop was not driven.
   - AC-13 to AC-19: pass (VP-4). The description by mouse and by keyboard, Remove image and undo, 390 px, and the same hash after a save with no change.

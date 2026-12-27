@@ -56,10 +56,15 @@ A person who writes a ticket's description or a comment on the board can paste, 
 
 - AC-13: The Visual tab shall show an image at most as wide as the text, with its file resolved against the ticket or the comment. (US-2, US-6)
 - AC-14: When a text with a Markdown image is opened, the editor shall open on the Visual tab and save the image's Markdown unchanged. (US-2)
-- AC-15: When an image is selected by a click or an arrow key, the editor shall show its description and Remove image between the text and the buttons. (US-3, US-4)
+- AC-15: When an image is selected by a click or an arrow key, the editor shall show Image description under the image, with Save inside the field, and Remove image over the image's top right corner. (US-3, US-4)
 - AC-16: When the user types in Image description, the image's alternative text shall change with it. (US-3)
 - AC-17: The alternative text of a new image shall be its file name without an image extension. (US-3)
-- AC-18: When the user presses Enter or Escape in Image description, the field shall close and the cursor shall return to the text, with the edit still open. (US-3)
+- AC-18: When the user presses Save or Enter in Image description, the field shall close and the cursor shall return to the text, with the edit still open. (US-3)
+- AC-39: When the user presses Escape in Image description, the old description shall return, the field shall close and the edit shall stay open. (US-3)
+- AC-40: The board shall show an image's description centered under it, in the editor and in the saved description and comments. (US-2, US-3)
+- AC-41: While an image in the editor has no description, the board shall show "Describe the image" under it. (US-3)
+- AC-42: When the user clicks the words under an image in the editor, Image description shall open for that image. (US-3)
+- AC-43: While the pointer is over an image in the editor, the board shall show Remove image over it. (US-4)
 - AC-19: When the user presses Remove image, the image shall leave the text, and Undo shall bring it back. (US-4)
 
 ### Files
@@ -132,7 +137,7 @@ The reasons shown are "Use a PNG, JPEG, GIF, WebP or SVG image.", "An image can 
 - **Expectations:** paste, drop and the picker each put the image where the cursor is, on both tabs.
 - **Verified when:** the saved Markdown holds the image at that place, and the row, the highlight and the announcements were seen.
 
-### VP-4: See, describe and remove an image (covers AC-13, AC-14, AC-15, AC-16, AC-17, AC-18, AC-19)
+### VP-4: See, describe and remove an image (covers AC-13, AC-14, AC-15, AC-16, AC-17, AC-18, AC-19, AC-39, AC-40, AC-41, AC-42, AC-43)
 - **Preconditions:** a saved description and a saved comment, each with an image.
 - **Expectations:** both open on the Visual tab with the image loaded, and the description is edited by mouse and by keyboard.
 - **Verified when:** the saved Markdown holds the new description, and an edit that changed nothing leaves the file's bytes unchanged, at 1440 px and 390 px.
@@ -155,3 +160,6 @@ The reasons shown are "Use a PNG, JPEG, GIF, WebP or SVG image.", "An image can 
 - 2026-12-27, review: AC-21 changed: a name that Windows reserves gets `image-` before it. Some Windows versions cannot check out a repository with `con.png`.
 - 2026-12-27, review: AC-38 added. Cancel in the description removed a file that an open comment named.
 - 2026-12-27, review: known limits of AC-23 recorded. A file stays when the page goes away before the server's answer arrives, or when the server cannot be reached. An unsaved text in another browser does not keep a file.
+- 2026-12-27, user review: AC-15 changed: the field moves from between the text and the buttons to under its image, with Save as an icon inside it, and Remove image becomes an icon over the image.
+- 2026-12-27, user review: AC-18 changed from "Enter or Escape" to "Save or Enter", and AC-39 added: with a Save button, Escape puts the old description back.
+- 2026-12-27, user review: AC-40 to AC-43 added. The description shows under the image, in the editor and after saving. Wiki pages and documents keep their images without it.
