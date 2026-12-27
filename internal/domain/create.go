@@ -77,7 +77,7 @@ func (s *Service) Create(in NewTicket) (api.Ticket, error) {
 				return err
 			}
 		}
-		if code, warning, err = s.mint(in.Key, pre); err != nil {
+		if code, warning, err = s.freeCode(in.Key, pre); err != nil {
 			return err
 		}
 		body, err := s.template(in.Type)

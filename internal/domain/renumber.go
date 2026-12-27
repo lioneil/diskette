@@ -1,6 +1,7 @@
 package domain
 
 import (
+	"errors"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -164,8 +165,9 @@ func (s *Service) renumber(path string, pre *reservation, by *actor) (Renumbered
 	return out, err
 }
 
-// freeCode mints codes of key until one has no folder in any column, since a folder the index does not know, such as
-// one holding no ticket file, would otherwise be reused. It returns the warning of the last mint.
+// freeCode mints codes of key until one has no folder in any column and no history, since a folder the index does not
+// know, such as one holding no ticket file, would otherwise be reused, and so would the history of a deleted ticket. It
+// returns the warning of the last mint.
 func (s *Service) freeCode(key string, pre *reservation) (string, string, error) {
 	folders, err := store.TicketFolders(s.cfg.TicketsDir(), s.cfg.Workflow.Columns)
 	if err != nil {
@@ -176,8 +178,13 @@ func (s *Service) freeCode(key string, pre *reservation) (string, string, error)
 		if err != nil {
 			return "", "", err
 		}
-		if !slices.ContainsFunc(folders, func(f string) bool { return filepath.Base(f) == code }) {
+		if slices.ContainsFunc(folders, func(f string) bool { return filepath.Base(f) == code }) {
+			continue
+		}
+		if _, err := os.Lstat(store.HistoryDir(s.cfg.StateDir(), code)); errors.Is(err, fs.ErrNotExist) {
 			return code, warning, nil
+		} else if err != nil {
+			return "", "", err
 		}
 	}
 }
