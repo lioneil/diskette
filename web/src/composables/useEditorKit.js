@@ -269,6 +269,25 @@ const SendingImage = Extension.create({
     ),
 });
 
+// The commands of the list of teammates that writes a mention.
+const Mentions = Extension.create({
+  name: 'mentions',
+  addCommands: () =>
+    /** @type {Partial<import('@tiptap/core').RawCommands>} */ (
+      /** @type {unknown} */ ({
+        // A step of its own, so Undo brings back what was typed.
+        insertMention:
+          (range, text) =>
+          ({ tr }) =>
+            !!closeHistory(tr).insertText(text, range.from, range.to).scrollIntoView(),
+        endMentionStep:
+          () =>
+          ({ tr }) =>
+            !!closeHistory(tr),
+      })
+    ),
+});
+
 // Tiptap's paragraph reads a lone image as a block of its own, which an image in a line of text cannot be, so a lone
 // image stays in its paragraph.
 const withImageInLine = (paragraph) =>
@@ -392,6 +411,7 @@ const extensions = (resolveImage, images) => [
   ...starterKit(),
   imageNode(resolveImage, images),
   SendingImage,
+  Mentions,
   TrimmedTable.configure({ View: ScrollingTableView }),
   TableKit.configure({ table: false }),
   TaskList,

@@ -112,3 +112,5 @@ diskette comment DEV-0001 "Ask @claude to write the spec."
 ```
 
 Every handle mentioned has to be on the team, or the comment is refused. Text inside code spans and code blocks is not read as a mention, and neither is an email address.
+
+On the board, typing `@` in a comment or a description opens a list of the team, and a handle on the team reads in the link color.

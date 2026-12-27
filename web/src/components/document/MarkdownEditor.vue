@@ -8,6 +8,7 @@ import TextArea from '@/components/controls/TextArea.vue';
 import MarkdownEditorDrop from '@/components/document/MarkdownEditorDrop.vue';
 import MarkdownEditorImage from '@/components/document/MarkdownEditorImage.vue';
 import MarkdownEditorLink from '@/components/document/MarkdownEditorLink.vue';
+import MarkdownEditorMentions from '@/components/document/MarkdownEditorMentions.vue';
 import MarkdownEditorPicker from '@/components/document/MarkdownEditorPicker.vue';
 import MarkdownEditorSending from '@/components/document/MarkdownEditorSending.vue';
 import MarkdownEditorTabs from '@/components/document/MarkdownEditorTabs.vue';
@@ -161,6 +162,7 @@ defineExpose({ focus, text, isChanged, fill, keepImages });
         variant="plain"
       />
     </Block>
+    <MarkdownEditorMentions />
     <MarkdownEditorSending v-if="isOffered" />
     <MarkdownEditorImage v-for="image in shownImages" :key="image.key" :image="image" />
     <slot :is-sending="isSending" name="notice" />
