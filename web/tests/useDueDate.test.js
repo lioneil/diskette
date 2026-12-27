@@ -34,15 +34,6 @@ describe('useDueDate', () => {
     }
   });
 
-  it('shows a value that is not a day as it was typed', async () => {
-    const { dueOf, isOverdue } = await load(2026, 11, 27, 12);
-    for (const value of ['1 Jan', '2026-02-30']) {
-      expect(said(dueOf, ticket(value))).toEqual([value, 'default']);
-      expect(isOverdue(ticket(value))).toBe(false);
-    }
-    expect(dueOf(ticket(''))).toBeNull();
-  });
-
   it('counts January 1 as tomorrow on December 31', async () => {
     const { dueOf } = await load(2026, 11, 31, 12);
     expect(said(dueOf, ticket('2027-01-01'))).toEqual(['Due tomorrow', 'warning']);

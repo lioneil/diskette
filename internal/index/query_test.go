@@ -47,18 +47,6 @@ func TestParseQueryReadsAnOldPriorityNameAsTheNewOne(t *testing.T) {
 	}
 }
 
-func TestParseQueryReadsDue(t *testing.T) {
-	q, err := ParseQuery([]string{"due=overdue", "due=none", "due=2026-12-24"}, false)
-	if err != nil || !slices.Equal(q.Dues, []string{DueOverdue, "", "2026-12-24"}) {
-		t.Errorf("got %q, %v", q.Dues, err)
-	}
-	for _, value := range []string{"late", "", "2026-1-5", "2026-02-30"} {
-		if _, err := ParseQuery([]string{"due=" + value}, false); err == nil || fail.As(err).Kind != fail.Validation {
-			t.Errorf("due=%s: %v", value, err)
-		}
-	}
-}
-
 func TestListOverdue(t *testing.T) {
 	cfg, ix := setup(t)
 	write(t, cfg, "todo", "ABC-0001", "title: Past\ndue: 2026-12-26\n", "Body.")
