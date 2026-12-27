@@ -144,7 +144,7 @@ The User Testing Guide's steps, run in Chrome on a scratch board.
 
 ## User Testing Guide
 
-*Rehearsed 2026-12-27: driven once, 3 steps corrected and re-driven.*
+*Rehearsed 2026-12-27: driven once, 1 step corrected and re-driven.*
 
 *Needs you: Setup step 2 (start the board).*
 
@@ -160,7 +160,7 @@ The User Testing Guide's steps, run in Chrome on a scratch board.
 
    ```
    cd /tmp/claude-1000/s/804230398688/scratchpad/settings/project
-   XDG_CONFIG_HOME=../config /storage/development/lioneil/diskette/diskette serve --port 7794 --open
+   XDG_CONFIG_HOME=/tmp/claude-1000/s/804230398688/scratchpad/settings/config /storage/development/lioneil/diskette/diskette serve --port 7794 --open
    ```
 
 ### Walkthrough *(covers VP-1 to VP-3)*
