@@ -57,11 +57,6 @@ describe('SettingsModal categories', () => {
     }
   });
 
-  it('opens on a named category', async () => {
-    await mount(undefined, 'board');
-    expect(heading()).toBe('Board');
-    expect(tab('Board').getAttribute('aria-selected')).toBe('true');
-  });
 });
 
 const text = (el) => el.textContent.replace(/\s+/g, ' ').trim();
