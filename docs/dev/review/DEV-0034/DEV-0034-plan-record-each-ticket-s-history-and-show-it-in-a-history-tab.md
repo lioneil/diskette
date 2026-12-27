@@ -121,17 +121,17 @@ clear the pending row once its entries are written
 - `Refresh`: when the table has rows, take the lock and drain it with no author. A failure is a warning. Shell completion refreshes the index only, and leaves the rows for the next command.
 - `Reindex` and `Doctor`: after their refresh, with no author for what they found and with the author for what `Doctor` repaired.
 
-- [ ] **Step 1:** Add the entry, its file name and its folder in `store`, and the `pending` table in the index.
-- [ ] **Step 2:** Add the recorder, and call it from `mutate`, `Refresh`, `Reindex` and `Doctor`.
-- [ ] **Step 3:** Record documents and renumbering, and set `Via` in the three entry points.
-- [ ] **Step 4:** Add `internal/domain/history_test.go`: create, edit, move and link through the domain; a reorder that writes nothing; a hand edit recorded once and before a command's change; a ticket with no history; a branch switch and a reindex that leave git's status empty; two clones merged with different fields, and with a move in one and an edit in the other; a clock behind the latest entry; a move that rewrites another ticket's link and records nothing there; a renumber.
-- [ ] **Step 5:** Update `docs/wiki/guide/ticket-files.md`, and commit.
+- [x] **Step 1:** Add the entry, its file name and its folder in `store`, and the `pending` table in the index.
+- [x] **Step 2:** Add the recorder, and call it from `mutate`, `Refresh`, `Reindex` and `Doctor`.
+- [x] **Step 3:** Record documents and renumbering, and set `Via` in the three entry points.
+- [x] **Step 4:** Add `internal/domain/history_test.go`: create, edit, move and link through the domain; a reorder that writes nothing; a hand edit recorded once and before a command's change; a ticket with no history; a branch switch and a reindex that leave git's status empty; two clones merged with different fields, and with a move in one and an edit in the other; a clock behind the latest entry; a move that rewrites another ticket's link and records nothing there; a renumber.
+- [x] **Step 5:** Update `docs/wiki/guide/ticket-files.md`, and commit.
 
 ### Testing
 
-- [ ] **Unit** · `internal/domain/history_test.go`: the cases of Step 4.
-- [ ] **Feature** · N/A: the scratch projects of the Manual cover the three entry points.
-- [ ] **Verification** · Spec VP-1 to VP-4.
+- [x] **Unit** · `internal/domain/history_test.go`: the cases of Step 4.
+- [x] **Feature** · N/A: the scratch projects of the Manual cover the three entry points.
+- [x] **Verification** · Spec VP-1 to VP-4.
 
 ##### Manual *(covers VP-1 to VP-4)*
 
