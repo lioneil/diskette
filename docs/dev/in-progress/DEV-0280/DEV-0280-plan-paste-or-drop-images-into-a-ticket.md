@@ -169,12 +169,12 @@ This phase gives agents and scripts the whole feature: a file goes in the ticket
    */
   ```
 
-- [ ] **Step 1: The node.** Inline, atom, selectable, not draggable, with `src`, `alt` and `title`. It reads the `image` token and writes `![alt](src "title")`, with the token's raw text while no attribute has changed. It renders an `img` with the resolved source, `alt`, `draggable="false"` and `data-source` with the source as written. `parseHTML` accepts only an `img[data-source]`, so an image of a pasted page is left out as today. Check an image in a link, in bold, in a list and in a table cell: each round-trips or opens on the Markdown tab as it does today.
-- [ ] **Step 2: Its look.** The rules of `.markdown :deep(img)` in `Markdown.vue` (`max-width: 100%`, `height: auto`, `var(--radius-sm)`), and a 2 px accent outline with a 2 px offset while selected. An image that cannot load shows its alternative text.
-- [ ] **Step 3: The description.** `MarkdownEditorImage` shows while the selection is one image: the field "Image description" with the alternative text, and Remove image at the right, on `var(--surface-2)` between the text and the notice. A click on the image puts the focus in the field with its text selected; an arrow key leaves the focus in the text, so Backspace removes the image and Tab goes to the field. Typing changes the node at once as one undo step per pause, as ProseMirror's history groups it. Enter and Escape return the cursor behind the image. Escape here never reaches the editor's `onKeydown`, which would cancel the edit. The strip is off while the editor is `readonly`, and hidden on the Markdown tab.
-- [ ] **Step 4: The sources.** `useTicketImages` builds the `images` object from the ticket's code, the text's path and the root. A new comment has no file, so its path is the ticket's folder plus `comments/new.md`. `send` and `remove` arrive with the board's upload; this task gives `resolve`.
-- [ ] **Step 5: Test.** One case in `web/tests/useEditorKit.test.js`: `fidelity` of a body with an image that has a title, escapes and text on both sides gives `isMarkdownNeeded` false and the same text.
-- [ ] **Step 6: Check in Chrome** at 1440 and 390 px in light and dark: a tall and a wide image, the selection, focus and hover. Run `cd web && npx vitest run tests/useEditorKit.test.js` and `npm run lint`, and commit: `feat: show and describe images in the editor`.
+- [x] **Step 1: The node.** Inline, atom, selectable, not draggable, with `src`, `alt` and `title`. It reads the `image` token and writes `![alt](src "title")`, with the token's raw text while no attribute has changed. It renders an `img` with the resolved source, `alt`, `draggable="false"` and `data-source` with the source as written. `parseHTML` accepts only an `img[data-source]`, so an image of a pasted page is left out as today. Check an image in a link, in bold, in a list and in a table cell: each round-trips or opens on the Markdown tab as it does today.
+- [x] **Step 2: Its look.** The rules of `.markdown :deep(img)` in `Markdown.vue` (`max-width: 100%`, `height: auto`, `var(--radius-sm)`), and a 2 px accent outline with a 2 px offset while selected. An image that cannot load shows its alternative text.
+- [x] **Step 3: The description.** `MarkdownEditorImage` shows while the selection is one image: the field "Image description" with the alternative text, and Remove image at the right, on `var(--surface-2)` between the text and the notice. A click on the image puts the focus in the field with its text selected; an arrow key leaves the focus in the text, so Backspace removes the image and Tab goes to the field. Typing changes the node at once as one undo step per pause, as ProseMirror's history groups it. Enter and Escape return the cursor behind the image. Escape here never reaches the editor's `onKeydown`, which would cancel the edit. The strip is off while the editor is `readonly`, and hidden on the Markdown tab.
+- [x] **Step 4: The sources.** `useTicketImages` builds the `images` object from the ticket's code, the text's path and the root. A new comment has no file, so its path is the ticket's folder plus `comments/new.md`. `send` and `remove` arrive with the board's upload; this task gives `resolve`.
+- [x] **Step 5: Test.** One case in `web/tests/useEditorKit.test.js`: `fidelity` of a body with an image that has a title, escapes and text on both sides gives `isMarkdownNeeded` false and the same text.
+- [x] **Step 6: Check in Chrome** at 1440 and 390 px in light and dark: a tall and a wide image, the selection, focus and hover. Run `cd web && npx vitest run tests/useEditorKit.test.js` and `npm run lint`, and commit: `feat: show and describe images in the editor`.
 
 ### Task 4: add images on the board
 
@@ -191,19 +191,23 @@ This phase gives agents and scripts the whole feature: a file goes in the ticket
 - Consumes: `POST /api/v1/tickets/{code}/images?name=login.png` with the file as its body, which answers `{ name, path, markdown, comment_markdown }`; `DELETE /api/v1/tickets/{code}/images/{name}`; the `images` object with `resolve`, `send` and `remove`
 - Produces: `keepImages(): void` on the exposed `MarkdownEditor`, which marks the current text as the one that stays
 
-- [ ] **Step 1: Taking files.** The editor's frame listens for `paste`, `dragover`, `dragleave` and `drop` in the capture phase, so TipTap and the text area never see a file. A paste counts when the clipboard has a file and no `text/plain` that is more than spaces. A drag counts when its types include `Files` and it did not start in this page. An editor with no `images`, or a `readonly` one, takes nothing and leaves the event alone. The picker takes several files with `accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml"`.
-- [ ] **Step 2: Naming a paste.** A browser names a pasted screenshot `image.png`. For a paste with that name, send no name, and show "Adding image…". Every other file keeps its name.
-- [ ] **Step 3: Sending.** Files go one after another. The browser checks the type and the 10 MB limit first. While a file is sent, a row with its name is in the text: a ProseMirror widget decoration on the Visual tab, which edits around it move, and `MarkdownEditorSending` under the source on the Markdown tab. The image goes where the row is, or at the cursor when there is no row, and the cursor goes behind it unless the user has moved it. Save, Post and Ctrl+Enter are off meanwhile. A refusal shows its banner until the next file or the next save, and several refusals in one drop show the last one with all of them announced.
-- [ ] **Step 4: Announcing.** Through `useAnnounce`: `Adding login.png`, `login.png added`, `login.png was not added. Use a PNG, JPEG, GIF, WebP or SVG image.`
-- [ ] **Step 5: Cleaning up.** The composable remembers each name that `send` returned. When the editor's scope ends, it removes each one that the kept text does not name with `images/` and the name. The kept text is empty until `keepImages` is called, which the owners do after a save, Keep mine or Copy mine that went through, before they close. A file whose answer comes after the scope ended is removed then, and not put in any text. On `pagehide` with `persisted` false, the same removal runs with `keepalive`. A failed removal is silent, since a 409 means that another text uses the file.
-- [ ] **Step 6: The button.** `image` is after `link` in the insert group, with `IconImage`. It works on both tabs, so `canRun('image')` depends only on `images` and `readonly`, and without `images` the tool is not shown. On the Markdown tab it is the toolbar's one Tab stop.
-- [ ] **Step 7: Check in Chrome** at 1440 and 390 px in light and dark: paste, drop, the picker, both tabs, both editors, hover, focus and Tab order, the highlight, the row, each refusal, the server stopped while a file is sent, Cancel during a send, Discard, leaving the ticket, and a link from a comment to an image that another comment added. Then run `cd web && npm run lint && npm run build`, check the initial JavaScript against 150 KB, and commit: `feat: paste, drop and pick images on the board`.
+- [x] **Step 1: Taking files.** The editor's frame listens for `paste`, `dragover`, `dragleave` and `drop` in the capture phase, so TipTap and the text area never see a file. A paste counts when the clipboard has a file and no `text/plain` that is more than spaces. A drag counts when its types include `Files` and it did not start in this page. An editor with no `images`, or a `readonly` one, takes nothing and leaves the event alone. The picker takes several files with `accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml"`.
+- [x] **Step 2: Naming a paste.** A browser names a pasted screenshot `image.png`. For a paste with that name, send no name, and show "Adding image…". Every other file keeps its name.
+- [x] **Step 3: Sending.** Files go one after another. The browser checks the type and the 10 MB limit first. While a file is sent, a row with its name is in the text: a ProseMirror widget decoration on the Visual tab, which edits around it move, and `MarkdownEditorSending` under the source on the Markdown tab. The image goes where the row is, or at the cursor when there is no row, and the cursor goes behind it unless the user has moved it. Save, Post and Ctrl+Enter are off meanwhile. A refusal shows its banner until the next file or the next save, and several refusals in one drop show the last one with all of them announced.
+- [x] **Step 4: Announcing.** Through `useAnnounce`: `Adding login.png`, `login.png added`, `login.png was not added. Use a PNG, JPEG, GIF, WebP or SVG image.`
+- [x] **Step 5: Cleaning up.** The composable remembers each name that `send` returned. When the editor's scope ends, it removes each one that the kept text does not name with `images/` and the name. The kept text is empty until `keepImages` is called, which the owners do after a save, Keep mine or Copy mine that went through, before they close. A file whose answer comes after the scope ended is removed then, and not put in any text. On `pagehide` with `persisted` false, the same removal runs with `keepalive`. A failed removal is silent, since a 409 means that another text uses the file.
+- [x] **Step 6: The button.** `image` is after `link` in the insert group, with `IconImage`. It works on both tabs, so `canRun('image')` depends only on `images` and `readonly`, and without `images` the tool is not shown. On the Markdown tab it is the toolbar's one Tab stop.
+- [x] **Step 7: Check in Chrome** at 1440 and 390 px in light and dark: paste, drop, the picker, both tabs, both editors, hover, focus and Tab order, the highlight, the row, each refusal, the server stopped while a file is sent, Cancel during a send, Discard, leaving the ticket, and a link from a comment to an image that another comment added. Then run `cd web && npm run lint && npm run build`, check the initial JavaScript against 150 KB, and commit: `feat: paste, drop and pick images on the board`.
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/useEditorKit.test.js`: an image round-trips.
+- [x] **Unit** · `web/tests/useEditorKit.test.js`: an image round-trips. The whole web suite: 2757 passed.
 - [x] **Feature** · N/A: happy-dom has no clipboard files, drags or layout; the Manual drives a real Chrome.
-- [ ] **Verification** · Spec VP-3, VP-4, VP-5 and VP-6.
+- [x] **Verification** · Spec VP-3, VP-4, VP-5 and VP-6. Driven in Chrome on 2026-12-27 on a fresh build:
+  - AC-1 to AC-12: pass (VP-3). Paste between two words, several dropped files with one refused, the picker by keyboard, both tabs, both editors, the row, the highlight and the announcements. A drag from a real desktop was not driven.
+  - AC-13 to AC-19: pass (VP-4). The description by mouse and by keyboard, Remove image and undo, 390 px, and the same hash after a save with no change.
+  - AC-23, AC-24, AC-26 and AC-38: pass (VP-5). Each way an edit ends with one editor, and 15 cases with two.
+  - AC-29, AC-30 and AC-36: pass (VP-6). A PDF, a file over 10 MB, a wrong content, a stopped server, and a board opened from another address.
 
 ##### Manual *(covers VP-3, VP-4, VP-5, VP-6)*
 
@@ -221,7 +225,7 @@ This phase gives agents and scripts the whole feature: a file goes in the ticket
 ## User Testing Guide
 
 *Unrehearsed: written with the plan; the rehearsal comes before the hand-off.*
-*Needs you: Setup step 2 (start the board), and Walkthrough step 13 (a phone).*
+*Needs you: Setup step 2 (start the board), and Walkthrough step 14 (a phone).*
 
 ### Setup
 
@@ -266,7 +270,14 @@ This phase gives agents and scripts the whole feature: a file goes in the ticket
     ```
 
 12. Attach `../pictures/sales.pdf` with the same command, and expect the refusal that names the five types.
-13. On a phone, open a board served with `--host` and `--allow-writes`, edit the description and press Insert image. Expect the phone's own picker with the camera and the library.
+13. Click the description, drop `Login page.png` on it, and press Add a comment. On the comment's Markdown tab, type the image's path as a comment writes it, with the name that `ls docs/dev/*/INK-0001/images` shows for the new file:
+
+    ```
+    ![login](../images/login-page-2.png)
+    ```
+
+    Press Cancel and Discard on the description, then Post on the comment. Expect the image in the comment.
+14. On a phone, open a board served with `--host` and `--allow-writes`, edit the description and press Insert image. Expect the phone's own picker with the camera and the library.
 
 ### Cleanup
 
