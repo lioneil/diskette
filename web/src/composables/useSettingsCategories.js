@@ -1,0 +1,93 @@
+import { computed, effectScope, ref, watch } from 'vue';
+import IconColumns3 from '@/components/icons/IconColumns3.vue';
+import IconFolder from '@/components/icons/IconFolder.vue';
+import IconInfo from '@/components/icons/IconInfo.vue';
+import IconServer from '@/components/icons/IconServer.vue';
+import IconSun from '@/components/icons/IconSun.vue';
+import { useMediaQuery } from '@/composables/useMediaQuery.js';
+import { useSettingsModal } from '@/composables/useSettingsModal.js';
+
+const CATEGORIES = [
+  { key: 'appearance', title: 'Appearance', icon: IconSun },
+  { key: 'board', title: 'Board', icon: IconColumns3 },
+  { key: 'project', title: 'Project', icon: IconFolder },
+  { key: 'details', title: 'This board', icon: IconServer },
+  { key: 'about', title: 'About', icon: IconInfo },
+];
+
+const chosen = ref(CATEGORIES[0].key);
+// A phone shows either the list of categories or the chosen one. A wider window shows both, so this is off there.
+const isListShown = ref(false);
+// The dialog's title on a phone, where the header names what is on screen.
+const heading = computed(() =>
+  isListShown.value ? 'Settings' : CATEGORIES.find((category) => category.key === chosen.value)?.title,
+);
+
+/** @type {import('vue').EffectScope | undefined} */
+let scope;
+/** @type {import('vue').Ref<boolean>} */
+let isPhone;
+
+/** Watches the window's width and each opening of Settings, once, inside the detached scope. */
+const wire = () => {
+  isPhone = useMediaQuery('(max-width: 760px)');
+  // A window that grows shows the chosen category, and keeps showing it when it narrows again.
+  watch(isPhone, (narrow) => {
+    if (!narrow) isListShown.value = false;
+  });
+  // Settings opens on the named category, else on the first one, which a phone lists before showing it.
+  watch(
+    useSettingsModal().asked,
+    ({ category }) => {
+      chosen.value = category ?? CATEGORIES[0].key;
+      isListShown.value = isPhone.value && !category;
+    },
+    { immediate: true, flush: 'sync' },
+  );
+};
+
+const choose = (key) => {
+  chosen.value = key;
+  isListShown.value = false;
+};
+
+const showList = () => {
+  isListShown.value = true;
+};
+
+// Up and Down show the previous or the next category and go round at the ends; Home and End show the first and last.
+const onKeydown = (e) => {
+  if (isPhone.value) return;
+  const count = CATEGORIES.length;
+  const at = CATEGORIES.findIndex((category) => category.key === chosen.value);
+  const to = { ArrowDown: (at + 1) % count, ArrowUp: (at + count - 1) % count, Home: 0, End: count - 1 }[e.key];
+  if (to === undefined) return;
+  e.preventDefault();
+  e.stopPropagation();
+  choose(CATEGORIES[to].key);
+};
+
+/**
+ * Provides the categories of the Settings dialog, which one is chosen and, on a phone, whether the list of them is on
+ * screen.
+ *
+ * @returns {{
+ *   categories: { key: string, title: string, icon: import('vue').Component }[],
+ *   chosen: import('vue').Ref<string>,
+ *   isPhone: import('vue').Ref<boolean>,
+ *   isListShown: import('vue').Ref<boolean>,
+ *   heading: import('vue').ComputedRef<string | undefined>,
+ *   choose: (key: string) => void,
+ *   showList: () => void,
+ *   onKeydown: (e: globalThis.KeyboardEvent) => void,
+ * }} The categories in order, the chosen one's key, whether the window is a phone's, whether the phone's list is on
+ *   screen, the title over what the phone shows, the function that shows a category, the function that goes
+ *   back to the phone's list, and the keydown handler of the sidebar's tabs.
+ */
+export const useSettingsCategories = () => {
+  if (!scope) {
+    scope = effectScope(true);
+    scope.run(wire);
+  }
+  return { categories: CATEGORIES, chosen, isPhone, isListShown, heading, choose, showList, onKeydown };
+};

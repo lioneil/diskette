@@ -11,13 +11,13 @@ let root;
 let epics;
 
 // Mounts the open modal with fresh modules, since the modal's state is read when they load.
-async function mount(meta) {
+async function mount(meta, category) {
   vi.resetModules();
   const { useSettingsModal } = await import('@/composables/useSettingsModal.js');
   epics = (await import('@/composables/useBoardEpics.js')).useBoardEpics();
   if (meta) (await import('@/composables/useMeta.js')).useMeta().meta.value = meta;
   const SettingsModal = (await import('@/components/settings/SettingsModal.vue')).default;
-  useSettingsModal().open();
+  useSettingsModal().open(category);
   root = document.createElement('div');
   document.body.append(root);
   app = createApp({ render: () => h(SettingsModal) });
@@ -26,24 +26,41 @@ async function mount(meta) {
   await nextTick();
 }
 
-const section = () =>
-  [...document.querySelectorAll('section[data-component="SettingsSection"]')].find(
-    (s) => s.querySelector('h3')?.textContent === 'Board',
-  );
+const tab = (title) => [...document.querySelectorAll('[role="tab"]')].find((t) => t.textContent.trim() === title);
+const section = () => document.querySelector('section[data-component="SettingsSection"]');
+const heading = () => section().querySelector('h3').textContent;
 
-describe('SettingsModal Board section', () => {
-  beforeEach(() => localStorage.clear());
+describe('SettingsModal categories', () => {
+  // About asks the server for the newest version when it is shown.
+  beforeEach(() => {
+    localStorage.clear();
+    vi.stubGlobal('fetch', async () => new Response('{}', { status: 200 }));
+  });
   afterEach(() => {
+    vi.unstubAllGlobals();
     app?.unmount();
     root?.remove();
     document.body.innerHTML = '';
   });
 
-  it('follows Appearance', async () => {
-    await mount();
-    const sections = [...document.querySelectorAll('section[data-component="SettingsSection"]')];
-    expect(sections[0].querySelector('h3').textContent).toBe('Appearance');
-    expect(sections[1]).toBe(section());
+  it('shows one category at a time, Appearance first', async () => {
+    await mount({ dir: '/work/a', name: 'A', key: 'A' });
+    const titles = ['Appearance', 'Board', 'Project', 'This board', 'About'];
+    expect([...document.querySelectorAll('[role="tab"]')].map((t) => t.textContent.trim())).toEqual(titles);
+    expect(heading()).toBe('Appearance');
+    for (const title of titles) {
+      tab(title).click();
+      await nextTick();
+      expect(document.querySelectorAll('section[data-component="SettingsSection"]')).toHaveLength(1);
+      expect(heading()).toBe(title);
+      expect(tab(title).getAttribute('aria-selected')).toBe('true');
+    }
+  });
+
+  it('opens on a named category', async () => {
+    await mount(undefined, 'board');
+    expect(heading()).toBe('Board');
+    expect(tab('Board').getAttribute('aria-selected')).toBe('true');
   });
 });
 
@@ -60,7 +77,7 @@ describe('SettingsModal Epics card and copy', () => {
   });
 
   it('holds only the Epics card in the Board section', async () => {
-    await mount();
+    await mount(undefined, 'board');
     const cards = section().querySelectorAll('[data-component="SettingsCard"]');
     expect(cards).toHaveLength(1);
     expect(section().querySelector('fieldset')).toBeNull();
@@ -70,26 +87,31 @@ describe('SettingsModal Epics card and copy', () => {
   });
 
   it('describes the switch with its hint', async () => {
-    await mount();
+    await mount(undefined, 'board');
     const hint = document.getElementById(switchInput().getAttribute('aria-describedby'));
     expect(text(hint)).toBe("Epics show while no sprint is active. The Planning page's Epics card lists every epic.");
   });
 
   it('names the Tickets page in the hint while sprints are off', async () => {
-    await mount({ dir: '/work/a', sprints: false });
+    await mount({ dir: '/work/a', sprints: false }, 'board');
     const hint = document.getElementById(switchInput().getAttribute('aria-describedby'));
     expect(text(hint)).toBe('The Tickets page lists every epic.');
   });
 
   it('keeps the Planning page in the hint with sprints on', async () => {
-    await mount({ dir: '/work/a', sprints: true });
+    await mount({ dir: '/work/a', sprints: true }, 'board');
     const hint = document.getElementById(switchInput().getAttribute('aria-describedby'));
     expect(text(hint)).toBe("Epics show while no sprint is active. The Planning page's Epics card lists every epic.");
   });
 
   it('reads one set of section texts', async () => {
     await mount({ dir: '/work/a', name: 'A', key: 'A' });
-    const texts = [...document.querySelectorAll('.settings-section-text')].map(text);
+    const texts = [];
+    for (const title of ['Appearance', 'Board', 'Project', 'This board']) {
+      tab(title).click();
+      await nextTick();
+      texts.push(text(document.querySelector('.settings-section-text')));
+    }
     expect(texts).toEqual([
       "Choose the board's colors. System follows your computer's light or dark setting. Retro Light and Retro Dark take their colors from the diskette logo.",
       'Choose which tickets the lanes show.',
@@ -100,7 +122,7 @@ describe('SettingsModal Epics card and copy', () => {
   });
 
   it('says who you are not yet', async () => {
-    await mount({ dir: '/work/a', name: 'A', key: 'A' });
+    await mount({ dir: '/work/a', name: 'A', key: 'A' }, 'details');
     const term = [...document.querySelectorAll('dt')].find((t) => text(t) === 'You are');
     expect(text(term.nextElementSibling)).toBe('Nobody yet, set with diskette whoami');
   });
@@ -111,22 +133,22 @@ describe('SettingsModal Epics card and copy', () => {
   };
 
   it('names every key and marks the default', async () => {
-    await mount({ dir: '/work/a', name: 'A', key: 'DEV', keys: ['DEV', 'ABC'] });
+    await mount({ dir: '/work/a', name: 'A', key: 'DEV', keys: ['DEV', 'ABC'] }, 'details');
     expect(projectLine()).toBe('A, keys DEV (default) and ABC');
   });
 
   it('names three keys in a list', async () => {
-    await mount({ dir: '/work/a', name: 'A', key: 'DEV', keys: ['DEV', 'ABC', 'XYZ'] });
+    await mount({ dir: '/work/a', name: 'A', key: 'DEV', keys: ['DEV', 'ABC', 'XYZ'] }, 'details');
     expect(projectLine()).toBe('A, keys DEV (default), ABC, and XYZ');
   });
 
   it('names one key with no default mark', async () => {
-    await mount({ dir: '/work/a', name: 'A', key: 'DEV', keys: ['DEV'] });
+    await mount({ dir: '/work/a', name: 'A', key: 'DEV', keys: ['DEV'] }, 'details');
     expect(projectLine()).toBe('A, key DEV');
   });
 
   it('reads the key alone when the meta lists no keys', async () => {
-    await mount({ dir: '/work/a', name: 'A', key: 'A' });
+    await mount({ dir: '/work/a', name: 'A', key: 'A' }, 'details');
     expect(projectLine()).toBe('A, key A');
   });
 
@@ -210,7 +232,7 @@ describe('SettingsModal Epics card and copy', () => {
   });
 
   it('turns epics on and off from the switch', async () => {
-    await mount();
+    await mount(undefined, 'board');
     switchInput().click();
     await nextTick();
     expect(epics.isShowingEpics.value).toBe(true);
@@ -222,7 +244,7 @@ describe('SettingsModal Epics card and copy', () => {
   });
 
   it('shows the switch on a read-only board', async () => {
-    await mount({ can_write: false });
+    await mount({ can_write: false }, 'board');
     expect(switchInput()).not.toBeNull();
     expect(switchInput().disabled).toBe(false);
   });
@@ -236,12 +258,9 @@ describe('SettingsModal without a fields choice', () => {
     document.body.innerHTML = '';
   });
 
-  it('has no Ticket drawer section and no fields radios', async () => {
-    await mount();
-    const titles = [...document.querySelectorAll('section[data-component="SettingsSection"] h3')].map(
-      (h) => h.textContent,
-    );
-    expect(titles).not.toContain('Ticket drawer');
+  it('has no Ticket drawer category and no fields radios', async () => {
+    await mount(undefined, 'board');
+    expect(tab('Ticket drawer')).toBeUndefined();
     const labels = [...document.querySelectorAll('label.control-selection')].map((l) => l.textContent.trim());
     expect(labels).not.toContain('Wrapped in the description');
     expect(labels).not.toContain('In a side pane');
@@ -257,51 +276,37 @@ describe('SettingsModal Project section', () => {
     document.body.innerHTML = '';
   });
 
-  const sections = () => [...document.querySelectorAll('section[data-component="SettingsSection"]')];
-  const project = () => sections().find((s) => s.querySelector('h3')?.textContent === 'Project');
-  const sprintsSwitch = () => project().querySelector('input[role="switch"]');
+  const sprintsSwitch = () => section().querySelector('input[role="switch"]');
 
   it('pads the top of a card with no title from its body', async () => {
-    await mount({ dir: '/work/a', name: 'A', key: 'A' });
-    const bodyOf = (name) =>
-      sections()
-        .find((s) => s.querySelector('h3')?.textContent === name)
-        .querySelector('.card-body');
-    const untitled = bodyOf('This board');
+    await mount({ dir: '/work/a', name: 'A', key: 'A' }, 'details');
+    const untitled = section().querySelector('.card-body');
     expect(untitled).toBe(untitled.parentElement.firstElementChild);
-    const titled = bodyOf('Appearance');
+    tab('Appearance').click();
+    await nextTick();
+    const titled = section().querySelector('.card-body');
     expect(titled).not.toBe(titled.parentElement.firstElementChild);
   });
 
-  it('orders the sections Appearance, Board, Project, This board', async () => {
-    await mount({ dir: '/work/a', name: 'A', key: 'A' });
-    expect(sections().map((s) => s.querySelector('h3').textContent)).toEqual([
-      'Appearance',
-      'Board',
-      'Project',
-      'This board',
-    ]);
-  });
-
   it('shows the copy', async () => {
-    await mount({ dir: '/work/a', name: 'A', key: 'A' });
-    expect(text(project().querySelector('.settings-section-text'))).toBe(
+    await mount({ dir: '/work/a', name: 'A', key: 'A' }, 'project');
+    expect(text(section().querySelector('.settings-section-text'))).toBe(
       'Kept in .diskette/config.yml with the project.',
     );
-    expect(project().querySelector('.card-header-title').textContent).toBe('Sprints');
-    expect(text(project().querySelector('label.control-selection'))).toContain('Use sprints');
+    expect(section().querySelector('.card-header-title').textContent).toBe('Sprints');
+    expect(text(section().querySelector('label.control-selection'))).toContain('Use sprints');
     const hint = document.getElementById(sprintsSwitch().getAttribute('aria-describedby'));
     expect(text(hint)).toBe('View and manage the sprints for the tickets.');
   });
 
   it("shows the project's state", async () => {
-    await mount({ dir: '/work/a', name: 'A', key: 'A', sprints: false, can_write: true });
+    await mount({ dir: '/work/a', name: 'A', key: 'A', sprints: false, can_write: true }, 'project');
     expect(sprintsSwitch().checked).toBe(false);
     expect(sprintsSwitch().disabled).toBe(false);
   });
 
   it('is disabled on a read-only board', async () => {
-    await mount({ dir: '/work/a', name: 'A', key: 'A', sprints: false, can_write: false });
+    await mount({ dir: '/work/a', name: 'A', key: 'A', sprints: false, can_write: false }, 'project');
     expect(sprintsSwitch().disabled).toBe(true);
     expect(sprintsSwitch().checked).toBe(false);
   });
@@ -309,7 +314,7 @@ describe('SettingsModal Project section', () => {
   it('saves the choice when the switch is toggled', async () => {
     const fetchMock = vi.fn(async () => new Response(JSON.stringify({ sprints: false }), { status: 200 }));
     vi.stubGlobal('fetch', fetchMock);
-    await mount({ dir: '/work/a', name: 'A', key: 'A', sprints: true, can_write: true });
+    await mount({ dir: '/work/a', name: 'A', key: 'A', sprints: true, can_write: true }, 'project');
     sprintsSwitch().click();
     await vi.waitFor(() => expect(fetchMock).toHaveBeenCalled());
     const [url, init] = fetchMock.mock.calls[0];

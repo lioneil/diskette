@@ -1,32 +1,34 @@
 <script setup>
-// The Settings dialog: the theme, whether the lanes show epics, the project's sprints setting and the board's details.
-import { computed } from 'vue';
+// The Settings dialog: a sidebar of categories beside the chosen one. On a phone it lists the categories, and a picked
+// one replaces the list.
 import FadeTransition from '@/components/animations/FadeTransition.vue';
-import DescriptionDetails from '@/components/containers/DescriptionDetails.vue';
-import DescriptionList from '@/components/containers/DescriptionList.vue';
-import DescriptionTerm from '@/components/containers/DescriptionTerm.vue';
-import Modal from '@/components/containers/Modal.vue';
+import Block from '@/components/containers/Block.vue';
 import Flex from '@/components/containers/Flex.vue';
+import Modal from '@/components/containers/Modal.vue';
 import ModalBody from '@/components/containers/ModalBody.vue';
-import SelectField from '@/components/controls/SelectField.vue';
-import Switch from '@/components/controls/Switch.vue';
-import SettingsCard from '@/components/settings/SettingsCard.vue';
+import ModalHeader from '@/components/containers/ModalHeader.vue';
+import Button from '@/components/controls/Button.vue';
+import CloseButton from '@/components/controls/CloseButton.vue';
+import IconArrowLeft from '@/components/icons/IconArrowLeft.vue';
+import SettingsAboutSection from '@/components/settings/SettingsAboutSection.vue';
+import SettingsAppearanceSection from '@/components/settings/SettingsAppearanceSection.vue';
+import SettingsBoardSection from '@/components/settings/SettingsBoardSection.vue';
+import SettingsDetailsSection from '@/components/settings/SettingsDetailsSection.vue';
 import SettingsProjectSection from '@/components/settings/SettingsProjectSection.vue';
-import SettingsSection from '@/components/settings/SettingsSection.vue';
-import { useBoardEpics } from '@/composables/useBoardEpics.js';
-import { useMeta } from '@/composables/useMeta.js';
-import { useSprintsSetting } from '@/composables/useSprintsSetting.js';
+import SettingsSidebar from '@/components/settings/SettingsSidebar.vue';
+import { useSettingsCategories } from '@/composables/useSettingsCategories.js';
 import { useSettingsModal } from '@/composables/useSettingsModal.js';
-import { useTheme } from '@/composables/useTheme.js';
-import { useThemeItems } from '@/composables/useThemeItems.js';
 
-const { meta } = useMeta();
-const { setTheme } = useTheme();
-const { items: themeItems, current } = useThemeItems();
-const { isOpen, close, address, keysLine, identityLine } = useSettingsModal();
-const { isUsingSprints } = useSprintsSetting();
-const { isShowingEpics } = useBoardEpics();
-const me = computed(() => meta.value?.me);
+const SECTIONS = {
+  appearance: SettingsAppearanceSection,
+  board: SettingsBoardSection,
+  project: SettingsProjectSection,
+  details: SettingsDetailsSection,
+  about: SettingsAboutSection,
+};
+
+const { isOpen, close } = useSettingsModal();
+const { chosen, isPhone, isListShown, heading, showList } = useSettingsCategories();
 </script>
 
 <template>
@@ -34,93 +36,69 @@ const me = computed(() => meta.value?.me);
     <FadeTransition>
       <Modal
         v-if="isOpen"
-        :max-width="640"
-        max-height="min(860px, calc(100dvh - 40px))"
-        title="Settings"
+        :max-width="780"
+        aria-label="Settings"
+        content-class="settings-modal-dialog"
+        data-component="SettingsModal"
         @close="close"
       >
-        <ModalBody>
-          <Flex direction="column">
-            <SettingsSection
-              text="Choose the board's colors. System follows your computer's light or dark setting. Retro Light and Retro Dark take their colors from the diskette logo."
-              title="Appearance"
-            >
-              <SettingsCard v-slot="{ titleId }" title="Theme">
-                <SelectField
-                  id="settings-modal-theme"
-                  :aria-labelledby="`${titleId} settings-modal-theme`"
-                  :items="themeItems"
-                  :value="current.label"
-                  autofocus
-                  hide-details
-                  name="Theme"
-                  @pick="setTheme"
-                  @step="setTheme"
-                >
-                  <template #prepend><component :is="current.icon" size="default" /></template>
-                </SelectField>
-              </SettingsCard>
-            </SettingsSection>
-            <SettingsSection text="Choose which tickets the lanes show." title="Board">
-              <SettingsCard title="Epics">
-                <Switch
-                  v-model="isShowingEpics"
-                  :hint="
-                    isUsingSprints
-                      ? `Epics show while no sprint is active. The Planning page's Epics card lists every epic.`
-                      : 'The Tickets page lists every epic.'
-                  "
-                  label="Show epics on the board"
-                />
-              </SettingsCard>
-            </SettingsSection>
-            <SettingsProjectSection />
-            <SettingsSection v-if="meta" title="This board">
-              <template #text>
-                The board reads these from the project and git while
-                <code class="settings-modal-code">diskette serve</code> runs.
-              </template>
-              <SettingsCard>
-                <DescriptionList>
-                  <DescriptionTerm muted>Project</DescriptionTerm>
-                  <DescriptionDetails class="settings-modal-detail">{{ meta.name }}, {{ keysLine }}</DescriptionDetails>
-                  <DescriptionTerm muted>Folder</DescriptionTerm>
-                  <DescriptionDetails class="settings-modal-detail">
-                    <code class="settings-modal-code">{{ meta.dir }}</code>
-                  </DescriptionDetails>
-                  <DescriptionTerm muted>Served at</DescriptionTerm>
-                  <DescriptionDetails class="settings-modal-detail">
-                    <code class="settings-modal-code">{{ address }}</code>
-                  </DescriptionDetails>
-                  <DescriptionTerm muted>You are</DescriptionTerm>
-                  <DescriptionDetails v-if="identityLine" class="settings-modal-detail">
-                    {{ identityLine }}
-                  </DescriptionDetails>
-                  <DescriptionDetails v-else-if="me" class="settings-modal-detail">
-                    {{ me.handle }}, set with <code class="settings-modal-code">diskette whoami</code>
-                  </DescriptionDetails>
-                  <DescriptionDetails v-else class="settings-modal-detail">
-                    Nobody yet, set with <code class="settings-modal-code">diskette whoami</code>
-                  </DescriptionDetails>
-                </DescriptionList>
-              </SettingsCard>
-            </SettingsSection>
-          </Flex>
-        </ModalBody>
+        <ModalHeader v-if="isPhone" :title="heading">
+          <template v-if="!isListShown" #prepend>
+            <Button v-autofocus aria-label="Back to Settings" icon @click="showList"><IconArrowLeft /></Button>
+          </template>
+        </ModalHeader>
+        <Flex class="settings-modal-window" gap="none">
+          <SettingsSidebar v-if="!isPhone || isListShown" />
+          <ModalBody
+            v-if="!isPhone || !isListShown"
+            id="settings-panel"
+            :key="chosen"
+            :aria-labelledby="isPhone ? undefined : `settings-tab-${chosen}`"
+            :role="isPhone ? undefined : 'tabpanel'"
+            class="settings-modal-panel"
+          >
+            <component :is="SECTIONS[chosen]" />
+          </ModalBody>
+          <Block v-if="!isPhone" class="settings-modal-close">
+            <CloseButton @click="close" />
+          </Block>
+        </Flex>
       </Modal>
     </FadeTransition>
   </Teleport>
 </template>
 
 <style scoped>
-.settings-modal-detail {
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
+/* One box for every category: a longer one scrolls inside it. */
+:deep(.settings-modal-dialog) {
+  position: relative;
+  height: min(480px, var(--modal-cap));
 }
 
-.settings-modal-code {
-  font-family: var(--font-mono);
-  font-size: 0.92em;
-  overflow-wrap: anywhere;
+:deep(.settings-modal-dialog > *) {
+  flex: 1;
+}
+
+.settings-modal-window {
+  flex: 1;
+  min-height: 0;
+}
+
+.settings-modal-panel {
+  min-width: 0;
+  margin: 0;
+  padding: 22px 60px 20px 20px;
+}
+
+.settings-modal-close {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+}
+
+@media (max-width: 760px) {
+  .settings-modal-panel {
+    padding: 16px 14px 20px;
+  }
 }
 </style>

@@ -4,14 +4,16 @@ import { RouterLink } from 'vue-router';
 import Block from '@/components/containers/Block.vue';
 import Flex from '@/components/containers/Flex.vue';
 import { makeDisabledProps } from '@/props/makeDisabledProps.js';
+import { makeTagProps } from '@/props/makeTagProps.js';
 
 /**
- * One row of the sidebar: an icon, a label and an optional count. It is a router link with `to` and an inert span
- * without it. Attributes such as `title` and listeners such as `click` go to the row. `disabled` makes the row inert
- * and dimmed.
+ * One row of a sidebar: an icon, a label, an optional count and anything in the `append` slot. It is a router link with
+ * `to`, and otherwise the element `tag` names: an inert span, or a `button` that picks something. Attributes such as
+ * `title` and listeners such as `click` go to the row. `disabled` makes the row inert and dimmed.
  */
 const props = defineProps({
   ...makeDisabledProps(),
+  ...makeTagProps({ tag: 'span' }),
   /** The route a router link row goes to. */
   to: { type: /** @type {import('vue').PropType<string | object>} */ ([String, Object]), default: undefined },
   /** Whether the row marks the current page. */
@@ -20,8 +22,8 @@ const props = defineProps({
   count: { type: /** @type {import('vue').PropType<number | string>} */ ([Number, String]), default: undefined },
 });
 
-/** The element the row renders as: a router link or an inert span. */
-const root = computed(() => (props.to !== undefined ? RouterLink : 'span'));
+/** The element the row renders as: a router link, or the element `tag` names. */
+const root = computed(() => (props.to !== undefined ? RouterLink : props.tag));
 /** The address a router link takes, from which it computes its own `href`. */
 const link = computed(() => (props.to !== undefined ? { to: props.to } : {}));
 const current = computed(() => (props.active && props.to !== undefined ? 'page' : undefined));
@@ -39,6 +41,7 @@ const current = computed(() => (props.active && props.to !== undefined ? 'page' 
       <slot name="icon" />
       <Block class="nav-row-label" tag="span"><slot /></Block>
       <Block v-if="props.count !== undefined" class="nav-row-count" tag="span">{{ props.count }}</Block>
+      <slot name="append" />
     </Flex>
   </component>
 </template>
@@ -57,6 +60,17 @@ const current = computed(() => (props.active && props.to !== undefined ? 'page' 
   transition:
     background var(--dur-instant),
     color var(--dur-instant);
+}
+
+/* A button row drops the browser's button look; at no specificity of its own, so every row rule here still wins. */
+:where(button.nav-row) {
+  width: 100%;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  line-height: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 
 .nav-row:not(.nav-row-active):hover {

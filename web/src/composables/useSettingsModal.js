@@ -1,7 +1,10 @@
-import { computed } from 'vue';
+import { computed, shallowRef } from 'vue';
 import { useFormat } from '@/composables/useFormat.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { useOverlay } from '@/composables/useOverlay.js';
+
+// What the latest opening asked for. It is a new object each time, so asking for the same category again counts.
+const asked = shallowRef(/** @type {{ category?: string }} */ ({}));
 
 /** The words after the handle in the You are row, by where the identity came from, as diskette whoami prints them. */
 const SOURCE_TEXT = {
@@ -19,21 +22,25 @@ const SOURCE_TEXT = {
  *   address: import('vue').ComputedRef<string>,
  *   keysLine: import('vue').ComputedRef<string>,
  *   identityLine: import('vue').ComputedRef<string>,
- *   open: () => void,
+ *   asked: import('vue').ShallowRef<{ category?: string }>,
+ *   open: (category?: string) => void,
  *   close: () => void,
  *   toggle: () => void,
  * }} Whether the modal is open, where the board is served (shown under This board), the project's keys as a phrase
  *   (the default marked "(default)" when there are several, empty before the project loads), the You are row's text
  *   when the identity came from the team, git or the machine login (the handle and where it came from, with ", not on
- *   the team" when the handle is not a member, empty otherwise), the function that opens it, the function that closes
- *   it, and the function that closes it when open and opens it when no dialog is.
+ *   the team" when the handle is not a member, empty otherwise), what the latest opening asked for, the function that
+ *   opens it (on the named category, else on the first), the function that closes it, and the function that closes it when open and opens it when no dialog is.
  */
 export const useSettingsModal = () => {
   const { active, open: openOverlay, close: closeOverlay } = useOverlay();
   const { meta } = useMeta();
   const { listed } = useFormat();
   const isOpen = computed(() => active.value === 'settings');
-  const open = () => openOverlay('settings');
+  const open = (category) => {
+    asked.value = { category };
+    openOverlay('settings');
+  };
   const close = () => closeOverlay();
   // Where the board is served, shown under This board.
   const address = computed(() => window.location.origin);
@@ -61,5 +68,5 @@ export const useSettingsModal = () => {
     else if (!active.value) open();
   };
 
-  return { isOpen, address, keysLine, identityLine, open, close, toggle };
+  return { isOpen, address, keysLine, identityLine, asked, open, close, toggle };
 };
