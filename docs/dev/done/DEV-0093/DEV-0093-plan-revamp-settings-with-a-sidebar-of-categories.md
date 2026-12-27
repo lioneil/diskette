@@ -8,7 +8,7 @@
 
 ## Global constraints
 
-- The approved look is the mockup at `docs/dev/in-progress/DEV-0093/progress/mockup/index.html`, with "Title inside a gray sidebar" and "With icons".
+- The approved look is the mockup at `docs/dev/done/DEV-0093/progress/mockup/index.html`, with "Title inside a gray sidebar" and "With icons".
 - The dialog is 780 px wide and 480 px high, less when the window is smaller, and the sidebar is 200 px wide.
 - The strings are exactly: "Settings", "Appearance", "Board", "Project", "This board", "About", "Back to Settings". Every other string in Settings stays as it is.
 - No ticket codes or process words in source, tests or source commits. Commit subjects are imperative Conventional Commits with no body, no trailer and no attribution.

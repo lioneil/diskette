@@ -5,11 +5,12 @@ priority: Medium
 reporter: lioneil
 points: 5
 created: 2026-11-03T10:18:40+08:00
-updated: 2026-12-27T20:34:55+08:00
+updated: 2026-12-27T22:32:35+08:00
 links: {relates: [DEV-0057]}
 rank: 21994
 labels: [v1]
 sprint: SPRINT-0012
+resolved: 2026-12-27T22:32:35+08:00
 ---
 
 Revamp the Settings UI with a sidebar of topics: Appearance, Board, Project, This board and About, each a category that shows its own settings beside the list, so Settings stays easy to scan as more settings are added.
