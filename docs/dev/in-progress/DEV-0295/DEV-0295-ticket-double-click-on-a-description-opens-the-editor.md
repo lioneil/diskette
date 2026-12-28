@@ -8,7 +8,7 @@ labels: [web]
 points: 3
 sprint: SPRINT-0013
 created: 2026-12-28T22:00:52+08:00
-updated: 2026-12-28T22:09:53+08:00
+updated: 2026-12-28T22:26:40+08:00
 rank: 176640
 ---
 
@@ -41,5 +41,5 @@ The description editor opens.
 - Severity: Medium. Copying a word from a ticket is a common action, and it opens an editor.
 - Found: read in the code on 2026-12-28, after the user's report. Not yet reproduced in a browser.
 - Source: the user's request on 2026-12-28, which also asks whether it can be a patch release. It can: it corrects a behavior and breaks no command, file or API.
-- Design: a small mockup of the Edit button's place comes first, in reading view, on hover and at 390 px.
+- Design: approved on 2026-12-28, in `progress/mockup/`. The Edit button is at the top right of the description, always visible.
 - Related: DEV-0291, two other faults of the same editor.

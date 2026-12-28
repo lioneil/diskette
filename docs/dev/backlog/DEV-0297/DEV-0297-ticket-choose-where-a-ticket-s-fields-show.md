@@ -8,7 +8,7 @@ labels: [web]
 points: 3
 sprint: SPRINT-0013
 created: 2026-12-28T22:01:05+08:00
-updated: 2026-12-28T22:08:23+08:00
+updated: 2026-12-28T22:26:40+08:00
 rank: 181184
 ---
 
@@ -30,7 +30,7 @@ A layout choice with three values:
 
 - **Auto**, the default: the width decides, as today.
 - **Top**: the fields are always across the top.
-- **Side**: the fields are at the side whenever the drawer has room for them and a readable text column. Below that width they go to the top. The mockup sets the width.
+- **Side**: the fields are at the side. In a drawer narrower than 680 px, Side widens the drawer to 680 px, and Top or Auto gives the drawer its own width back.
 
 ### Feature checklist
 
@@ -44,11 +44,11 @@ N/A. The More actions menu opens with the `.` key and holds the choice.
 
 #### Context menu entry
 
-A group of three items in the More actions menu of the ticket drawer (`TicketMenu.vue`), with the current one checked, for every viewer. A card's context menu is unchanged.
+A Fields row in the More actions menu of the ticket drawer (`TicketMenu.vue`), with a segmented control of three icons: Auto, Top and Side. A pick changes the layout at once and keeps the menu open. Every viewer has it. A card's context menu is unchanged.
 
 #### Keyboard navigation
 
-The arrow keys move through the menu's items and Enter picks one. The focus returns to the More actions button. In Settings, the choice works as the other choices there do.
+Up and Down reach the Fields row as one stop, Left and Right move between its icons, and Enter picks one. Escape closes the menu, and the focus returns to the More actions button. In Settings, the choice works as the other choices there do.
 
 #### Accessibility
 
@@ -56,7 +56,7 @@ The three items are a named group with a checked state. The order of the fields 
 
 #### Components and styling
 
-It extends `useTicketBodyLayout.js`, which already decides between `top` and `pane` for `PageBody` and `TicketMeta`. The user approves a mockup first: the menu group, the Settings choice, and Side at the narrowest width that keeps it.
+It extends `useTicketBodyLayout.js`, which already decides between `top` and `pane` for `PageBody` and `TicketMeta`. New: a shared segmented control, a gray track with the chosen segment raised on it, which `DropMenu.vue` can hold in a row. The Visual and Markdown switch of the editor (`MarkdownEditorTabs.vue`) looks much the same but is a list of tabs; the plan says whether the two share the look. Three icons: Lucide's move-horizontal, panel-top and panel-right.
 
 #### Responsive layout
 
@@ -94,6 +94,6 @@ The wiki guide page that describes the ticket drawer names the three layouts and
 ### Additional information
 
 - Source: the user's request on 2026-12-28.
-- Design: none yet. The mockup comes first, and can be shared with DEV-0294, which adds to the same menu and the same Settings category.
+- Design: approved on 2026-12-28, in `progress/mockup/` of DEV-0295's folder. On a phone the More actions menu leaves the choice out, and Settings shows it turned off with the reason.
 - Related: DEV-0294, the single view of documents.
 - Open questions: none.

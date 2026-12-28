@@ -1,0 +1,14 @@
+at: 2026-12-28T22:01:05.986+08:00
+by: lioneil
+action: create
+state:
+  column: backlog
+  title: Choose where a ticket's fields show
+  type: feature
+  priority: Medium
+  assignee: lioneil
+  reporter: lioneil
+  labels: [web]
+  points: 3
+  sprint: SPRINT-0013
+  body: {Additional information: ca08a999, Behavior: 6f207ba7, Business Value: fb636f55, Feature checklist: 45c8def7, Goal: 57e2e2b0, Need / Pain / Gain: 0977fa34, Out of Scope: ca1498f7}

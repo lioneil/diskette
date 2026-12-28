@@ -8,7 +8,7 @@ labels: [web]
 points: 1
 sprint: SPRINT-0013
 created: 2026-12-28T22:00:58+08:00
-updated: 2026-12-28T22:08:22+08:00
+updated: 2026-12-28T22:26:41+08:00
 rank: 177792
 ---
 
@@ -40,4 +40,5 @@ The two words repeat under every comment of the viewer. Icons take less room and
 ### Additional information
 
 - Source: the user's request on 2026-12-28.
+- Design: shown in DEV-0295's mockup, `progress/mockup/` in its folder.
 - Related: DEV-0035, which built the comment actions.

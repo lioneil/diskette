@@ -1,0 +1,14 @@
+at: 2026-12-28T22:00:58.875+08:00
+by: lioneil
+action: create
+state:
+  column: backlog
+  title: Comment Edit and Delete as icons
+  type: task
+  priority: Medium
+  assignee: lioneil
+  reporter: lioneil
+  labels: [web]
+  points: 1
+  sprint: SPRINT-0013
+  body: {Additional information: 7118f801, Approach: 0d63a185, Done when: be47eb24, Impact: 3700733a, Out of Scope: 4edbecd8, Summary: 70d84363}

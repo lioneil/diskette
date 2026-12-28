@@ -8,7 +8,7 @@ labels: [web]
 points: 5
 sprint: SPRINT-0013
 created: 2026-12-28T22:00:46+08:00
-updated: 2026-12-28T22:08:23+08:00
+updated: 2026-12-28T22:26:40+08:00
 rank: 181120
 ---
 
@@ -27,6 +27,8 @@ Specs and plans are the longest texts on the board, and reading them is a main p
 ### Behavior
 
 - By default, a document opens in place of the ticket in the same pane, at any window width. A Back button in its header returns to the ticket, at the scroll position it had.
+- The pane keeps the width the ticket has.
+- The document's title in the header is a menu that lists the ticket's documents, and a pick opens another one in place. It is there only when the document replaces the ticket.
 - The view beside the ticket stays available. One choice turns it on, in Settings and in the ticket's More actions menu, and it is off by default.
 - It covers every document of a ticket: the spec, the plan and any other kind.
 
@@ -54,7 +56,7 @@ The Back button names the ticket, as `Back to DEV-0001` does today. The menu ite
 
 #### Components and styling
 
-It extends the covering mode of `useDrawerStack.js` and `DocumentDrawer.vue`, which already has the Back button and the inert ticket. The user approves a mockup first: a ticket, its spec and its plan in the single view, the way from one document to another, the Settings switch and the menu item.
+It extends the covering mode of `useDrawerStack.js` and `DocumentDrawer.vue`, which already has the Back button and the inert ticket. The mockup shows the single view, the title menu, the Settings switch and the menu item.
 
 #### Responsive layout
 
@@ -92,6 +94,6 @@ The wiki guide page that describes the ticket drawer says how documents open and
 ### Additional information
 
 - Source: the user's request on 2026-12-28.
-- Design: none yet. The mockup comes first.
+- Design: approved on 2026-12-28, in `progress/mockup/` of DEV-0295's folder. On a phone the More actions menu leaves the choice out, and Settings shows the switch turned off with the reason.
 - Related: DEV-0049, which built the document drawer, and DEV-0297, which adds to the same menu and Settings category.
-- Open questions: none. The mockup settles the pane's width in the single view and how to go from one document to the next.
+- Open questions: none. In a window too narrow for both drawers but wider than a phone, the switch has no effect; the plan says what the menu and Settings show there.
