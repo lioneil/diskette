@@ -1,2 +1,5 @@
 * text=auto eol=lf
 .diskette/sequence merge=diskette-sequence
+# Collapsed in a pull request's Files changed; git still shows their changes.
+.diskette/history/** linguist-generated
+docs/dev/** linguist-generated
