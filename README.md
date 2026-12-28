@@ -591,7 +591,6 @@ These features are not available yet. The [roadmap](docs/wiki/work/roadmap.md) s
 
 Before version 1.0.0:
 
-- The history of a ticket, with who changed what and when.
 - Editing wiki pages on the board, with their history and a search. For now, you can edit the files in `docs/wiki/`.
 - An Epics page that lists each epic with its tickets and progress, and an epic filter for `diskette list`.
 - A burndown chart for the active sprint, and a report of committed and completed points.
