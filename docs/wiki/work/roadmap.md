@@ -36,7 +36,7 @@ DEV-0278 is the release, published on 2026-12-27.
 - DEV-0229: drag several cards at once
 - DEV-0093: Settings with a sidebar of categories
 
-DEV-0288 is the release.
+DEV-0288 is the release, published on 2026-12-28.
 
 ## v0.5.0: editing the wiki
 
