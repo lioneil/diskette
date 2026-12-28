@@ -83,10 +83,11 @@ const conflicted = computed(() => session.state.value === 'conflict');
         aria-label="Edit the description"
         class="body-editor-edit"
         icon
+        size="small"
         title="Edit the description (E)"
         @click="open"
       >
-        <IconPencil />
+        <IconPencil size="small" />
       </Button>
       <Markdown :path="ticket.path" :root="root" :source="ticket.body" captions mentions narrow-lead />
     </Block>
