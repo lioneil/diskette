@@ -6,8 +6,10 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"runtime/debug"
 	"slices"
 	"strings"
+	"time"
 	"unicode"
 
 	"github.com/spf13/cobra"
@@ -32,6 +34,31 @@ type app struct {
 // Version is the release version. A release build sets it with -ldflags "-X github.com/lioneil/diskette/internal/cli.Version=0.1.0".
 var Version = "dev"
 
+// buildNote says which commit a dev build was made from, such as " (e23a77f4, 2026-12-28 22:04, uncommitted changes)",
+// with the commit's date in local time. It is empty for a release, and for a build Go found no git data for.
+func buildNote() string {
+	info, ok := debug.ReadBuildInfo()
+	if Version != "dev" || !ok {
+		return ""
+	}
+	vcs := map[string]string{}
+	for _, s := range info.Settings {
+		vcs[s.Key] = s.Value
+	}
+	commit := vcs["vcs.revision"]
+	if len(commit) < 8 {
+		return ""
+	}
+	note := commit[:8]
+	if at, err := time.Parse(time.RFC3339, vcs["vcs.time"]); err == nil {
+		note += ", " + at.Local().Format("2006-01-02 15:04")
+	}
+	if vcs["vcs.modified"] == "true" {
+		note += ", uncommitted changes"
+	}
+	return " (" + note + ")"
+}
+
 // Execute runs the command line and returns the process exit code.
 func Execute(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	// A Windows update leaves the old binary beside the new one; remove it before anything else runs, --version and --help included.
@@ -51,7 +78,7 @@ func Execute(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	if wantsNoColor(args) {
 		os.Setenv("NO_COLOR", "1")
 	}
-	root.SetVersionTemplate(logoText(stdout) + "diskette " + paintFor(stdout).paint(green, "{{.Version}}") + "\n")
+	root.SetVersionTemplate(logoText(stdout) + "diskette " + paintFor(stdout).paint(green, "{{.Version}}") + buildNote() + "\n")
 	// Every command inherits the help function. It follows cobra's default one, with the usage text painted, and is not
 	// set without color, so plain help stays cobra's own.
 	if p := paintFor(stdout); p {
