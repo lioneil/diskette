@@ -126,14 +126,14 @@ describe('a drag of an epic card', () => {
     expect(options.onMove({ from: todo, to: done, dragged: cardE })).toBe(false);
     expect(options.onMove({ from: todo, to: done, dragged: cardE })).toBe(false);
     expect(toasts()).toHaveLength(1);
-    options.onStart();
+    options.onStart({ item: cardE });
     expect(options.onMove({ from: todo, to: done, dragged: cardE })).toBe(false);
     expect(toasts()).toHaveLength(2);
   });
 
   it('keeps its place when a refused drag ends in its own lane', async () => {
     const { todo, done, cardE, options } = setup();
-    options.onStart();
+    options.onStart({ item: cardE });
     expect(options.onMove({ from: todo, to: done, dragged: cardE })).toBe(false);
     options.onEnd({ item: cardE, from: todo, to: todo, oldIndex: 0, newIndex: 1 });
     await settle();
@@ -143,7 +143,7 @@ describe('a drag of an epic card', () => {
 
   it('still reorders within its lane when the drag never reached another lane', async () => {
     const { todo, cardE, options } = setup();
-    options.onStart();
+    options.onStart({ item: cardE });
     expect(options.onMove({ from: todo, to: todo, dragged: cardE })).toBe(true);
     todo.append(cardE);
     options.onEnd({ item: cardE, from: todo, to: todo, oldIndex: 0, newIndex: 1 });
@@ -178,7 +178,7 @@ describe('the live update hold of a drag', () => {
     }
     mountSortable(list);
     const [item] = list.children;
-    created[0].options.onStart();
+    created[0].options.onStart({ item });
     list.append(item);
     created[0].options.onEnd({ item, from: list, to: list, oldIndex: 0, newIndex: 1 });
     await settle();
@@ -193,7 +193,7 @@ describe('the live update hold of a drag', () => {
     el.dataset.code = 'A';
     list.append(el);
     const app = mountSortable(list);
-    created[0].options.onStart();
+    created[0].options.onStart({ item: el });
     app.unmount();
     expect(live.hold).toHaveBeenCalledTimes(1);
     expect(live.release).toHaveBeenCalledTimes(1);

@@ -13,6 +13,7 @@ import Scrim from '@/components/containers/Scrim.vue';
 import { useComponentElement } from '@/composables/useComponentElement.js';
 import { useBoardFilters } from '@/composables/useBoardFilters.js';
 import { useBatch } from '@/composables/useBatch.js';
+import { useBoardDrag } from '@/composables/useBoardDrag.js';
 import { useBoardLoad } from '@/composables/useBoardLoad.js';
 import { useBoardScroll } from '@/composables/useBoardScroll.js';
 import { useBoardSelection } from '@/composables/useBoardSelection.js';
@@ -32,6 +33,7 @@ const { onMoveKey } = useCardMoveKeys();
 const { onKeydown: onSelectKey } = useBoardSelectionKeys();
 const { count } = useBoardSelection({ clearOnLeave: true });
 const { isBusy } = useBatch();
+const { isDragging } = useBoardDrag();
 </script>
 
 <template>
@@ -44,7 +46,10 @@ const { isBusy } = useBatch();
   <Flex class="kanban-board-wrap" gap="none">
     <Flex
       ref="board"
-      :class="['kanban-board-columns', { 'kanban-board-columns-selecting': count > 0 || isBusy }]"
+      :class="[
+        'kanban-board-columns',
+        { 'kanban-board-columns-selecting': count > 0 || isBusy, 'kanban-board-columns-dragging': isDragging },
+      ]"
       align="start"
       aria-label="Board"
       gap="default"
@@ -95,6 +100,11 @@ const { isBusy } = useBatch();
     padding: 12px 0;
     scroll-snap-type: x mandatory;
   }
+}
+
+/* A card held near a side edge scrolls the board in small steps, which snapping would pull back */
+.kanban-board-columns.kanban-board-columns-dragging {
+  scroll-snap-type: none;
 }
 
 /* While cards are selected or a batch runs the selection bar floats over the board's foot, so the lanes end above it:
