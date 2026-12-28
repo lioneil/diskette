@@ -8,7 +8,7 @@ labels: [web]
 points: 3
 sprint: SPRINT-0013
 created: 2026-12-28T22:01:05+08:00
-updated: 2026-12-28T22:26:40+08:00
+updated: 2026-12-28T22:28:58+08:00
 rank: 181184
 ---
 
@@ -56,7 +56,7 @@ The three items are a named group with a checked state. The order of the fields 
 
 #### Components and styling
 
-It extends `useTicketBodyLayout.js`, which already decides between `top` and `pane` for `PageBody` and `TicketMeta`. New: a shared segmented control, a gray track with the chosen segment raised on it, which `DropMenu.vue` can hold in a row. The Visual and Markdown switch of the editor (`MarkdownEditorTabs.vue`) looks much the same but is a list of tabs; the plan says whether the two share the look. Three icons: Lucide's move-horizontal, panel-top and panel-right.
+It extends `useTicketBodyLayout.js`, which already decides between `top` and `pane` for `PageBody` and `TicketMeta`. New: a shared segmented control, a gray track with the chosen segment raised on it, which `DropMenu.vue` can hold in a row. The raised segment slides to the new choice, and jumps with reduced motion on. The mockup shows the motion: 220 ms, with the board's own ease-out. The Visual and Markdown switch of the editor (`MarkdownEditorTabs.vue`) looks much the same but is a list of tabs; the plan says whether the two share the look. Three icons: Lucide's move-horizontal, panel-top and panel-right.
 
 #### Responsive layout
 

@@ -1,0 +1,13 @@
+at: 2026-12-28T22:28:58.686+08:00
+by: lioneil
+via: cli
+action: create
+state:
+  column: backlog
+  title: Copy code in the card menu
+  type: feature
+  priority: Medium
+  reporter: lioneil
+  labels: [web]
+  points: 1
+  body: {Additional information: c3fa3409, Business Value: af71a50a, Feature checklist: 9b30f06f, Goal: 1c18043b, Need / Pain / Gain: 1f546bd6, Out of Scope: 8a376da2}
