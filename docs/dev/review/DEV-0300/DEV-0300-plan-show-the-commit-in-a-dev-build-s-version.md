@@ -8,7 +8,7 @@
 
 - Modify: `internal/cli/root.go`, the new `buildNote` and the version template in `Execute`.
   - **Reuse:** `debug.ReadBuildInfo` from Go's standard library. No existing code reads it. The date format is the one `internal/cli/wiki.go` prints.
-  - **Tests:** none, under Testing effort. `TestVersionFlagPrintsTheVersion` in `root_test.go` still expects `diskette dev`, because Go records no git data in a test binary.
+  - **Tests:** none, under Testing effort. `TestVersionFlagPrintsTheVersion` in `root_test.go` still expects `diskette dev`, because Go records no git data in a test binary by default.
   - **Layers:** the CLI only. `api.Meta` and the MCP server keep sending `Version`.
 - Modify: `docs/wiki/work/releases.md`, "Build one locally", which shows the new line.
 
@@ -36,6 +36,7 @@ N/A: the User Testing Guide covers the whole change.
 
 ## User Testing Guide
 
+*Rehearsed 2026-12-29: driven once, 1 step corrected and re-driven.*
 *Needs you: nothing.*
 
 ### Setup
@@ -52,10 +53,10 @@ N/A: the User Testing Guide covers the whole change.
 
    ```
    ./clean -v
-   git -C clone log -1 --date=iso
+   git -C clone log -1 --abbrev=8 --format='%h %ci'
    ```
 
-   Expect the logo, then `diskette dev` with a commit and a date in parentheses. Expect the same commit and the same date and time from git.
+   Expect the logo, then `diskette dev` with a commit and a date in parentheses. Git prints the same commit, date, hour and minute.
 2. Add a file to the copy, build again and print the version:
 
    ```
@@ -64,21 +65,21 @@ N/A: the User Testing Guide covers the whole change.
    ./changed -v
    ```
 
-   Expect the same line with `uncommitted changes` at the end.
+   Expect the same line with `uncommitted changes` after the date, inside the parentheses.
 3. Print the version of a build made as release 0.4.1:
 
    ```
    ./release -v
    ```
 
-   Expect `diskette 0.4.1` and nothing in parentheses. A line that a newer release exists may follow.
+   Expect the logo, then `diskette 0.4.1` and nothing in parentheses. A line that a newer release exists may follow.
 4. Print the version of a build made without git:
 
    ```
    ./nogit -v
    ```
 
-   Expect `diskette dev` and nothing in parentheses.
+   Expect the logo, then `diskette dev` and nothing in parentheses.
 
 ### Cleanup
 

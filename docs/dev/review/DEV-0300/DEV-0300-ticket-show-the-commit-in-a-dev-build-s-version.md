@@ -8,7 +8,7 @@ labels: [cli]
 points: 1
 sprint: SPRINT-0013
 created: 2026-12-28T22:09:53+08:00
-updated: 2026-12-29T01:30:49+08:00
+updated: 2026-12-29T01:33:03+08:00
 rank: 177888
 ---
 
@@ -34,10 +34,10 @@ A build from source prints only `diskette dev`, so nothing tells whether the ins
 
 ### Done when
 
-- [ ] A build from the repository prints its commit and date with `-v` and `--version`, and names uncommitted changes when there were any.
-- [ ] A release build prints the same as before, such as `diskette 0.4.1`, because the install jobs of `release.yml` and `self-update` depend on that line.
-- [ ] A build without git data prints `diskette dev`.
-- [ ] "Build one locally" in `docs/wiki/work/releases.md` shows the new line.
+- [x] A build from the repository prints its commit and date with `-v` and `--version`, and names uncommitted changes when there were any.
+- [x] A release build prints the same as before, such as `diskette 0.4.1`, because the install jobs of `release.yml` and `self-update` depend on that line.
+- [x] A build without git data prints `diskette dev`.
+- [x] "Build one locally" in `docs/wiki/work/releases.md` shows the new line.
 
 ### Out of Scope
 
