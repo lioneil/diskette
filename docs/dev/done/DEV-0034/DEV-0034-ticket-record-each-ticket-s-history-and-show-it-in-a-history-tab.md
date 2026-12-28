@@ -5,12 +5,13 @@ priority: Medium
 assignee: lioneil
 reporter: lioneil
 created: 2026-10-29T23:14:38+08:00
-updated: 2026-12-28T00:45:11+08:00
+updated: 2026-12-28T13:35:27+08:00
 rank: 21752
 labels: [v1]
 points: 8
 links: {blocks: [DEV-0287]}
 sprint: SPRINT-0012
+resolved: 2026-12-28T13:35:27+08:00
 ---
 
 ### Goal
