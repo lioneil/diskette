@@ -113,6 +113,7 @@ document: spec
 - AC-15: When a ticket with no history changes, it shall first get a `create` entry with its `created` time, its reporter, no `via`, and the values it had before the change. (US-4)
 - AC-16: A history file that cannot be read shall be reported as a warning and skipped, and shall stop no command. (US-3)
 - AC-17: Reading tickets shall never fail because an entry could not be written: the reason is a warning, and the change is recorded later. (US-2)
+- AC-19: When a ticket is deleted with `--hard`, its history shall be removed with it, unless another ticket has the same code. (US-1)
 
 ## Design
 
@@ -120,7 +121,7 @@ The parts are in the plan. The board, the API, the CLI's output and MCP's tools 
 
 ## Verification Plan
 
-### VP-1: Changes through Diskette (covers AC-1 to AC-8)
+### VP-1: Changes through Diskette (covers AC-1 to AC-8, AC-19)
 - **Preconditions:** a scratch project with a team, an epic with a ticket, and a served board.
 - **Expectations:** each change through the CLI, the board's API and MCP leaves one entry for each ticket it changed.
 - **Verified when:** the files match the spec's shapes for a create, an edit, a move, a link, a sprint change, an archive, a document and a renumber, a reorder writes nothing, and a history folder that cannot be written fails the command.
@@ -149,4 +150,5 @@ The parts are in the plan. The board, the API, the CLI's output and MCP's tools 
 - 2026-12-27, implementation: AC-12 and AC-14, two clones must not give two different entries one file name. The milliseconds of a first entry come from its values, and an entry dated after the latest one follows it by less than a second, by an amount that comes from the change.
 - 2026-12-27, review: AC-15, for a change made by hand, the values the ticket had before are those of git's copy in its index, because the index can hold another branch's. What Diskette last read is used when git has no copy of the file.
 - 2026-12-27, review: AC-16, only a regular file of at most 1 MiB is read as an entry, and an entry is not written when `.diskette/history` or the code's folder in it is a symbolic link: the command fails with the reason, as in AC-8.
-- 2026-12-28, review: the history files are in `.diskette/history/<code>/`, no longer in a `history/` folder of the ticket. The ticket's folder is renamed by a move, so a move on one branch and an edit on another gave a merge conflict, or left the new entry behind where nothing read it. Files under a code stay where they are when a ticket moves. Three things follow. A ticket folder copied to another project leaves its history behind. Two tickets that share a code share a history, in one column or two. A code whose history outlived its ticket, as after `delete --hard`, is not given to a new ticket (AC-7). `history` is no longer reserved as a document kind, so AC-18 is removed.
+- 2026-12-28, review: the history files are in `.diskette/history/<code>/`, no longer in a `history/` folder of the ticket. The ticket's folder is renamed by a move, so a move on one branch and an edit on another gave a merge conflict, or left the new entry behind where nothing read it. Files under a code stay where they are when a ticket moves. Three things follow. A ticket folder copied to another project leaves its history behind. Two tickets that share a code share a history, in one column or two. A code whose history outlived its ticket, as after its folder is deleted by hand, is not given to a new ticket (AC-7). `history` is no longer reserved as a document kind, so AC-18 is removed.
+- 2026-12-28, review: AC-19 added. A hard delete removes the ticket completely, and git still has what was committed.
