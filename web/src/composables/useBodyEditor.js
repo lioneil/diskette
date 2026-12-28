@@ -13,7 +13,7 @@ import { useMeta } from '@/composables/useMeta.js';
  * @param {import('vue').ComputedRef<globalThis.HTMLElement | null>} elements.area - The element around the description,
  *   the element of a component.
  * @param {import('vue').Ref<{
- *   focus: () => Promise<void>,
+ *   focus: (at?: 'start' | null) => Promise<void>,
  *   text: () => string,
  *   isChanged: () => boolean,
  *   fill: (value: string) => void,
@@ -114,12 +114,23 @@ export const useBodyEditor = (ticket, writes, { area, editor, scroller }) => {
     return close();
   };
 
+  // Sends the edit and closes once it is saved. A refusal returns the cursor to the text: the button that was pressed may
+  // be off or gone by then, and a letter typed with the focus on the page or on a button runs a shortcut.
+  const send = async (request) => {
+    if (await request()) {
+      keepAndClose();
+      return;
+    }
+    await nextTick();
+    editor.value?.focus(null);
+  };
+
   const save = async (text) => {
     if (!editor.value.isChanged()) {
       close();
       return;
     }
-    if (await session.save(text, `Saved the description of ${ticket().code}`)) keepAndClose();
+    await send(() => session.save(text, `Saved the description of ${ticket().code}`));
   };
 
   const discard = async () => {
@@ -131,9 +142,7 @@ export const useBodyEditor = (ticket, writes, { area, editor, scroller }) => {
     if (await session.confirmDiscard()) close();
   };
 
-  const keep = async () => {
-    if (await session.keepMine(editor.value.text(), `Saved the description of ${ticket().code}`)) keepAndClose();
-  };
+  const keep = () => send(() => session.keepMine(editor.value.text(), `Saved the description of ${ticket().code}`));
 
   const take = () => {
     session.takeTheirs();
@@ -148,6 +157,8 @@ export const useBodyEditor = (ticket, writes, { area, editor, scroller }) => {
     const fresh = await session.reload(editor.value.text());
     if (fresh === null) return;
     editor.value?.fill(fresh);
+    // The Reload button goes with its notice.
+    editor.value?.focus(null);
   };
 
   watch(
