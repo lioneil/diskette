@@ -18,10 +18,13 @@ const PHONE = '(max-width: 760px)';
  *   started at.
  * @returns {{
  *   isSelected: import('vue').ComputedRef<boolean>,
+ *   count: import('vue').ComputedRef<number>,
+ *   hasOthers: import('vue').ComputedRef<boolean>,
  *   onMousedown: (e: MouseEvent) => void,
  *   pressAttrs: Record<string, (e: Event) => void>,
- * }} Whether the card is selected, the mousedown handler that keeps a Shift press from starting a text range, and the
- *   long press handlers with the click handler that applies the selection rules.
+ * }} Whether the card is selected, how many cards are selected, whether the card is selected with others, the
+ *   mousedown handler that keeps a Shift press from starting a text range, and the long press handlers with the click
+ *   handler that applies the selection rules.
  */
 export const useCardSelect = (code, onPress) => {
   const { isSelected: isCodeSelected, count, canSelect, toggle, extendTo } = useBoardSelection();
@@ -49,6 +52,8 @@ export const useCardSelect = (code, onPress) => {
 
   return {
     isSelected: computed(() => isCodeSelected(toValue(code))),
+    count,
+    hasOthers: computed(() => isCodeSelected(toValue(code)) && count.value > 1),
     onMousedown,
     pressAttrs: { ...longPress, onClickCapture },
   };

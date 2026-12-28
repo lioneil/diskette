@@ -187,6 +187,24 @@ describe('moving the selected cards to a lane', () => {
   });
 });
 
+describe('placing the selected cards in a lane', () => {
+  it('puts them together at the drop place in board order, past the cards a filter hides', async () => {
+    useBoard().tickets.value = ['A', 'hidden', 'B', 'C', 'D'].map((code, i) =>
+      ticket(code, 'todo', (i + 1) * 1024, { priority: code === 'hidden' ? 'Low' : 'Medium' }),
+    );
+    useBoardView().filters.priority = ['Medium'];
+    select('A', 'D');
+    await useBoardBatchMoves().moveToPlace('todo', { after: 'B', before: 'C' }, 'D');
+    useBoardView().filters.priority = [];
+    expect(useBoard().ordered.value.map((t) => t.code)).toEqual(['hidden', 'B', 'A', 'D', 'C']);
+    expect(moveTicket.mock.calls.map(([code, , position]) => [code, position])).toEqual([
+      ['A', 2],
+      ['D', 3],
+    ]);
+    expect(toasts()).toEqual([['Moved 2 tickets to Todo', 'success']]);
+  });
+});
+
 describe('focus after a batch', () => {
   const draw = () => {
     document.body.innerHTML = columns
