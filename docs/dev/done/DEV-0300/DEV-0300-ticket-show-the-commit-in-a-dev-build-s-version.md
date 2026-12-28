@@ -8,8 +8,9 @@ labels: [cli]
 points: 1
 sprint: SPRINT-0013
 created: 2026-12-28T22:09:53+08:00
-updated: 2026-12-29T01:33:03+08:00
+updated: 2026-12-29T02:21:44+08:00
 rank: 177888
+resolved: 2026-12-29T02:21:44+08:00
 ---
 
 ### Summary
