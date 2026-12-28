@@ -18,7 +18,6 @@ import PageBody from '@/components/containers/PageBody.vue';
 import SheetGrabber from '@/components/containers/SheetGrabber.vue';
 import DrawerPanel from '@/components/shells/DrawerPanel.vue';
 import SkeletonLines from '@/components/feedback/SkeletonLines.vue';
-import CommentSorter from './CommentSorter.vue';
 import SectionHeader from './SectionHeader.vue';
 import OutlineRail from '@/components/document/OutlineRail.vue';
 import TicketBreadcrumbs from './TicketBreadcrumbs.vue';
@@ -29,7 +28,7 @@ import BodyEditor from '@/components/ticket/BodyEditor.vue';
 import TicketOffline from '@/components/ticket/TicketOffline.vue';
 import EpicTickets from '@/components/ticket/EpicTickets.vue';
 import TicketLinks from '@/components/ticket/TicketLinks.vue';
-import TicketComments from '@/components/ticket/TicketComments.vue';
+import TicketActivity from '@/components/ticket/TicketActivity.vue';
 import { useCoverFocus } from '@/composables/useCoverFocus.js';
 import { useDrawerAdd } from '@/composables/useDrawerAdd.js';
 import { useDrawerCollapse } from '@/composables/useDrawerCollapse.js';
@@ -218,26 +217,7 @@ useDrawerShortcuts({
                 </Block>
               </Block>
               <Block class="item-detail-section" tag="section">
-                <SectionHeader
-                  :collapsed="isCollapsed('comments')"
-                  :count="shown.comments?.length || 0"
-                  controls="drawer-section-comments"
-                  title="Comments"
-                  @toggle="toggle('comments')"
-                >
-                  <template #actions>
-                    <CommentSorter v-if="shown.comments?.length > 1" />
-                  </template>
-                </SectionHeader>
-                <Block v-show="!isCollapsed('comments')" id="drawer-section-comments" data-section="comments">
-                  <TicketComments
-                    :code="shown.code"
-                    :items="shown.comments || []"
-                    :path="shown.path"
-                    :root="root"
-                    :writes="commentWrites"
-                  />
-                </Block>
+                <TicketActivity :root="root" :ticket="shown" :writes="commentWrites" />
               </Block>
             </template>
           </PageBody>

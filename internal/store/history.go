@@ -22,8 +22,8 @@ type Change struct {
 
 // HistoryEntry is one change of a ticket, kept as its own file in the history folder of its code, so two branches that
 // change the same ticket add different files. By is empty when the author is unknown, and Via is empty for a change
-// made outside Diskette. A value is a string, an int, a []string, or for body a map[string]string from a section's
-// name to the fingerprint of its text.
+// made outside Diskette. A value is a string, an int, a bool, a []string, or for body a map[string]string from a
+// section's name to the fingerprint of its text.
 type HistoryEntry struct {
 	At     time.Time
 	By     string
@@ -40,8 +40,8 @@ type HistoryEntry struct {
 // ticket takes a new one.
 var HistoryFields = []string{"code", "column", "title", "type", "priority", "assignee", "reporter", "labels", "points", "due", "parent", "sprint", "blocks", "relates", "duplicates", "body"}
 
-// historyTime is the layout of an entry's time, with milliseconds, which order the entries of one second.
-const historyTime = "2006-01-02T15:04:05.000Z07:00"
+// HistoryTime is the layout of an entry's time, with milliseconds, which order the entries of one second.
+const HistoryTime = "2006-01-02T15:04:05.000Z07:00"
 
 // HistoryDir is the folder that holds the history of code, under the project's state folder. It is outside the ticket's
 // folder, which a move renames: git would then conflict with, or leave behind, an entry another branch added.
@@ -121,6 +121,10 @@ func readHistoryEntry(path string) (HistoryEntry, error) {
 	if raw.State != nil {
 		e.State = map[string]any{}
 		for field, v := range raw.State {
+			if sections, ok := v.(map[string]any); ok && field == "body" {
+				e.State[field] = bodySections(sections)
+				continue
+			}
 			e.State[field] = historyValue(v)
 		}
 	}
@@ -132,7 +136,7 @@ func readHistoryEntry(path string) (HistoryEntry, error) {
 			case !ok:
 				return HistoryEntry{}, fmt.Errorf("%s holds no change", field)
 			case field == "body":
-				e.Changes[field] = historyValue(change)
+				e.Changes[field] = bodySections(change)
 			default:
 				e.Changes[field] = Change{From: historyValue(change["from"]), To: historyValue(change["to"])}
 			}
@@ -141,7 +145,17 @@ func readHistoryEntry(path string) (HistoryEntry, error) {
 	return e, nil
 }
 
-// historyValue turns a decoded YAML value into the types a HistoryEntry holds.
+// bodySections is the body of an entry: each section's name with the fingerprint of its text.
+func bodySections(m map[string]any) map[string]string {
+	out := make(map[string]string, len(m))
+	for name, print := range m {
+		out[name] = fmt.Sprint(print)
+	}
+	return out
+}
+
+// historyValue turns a decoded YAML value into the types a HistoryEntry holds. A value of any other type becomes text,
+// because JSON cannot hold some of them, such as .nan, and one of those would empty the whole answer.
 func historyValue(v any) any {
 	switch v := v.(type) {
 	case nil:
@@ -152,16 +166,12 @@ func historyValue(v any) any {
 			out[i] = fmt.Sprint(item)
 		}
 		return out
-	case map[string]any:
-		out := make(map[string]string, len(v))
-		for key, item := range v {
-			out[key] = fmt.Sprint(item)
-		}
-		return out
 	case time.Time:
 		return v.Format(time.DateOnly)
+	case string, int, bool:
+		return v
 	}
-	return v
+	return fmt.Sprint(v)
 }
 
 // WriteHistory writes e as a new file in the history of code. An entry never replaces another, so one whose name is
@@ -265,7 +275,7 @@ func historyBytes(e HistoryEntry) ([]byte, error) {
 			add(root, key, &yaml.Node{Kind: yaml.ScalarNode, Tag: "!!str", Value: value})
 		}
 	}
-	add(root, "at", &yaml.Node{Kind: yaml.ScalarNode, Tag: "!!timestamp", Value: e.At.Format(historyTime)})
+	add(root, "at", &yaml.Node{Kind: yaml.ScalarNode, Tag: "!!timestamp", Value: e.At.Format(HistoryTime)})
 	text("by", e.By)
 	text("via", e.Via)
 	text("action", e.Action)

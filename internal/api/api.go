@@ -107,6 +107,28 @@ type Detail struct {
 	Links    []Link    `json:"links"`
 	Docs     []DocFile `json:"docs"`
 	Comments []Comment `json:"comments"`
+	// History is filled only when it is asked for.
+	History []HistoryEntry `json:"history,omitempty"`
+}
+
+// HistoryChange is one field a history entry changed: its old and new value, or for the body the names of the sections
+// that changed, with an empty name for the text before the first heading.
+type HistoryChange struct {
+	Field    string   `json:"field"`
+	From     any      `json:"from,omitempty"`
+	To       any      `json:"to,omitempty"`
+	Sections []string `json:"sections,omitempty"`
+}
+
+// HistoryEntry is one change of a ticket. By is empty when the author is unknown, and Via is empty for a change made
+// outside Diskette.
+type HistoryEntry struct {
+	At       string          `json:"at"`
+	By       string          `json:"by,omitempty"`
+	Via      string          `json:"via,omitempty"`
+	Action   string          `json:"action"`
+	Document string          `json:"document,omitempty"`
+	Changes  []HistoryChange `json:"changes"`
 }
 
 // Sprint is one sprint. DonePoints and ScopePoints are the done and total points: for a closed sprint from its

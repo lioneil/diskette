@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"cmp"
 	"fmt"
 	"io"
 	"strconv"
@@ -12,10 +13,11 @@ import (
 )
 
 func (a *app) showCmd() *cobra.Command {
-	return &cobra.Command{
+	var history bool
+	cmd := &cobra.Command{
 		Use:     "show CODE",
 		Short:   "Print a ticket's fields, links, documents, body and comments",
-		Example: examples("diskette show DEV-0001", "diskette show DEV-0001 --json"),
+		Example: examples("diskette show DEV-0001", "diskette show DEV-0001 --json", "diskette show DEV-0001 --history"),
 		Args:    args(1, "show CODE"),
 
 		ValidArgsFunction: positional(completeTicket),
@@ -28,6 +30,11 @@ func (a *app) showCmd() *cobra.Command {
 			d, err := s.Show(argv[0])
 			if err != nil {
 				return err
+			}
+			if history {
+				if d.History, err = s.History(argv[0]); err != nil {
+					return err
+				}
 			}
 			if a.json {
 				return a.printJSON(d)
@@ -61,9 +68,15 @@ func (a *app) showCmd() *cobra.Command {
 				fmt.Fprintf(a.stdout, "\n%s\n", p.paint(yellow, "Comments"))
 				writeComments(a.stdout, d.Comments)
 			}
+			if history {
+				fmt.Fprintf(a.stdout, "\n%s\n", p.paint(yellow, "History"))
+				writeHistory(a.stdout, d.History)
+			}
 			return nil
 		},
 	}
+	cmd.Flags().BoolVar(&history, "history", false, "add the ticket's history, oldest first")
+	return cmd
 }
 
 // writeComments prints each comment as "author  created  id" and its text, with "edited" after the time of an
@@ -77,4 +90,44 @@ func writeComments(w io.Writer, comments []api.Comment) {
 		}
 		fmt.Fprintf(w, "\n%s  %s  %s\n%s\n", p.paint(bold, c.Author), when, p.paint(dim, c.ID), strings.TrimRight(c.Body, "\n"))
 	}
+}
+
+// writeHistory prints each entry as "author  time  via" and its action, then a line for each changed field.
+func writeHistory(w io.Writer, entries []api.HistoryEntry) {
+	p := paintFor(w)
+	for _, e := range entries {
+		by := cmp.Or(e.By, "unknown")
+		head := p.paint(bold, by)
+		// A ticket whose created time is missing has none to print, and the separator goes with it.
+		for _, part := range []string{e.At, e.Via} {
+			if part != "" {
+				head += "  " + p.paint(dim, part)
+			}
+		}
+		fmt.Fprintf(w, "\n%s\n%s\n", head, strings.TrimSpace(e.Action+" "+e.Document))
+		for _, c := range e.Changes {
+			if c.Sections == nil {
+				fmt.Fprintf(w, "  %s: %s -> %s\n", c.Field, historyText(c.From), historyText(c.To))
+				continue
+			}
+			names := make([]string, len(c.Sections))
+			for i, name := range c.Sections {
+				names[i] = cmp.Or(name, "text before the first heading")
+			}
+			fmt.Fprintf(w, "  %s: %s\n", c.Field, strings.Join(names, ", "))
+		}
+	}
+}
+
+// historyText is a value of a history change as one line, with "none" for a missing one.
+func historyText(v any) string {
+	text := ""
+	switch v := v.(type) {
+	case []string:
+		text = strings.Join(v, ", ")
+	case nil:
+	default:
+		text = fmt.Sprint(v)
+	}
+	return cmp.Or(text, "none")
 }

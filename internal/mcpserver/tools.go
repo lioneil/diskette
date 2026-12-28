@@ -44,8 +44,14 @@ func (h *handlers) ticketSearch(_ context.Context, _ *mcp.CallToolRequest, in se
 	})
 }
 
-func (h *handlers) ticketGet(_ context.Context, _ *mcp.CallToolRequest, in codeInput) (*mcp.CallToolResult, any, error) {
-	return h.call(func() (any, error) { return h.svc.Show(in.Code) })
+func (h *handlers) ticketGet(_ context.Context, _ *mcp.CallToolRequest, in ticketGetInput) (*mcp.CallToolResult, any, error) {
+	return h.call(func() (any, error) {
+		d, err := h.svc.Show(in.Code)
+		if err == nil && in.History {
+			d.History, err = h.svc.History(in.Code)
+		}
+		return d, err
+	})
 }
 
 func (h *handlers) docGet(_ context.Context, _ *mcp.CallToolRequest, in docInput) (*mcp.CallToolResult, any, error) {
@@ -58,6 +64,11 @@ func (h *handlers) sprintCurrent(_ context.Context, _ *mcp.CallToolRequest, _ no
 
 func (h *handlers) teamList(_ context.Context, _ *mcp.CallToolRequest, _ none) (*mcp.CallToolResult, any, error) {
 	return h.call(func() (any, error) { return h.svc.Team(), nil })
+}
+
+type ticketGetInput struct {
+	Code    string `json:"code" jsonschema:"the ticket's code, such as ABC-0001"`
+	History bool   `json:"history,omitempty" jsonschema:"add the ticket's history, every edit and move with who made it, oldest first"`
 }
 
 type createInput struct {

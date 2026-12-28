@@ -163,6 +163,7 @@ func TestReadToolsReturnWhatTheCLIPrints(t *testing.T) {
 		{"ticket_search", map[string]any{"query": "bogus=1"}, true, []string{"list", "bogus=1"}},
 		{"ticket_get", map[string]any{"code": "ABC-0001"}, false, []string{"show", "ABC-0001"}},
 		{"ticket_get", map[string]any{"code": "ABC-0099"}, true, []string{"show", "ABC-0099"}},
+		{"ticket_get", map[string]any{"code": "ABC-0001", "history": true}, false, []string{"show", "ABC-0001", "--history"}},
 		{"sprint_current", map[string]any{}, false, []string{"sprint", "show", "current"}},
 		{"sprint_list", map[string]any{}, false, []string{"sprint", "list"}},
 		{"sprint_get", map[string]any{"sprint": "current"}, false, []string{"sprint", "show", "current"}},

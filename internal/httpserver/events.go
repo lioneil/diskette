@@ -19,12 +19,13 @@ import (
 // pingInterval is how often a stream sends a comment, so proxies and sleeping laptops notice a dead connection.
 var pingInterval = 15 * time.Second
 
-// folder is what a refresh saw of one ticket folder: where it is, how many files are below it and the newest
-// modification time among them.
+// folder is what a refresh saw of one ticket folder: where it is, how many files are below it, the newest modification
+// time among them and the modification time of the code's history folder.
 type folder struct {
-	path   string
-	files  int
-	newest int64
+	path    string
+	files   int
+	newest  int64
+	history int64
 }
 
 // refresh brings the index up to date with the files and announces each ticket, each sprint file and each wiki page that
@@ -50,7 +51,12 @@ func (s *Server) refresh() error {
 		if _, ok := seen[filepath.Base(dir)]; ok && !store.HoldsTicket(dir) {
 			continue
 		}
-		seen[filepath.Base(dir)] = fingerprint(dir)
+		f := fingerprint(dir)
+		// The history folder is outside the ticket's, and an entry can be written after that folder was last seen.
+		if info, err := os.Stat(store.HistoryDir(cfg.StateDir(), filepath.Base(dir))); err == nil {
+			f.history = info.ModTime().UnixNano()
+		}
+		seen[filepath.Base(dir)] = f
 	}
 	last := s.folders
 	s.folders = seen

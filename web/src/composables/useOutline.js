@@ -1,5 +1,6 @@
 import { onScopeDispose, ref, watch } from 'vue';
 import { useDrawerCollapse } from '@/composables/useDrawerCollapse.js';
+import { useTicketActivity } from '@/composables/useTicketActivity.js';
 
 const LEAST = 3;
 
@@ -18,8 +19,9 @@ const LEAST = 3;
  *   go: (n: number) => void,
  * }} The headings, each with its text and level, the headings grouped by the file they come from, each group with its
  *   label, its file name and the indexes of its headings, the index of the heading in view (-1 when there is none), the
- *   fewest headings worth showing an outline for, and the function that scrolls to the heading at an index, opening the
- *   document that holds it when it is closed and expanding the drawer section that holds it when it is collapsed.
+ *   fewest headings worth showing an outline for, and the function that scrolls to the heading at an index. That
+ *   function first opens the closed document, expands the collapsed drawer section, or, for a heading in a comment,
+ *   chooses the Comments tab, so the heading is on screen.
  */
 export const useOutline = (scroller) => {
   const headings = ref([]);
@@ -40,11 +42,13 @@ export const useOutline = (scroller) => {
   };
 
   const { isCollapsed, expand } = useDrawerCollapse();
+  const { tab, choose } = useTicketActivity();
 
-  // The drawer section a heading is in, when the viewer has collapsed it: its content is hidden and has no layout.
+  // The drawer section a heading is in, when its content is hidden and has no layout: the viewer collapsed it, or it is
+  // the comments while the History tab is chosen.
   const hiddenSection = (h) => {
     const section = h.closest('[data-section]')?.dataset.section;
-    return section && isCollapsed(section) ? section : '';
+    return section && (isCollapsed(section) || (section === 'comments' && tab.value !== 'comments')) ? section : '';
   };
 
   const closed = (h) => !!h.closest('details:not([open])') || !!hiddenSection(h);
@@ -84,7 +88,8 @@ export const useOutline = (scroller) => {
     const h = els[n];
     if (!h) return;
     const section = hiddenSection(h);
-    if (section) expand(section);
+    if (section === 'comments') choose(section);
+    else if (section) expand(section);
     const doc = closed(h) ? h.closest('details') : null;
     if (doc) doc.open = true;
     requestAnimationFrame(() => h.scrollIntoView({ block: 'start', behavior: 'smooth' }));

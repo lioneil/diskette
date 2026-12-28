@@ -193,6 +193,8 @@ Each change is its own file, so two branches that change the same ticket merge w
 
 The history is only as safe as the `.diskette/` folder. You lose it if you delete the folder or have git ignore it. A ticket folder that you copy to another place leaves its history behind. `diskette delete --hard` removes the history with the ticket. If you delete a ticket folder yourself, its history stays, and Diskette does not give that code to a new ticket.
 
+You read a ticket's history on the History tab of its drawer on the board, with `diskette show CODE --history`, from `ticket_get` with `history: true`, or from `GET /api/v1/tickets/CODE/history`. A ticket with no history files answers with one `create` entry, from its `created` time and its reporter. Because that entry has no `via`, as with every history that starts after the ticket was created, the board says that earlier changes were not recorded. In an answer, `body` holds the names of the changed sections under `sections`, and a `create` entry has no values.
+
 An entry looks like this:
 
 ```yaml
