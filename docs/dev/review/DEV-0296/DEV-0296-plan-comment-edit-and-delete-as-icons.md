@@ -15,7 +15,7 @@
   - **Icons:** `IconPencil.vue` and `IconTrash2.vue`, both existing.
   - **Tests:** none, under Testing effort. No existing test covers the component.
   - **Layers:** the web board only.
-- **Mirrors:** the approved mockup in DEV-0295's folder, `progress/mockup/`.
+- **Mirrors:** the approved mockup in DEV-0295's folder, `progress/mockup/`. One difference: the mockup copied the drawer's "Copy the ticket code" button, which is `x-small`. The build uses `small`, the size the user approved for the description's Edit button, which also gives a 40 px tap area on a phone.
 
 ## Phase 1: icon buttons
 
@@ -42,6 +42,7 @@ N/A: the User Testing Guide covers the whole change.
 
 ## User Testing Guide
 
+*Rehearsed 2026-12-29: driven once, 0 steps failed, 2 steps reworded.*
 *Needs you: starting the server in Setup step 2.*
 
 ### Setup
@@ -56,13 +57,13 @@ N/A: the User Testing Guide covers the whole change.
 
 ### Walkthrough
 
-1. Open http://127.0.0.1:7798/board/INK-0001 and scroll to the comments. Expect a pencil and a trash can under each of ada's two comments, in line with the text, and none under sam's.
+1. Open http://127.0.0.1:7798/board/INK-0001 and scroll to the comments. Expect a pencil and a trash can on their own row under each of ada's two comments, starting at the left edge of the text, and none under sam's.
 2. Rest the mouse on each icon. Expect the tooltips "Edit" and "Delete".
 3. Press the pencil under "The label prints twice on the old printer." Expect the comment's editor.
 4. Press Escape. Expect the comment to come back, with the focus ring on its pencil.
 5. Press Tab, then Space. Expect the question "Delete this comment?" Press Cancel. Expect the focus ring on the trash can.
 6. Press the trash can under "A second comment, to delete." and confirm with Delete. Expect the comment to go away.
-7. Switch the theme between light and dark, and narrow the window to phone width. Expect the icons to stay visible and in line with the text.
+7. Switch the theme between light and dark in Settings, under Appearance, and narrow the window to phone width. Expect the icons to stay visible and to start at the left edge of the text.
 
 ### Cleanup
 

@@ -8,7 +8,7 @@ labels: [web]
 points: 1
 sprint: SPRINT-0013
 created: 2026-12-28T22:00:58+08:00
-updated: 2026-12-29T01:11:20+08:00
+updated: 2026-12-29T01:14:53+08:00
 rank: 177792
 ---
 
@@ -29,9 +29,9 @@ The two words repeat under every comment of the viewer. Icons take less room and
 
 ### Done when
 
-- [ ] A viewer's own comments show a pencil and a trash can in place of the words, each with a tooltip and its accessible name.
-- [ ] Both work with the mouse, the keyboard and touch, and the focus returns as it does today.
-- [ ] The icons are visible in the light and dark themes and line up with the comment's text, at 1440 px and 390 px.
+- [x] A viewer's own comments show a pencil and a trash can in place of the words, each with a tooltip and its accessible name.
+- [x] Both work with the mouse, the keyboard and touch, and the focus returns as it does today.
+- [x] The icons are visible in the light and dark themes and line up with the comment's text, at 1440 px and 390 px.
 
 ### Out of Scope
 
