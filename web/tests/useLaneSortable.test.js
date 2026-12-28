@@ -68,7 +68,8 @@ describe('a drop in a lane', () => {
     list.dataset.column = 'todo';
     document.body.append(list);
     mountSortable(list);
-    created[0].options.onEnd({ item: document.createElement('div'), from: list, to: list, oldIndex: 1, newIndex: 0 });
+    const item = list.appendChild(document.createElement('div'));
+    created[0].options.onEnd({ item, from: list, to: list, oldIndex: 1, newIndex: 0 });
     await settle();
     useBoardView().sort.field = 'manual';
     expect(useToast().toasts.value.map((t) => t.message)).toContain('Switch to Board order to reorder');
@@ -82,7 +83,8 @@ describe('a drop in a lane', () => {
     list.dataset.column = 'todo';
     document.body.append(list);
     mountSortable(list);
-    created[0].options.onEnd({ item: document.createElement('div'), from: list, to: list, oldIndex: 1, newIndex: 0 });
+    const item = list.appendChild(document.createElement('div'));
+    created[0].options.onEnd({ item, from: list, to: list, oldIndex: 1, newIndex: 0 });
     await settle();
     useBoardView().sort.field = 'manual';
     expect(useToast().toasts.value.map((t) => t.message)).toContain('Switch to Planning order to reorder');

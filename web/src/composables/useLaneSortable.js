@@ -49,6 +49,8 @@ export const useLaneSortable = (list) => {
   const lane = (column) => ordered.value.filter((t) => t.column === column).map((t) => t.code);
 
   const drop = async (e) => {
+    // A filter changed during the drag may have taken the card off the board. Putting it back would draw it again.
+    if (!e.item.parentNode) return;
     const code = e.item.dataset.code;
     const column = e.to.dataset.column;
     const shown = visible(e.to);
@@ -75,6 +77,10 @@ export const useLaneSortable = (list) => {
     await move(code, column, isManual ? dropPosition(lane(column), code, neighbors) : others.length);
   };
 
+  // SortableJS swallows the next click after a drag it draws itself. A drag that ends without a click leaves that
+  // guard for the writer's next one, so a click on nothing is sent once the end is over.
+  const spendClickGuard = () => setTimeout(() => document.dispatchEvent(new MouseEvent('click')));
+
   const onStart = (e) => {
     refused = false;
     dragging = true;
@@ -100,9 +106,7 @@ export const useLaneSortable = (list) => {
     dragging = false;
     drag.end();
     drop(e).finally(release);
-    // SortableJS swallows the next click after a drag it draws itself. A release that makes no click leaves that guard
-    // for the writer's next one, so a click on nothing is sent once the release is over.
-    setTimeout(() => document.dispatchEvent(new MouseEvent('click')));
+    spendClickGuard();
   };
 
   onMounted(() => {
@@ -129,14 +133,18 @@ export const useLaneSortable = (list) => {
   });
   watch([canWrite, isBusy], ([can, busy]) => sortable?.option('disabled', !can || busy));
   watch(isMotionReduced, (reduced) => sortable?.option('animation', reduced ? 0 : 150));
-  // Destroying a Sortable in the middle of its own drag ends that drag without an end event, so the hold taken at its
-  // start is released here.
+  // Destroying a Sortable in the middle of its own drag ends that drag without an end event, so what its start and end
+  // do is undone here.
   const destroy = () => {
     if (dragging) {
       dragging = false;
       drag.end();
       release();
+      spendClickGuard();
     }
+    // Nor does it remove the lifted copy from body. The first lane destroyed ends the drag for all of them, so every
+    // lane removes it.
+    Sortable.ghost?.remove();
     sortable?.destroy();
   };
   onScopeDispose(destroy);

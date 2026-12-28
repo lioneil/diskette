@@ -14,14 +14,18 @@ import { useToast } from '@/composables/useToast.js';
  * Moves the selected cards of the board to a lane together. Each card is one move, sent in board order after the one
  * before it was answered, with the live reloads held and `progress` telling how far it is. Cards can go to the lane or
  * to a place in it, where they end up together. A card already where it is asked to go sends no request, and a drop
- * that would not change the order the lane shows sends none at all and says nothing. A card the server refuses is drawn where it was and stays selected, and the rest
- * still move. One toast and one announcement give the result. Focus stays on the card that had it, following the card
- * to its new lane or to the fold button of that lane when it is collapsed. A viewer without write access, a batch
- * already running or an empty selection makes no request.
+ * that would not change the order the lane shows sends none at all and says nothing. A card the server refuses is drawn
+ * where it was and stays selected, and the rest still move. One toast and one announcement give the result. Focus stays
+ * on the card that had it, following the card to its new lane or to the fold button of that lane when it is collapsed.
+ * A viewer without write access, a batch already running or an empty selection makes no request.
  *
  * @returns {{
  *   moveTo: (column: string, lead?: string) => Promise<void>,
- *   moveToPlace: (column: string, neighbors: { after: string | null, before: string | null }, lead: string) => Promise<void>,
+ *   moveToPlace: (
+ *     column: string,
+ *     neighbors: { after: string | null, before: string | null },
+ *     lead: string,
+ *   ) => Promise<void>,
  *   progress: import('vue').Ref<{ done: number, total: number, verb: string } | null>,
  *   isBusy: import('vue').ComputedRef<boolean>,
  * }} The function that moves the selected cards into a lane, with an optional card that takes the focus after, the
