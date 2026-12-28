@@ -42,6 +42,7 @@ N/A: the User Testing Guide covers the whole change.
 
 ## User Testing Guide
 
+*Rehearsed 2026-12-29: driven once, 0 steps corrected and re-driven. The wording of steps 2 and 3 was made clearer afterwards.*
 *Needs you: starting the server in Setup step 2.*
 
 ### Setup
@@ -57,8 +58,8 @@ N/A: the User Testing Guide covers the whole change.
 ### Walkthrough *(covers VP-1)*
 
 1. Open http://127.0.0.1:7798/board and right-click the card INK-0001. Expect Copy code, Copy link and Copy file path together, in this order, with three different icons.
-2. Press Copy code. Expect the toast "Copied INK-0001", and `INK-0001` when you paste into a text field.
-3. Click an empty part of the page, press Tab until the card INK-0002 has the focus ring, and press Shift+F10. Move to Copy code with the down arrow and press Enter. Expect the toast "Copied INK-0002", and the focus ring back on the card.
+2. Press Copy code. Expect the toast "Copied INK-0001", and `INK-0001` when you paste into a text editor. Pasting into the board's filter would hide the other card.
+3. Click the blank area below the lanes, press Tab until the card INK-0002 has the focus ring (about four times), and press Shift+F10. Move to Copy code with the down arrow and press Enter. Expect the toast "Copied INK-0002", and the focus ring back on the card.
 4. Hold Ctrl and click both cards, then right-click one of them. Expect a menu titled "2 tickets" without the copy items.
 
 ### Cleanup
