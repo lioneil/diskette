@@ -53,7 +53,7 @@ const { relativeTime } = useFormat();
 /* On a phone the button is 40px wide with its 14px icon in the middle. */
 @media (max-width: 640px) {
   .comment-actions {
-    margin-left: -13px;
+    margin-left: calc(-1 * (var(--space-3) + 1px));
   }
 }
 </style>
