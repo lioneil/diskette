@@ -21,6 +21,7 @@ import { useToast } from '@/composables/useToast.js';
  * other than the one its tickets give. Live reloads wait while a card is dragged and until its move is answered.
  * Dragging a selected card while others are selected moves the whole selection, which an epic in it never blocks. The
  * lifted card is a copy the board draws itself, the same in every browser. No card can be dragged while a batch runs.
+ * No key press reaches the page while a card is dragged.
  *
  * @param {import('vue').MaybeRefOrGetter<globalThis.HTMLElement>} list - The lane's list element, or a ref or function
  *   that returns it.
@@ -81,10 +82,19 @@ export const useLaneSortable = (list) => {
   // guard for the writer's next one, so a click on nothing is sent once the end is over.
   const spendClickGuard = () => setTimeout(() => document.dispatchEvent(new MouseEvent('click')));
 
+  // A browser sends no key to the page during a drag of its own, and the page relies on that: Vue cannot redraw the
+  // lanes around a card SortableJS has moved, which a key that changes a filter would have it do.
+  const blockKey = (e) => {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  };
+  const unblockKeys = () => window.removeEventListener('keydown', blockKey, true);
+
   const onStart = (e) => {
     refused = false;
     dragging = true;
     hold();
+    window.addEventListener('keydown', blockKey, true);
     const code = e.item.dataset.code;
     isSelectionDrag = isSelected(code) && count.value > 1;
     // The dragged card keeps the look of the drop place, so only the others fade.
@@ -104,6 +114,7 @@ export const useLaneSortable = (list) => {
 
   const onEnd = (e) => {
     dragging = false;
+    unblockKeys();
     drag.end();
     drop(e).finally(release);
     spendClickGuard();
@@ -138,6 +149,7 @@ export const useLaneSortable = (list) => {
   const destroy = () => {
     if (dragging) {
       dragging = false;
+      unblockKeys();
       drag.end();
       release();
       spendClickGuard();

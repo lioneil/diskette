@@ -11,8 +11,9 @@ import { useShortcutTable } from '@/composables/useShortcutTable.js';
  * a listener on the window in the capture phase, so it runs before the drawer, the filter field and the board's other
  * Escape handlers; it leaves the key alone while a dialog, a menu or a popover is open, so Escape closes that first,
  * and in the ticket drawer and in a text field other than the filter field, which use the key themselves. The board
- * binds `onKeydown` on its lanes' container, and the Escape listener is added while the board is mounted. No key
- * changes the selection while a card is dragged, since the drop moves what was lifted.
+ * binds `onKeydown` on its lanes' container, and the Escape listener is added while the board is mounted. Escape also
+ * leaves the selection alone while a card is dragged, since the drop moves what was lifted, and when it repeats from a
+ * key held down, such as one held through a drop.
  *
  * @returns {{ onKeydown: (e: KeyboardEvent) => void }} The lanes' key handler.
  */
@@ -32,7 +33,6 @@ export const useBoardSelectionKeys = () => {
     if (!hit) return;
     const code = card.dataset.card;
     e.preventDefault();
-    if (isDragging.value) return;
     if (hit.action === 'toggle') return toggle(code);
     if (hit.action === 'group') return selectLane(/** @type {HTMLElement} */ (lane).dataset.column);
     const cards = [...lane.querySelectorAll('[data-card]')];
@@ -52,7 +52,9 @@ export const useBoardSelectionKeys = () => {
 
   // A menu, a dialog or a popover is closed by this Escape before the selection is, and a field keeps its own.
   const onEscape = (e) => {
-    if (e.key !== 'Escape' || e.isComposing || count.value === 0 || isBusy.value || isDragging.value) return;
+    if (e.key !== 'Escape' || e.repeat || e.isComposing || count.value === 0) return;
+    // This listener was added before a drag adds its own, so it still hears the key during one.
+    if (isBusy.value || isDragging.value) return;
     if (isAnyOpen.value || document.querySelector('[data-popover]') || isFieldKey(e.target)) return;
     e.preventDefault();
     e.stopPropagation();
