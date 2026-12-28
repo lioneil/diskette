@@ -97,11 +97,14 @@ func writeHistory(w io.Writer, entries []api.HistoryEntry) {
 	p := paintFor(w)
 	for _, e := range entries {
 		by := cmp.Or(e.By, "unknown")
-		when := p.paint(dim, e.At)
-		if e.Via != "" {
-			when += "  " + p.paint(dim, e.Via)
+		head := p.paint(bold, by)
+		// A ticket whose created time is missing has none to print, and the separator goes with it.
+		for _, part := range []string{e.At, e.Via} {
+			if part != "" {
+				head += "  " + p.paint(dim, part)
+			}
 		}
-		fmt.Fprintf(w, "\n%s  %s\n%s\n", p.paint(bold, by), when, strings.TrimSpace(e.Action+" "+e.Document))
+		fmt.Fprintf(w, "\n%s\n%s\n", head, strings.TrimSpace(e.Action+" "+e.Document))
 		for _, c := range e.Changes {
 			if c.Sections == nil {
 				fmt.Fprintf(w, "  %s: %s -> %s\n", c.Field, historyText(c.From), historyText(c.To))
