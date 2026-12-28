@@ -7,14 +7,14 @@ reporter: lioneil
 labels: [v1]
 points: 1
 created: 2026-12-28T22:08:16+08:00
-updated: 2026-12-28T22:08:22+08:00
+updated: 2026-12-28T22:32:14+08:00
 sprint: SPRINT-0013
 rank: 177984
 ---
 
 ### Summary
 
-Cut `v0.4.1`, a patch release with fixes in the ticket drawer: text in a description can be selected with a double-click, the editor keeps the cursor and the undo history, and Edit and Delete under a comment are icons.
+Cut `v0.4.1`, a patch release with fixes in the ticket drawer: text in a description can be selected with a double-click, the editor keeps the cursor and the undo history, Edit and Delete under a comment are icons, and a card's menu copies the ticket's code.
 
 ### Impact
 
@@ -23,7 +23,7 @@ Cut `v0.4.1`, a patch release with fixes in the ticket drawer: text in a descrip
 
 ### Approach
 
-1. Merge DEV-0295, DEV-0291, DEV-0296 and DEV-0300 first.
+1. Merge DEV-0295, DEV-0291, DEV-0296, DEV-0300 and DEV-0301 first.
 2. Start the full checks on `main`, then rehearse the release:
 
    ```
