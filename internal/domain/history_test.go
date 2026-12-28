@@ -428,3 +428,36 @@ func TestAFirstEntryHoldsNoValuesOfAnotherBranch(t *testing.T) {
 		t.Errorf("first title: %v", got)
 	}
 }
+
+func TestHistoryAnswersForEveryTicket(t *testing.T) {
+	s := recording(t, setup(t))
+	code := create(t, s, "A")
+	setPriority(t, s, code, "High")
+	editByHand(t, s, code, "One.", "Changed.")
+	s.Via = ""
+	if _, err := s.Refresh(); err != nil {
+		t.Fatal(err)
+	}
+	got, err := s.History(code)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got) != 3 || got[0].Action != "create" || len(got[0].Changes) != 0 || got[0].By != "ada" {
+		t.Fatalf("%+v", got)
+	}
+	if c := got[1].Changes; len(c) != 1 || c[0].Field != "priority" || c[0].From != "Medium" || c[0].To != "High" {
+		t.Errorf("edit: %+v", c)
+	}
+	if c := got[2].Changes; got[2].By != "" || got[2].Via != "" || len(c) != 1 || !slices.Equal(c[0].Sections, []string{"Goal"}) {
+		t.Errorf("hand edit: %+v", got[2])
+	}
+	// A ticket from before histories were kept still says when it was created, and by whom.
+	forget(t, s, code)
+	got, err = s.History(code)
+	if err != nil || len(got) != 1 || got[0].Action != "create" || got[0].Via != "" || got[0].By != "ada" || got[0].At != "2026-10-27T14:02:00.000+08:00" {
+		t.Errorf("no history files: %+v %v", got, err)
+	}
+	if _, err := s.History("ABC-0099"); err == nil {
+		t.Error("a code that does not exist has a history")
+	}
+}

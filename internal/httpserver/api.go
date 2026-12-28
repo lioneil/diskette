@@ -59,6 +59,12 @@ func (s *Server) ticket(w http.ResponseWriter, r *http.Request) {
 	s.read(w, func() (any, error) { return s.svc.Show(code) })
 }
 
+// history returns a ticket's history, as diskette show --history --json holds it.
+func (s *Server) history(w http.ResponseWriter, r *http.Request) {
+	code := r.PathValue("code")
+	s.read(w, func() (any, error) { return s.svc.History(code) })
+}
+
 // sprints lists the sprints, as diskette sprint list --json does.
 func (s *Server) sprints(w http.ResponseWriter, r *http.Request) {
 	s.read(w, func() (any, error) { return s.svc.Sprints() })

@@ -79,6 +79,7 @@ func New(svc *domain.Service, assets fs.FS) *Server {
 	s.mux.HandleFunc("GET /api/v1/tickets", s.tickets)
 	s.mux.HandleFunc("POST /api/v1/tickets", s.create)
 	s.mux.HandleFunc("GET /api/v1/tickets/{code}", s.ticket)
+	s.mux.HandleFunc("GET /api/v1/tickets/{code}/history", s.history)
 	s.mux.HandleFunc("PATCH /api/v1/tickets/{code}", s.edit)
 	s.mux.HandleFunc("DELETE /api/v1/tickets/{code}", s.remove)
 	s.mux.HandleFunc("POST /api/v1/tickets/{code}/move", s.move)

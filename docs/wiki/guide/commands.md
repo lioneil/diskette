@@ -580,6 +580,10 @@ Usage:
 Examples:
   diskette show DEV-0001
   diskette show DEV-0001 --json
+  diskette show DEV-0001 --history
+
+Flags:
+      --history   add the ticket's history, oldest first
 ```
 
 ## diskette sprint

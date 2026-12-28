@@ -76,7 +76,7 @@ An argument marked with `?` is optional. Codes look like `DEV-0001`, dates are `
 | Tool | Arguments | Returns |
 |---|---|---|
 | `ticket_search` | `query?` (string), `all?` (boolean) | the matching tickets without their bodies. `all` includes hidden columns |
-| `ticket_get` | `code` (string) | a ticket with its body, links, documents, comments and hash |
+| `ticket_get` | `code` (string), `history?` (boolean) | a ticket with its body, links, documents, comments and hash. `history` adds every edit and move with who made it, oldest first |
 | `doc_get` | `code` (string), `kind` (string) | one document with its hash |
 | `sprint_current` | none | the active sprint with its goal, points and tickets |
 | `sprint_list` | none | the sprints with their state, dates and points |

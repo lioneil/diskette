@@ -32,7 +32,7 @@ func New(svc *domain.Service, mu sync.Locker, version string, localFiles bool) *
 	h := &handlers{svc: svc, mu: mu, localFiles: localFiles}
 	read := &mcp.ToolAnnotations{ReadOnlyHint: true}
 	mcp.AddTool(s, &mcp.Tool{Name: "ticket_search", Description: "List the tickets matching a query, without their bodies.", Annotations: read}, h.ticketSearch)
-	mcp.AddTool(s, &mcp.Tool{Name: "ticket_get", Description: "Read a ticket with its body, links, documents and comments, and the hash ticket_update needs.", Annotations: read}, h.ticketGet)
+	mcp.AddTool(s, &mcp.Tool{Name: "ticket_get", Description: "Read a ticket with its body, links, documents and comments, and the hash ticket_update needs. Ask for its history with history.", Annotations: read}, h.ticketGet)
 	mcp.AddTool(s, &mcp.Tool{Name: "doc_get", Description: "Read one of a ticket's documents, such as its spec or plan, with the hash doc_write needs.", Annotations: read}, h.docGet)
 	mcp.AddTool(s, &mcp.Tool{Name: "sprint_current", Description: "Read the active sprint with its goal, points and tickets.", Annotations: read}, h.sprintCurrent)
 	mcp.AddTool(s, &mcp.Tool{Name: "sprint_list", Description: "List the sprints with their state, dates and points.", Annotations: read}, h.sprintList)
