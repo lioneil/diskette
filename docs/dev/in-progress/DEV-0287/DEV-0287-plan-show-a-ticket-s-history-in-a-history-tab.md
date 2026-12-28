@@ -98,23 +98,23 @@ func (s *Service) History(code string) ([]api.HistoryEntry, error)
 
 `omitempty` on an `any` leaves out only nil, so an empty string and an empty list are returned, as the spec's example shows.
 
-- [ ] **Step 1:** Add the types, `History` and its test.
-- [ ] **Step 2:** Add the CLI flag, the route, the MCP argument and the live update.
-- [ ] **Step 3:** Update the help text and the wiki pages, and commit.
+- [x] **Step 1:** Add the types, `History` and its test.
+- [x] **Step 2:** Add the CLI flag, the route, the MCP argument and the live update.
+- [x] **Step 3:** Update the help text and the wiki pages, and commit.
 
 ### Task 2: show it in the drawer
 
 **Kind:** peripheral
 **Breaking cases:** a very long title as the old and the new value at 390 px (targets a sideways scroll); an outline link to a comment's heading while History is chosen (targets a jump to a hidden panel); following a link to another ticket while the first history still loads (targets the wrong ticket's entries)
 
-- [ ] **Step 1:** Take the comments section out of `ItemDetail` into `TicketActivity`, with the tabs.
-- [ ] **Step 2:** Add the history's request, list, entry, change and value, and the states.
-- [ ] **Step 3:** Add the test of the words, and commit.
+- [x] **Step 1:** Take the comments section out of `ItemDetail` into `TicketActivity`, with the tabs.
+- [x] **Step 2:** Add the history's request, list, entry, change and value, and the states.
+- [x] **Step 3:** Add the test of the words, and commit.
 
 ### Testing
 
-- [ ] **Unit** · `History`, and the words of an entry.
-- [ ] **Feature** · `internal/mcpserver/server_test.go`: the tool's answer equals the CLI's.
+- [x] **Unit** · `History`, and the words of an entry.
+- [x] **Feature** · `internal/mcpserver/server_test.go`: the tool's answer equals the CLI's.
 - [ ] **Verification** · Spec VP-1 to VP-4.
 
 ##### Manual *(covers VP-1 to VP-4)*
@@ -123,4 +123,90 @@ The User Testing Guide's steps, and the checks of VP-3 and VP-4 with a script.
 
 ## User Testing Guide
 
-Written and rehearsed when the build is done, on a scratch project.
+*Rehearsed 2026-12-28: driven once, 3 steps corrected and re-driven.*
+
+*Needs you: nothing.*
+
+**Setup, already run.** The project is in `/tmp/claude-1000/s/804230398688/scratchpad/history-tab/project`, with the built binary beside it. To start over, stop the board and run:
+
+```
+/tmp/claude-1000/s/804230398688/scratchpad/history-tab/setup.sh
+```
+
+Every command below runs in a terminal that was prepared like this:
+
+```
+cd /tmp/claude-1000/s/804230398688/scratchpad/history-tab/project
+export XDG_CONFIG_HOME=/tmp/claude-1000/s/804230398688/scratchpad/history-tab/config
+```
+
+1. Start the board and leave it running. Stop it with Ctrl+C when you are done.
+
+   ```
+   ../diskette serve --port 7795
+   ```
+
+   Expected: it prints `serving Inkwell at http://localhost:7795` and keeps running.
+
+2. Open `http://127.0.0.1:7795/board/INK-0001`, scroll to the bottom of the ticket and click **History**.
+
+   Expected: the drawer showed **Comments 2** chosen before the click. Now **History 8** is chosen and lists eight entries, newest first:
+
+   ```
+   Unknown author edited the file by hand (pencil mark), Description: Notes
+   ada changed the title, CLI: Save orders to Let customers save an unfinished order
+   ada added a document, CLI: Spec
+   ada moved the ticket, CLI: Todo to In progress
+   ada moved the ticket, CLI: Backlog to Todo
+   claude changed 3 fields, MCP: Labels None to orders, web; Points None to 5; Due date None to Jan 15, 2027
+   ada changed the priority, Board: Medium to High
+   ada created the ticket, CLI
+   ```
+
+   Pointing at a time, such as "just now", shows the full date.
+
+3. Press Escape to close the ticket, then click the **INK-0002** card in the Backlog column and scroll to the bottom.
+
+   Expected: **History** is still chosen, with a count of 1: "ada created the ticket 3 months ago", and under it "Earlier changes were not recorded."
+
+4. Press Escape, click the **INK-0001** card and scroll to the History list. Then in a second prepared terminal run:
+
+   ```
+   ../diskette move INK-0001 review
+   ```
+
+   Expected: within two seconds, with no reload, **History 9** and a new first entry: "ada moved the ticket", CLI, Status In progress to Review.
+
+5. Edit the ticket's file by hand while the drawer stays open:
+
+   ```
+   printf '\nThe shop emails a reminder after a week.\n' >> docs/dev/review/INK-0001/INK-0001-ticket-save-orders.md
+   ```
+
+   Expected: within two seconds **History 10**, and the first entry is "Unknown author edited the file by hand", Description Notes.
+
+6. Make the history unreadable, then reload the page in the browser and click **History**.
+
+   ```
+   chmod 000 .diskette/history/INK-0001
+   ```
+
+   Expected: a red box with "The history could not be loaded.", a reason that ends in "permission denied", and a **Retry** button. The rest of the ticket shows as usual. Now run the command below and click **Retry**: the entries come back.
+
+   ```
+   chmod 755 .diskette/history/INK-0001
+   ```
+
+7. Click the **Comments** tab once, then use only the keyboard: press Right, Left, End and Home, then End, Tab and Shift+Tab, then Shift+Tab and Enter twice.
+
+   Expected: the arrows, Home and End choose a tab and the focus stays on the tabs. After End, Tab puts a focus ring around the history list and Shift+Tab goes back to **History**. The next Shift+Tab reaches the arrow before the tabs, and Enter collapses and expands the section.
+
+8. Ask for the same history in the terminal and from the API:
+
+   ```
+   ../diskette show INK-0001 --history
+   curl -s http://127.0.0.1:7795/api/v1/tickets/INK-0001/history
+   ../diskette show INK-0001
+   ```
+
+   Expected: the first prints the ten entries after the comments, oldest first. The second returns the same ten as a JSON array. The third prints no History.

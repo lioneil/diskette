@@ -94,4 +94,8 @@ The ticket drawer shows Comments and History as two tabs, and the CLI, the API a
 
 ## Amendments
 
-None yet.
+- 2026-12-28, implementation: the comment sorter stays beside the tabs while the section is collapsed, as it does today (AC-3). The mockup hides it.
+- 2026-12-28, implementation: a screen reader hears each entry's full date and time in place of the relative time, so that an entry reads as one sentence with its date, as the ticket's Feature checklist asks.
+- 2026-12-28, implementation: the History panel is a Tab stop, so the keyboard reaches and scrolls a list that holds no control. The collapse arrow is named "Comments and history".
+- 2026-12-28, implementation: Retry stays focusable while it works, and a load that succeeds while Retry has the focus moves the focus to the History panel.
+- 2026-12-28, implementation: a ticket whose history files all fail to read answers with the `create` entry of a ticket with none (AC-8, AC-17).
