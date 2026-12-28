@@ -115,7 +115,7 @@ func (s *Service) History(code string) ([]api.HistoryEntry, error)
 
 - [x] **Unit** · `History`.
 - [x] **Feature** · `internal/mcpserver/server_test.go`: the tool's answer equals the CLI's.
-- [ ] **Verification** · Spec VP-1 to VP-4.
+- [x] **Verification** · Spec VP-1 to VP-4. Checked in Chrome and with the real binary on 2026-12-28, by the build, the review and a second drive of the guide after the fixes.
 
 ##### Manual *(covers VP-1 to VP-4)*
 
@@ -123,7 +123,7 @@ The User Testing Guide's steps, and the checks of VP-3 and VP-4 with a script.
 
 ## User Testing Guide
 
-*Rehearsed 2026-12-28: driven once, 3 steps corrected and re-driven.*
+*Rehearsed 2026-12-28: driven once, 3 steps corrected and re-driven. Driven again in full after the review's fixes, with no step to correct.*
 
 *Needs you: nothing.*
 
