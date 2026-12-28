@@ -23,7 +23,7 @@ Cut `v0.4.1`, a patch release with fixes in the ticket drawer: text in a descrip
 
 ### Approach
 
-1. Merge DEV-0295, DEV-0291 and DEV-0296 first.
+1. Merge DEV-0295, DEV-0291, DEV-0296 and DEV-0300 first.
 2. Start the full checks on `main`, then rehearse the release:
 
    ```

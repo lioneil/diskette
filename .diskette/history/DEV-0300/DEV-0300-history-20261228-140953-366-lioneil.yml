@@ -1,0 +1,15 @@
+at: 2026-12-28T22:09:53.366+08:00
+by: lioneil
+via: cli
+action: create
+state:
+  column: backlog
+  title: Show the commit in a dev build's version
+  type: task
+  priority: Medium
+  assignee: lioneil
+  reporter: lioneil
+  labels: [cli]
+  points: 1
+  sprint: SPRINT-0013
+  body: {Approach: 2dfb4d2e, Done when: 8116b5d5, Impact: 106cc610, Summary: 8b0fc8e8}

@@ -1,0 +1,14 @@
+at: 2026-12-28T22:00:52.031+08:00
+by: lioneil
+action: create
+state:
+  column: backlog
+  title: Double-click on a description opens the editor
+  type: bug
+  priority: Medium
+  assignee: lioneil
+  reporter: lioneil
+  labels: [web]
+  points: 3
+  sprint: SPRINT-0013
+  body: {Additional information: 2806c301, Current result: 9b21313c, Description: 8379b666, Expected result: 545bae1c, Steps to reproduce: b9347cd3}

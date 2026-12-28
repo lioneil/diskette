@@ -43,6 +43,7 @@ DEV-0288 is the release, published on 2026-12-28.
 - DEV-0295: select text in a description with a double-click, and open its editor with a button
 - DEV-0291: keep the cursor after a refused save, and the undo history across the editor's tabs
 - DEV-0296: Edit and Delete under a comment as icons
+- DEV-0300: the commit and date in the version of a dev build
 
 DEV-0298 is the release.
 
