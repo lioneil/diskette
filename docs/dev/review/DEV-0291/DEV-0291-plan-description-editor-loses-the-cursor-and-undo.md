@@ -9,6 +9,7 @@
 - Modify: `web/src/composables/useBodyEditor.js`: `save`, `keep` and `reload`.
   - **Reuse:** mirrors `send` in `web/src/composables/useCommentEditor.js`, which returns the cursor after a refusal. The two editors differ in what they do around the request (a failure banner, an `isSending` state), so no shared helper is made.
 - Modify: `web/src/composables/useMarkdownEditor.js`: `fillVisual`, `fill`, `mountEditor` and `setTab`. The comment editor uses the same file and gets the fix too.
+- Modify: `web/src/composables/useEditorKit.js`: a new `endStep`, which ends the editor's step of the undo history as `endImageStep` in the same file does. It is there because only this file loads TipTap.
 - Modify: `.gitattributes`: `docs/dev/` and `.diskette/history/` start collapsed in a pull request, at the user's request on 2026-12-29.
 - **Tests:** none, under Testing effort. Neither fault has come back after a fix.
 - **Layers:** the web board only.
@@ -34,7 +35,9 @@ The history then holds steps for text that no longer exists, and drops them. Thi
 ## Fix
 
 - [x] `save` and `keep` go through one `send`, which closes after a save and otherwise puts the cursor back where it was. `reload` puts it back after it fills the text.
-- [x] `fillVisual` takes whether the change can be undone. A tab switch passes true, and `fill`, which loads the version on disk, passes false as before.
+- [x] `fillVisual` replaces the text on a tab switch as an undo step of its own, so a letter typed right after the switch is not undone with it.
+- [x] `fill`, which Reload uses, makes a new editor with an empty undo history. Otherwise Undo would bring back the text that Reload replaced, and a Save would then overwrite the version on disk with no notice.
+- [x] When a refusal arrives late, a field that took the focus while the save ran keeps it.
 - [x] A switch back with no change on the Markdown tab leaves the Visual tab's text and its history alone.
 - [x] An edit that opens on the Markdown tab creates the Visual tab with the text the edit started with, then applies the change as a step, so Undo works there too.
 
@@ -42,11 +45,12 @@ The history then holds steps for text that no longer exists, and drops them. Thi
 
 - [x] **Reproduced** on the build before the fix, 2026-12-29, in Chrome: after a refused save the focus is on the page, and `m` opens the Move menu. After a switch with a change, Ctrl+Z changes nothing.
 - [x] **Re-tested** on the fixed build: the focus is in the text and `m` is typed there, after Save with the mouse and after Keep mine and Reload with the keyboard. Undo goes `Alpha start. typed source`, `Alpha start. typed`, `Alpha start.`, and Redo goes back. The same holds in a comment and in an edit that opens on the Markdown tab.
-- [x] Happy path: a switch with no change keeps the undo steps. At the start text, Escape closes without asking.
+- [x] Happy path: a switch with no change keeps the undo steps. At the start text, Escape closes without asking, except for a text that the Visual tab rewrites (such as a list written with `*`), which still counts as changed.
+- [x] **Review fixes re-tested** in Chrome, 2026-12-29, against the build before them: Undo after a switch and a Reload stays at the version on disk, a letter typed right after a switch is a step of its own, and a late refusal leaves the focus where the user moved it.
 
 ## User Testing Guide
 
-*Not rehearsed yet.*
+*Rehearsed 2026-12-29: driven once, 3 steps corrected and re-driven.*
 *Needs you: starting the server in Setup step 2.*
 
 ### Setup
@@ -69,13 +73,13 @@ The history then holds steps for text that no longer exists, and drops them. Thi
    XDG_CONFIG_HOME=/tmp/claude-1000/s/804230398688/scratchpad/editor-undo/guide/config ../../diskette-after edit INK-0001 --body "Changed on disk."
    ```
 
-3. Press Save with the mouse. Expect the notice "INK-0001 changed since you started editing", with the cursor still in the text.
+3. The notice "INK-0001 changed on disk" is already showing; leave it, and press Save with the mouse. Expect the notice "INK-0001 changed since you started editing", with the cursor still in the text.
 4. Press `m`. Expect the letter in the text, and no Move menu.
 5. Open http://127.0.0.1:7798/board/INK-0002, and confirm that the unsaved text can go. Press the pencil and type a word on the Visual tab.
-6. Switch to the Markdown tab, type another word, and switch back to the Visual tab.
+6. Switch to the Markdown tab (the `</>` icon at the right of the toolbar), type another word, and switch back to the Visual tab (the book icon beside it).
 7. Press Ctrl+Z until nothing changes. Expect the second word to go first, then the first, down to "Alpha start."
 8. Press Ctrl+Shift+Z twice. Expect both words back.
-9. Open http://127.0.0.1:7798/board/INK-0003 and repeat steps 6 and 7 on its comment, after pressing Edit under it. Expect the same, down to "Comment start."
+9. Open http://127.0.0.1:7798/board/INK-0003 and confirm again that the unsaved text can go. Press Edit under the comment, type a word on the Visual tab, type another on the Markdown tab, and switch back to the Visual tab. Press Ctrl+Z until nothing changes. Expect the second word to go first, then the first, down to "Comment start."
 
 ### Cleanup
 
