@@ -8,8 +8,9 @@ labels: [web]
 points: 3
 sprint: SPRINT-0013
 created: 2026-12-28T22:00:52+08:00
-updated: 2026-12-28T22:44:41+08:00
+updated: 2026-12-29T00:20:47+08:00
 rank: 176640
+resolved: 2026-12-29T00:20:47+08:00
 ---
 
 ### Description
