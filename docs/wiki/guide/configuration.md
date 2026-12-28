@@ -14,6 +14,7 @@ A project is configured in `.diskette/config.yml`, which the team shares through
 | `team.yml` | the people and agents, see [Teams](teams.md) | yes |
 | `sequence` | the last number of each key | yes |
 | `templates/` | your own ticket and document templates, if you add any | yes |
+| `history/` | the [history](ticket-files.md#history) of each ticket | yes |
 | `local.yml` | the handle of this clone | no |
 | `state.sqlite` | a local index of the tickets | no |
 | `lock` | a lock that stops two writes at once | no |

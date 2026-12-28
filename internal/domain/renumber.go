@@ -1,6 +1,7 @@
 package domain
 
 import (
+	"errors"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -37,12 +38,13 @@ func (s *Service) Renumber(ref string) (Renumbered, error) {
 		return Renumbered{}, err
 	}
 	var out Renumbered
-	err = s.mutate(func() error {
+	by := s.acting()
+	err = s.mutateAs(&by, func() error {
 		path, err := s.ticketFile(ref)
 		if err != nil {
 			return err
 		}
-		out, err = s.renumber(path, pre)
+		out, err = s.renumber(path, pre, &by)
 		return err
 	})
 	if err != nil {
@@ -88,7 +90,7 @@ func (s *Service) keyOf(code string) string {
 // and every file in it named after the old code take the new code. Sharing it, the ticket file and the documents with
 // its subject move to a new folder and everything else stays. The old code is replaced in the moved Markdown files
 // and links to the moved files are rewritten. The caller holds the lock and has refreshed the index.
-func (s *Service) renumber(path string, pre *reservation) (Renumbered, error) {
+func (s *Service) renumber(path string, pre *reservation, by *actor) (Renumbered, error) {
 	folder := filepath.Dir(path)
 	old := filepath.Base(folder)
 	out := Renumbered{Old: old}
@@ -102,12 +104,32 @@ func (s *Service) renumber(path string, pre *reservation) (Renumbered, error) {
 			shared++
 		}
 	}
+	// A history that cannot be written is refused before the ticket is renamed away from it.
+	if _, err := store.WritableHistory(s.cfg.StateDir(), old); err != nil {
+		return out, err
+	}
+	// A ticket with the old code in another folder or column shares the history of that code.
+	holders, err := store.CodeFiles(s.cfg.TicketsDir(), s.cfg.Workflow.Columns, old)
+	if err != nil {
+		return out, err
+	}
+	var staying []string
+	for _, other := range holders {
+		if d, err := store.Read(other); err == nil && other != path {
+			staying = append(staying, d.Get("title"))
+		}
+	}
 	code, warning, err := s.freeCode(s.keyOf(old), pre)
 	if err != nil {
 		return out, err
 	}
 	out.Ticket.Code = code
 	out.Ticket.Warning = warning
+	var before map[string]any
+	title := ""
+	if t, err := store.LoadTicket(path); err == nil {
+		before, title = recorded(t.API(s.cfg.Dir), t.Doc.GetLinks()), t.Doc.Get("title")
+	}
 	target := filepath.Join(filepath.Dir(folder), code)
 	moves := mdlink.Moves{}
 	if shared == 1 {
@@ -127,19 +149,29 @@ func (s *Service) renumber(path string, pre *reservation) (Renumbered, error) {
 	} else {
 		err = s.split(path, target, moves, &out)
 	}
+	if err == nil {
+		if len(holders) > 1 {
+			by.shared[old] = true
+			err = takeCreate(s.cfg.StateDir(), old, code, title, staying)
+		} else {
+			err = store.RenameHistory(s.cfg.StateDir(), old, code)
+		}
+	}
 	if err != nil {
 		return out, err
 	}
 	if err := replaceCode(target, old, code); err != nil {
 		return out, err
 	}
+	by.renumbered[code] = renumbering{old, before}
 	s.rewriteLinks(moves)
 	out.Mentions, err = s.mentions(old, target, folder)
 	return out, err
 }
 
-// freeCode mints codes of key until one has no folder in any column, since a folder the index does not know, such as
-// one holding no ticket file, would otherwise be reused. It returns the warning of the last mint.
+// freeCode mints codes of key until one has no folder in any column and no history, since a folder the index does not
+// know, such as one holding no ticket file, would otherwise be reused, and so would the history of a deleted ticket. It
+// returns the warning of the last mint.
 func (s *Service) freeCode(key string, pre *reservation) (string, string, error) {
 	folders, err := store.TicketFolders(s.cfg.TicketsDir(), s.cfg.Workflow.Columns)
 	if err != nil {
@@ -150,8 +182,13 @@ func (s *Service) freeCode(key string, pre *reservation) (string, string, error)
 		if err != nil {
 			return "", "", err
 		}
-		if !slices.ContainsFunc(folders, func(f string) bool { return filepath.Base(f) == code }) {
+		if slices.ContainsFunc(folders, func(f string) bool { return filepath.Base(f) == code }) {
+			continue
+		}
+		if _, err := os.Lstat(store.HistoryDir(s.cfg.StateDir(), code)); errors.Is(err, fs.ErrNotExist) {
 			return code, warning, nil
+		} else if err != nil {
+			return "", "", err
 		}
 	}
 }

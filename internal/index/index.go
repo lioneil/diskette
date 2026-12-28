@@ -3,6 +3,7 @@ package index
 
 import (
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
@@ -22,7 +23,7 @@ import (
 	"github.com/lioneil/diskette/internal/store"
 )
 
-const schemaVersion = "7"
+const schemaVersion = "8"
 
 const schema = `
 CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
@@ -54,6 +55,7 @@ CREATE TABLE links (code TEXT NOT NULL, kind TEXT NOT NULL, target TEXT NOT NULL
 CREATE INDEX links_code ON links (code);
 CREATE INDEX links_target ON links (target);
 CREATE VIRTUAL TABLE tickets_fts USING fts5 (code UNINDEXED, title, body);
+CREATE TABLE pending (code TEXT PRIMARY KEY, before TEXT, created INTEGER NOT NULL DEFAULT 0);
 `
 
 const ticketColumns = `code, column_name, path, hash, title, type, priority, assignee, reporter, points, due, parent, sprint, plan_rank, created, updated, resolved, body`
@@ -324,6 +326,9 @@ func (ix *Index) refresh() (Changes, error) {
 			ch.Warnings = append(ch.Warnings, "skipped "+err.Error())
 			continue
 		}
+		if err := notePending(tx, code); err != nil {
+			return ch, err
+		}
 		if err := upsert(tx, ticket.API(ix.cfg.Dir), ticket.Doc.GetLinks(), state); err != nil {
 			return ch, err
 		}
@@ -338,6 +343,10 @@ func (ix *Index) refresh() (Changes, error) {
 	}
 	for code := range known {
 		if _, ok := found[code]; !ok {
+			// A ticket a move is renaming can be missed once, so its values are kept until the table is drained.
+			if err := notePending(tx, code); err != nil {
+				return ch, err
+			}
 			if err := remove(tx, code); err != nil {
 				return ch, err
 			}
@@ -400,7 +409,126 @@ func remove(tx *sql.Tx, code string) error {
 	return nil
 }
 
-// Reset empties the index tables, so the next refresh reads every ticket file again.
+// Snapshot is a ticket as the index held it: its fields, column, body and links.
+type Snapshot struct {
+	Ticket api.Ticket          `json:"ticket"`
+	Links  map[string][]string `json:"links"`
+}
+
+// Pending is a ticket whose file changed since its history was last brought up to date. Before is what the index held
+// then, and nil for a ticket that was new to the index. Created marks a new ticket whose history could not be started.
+type Pending struct {
+	Code    string
+	Before  *Snapshot
+	Created bool
+}
+
+// notePending records code as pending with the values its row holds now, none when it has no row. A code that is
+// pending already keeps its older values.
+func notePending(tx *sql.Tx, code string) error {
+	var waiting int
+	if err := tx.QueryRow(`SELECT count(*) FROM pending WHERE code = ?`, code).Scan(&waiting); err != nil || waiting > 0 {
+		return err
+	}
+	before, err := snapshot(tx, code)
+	if err != nil {
+		return err
+	}
+	var data any
+	if before != nil {
+		encoded, err := json.Marshal(before)
+		if err != nil {
+			return err
+		}
+		data = string(encoded)
+	}
+	_, err = tx.Exec(`INSERT INTO pending (code, before) VALUES (?, ?)`, code, data)
+	return err
+}
+
+// snapshot reads code's row with its labels and links, and returns nil when there is no row.
+func snapshot(tx *sql.Tx, code string) (*Snapshot, error) {
+	s := &Snapshot{Links: map[string][]string{}}
+	t := &s.Ticket
+	err := tx.QueryRow(`SELECT code, column_name, title, type, priority, assignee, reporter, points, due, parent, sprint, created, body FROM tickets WHERE code = ?`, code).
+		Scan(&t.Code, &t.Column, &t.Title, &t.Type, &t.Priority, &t.Assignee, &t.Reporter, &t.Points, &t.Due, &t.Parent, &t.Sprint, &t.Created, &t.Body)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	rows, err := tx.Query(`SELECT '', label FROM labels WHERE code = ? UNION ALL SELECT kind, target FROM links WHERE code = ?`, code, code)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var kind, value string
+		if err := rows.Scan(&kind, &value); err != nil {
+			return nil, err
+		}
+		if kind == "" {
+			t.Labels = append(t.Labels, value)
+		} else {
+			s.Links[kind] = append(s.Links[kind], value)
+		}
+	}
+	return s, rows.Err()
+}
+
+// Pending lists the pending tickets in code order.
+func (ix *Index) Pending() ([]Pending, error) {
+	rows, err := ix.db.Query(`SELECT code, before, created FROM pending`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []Pending
+	for rows.Next() {
+		var p Pending
+		var before sql.NullString
+		if err := rows.Scan(&p.Code, &before, &p.Created); err != nil {
+			return nil, err
+		}
+		if before.Valid {
+			if err := json.Unmarshal([]byte(before.String), &p.Before); err != nil {
+				return nil, err
+			}
+		}
+		out = append(out, p)
+	}
+	sort.Slice(out, func(i, j int) bool { return store.CodeLess(out[i].Code, out[j].Code) })
+	return out, rows.Err()
+}
+
+// MarkCreated keeps code pending as a new ticket whose history is still to be started.
+func (ix *Index) MarkCreated(code string) error {
+	_, err := ix.db.Exec(`INSERT INTO pending (code, created) VALUES (?, 1) ON CONFLICT (code) DO UPDATE SET created = 1`, code)
+	return err
+}
+
+// ClearPending drops the pending row of each code in read while the index holds the file hash given for it, an empty one
+// for a ticket the index does not hold. A ticket whose file is no longer the one that was read keeps its row.
+func (ix *Index) ClearPending(read map[string]string) error {
+	if len(read) == 0 {
+		return nil
+	}
+	tx, err := ix.db.Begin()
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	for code, hash := range read {
+		if _, err := tx.Exec(`DELETE FROM pending WHERE code = ? AND coalesce((SELECT hash FROM tickets WHERE code = ?), '') = ?`, code, code, hash); err != nil {
+			return err
+		}
+	}
+	return tx.Commit()
+}
+
+// Reset empties the index tables, so the next refresh reads every ticket file again. The pending tickets stay, so a
+// change that is not in a history yet is not forgotten.
 func (ix *Index) Reset() error {
 	tx, err := ix.db.Begin()
 	if err != nil {

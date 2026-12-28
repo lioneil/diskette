@@ -26,7 +26,8 @@ var docKindPattern = regexp.MustCompile(`^[a-z][a-z0-9]*$`)
 func (s *Service) Doc(code, kind string) (api.DocFile, bool, error) {
 	var out api.DocFile
 	created := false
-	err := s.mutate(func() error {
+	by := s.acting()
+	err := s.mutateAs(&by, func() error {
 		t, existing, path, err := s.docSlot(code, kind)
 		if err != nil {
 			return err
@@ -47,6 +48,7 @@ func (s *Service) Doc(code, kind string) (api.DocFile, bool, error) {
 			return err
 		}
 		out, created = api.DocFile{Kind: kind, Path: s.rel(path)}, true
+		by.documents = append(by.documents, addedDoc{code, kind})
 		return nil
 	})
 	return out, created, err
@@ -129,7 +131,8 @@ func (s *Service) ReadDoc(code, kind string) (api.DocContent, error) {
 // overwritten; a new document is written only when no hash is sent.
 func (s *Service) WriteDoc(code, kind, content, expectedHash string) (api.DocContent, error) {
 	var out api.DocContent
-	err := s.mutate(func() error {
+	by := s.acting()
+	err := s.mutateAs(&by, func() error {
 		_, existing, path, err := s.docSlot(code, kind)
 		if err != nil {
 			return err
@@ -148,6 +151,9 @@ func (s *Service) WriteDoc(code, kind, content, expectedHash string) (api.DocCon
 			return err
 		}
 		out = api.DocContent{Kind: kind, Path: s.rel(path), Hash: hash, Content: string(data)}
+		if existing == nil {
+			by.documents = append(by.documents, addedDoc{code, kind})
+		}
 		return nil
 	})
 	return out, err

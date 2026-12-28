@@ -106,7 +106,7 @@ Vitest is added to `web/` for two pure modules: the position a drop sends under 
 
 - Writing, replying to, editing and deleting comments: [DEV-0035](../DEV-0035/DEV-0035-ticket-write-reply-to-edit-and-delete-comments-from-the-web-board.md). Comments stay read-only on the board.
 - Editing a document's content in the browser.
-- A ticket's change history: [DEV-0034](../../backlog/DEV-0034/DEV-0034-ticket-record-each-ticket-s-history-and-show-it-in-a-history-tab.md).
+- A ticket's change history: [DEV-0034](../../review/DEV-0034/DEV-0034-ticket-record-each-ticket-s-history-and-show-it-in-a-history-tab.md).
 - Sprint planning, starting or completing a sprint from the browser: [DEV-0017](../../in-progress/DEV-0017/DEV-0017-ticket-web-board-planning-backlog-sprint-planning-burndown-velocity.md).
 - A login or per-person identity in the browser.
 

@@ -73,6 +73,62 @@ func Title(text string) string {
 	return ""
 }
 
+// Section is the text under a heading, from the heading's line to the next heading. Name is the heading's text, empty
+// for the text before the first heading.
+type Section struct{ Name, Text string }
+
+// Sections cuts text before each heading of level 1 to 3 written with #, outside code and HTML comments. A section
+// with no text before the first heading is left out.
+func Sections(text string) []Section {
+	code := codeRanges(text)
+	var out []Section
+	name, from, at := "", 0, 0
+	cut := func(to int) {
+		if from > 0 || strings.TrimSpace(text[from:to]) != "" {
+			out = append(out, Section{name, text[from:to]})
+		}
+	}
+	for _, line := range strings.SplitAfter(text, "\n") {
+		start := at
+		at += len(line)
+		heading := strings.TrimLeft(line, " ")
+		level := len(heading) - len(strings.TrimLeft(heading, "#"))
+		if len(line)-len(heading) > 3 || level < 1 || level > 3 || inside(code, start) {
+			continue
+		}
+		rest := strings.TrimRight(heading[level:], " \t\n")
+		if rest != "" && rest[0] != ' ' && rest[0] != '\t' {
+			continue
+		}
+		cut(start)
+		// A run of # closes the heading only after a space.
+		if open := strings.TrimRight(rest, "#"); strings.HasSuffix(open, " ") || strings.HasSuffix(open, "\t") {
+			rest = open
+		}
+		name, from = strings.TrimSpace(rest), start
+	}
+	cut(len(text))
+	return out
+}
+
+// Conflicted reports whether text holds the markers git writes around a merge conflict, outside code.
+func Conflicted(text string) bool {
+	code := codeRanges(text)
+	open, at := false, 0
+	for _, line := range strings.SplitAfter(text, "\n") {
+		start := at
+		at += len(line)
+		switch {
+		case inside(code, start):
+		case strings.HasPrefix(line, "<<<<<<< "):
+			open = true
+		case open && strings.HasPrefix(line, ">>>>>>> "):
+			return true
+		}
+	}
+	return false
+}
+
 // Find lists the link targets in text, in order, leaving out fenced code blocks and inline code spans.
 func Find(text string) []Link {
 	code := codeRanges(text)

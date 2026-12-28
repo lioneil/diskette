@@ -4,7 +4,7 @@ publish: true
 
 # Ticket files
 
-Diskette stores every ticket, comment and document as a markdown file in your repository. This page describes the layout, the front matter and what happens when you change the files.
+Diskette stores every ticket, comment and document as a markdown file in your repository, and the history of each ticket as YAML files. This page describes the layout, the front matter and what happens when you change the files.
 
 ## Folder layout
 
@@ -27,6 +27,15 @@ docs/dev/
     SPRINT-0001-login-week.md
 ```
 
+The history of the tickets is outside the tickets folder, with one folder for each code:
+
+```
+.diskette/
+  history/
+    DEV-0001/
+      DEV-0001-history-20261225-053923-120-sam.yml
+```
+
 The name of the ticket folder is the code, and the name of its parent folder is the column. Neither value is repeated in the front matter.
 
 ## File names
@@ -37,6 +46,7 @@ The name of the ticket folder is the code, and the name of its parent folder is 
 | Document | `<code>-<kind>-<slug>.md` |
 | Comment | `comments/<code>-comment-<date>-<time>-<handle>.md` |
 | Image | `images/<name>.<extension>` |
+| History entry | `.diskette/history/<code>/<code>-history-<date>-<time>-<milliseconds>-<handle>.yml` |
 
 The slug is the title in lowercase, with each run of characters other than `a` to `z` and `0` to `9` turned into a hyphen. It is at most 60 characters, and a title with no usable character gives `untitled`. The file keeps its name when you change the title.
 
@@ -175,6 +185,45 @@ A kind is one lowercase word of letters and digits, other than `ticket` and `com
 
 The kinds listed in `local_kinds` stay on your computer. `progress` is the default one. Its documents go in a `progress/` folder inside the ticket folder, and `docs/dev/.gitignore` keeps that folder out of git. The `artifacts/` and `sdd/` folders of a ticket are ignored too.
 
+## History
+
+Every change of a ticket adds a file to `.diskette/history/<code>/`. The files are part of your repository, so commit them with the ticket. A new one is untracked, so add it with `git add`: `git commit -a` leaves it out, and a stash needs `-u` to take it along.
+
+Each change is its own file, so two branches that change the same ticket merge without a conflict in the history. The files stay in place when a ticket moves, so this also holds when one branch moves the ticket. The date and time in the file name are in UTC, and the handle is `unknown` when the author is not known.
+
+The history is only as safe as the `.diskette/` folder. You lose it if you delete the folder or have git ignore it. A ticket folder that you copy to another place leaves its history behind. `diskette delete --hard` removes the history with the ticket. If you delete a ticket folder yourself, its history stays, and Diskette does not give that code to a new ticket.
+
+An entry looks like this:
+
+```yaml
+at: 2026-12-28T09:14:02.511+08:00
+by: sam
+via: web
+action: move
+changes:
+  column: {from: backlog, to: in-progress}
+```
+
+| Key | Meaning |
+|---|---|
+| `at` | when the change was recorded, in RFC 3339 with milliseconds. An entry is dated just after the latest one when a clock was ahead, so its time can be later than the real one |
+| `by` | the handle that made the change, left out when it is not known |
+| `via` | `cli`, `web` or `mcp`, left out for a change made outside Diskette |
+| `action` | `create`, `edit`, `move`, `renumber` or `document`. It is `move` when only the column changed |
+| `state` | in a `create` entry, the values of the ticket |
+| `changes` | the fields that changed, each with its `from` and `to` value |
+| `document` | in a `document` entry, the kind of the new document |
+
+The recorded fields are `column`, `title`, `type`, `priority`, `assignee`, `reporter`, `labels`, `points`, `due`, `parent`, `sprint`, `blocks`, `relates`, `duplicates` and `body`. For `body`, an entry names each section that changed with a short fingerprint of its text, or an empty string when the section is gone. A section starts at a heading of level 1 to 3. The text itself stays in git. A `renumber` entry also has `code`, with the old and the new code. Comments, images, `rank`, `updated` and `resolved` are not recorded, and neither is a link whose folder path changed because its target moved.
+
+Replaying the entries gives the values the ticket should have. When a ticket file differs from them, the next command or the running board records the difference with no `by` and no `via`. Switching branches and pulling bring the ticket and its history together, so they record nothing.
+
+A ticket with no history gets one at its next change. The first entry is dated with the time the ticket was created, names its reporter and holds the values from before the change. For a hand edit, those are the values of the copy git has in its index, or the last ones Diskette read when git has no copy. A hand edit that is staged or committed before the next command, or before the running board sees it, is therefore not recorded for such a ticket.
+
+Diskette records nothing for a ticket file that is in a merge conflict or whose front matter cannot be read in full, and a command that leaves such a ticket unrecorded warns. It also records nothing while two ticket files share a code. While git holds `index.lock`, the running board, the commands that only read and `diskette reindex` wait to record what they find. A command that changes tickets, `diskette doctor --fix` included, records it at once.
+
+A history file that cannot be read is skipped with a warning. Only a regular file of at most 1 MiB is read, and nothing is written when `.diskette/history` or the folder of a code in it is a symbolic link.
+
 ## Columns
 
 The default columns are `backlog`, `todo`, `in-progress`, `review`, `done` and `archived`. You can change them in [`config.yml`](configuration.md). A ticket can move from any column to any other:
@@ -215,7 +264,7 @@ The column is hidden, so `diskette list` leaves it out. To include it:
 diskette list --all
 ```
 
-To remove the folder from disk, add `--hard`. Diskette asks for confirmation first, and refuses while other tickets name this one as their parent:
+To remove the folder and the history of the ticket from disk, add `--hard`. Diskette asks for confirmation first, and refuses while other tickets name this one as their parent:
 
 ```bash
 diskette delete DEV-0002 --hard

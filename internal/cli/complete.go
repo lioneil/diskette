@@ -148,7 +148,7 @@ func indexed(s *domain.Service) ([]api.Ticket, error) {
 	if err != nil || len(all) > 0 {
 		return all, err
 	}
-	if _, err := s.Refresh(); err != nil {
+	if _, err := s.RefreshIndex(); err != nil {
 		return nil, err
 	}
 	return s.List(index.Query{All: true})

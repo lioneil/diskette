@@ -181,7 +181,7 @@ func (a *app) service() (*domain.Service, error) {
 	if err != nil {
 		return nil, err
 	}
-	s.Warn = a.warn
+	s.Via, s.Warn = "cli", a.warn
 	return s, nil
 }
 

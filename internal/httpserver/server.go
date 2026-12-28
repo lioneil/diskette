@@ -70,6 +70,7 @@ func (s *Server) SetNewerVersion(newer func() string) { s.newerVersion = newer }
 
 // New builds the server for svc, serving the SPA from assets.
 func New(svc *domain.Service, assets fs.FS) *Server {
+	svc.Via = "web"
 	s := &Server{svc: svc, assets: assets, mux: http.NewServeMux(), subs: map[chan api.Event]bool{}, agents: map[string]*mcp.Server{}}
 	// ticket_attach takes an image in base64, and one of the largest size is past the SDK's limit of 4 MiB.
 	s.mcpHandler = mcp.NewStreamableHTTPHandler(agentFor, &mcp.StreamableHTTPOptions{Stateless: true, JSONResponse: true, MaxRequestBodyBytes: 14 << 20})

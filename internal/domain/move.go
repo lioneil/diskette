@@ -476,6 +476,23 @@ func (s *Service) Remove(code string) error {
 		if n > 1 {
 			return fail.New(fail.Validation, fmt.Sprintf("%s has %d tickets: move them to another epic first", code, n), "")
 		}
-		return os.RemoveAll(filepath.Dir(filepath.Join(s.cfg.Dir, filepath.FromSlash(t.Path))))
+		folder := filepath.Dir(s.abs(t.Path))
+		// Checked before anything is removed, so a history that is refused leaves the ticket whole.
+		history, err := store.WritableHistory(s.cfg.StateDir(), code)
+		if err != nil {
+			return err
+		}
+		files, err := store.CodeFiles(s.cfg.TicketsDir(), s.cfg.Workflow.Columns, code)
+		if err != nil {
+			return err
+		}
+		if err := os.RemoveAll(folder); err != nil {
+			return err
+		}
+		// A ticket with the same code in another column shares the history, so it keeps it.
+		if slices.ContainsFunc(files, func(f string) bool { return filepath.Dir(f) != folder }) {
+			return nil
+		}
+		return os.RemoveAll(history)
 	})
 }

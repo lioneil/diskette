@@ -14,7 +14,7 @@ func (a *app) deleteCmd() *cobra.Command {
 	var hard, yes bool
 	c := &cobra.Command{
 		Use:     "delete CODE",
-		Short:   "Archive a ticket, or remove its folder with --hard",
+		Short:   "Archive a ticket, or remove its folder and history with --hard",
 		Example: examples("diskette delete DEV-0001", "diskette delete DEV-0001 --hard"),
 		Args:    args(1, "delete CODE [--hard [--yes]]"),
 
@@ -45,7 +45,7 @@ func (a *app) deleteCmd() *cobra.Command {
 				if a.json {
 					return fail.New(fail.Validation, "delete --hard with --json needs --yes", "")
 				}
-				fmt.Fprintf(a.stdout, "%s %s ", p.paint(green, "Delete "+code+" and its folder?"), p.paint(yellow, "[y/N]"))
+				fmt.Fprintf(a.stdout, "%s %s ", p.paint(green, "Delete "+code+", its folder and its history?"), p.paint(yellow, "[y/N]"))
 				line, _ := bufio.NewReader(a.stdin).ReadString('\n')
 				// The question is not a block, so the next block needs a blank line above it.
 				a.badged = false
@@ -64,7 +64,7 @@ func (a *app) deleteCmd() *cobra.Command {
 			return nil
 		},
 	}
-	c.Flags().BoolVar(&hard, "hard", false, "remove the ticket folder instead of archiving")
+	c.Flags().BoolVar(&hard, "hard", false, "remove the ticket folder and its history instead of archiving")
 	c.Flags().BoolVar(&yes, "yes", false, "skip the confirmation")
 	return c
 }

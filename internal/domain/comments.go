@@ -33,7 +33,8 @@ func (s *Service) Comment(code, text string) (api.Comment, error) {
 	// Me runs git twice when local.yml names no handle, which is slow on Windows, so it runs before the lock that
 	// every other writer waits on.
 	me, meErr := s.Me()
-	err := s.mutate(func() error {
+	by := s.actorOf(me, meErr)
+	err := s.mutateAs(&by, func() error {
 		t, err := s.Get(code)
 		if err != nil {
 			return err
@@ -81,7 +82,8 @@ func (s *Service) EditComment(code, id string, in CommentEdit) (api.Comment, err
 	var out api.Comment
 	// Before the lock for the reason Comment gives.
 	me, meErr := s.Me()
-	err := s.mutate(func() error {
+	by := s.actorOf(me, meErr)
+	err := s.mutateAs(&by, func() error {
 		t, path, d, err := s.ownComment(code, id, me, meErr)
 		if err != nil {
 			return err
@@ -121,7 +123,8 @@ func (s *Service) CheckOwnComment(code, id string) error {
 func (s *Service) DeleteComment(code, id string) error {
 	// Before the lock for the reason Comment gives.
 	me, meErr := s.Me()
-	return s.mutate(func() error {
+	by := s.actorOf(me, meErr)
+	return s.mutateAs(&by, func() error {
 		_, path, _, err := s.ownComment(code, id, me, meErr)
 		if err != nil {
 			return err

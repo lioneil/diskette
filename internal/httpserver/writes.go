@@ -350,7 +350,7 @@ func (s *Server) doc(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// remove archives a ticket, as diskette delete does, or with hard=1 deletes its folder and answers 204.
+// remove archives a ticket, as diskette delete does, or with hard=1 deletes its folder and its history and answers 204.
 func (s *Server) remove(w http.ResponseWriter, r *http.Request) {
 	code := r.PathValue("code")
 	hard := r.URL.Query().Get("hard") == "1"

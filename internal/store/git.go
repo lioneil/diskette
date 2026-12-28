@@ -4,8 +4,10 @@ import (
 	"bytes"
 	"errors"
 	"io/fs"
+	"os"
 	"os/exec"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -60,4 +62,60 @@ func OnlyIgnored(dir, folder string) bool {
 		return false
 	}
 	return bytes.Count(out, []byte{0}) == files
+}
+
+// GitCopies returns, for each of paths that is in git's index, the file as the index holds it, which is what a checkout
+// or a pull wrote until an edit is staged. It returns none when git cannot tell. git runs in dir, the project folder.
+func GitCopies(dir string, paths []string) map[string][]byte {
+	var names strings.Builder
+	for _, path := range paths {
+		rel, err := filepath.Rel(dir, path)
+		if err != nil {
+			return nil
+		}
+		names.WriteString(":./" + filepath.ToSlash(rel) + "\n")
+	}
+	cmd := exec.Command("git", "cat-file", "--batch")
+	cmd.Dir = dir
+	cmd.Stdin = strings.NewReader(names.String())
+	out, err := cmd.Output()
+	if err != nil {
+		return nil
+	}
+	copies := map[string][]byte{}
+	// Each answer, in the order asked, is a line ending in missing, or one ending in the size of the content that follows.
+	for _, path := range paths {
+		header, rest, ok := bytes.Cut(out, []byte("\n"))
+		if !ok {
+			break
+		}
+		out = rest
+		fields := strings.Fields(string(header))
+		if len(fields) == 0 {
+			break
+		}
+		size, err := strconv.Atoi(fields[len(fields)-1])
+		if err != nil || size >= len(out) {
+			continue
+		}
+		copies[path], out = out[:size], out[size+1:]
+	}
+	return copies
+}
+
+// GitWriting reports whether git holds the lock of its index, as it does while a checkout, a merge or a pull is writing
+// files. It is false when git cannot tell.
+func GitWriting(dir string) bool {
+	cmd := exec.Command("git", "rev-parse", "--git-path", "index.lock")
+	cmd.Dir = dir
+	out, err := cmd.Output()
+	if err != nil {
+		return false
+	}
+	path := strings.TrimSpace(string(out))
+	if !filepath.IsAbs(path) {
+		path = filepath.Join(dir, path)
+	}
+	_, err = os.Lstat(path)
+	return err == nil
 }

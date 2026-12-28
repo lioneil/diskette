@@ -7,7 +7,6 @@ import (
 	"github.com/lioneil/diskette/internal/api"
 	"github.com/lioneil/diskette/internal/config"
 	"github.com/lioneil/diskette/internal/index"
-	"github.com/lioneil/diskette/internal/store"
 )
 
 // epicColumn is the column an epic follows its tickets into, given the columns its tickets are in: the first resolved
@@ -103,15 +102,7 @@ func (s *Service) follow(before map[string]ticketState) error {
 	for code := range affected {
 		codes = append(codes, code)
 	}
-	slices.SortFunc(codes, func(a, b string) int {
-		switch {
-		case store.CodeLess(a, b):
-			return -1
-		case store.CodeLess(b, a):
-			return 1
-		}
-		return 0
-	})
+	slices.SortFunc(codes, compareCodes)
 	moved := false
 	for _, code := range codes {
 		epic, ok := after[code]
