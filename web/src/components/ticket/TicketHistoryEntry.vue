@@ -28,11 +28,16 @@ const { name, action, via, lines } = useTicketHistoryEntry(() => props.entry);
     <TicketHistoryAvatar :handle="entry.by" />
     <Flex class="ticket-history-entry" direction="column" gap="x-small" justify="center">
       <Block class="ticket-history-entry-summary" tag="p">
-        <strong class="ticket-history-entry-author">{{ name }}</strong> {{ action }}
+        <!-- The non-breaking space widens the gap before the time. It stays with the action, so a time that wraps is not
+             indented. -->
+        <strong class="ticket-history-entry-author">{{ name }}</strong> {{ action }}&nbsp;
         <Block class="ticket-history-entry-time" tag="span">
-          <!-- A screen reader hears the full date, which a pointer gets from the tooltip. -->
-          &nbsp;<RelativeTime :iso="entry.at" aria-hidden="true" />
-          <VisuallyHidden>{{ formatDate(entry.at) }}</VisuallyHidden>
+          <!-- A time typed by hand may be no date, which would read as just now. -->
+          <template v-if="!Number.isNaN(Date.parse(entry.at))">
+            <!-- A screen reader hears the full date, which a pointer gets from the tooltip. -->
+            <RelativeTime :iso="entry.at" aria-hidden="true" class="ticket-history-entry-when" />
+            <VisuallyHidden>{{ formatDate(entry.at) }}</VisuallyHidden>
+          </template>
           <template v-if="via"> · {{ via }}</template>
         </Block>
       </Block>
@@ -55,9 +60,13 @@ const { name, action, via, lines } = useTicketHistoryEntry(() => props.entry);
 .ticket-history-entry-author {
   font-weight: 600;
 }
+/* An inline block moves to the next line as one piece, and wraps inside only when a long source is wider than a line. */
 .ticket-history-entry-time {
+  display: inline-block;
   font-size: var(--fs-xs);
   color: var(--text-dim);
+}
+.ticket-history-entry-when {
   white-space: nowrap;
 }
 </style>
