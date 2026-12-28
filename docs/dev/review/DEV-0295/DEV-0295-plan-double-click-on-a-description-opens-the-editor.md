@@ -53,10 +53,11 @@ The first click of a double-click finds no selection, so the editor replaces the
 ## Verification
 
 - [x] **Unit** · N/A: no test is added. The existing suite runs after sign-off.
-- [ ] **Verification** · the original symptom is tried again in a real browser: a double-click selects the word and no editor opens.
+- [x] **Verification** · the original symptom is tried again in a real browser: a double-click selects the word and no editor opens.
 
 ## User Testing Guide
 
+*Rehearsed 2026-12-28: driven once, 2 steps corrected and re-driven.*
 *Needs you: starting the server in Setup step 2.*
 
 ### Setup
