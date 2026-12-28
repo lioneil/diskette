@@ -88,7 +88,7 @@ const conflicted = computed(() => session.state.value === 'conflict');
       >
         <IconPencil />
       </Button>
-      <Markdown :path="ticket.path" :root="root" :source="ticket.body" captions mentions />
+      <Markdown :path="ticket.path" :root="root" :source="ticket.body" captions mentions narrow-lead />
     </Block>
     <Block
       v-else-if="canWrite"
