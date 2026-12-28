@@ -1,22 +1,34 @@
-import { computed, ref, shallowRef, toValue, watch } from 'vue';
+import { computed, inject, provide, ref, shallowRef, toValue, watch } from 'vue';
 import { getTicketHistory } from '@/api/tickets.js';
 import { useLiveUpdates } from '@/composables/useLiveUpdates.js';
 
+const KEY = Symbol('ticket-history');
+
 /**
- * Provides the history of one ticket, loaded again whenever the ticket changes on disk. A load that finishes after a
- * newer one began is dropped, so following a link quickly never shows the earlier ticket's entries.
+ * What the comments and history section shares with its tabs and its history list.
  *
- * @param {import('vue').MaybeRefOrGetter<string>} code - The ticket's code.
- * @param {() => globalThis.HTMLElement | null | undefined} panel - Returns the element that shows the history, which
+ * @typedef {object} TicketHistory
+ * @property {import('vue').ComputedRef<import('@/api/tickets.js').HistoryEntry[] | null>} entries - The entries, oldest
+ *   first; null until they load.
+ * @property {import('vue').Ref<import('@/api/client.js').ApiError | null>} error - The error that left the ticket with
+ *   no entries to show.
+ * @property {() => Promise<void>} load - Loads the entries again.
+ */
+
+/**
+ * Shares the history of one ticket. Given a code, it loads that ticket's history, loads it again when the ticket
+ * changes on disk or an entry is added or removed, and provides it to the components below; called with none, it returns
+ * the one the enclosing section provided. A load that finishes after a newer one began is dropped, so following a link
+ * quickly never shows the earlier ticket's entries.
+ *
+ * @param {import('vue').MaybeRefOrGetter<string>} [code] - The ticket's code.
+ * @param {() => globalThis.HTMLElement | null | undefined} [panel] - Returns the element that shows the history, which
  *   takes the focus when a load removes the focused Retry button.
- * @returns {{
- *   entries: import('vue').ComputedRef<import('@/api/tickets.js').HistoryEntry[] | null>,
- *   error: import('vue').Ref<import('@/api/client.js').ApiError | null>,
- *   load: () => Promise<void>,
- * }} The entries, oldest first (null until they load), the error that left the ticket with no entries to show, and the
- *   function that loads them again.
+ * @returns {TicketHistory} The ticket's history.
  */
 export const useTicketHistory = (code, panel) => {
+  if (code === undefined) return /** @type {TicketHistory} */ (inject(KEY));
+
   /** @type {import('vue').ShallowRef<{ code: string, entries: import('@/api/tickets.js').HistoryEntry[] } | null>} */
   const loaded = shallowRef(null);
   /** @type {import('vue').Ref<import('@/api/client.js').ApiError | null>} */
@@ -51,5 +63,8 @@ export const useTicketHistory = (code, panel) => {
   const { refreshed } = useLiveUpdates();
   watch(refreshed, () => load());
 
-  return { entries, error, load };
+  const history = { entries, error, load };
+  provide(KEY, history);
+
+  return history;
 };

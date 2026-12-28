@@ -3,19 +3,19 @@ import { computed } from 'vue';
 import Flex from '@/components/containers/Flex.vue';
 import Button from '@/components/controls/Button.vue';
 import { useTicketActivity } from '@/composables/useTicketActivity.js';
+import { useTicketHistory } from '@/composables/useTicketHistory.js';
 
 // The Comments and History tabs, each with its count. They are one Tab stop, and the arrows move between them.
 const props = defineProps({
   /** How many comments the ticket has. */
   commentCount: { type: Number, required: true },
-  /** How many history entries the ticket has; omitted while they are not loaded, which draws no count. */
-  historyCount: { type: Number, default: undefined },
 });
 
 const { tab, choose, onKeydown } = useTicketActivity();
+const { entries } = useTicketHistory();
 const tabs = computed(() => [
   { name: 'comments', label: 'Comments', count: props.commentCount },
-  { name: 'history', label: 'History', count: props.historyCount },
+  { name: 'history', label: 'History', count: entries.value?.length },
 ]);
 </script>
 
@@ -49,7 +49,7 @@ const tabs = computed(() => [
 .ticket-activity-tabs-tab {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-1-5);
   min-height: 34px;
   margin-bottom: -1px;
   padding: 0;
@@ -70,8 +70,8 @@ const tabs = computed(() => [
 }
 .ticket-activity-tabs-tab:focus-visible {
   outline: var(--focus-width) solid var(--accent);
-  outline-offset: 2px;
-  border-radius: 4px;
+  outline-offset: var(--space-0-5);
+  border-radius: var(--radius-xs);
 }
 .ticket-activity-tabs-count {
   font-style: normal;

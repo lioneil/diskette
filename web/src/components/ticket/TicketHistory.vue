@@ -8,33 +8,13 @@ import EmptyMessage from '@/components/feedback/EmptyMessage.vue';
 import SkeletonLines from '@/components/feedback/SkeletonLines.vue';
 import TicketHistoryEntry from './TicketHistoryEntry.vue';
 import { useRetryButton } from '@/composables/useRetryButton.js';
+import { useTicketHistory } from '@/composables/useTicketHistory.js';
 
 // A ticket's history, newest first, with its loading and failed states. A history that starts after the ticket was
 // created has a first entry that no command made, and a line under the list says so.
-const props = defineProps({
-  /** The entries, oldest first; null until they load. */
-  entries: {
-    type: /** @type {import('vue').PropType<import('@/api/tickets.js').HistoryEntry[] | null>} */ (Array),
-    default: null,
-  },
-  /** The error that left nothing to show. */
-  error: {
-    type: /** @type {import('vue').PropType<import('@/api/client.js').ApiError | null>} */ (Object),
-    default: null,
-  },
-});
-
-/**
- * - `retry` is sent when Retry is pressed.
- *
- * @type {{
- *   (event: 'retry'): void,
- * }}
- */
-const emit = defineEmits(['retry']);
-
-const { isWorking, retry } = useRetryButton(() => emit('retry'));
-const newest = computed(() => [...(props.entries ?? [])].reverse());
+const { entries, error, load } = useTicketHistory();
+const { isWorking, retry } = useRetryButton(load);
+const newest = computed(() => [...(entries.value ?? [])].reverse());
 </script>
 
 <template>
