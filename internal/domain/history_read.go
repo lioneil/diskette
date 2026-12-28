@@ -9,9 +9,6 @@ import (
 	"github.com/lioneil/diskette/internal/store"
 )
 
-// historyTime is the layout of an entry's time in an answer, as the history files write it.
-const historyTime = "2006-01-02T15:04:05.000Z07:00"
-
 // History is the history of a ticket, oldest first. A ticket with no history yet answers with the entry that creating it
 // would have left, so there is always something to show. Callers refresh first when the files may have changed.
 func (s *Service) History(code string) ([]api.HistoryEntry, error) {
@@ -29,13 +26,13 @@ func (s *Service) History(code string) ([]api.HistoryEntry, error) {
 	if len(entries) == 0 {
 		at := t.Created
 		if created, err := time.Parse(time.RFC3339, t.Created); err == nil {
-			at = created.Format(historyTime)
+			at = created.Format(store.HistoryTime)
 		}
 		return []api.HistoryEntry{{At: at, By: t.Reporter, Action: "create", Changes: []api.HistoryChange{}}}, nil
 	}
 	out := make([]api.HistoryEntry, len(entries))
 	for i, e := range entries {
-		out[i] = api.HistoryEntry{At: e.At.Format(historyTime), By: e.By, Via: e.Via, Action: e.Action, Document: e.Document, Changes: historyChanges(e.Changes)}
+		out[i] = api.HistoryEntry{At: e.At.Format(store.HistoryTime), By: e.By, Via: e.Via, Action: e.Action, Document: e.Document, Changes: historyChanges(e.Changes)}
 	}
 	return out, nil
 }

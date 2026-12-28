@@ -40,8 +40,8 @@ type HistoryEntry struct {
 // ticket takes a new one.
 var HistoryFields = []string{"code", "column", "title", "type", "priority", "assignee", "reporter", "labels", "points", "due", "parent", "sprint", "blocks", "relates", "duplicates", "body"}
 
-// historyTime is the layout of an entry's time, with milliseconds, which order the entries of one second.
-const historyTime = "2006-01-02T15:04:05.000Z07:00"
+// HistoryTime is the layout of an entry's time, with milliseconds, which order the entries of one second.
+const HistoryTime = "2006-01-02T15:04:05.000Z07:00"
 
 // HistoryDir is the folder that holds the history of code, under the project's state folder. It is outside the ticket's
 // folder, which a move renames: git would then conflict with, or leave behind, an entry another branch added.
@@ -265,7 +265,7 @@ func historyBytes(e HistoryEntry) ([]byte, error) {
 			add(root, key, &yaml.Node{Kind: yaml.ScalarNode, Tag: "!!str", Value: value})
 		}
 	}
-	add(root, "at", &yaml.Node{Kind: yaml.ScalarNode, Tag: "!!timestamp", Value: e.At.Format(historyTime)})
+	add(root, "at", &yaml.Node{Kind: yaml.ScalarNode, Tag: "!!timestamp", Value: e.At.Format(HistoryTime)})
 	text("by", e.By)
 	text("via", e.Via)
 	text("action", e.Action)
