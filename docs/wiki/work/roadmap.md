@@ -38,6 +38,11 @@ DEV-0278 is the release, published on 2026-12-27.
 
 DEV-0288 is the release, published on 2026-12-28.
 
+## v0.4.1: fixes in the ticket drawer
+
+- DEV-0295: select text in a description with a double-click, and open its editor with a button
+- DEV-0296: Edit and Delete under a comment as icons
+
 ## v0.5.0: editing the wiki
 
 - DEV-0194: create, edit and delete pages. It comes first.
@@ -47,6 +52,8 @@ DEV-0288 is the release, published on 2026-12-28.
 - DEV-0197: page history
 - DEV-0198: search
 - DEV-0274: publish marked pages to GitHub
+- DEV-0294: read a ticket's documents in the ticket's own pane
+- DEV-0297: choose whether a ticket's fields are above its text or at its side
 
 ## v0.6.0: planning, reports and teamwork in git
 
