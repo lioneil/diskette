@@ -2,6 +2,7 @@
 import { useTemplateRef } from 'vue';
 import Block from '@/components/containers/Block.vue';
 import Flex from '@/components/containers/Flex.vue';
+import VisuallyHidden from '@/components/display/VisuallyHidden.vue';
 import CommentSorter from './CommentSorter.vue';
 import TicketActivityTabs from './TicketActivityTabs.vue';
 import TicketActivityToggle from './TicketActivityToggle.vue';
@@ -38,6 +39,8 @@ useTicketHistory(
 </script>
 
 <template>
+  <!-- The tabs stand where a heading was, and a screen reader that moves by headings still needs one. -->
+  <VisuallyHidden tag="h5">Comments and history</VisuallyHidden>
   <Flex align="center" class="ticket-activity-head" gap="small">
     <TicketActivityToggle />
     <TicketActivityTabs :comment-count="ticket.comments?.length || 0" />
