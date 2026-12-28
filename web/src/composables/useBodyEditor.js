@@ -58,6 +58,22 @@ export const useBodyEditor = (ticket, writes, { area, editor, scroller }) => {
 
   useEditGuard(session, () => isEditing.value && (editor.value?.isChanged() ?? false));
 
+  // The control that opens the editor: the Edit button, or the empty line when the description is empty.
+  const opener = () =>
+    /** @type {globalThis.HTMLElement | null | undefined} */ (
+      area.value?.querySelector('.body-editor-edit, .body-editor-empty')
+    );
+
+  // A change on disk that empties or fills the description replaces that control, so its focus moves to the new one.
+  watch(
+    () => [ticket().code, !ticket().body?.trim()],
+    async ([code, isEmpty], [wasCode, wasEmpty]) => {
+      if (code !== wasCode || isEmpty === wasEmpty || !opener()?.contains(document.activeElement)) return;
+      await nextTick();
+      opener()?.focus({ preventScroll: true });
+    },
+  );
+
   const open = async () => {
     if (!canWrite.value || isEditing.value || opening) return;
     opening = true;
@@ -82,12 +98,7 @@ export const useBodyEditor = (ticket, writes, { area, editor, scroller }) => {
     session.finish();
     isEditing.value = false;
     await nextTick();
-    // The Edit button, or the empty line when the description is empty.
-    /** @type {globalThis.HTMLElement | null | undefined} */ (
-      area.value?.querySelector('.body-editor-edit, .body-editor-empty')
-    )?.focus({
-      preventScroll: true,
-    });
+    opener()?.focus({ preventScroll: true });
   };
 
   // The description key: brings the description into view and opens its editor, or puts the cursor back in it.

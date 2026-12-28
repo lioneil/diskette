@@ -1,11 +1,12 @@
 <script setup>
-import { computed, useId, useTemplateRef } from 'vue';
+import { computed, useTemplateRef } from 'vue';
 import Block from '@/components/containers/Block.vue';
 import Button from '@/components/controls/Button.vue';
 import Markdown from '@/components/document/Markdown.vue';
 import MarkdownEditor from '@/components/document/MarkdownEditor.vue';
 import MarkdownWindow from '@/components/document/MarkdownWindow.vue';
 import IconPencil from '@/components/icons/IconPencil.vue';
+import BodyEditorEmpty from '@/components/ticket/BodyEditorEmpty.vue';
 import ConflictNotice from '@/components/ticket/ConflictNotice.vue';
 import { useBodyEditor } from '@/composables/useBodyEditor.js';
 import { useComponentElement } from '@/composables/useComponentElement.js';
@@ -30,7 +31,6 @@ const props = defineProps({
   scroller: { type: /** @type {import('vue').PropType<HTMLElement>} */ (Object), default: null },
 });
 
-const id = useId();
 const area = useComponentElement(useTemplateRef('area'));
 const editor = useTemplateRef('editor');
 const scroller = computed(() => props.scroller);
@@ -90,18 +90,7 @@ const conflicted = computed(() => session.state.value === 'conflict');
       </Button>
       <Markdown :path="ticket.path" :root="root" :source="ticket.body" captions mentions narrow-lead />
     </Block>
-    <Block
-      v-else-if="canWrite"
-      :aria-describedby="`${id}-hint`"
-      class="body-editor-editable body-editor-empty"
-      tabindex="0"
-      @click="open"
-      @keydown.enter.self.prevent="open"
-      @keydown.space.self.prevent="open"
-    >
-      <MarkdownWindow>No description yet. Click to add one.</MarkdownWindow>
-      <Block :id="`${id}-hint`" hidden tag="span">Click to edit</Block>
-    </Block>
+    <BodyEditorEmpty v-else-if="canWrite" class="body-editor-editable" @open="open" />
     <template v-else>
       <Markdown v-if="ticket.body?.trim()" :path="ticket.path" :root="root" :source="ticket.body" captions mentions />
       <MarkdownWindow v-else>
@@ -117,8 +106,8 @@ const conflicted = computed(() => session.state.value === 'conflict');
   padding: 0 0 14px;
 }
 
-/* The read block and the editor frame share one box (1px border, 10px side padding, 6px top padding), so the text
-   stays put when the editor opens. */
+/* The read block and the editor frame share one box (1px border, 10px side padding, 6px top padding), so the box stays
+   put when the editor opens. Lines beside the Edit button can wrap differently in the editor. */
 /* A flow root keeps the floated Edit button inside the block when the description is shorter than the button. */
 .body-editor-editable {
   display: flow-root;
@@ -132,18 +121,6 @@ const conflicted = computed(() => session.state.value === 'conflict');
   float: right;
   margin: -2px -4px 4px 8px;
 }
-.body-editor-empty {
-  cursor: text;
-  transition: background var(--dur-instant) var(--ease);
-}
-.body-editor-empty:hover {
-  background: var(--hover);
-}
-.body-editor-empty:focus-visible {
-  outline: var(--focus-width) solid var(--accent);
-  outline-offset: var(--focus-offset);
-}
-
 .body-editor-frame {
   margin: 0 -11px;
 }
