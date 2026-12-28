@@ -42,7 +42,7 @@ The first click of a double-click finds no selection, so the editor replaces the
 
 **Breaking cases:** a description that starts with a table, a code block or a list next to the button (the float may push or cover it); a description deleted down to nothing, then canceled (the focus target changes from the button to the empty line).
 
-- [x] With write access and a description, the reading block has the Edit button at its top right, floated so the first lines wrap around it, always visible. It is an icon button with a pencil, `aria-label="Edit the description"`, `aria-keyshortcuts="E"` and `title="Edit the description (E)"`. It opens the editor.
+- [x] With write access and a description, the reading block has the Edit button at its top right, floated so the first lines wrap around it, always visible. It is a small icon button (24 px, with a 14 px pencil, and a 40 px tap area on a phone), `aria-label="Edit the description"`, `aria-keyshortcuts="E"` and `title="Edit the description (E)"`. It opens the editor.
 - [x] The reading block has no click handler, `tabindex`, Enter, Space, hover fill, text cursor or "Click to edit" hint. A double-click selects a word and a triple-click a paragraph.
 - [x] With write access and no description, "No description yet. Click to add one." still opens the editor with a click, Enter or Space, and keeps its focus ring. Its hidden "Click to edit" hint is removed, because it repeats the line. It shows no Edit button.
 - [x] Without write access nothing changes, and there is no Edit button.
