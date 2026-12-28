@@ -35,7 +35,7 @@
 
 | Story | Criteria | VP | Task or test |
 |---|---|---|---|
-| US-1 | AC-1, AC-4, AC-7, AC-11, AC-13 to AC-15 | VP-1, VP-2, VP-4 | Task 1, guide steps 2, 3, 5 |
+| US-1 | AC-1, AC-4, AC-7, AC-11, AC-13 to AC-17 | VP-1, VP-2, VP-4 | Task 1, guide steps 2, 3, 5 |
 | US-2 | AC-1, AC-2 | VP-1 | Task 1, guide step 2 |
 | US-3 | AC-3, AC-5, AC-6 | VP-1, VP-2 | Task 1, `web/tests/useBoardBatchMoves.test.js`, guide steps 2, 4, 5 |
 | US-4 | AC-8 | VP-3 | Task 1, guide step 6 |
@@ -96,4 +96,65 @@ The User Testing Guide's steps, and a script for the themes, the contrast, touch
 
 ## User Testing Guide
 
-Written with the real project after the build, before the hand-off. It covers VP-1 to VP-4: the drag from two lanes, an unselected card, a drop in a sorted lane, a drop where the card was lifted, and a refused epic.
+**Setup, already run.** The project is in `/tmp/claude-1000/s/804230398688/scratchpad/drag-selection/project`, with the built binary beside it. To start over, stop the board and run:
+
+```
+/tmp/claude-1000/s/804230398688/scratchpad/drag-selection/setup.sh
+```
+
+Every command below runs in a terminal that was prepared like this:
+
+```
+cd /tmp/claude-1000/s/804230398688/scratchpad/drag-selection/project
+export XDG_CONFIG_HOME=/tmp/claude-1000/s/804230398688/scratchpad/drag-selection/config
+```
+
+Start the board in one such terminal and leave it running. It prints `serving Inkwell at http://localhost:7795`. Stop it with Ctrl+C when you are done.
+
+```
+../diskette serve --port 7795
+```
+
+Open `http://127.0.0.1:7795/board`. The steps start from **Planning order**, no filter and no epic cards. Your browser may keep other choices for this address, so set those back first. Do the steps in order.
+
+1. Ctrl+click **INK-0002** (Backlog) and **INK-0005** (Todo), then drag INK-0005 into **In progress** and drop it between INK-0007 and INK-0008.
+
+   Expected: while you hold it, the card is a stack with a 2 on it and INK-0002 fades in Backlog. After the drop, In progress lists INK-0007, INK-0002, INK-0005, INK-0008, a toast reads "Moved 2 tickets to In progress", and the bar still reads "2 selected · 6 points".
+
+2. In a second prepared terminal, run:
+
+   ```
+   ../diskette list
+   ```
+
+   Expected: the four `in-progress` rows come in the order INK-0007, INK-0002, INK-0005, INK-0008.
+
+3. Drag **INK-0006** (Todo, not selected) into **Review**.
+
+   Expected: one card with no count is lifted, a toast reads "Moved INK-0006 to review", and the bar still reads "2 selected · 6 points".
+
+4. Drag **INK-0002** over the Todo column, bring it back to the place you lifted it from, and release.
+
+   Expected: nothing moves and no new toast shows.
+
+5. Hold **INK-0002**, move it a little, press Escape while still holding, then release where you lifted it.
+
+   Expected: the bar still reads "2 selected · 6 points" after Escape, the stack still shows 2, and the release moves nothing.
+
+6. In the toolbar's sort menu choose **Priority**, then drag **INK-0005** to the top of In progress. Afterward choose **Planning order** again.
+
+   Expected: a toast reads "Switch to Planning order to reorder" and no card moves.
+
+7. Press Ctrl+, and turn on **Board**, **Show epics on the board**. Close Settings, Ctrl+click the epic **INK-0010** (Backlog), then drag **INK-0002** into **Review**.
+
+   Expected: a toast reads "Moved 2 of 3 tickets. INK-0010 follows its tickets." INK-0002 and INK-0005 are in Review, INK-0010 is back in Backlog, and all three stay selected.
+
+8. Drag **INK-0001** down a little and release it on its own place, then click **INK-0003** once.
+
+   Expected: the drag opens nothing, and the one click opens INK-0003. Press Escape to close it, then Escape again until no card is selected.
+
+9. Ctrl+click **INK-0001** and **INK-0003**, open the browser's device toolbar (F12, then Ctrl+Shift+M) at a width of 390 px, and scroll the board to Backlog. Press on INK-0001, start moving at once, hold near the right edge until the board scrolls to **In progress**, and release there.
+
+    Expected: a stack with a 2 is lifted, the board scrolls sideways while the page itself does not, and a toast reads "Moved 2 tickets to In progress".
+
+Checked by script only, since no real pointer can do it while it holds a card: leaving the board with the browser's Back button during a drag, after which no card floats over the next page and the next click works.

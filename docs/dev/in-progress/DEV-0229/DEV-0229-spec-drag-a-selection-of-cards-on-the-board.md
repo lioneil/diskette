@@ -43,10 +43,12 @@ Dragging one selected card carries every selected card to the lane it is dropped
 - AC-13: At 390 px, touching and holding a selected card and then dragging it shall lift the selection, with no sideways page scroll. (US-1)
 - AC-14: A viewer without write access shall be offered no drag, as today. (US-1)
 - AC-15: After any drag, the release shall not open a ticket, and a plain click shall still open one. (US-1)
+- AC-16: While a card is dragged, the board shall ignore every key press, and Escape shall leave the selection as it is. (US-1)
+- AC-17: When the writer leaves the board during a drag, the board shall end the drag, send no request and leave nothing of the lifted card on the next page. (US-1)
 
 ## Verification Plan
 
-### VP-1: The drag (covers AC-1 to AC-3, AC-9, AC-12, AC-15)
+### VP-1: The drag (covers AC-1 to AC-3, AC-9, AC-12, AC-15 to AC-17)
 - **Preconditions:** a served scratch board in Planning order with cards selected in two lanes, at 1440 px.
 - **Expectations:** the lifted selection matches the approved mockup with (b) for the lifted card and (a) for the drop place.
 - **Verified when:** the drag was seen in the four themes, the contrast was measured, and the order in the lane and on disk matches the drop.
@@ -71,3 +73,5 @@ Dragging one selected card carries every selected card to the lane it is dropped
 - 2026-12-28, implementation: a mouse drag starts after 10 px of movement, the distance a touch drag already waits for, so a click that trembles stays a click (AC-15).
 - 2026-12-28, implementation: the board stops snapping to its lanes while a card is dragged, so holding a card near the edge scrolls the board at 390 px (AC-13).
 - 2026-12-28, implementation: a card released outside every lane goes to the last place the outline was, as it does today.
+- 2026-12-28, review: AC-16 added. A browser's own mouse drag did this before, and a filter typed during a drag could make another card disappear until a reload.
+- 2026-12-28, review: AC-17 added. Leaving during a drag left the lifted card on every page until a reload.
