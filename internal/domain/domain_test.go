@@ -557,6 +557,9 @@ func TestArchiveThenRemove(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(s.Config().TicketsDir(), "archived", ticket.Code)); !os.IsNotExist(err) {
 		t.Errorf("folder still there: %v", err)
 	}
+	if _, err := os.Stat(store.HistoryDir(s.Config().StateDir(), ticket.Code)); !os.IsNotExist(err) {
+		t.Errorf("history still there: %v", err)
+	}
 	if _, err := s.Get(ticket.Code); fail.As(err).Kind != fail.NotFound {
 		t.Errorf("get after remove: %v", err)
 	}

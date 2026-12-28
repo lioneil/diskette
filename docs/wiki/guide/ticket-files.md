@@ -191,7 +191,7 @@ Every change of a ticket adds a file to `.diskette/history/<code>/`. The files a
 
 Each change is its own file, so two branches that change the same ticket merge without a conflict in the history. The files stay in place when a ticket moves, so this also holds when one branch moves the ticket. The date and time in the file name are in UTC, and the handle is `unknown` when the author is not known.
 
-The history is only as safe as the `.diskette/` folder. You lose it if you delete the folder or have git ignore it. A ticket folder that you copy to another place leaves its history behind. `diskette delete --hard` removes the ticket folder and keeps the history, and Diskette does not give that code to a new ticket.
+The history is only as safe as the `.diskette/` folder. You lose it if you delete the folder or have git ignore it. A ticket folder that you copy to another place leaves its history behind. `diskette delete --hard` removes the history with the ticket. If you delete a ticket folder yourself, its history stays, and Diskette does not give that code to a new ticket.
 
 An entry looks like this:
 
@@ -264,7 +264,7 @@ The column is hidden, so `diskette list` leaves it out. To include it:
 diskette list --all
 ```
 
-To remove the folder from disk, add `--hard`. Diskette asks for confirmation first, and refuses while other tickets name this one as their parent. The history of the ticket stays in `.diskette/history/`:
+To remove the folder and the history of the ticket from disk, add `--hard`. Diskette asks for confirmation first, and refuses while other tickets name this one as their parent:
 
 ```bash
 diskette delete DEV-0002 --hard

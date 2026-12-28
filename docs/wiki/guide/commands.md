@@ -236,7 +236,7 @@ Flags:
 ## diskette delete
 
 ```text
-Archive a ticket, or remove its folder with --hard
+Archive a ticket, or remove its folder and history with --hard
 
 Usage:
   diskette delete CODE [flags]
@@ -246,7 +246,7 @@ Examples:
   diskette delete DEV-0001 --hard
 
 Flags:
-      --hard   remove the ticket folder instead of archiving
+      --hard   remove the ticket folder and its history instead of archiving
       --yes    skip the confirmation
 ```
 

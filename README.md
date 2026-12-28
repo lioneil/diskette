@@ -499,7 +499,7 @@ See [Ticket files](https://github.com/lioneil/diskette/wiki/Ticket-files) in the
 | `unlink` | Remove a link between two tickets |
 | `doc` | Add a document such as a spec or plan to a ticket's folder |
 | `wiki` | Read the wiki pages under `docs/wiki` |
-| `delete` | Archive a ticket, or remove its folder with `--hard` |
+| `delete` | Archive a ticket, or remove its folder and history with `--hard` |
 | `renumber` | Give a ticket the next code |
 | `sprint` | Plan, start and complete sprints |
 | `team` | List the team or add to it |
