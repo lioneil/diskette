@@ -523,6 +523,9 @@ const linkAddress = (typed) => {
   return RELATIVE.test(href) ? href : `https://${href}`;
 };
 
+// Ends the step of the undo history, so the next change is a step of its own.
+const endStep = (editor) => editor.view.dispatch(closeHistory(editor.state.tr));
+
 /**
  * Provides the visual editor of a Markdown text: TipTap, reading and writing Markdown. Only the Markdown editor and the
  * description load this file, and only through import(), so TipTap is built as a chunk of its own that the board's first load leaves
@@ -538,15 +541,17 @@ const linkAddress = (typed) => {
  *   ) => import('@tiptap/core').Editor,
  *   fidelity: (body: string) => { serialized: string, isMarkdownNeeded: boolean },
  *   linkAddress: (typed: string) => string | null,
+ *   endStep: (editor: import('@tiptap/core').Editor) => void,
  * }} The function that makes an editor holding the Markdown text, mounted in the element or headless without one and
  *   showing each image from the URL resolveImage gives for its source, keeping in images the ones it draws and coloring
  *   the mentions of the handles handles gives, the
  *   function that gives what the visual editor makes of a body (the Markdown it would save if nothing were typed, and
  *   whether that differs from the body once trailing whitespace is trimmed from both, which opens the body on the
- *   Markdown tab), and the function that gives the address to link to for what was typed, or null when it is not a web
+ *   Markdown tab), the function that gives the address to link to for what was typed, or null when it is not a web
  *   or email address (only http, https and mailto addresses and relative ones pass, so a script address never reaches
- *   the file, and an address without a scheme, a root, an anchor or a dot is a web address).
+ *   the file, and an address without a scheme, a root, an anchor or a dot is a web address), and the function that ends
+ *   the editor's step of the undo history, so the next change is a step of its own.
  */
 export const useEditorKit = () => {
-  return { createEditor, fidelity, linkAddress };
+  return { createEditor, fidelity, linkAddress, endStep };
 };

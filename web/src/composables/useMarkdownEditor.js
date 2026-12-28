@@ -45,7 +45,7 @@ const trimEnd = (text) => text.replace(/\s+$/, '');
  *   focus: (at?: 'start' | null) => Promise<void>,
  *   text: () => string,
  *   isChanged: () => boolean,
- *   fill: (value: string) => void,
+ *   fill: (value: string) => Promise<void>,
  *   keepImages: () => void,
  * }} The open tab ('visual' or 'markdown'), whether the text needs the Markdown tab to keep its fidelity, the
  *   Markdown source and its least height as a CSS length, whether saving is off (also while an image is being sent),
@@ -54,7 +54,7 @@ const trimEnd = (text) => text.replace(/\s+$/, '');
  *   saves, the open list of mentions takes its own keys, Escape closes the link box or puts back the image
  *   description, and otherwise cancels), the function that saves unless saving is off, the function that puts the cursor in the text once the editor has opened (at its
  *   start, or where it was when given null), the function that gives the text, whether it differs from the text the
- *   editor was last filled with or an image is being sent, the function that replaces it, outside the undo history,
+ *   editor was last filled with or an image is being sent, the function that starts the edit again from another text, with nothing to undo,
  *   and the function that keeps the images that the text last saved or given out names.
  */
 export const useMarkdownEditor = (props, { area, mount }, onSave, onCancel) => {
@@ -68,10 +68,13 @@ export const useMarkdownEditor = (props, { area, mount }, onSave, onCancel) => {
   /** @type {import('vue').ShallowRef<import('@tiptap/core').Editor | null>} */
   const editor = shallowRef(null);
   let linkAddress = null;
+  let endStep = null;
   // Whether the Visual tab's text changed since it was last set from draft.
   let changed = false;
   // The text the editor was last filled with, which an edit is compared against.
   let filled = props.source;
+  // The source the Visual tab's text was last read from or written to, which a switch back compares with draft.
+  let synced = props.source;
   let opened = Promise.resolve();
   let isGone = false;
 
@@ -110,25 +113,13 @@ export const useMarkdownEditor = (props, { area, mount }, onSave, onCancel) => {
     else area.value?.querySelector('textarea')?.focus({ preventScroll: true });
   };
 
-  // Replaces the Visual tab's text with draft, outside the undo history.
-  const fillVisual = () => {
-    editor.value.chain().setMeta('addToHistory', false).setContent(draft.value, { contentType: 'markdown' }).run();
-    changed = false;
-    written.value = null;
-  };
-
-  const fill = (value) => {
-    filled = value;
-    draft.value = value;
-    if (editor.value) fillVisual();
-  };
-
   const mountEditor = async () => {
     const { useEditorKit } = await import('@/composables/useEditorKit.js');
     if (isGone || editor.value || !mount.value) return;
     const kit = useEditorKit();
     linkAddress = kit.linkAddress;
-    const created = kit.createEditor(draft.value, mount.value, resolveImage, image.mounted, mentions.handles);
+    endStep = kit.endStep;
+    const created = kit.createEditor(filled, mount.value, resolveImage, image.mounted, mentions.handles);
     created.setOptions({
       editorProps: {
         handleClickOn: image.onClickOn,
@@ -152,14 +143,35 @@ export const useMarkdownEditor = (props, { area, mount }, onSave, onCancel) => {
       if (props.required) written.value = created.getMarkdown();
     });
     changed = false;
+    synced = filled;
     editor.value = created;
+  };
+
+  // Replaces the Visual tab's text with draft, as one step of the undo history: what is typed next is a step of its own.
+  const fillVisual = () => {
+    endStep(editor.value);
+    editor.value.commands.setContent(draft.value, { contentType: 'markdown' });
+    endStep(editor.value);
+    synced = draft.value;
+    changed = false;
+    written.value = null;
   };
 
   const destroy = () => {
     editor.value?.destroy();
     editor.value = null;
     changed = false;
+    written.value = null;
     link.close(false);
+  };
+
+  // Starts the edit again from value. The new editor has an empty undo history, so Undo never brings back the text that
+  // was given up. The Markdown tab gets its editor on the next switch.
+  const fill = async (value) => {
+    filled = value;
+    draft.value = value;
+    destroy();
+    if (tab.value === 'visual') await mountEditor();
   };
 
   const open = async () => {
@@ -184,14 +196,18 @@ export const useMarkdownEditor = (props, { area, mount }, onSave, onCancel) => {
     if (name === 'markdown') {
       const shown = mount.value?.parentElement?.getBoundingClientRect().height;
       if (shown) sourceMinHeight.value = `${shown}px`;
-      if (editor.value && changed) draft.value = editor.value.getMarkdown();
+      if (editor.value && changed) {
+        draft.value = editor.value.getMarkdown();
+        synced = draft.value;
+      }
       tab.value = 'markdown';
       await nextTick();
     } else {
       tab.value = 'visual';
       await nextTick();
-      if (editor.value) fillVisual();
-      else await mountEditor();
+      // Opened with the text the edit started with, so Undo can go back to it.
+      if (!editor.value) await mountEditor();
+      if (editor.value && draft.value !== synced) fillVisual();
     }
     if (refocus) focusText();
   };
