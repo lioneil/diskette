@@ -95,6 +95,38 @@ export const listTickets = (q, all) => {
 export const getTicket = (code) => json(ticketUrl(code));
 
 /**
+ * One field a history entry changed: its old and new value, or for the body the names of the sections that changed,
+ * with an empty name for the text before the first heading.
+ *
+ * @typedef {object} HistoryChange
+ * @property {string} field - The changed field.
+ * @property {string | number | string[]} [from] - The value before.
+ * @property {string | number | string[]} [to] - The value after.
+ * @property {string[]} [sections] - The changed sections of the body.
+ */
+
+/**
+ * One change of a ticket.
+ *
+ * @typedef {object} HistoryEntry
+ * @property {string} at - When the change was recorded.
+ * @property {string} [by] - The handle of the author, unless it is unknown.
+ * @property {string} [via] - `web`, `cli` or `mcp`, unless the change was made outside Diskette.
+ * @property {string} action - `create`, `edit`, `move`, `renumber` or `document`.
+ * @property {string} [document] - The kind of the document a `document` entry added.
+ * @property {HistoryChange[]} changes - The changed fields.
+ */
+
+/**
+ * Fetches a ticket's history, oldest first.
+ *
+ * @param {string} code - The ticket's code.
+ * @returns {Promise<HistoryEntry[]>} The entries.
+ * @throws {import('@/api/client.js').ApiError} When the server cannot be reached or the ticket does not exist.
+ */
+export const getTicketHistory = (code) => json(ticketUrl(code, '/history'));
+
+/**
  * Creates a ticket in the column the fields name, or the first one.
  *
  * @param {{ title: string, type?: string, priority?: string, assignee?: string, parent?: string, points?: number, sprint?: string, column?: string, key?: string, body?: string }} fields - The title and any of the other fields.
