@@ -57,7 +57,7 @@ The ticket drawer shows Comments and History as two tabs, and the CLI, the API a
 - AC-6: Each changed field shall have a line with its name, the old value and the new one, with the priority's mark, the status's dot and title, and the date format the drawer uses. A missing value shall read "None", and a changed description shall name its sections. (US-1)
 - AC-7: An entry with no `by` shall show a pencil mark and "Unknown author", and one with neither `by` nor `via` that is no `create` entry shall say that the file was edited by hand. (US-2)
 - AC-8: A ticket whose first entry has no `via` shall show "Earlier changes were not recorded." under the list. A ticket with no history files shall have one `create` entry, from its `created` time and its reporter. (US-1)
-- AC-9: When the ticket or its history changes on disk, the entries and the count shall update with no reload, and the drawer shall keep its scroll position. (US-3)
+- AC-9: When the ticket changes on disk, or an entry is added to or removed from its history, the entries and the count shall update with no reload, and the drawer shall keep its scroll position. (US-3)
 - AC-10: When the history cannot be loaded, the tab shall show "The history could not be loaded.", the reason, and a Retry button that loads it again. A failed refresh shall keep the entries on screen. (US-1)
 - AC-11: While the history loads for the first time, the tab shall show a loading skeleton. (US-1)
 - AC-12: A long value shall wrap in its row, with no sideways page scroll at 1440 px or 390 px, and every text shall meet a contrast of 4.5:1 in the four themes. (US-1, US-4)
@@ -68,7 +68,7 @@ The ticket drawer shows Comments and History as two tabs, and the CLI, the API a
 - AC-14: `diskette show CODE --history` shall print the entries after the comments, `--json` shall add them under `history`, and without the flag the output shall be what it is today. (US-5)
 - AC-15: `GET /api/v1/tickets/{code}/history` shall return the array, and 404 for a code that does not exist. (US-5)
 - AC-16: `ticket_get` with `history: true` shall return what `show --history --json` prints. (US-5)
-- AC-17: A history file that cannot be read shall be left out, as DEV-0034 does. (US-5)
+- AC-17: A history file that cannot be read shall be left out, as DEV-0034 does. A value of an unexpected type shall be returned as text, so that one entry never hides the others. (US-5)
 
 ## Verification Plan
 
@@ -99,3 +99,7 @@ The ticket drawer shows Comments and History as two tabs, and the CLI, the API a
 - 2026-12-28, implementation: the History panel is a Tab stop, so the keyboard reaches and scrolls a list that holds no control. The collapse arrow is named "Comments and history".
 - 2026-12-28, implementation: Retry stays focusable while it works, and a load that succeeds while Retry has the focus moves the focus to the History panel.
 - 2026-12-28, implementation: a ticket whose history files all fail to read answers with the `create` entry of a ticket with none (AC-8, AC-17).
+- 2026-12-28, review: AC-9 changed from "the ticket or its history changes on disk" to a changed ticket or an added or removed entry. Diskette never rewrites an entry, and comparing one folder's time for each ticket is cheap.
+- 2026-12-28, review: AC-17 also covers a value of an unexpected type, such as `.nan`, which left the whole answer empty.
+- 2026-12-28, review: an entry whose time cannot be read shows no time. Before, it read "just now".
+- 2026-12-28, review: the section keeps a heading for a screen reader, "Comments and history", as Links and Documents have theirs.

@@ -41,7 +41,7 @@
 - Modify: `web/src/composables/useOutline.js`: a jump to a heading in the comments chooses Comments first, and the headings of a hidden panel are treated as those of a collapsed section are.
 - Classes: named after their component in whole words, each searched in `web/src` first.
 - Storage: none new.
-- Tests: `internal/domain/history_test.go` gets one case for `History`, since all three answers come from it. `internal/mcpserver/server_test.go` compares tools with the CLI, and gets the new argument. One vitest file for `useTicketHistoryEntry`, since its cases are many and a wrong one misleads. Nothing else.
+- Tests: `internal/domain/history_test.go` gets one case for `History`, since all three answers come from it. `internal/mcpserver/server_test.go` compares tools with the CLI, and gets the new argument. The board gets no test, since a table of words is none of the cases under Testing effort.
 - Documentation: `diskette show --help`, `docs/wiki/guide/commands.md`, the ticket files page's History section, the AI agents page, and the guide's page on the drawer if there is one.
 - Layers: the CLI, the API, MCP and the board all change, and `domain.History` is their one source.
 
@@ -109,11 +109,11 @@ func (s *Service) History(code string) ([]api.HistoryEntry, error)
 
 - [x] **Step 1:** Take the comments section out of `ItemDetail` into `TicketActivity`, with the tabs.
 - [x] **Step 2:** Add the history's request, list, entry, change and value, and the states.
-- [x] **Step 3:** Add the test of the words, and commit.
+- [x] **Step 3:** Commit.
 
 ### Testing
 
-- [x] **Unit** · `History`, and the words of an entry.
+- [x] **Unit** · `History`.
 - [x] **Feature** · `internal/mcpserver/server_test.go`: the tool's answer equals the CLI's.
 - [ ] **Verification** · Spec VP-1 to VP-4.
 
