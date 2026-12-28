@@ -88,13 +88,17 @@ Before the batch, when every selected card is in the column and the shown order 
 
 - [x] **Unit** · `web/tests/useBoardBatchMoves.test.js`: the order written among hidden cards.
 - [x] **Feature** · N/A: the server is unchanged, and the drag is driven in a real browser.
-- [ ] **Verification** · Spec VP-1 to VP-4.
+- [x] **Verification** · Spec VP-1 to VP-4. Driven in Chrome with mouse and touch on 2026-12-28 by the build, the review and the rehearsal, and in Firefox by the review. The 409 of AC-8 and the viewer of AC-14 were simulated in the browser's requests.
 
 ##### Manual *(covers VP-1 to VP-4)*
 
 The User Testing Guide's steps, and a script for the themes, the contrast, touch and the viewer.
 
 ## User Testing Guide
+
+*Rehearsed 2026-12-28: driven once, 2 steps corrected and re-driven.*
+
+*Needs you: nothing.*
 
 **Setup, already run.** The project is in `/tmp/claude-1000/s/804230398688/scratchpad/drag-selection/project`, with the built binary beside it. To start over, stop the board and run:
 
@@ -149,11 +153,11 @@ Open `http://127.0.0.1:7795/board`. The steps start from **Planning order**, no 
 
    Expected: a toast reads "Moved 2 of 3 tickets. INK-0010 follows its tickets." INK-0002 and INK-0005 are in Review, INK-0010 is back in Backlog, and all three stay selected.
 
-8. Drag **INK-0001** down a little and release it on its own place, then click **INK-0003** once.
+8. Drag **INK-0001** down about 1 cm and release it on its own place, then click **INK-0003** once.
 
    Expected: the drag opens nothing, and the one click opens INK-0003. Press Escape to close it, then Escape again until no card is selected.
 
-9. Ctrl+click **INK-0001** and **INK-0003**, open the browser's device toolbar (F12, then Ctrl+Shift+M) at a width of 390 px, and scroll the board to Backlog. Press on INK-0001, start moving at once, hold near the right edge until the board scrolls to **In progress**, and release there.
+9. Ctrl+click **INK-0001** and **INK-0003**, open the browser's device toolbar (F12, then Ctrl+Shift+M) at a width of 390 px, and scroll the board to Backlog. Press on INK-0001 and hold still for about a quarter of a second, then move. Holding for half a second or more opens the card's menu: press Escape and try again. Hold the card near the right edge until **In progress** fills the screen, about a second, and release there.
 
     Expected: a stack with a 2 is lifted, the board scrolls sideways while the page itself does not, and a toast reads "Moved 2 tickets to In progress".
 
