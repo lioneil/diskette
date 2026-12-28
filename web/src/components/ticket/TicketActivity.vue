@@ -110,7 +110,8 @@ const { entries, error, load } = useTicketHistory(
 }
 .ticket-activity-toggle:focus-visible {
   outline: var(--focus-width) solid var(--accent);
-  outline-offset: 0;
+  /* Drawn inside the button, which ends where the first tab's text starts */
+  outline-offset: calc(-1 * var(--focus-width));
   background: var(--hover);
 }
 .ticket-activity-chevron {
