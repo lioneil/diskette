@@ -8,9 +8,10 @@ labels: [v1, wiki]
 points: 8
 parent: DEV-0005
 created: 2026-11-26T19:24:14+08:00
-updated: 2026-11-26T19:24:41+08:00
+updated: 2026-12-28T22:08:22+08:00
 links: {blocks: [DEV-0195]}
 rank: 178176
+sprint: SPRINT-0013
 ---
 
 ### Goal
@@ -100,7 +101,6 @@ N/A: pages are created and edited one at a time, and a selection makes no sense 
 - Renaming or moving a page (DEV-0196).
 - Deleting a folder or several pages at once.
 - Uploading images into the wiki.
-- A markdown source mode in the editor beyond what `BodyEditor` offers.
 - Page templates.
 - Resolving `[[links]]` while typing.
 - Marking a folder read-only, such as an installed copy of a guide in `docs/wiki/coding/`.
@@ -112,4 +112,11 @@ N/A: pages are created and edited one at a time, and a selection makes no sense 
 - Design: mockup needed, as above.
 - A page that is not valid UTF-8 reads with its invalid bytes replaced, while its hash is of the original bytes, so a write that sends the hash back would lose them. `WritePage` refuses to replace such a page.
 - Related: DEV-0035 (writing comments from the board, which also adds an editor use), DEV-0016 (board edits tickets).
-- Open questions: none. The editor's Markdown fidelity is a risk: `useBodyEditor` is built for ticket bodies, and a page with tables, task lists or HTML must survive a round trip without rewriting. The ticket's first task proves it on the 33 pages in `docs/wiki/` before the UI is built.
+- Open questions: none. The editor's Markdown fidelity is a risk: `useBodyEditor` is built for ticket bodies, and a page with tables, task lists or HTML must survive a round trip without rewriting. The ticket's first task proves it on every page in `docs/wiki/` before the UI is built.
+- Checked against the code on 2026-12-28:
+  - DEV-0035 moved the editor out of `BodyEditor.vue` into `MarkdownEditor.vue`, which takes its name as `ariaLabel`. A page uses `MarkdownEditor` directly, and `BodyEditor` stays the ticket's own. No toolbar profile is needed.
+  - The editor has a Markdown tab, and `isMarkdownNeeded` in `useMarkdownEditor.js` already tells when a text has to open there. The round trip test covers both tabs.
+  - Images are off for a page, because `MarkdownEditor` loads a source as written when it gets no `images`.
+  - DEV-0295 changes how the description editor opens (an Edit button and `E`). A page opens its editor the same way.
+  - The guide in `docs/wiki/guide/` documents commands and keys now, in place of the README.
+  - The first load of the board has about 260 bytes left of its 150 KB budget, so new code is loaded with the wiki page or when it is used.

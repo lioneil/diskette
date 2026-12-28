@@ -1,0 +1,13 @@
+at: 2026-12-27T03:54:11.483+08:00
+by: lioneil
+action: create
+state:
+  column: backlog
+  title: Description editor loses the cursor and undo
+  type: bug
+  priority: Medium
+  assignee: lioneil
+  reporter: lioneil
+  labels: [web]
+  points: 3
+  body: {Additional information: 9c3cd2c7, Current result: def5f85c, Description: 4a73b15d, Expected result: 297cb5ab, Steps to reproduce: 9419fd03}

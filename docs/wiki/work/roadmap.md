@@ -41,7 +41,10 @@ DEV-0288 is the release, published on 2026-12-28.
 ## v0.4.1: fixes in the ticket drawer
 
 - DEV-0295: select text in a description with a double-click, and open its editor with a button
+- DEV-0291: keep the cursor after a refused save, and the undo history across the editor's tabs
 - DEV-0296: Edit and Delete under a comment as icons
+
+DEV-0298 is the release.
 
 ## v0.5.0: editing the wiki
 
@@ -51,9 +54,10 @@ DEV-0288 is the release, published on 2026-12-28.
 - DEV-0196: rename a page and rewrite its links
 - DEV-0197: page history
 - DEV-0198: search
-- DEV-0274: publish marked pages to GitHub
 - DEV-0294: read a ticket's documents in the ticket's own pane
 - DEV-0297: choose whether a ticket's fields are above its text or at its side
+
+DEV-0299 is the release.
 
 ## v0.6.0: planning, reports and teamwork in git
 
@@ -61,6 +65,7 @@ DEV-0288 is the release, published on 2026-12-28.
 - DEV-0055: burndown chart
 - DEV-0056: committed and completed points
 - DEV-0282: git conflicts in tickets. It comes after the ticket history, whose files have to merge too.
+- DEV-0274: publish marked wiki pages to GitHub
 - DEV-0026: keyboard navigation for the whole app. It comes last, so it covers the new screens.
 
 ## v1.0.0: stable

@@ -1,0 +1,14 @@
+at: 2026-11-26T19:24:14.295+08:00
+by: lioneil
+action: create
+state:
+  column: backlog
+  title: Show the backlinks of a wiki page
+  type: feature
+  priority: Medium
+  assignee: lioneil
+  reporter: lioneil
+  labels: [v1, wiki]
+  points: 3
+  parent: DEV-0005
+  body: {Acceptance Criteria: c5ba1a47, Additional information: 084fa268, Business Value: be773ce7, Feature checklist: e20d0f92, Goal: 3bc97e80, Need / Pain / Gain: 0c3ed46c, Out of Scope: 7f1a4b95}

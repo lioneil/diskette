@@ -1,0 +1,14 @@
+at: 2026-11-26T19:24:14.130+08:00
+by: lioneil
+action: create
+state:
+  column: backlog
+  title: Search wiki pages with full-text search
+  type: feature
+  priority: Medium
+  assignee: lioneil
+  reporter: lioneil
+  labels: [v1, wiki]
+  points: 5
+  parent: DEV-0005
+  body: {Acceptance Criteria: 0bd48d06, Additional information: 11f8c454, Business Value: 2fec9eca, Feature checklist: a330095c, Goal: 89f5c0c3, Need / Pain / Gain: 633a5df3, Out of Scope: a25f2f05}

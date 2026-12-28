@@ -8,9 +8,10 @@ labels: [v1, wiki]
 points: 5
 parent: DEV-0005
 created: 2026-11-26T19:24:14+08:00
-updated: 2026-11-26T19:24:41+08:00
+updated: 2026-12-28T22:08:22+08:00
 links: {blocks: [DEV-0196, DEV-0199]}
 rank: 179200
+sprint: SPRINT-0013
 ---
 
 ### Goal
@@ -60,7 +61,7 @@ A red link has a title and an accessible description ("Page not found, activate 
 
 #### Components and styling
 
-Reuses `Markdown.vue`, `useMarkdown` (a `marked` extension beside `useHints().markedHints`), `useMarkdownLinks`, `useTicketRoute` for opening a ticket and `WikiNewPageModal` from DEV-0194. New: `useWikiLinks` (the JavaScript resolver, working on the cached page list and the board's ticket codes) and `web/src/styles` rules for `.wiki-link` and `.wiki-link-missing` following the class rule (whole words, the component's name as prefix). In Go, a new `internal/wikilink` package: `Find` (skips code like `mdlink.Find`) and `Resolve`. The user approves a static mockup before the UI is built: a page with found, label, heading, ticket and red links, in a ticket description and in a page, both themes.
+Reuses `Markdown.vue`, `useMarkdown` (a `marked` extension beside `useHints().markedHints`), `useMarkdownLinks`, `useTicketRoute` for opening a ticket and `WikiNewPageModal` from DEV-0194. New: `useWikiLinkResolver` (the JavaScript resolver, working on the cached page list and the board's ticket codes) and `web/src/styles` rules for `.wiki-link` and `.wiki-link-missing` following the class rule (whole words, the component's name as prefix). In Go, a new `internal/wikilink` package: `Find` (skips code like `mdlink.Find`) and `Resolve`. The user approves a static mockup before the UI is built: a page with found, label, heading, ticket and red links, in a ticket description and in a page, both themes.
 
 #### Responsive layout
 
@@ -108,3 +109,7 @@ A "Linking" section in the wiki: a new page `docs/wiki/linking.md` that shows ea
 - Design: mockup needed.
 - Related: DEV-0001 spec writes the label first (`[[label|Page Name]]`); the epic and Obsidian write the name first (`[[name|label]]`). This ticket follows the epic and amends the spec, and accepts only the name-first order, so a link is never resolved by guessing which side is the name.
 - Open questions: none.
+- Checked against the code on 2026-12-28:
+  - `useWikiLinks.js` exists since DEV-0193 and gives the tickets root and the page paths. The new resolver uses its `paths`, so it takes another name.
+  - `scripts/wikipublish` publishes the marked pages to the GitHub wiki, where double brackets have their own meaning. It has to turn them into plain links, or refuse them.
+  - The first load of the board has about 260 bytes left of its 150 KB budget, so new code is loaded with the wiki page or when it is used.

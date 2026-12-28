@@ -8,8 +8,9 @@ labels: [v1, wiki]
 points: 5
 parent: DEV-0005
 created: 2026-11-26T19:24:14+08:00
-updated: 2026-11-26T19:24:41+08:00
+updated: 2026-12-28T22:08:22+08:00
 rank: 180224
+sprint: SPRINT-0013
 ---
 
 ### Goal
@@ -107,3 +108,7 @@ N/A: renaming applies to one page. Moving a whole folder is out of scope below.
 - Design: mockup needed.
 - Related: DEV-0195.
 - Open questions: none.
+- Checked against the code on 2026-12-28:
+  - `Service.rewriteLinks` and `mdlink.RewriteFiles` are as described.
+  - The page menu is `WikiPageMenu.vue`, with its items in `useWikiPageMenu.js`.
+  - The first load of the board has about 260 bytes left of its 150 KB budget, so new code is loaded with the wiki page or when it is used.

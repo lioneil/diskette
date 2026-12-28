@@ -8,8 +8,9 @@ labels: [v1, wiki]
 points: 5
 parent: DEV-0005
 created: 2026-11-26T19:24:14+08:00
-updated: 2026-11-26T19:24:40+08:00
+updated: 2026-12-28T22:08:22+08:00
 rank: 181248
+sprint: SPRINT-0013
 ---
 
 ### Goal
@@ -18,7 +19,7 @@ rank: 181248
 
 ### Need / Pain / Gain
 
-A page's past is in git, but the board does not show it. `GitDates` in `internal/store/git.go` runs `git log --follow --format=%aI` for a ticket file to find its first and last commit dates, so the pattern for calling the local `git` binary exists, and the spec says "wiki history and diffs come from the local git binary". Nothing reads commit subjects, authors or diffs yet. DEV-0034 builds a different history for tickets (a log file in the ticket's folder) and says wiki history belongs to this epic.
+A page's past is in git, but the board does not show it. `GitDates` in `internal/store/git.go` runs `git log --follow --format=%aI` for a ticket file to find its first and last commit dates, so the pattern for calling the local `git` binary exists, and the spec says "wiki history and diffs come from the local git binary". Nothing reads commit subjects, authors or diffs yet. DEV-0034 builds a different history for tickets (files in `.diskette/history/`) and says wiki history belongs to this epic.
 
 ### Business Value
 
@@ -107,3 +108,7 @@ N/A: history belongs to one page.
 - Design: mockup needed.
 - Related: DEV-0034, which says wiki history is this epic's.
 - Open questions: none. Uncommitted changes are shown, which the spec does not require, because a page just edited in the board has no commit yet.
+- Checked against the code on 2026-12-28:
+  - The drawer's tab pattern exists since DEV-0287: `TicketActivityTabs.vue` and `useTicketActivity.js`. The page's tabs follow it, and what the two share is taken out of it, so no question to the user is needed.
+  - `internal/store/git.go` still has no function that reads commit subjects or diffs.
+  - The first load of the board has about 260 bytes left of its 150 KB budget, so new code is loaded with the wiki page or when it is used.

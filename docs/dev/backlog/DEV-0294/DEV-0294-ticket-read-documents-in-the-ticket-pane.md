@@ -8,7 +8,8 @@ labels: [web]
 points: 5
 sprint: SPRINT-0013
 created: 2026-12-28T22:00:46+08:00
-updated: 2026-12-28T22:00:46+08:00
+updated: 2026-12-28T22:08:23+08:00
+rank: 181120
 ---
 
 ### Goal

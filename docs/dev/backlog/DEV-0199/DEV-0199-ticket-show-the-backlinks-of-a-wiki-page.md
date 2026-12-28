@@ -8,8 +8,9 @@ labels: [v1, wiki]
 points: 3
 parent: DEV-0005
 created: 2026-11-26T19:24:14+08:00
-updated: 2026-11-26T19:24:40+08:00
-rank: 183296
+updated: 2026-12-28T22:08:22+08:00
+rank: 180736
+sprint: SPRINT-0013
 ---
 
 ### Goal
@@ -107,3 +108,6 @@ N/A: the panel lists the links of one page.
 - Design: mockup needed.
 - Related: DEV-0195.
 - Open questions: none.
+- Checked against the code on 2026-12-28:
+  - The panel goes in `WikiRail.vue`, which holds the outline.
+  - The first load of the board has about 260 bytes left of its 150 KB budget, so new code is loaded with the wiki page or when it is used.

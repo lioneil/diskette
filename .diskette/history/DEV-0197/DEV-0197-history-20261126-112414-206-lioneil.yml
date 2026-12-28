@@ -1,0 +1,14 @@
+at: 2026-11-26T19:24:14.206+08:00
+by: lioneil
+action: create
+state:
+  column: backlog
+  title: Show a wiki page's history and diffs
+  type: feature
+  priority: Medium
+  assignee: lioneil
+  reporter: lioneil
+  labels: [v1, wiki]
+  points: 5
+  parent: DEV-0005
+  body: {Acceptance Criteria: 929c170e, Additional information: 8e19c468, Business Value: 4f46a92b, Feature checklist: 4c26db46, Goal: 902d5826, Need / Pain / Gain: 8c3e9f44, Out of Scope: 79a4f815}
