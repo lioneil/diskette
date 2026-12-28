@@ -83,4 +83,10 @@ VERSION=0.1.0 make release
 make build
 ```
 
-The check prints `diskette 0.1.0`. `make build` makes an unstamped binary that prints `diskette dev`.
+The check prints `diskette 0.1.0`. `make build` makes an unstamped binary that prints the commit it was built from, with the commit's date in local time. It adds `uncommitted changes` when the folder had any, untracked files included:
+
+```
+diskette dev (e23a77f4, 2026-12-28 22:04, uncommitted changes)
+```
+
+To see whether that build is current, compare the commit with `git log -1`. A build without git data, such as one from a source archive, prints `diskette dev`.
