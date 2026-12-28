@@ -80,13 +80,13 @@ Before the batch, when every selected card is in the column and the shown order 
 - They show only on a copy that holds a count. The copy is opaque, as in the mockup.
 - The count is `display: none` except on the lifted copy: 22 px, 9 px above and 7 px past the card's top right corner, with a 2 px `--surface` ring.
 
-- [ ] **Step 1:** Add `useBoardDrag`, `moveToPlace` with its test, and the `lead` argument.
-- [ ] **Step 2:** Change `useLaneSortable`, `useCardSelect` and `KanbanCard`.
-- [ ] **Step 3:** Drive it in Chrome and commit.
+- [x] **Step 1:** Add `useBoardDrag`, `moveToPlace` with its test, and the `lead` argument.
+- [x] **Step 2:** Change `useLaneSortable`, `useCardSelect` and `KanbanCard`.
+- [x] **Step 3:** Drive it in Chrome and commit.
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/useBoardBatchMoves.test.js`: the order written among hidden cards.
+- [x] **Unit** · `web/tests/useBoardBatchMoves.test.js`: the order written among hidden cards.
 - [x] **Feature** · N/A: the server is unchanged, and the drag is driven in a real browser.
 - [ ] **Verification** · Spec VP-1 to VP-4.
 

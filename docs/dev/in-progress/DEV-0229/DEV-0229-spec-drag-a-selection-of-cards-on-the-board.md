@@ -68,4 +68,6 @@ Dragging one selected card carries every selected card to the lane it is dropped
 
 ## Amendments
 
-None yet.
+- 2026-12-28, implementation: a mouse drag starts after 10 px of movement, the distance a touch drag already waits for, so a click that trembles stays a click (AC-15).
+- 2026-12-28, implementation: the board stops snapping to its lanes while a card is dragged, so holding a card near the edge scrolls the board at 390 px (AC-13).
+- 2026-12-28, implementation: a card released outside every lane goes to the last place the outline was, as it does today.
