@@ -1,17 +1,20 @@
 <script setup>
-import { computed, useId, useTemplateRef } from 'vue';
+import { computed, useTemplateRef } from 'vue';
 import Block from '@/components/containers/Block.vue';
+import Button from '@/components/controls/Button.vue';
 import Markdown from '@/components/document/Markdown.vue';
 import MarkdownEditor from '@/components/document/MarkdownEditor.vue';
 import MarkdownWindow from '@/components/document/MarkdownWindow.vue';
+import IconPencil from '@/components/icons/IconPencil.vue';
+import BodyEditorEmpty from '@/components/ticket/BodyEditorEmpty.vue';
 import ConflictNotice from '@/components/ticket/ConflictNotice.vue';
 import { useBodyEditor } from '@/composables/useBodyEditor.js';
 import { useComponentElement } from '@/composables/useComponentElement.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { useTicketImages } from '@/composables/useTicketImages.js';
 
-// The ticket's description. Where the board may write it, a click on it opens the Markdown editor in its place, with a
-// notice in it when the ticket changed on disk meanwhile.
+// The ticket's description. Where the board may write it, its Edit button, or a click on the empty line when there is
+// none, opens the Markdown editor in its place, with a notice in it when the ticket changed on disk meanwhile.
 const props = defineProps({
   /** The ticket whose description it edits. */
   ticket: { type: /** @type {import('vue').PropType<import('@/api/tickets.js').Detail>} */ (Object), required: true },
@@ -28,12 +31,11 @@ const props = defineProps({
   scroller: { type: /** @type {import('vue').PropType<HTMLElement>} */ (Object), default: null },
 });
 
-const id = useId();
 const area = useComponentElement(useTemplateRef('area'));
 const editor = useTemplateRef('editor');
 const scroller = computed(() => props.scroller);
 const { canWrite } = useMeta();
-const { isEditing, sourceHeight, session, open, edit, click, save, discard, keep, take, copy, reload } = useBodyEditor(
+const { isEditing, sourceHeight, session, open, edit, save, discard, keep, take, copy, reload } = useBodyEditor(
   () => props.ticket,
   props.writes,
   { area, editor, scroller },
@@ -75,19 +77,21 @@ const conflicted = computed(() => session.state.value === 'conflict');
         />
       </template>
     </MarkdownEditor>
-    <Block
-      v-else-if="canWrite"
-      :aria-describedby="`${id}-hint`"
-      class="body-editor-editable"
-      tabindex="0"
-      @click="click"
-      @keydown.enter.self.prevent="open"
-      @keydown.space.self.prevent="open"
-    >
-      <Markdown v-if="ticket.body?.trim()" :path="ticket.path" :root="root" :source="ticket.body" captions mentions />
-      <MarkdownWindow v-else>No description yet. Click to add one.</MarkdownWindow>
-      <Block :id="`${id}-hint`" hidden tag="span">Click to edit</Block>
+    <Block v-else-if="canWrite && ticket.body?.trim()" class="body-editor-editable">
+      <Button
+        aria-keyshortcuts="E"
+        aria-label="Edit the description"
+        class="body-editor-edit"
+        icon
+        size="small"
+        title="Edit the description (E)"
+        @click="open"
+      >
+        <IconPencil size="small" />
+      </Button>
+      <Markdown :path="ticket.path" :root="root" :source="ticket.body" captions mentions narrow-lead />
     </Block>
+    <BodyEditorEmpty v-else-if="canWrite" class="body-editor-editable" @open="open" />
     <template v-else>
       <Markdown v-if="ticket.body?.trim()" :path="ticket.path" :root="root" :source="ticket.body" captions mentions />
       <MarkdownWindow v-else>
@@ -103,24 +107,21 @@ const conflicted = computed(() => session.state.value === 'conflict');
   padding: 0 0 14px;
 }
 
-/* The read block and the editor frame share one box (1px border, 10px side padding, 6px top padding), so the text
-   stays put when the editor opens. */
+/* The read block and the editor frame share one box (1px border, 10px side padding, 6px top padding), so the box stays
+   put when the editor opens. Lines beside the Edit button can wrap differently in the editor. */
+/* A flow root keeps the floated Edit button inside the block when the description is shorter than the button. */
 .body-editor-editable {
+  display: flow-root;
   margin: -7px -11px;
   padding: 6px 10px;
   border: 1px solid transparent;
   border-radius: var(--radius-control);
-  cursor: text;
-  transition: background var(--dur-instant) var(--ease);
 }
-.body-editor-editable:hover {
-  background: var(--hover);
+/* Floated, so the first lines of the description wrap around it. */
+.body-editor-edit {
+  float: right;
+  margin: -2px -4px 4px 8px;
 }
-.body-editor-editable:focus-visible {
-  outline: var(--focus-width) solid var(--accent);
-  outline-offset: var(--focus-offset);
-}
-
 .body-editor-frame {
   margin: 0 -11px;
 }

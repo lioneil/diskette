@@ -27,7 +27,6 @@ import { useMeta } from '@/composables/useMeta.js';
  *   session: ReturnType<typeof import('@/composables/useEditSession.js').useEditSession>,
  *   open: () => Promise<void>,
  *   edit: () => void,
- *   click: (e: globalThis.MouseEvent) => void,
  *   save: (text: string) => Promise<void>,
  *   discard: () => Promise<void>,
  *   keep: () => Promise<void>,
@@ -36,10 +35,9 @@ import { useMeta } from '@/composables/useMeta.js';
  *   reload: () => Promise<void>,
  * }} Whether the editor is open, the height of the text it opened from in px (undefined when there was none to
  *   measure), the edit session, the function that opens the editor, the description key that opens it or puts the cursor
- *   back in it, the click handler that opens it unless the click follows a link or ends a selection, the function that
- *   saves the text, the function that discards after asking when the text changed, the function that keeps this edit
- *   over the changed file, the function that takes the file's version, the function that copies this edit and closes,
- *   and the function that starts again from the version on disk.
+ *   back in it, the function that saves the text, the function that discards after asking when the text changed, the
+ *   function that keeps this edit over the changed file, the function that takes the file's version, the function that
+ *   copies this edit and closes, and the function that starts again from the version on disk.
  */
 export const useBodyEditor = (ticket, writes, { area, editor, scroller }) => {
   const { canWrite } = useMeta();
@@ -59,6 +57,22 @@ export const useBodyEditor = (ticket, writes, { area, editor, scroller }) => {
   let opening = false;
 
   useEditGuard(session, () => isEditing.value && (editor.value?.isChanged() ?? false));
+
+  // The control that opens the editor: the Edit button, or the empty line when the description is empty.
+  const opener = () =>
+    /** @type {globalThis.HTMLElement | null | undefined} */ (
+      area.value?.querySelector('.body-editor-edit, .body-editor-empty')
+    );
+
+  // A change on disk that empties or fills the description replaces that control, so its focus moves to the new one.
+  watch(
+    () => [ticket().code, !ticket().body?.trim()],
+    async ([code, isEmpty], [wasCode, wasEmpty]) => {
+      if (code !== wasCode || isEmpty === wasEmpty || !opener()?.contains(document.activeElement)) return;
+      await nextTick();
+      opener()?.focus({ preventScroll: true });
+    },
+  );
 
   const open = async () => {
     if (!canWrite.value || isEditing.value || opening) return;
@@ -84,11 +98,7 @@ export const useBodyEditor = (ticket, writes, { area, editor, scroller }) => {
     session.finish();
     isEditing.value = false;
     await nextTick();
-    /** @type {globalThis.HTMLElement | null | undefined} */ (
-      area.value?.querySelector('.body-editor-editable')
-    )?.focus({
-      preventScroll: true,
-    });
+    opener()?.focus({ preventScroll: true });
   };
 
   // The description key: brings the description into view and opens its editor, or puts the cursor back in it.
@@ -96,12 +106,6 @@ export const useBodyEditor = (ticket, writes, { area, editor, scroller }) => {
     area.value?.scrollIntoView({ block: 'nearest' });
     if (isEditing.value) editor.value?.focus();
     else open();
-  };
-
-  // A click on the description opens it, unless it follows a link or ends a selection of its text.
-  const click = (e) => {
-    if (e.target.closest('a') || String(window.getSelection()).trim()) return;
-    open();
   };
 
   // The images of the text that was saved or copied stay; closing removes the others the edit added.
@@ -155,5 +159,5 @@ export const useBodyEditor = (ticket, writes, { area, editor, scroller }) => {
     },
   );
 
-  return { isEditing, sourceHeight, session, open, edit, click, save, discard, keep, take, copy, reload };
+  return { isEditing, sourceHeight, session, open, edit, save, discard, keep, take, copy, reload };
 };

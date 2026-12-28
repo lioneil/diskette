@@ -38,12 +38,13 @@ DEV-0278 is the release, published on 2026-12-27.
 
 DEV-0288 is the release, published on 2026-12-28.
 
-## v0.4.1: fixes in the ticket drawer
+## v0.4.1: fixes in the ticket drawer and the card menu
 
 - DEV-0295: select text in a description with a double-click, and open its editor with a button
 - DEV-0291: keep the cursor after a refused save, and the undo history across the editor's tabs
 - DEV-0296: Edit and Delete under a comment as icons
 - DEV-0300: the commit and date in the version of a dev build
+- DEV-0301: Copy code in a card's menu
 
 DEV-0298 is the release.
 

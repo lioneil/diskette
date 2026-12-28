@@ -28,6 +28,8 @@ const props = defineProps({
   captions: { type: Boolean, default: false },
   /** Whether each `@handle` of a teammate is colored. */
   mentions: { type: Boolean, default: false },
+  /** Whether a leading image or diagram narrows to the room a float above the text leaves, instead of dropping below it. */
+  narrowLead: { type: Boolean, default: false },
 });
 
 /** @type {import('vue').ShallowRef<{ $el: HTMLElement } | null>} */
@@ -39,7 +41,14 @@ const { onClick } = useMarkdown(props, host);
 <template>
   <Block
     ref="host"
-    :class="['markdown', { 'markdown-reading': props.reading, 'markdown-small': props.size === 'small' }]"
+    :class="[
+      'markdown',
+      {
+        'markdown-reading': props.reading,
+        'markdown-small': props.size === 'small',
+        'markdown-narrow-lead': props.narrowLead,
+      },
+    ]"
     :data-path="props.path"
     @click="onClick"
   />
@@ -183,6 +192,14 @@ const { onClick } = useMarkdown(props, host);
   vertical-align: baseline;
   max-width: 100%;
   height: auto;
+}
+.markdown-narrow-lead > :deep(p:first-child > .markdown-figure:first-child),
+.markdown-narrow-lead > :deep(p:first-child > a:first-child > .markdown-figure) {
+  display: grid;
+  width: auto;
+}
+.markdown-narrow-lead > :deep(.markdown-diagram:first-child) {
+  display: flow-root;
 }
 .markdown :deep(.markdown-diagram-note) {
   color: var(--text-dim);
