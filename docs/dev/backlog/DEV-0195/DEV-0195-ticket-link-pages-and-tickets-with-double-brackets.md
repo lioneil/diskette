@@ -112,4 +112,4 @@ A "Linking" section in the wiki: a new page `docs/wiki/linking.md` that shows ea
 - Checked against the code on 2026-12-28:
   - `useWikiLinks.js` exists since DEV-0193 and gives the tickets root and the page paths. The new resolver uses its `paths`, so it takes another name.
   - `scripts/wikipublish` publishes the marked pages to the GitHub wiki, where double brackets have their own meaning. It has to turn them into plain links, or refuse them.
-  - The first load of the board has about 260 bytes left of its 150 KB budget, so new code is loaded with the wiki page or when it is used.
+  - The first load of the board has about 4 KB left of its 155 KB budget, so new code is loaded with the wiki page or when it is used.

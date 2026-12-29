@@ -111,4 +111,4 @@ N/A: history belongs to one page.
 - Checked against the code on 2026-12-28:
   - The drawer's tab pattern exists since DEV-0287: `TicketActivityTabs.vue` and `useTicketActivity.js`. The page's tabs follow it, and what the two share is taken out of it, so no question to the user is needed.
   - `internal/store/git.go` still has no function that reads commit subjects or diffs.
-  - The first load of the board has about 260 bytes left of its 150 KB budget, so new code is loaded with the wiki page or when it is used.
+  - The first load of the board has about 4 KB left of its 155 KB budget, so new code is loaded with the wiki page or when it is used.

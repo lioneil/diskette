@@ -111,4 +111,4 @@ N/A: renaming applies to one page. Moving a whole folder is out of scope below.
 - Checked against the code on 2026-12-28:
   - `Service.rewriteLinks` and `mdlink.RewriteFiles` are as described.
   - The page menu is `WikiPageMenu.vue`, with its items in `useWikiPageMenu.js`.
-  - The first load of the board has about 260 bytes left of its 150 KB budget, so new code is loaded with the wiki page or when it is used.
+  - The first load of the board has about 4 KB left of its 155 KB budget, so new code is loaded with the wiki page or when it is used.

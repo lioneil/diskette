@@ -32,7 +32,7 @@ Move the board from Mermaid 12.3.0 to Mermaid 13, and keep every diagram type th
 - [ ] Every diagram type that renders on version 12 renders on version 13, in all four themes, in a ticket and on a wiki page.
 - [ ] A diagram type the board leaves out shows its source, as it does today.
 - [ ] A diagram that sets its own theme keeps it.
-- [ ] The initial JavaScript is under its 150 KB budget, and the size of the binary before and after is recorded here.
+- [ ] The initial JavaScript is under its 155 KB budget, and the size of the binary before and after is recorded here.
 - [ ] A diagram renders with no network connection.
 
 ### Additional information

@@ -119,4 +119,4 @@ N/A: pages are created and edited one at a time, and a selection makes no sense 
   - Images are off for a page, because `MarkdownEditor` loads a source as written when it gets no `images`.
   - DEV-0295 changes how the description editor opens (an Edit button and `E`). A page opens its editor the same way.
   - The guide in `docs/wiki/guide/` documents commands and keys now, in place of the README.
-  - The first load of the board has about 260 bytes left of its 150 KB budget, so new code is loaded with the wiki page or when it is used.
+  - The first load of the board has about 4 KB left of its 155 KB budget, so new code is loaded with the wiki page or when it is used.
