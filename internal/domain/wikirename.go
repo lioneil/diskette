@@ -139,6 +139,8 @@ func (s *Service) renamePage(from, to string) (api.WikiRename, error) {
 	// Planning reads every file, so another program may have made a file of the new name since it was checked.
 	if err := movePage(root, old, file, recased(from, to)); errors.Is(err, fs.ErrExist) {
 		return none, exists
+	} else if errors.Is(err, fs.ErrPermission) {
+		return refused("The page cannot be moved: " + reason(err))
 	} else if err != nil {
 		return none, err
 	}
@@ -218,6 +220,10 @@ func (s *Service) planRename(from, to string, paths []string, old fs.FileInfo, o
 			continue
 		}
 		data, err := os.ReadFile(f.path)
+		// A symlink that reaches nothing holds no links.
+		if errors.Is(err, fs.ErrNotExist) {
+			continue
+		}
 		if err != nil {
 			failed(reason(err))
 			continue
