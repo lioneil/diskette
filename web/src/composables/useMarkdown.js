@@ -376,16 +376,19 @@ export const useMarkdown = (props, host) => {
   };
 
   // Follows a link to an address of the app. A ticket over a wiki page keeps the address's heading, which is read at
-  // the click because it changes without a repaint. The router drops a push to the address that is open, so the wiki is
-  // told that its link was followed again.
+  // the click because it changes without a repaint. The router drops a push to the address that is open, and a link to
+  // a heading of the open page changes no path, so the wiki is told that such a link was followed.
   const follow = async (a) => {
     let to = a.dataset.route;
     if (a.dataset.ticket) {
       const { path, query } = router.resolve(to);
       to = { path, query, hash: router.currentRoute.value.hash };
     }
+    const from = router.currentRoute.value.path;
     const failure = await router.push(to);
-    if (props.pages && isNavigationFailure(failure, NavigationFailureType.duplicated)) revisit();
+    const { path, hash } = router.currentRoute.value;
+    const isHeading = !failure && !a.dataset.ticket && path === from && hash;
+    if (isHeading || (props.pages && isNavigationFailure(failure, NavigationFailureType.duplicated))) revisit();
   };
 
   const onClick = (e) => {

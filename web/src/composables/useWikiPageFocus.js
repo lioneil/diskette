@@ -3,6 +3,7 @@ import { useRoute } from 'vue-router';
 import { useAnnounce } from '@/composables/useAnnounce.js';
 import { useTicketOf } from '@/composables/useTicketOf.js';
 import { useWikiLinks } from '@/composables/useWikiLinks.js';
+import { useWikiRevisit } from '@/composables/useWikiRevisit.js';
 
 // The views that stay as they are with no page on screen, so their message can take the focus.
 const WITHOUT_PAGE = new Set(['missing', 'deleted', 'no-home', 'no-pages']);
@@ -30,6 +31,7 @@ export const useWikiPageFocus = (page, view, isCovered) => {
   const { isWiki } = useTicketOf();
   const { announce } = useAnnounce();
   const { paths } = useWikiLinks();
+  const { revisits } = useWikiRevisit();
   let isWanted = false;
   let isOpening = false;
   /** @type {{ address: string, href: string | null } | null} The focus that was in the text, to be given back. */
@@ -85,6 +87,11 @@ export const useWikiPageFocus = (page, view, isCovered) => {
       focusHeading();
     },
   );
+
+  // A followed link to a heading of the open page. Back and Forward follow no link, so they move no focus here.
+  watch(revisits, () => {
+    if (route.hash) focusHeading();
+  });
 
   const focusTicketLink = (code) => {
     const link = /** @type {HTMLElement | null} */ (
