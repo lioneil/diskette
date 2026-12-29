@@ -184,12 +184,12 @@ export const useMarkdownEditor = (props, { area, mount }, onSave, onCancel) => {
     link.close(false);
   };
 
-  // Shows value on the Visual tab, or on the Markdown tab when the Visual tab would change how it is saved.
+  // Shows value on the open tab, or on the Markdown tab when the Visual tab would change how it is saved.
   const show = async (value) => {
     const { useEditorKit } = await import('@/composables/useEditorKit.js');
     if (isGone) return;
     isMarkdownNeeded.value = useEditorKit().fidelity(value).isMarkdownNeeded;
-    tab.value = isMarkdownNeeded.value ? 'markdown' : 'visual';
+    if (isMarkdownNeeded.value) tab.value = 'markdown';
     await nextTick();
     if (tab.value === 'visual') await mountEditor();
   };

@@ -309,6 +309,21 @@ describe('blocks that were not edited', () => {
     editor.destroy();
   });
 
+  it('keeps the definitions of a later source that has a footnote', () => {
+    const body = 'See [docs][r].\n\nKeep\n\n[r]: https://x.test';
+    const later = `${body}\n\nNote[^1]\n\n[^1]: n`;
+    const saved = edited(body, 'Keep', (editor) => {
+      editor.commands.setContent(later, { contentType: 'markdown' });
+      let at = null;
+      editor.state.doc.descendants((node, pos) => {
+        if (node.isText && node.text === 'Keep') at = pos + node.nodeSize;
+      });
+      editor.commands.insertContentAt(at, ' more');
+    });
+    // The definition after the edited block moves to the end.
+    expect(saved).toBe('See [docs][r].\n\nKeep more\n\nNote[^1]\n\n[r]: https://x.test\n\n[^1]: n');
+  });
+
   it('keeps indented code out of the list it comes to follow', () => {
     const editor = createEditor('- a\n\nb\n\n    code', document.createElement('div'));
     let from = null;

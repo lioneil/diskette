@@ -76,7 +76,7 @@ const read = (manager, schema, markdown) => {
     if (i < blocks.length - 1) addEmpty(gap, i, i + 1);
   });
 
-  return { json: { type: 'doc', content }, lead, records: isComplete ? records : [], isComplete };
+  return { json: { type: 'doc', content }, lead, records, isComplete };
 };
 
 // For each node of nodes, the index of the node of read that is equal to it, or -1. The pairs keep their order as far
