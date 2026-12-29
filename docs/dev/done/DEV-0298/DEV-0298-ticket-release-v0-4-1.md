@@ -7,9 +7,10 @@ reporter: lioneil
 labels: [v1]
 points: 1
 created: 2026-12-28T22:08:16+08:00
-updated: 2026-12-29T09:51:27+08:00
+updated: 2026-12-29T11:06:39+08:00
 sprint: SPRINT-0013
 rank: 177984
+resolved: 2026-12-29T11:06:39+08:00
 ---
 
 ### Summary
@@ -36,10 +37,10 @@ Cut `v0.4.1`, a patch release with fixes in the ticket drawer: text in a descrip
 
 ### Done when
 
-- [ ] Every v0.4.1 ticket in the roadmap is done, and `main`'s checks and a rehearsal pass on the commit to tag.
-- [ ] The `v0.4.1` tag is pushed with the user's go-ahead, and its `release.yml` run passes, including the install jobs.
-- [ ] https://github.com/lioneil/diskette/releases/tag/v0.4.1 lists the six archives and `checksums.txt` as the latest release, with its release notes.
-- [ ] `diskette self-update` takes a downloaded copy of `v0.4.0` to `v0.4.1`, and `diskette --version` prints `diskette 0.4.1`.
+- [x] Every v0.4.1 ticket in the roadmap is done, and `main`'s checks and a rehearsal pass on the commit to tag.
+- [x] The `v0.4.1` tag is pushed with the user's go-ahead, and its `release.yml` run passes, including the install jobs.
+- [x] https://github.com/lioneil/diskette/releases/tag/v0.4.1 lists the six archives and `checksums.txt` as the latest release, with its release notes.
+- [x] `diskette self-update` takes a downloaded copy of `v0.4.0` to `v0.4.1`, and `diskette --version` prints `diskette 0.4.1`.
 
 ### Out of Scope
 

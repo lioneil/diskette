@@ -46,7 +46,7 @@ DEV-0288 is the release, published on 2026-12-28.
 - DEV-0300: the commit and date in the version of a dev build
 - DEV-0301: Copy code in a card's menu
 
-DEV-0298 is the release.
+DEV-0298 is the release, published on 2026-12-29.
 
 ## v0.5.0: editing the wiki
 
