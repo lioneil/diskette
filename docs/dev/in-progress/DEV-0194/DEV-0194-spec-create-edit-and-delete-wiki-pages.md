@@ -42,7 +42,7 @@ The user chose the first five in the mockup.
 
 **US-10. As a writer who organizes the wiki**, _I want to rename and move pages_, **so that** _the folders stay in order_. Where: sibling: DEV-0196.
 
-**US-11. As a writer who made a mistake**, _I want to see and restore earlier versions_, **so that** _a bad edit is not final_. Where: sibling: DEV-0195. Until then, Git has them.
+**US-11. As a writer who made a mistake**, _I want to see and restore earlier versions_, **so that** _a bad edit is not final_. Where: sibling: DEV-0197, which shows them. Restoring one is done with Git.
 
 **US-12. As a writer who edits on the Visual tab**, _I want only what I changed to change in the file_, **so that** _nothing is lost and the diff shows my edit alone_. Where: this ticket.
 
@@ -156,9 +156,9 @@ The editor is `MarkdownEditor`, named "Page", "Sidebar" or "Footer", without ima
 
 The change is in `web/src/composables/useEditorKit.js`, so ticket descriptions and comments get it too. When a text is read, the editor remembers the source of each block and of the blank lines after it. When it is written, a block that is still the one that was read gives its source back, and any other block goes through the Markdown writer.
 
-An edited block may change in style: a table gets padded cells, and a heading a blank line after it. Its content may not change. Front matter and HTML tags are therefore atoms, drawn as the grey hints of a ticket's template are, and the Markdown between two tags stays editable. A linked image keeps its link, an alert's marker is not escaped, and code in a numbered list keeps its indent.
+An edited block may change in style: a table gets padded cells, a heading a blank line after it, and a list, which is one block, may lose the blank lines between its items. Its content may not change. Front matter and HTML tags are therefore atoms, drawn as the grey hints of a ticket's template are, and the Markdown between two tags stays editable. Text on the same line as a block's HTML tag, such as a `<summary>`, belongs to the atom and is edited on the Markdown tab. A linked image keeps its link, an alert's marker is not escaped, and code in a numbered list keeps its indent.
 
-`fidelity` decides which tab opens. It compares what each block means before and after the Markdown writer, and ignores differences in style. A text with Windows line endings still opens on the Markdown tab.
+`fidelity` decides which tab opens. It compares what each block means before and after the Markdown writer, and ignores differences in style. A text with Windows line endings or footnotes still opens on the Markdown tab.
 
 ### New page, Create and Delete
 
@@ -246,3 +246,4 @@ Go tests cover what could lose or misplace a file: a stale hash, a page that is 
 - 2026-12-29, planning: the Documentation section no longer names the guide's list of keys, because the guide has none.
 - 2026-12-29, implementation: the Design of `WritePage` changed from refusing a symlinked folder that leaves the wiki or is dotted to refusing every symlinked folder in a new page's name. The list of pages enters no symlinked folder, so a page created in one would never appear.
 - 2026-12-29, the user: US-12, AC-40 to AC-44 and VP-8 added. The fixes to the Visual tab join this ticket.
+- 2026-12-29, implementation: the Design of the Visual tab says that an edited list may lose the blank lines between its items, that text on the line of an HTML tag is edited on the Markdown tab, and that a text with footnotes opens there.

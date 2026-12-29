@@ -226,13 +226,13 @@ This slice improves every text the editor opens, ticket descriptions included, a
 - Consumes: `createEditor(text, element, resolveImage, images, handles): Editor`, TipTap 3.35.3 and marked 18.4.2 as the repository pins them
 - Produces: the same functions with the same signatures: `editor.getMarkdown(): string` and `fidelity(body: string): { serialized: string, isMarkdownNeeded: boolean }`
 
-- [ ] **Step 1: Remember the source of each block.** When a text is read, each top-level node is paired with the exact source it came from and the blank lines after it. `getMarkdown` writes that source for a node that is unchanged, and the writer's Markdown for any other. Between two unchanged neighbors that were neighbors in the source the original gap is kept, and anywhere else one blank line. ProseMirror's nodes are immutable, so an unchanged node can be recognized by identity, or by `eq` after an undo. The source is never read from pasted HTML. An unchanged text comes back byte for byte apart from trailing whitespace.
-- [ ] **Step 2: Keep front matter and HTML.** Front matter at the very start of a text, and each run of HTML tags in a block or in a line, become atoms that show their source with the `editor-hint` class and save it exactly. The Markdown between an opening and a closing tag stays editable. Pasted HTML never becomes such an atom, as `isKept` ensures for hints.
-- [ ] **Step 3: Keep the content of an edited block.** Code and paragraphs in a numbered list item keep their indent and none is dropped; the cause is `contentIndent` in `@tiptap/extension-list`. A linked image keeps its link, `[!NOTE]` and the other four alert markers are not escaped, and a code span keeps a leading space.
-- [ ] **Step 4: Judge fidelity by meaning.** `isMarkdownNeeded` is true when the unchanged text would not come back as it was, or when any block, sent through the writer, means something else than its source. Two texts mean the same when plain GitHub Flavored Markdown renders both to the same HTML, with whitespace between tags and the paragraphs of a loose list left out of the comparison. `serialized` stays the text that a save with no edit would write.
-- [ ] **Step 5: Extend the tests** in `web/tests/useEditorKit.test.js`: one word added to a text with front matter, an unpadded table and `<details>` changes one line; the list with two code blocks, a linked image and an alert keep their content when their own block is edited; undo gives the source back; content the editor cannot hold still needs the Markdown tab.
-- [ ] **Step 6: Measure** every page in `docs/wiki/` and every ticket in `docs/dev/`: which tab each opens on before and after the change, and what one added word changes in each block.
-- [ ] **Step 7: Run the frontend checks.**
+- [x] **Step 1: Remember the source of each block.** When a text is read, each top-level node is paired with the exact source it came from and the blank lines after it. `getMarkdown` writes that source for a node that is unchanged, and the writer's Markdown for any other. Between two unchanged neighbors that were neighbors in the source the original gap is kept, and anywhere else one blank line. ProseMirror's nodes are immutable, so an unchanged node can be recognized by identity, or by `eq` after an undo. The source is never read from pasted HTML. An unchanged text comes back byte for byte apart from trailing whitespace.
+- [x] **Step 2: Keep front matter and HTML.** Front matter at the very start of a text, and each run of HTML tags in a block or in a line, become atoms that show their source with the `editor-hint` class and save it exactly. The Markdown between an opening and a closing tag stays editable. Pasted HTML never becomes such an atom, as `isKept` ensures for hints.
+- [x] **Step 3: Keep the content of an edited block.** Code and paragraphs in a numbered list item keep their indent and none is dropped; the cause is `contentIndent` in `@tiptap/extension-list`. A linked image keeps its link, `[!NOTE]` and the other four alert markers are not escaped, and a code span keeps a leading space.
+- [x] **Step 4: Judge fidelity by meaning.** `isMarkdownNeeded` is true when the unchanged text would not come back as it was, or when any block, sent through the writer, means something else than its source. Two texts mean the same when plain GitHub Flavored Markdown renders both to the same HTML, with whitespace between tags and the paragraphs of a loose list left out of the comparison. `serialized` stays the text that a save with no edit would write.
+- [x] **Step 5: Extend the tests** in `web/tests/useEditorKit.test.js`: one word added to a text with front matter, an unpadded table and `<details>` changes one line; the list with two code blocks, a linked image and an alert keep their content when their own block is edited; undo gives the source back; content the editor cannot hold still needs the Markdown tab.
+- [x] **Step 6: Measure** every page in `docs/wiki/` and every ticket in `docs/dev/`: which tab each opens on before and after the change, and what one added word changes in each block.
+- [x] **Step 7: Run the frontend checks.**
 
   ```
   npm --prefix web run lint
@@ -242,13 +242,13 @@ This slice improves every text the editor opens, ticket descriptions included, a
   npm --prefix web test
   ```
 
-- [ ] **Step 8: Commit:** `fix(web): keep the Markdown of blocks the visual editor did not change`
+- [x] **Step 8: Commit:** `fix(web): keep the Markdown of blocks the visual editor did not change`
 
 ### Testing
 
-- [ ] **Unit** · `web/tests/useEditorKit.test.js`, with the cases of Task 5.
-- [ ] **Feature** · N/A: the Manual measures the real pages.
-- [ ] **Verification** · Spec VP-8.
+- [x] **Unit** · `web/tests/useEditorKit.test.js`, with the cases of Task 5.
+- [x] **Feature** · N/A: the Manual measures the real pages.
+- [x] **Verification** · Spec VP-8. Passed on 2026-12-29: all 55 wiki pages and all 297 tickets open on the Visual tab, and one added word in each of 10,957 blocks changed no other block and lost no content.
 
 ##### Manual *(covers VP-8)*
 
@@ -407,7 +407,7 @@ The agent runs this with headless Chrome on a scratch project, on port 7794, wit
 17. Press Keep mine. Expect the page again, with your word.
 18. Make the window 390 px wide and press the pencil. Expect the same editor, with Cancel and Save at the bottom.
 
-Renaming a page is DEV-0196 and its history DEV-0195, so neither can be tried yet.
+Renaming a page is DEV-0196 and its history DEV-0197, so neither can be tried yet.
 
 ### Cleanup
 
