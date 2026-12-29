@@ -83,7 +83,7 @@ export const useWikiWrites = () => {
       const failure = await router.push(routeFor(page.path));
       // An edit elsewhere can refuse the move, which leaves the reader where they were.
       const isStaying = isNavigationFailure(failure, NavigationFailureType.aborted);
-      // A move that was cancelled means the reader went elsewhere, and no editor waits for them.
+      // A canceled move means the reader went elsewhere, and no editor waits for them.
       if (!failure || isNavigationFailure(failure, NavigationFailureType.duplicated)) await edit(page.path);
       toast(`Created ${page.path}`);
       if (isStaying) await onStayed?.();
