@@ -63,6 +63,31 @@ func TestWritePageStaysInTheWiki(t *testing.T) {
 	}
 }
 
+func TestWritePageEndsAFileInItsOwnStyle(t *testing.T) {
+	s := setup(t)
+	for name, c := range map[string]struct{ content, want string }{
+		"windows": {"# W\r\n\r\nText\r\n\r\n\r\n", "# W\r\n\r\nText\r\n"},
+		"unix":    {"# U\n\nText\r\n\n\n", "# U\n\nText\n"},
+	} {
+		page, err := s.WritePage(name, c.content, "")
+		if err != nil || page.Content != c.want {
+			t.Errorf("%s: %q %v", name, page.Content, err)
+		}
+	}
+}
+
+func TestWritePageUsesTheFolderThatExists(t *testing.T) {
+	s := setup(t)
+	writeFile(t, s, "docs/wiki/work/plans/a.md", "# A\n")
+	page, err := s.WritePage("Work/Plans/B", "# B", "")
+	if err != nil || page.Path != "work/plans/B" {
+		t.Fatalf("%q %v", page.Path, err)
+	}
+	if entries, err := os.ReadDir(s.cfg.WikiDir()); err != nil || len(entries) != 1 {
+		t.Errorf("folders: %v %v", entries, err)
+	}
+}
+
 func TestWritePageLeavesAnUnchangedFile(t *testing.T) {
 	s := setup(t)
 	writeFile(t, s, "docs/wiki/page.md", "# Same\n")

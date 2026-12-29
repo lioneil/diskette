@@ -937,7 +937,7 @@ Examples:
 ### diskette wiki write
 
 ```text
-Writes the page from the file --file names, or from standard input without it, and ends it with one newline. Without --expected-hash the page is new, and the folders it needs are made. To replace a page, send the hash that diskette wiki show PAGE --json prints, so a change made since you read it is never overwritten.
+Writes the page from the file --file names, or from standard input without it, and ends it with one line ending, the kind its first line has. Without --expected-hash the page is new, and the folders it needs are made. To replace a page, send the hash that diskette wiki show PAGE --json prints, so a change made since you read it is never overwritten.
 
 Usage:
   diskette wiki write PAGE [flags]

@@ -66,15 +66,15 @@ func (s *Service) WikiPage(page string) (api.WikiContent, error) {
 	return api.WikiContent{}, fail.New(fail.NotFound, "Page not found: "+page, hint)
 }
 
-// WritePage writes content, ended with one newline, as a page's file, and returns the page with its new hash. Without
-// expectedHash it creates the page, and with it replaces the page that hash was read from, so a change made since is
-// never overwritten. When a new page's name is taken, the page that has it is returned with the conflict, because its
-// name may differ in case.
+// WritePage writes content, ended with one line ending of its own kind, as a page's file, and returns the page with its
+// new hash. Without expectedHash it creates the page, and with it replaces the page that hash was read from, so a change
+// made since is never overwritten. When a new page's name is taken, the page that has it is returned with the conflict,
+// because its name may differ in case. A new page goes into the folders that exist, however its name spells them.
 func (s *Service) WritePage(page, content, expectedHash string) (api.WikiContent, error) {
 	if !utf8.ValidString(content) {
 		return api.WikiContent{}, fail.New(fail.Validation, "Page content is not valid UTF-8", "")
 	}
-	data := []byte(strings.TrimRight(content, "\n") + "\n")
+	data := []byte(strings.TrimRight(content, "\r\n") + lineEnding(content))
 	var out api.WikiContent
 	err := s.mutate(func() error {
 		var err error
@@ -86,6 +86,14 @@ func (s *Service) WritePage(page, content, expectedHash string) (api.WikiContent
 		return err
 	})
 	return out, err
+}
+
+// lineEnding is the one the first line of content ends with.
+func lineEnding(content string) string {
+	if i := strings.IndexByte(content, '\n'); i > 0 && content[i-1] == '\r' {
+		return "\r\n"
+	}
+	return "\n"
 }
 
 // createPage writes data as a new page. No folder of the name is made until the name has passed every check.
@@ -103,6 +111,10 @@ func (s *Service) createPage(name string, data []byte) (api.WikiContent, error) 
 	exists := fail.New(fail.Conflict, "Page already exists", "read it first and send the hash it returns")
 	if i := slices.IndexFunc(paths, func(p string) bool { return strings.EqualFold(p, page) }); i >= 0 {
 		current, err := s.readPage(paths[i])
+		// A link that reaches no file still has the name.
+		if errors.Is(err, fs.ErrNotExist) {
+			return none, exists
+		}
 		if err != nil {
 			return none, err
 		}
@@ -122,6 +134,7 @@ func (s *Service) createPage(name string, data []byte) (api.WikiContent, error) 
 	if err != nil {
 		return none, err
 	}
+	page = spelledAsFolders(root, page)
 	file := filepath.Join(root, filepath.FromSlash(page)+".md")
 	parts := strings.Split(page+".md", "/")
 	// Each part is tried in the wiki's root, so a name the disk cannot hold is refused before any folder is made.
@@ -184,6 +197,29 @@ func newPageName(name string) (string, error) {
 		return refused("Leave out .md")
 	}
 	return page, nil
+}
+
+// spelledAsFolders is page with each folder that exists under root in another letter case spelled as it is there, since
+// a disk that ignores case cannot hold both. A folder that cannot be read leaves the rest as typed.
+func spelledAsFolders(root, page string) string {
+	parts := strings.Split(page, "/")
+	dir := root
+	for i, part := range parts[:len(parts)-1] {
+		entries, err := os.ReadDir(dir)
+		if err != nil {
+			break
+		}
+		if !slices.ContainsFunc(entries, func(e fs.DirEntry) bool { return e.Name() == part }) {
+			other := slices.IndexFunc(entries, func(e fs.DirEntry) bool {
+				return (e.IsDir() || e.Type()&fs.ModeSymlink != 0) && strings.EqualFold(e.Name(), part)
+			})
+			if other >= 0 {
+				parts[i] = entries[other].Name()
+			}
+		}
+		dir = filepath.Join(dir, parts[i])
+	}
+	return strings.Join(parts, "/")
 }
 
 // nameError is err, or the refusal of a page's name when err says the disk cannot hold it.
