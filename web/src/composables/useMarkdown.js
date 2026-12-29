@@ -5,6 +5,7 @@ import { NavigationFailureType, isNavigationFailure, useRouter } from 'vue-route
 import MarkdownImageCaption from '@/components/document/MarkdownImageCaption.vue';
 import { useDiagramTheme } from '@/composables/useDiagramTheme.js';
 import { useHints } from '@/composables/useHints.js';
+import { useLiveUpdates } from '@/composables/useLiveUpdates.js';
 import { useMarkdownLinks } from '@/composables/useMarkdownLinks.js';
 import { useMarkdownTables } from '@/composables/useMarkdownTables.js';
 import { useMentions } from '@/composables/useMentions.js';
@@ -27,8 +28,12 @@ const markdown = new Marked(
 /** @type {import('vue').ShallowRef<ReturnType<typeof import('./useWikiLinkRender.js').useWikiLinkRender> | null>} */
 const linkRender = shallowRef(null);
 const loadLinkRender = async () => {
-  const { useWikiLinkRender } = await import('@/composables/useWikiLinkRender.js');
-  linkRender.value = useWikiLinkRender();
+  try {
+    const { useWikiLinkRender } = await import('@/composables/useWikiLinkRender.js');
+    linkRender.value = useWikiLinkRender();
+  } catch {
+    // The brackets stay as text, and the next drawing asks again.
+  }
 };
 
 const SAFE_EXTERNAL = /^(https?:|mailto:)/i;
@@ -438,6 +443,10 @@ export const useMarkdown = (props, host) => {
     () => paint({ onlyIfChanged: true }),
   );
   watch(theme, repaintDiagrams);
+  // A gap in the live events can be why the code that draws the links did not load.
+  watch(useLiveUpdates().reloaded, () => {
+    if (!linkRender.value && props.source.includes('[[')) paint({ onlyIfChanged: true });
+  });
   onScopeDispose(() => {
     turn++;
     dropCaptions();
