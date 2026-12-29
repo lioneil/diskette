@@ -68,7 +68,7 @@ The user approved no mockup for this work and asked for the look to follow the w
 ### Where links work
 
 - AC-16: The board shall resolve these links in wiki pages, the sidebar, the footer, and a ticket's description, comments and documents, and in the notice that shows how one of them changed on disk. (US-1, US-3)
-- AC-17: The board shall show `[[...]]` inside a fenced code block, a code span, an HTML comment or the text of a Markdown link as plain text. (US-1)
+- AC-17: The board shall show `[[...]]` inside a fenced code block, a code span, an HTML comment, an image's description or the text of a Markdown link, working or broken, as plain text. (US-1)
 - AC-18: The board shall show as plain text `[[...]]` that has an empty name, a `/` in its name, a `!` or `\!` before it, a `\` before it or a `(` after it. (US-1)
 - AC-19: The board shall wrap a long link's text at 390 px with no sideways page scroll. (US-1)
 
@@ -204,3 +204,4 @@ One fixture file, `internal/wikilink/testdata/cases.json`, read by a Go test and
 - 2026-12-29, implementation: the build puts everything the first load needs in one file. The links alone took the first load to 156 KB, over its budget of 155 KB, and one file compresses it to 146 KB.
 - 2026-12-29, implementation: when the New page dialog cannot be loaded, the board shows the toast "The New page dialog did not load. Reload the page and try again."
 - 2026-12-29, review: AC-12 names a plain press and Enter, since Ctrl-click opens the link's real address in a new tab. AC-16 adds the notice about a change on disk. AC-18 adds `\!`. AC-20 keeps brackets the writer escaped. The Design lists the texts on which the board and Go differ.
+- 2026-12-29, verification: AC-17 names an image's description and a broken Markdown link, where the board drew links.
