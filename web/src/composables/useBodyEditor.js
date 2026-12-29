@@ -136,6 +136,8 @@ export const useBodyEditor = (ticket, writes, { area, editor, scroller }) => {
   };
 
   const discard = async () => {
+    // A save in flight answers first, and one that went through leaves nothing to ask about.
+    await session.settled();
     if (!isEditing.value) return;
     if (!editor.value?.isChanged()) {
       close();

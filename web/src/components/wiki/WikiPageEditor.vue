@@ -3,50 +3,43 @@ import { computed } from 'vue';
 import Block from '@/components/containers/Block.vue';
 import MarkdownEditor from '@/components/document/MarkdownEditor.vue';
 import ConflictNotice from '@/components/ticket/ConflictNotice.vue';
+import { useWikiPageEditor } from '@/composables/useWikiPageEditor.js';
 
 /**
  * The Markdown editor in place of a wiki page's text, with a notice in it when its file changed or went away
  * meanwhile. Its notice and its buttons stay at the bottom of the window.
  */
-const props = defineProps({
-  /** The path of the page being edited. */
-  target: { type: String, required: true },
-  /** The open edit. */
-  edit: {
-    type: /** @type {import('vue').PropType<ReturnType<typeof import('@/composables/useWikiEdit.js').useWikiEdit>>} */ (
-      Object
-    ),
-    required: true,
-  },
-});
+const { names, state, base, theirs, isSaving, attach, save, discard, drop, keep, take, copy, reload } =
+  useWikiPageEditor();
 
-const isBlocked = computed(() => ['conflict', 'deleted'].includes(props.edit.session.state.value));
+const isBlocked = computed(() => ['conflict', 'deleted'].includes(state.value));
 </script>
 
 <template>
   <Block data-component="WikiPageEditor">
     <MarkdownEditor
-      :ref="props.edit.attach"
-      :aria-label="props.edit.names.value.label"
+      :ref="attach"
+      :aria-label="names.label"
+      :readonly="isSaving"
       :save-disabled="isBlocked"
-      :source="props.edit.session.base.value.value"
+      :source="base.value"
       sticky-footer
-      @cancel="props.edit.discard"
-      @save="props.edit.save"
+      @cancel="discard"
+      @save="save"
     >
       <template #notice="notice">
         <ConflictNotice
-          :code="props.edit.names.value.said"
+          :code="names.said"
           :keep-disabled="notice.isSending"
-          :state="props.edit.session.state.value"
-          :theirs="props.edit.session.theirs.value"
+          :state="state"
+          :theirs="theirs"
           inset
           markdown
-          @copy="props.edit.copy"
-          @discard="props.edit.drop"
-          @keep="props.edit.keep"
-          @reload="props.edit.reload"
-          @take="props.edit.take"
+          @copy="copy"
+          @discard="drop"
+          @keep="keep"
+          @reload="reload"
+          @take="take"
         />
       </template>
     </MarkdownEditor>

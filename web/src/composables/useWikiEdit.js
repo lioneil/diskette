@@ -6,6 +6,7 @@ import { useMeta } from '@/composables/useMeta.js';
 import { useToast } from '@/composables/useToast.js';
 import { useWikiEditing } from '@/composables/useWikiEditing.js';
 import { useWikiFile } from '@/composables/useWikiFile.js';
+import { useWikiPageEditor } from '@/composables/useWikiPageEditor.js';
 import { useWikiPages } from '@/composables/useWikiPages.js';
 import { useWikiWrites } from '@/composables/useWikiWrites.js';
 
@@ -16,9 +17,13 @@ const PARTS = {
 };
 const PAGE = { name: 'page', label: 'Page', said: 'This page' };
 
+// The text with the line endings of the one it was edited from, since a browser's text field and the visual editor both
+// give LF.
+const withEndingsOf = (from, text) => (from.includes('\r\n') ? text.replace(/\r?\n/g, '\r\n') : text);
+
 /**
  * The edit of one wiki page at a time: opening the Markdown editor on it, the edit session, the choices a change on
- * disk leaves, and where the focus goes afterwards. Only a save writes.
+ * disk leaves, and where the focus goes afterwards. Only a save writes. The editor reads it through useWikiPageEditor.
  *
  * @param {object} view - What the edit works in.
  * @param {import('vue').MaybeRefOrGetter<HTMLElement | null | undefined>} view.scroller - The element that scrolls the
@@ -27,22 +32,10 @@ const PAGE = { name: 'page', label: 'Page', said: 'This page' };
  * @param {(code: string) => void} view.focusTicketLink - Focuses the page's link to a ticket.
  * @returns {{
  *   isEditing: import('vue').Ref<boolean>,
- *   names: import('vue').ComputedRef<{ label: string, said: string }>,
- *   session: ReturnType<typeof useEditSession>,
- *   attach: (instance: object | null) => void,
  *   focusPage: () => void,
  *   focusLink: (code: string) => void,
- *   save: (text: string) => Promise<void>,
- *   discard: () => Promise<void>,
- *   drop: () => Promise<void>,
- *   keep: () => Promise<void>,
- *   take: () => Promise<void>,
- *   copy: () => Promise<void>,
- *   reload: () => Promise<void>,
- * }} Whether the editor is open, the editor's accessible name and what its notices call the page, the edit session,
- *   the function that takes the Markdown editor's instance, the functions that focus the page's heading or its link to
- *   a ticket (the cursor goes back in the text while the editor covers them), and the functions that save, cancel after asking when the text changed, drop the edit of a removed page, keep this edit
- *   over the file, take the file's version, copy the edit and close, and start again from the version on disk.
+ * }} Whether the editor is open, and the functions that focus the page's heading or its link to a ticket (the cursor
+ *   goes back in the text while the editor covers them).
  */
 export const useWikiEdit = ({ scroller, focusHeading, focusTicketLink }) => {
   const { canWrite } = useMeta();
@@ -63,7 +56,7 @@ export const useWikiEdit = ({ scroller, focusHeading, focusTicketLink }) => {
    */
   const editor = shallowRef(null);
   const names = computed(() => PARTS[target.value] ?? PAGE);
-  let opening = false;
+  let isOpening = false;
   // Whether the last refused save found no file to write over.
   let isGone = false;
   // Where the page under a sidebar or footer edit was scrolled to.
@@ -81,7 +74,7 @@ export const useWikiEdit = ({ scroller, focusHeading, focusTicketLink }) => {
     },
     save: async (content, hash) => {
       const path = target.value;
-      const result = await writes.save(path, content, hash);
+      const result = await writes.save(path, withEndingsOf(session.base.value.value, content), hash);
       isGone = result.conflict?.hash === '';
       if (result.saved) {
         // A page that the list does not hold yet has no address to show it under.
@@ -141,12 +134,12 @@ export const useWikiEdit = ({ scroller, focusHeading, focusTicketLink }) => {
     });
 
   const open = async (path) => {
-    if (!canWrite.value || opening) return;
+    if (!canWrite.value || isOpening) return;
     if (isEditing.value && target.value === path) {
       focus();
       return;
     }
-    opening = true;
+    isOpening = true;
     try {
       if (!(await leave())) return;
       target.value = path;
@@ -172,7 +165,7 @@ export const useWikiEdit = ({ scroller, focusHeading, focusTicketLink }) => {
       await editor.value?.focus();
       if (element) element.scrollTop = isPart ? 0 : top;
     } finally {
-      opening = false;
+      isOpening = false;
     }
   };
 
@@ -203,6 +196,9 @@ export const useWikiEdit = ({ scroller, focusHeading, focusTicketLink }) => {
   };
 
   const discard = async () => {
+    // A save in flight answers first, and one that went through leaves nothing to ask about.
+    await session.settled();
+    if (!isEditing.value) return;
     if (!isUnsaved() || (await session.confirmDiscard())) await done();
   };
 
@@ -249,5 +245,22 @@ export const useWikiEdit = ({ scroller, focusHeading, focusTicketLink }) => {
   );
   onScopeDispose(close);
 
-  return { isEditing, names, session, attach, focusPage, focusLink, save, discard, drop, keep, take, copy, reload };
+  const { state, base, theirs, isSaving } = session;
+  useWikiPageEditor().share({
+    names,
+    state,
+    base,
+    theirs,
+    isSaving,
+    attach,
+    save,
+    discard,
+    drop,
+    keep,
+    take,
+    copy,
+    reload,
+  });
+
+  return { isEditing, focusPage, focusLink };
 };

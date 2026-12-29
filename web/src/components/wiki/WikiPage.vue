@@ -58,7 +58,7 @@ defineExpose({ focusHeading: edit.focusPage, focusTicketLink: edit.focusLink });
       />
       <!-- The footer stays mounted under other views, so it is already there when a page is scrolled back to. -->
       <Block v-show="view === 'page' || edit.isEditing.value" ref="column" class="wiki-page-column">
-        <WikiPageEditor v-if="edit.isEditing.value" :key="target" :edit="edit" :target="target" />
+        <WikiPageEditor v-if="edit.isEditing.value" :key="target" />
         <WikiPageArticle v-else-if="page" :key="page.path" :page="page" />
         <WikiFooter />
       </Block>

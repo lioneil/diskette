@@ -38,6 +38,7 @@ import { useLiveUpdates } from '@/composables/useLiveUpdates.js';
  *   start: () => void,
  *   save: (value: string, said: string) => Promise<boolean>,
  *   settled: () => Promise<unknown>,
+ *   isSaving: import('vue').Ref<boolean>,
  *   keepMine: (value: string, said: string) => Promise<boolean>,
  *   takeTheirs: () => void,
  *   copyMine: (value: string) => Promise<boolean>,
@@ -47,7 +48,7 @@ import { useLiveUpdates } from '@/composables/useLiveUpdates.js';
  * }} The state (idle, editing, changed when the file changed on disk under an open edit, conflict when the save
  *   was refused, or deleted when the caller sets it because the file is gone), whether one of the session's confirms is open (focus moving into it is not the edit being left), the hash and text the edit began from, the version on disk, the function that starts an edit, the
  *   function that saves a value and resolves whether it saved (a second call waits on the save in flight), the function
- *   that resolves once the save in flight has settled, the function that saves over the file's newer version (or, in
+ *   that resolves once the save in flight has settled, whether one is in flight, the function that saves over the file's newer version (or, in
  *   the deleted state, writes the file again), the
  *   function that ends the edit and takes the version on disk, the function that ends the edit once it is on the
  *   clipboard and resolves whether it is (the clipboard is out of reach on a page that is not a secure context, and
@@ -66,6 +67,7 @@ export const useEditSession = (source) => {
   let conflict = null;
   // The save in flight, which a second Save, Enter or blur waits on instead of sending the same edit again.
   let saving = null;
+  const isSaving = ref(false);
 
   // The version on disk, which the drawer shows once it has fetched the ticket again.
   const theirs = computed(() => source.read().value);
@@ -115,8 +117,10 @@ export const useEditSession = (source) => {
   };
 
   const save = (value, said, isNew = false) => {
+    isSaving.value = true;
     saving ??= send(value, said, isNew).finally(() => {
       saving = null;
+      isSaving.value = false;
     });
     return saving;
   };
@@ -185,6 +189,7 @@ export const useEditSession = (source) => {
     start,
     save,
     settled,
+    isSaving,
     keepMine,
     takeTheirs,
     copyMine,
