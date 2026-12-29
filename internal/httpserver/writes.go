@@ -178,6 +178,15 @@ func (s *Server) commentFile(code, id string) []byte {
 	return nil
 }
 
+// pageFile reads the wiki page's file, or returns nil when it cannot. The caller holds mu.
+func (s *Server) pageFile(page string) []byte {
+	p, err := s.svc.WikiPage(page)
+	if err != nil {
+		return nil
+	}
+	return []byte(p.Content)
+}
+
 // needHash answers 428 and reports false when an edit sent no expected_hash.
 func needHash(w http.ResponseWriter, hash string) bool {
 	if hash != "" {
@@ -261,6 +270,41 @@ func (s *Server) removeComment(w http.ResponseWriter, r *http.Request) {
 	code, id := r.PathValue("code"), r.PathValue("id")
 	s.write(w, code, func() (int, any, error) {
 		return http.StatusNoContent, nil, s.svc.DeleteComment(code, id)
+	})
+}
+
+// pageRequest is the body of a page write. Content is a pointer, so a request without it never empties a page.
+type pageRequest struct {
+	Content      *string `json:"content"`
+	ExpectedHash string  `json:"expected_hash"`
+}
+
+// writePage creates a wiki page, or with expected_hash replaces one, as diskette wiki write does. A conflict is answered
+// with the page's file.
+func (s *Server) writePage(w http.ResponseWriter, r *http.Request) {
+	var in pageRequest
+	if !decodeBody(w, r, &in) {
+		return
+	}
+	if in.Content == nil {
+		writeError(w, fail.New(fail.Validation, "content is required", ""))
+		return
+	}
+	page := r.PathValue("path")
+	s.writeOver(w, func() []byte { return s.pageFile(page) }, func() (int, any, error) {
+		p, err := s.svc.WritePage(page, *in.Content, in.ExpectedHash)
+		if in.ExpectedHash == "" {
+			return http.StatusCreated, p, err
+		}
+		return http.StatusOK, p, err
+	})
+}
+
+// removePage deletes a wiki page's file, as diskette wiki delete does, and answers 204.
+func (s *Server) removePage(w http.ResponseWriter, r *http.Request) {
+	page := r.PathValue("path")
+	s.write(w, "", func() (int, any, error) {
+		return http.StatusNoContent, nil, s.svc.DeletePage(page)
 	})
 }
 

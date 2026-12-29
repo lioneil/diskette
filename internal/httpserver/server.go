@@ -99,6 +99,8 @@ func New(svc *domain.Service, assets fs.FS) *Server {
 	s.mux.HandleFunc("POST /api/v1/sprints/{code}/complete", s.completeSprint)
 	s.mux.HandleFunc("GET /api/v1/wiki/pages", s.wikiPages)
 	s.mux.HandleFunc("GET /api/v1/wiki/pages/{path...}", s.wikiPage)
+	s.mux.HandleFunc("PUT /api/v1/wiki/pages/{path...}", s.writePage)
+	s.mux.HandleFunc("DELETE /api/v1/wiki/pages/{path...}", s.removePage)
 	s.mux.HandleFunc("PATCH /api/v1/settings", s.settings)
 	s.mux.HandleFunc("GET /api/v1/events", s.events)
 	s.mux.HandleFunc("/api/", s.noRoute)
@@ -138,7 +140,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	if writing(r) && !s.canWrite(r) {
-		writeJSON(w, http.StatusForbidden, api.ErrorEnvelope{Error: api.Error{Code: "forbidden", Message: "only the machine serving this board can change its tickets", Hint: "restart diskette serve with --allow-writes"}})
+		writeJSON(w, http.StatusForbidden, api.ErrorEnvelope{Error: api.Error{Code: "forbidden", Message: "only the machine serving this board can change its tickets and wiki pages", Hint: "restart diskette serve with --allow-writes"}})
 		return
 	}
 	// The mux would answer a path holding . or .. with a redirect to its clean form; a project file path must
@@ -148,10 +150,13 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	// A page path is refused for what it holds, so an unclean one reaches the handler as it was sent.
-	if page, ok := strings.CutPrefix(r.URL.Path, "/api/v1/wiki/pages/"); ok && (r.Method == http.MethodGet || r.Method == http.MethodHead) && path.Clean(r.URL.Path) != r.URL.Path {
-		r.SetPathValue("path", page)
-		s.wikiPage(w, r)
-		return
+	if page, ok := strings.CutPrefix(r.URL.Path, "/api/v1/wiki/pages/"); ok && path.Clean(r.URL.Path) != r.URL.Path {
+		handlers := map[string]http.HandlerFunc{http.MethodGet: s.wikiPage, http.MethodHead: s.wikiPage, http.MethodPut: s.writePage, http.MethodDelete: s.removePage}
+		if handle := handlers[r.Method]; handle != nil {
+			r.SetPathValue("path", page)
+			handle(w, r)
+			return
+		}
 	}
 	s.mux.ServeHTTP(w, r)
 }

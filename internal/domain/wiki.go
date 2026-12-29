@@ -11,6 +11,8 @@ import (
 	"strings"
 	"syscall"
 	"time"
+	"unicode"
+	"unicode/utf8"
 
 	"github.com/lioneil/diskette/internal/api"
 	"github.com/lioneil/diskette/internal/fail"
@@ -63,6 +65,179 @@ func (s *Service) WikiPage(page string) (api.WikiContent, error) {
 	}
 	return api.WikiContent{}, fail.New(fail.NotFound, "Page not found: "+page, hint)
 }
+
+// WritePage writes content, ended with one newline, as a page's file, and returns the page with its new hash. Without
+// expectedHash it creates the page, and with it replaces the page that hash was read from, so a change made since is
+// never overwritten.
+func (s *Service) WritePage(page, content, expectedHash string) (api.WikiContent, error) {
+	if !utf8.ValidString(content) {
+		return api.WikiContent{}, fail.New(fail.Validation, "Page content is not valid UTF-8", "")
+	}
+	data := []byte(strings.TrimRight(content, "\n") + "\n")
+	var out api.WikiContent
+	err := s.mutate(func() error {
+		var err error
+		if expectedHash == "" {
+			out, err = s.createPage(page, data)
+		} else {
+			out, err = s.replacePage(page, data, expectedHash)
+		}
+		return err
+	})
+	return out, err
+}
+
+// createPage writes data as a new page. No folder of the name is made until the name has passed every check.
+func (s *Service) createPage(name string, data []byte) (api.WikiContent, error) {
+	var none api.WikiContent
+	page, err := newPageName(name)
+	if err != nil {
+		return none, err
+	}
+	paths, err := s.pagePaths()
+	if err != nil {
+		return none, err
+	}
+	// A disk that ignores case would write over a page that differs only in case, so no disk may hold both.
+	exists := fail.New(fail.Conflict, "Page already exists", "read it first and send the hash it returns")
+	if slices.ContainsFunc(paths, func(p string) bool { return strings.EqualFold(p, page) }) {
+		return none, exists
+	}
+	if _, err := os.Lstat(s.cfg.WikiDir()); errors.Is(err, fs.ErrNotExist) {
+		if err := os.MkdirAll(s.cfg.WikiDir(), 0o755); err != nil {
+			return none, err
+		}
+	} else if err != nil {
+		return none, err
+	}
+	root, err := s.wikiRoot()
+	if errors.Is(err, fs.ErrNotExist) {
+		return none, refusedPage()
+	}
+	if err != nil {
+		return none, err
+	}
+	file := filepath.Join(root, filepath.FromSlash(page)+".md")
+	parts := strings.Split(page, "/")
+	dir := root
+	for _, part := range parts[:len(parts)-1] {
+		dir = filepath.Join(dir, part)
+		info, err := os.Lstat(dir)
+		if errors.Is(err, fs.ErrNotExist) {
+			break
+		}
+		if err != nil {
+			return none, nameError(err)
+		}
+		// The walk that lists the pages enters no symlinked folder, so a page in one would never be listed.
+		if !info.IsDir() {
+			return none, refusedPage()
+		}
+	}
+	if _, err := os.Lstat(file); err == nil {
+		return none, exists
+	} else if !errors.Is(err, fs.ErrNotExist) {
+		return none, nameError(err)
+	}
+	if err := os.MkdirAll(filepath.Dir(file), 0o755); err != nil {
+		return none, nameError(err)
+	}
+	if _, err := store.Write(file, data, ""); err != nil {
+		return none, nameError(err)
+	}
+	return s.readPage(page)
+}
+
+// newPageName is name with the spaces around each of its parts trimmed, or why a new page cannot be called that.
+func newPageName(name string) (string, error) {
+	refused := func(message string) (string, error) { return "", fail.New(fail.Validation, message, "") }
+	parts := strings.Split(name, "/")
+	for i := range parts {
+		parts[i] = strings.Trim(parts[i], " ")
+	}
+	if parts[len(parts)-1] == "" {
+		return refused("Page name is required")
+	}
+	if slices.Contains(parts, "") {
+		return refused("Page name has an empty folder name")
+	}
+	page := strings.Join(parts, "/")
+	start := true
+	for _, r := range page {
+		if start && r == '.' || !unicode.IsLetter(r) && !unicode.IsMark(r) && !unicode.IsNumber(r) && !strings.ContainsRune(" -_./", r) {
+			return refused("Page name has a character that is not allowed: " + string(r))
+		}
+		start = r == '/'
+	}
+	if strings.HasSuffix(strings.ToLower(page), ".md") {
+		return refused("Leave out .md")
+	}
+	return page, nil
+}
+
+// nameError is err, or the refusal of a page's name when err says the disk cannot hold it.
+func nameError(err error) error {
+	if unreachable(err) && !errors.Is(err, fs.ErrNotExist) && !errors.Is(err, syscall.ENOTDIR) {
+		return fail.New(fail.Validation, "Page name is too long", "")
+	}
+	return err
+}
+
+// replacePage writes data over the page whose file has expectedHash. A file that holds data already is left untouched.
+func (s *Service) replacePage(page string, data []byte, expectedHash string) (api.WikiContent, error) {
+	current, err := s.WikiPage(page)
+	if err != nil {
+		if fail.As(err).Kind == fail.NotFound {
+			err = fail.New(fail.Conflict, "Page no longer exists: "+page, "send no hash to write a new one")
+		}
+		return api.WikiContent{}, err
+	}
+	// A hash that differs is left to store.Write, which refuses it.
+	if current.Hash == expectedHash {
+		// An editor shows other bytes as replacement characters, so writing its text back would lose them.
+		if !utf8.ValidString(current.Content) {
+			return api.WikiContent{}, fail.New(fail.Validation, "Page is not valid UTF-8, so it cannot be edited here", "")
+		}
+		if current.Content == string(data) {
+			return current, nil
+		}
+	}
+	file, _, err := s.wikiFile(page)
+	if err != nil {
+		return api.WikiContent{}, err
+	}
+	if _, err := store.Write(file, data, expectedHash); err != nil {
+		return api.WikiContent{}, err
+	}
+	return s.readPage(page)
+}
+
+// DeletePage removes a page's file. A page that is a symlink loses the link, and the file it points to is kept.
+func (s *Service) DeletePage(page string) error {
+	return s.mutate(func() error {
+		if err := s.CheckDeletePage(page); err != nil {
+			return err
+		}
+		root, err := s.wikiRoot()
+		if err != nil {
+			return err
+		}
+		return os.Remove(filepath.Join(root, filepath.FromSlash(page)+".md"))
+	})
+}
+
+// CheckDeletePage reports why a page cannot be deleted, so that nobody is asked to confirm a deletion that would be
+// refused.
+func (s *Service) CheckDeletePage(page string) error {
+	if reserved(page) {
+		return fail.New(fail.Validation, "Home, sidebar and footer cannot be deleted", "")
+	}
+	_, err := s.WikiPage(page)
+	return err
+}
+
+// reserved reports whether page is the wiki's home page, sidebar or footer.
+func reserved(page string) bool { return page == "home" || page == "sidebar" || page == "footer" }
 
 // PageStamp is what tells a changed page from an unchanged one without reading it.
 type PageStamp struct {
@@ -156,7 +331,7 @@ func (s *Service) readPage(page string) (api.WikiContent, error) {
 			Path:     page,
 			Title:    title,
 			Updated:  info.ModTime().In(s.Now().Location()).Format(time.RFC3339),
-			Reserved: page == "home" || page == "sidebar" || page == "footer",
+			Reserved: reserved(page),
 		},
 		Hash:    store.HashBytes(data),
 		Content: string(data),
@@ -167,10 +342,9 @@ func (s *Service) readPage(page string) (api.WikiContent, error) {
 // wiki, and a symlink that leaves the wiki or reaches a dotted file or folder. Its error is fs.ErrNotExist when there
 // is no regular file for the page.
 func (s *Service) wikiFile(page string) (string, fs.FileInfo, error) {
-	refused := fail.New(fail.Validation, "Page path is not allowed", "name a page as diskette wiki list prints it")
 	local, err := filepath.Localize(page)
 	if err != nil || strings.Contains(page, `\`) || dotted(page) {
-		return "", nil, refused
+		return "", nil, refusedPage()
 	}
 	wiki, err := s.wikiRoot()
 	if err != nil {
@@ -182,13 +356,18 @@ func (s *Service) wikiFile(page string) (string, fs.FileInfo, error) {
 	}
 	// A file outside the wiki has a relative path that starts with .., which is dotted too.
 	if rel, err := filepath.Rel(wiki, file); err != nil || dotted(filepath.ToSlash(rel)) {
-		return "", nil, refused
+		return "", nil, refusedPage()
 	}
 	// A pipe would block the read, so only a regular file is a page.
 	if !info.Mode().IsRegular() {
 		return "", nil, fs.ErrNotExist
 	}
 	return file, info, nil
+}
+
+// refusedPage is the refusal of a page path that leads where no page can be.
+func refusedPage() error {
+	return fail.New(fail.Validation, "Page path is not allowed", "name a page as diskette wiki list prints it")
 }
 
 // wikiRoot is the folder docs/wiki is, with its symlinks followed. A link to the project folder, to a folder holding it or
