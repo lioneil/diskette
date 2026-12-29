@@ -25,7 +25,7 @@
 
 - **Tickets are files.** Each ticket is a markdown file in its own folder, together with its specs, plans and documents. A ticket is reviewed, branched and merged with the code it describes.
 - **A web board is included.** `diskette serve` opens a kanban Board, a Planning page for sprints and epics, and a Tickets page with filters and sorting. Changes from the CLI, an agent or another browser appear immediately.
-- **The wiki is next to the tickets.** The Wiki page shows the markdown files in `docs/wiki/` with a tree of every page. Links between pages and tickets work in both directions, and edits on disk appear immediately.
+- **The wiki is next to the tickets.** The Wiki page shows the markdown files in `docs/wiki/` with a tree of every page. Links between pages and tickets work in both directions, and edits on disk appear immediately. You can create, edit and delete pages on the board or with `diskette wiki`, and agents write them over MCP.
 - **The CLI covers the whole workflow.** You can create, edit, move, link and comment on tickets from a terminal, and manage sprints. Every command prints JSON with `--json`.
 - **AI agents connect over MCP.** Each agent works on the same tickets under its own handle.
 - **Sprints and epics are built in.** You can plan, start and complete sprints from the CLI or the Planning page, which also shows the progress of each epic. Sprints are optional.
@@ -500,7 +500,7 @@ See [Ticket files](https://github.com/lioneil/diskette/wiki/Ticket-files) in the
 | `link` | Record that a ticket blocks, relates to or duplicates another |
 | `unlink` | Remove a link between two tickets |
 | `doc` | Add a document such as a spec or plan to a ticket's folder |
-| `wiki` | Read the wiki pages under `docs/wiki` |
+| `wiki` | Read, write and delete the wiki pages under `docs/wiki` |
 | `delete` | Archive a ticket, or remove its folder and history with `--hard` |
 | `renumber` | Give a ticket the next code |
 | `sprint` | Plan, start and complete sprints |
@@ -593,7 +593,7 @@ These features are not available yet. The [roadmap](docs/wiki/work/roadmap.md) s
 
 Before version 1.0.0:
 
-- Editing wiki pages on the board, with their history and a search. For now, you can edit the files in `docs/wiki/`.
+- A history and a search for wiki pages.
 - An Epics page that lists each epic with its tickets and progress, and an epic filter for `diskette list`.
 - A burndown chart for the active sprint, and a report of committed and completed points.
 - Help with git conflicts when two branches change the same ticket.

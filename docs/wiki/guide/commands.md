@@ -884,10 +884,28 @@ Examples:
   diskette wiki show coding/home
 
 Available Commands:
+  delete      Remove a wiki page
   list        List the wiki pages
   show        Print a wiki page's text
+  write       Create or replace a wiki page
 
 Use "diskette wiki [command] --help" for more information about a command.
+```
+
+### diskette wiki delete
+
+```text
+Removes the page's file after asking. The home page, sidebar and footer cannot be deleted.
+
+Usage:
+  diskette wiki delete PAGE [flags]
+
+Examples:
+  diskette wiki delete work/onboarding
+  diskette wiki delete work/onboarding --yes
+
+Flags:
+      --yes   skip the confirmation
 ```
 
 ### diskette wiki list
@@ -914,4 +932,21 @@ Usage:
 Examples:
   diskette wiki show home
   diskette wiki show coding/home --json
+```
+
+### diskette wiki write
+
+```text
+Writes the page from the file --file names, or from standard input without it, and ends it with one newline. Without --expected-hash the page is new, and the folders it needs are made. To replace a page, send the hash that diskette wiki show PAGE --json prints, so a change made since you read it is never overwritten.
+
+Usage:
+  diskette wiki write PAGE [flags]
+
+Examples:
+  diskette wiki write work/onboarding --file onboarding.md
+  diskette wiki write work/onboarding --file onboarding.md --expected-hash HASH
+
+Flags:
+      --expected-hash string   replace the page that has this hash
+      --file string            read the page from a file
 ```
