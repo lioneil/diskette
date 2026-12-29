@@ -344,6 +344,44 @@ describe('blocks that were not edited', () => {
       '**Settings** > **Board** and `a` > b now more',
     );
   });
+
+  const links = '[[Name]] [[Name|label]] [[Name#Some Heading]] [[my_page]]';
+  const cell = links.replace('|', '\\|');
+
+  for (const [name, body] of [
+    ['a paragraph', `${links} end`],
+    ['a list item', `- ${links} end`],
+    ['a numbered list item', `1. ${links} end`],
+    ['a heading', `## ${links} end`],
+    ['a quote', `> ${links} end`],
+    ['a table', `| A | B |\n| - | - |\n| ${cell} end | b |`],
+    ['the text of a paragraph with an escaped pipe', '[[a\\|b]] end'],
+    ['brackets after a backslash, an ! or in brackets', '\\[[a]] ![[b]] \\[see [[c]]](y.md) end'],
+    ['a Markdown link that shows one', '[\\[\\[a\\]\\]](y.md) end'],
+  ]) {
+    it(`keeps every double-bracket link of ${name} when a word is added`, () => {
+      expect(fidelity(body).isMarkdownNeeded).toBe(false);
+      const saved = edited(body, 'end');
+      // An edited table is padded anew.
+      expect(saved.replace(/ +/g, ' ').replace(/-+/g, '-')).toBe(body.replace('end', 'end more'));
+    });
+  }
+
+  it('saves a typed double-bracket link as typed, with a backslash before a pipe in a table', () => {
+    const type = (editor, at) => editor.commands.insertContentAt(at, ' [[a_b|c]]');
+    expect(edited('end', 'end', type)).toBe('end [[a_b|c]]');
+    expect(edited('| A |\n| - |\n| end |', 'end', type)).toContain('| end [[a_b\\|c]] |');
+  });
+
+  it('keeps a Markdown link whose text is in brackets a link', () => {
+    expect(edited('[[Name]](x.md) end', 'end')).toBe('[\\[Name\\]](x.md) end more');
+  });
+
+  it('opens a table row with a pipe that has no backslash on the Markdown tab', () => {
+    for (const body of ['| A | B |\n| - | - |\n| [[a|b]] | c |', 'A | B\n- | -\n[[a|b]] | c']) {
+      expect(fidelity(body).isMarkdownNeeded, body).toBe(true);
+    }
+  });
 });
 
 describe('hints', () => {
