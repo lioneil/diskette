@@ -184,22 +184,27 @@ export const useMarkdownEditor = (props, { area, mount }, onSave, onCancel) => {
     link.close(false);
   };
 
+  // Shows value on the Visual tab, or on the Markdown tab when the Visual tab would change how it is saved.
+  const show = async (value) => {
+    const { useEditorKit } = await import('@/composables/useEditorKit.js');
+    if (isGone) return;
+    isMarkdownNeeded.value = useEditorKit().fidelity(value).isMarkdownNeeded;
+    tab.value = isMarkdownNeeded.value ? 'markdown' : 'visual';
+    await nextTick();
+    if (tab.value === 'visual') await mountEditor();
+  };
+
   // Starts the edit again from value. The new editor has an empty undo history, so Undo never brings back the text that
   // was given up. The Markdown tab gets its editor on the next switch.
   const fill = async (value) => {
     filled = value;
     draft.value = value;
     destroy();
-    if (tab.value === 'visual') await mountEditor();
+    await show(value);
   };
 
   const open = async () => {
-    const { useEditorKit } = await import('@/composables/useEditorKit.js');
-    if (isGone) return;
-    isMarkdownNeeded.value = useEditorKit().fidelity(props.source).isMarkdownNeeded;
-    tab.value = isMarkdownNeeded.value ? 'markdown' : 'visual';
-    await nextTick();
-    if (tab.value === 'visual') await mountEditor();
+    await show(props.source);
     focusText();
   };
 
