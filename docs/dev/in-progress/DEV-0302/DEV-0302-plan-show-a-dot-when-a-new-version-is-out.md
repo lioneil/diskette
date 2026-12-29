@@ -11,7 +11,7 @@
 - GitHub gets at most one request in 24 hours from a machine, and none with `DISKETTE_NO_UPDATE_CHECK`, with `CI`, or in a build without a release version.
 - A viewer without write access sees no dot, no New version row and no New version category. The notice in About stays as it is for everybody.
 - The dot uses `var(--accent)`. The rows stay until the update; the dot disappears once the category has been shown.
-- No automated test is added (the project's testing rule). Existing tests stay green, and no test may send a request to GitHub.
+- One automated test is added, for the stored choice in Task 3; the project's testing rule asks for no other. Existing tests stay green, and no test may send a request to GitHub.
 - The approved look is the mockup in `docs/dev/in-progress/DEV-0302/progress/mockup/` with its first choice in every control. Any other visible difference is a regression, apart from the second update step and the release notes address, which the spec changes.
 
 ## Code grounding
@@ -64,7 +64,7 @@
 | US-3 | AC-8, AC-9, AC-10, AC-11, AC-17, AC-18, AC-19 | VP-2, VP-3, VP-4 | Task 2, guide steps 3 to 5 |
 | US-4 | AC-12, AC-13 | VP-3 | Task 2, guide steps 5 to 7 |
 | US-5 | AC-14, AC-15 | VP-3 | Task 2, guide steps 8 to 10 |
-| US-6 | AC-4 | VP-1 | Task 1 |
+| US-6 | AC-4, AC-20, AC-21, AC-22 | VP-1, VP-5 | Task 1, Task 3 and its Go test |
 
 ## Phase 1: the daily check and the news
 
@@ -153,11 +153,37 @@ The two tasks change different files, so they can be built at the same time in s
 
 - [ ] **Step 9: Commit:** `feat(web): show a dot when a new version is out`
 
+### Task 3: Boards remember that the check is off
+
+Added after the review: a tray started at login does not see the shell profile's variable, so its boards would check although the user turned the check off.
+
+**Kind:** core: it decides when diskette contacts the network.
+
+**Breaking cases:** an agent's command without the variable runs after the user's terminal stored the choice, and must not turn the check on (targets a write from any command); a board already running when the choice changes must follow it at its next try (targets a choice read once at startup).
+
+**Files:**
+
+- Modify: `internal/userdb/userdb.go`: a table of its own, `release_check_off`, whose one row means off. A new table needs no migration, unlike a column on `release_check`, which `addAllowWrites` had to do for `boards`.
+- Modify: `internal/cli/releasecheck.go`
+- Modify: `README.md`, `docs/wiki/guide/installation.md`, `docs/wiki/guide/configuration.md`
+- Test: the test file of `internal/cli` that fits, or a new `internal/cli/releasecheck_test.go`
+
+**Interfaces:**
+
+- Consumes: `func releaseCheckOff() bool`, `func watchReleases(ctx context.Context, db *userdb.DB)`, `func newerRelease(db *userdb.DB) string`
+- Produces: `func (d *DB) ReleaseCheckOff() (bool, error)`, `func (d *DB) SetReleaseCheckOff(off bool) error`
+
+- [ ] **Step 1: Store the choice.** `startReleaseCheck` stores whether `DISKETTE_NO_UPDATE_CHECK` is set, before it returns for a check that is off. It keeps its present exclusions: no release version, `CI`, no terminal, hidden commands and `mcp`. It reads first and writes only a change.
+- [ ] **Step 2: Follow it.** `watchReleases` reads the choice before each claim, and skips the try when it is off or unreadable. `newerRelease` returns nothing while it is off or unreadable.
+- [ ] **Step 3: Add one test:** with a due check and the stored choice off, `watchReleases` sends no request to a local server and leaves the claim unused; with the choice on, the same setup sends one.
+- [ ] **Step 4: Document it.** The three documents say that boards follow the variable as the last command in a terminal saw it, so after a change of the profile the user runs any `diskette` command in a new terminal.
+- [ ] **Step 5: Commit:** `fix(cli): keep the release check off in boards started from the tray`
+
 ### Testing
 
-- [ ] **Unit** · N/A: no test is added; the existing suites stay green.
-- [ ] **Feature** · N/A: no test is added.
-- [ ] **Verification** · Spec VP-1, VP-2, VP-3 and VP-4.
+- [ ] **Unit** · The stored choice, in `internal/cli`; the existing suites stay green.
+- [ ] **Feature** · N/A: no other test is added.
+- [ ] **Verification** · Spec VP-1, VP-2, VP-3, VP-4 and VP-5.
 
 ##### Manual *(covers VP-1, VP-3, VP-4)*
 
