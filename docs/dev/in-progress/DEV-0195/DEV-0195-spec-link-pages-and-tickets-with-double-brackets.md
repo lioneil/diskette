@@ -60,21 +60,21 @@ The user approved no mockup for this work and asked for the look to follow the w
 - AC-9: If a name matches no page, then the board shall show the link in the error color with a dashed underline, at a contrast of at least 4.5:1 on the page in both themes. (US-4)
 - AC-10: While the viewer has write access, a missing page link shall have the title "Page not found, click to create it" and the accessible description "Page not found, activate to create it". (US-4)
 - AC-11: While the viewer has write access, when a missing page link is pressed, the board shall open the New page dialog with the linking page's folder and the name in its field. From a ticket the field holds the name alone. (US-4)
-- AC-12: While the viewer has no write access, a missing page link shall have the title "Page not found" and do nothing when pressed. (US-4)
+- AC-12: While the viewer has no write access, a missing page link shall have the title "Page not found" and do nothing on a plain press or Enter. (US-4)
 - AC-13: When the New page dialog opened by a link is closed without creating, the board shall return the focus to that link. (US-4)
 - AC-14: When a page or a ticket is created, deleted or retitled, the board shall update every open link without a reload. (US-1, US-3, US-4)
 - AC-15: While the list of pages or tickets is loading, the board shall show the link's source as plain text. (US-1, US-3)
 
 ### Where links work
 
-- AC-16: The board shall resolve these links in wiki pages, the sidebar, the footer, and a ticket's description, comments and documents. (US-1, US-3)
+- AC-16: The board shall resolve these links in wiki pages, the sidebar, the footer, and a ticket's description, comments and documents, and in the notice that shows how one of them changed on disk. (US-1, US-3)
 - AC-17: The board shall show `[[...]]` inside a fenced code block, a code span, an HTML comment or the text of a Markdown link as plain text. (US-1)
-- AC-18: The board shall show as plain text `[[...]]` that has an empty name, a `/` in its name, a `!` before it, a `\` before it or a `(` after it. (US-1)
+- AC-18: The board shall show as plain text `[[...]]` that has an empty name, a `/` in its name, a `!` or `\!` before it, a `\` before it or a `(` after it. (US-1)
 - AC-19: The board shall wrap a long link's text at 390 px with no sideways page scroll. (US-1)
 
 ### The Visual tab
 
-- AC-20: When a block that holds `[[...]]` is edited on the Visual tab, the editor shall save every `[[...]]` exactly as it was written, with its `|`, `\|` and `#` and with no backslash added. (US-5)
+- AC-20: When a block that holds `[[...]]` is edited on the Visual tab, the editor shall save every `[[...]]` exactly as it was written, with its `|`, `\|` and `#` and with no backslash added, and shall keep the backslashes of brackets the writer escaped, such as `\[\[Name\]\]`. (US-5)
 - AC-21: When a writer types `[[...]]` on the Visual tab, the editor shall save it as typed, with `\|` for a pipe inside a table. (US-5)
 - AC-22: If a table row holds a link with a pipe that has no backslash, then the editor shall open the text on the Markdown tab. (US-5)
 
@@ -126,7 +126,7 @@ A heading's slug is the one `slug` in `useMarkdown.js` makes today, and repeated
 
 `Find`, `Parse`, `Resolve` and `Slug`, with no file access. `mdlink` gives the code ranges and the Markdown links. The domain calls them for the `links` list of a page and for resolving one name.
 
-A `[[...]]` inside an HTML block or an indented code block is plain text on the board. Go does not tell those blocks apart, so it lists such a link. The fixture holds no such case.
+A `[[...]]` inside an HTML block or an indented code block is plain text on the board. Go does not tell those blocks apart, so it lists such a link. The two also differ on a link written directly after a web address, on a table row that has no leading `|` and holds a link with a bare `|`, and on names with the letters `İ` and final `Σ`, which JavaScript and Go lower differently. The fixture holds no such case.
 
 ### API, command line and MCP
 
@@ -203,3 +203,4 @@ One fixture file, `internal/wikilink/testdata/cases.json`, read by a Go test and
 - 2026-12-29, implementation: the published copy of the wiki writes a heading's address as GitHub makes it, with one hyphen for each space, so `[[Page#Tips & tricks]]` becomes `#tips--tricks` there and stays `tips-tricks` on the board.
 - 2026-12-29, implementation: the build puts everything the first load needs in one file. The links alone took the first load to 156 KB, over its budget of 155 KB, and one file compresses it to 146 KB.
 - 2026-12-29, implementation: when the New page dialog cannot be loaded, the board shows the toast "The New page dialog did not load. Reload the page and try again."
+- 2026-12-29, review: AC-12 names a plain press and Enter, since Ctrl-click opens the link's real address in a new tab. AC-16 adds the notice about a change on disk. AC-18 adds `\!`. AC-20 keeps brackets the writer escaped. The Design lists the texts on which the board and Go differ.
