@@ -139,7 +139,7 @@ const { canWrite } = useMeta();
 /* A long path has no space to break at, and its lines need room between them */
 .wiki-page-message-open {
   max-width: 100%;
-  padding-block: 5px;
+  padding-block: var(--space-1);
   line-height: 1.3;
   overflow-wrap: anywhere;
   white-space: normal;

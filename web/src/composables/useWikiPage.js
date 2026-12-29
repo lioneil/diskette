@@ -55,7 +55,8 @@ export const useWikiPage = (onRetry) => {
     (event) => {
       if (event?.kind !== 'removed') return;
       if (event.page === followed.value) movedTo.value = event.to ?? '';
-      else if (event.page === movedTo.value && event.to) movedTo.value = event.to;
+      // With no new path the page it moved to is deleted, so the reader is no longer sent there.
+      else if (event.page === movedTo.value) movedTo.value = event.to ?? '';
     },
     { flush: 'sync' },
   );

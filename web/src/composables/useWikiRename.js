@@ -1,4 +1,4 @@
-import { computed, nextTick, onScopeDispose, ref, shallowRef } from 'vue';
+import { computed, nextTick, ref, shallowRef } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { renamePage } from '@/api/wiki.js';
 import { useMeta } from '@/composables/useMeta.js';
@@ -49,10 +49,10 @@ const warningOf = ({ failed, retargeted }) => {
 
 /**
  * The Rename page dialog and what follows a rename. The dialog opens with the page's path, checks the name as it is
- * typed and shows the server's refusal in its field. It stays open with the lists when a file could not be updated or a
- * link now opens another page. It is called from a component's setup, for the router.
+ * typed and shows the server's refusal in its field, or in a warning toast when the dialog was closed meanwhile. It
+ * stays open with the lists when a file could not be updated or a link now opens another page. It is called from a
+ * component's setup, for the router.
  *
- * @param {boolean} [isDialog] - Given by the dialog itself, which closes when its component goes.
  * @returns {{
  *   isOpen: import('vue').ComputedRef<boolean>,
  *   name: import('vue').WritableComputedRef<string>,
@@ -69,13 +69,13 @@ const warningOf = ({ failed, retargeted }) => {
  *   renamed (empty while none is), the function that opens the dialog after asking about a changed edit, the function
  *   that closes it, and the function that renames the page.
  */
-export const useWikiRename = (isDialog = false) => {
+export const useWikiRename = () => {
   const { canWrite } = useMeta();
   const overlay = useOverlay();
   const route = useRoute();
   const router = useRouter();
   const { current } = useWikiAddress();
-  const { pages, load, routeFor } = useWikiPages();
+  const { pages, load, put, routeFor } = useWikiPages();
   const { target, leave, focusPage } = useWikiEditing();
   const { problem, tidy } = useWikiPageName();
   const { reveal } = useWikiTree();
@@ -150,13 +150,6 @@ export const useWikiRename = (isDialog = false) => {
     if (at === document.body || at?.closest('[role="dialog"]')) focusPage();
   };
 
-  // A dialog left open behind the wiki would keep the board's keys off.
-  if (isDialog) {
-    onScopeDispose(() => {
-      if (isOpen.value) overlay.close({ restore: false });
-    });
-  }
-
   // Takes the reader where the rename leaves them, and reports it.
   const finish = async (answer, wasOpen) => {
     const path = answer.page.path;
@@ -211,10 +204,14 @@ export const useWikiRename = (isDialog = false) => {
     renaming.value = path;
     try {
       const answer = await renamePage(path, wanted).catch((e) => {
-        refusal.value = e.status === 404 ? 'Page not found' : e.message;
+        const message = e.status === 404 ? 'Page not found' : e.message;
+        // The dialog can be closed while the request is on its way, and its field is then gone.
+        if (isOpen.value) refusal.value = message;
+        else toast(message, 'warning');
       });
       if (answer) {
         await load();
+        put(answer.page, path);
         await finish(answer, wasOpen && route.path === address);
       }
     } finally {
