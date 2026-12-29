@@ -51,6 +51,7 @@ The user approved no mockup and asked for the look to follow the wiki mockups al
 - AC-10: If the page is gone, then the server shall refuse with "Page not found: work/onboarding". (US-1)
 - AC-11: If the page is a symlink, then the server shall refuse with "A symlinked page cannot be renamed". (US-1)
 - AC-12: If another page is a symlink to the page, then the server shall refuse with "Page alias is a symlink to work/onboarding, so it cannot be renamed", with the two paths. (US-1)
+- AC-43: If the page's file cannot be moved for lack of permission, then the server shall refuse with "The page cannot be moved: permission denied" and write nothing. (US-1)
 
 ### Links
 
@@ -61,7 +62,7 @@ The user approved no mockup and asked for the look to follow the wiki mockups al
 - AC-17: When only the folder or the letter case changes, the server shall leave every `[[...]]` as written. (US-2)
 - AC-18: The server shall leave links inside a fenced code block, a code span and an HTML comment as written. (US-2)
 - AC-19: When a `[[...]]` that found a page before the rename would find another page or a ticket after it, the server shall list the file, the link and what it now opens. (US-3)
-- AC-20: If a file cannot be read, cannot be written or changed while the rename ran, or a folder cannot be read, then the server shall leave it as it was and list it with the reason in plain words, such as "permission denied", and rename the page. A symlink under the tickets folder that pointed at the page is listed too. (US-3)
+- AC-20: If a file cannot be read, cannot be written or changed while the rename ran, or a folder cannot be read, then the server shall leave it as it was and list it with the reason in plain words, such as "permission denied", and rename the page. A symlink under the tickets folder that pointed at the page is listed too. As with every write in diskette, the folder's permissions decide whether a file can be written: a file marked read-only in a writable folder is rewritten and keeps its mode. (US-3)
 - AC-21: The result shall name each file whose links were rewritten and the number of links rewritten. (US-3)
 - AC-22: After a rename and a commit of it, `git log --follow` on the new path shall reach the page's earlier commits. (US-1)
 - AC-23: After a rename, each rewritten file that Git tracks shall show as modified in `git status`. (US-2)
@@ -152,7 +153,7 @@ Go tests cover what writes and moves files: the rewrite of both link forms with 
 - **Expectations:** only the links that pointed at the page change, and only in their target or name.
 - **Verified when:** the diff shows nothing else, `diskette check` reports no broken link, the emptied folder is gone and `git log --follow` reaches the first commit after a commit.
 
-### VP-2: Refusals and partial results (covers AC-4 to AC-12, AC-19, AC-20)
+### VP-2: Refusals and partial results (covers AC-4 to AC-12, AC-19, AC-20, AC-43)
 
 - **Preconditions:** the same project with a symlinked page, a page linked to by a symlink, a read-only folder and two pages of one name.
 - **Expectations:** a refusal changes nothing and a partial result names what is left.
@@ -186,3 +187,4 @@ Go tests cover what writes and moves files: the rewrite of both link forms with 
 
 - 2026-12-29, review: AC-13 names images and reference definitions. AC-20 adds folders that cannot be read, symlinks under the tickets folder, and reasons in plain words. AC-25 adds the toast for a refusal that arrives after the dialog was closed. AC-28 shows the reason of each file. The Design names links through a symlinked folder as a limit.
 - 2026-12-29, review: ticket moves, `diskette check` and `diskette doctor` share the code that finds links, so they read reference definitions, titles in parentheses and files with CRLF line endings the same way.
+- 2026-12-29, verification: AC-43 added, since a page in a read-only folder showed the system's own error with the full path. AC-20 says when a read-only file is still rewritten.

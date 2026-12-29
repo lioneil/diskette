@@ -8,7 +8,7 @@ labels: [v1, wiki]
 points: 8
 parent: DEV-0005
 created: 2026-11-26T19:24:14+08:00
-updated: 2026-12-29T20:35:01+08:00
+updated: 2026-12-29T22:20:53+08:00
 rank: 180224
 sprint: SPRINT-0013
 ---

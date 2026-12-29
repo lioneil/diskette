@@ -106,10 +106,10 @@ func (s *Service) linkFiles() ([]linkFile, error)     // linkFile: path (under c
 
 `api.WikiRename` is `From`, `Page` (`WikiContent`), `Links` (int), `Updated` ([]string), `Failed` ([]`LinkFailure{Path, Error}`) and `Retargeted` ([]`Retarget{Path, Link, Opens}`). Paths are relative to the project folder.
 
-- [ ] **Step 1: `Rewrite`.** Resolve the target's path after `url.PathUnescape`, keeping the text as written when that fails. Write the new relative path with spaces as `%20` when the old target had a percent escape; else, when it holds a space and no `<` is before `Start`, put the target and its anchor between `<` and `>`.
-- [ ] **Step 2: `Rename`.** For each link of `Find` for which the callback answers, replace only the name inside the source: the part after `[[` up to the first `#`, `|` or `\|`, keeping its spaces. Return the text and the number of replacements.
-- [ ] **Step 3: `linkFiles`.** `mdlink.Files(cfg.TicketsDir())`, then `filepath.Join(cfg.WikiDir(), page+".md")` for each of `pagePaths`. A symlinked wiki folder is then covered, since `mdlink.Files` does not walk a symlinked root. A file in both lists appears once.
-- [ ] **Step 4: The checks,** inside `s.mutate`, in this order, with the spec's messages:
+- [x] **Step 1: `Rewrite`.** Resolve the target's path after `url.PathUnescape`, keeping the text as written when that fails. Write the new relative path with spaces as `%20` when the old target had a percent escape; else, when it holds a space and no `<` is before `Start`, put the target and its anchor between `<` and `>`.
+- [x] **Step 2: `Rename`.** For each link of `Find` for which the callback answers, replace only the name inside the source: the part after `[[` up to the first `#`, `|` or `\|`, keeping its spaces. Return the text and the number of replacements.
+- [x] **Step 3: `linkFiles`.** `mdlink.Files(cfg.TicketsDir())`, then `filepath.Join(cfg.WikiDir(), page+".md")` for each of `pagePaths`. A symlinked wiki folder is then covered, since `mdlink.Files` does not walk a symlinked root. A file in both lists appears once.
+- [x] **Step 4: The checks,** inside `s.mutate`, in this order, with the spec's messages:
 
   1. `from` is reserved.
   2. `WikiPage(from)`.
@@ -121,7 +121,7 @@ func (s *Service) linkFiles() ([]linkFile, error)     // linkFile: path (under c
   8. Everything after this uses the `to` of step 6, the answer and the board included.
   9. Something at the new file that `os.SameFile` does not report as the old file: the conflict of 7.
 
-- [ ] **Step 5: Plan the texts.** For each of `linkFiles`, read it; an unreadable file goes to `Failed`. `oldDir` is its folder; for the page itself `newDir` is the new folder, else `oldDir`. Apply `mdlink.Rewrite` with `mdlink.Moves{oldFile: newFile}.Map`, and count the targets of `mdlink.Find` that differ before and after. Then `wikilink.Rename` with this rule for a link `l`, where `resolve` is `wikilink.Resolve` with `s.cfg.Keys()` and the index, `oldFrom` and `newFrom` are the file's page path before and after (empty for a ticket file):
+- [x] **Step 5: Plan the texts.** For each of `linkFiles`, read it; an unreadable file goes to `Failed`. `oldDir` is its folder; for the page itself `newDir` is the new folder, else `oldDir`. Apply `mdlink.Rewrite` with `mdlink.Moves{oldFile: newFile}.Map`, and count the targets of `mdlink.Find` that differ before and after. Then `wikilink.Rename` with this rule for a link `l`, where `resolve` is `wikilink.Resolve` with `s.cfg.Keys()` and the index, `oldFrom` and `newFrom` are the file's page path before and after (empty for a ticket file):
 
   ```
   before = resolve(l.Name, oldFrom, old pages)
@@ -138,9 +138,9 @@ func (s *Service) linkFiles() ([]linkFile, error)     // linkFile: path (under c
 
   A symlinked file is never written. When its text would change and the file it points to is not one of `linkFiles`, it goes to `Failed` with "is a symlink".
 
-- [ ] **Step 6: Move.** When `strings.EqualFold(from, to)`, rename to a `.diskette-rename-*.tmp` file made with `os.CreateTemp` in the wiki's root, remove the emptied folders, make the new folder and rename the file there, moving it back if that fails. Otherwise `os.MkdirAll` and `store.Rename`; on an error remove the folders just made. Then store `from` to `to` in `s.moved`.
-- [ ] **Step 7: Write.** `store.Write(path, text, hash of the bytes read)` for each changed file, the page at its new path. A failure goes to `Failed` and the loop goes on. Then remove the old folder and each parent while `os.Remove` succeeds, stopping at the wiki's root. `Page` is `readPage(to)`.
-- [ ] **Step 8: Tests.**
+- [x] **Step 6: Move.** When `strings.EqualFold(from, to)`, rename to a `.diskette-rename-*.tmp` file made with `os.CreateTemp` in the wiki's root, remove the emptied folders, make the new folder and rename the file there, moving it back if that fails. Otherwise `os.MkdirAll` and `store.Rename`; on an error remove the folders just made. Then store `from` to `to` in `s.moved`.
+- [x] **Step 7: Write.** `store.Write(path, text, hash of the bytes read)` for each changed file, the page at its new path. A failure goes to `Failed` and the loop goes on. Then remove the old folder and each parent while `os.Remove` succeeds, stopping at the wiki's root. `Page` is `readPage(to)`.
+- [x] **Step 8: Tests.**
 
   - `TestRewriteKeepsSpacedTargetsAsLinks` in `mdlink_test.go`: plain, `<>`, `%20`, with an anchor and a title.
   - `wikilink_test.go`: the four forms and `\|` in a table renamed; code, a comment and `[[a/b]]` left.
@@ -154,7 +154,7 @@ func (s *Service) linkFiles() ([]linkFile, error)     // linkFile: path (under c
   go test ./internal/mdlink/ ./internal/wikilink/ ./internal/domain/ ./internal/health/ ./internal/importer/
   ```
 
-- [ ] **Step 9: Commit:** `feat: rename a wiki page and rewrite the links to it`
+- [x] **Step 9: Commit:** `feat: rename a wiki page and rewrite the links to it`
 
 ### Task 2: API, command line, MCP and documents
 
@@ -169,28 +169,28 @@ func (s *Service) linkFiles() ([]linkFile, error)     // linkFile: path (under c
 
 **Interfaces:** produces `POST /api/v1/wiki/rename` with `{from, to}` and 200 with `api.WikiRename`, `diskette wiki rename FROM TO`, and `wiki_rename` with `from` and `to`.
 
-- [ ] **Step 1: The route and the event.** `renamePage` answers through `s.write`. In `announcePages`, a removed page takes `MovedTo(page)` when `now` holds that path.
-- [ ] **Step 2: The command.** Short: "Rename or move a wiki page and rewrite the links to it". Long: "FROM and TO are page paths under docs/wiki without .md. Relative links to the page are rewritten, and double-bracket links when the file's name changes. Git sees the move once you stage it." It prints `renamed FROM to TO` with `a.info`, then `updated PATH` per file, warns `could not update PATH: ERROR` and `LINK in PATH now opens OPENS`, exits 0, and prints the `api.WikiRename` with `--json`. The usage line of `wiki` gains `rename`.
-- [ ] **Step 3: The tool.** Description: "Rename or move a wiki page and rewrite the links to it." The instructions gain "wiki_rename moves a page and rewrites the links to it; report the files it lists as failed or retargeted."
-- [ ] **Step 4: Documents.** `linking.md` gains: "Renaming a page rewrites the links to it. Relative Markdown links follow every rename and move. A double-bracket link changes only when the file's name changes, and diskette lists any link that then opens another page. Rename in diskette: a rename made with Git or a file manager rewrites nothing." Add the tool to both MCP tables and the README row, then run:
+- [x] **Step 1: The route and the event.** `renamePage` answers through `s.write`. In `announcePages`, a removed page takes `MovedTo(page)` when `now` holds that path.
+- [x] **Step 2: The command.** Short: "Rename or move a wiki page and rewrite the links to it". Long: "FROM and TO are page paths under docs/wiki without .md. Relative links to the page are rewritten, and double-bracket links when the file's name changes. Git sees the move once you stage it." It prints `renamed FROM to TO` with `a.info`, then `updated PATH` per file, warns `could not update PATH: ERROR` and `LINK in PATH now opens OPENS`, exits 0, and prints the `api.WikiRename` with `--json`. The usage line of `wiki` gains `rename`.
+- [x] **Step 3: The tool.** Description: "Rename or move a wiki page and rewrite the links to it." The instructions gain "wiki_rename moves a page and rewrites the links to it; report the files it lists as failed or retargeted."
+- [x] **Step 4: Documents.** `linking.md` gains: "Renaming a page rewrites the links to it. Relative Markdown links follow every rename and move. A double-bracket link changes only when the file's name changes, and diskette lists any link that then opens another page. Rename in diskette: a rename made with Git or a file manager rewrites nothing." Add the tool to both MCP tables and the README row, then run:
 
   ```
   go run ./scripts/commandpage
   ```
 
-- [ ] **Step 5: Run the tests.**
+- [x] **Step 5: Run the tests.**
 
   ```
   go test ./...
   ```
 
-- [ ] **Step 6: Commit:** `feat: add wiki rename to the command line, the API and MCP`
+- [x] **Step 6: Commit:** `feat: add wiki rename to the command line, the API and MCP`
 
 ### Testing
 
-- [ ] **Unit** · the cases of Task 1.
-- [ ] **Feature** · the MCP tool list; the existing suites stay green.
-- [ ] **Verification** · Spec VP-1 to VP-4. For VP-3 on a disk that ignores case, run the CI workflow on the branch, which adds Windows:
+- [x] **Unit** · the cases of Task 1.
+- [x] **Feature** · the MCP tool list; the existing suites stay green.
+- [x] **Verification** · Spec VP-1 to VP-4. For VP-3 on a disk that ignores case, run the CI workflow on the branch, which adds Windows:
 
   ```
   gh workflow run ci.yml --ref BRANCH
@@ -226,14 +226,14 @@ In a scratch Git project with the key `ABC` and its own `XDG` folders, the board
 - `renamePage(from: string, to: string): Promise<WikiRename>`
 - `useWikiRename(): { isOpen, from, name, error, isBusy, result, renaming, open(path: string): Promise<void>, close(): void, submit(): Promise<void> }`
 
-- [ ] **Step 1: Opening.** `open` calls `leave()` first when `path` is the edit's target or the open page, and stops when it answers false. The field holds `path`, all selected (`autofocus="select"` on `TextField`). `home`, `sidebar` and `footer` open nothing.
-- [ ] **Step 2: Submit.** An unchanged name closes the dialog with no request. Then `problem(name, the other pages)`, then "The names home, sidebar and footer are reserved", then the request with `renaming = from`. A 404 sets "Page not found", any other error its message, and the focus stays in the field.
-- [ ] **Step 3: After a rename.** Await `load()` of the pages. When `from` was the open page, `router.replace(routeFor(to))`. Else `reveal(to)` and focus the row with `[data-key]` of `to`, or of its folder with `/` for a `README`. Clear `renaming`.
-- [ ] **Step 4: Messages.** With both lists empty, close and `toast("Renamed FROM to TO, N links updated")`, with "1 link updated", and without the count for none. Else `toast(..., 'warning', { long: true })` with "Renamed, but 1 file could not be updated: PATH" for one failure, "Renamed, but N files could not be updated", "Renamed, but 1 link now opens another page", "N links now open another page", or both joined by " and ". The dialog stays with the title "Page renamed", the success line, "Could not be updated" (one path per row), "Now open another page" (rows "LINK in PATH opens OPENS") and Close, which takes the focus.
-- [ ] **Step 5: Menus and F2.** Rename after Edit in a row's menu, "Rename page" before "Delete page" in the page's menu with a divider before the pair, both with `IconPencilLine` and left out for reserved pages. The row is `{ keys: ['F2'], label: 'Rename page', key: 'F2', action: 'rename', write: true }`; the action returns false with no page or a reserved one. From the Pages sheet, close the sheet first, as Delete does.
-- [ ] **Step 6: The moved message.** `useWikiPage` keeps `movedTo`: a `flush: 'sync'` watcher of `lastPage` sets it from a removed event of the followed path that has `to`, and follows a later move of that path. A new address clears it. `view` is `loading` while `renaming` is the followed path, and `moved` when it would be `deleted` and `movedTo` is set. `WikiPageMessage` shows the title `This page was moved to PATH`, a `Button` with `to` reading `Open PATH`, and "Back to the wiki home". Add `moved` to `WITHOUT_PAGE`.
-- [ ] **Step 7: Check in Chrome** at 1440 px and 390 px, in Light, Dark, Retro Light and Retro Dark: the dialog selected, refused, busy and with both lists; long paths; F2 with a modal, the palette, the Pages sheet and the drawer open and while typing; Tab out of the last control; the focus after Escape, Cancel, Close and each rename; no sideways scroll.
-- [ ] **Step 8: Run the checks.** The build must print an initial size within 155 KB.
+- [x] **Step 1: Opening.** `open` calls `leave()` first when `path` is the edit's target or the open page, and stops when it answers false. The field holds `path`, all selected (`autofocus="select"` on `TextField`). `home`, `sidebar` and `footer` open nothing.
+- [x] **Step 2: Submit.** An unchanged name closes the dialog with no request. Then `problem(name, the other pages)`, then "The names home, sidebar and footer are reserved", then the request with `renaming = from`. A 404 sets "Page not found", any other error its message, and the focus stays in the field.
+- [x] **Step 3: After a rename.** Await `load()` of the pages. When `from` was the open page, `router.replace(routeFor(to))`. Else `reveal(to)` and focus the row with `[data-key]` of `to`, or of its folder with `/` for a `README`. Clear `renaming`.
+- [x] **Step 4: Messages.** With both lists empty, close and `toast("Renamed FROM to TO, N links updated")`, with "1 link updated", and without the count for none. Else `toast(..., 'warning', { long: true })` with "Renamed, but 1 file could not be updated: PATH" for one failure, "Renamed, but N files could not be updated", "Renamed, but 1 link now opens another page", "N links now open another page", or both joined by " and ". The dialog stays with the title "Page renamed", the success line, "Could not be updated" (one path per row), "Now open another page" (rows "LINK in PATH opens OPENS") and Close, which takes the focus.
+- [x] **Step 5: Menus and F2.** Rename after Edit in a row's menu, "Rename page" before "Delete page" in the page's menu with a divider before the pair, both with `IconPencilLine` and left out for reserved pages. The row is `{ keys: ['F2'], label: 'Rename page', key: 'F2', action: 'rename', write: true }`; the action returns false with no page or a reserved one. From the Pages sheet, close the sheet first, as Delete does.
+- [x] **Step 6: The moved message.** `useWikiPage` keeps `movedTo`: a `flush: 'sync'` watcher of `lastPage` sets it from a removed event of the followed path that has `to`, and follows a later move of that path. A new address clears it. `view` is `loading` while `renaming` is the followed path, and `moved` when it would be `deleted` and `movedTo` is set. `WikiPageMessage` shows the title `This page was moved to PATH`, a `Button` with `to` reading `Open PATH`, and "Back to the wiki home". Add `moved` to `WITHOUT_PAGE`.
+- [x] **Step 7: Check in Chrome** at 1440 px and 390 px, in Light, Dark, Retro Light and Retro Dark: the dialog selected, refused, busy and with both lists; long paths; F2 with a modal, the palette, the Pages sheet and the drawer open and while typing; Tab out of the last control; the focus after Escape, Cancel, Close and each rename; no sideways scroll.
+- [x] **Step 8: Run the checks.** The build must print an initial size within 155 KB.
 
   ```
   npm --prefix web run lint
@@ -247,13 +247,13 @@ In a scratch Git project with the key `ABC` and its own `XDG` folders, the board
   npm --prefix web run build
   ```
 
-- [ ] **Step 9: Commit:** `feat(web): rename wiki pages on the board`
+- [x] **Step 9: Commit:** `feat(web): rename wiki pages on the board`
 
 ### Testing
 
-- [ ] **Unit** · N/A: the rules are the server's. Existing tests stay green.
-- [ ] **Feature** · N/A: no browser test suite; the Manual covers the board.
-- [ ] **Verification** · Spec VP-5 and VP-6.
+- [x] **Unit** · N/A: the rules are the server's. Existing tests stay green.
+- [x] **Feature** · N/A: no browser test suite; the Manual covers the board.
+- [x] **Verification** · Spec VP-5 and VP-6.
 
 ##### Manual *(covers VP-5, VP-6)*
 
@@ -269,11 +269,13 @@ The scratch project of Phase 1, in headless Chrome with two browser contexts.
 
 ## User Testing Guide
 
+*Rehearsed 2026-12-29: driven once, 2 steps corrected to what the drive showed.*
 *Needs you: nothing.*
 
 ### Setup
 
-1. The agent leaves a demo board at http://127.0.0.1:7798 on the Git project `/tmp/diskette-demo`, committed, with the build of this work installed as `diskette`. The demo is shared by all the wiki tickets of this sprint and has the key `ABC`. For this guide it holds `work/onboarding.md`, `work/plan.md` with `[the steps](onboarding.md)` and `[[Onboarding|the intro]]`, `work/first-week.md` with `[[Plan]]`, `guide/plan.md`, a sidebar with `[[Onboarding]]`, and the ticket `ABC-0001` whose description links Onboarding both ways.
+1. Run this guide after those for DEV-0194 and DEV-0195, or ask for the demo to be reset first, because it renames a page they use.
+2. The agent leaves a demo board at http://127.0.0.1:7798 on the Git project `/tmp/diskette-demo`, committed, with the build of this work installed as `diskette`. The demo is shared by all the wiki tickets of this sprint and has the key `ABC`. For this guide it holds `work/onboarding.md`, `work/plan.md` with `[the steps](onboarding.md)` and `[[Onboarding|the intro]]`, `work/first-week.md` with `[[Plan]]`, `guide/plan.md`, a sidebar with `[[Onboarding]]`, and the ticket `ABC-0001` whose description links Onboarding both ways.
 
 ### Walkthrough *(covers VP-1, VP-2, VP-4, VP-5, VP-6)*
 
@@ -284,14 +286,14 @@ The scratch project of Phase 1, in headless Chrome with two browser contexts.
 5. Press "Open team/welcome aboard". Expect the page.
 6. Open `work/plan`. Expect both links to open the renamed page.
 7. Right-click Plan under Work and choose Rename. Enter `team/plan`. Expect "Page renamed" and one link that now opens `guide/plan`.
-8. Press Close. Expect the focus on the Plan row under Team.
+8. Press Close. Expect Plan under Team marked as the open page, and the focus on the page's heading.
 9. In a terminal, in `/tmp/diskette-demo`, run:
 
    ```
    git status --short
    ```
 
-   Expect the rewritten files as modified.
+   Expect the ABC-0001 ticket, `docs/wiki/home.md` and `docs/wiki/sidebar.md` as modified, `docs/wiki/work/onboarding.md` and `docs/wiki/work/plan.md` as deleted, and `docs/wiki/team/` and one history file under `.diskette/` as new.
 10. Run:
 
     ```
