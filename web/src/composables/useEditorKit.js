@@ -105,6 +105,8 @@ const markupNodes = (read) => {
       name: 'markupInline',
       group: 'inline',
       inline: true,
+      // A selected tag shows no mark of it, and Backspace would remove it.
+      selectable: false,
       parseHTML: () => rule('span[data-markup]'),
       renderHTML: ({ node }) => drawn('span', node.attrs.raw),
       markdownTokenizer: {

@@ -275,6 +275,7 @@ describe('blocks that were not edited', () => {
     editor.view.dispatch(editor.state.tr.setSelection(TextSelection.create(editor.state.doc, 5)));
     editor.view.dispatch(editor.state.tr.delete(4, 5));
     expect(editor.getMarkdown()).toBe('One<br>two');
+    expect(editor.state.schema.nodes.markupInline.spec.selectable).toBe(false);
     editor.destroy();
   });
 
