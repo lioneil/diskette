@@ -35,7 +35,7 @@ const deleted = shallowRef(null);
  *   new page with its heading, opens the editor on it and resolves false when nothing was created: `onRefusal` takes
  *   the server's message, a toast when omitted, and `onWritten` is called once the file exists, before the editor
  *   opens. An edit that is kept can refuse the move to the new page: `onStayed` is then called, with the page created
- *   and the reader where they were. `remove` asks, then deletes a page, and `deleted` changes once the open one is gone.
+ *   and the reader where they were. A reader who goes elsewhere before the move is done gets no editor. `remove` asks, then deletes a page, and `deleted` changes once the open one is gone.
  */
 export const useWikiWrites = () => {
   const { toast } = useToast();
@@ -83,7 +83,8 @@ export const useWikiWrites = () => {
       const failure = await router.push(routeFor(page.path));
       // An edit elsewhere can refuse the move, which leaves the reader where they were.
       const isStaying = isNavigationFailure(failure, NavigationFailureType.aborted);
-      if (!isStaying) await edit(page.path);
+      // A move that was cancelled means the reader went elsewhere, and no editor waits for them.
+      if (!failure || isNavigationFailure(failure, NavigationFailureType.duplicated)) await edit(page.path);
       toast(`Created ${page.path}`);
       if (isStaying) await onStayed?.();
       return true;
