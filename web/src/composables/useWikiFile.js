@@ -21,14 +21,16 @@ const show = (page) => {
  *   state: import('vue').Ref<'idle' | 'loading' | 'ready' | 'missing' | 'deleted' | 'error'>,
  *   reload: () => Promise<void>,
  *   show: (page: Awaited<ReturnType<typeof getPage>>) => void,
- * }} The page once loaded, what there is to show, the function that loads the page from the start again, and the
- *   function that puts a saved page on screen wherever its path is followed.
+ *   error: import('vue').Ref<string>,
+ * }} The page once loaded, what there is to show, the function that loads the page from the start again, the
+ *   function that puts a saved page on screen wherever its path is followed, and the message of the last failed load.
  */
 export const useWikiFile = (path) => {
   /** @type {import('vue').Ref<Awaited<ReturnType<typeof getPage>> | null>} */
   const page = ref(null);
   /** @type {import('vue').Ref<'idle' | 'loading' | 'ready' | 'missing' | 'deleted' | 'error'>} */
   const state = ref('idle');
+  const error = ref('');
   let turn = 0;
 
   /** Fetches the page, from the start or in place, and drops an answer that a newer turn overtook. */
@@ -47,6 +49,7 @@ export const useWikiFile = (path) => {
       state.value = 'ready';
     } catch (e) {
       if (mine !== turn) return;
+      error.value = e.message;
       // A fetch in place can overtake the first one, so the state says whether anything has answered yet.
       if (state.value === 'loading') {
         const isAbsent = e.status === 404 || e.status === 422;
@@ -92,5 +95,5 @@ export const useWikiFile = (path) => {
 
   const reload = () => load(false);
 
-  return { page, state, reload, show };
+  return { page, state, reload, show, error };
 };

@@ -10,6 +10,8 @@ import { useLiveUpdates } from '@/composables/useLiveUpdates.js';
  * @property {string} name - What is edited, for the confirms, such as "description".
  * @property {string} [discardMessage] - What the question before the text is dropped says, for a source whose text
  *   was never saved.
+ * @property {string} [replaceMessage] - What the question before Reload drops the edit says, for a source that is not a
+ *   field.
  * @property {() => { hash: string, value: string }} read - What the board shows now.
  * @property {(value: string, hash: string, said: string) => Promise<{
  *   saved?: object,
@@ -166,7 +168,7 @@ export const useEditSession = (source) => {
     if (draft !== base.value.value) {
       const ok = await confirm({
         title: 'Replace your edit with the version on disk?',
-        message: 'Your changes to this field are lost.',
+        message: source.replaceMessage ?? 'Your changes to this field are lost.',
         action: 'Replace',
       });
       if (!ok) return null;

@@ -3,6 +3,7 @@ import { useRoute } from 'vue-router';
 import { useEditGuard } from '@/composables/useEditGuard.js';
 import { useEditSession } from '@/composables/useEditSession.js';
 import { useMeta } from '@/composables/useMeta.js';
+import { useToast } from '@/composables/useToast.js';
 import { useWikiEditing } from '@/composables/useWikiEditing.js';
 import { useWikiFile } from '@/composables/useWikiFile.js';
 import { useWikiPages } from '@/composables/useWikiPages.js';
@@ -50,6 +51,7 @@ export const useWikiEdit = ({ scroller, focusHeading, focusTicketLink }) => {
   const { pages, load } = useWikiPages();
   const route = useRoute();
   const file = useWikiFile(target);
+  const { toast } = useToast();
   const isEditing = ref(false);
   /**
    * @type {import('vue').ShallowRef<{
@@ -71,6 +73,7 @@ export const useWikiEdit = ({ scroller, focusHeading, focusTicketLink }) => {
     get name() {
       return names.value.name;
     },
+    replaceMessage: 'Your changes to this page are lost.',
     // A sidebar or footer that does not exist yet opens as an empty text with no hash, which a save creates.
     read: () => {
       const page = file.page.value;
@@ -155,6 +158,7 @@ export const useWikiEdit = ({ scroller, focusHeading, focusTicketLink }) => {
       if (target.value !== path) return;
       const isPart = path in PARTS;
       if (file.state.value !== 'ready' && !(isPart && file.state.value === 'missing')) {
+        toast(file.error.value, 'warning');
         close();
         return;
       }
