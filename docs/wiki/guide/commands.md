@@ -884,6 +884,7 @@ Examples:
   diskette wiki show coding/home
 
 Available Commands:
+  backlinks   List the pages and tickets that link to a wiki page
   delete      Remove a wiki page
   list        List the wiki pages
   rename      Rename or move a wiki page and rewrite the links to it
@@ -892,6 +893,19 @@ Available Commands:
   write       Create or replace a wiki page
 
 Use "diskette wiki [command] --help" for more information about a command.
+```
+
+### diskette wiki backlinks
+
+```text
+Lists the pages, then the tickets, that hold a relative link or a double-bracket link to the page. A ticket's description, comments and documents count. PAGE is the path diskette wiki list prints.
+
+Usage:
+  diskette wiki backlinks PAGE [flags]
+
+Examples:
+  diskette wiki backlinks coding/home
+  diskette wiki backlinks coding/home --json
 ```
 
 ### diskette wiki delete

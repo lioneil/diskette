@@ -94,6 +94,12 @@ func (s *Server) resolveWiki(w http.ResponseWriter, r *http.Request) {
 	s.read(w, func() (any, error) { return s.svc.ResolveWikiLink(q.Get("name"), q.Get("from")) })
 }
 
+// wikiBacklinks lists what links to a wiki page, as diskette wiki backlinks --json does.
+func (s *Server) wikiBacklinks(w http.ResponseWriter, r *http.Request) {
+	page := r.URL.Query().Get("page")
+	s.read(w, func() (any, error) { return s.svc.Backlinks(page) })
+}
+
 // noRoute answers an /api/ path no route takes.
 func (s *Server) noRoute(w http.ResponseWriter, r *http.Request) {
 	writeError(w, fail.New(fail.NotFound, "no route "+r.Method+" "+r.URL.Path, ""))

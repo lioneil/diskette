@@ -223,6 +223,53 @@ func TestRenamePageRewritesLinks(t *testing.T) {
 }
 
 // A file another program made at the new path after it was checked.
+func TestBacklinksListsEachReferrerOnce(t *testing.T) {
+	s := setup(t)
+	relative := "[x](../../../wiki/work/road%20map.md#now)"
+	var tickets []string
+	var folders []string
+	for _, body := range []string{relative, "Nothing", "[[Road Map]]"} {
+		ticket, err := s.Create(NewTicket{Title: "T", Body: body})
+		if err != nil {
+			t.Fatal(err)
+		}
+		tickets = append(tickets, ticket.Code)
+		folders = append(folders, filepath.ToSlash(filepath.Dir(ticket.Path)))
+	}
+	for rel, text := range map[string]string{
+		folders[0] + "/comments/one.md":     "[x](../../../../wiki/work/road%20map.md)\n",
+		folders[0] + "/notes.md":            relative + "\n",
+		folders[1] + "/comments/one.md":     "[x](../../../../wiki/work/road%20map.md)\n",
+		"docs/dev/sprints/SPRINT-0001-a.md": "[x](../../wiki/work/road%20map.md)\n",
+		"docs/wiki/work/road map.md":        "# Road map\n\n[self](road%20map.md) [[Road Map]]\n",
+		"docs/wiki/guide/road map.md":       "# Road map\n",
+		"docs/wiki/work/a.md":               "# Alpha\n\n[[road map]]\n",
+		"docs/wiki/guide/b.md":              "[[road-map]]\n",
+		"docs/wiki/home.md":                 "[map]: <work/road map.md>\n",
+		"docs/wiki/sidebar.md":              "[Map](work/road%20map.md)\n",
+		"docs/wiki/work/code.md":            "`[x](road%20map.md)`\n\n```\n[[road map]]\n```\n\n<!-- [[road map]] -->\n",
+	} {
+		writeFile(t, s, rel, text)
+	}
+	for page, want := range map[string][]string{
+		"work/road map":  {"page home home", "page sidebar sidebar", "page work/a Alpha", "ticket " + tickets[0] + " T", "ticket " + tickets[1] + " T"},
+		"guide/road map": {"page guide/b b", "ticket " + tickets[2] + " T"},
+		"work/a":         {},
+	} {
+		backlinks, err := s.Backlinks(page)
+		if err != nil {
+			t.Fatal(err)
+		}
+		got := []string{}
+		for _, b := range backlinks {
+			got = append(got, b.Kind+" "+b.Page+b.Code+" "+b.Title)
+		}
+		if backlinks == nil || !slices.Equal(got, want) {
+			t.Errorf("%s: %q", page, got)
+		}
+	}
+}
+
 func TestMovePageKeepsAFileThatHasTheName(t *testing.T) {
 	for _, recased := range []bool{false, true} {
 		s := setup(t)

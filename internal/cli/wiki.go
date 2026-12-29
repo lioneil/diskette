@@ -2,6 +2,7 @@ package cli
 
 import (
 	"bufio"
+	"cmp"
 	"fmt"
 	"io"
 	"os"
@@ -21,11 +22,46 @@ func (a *app) wikiCmd() *cobra.Command {
 		Short:   "Read, write, rename, delete and resolve links in the wiki pages under docs/wiki",
 		Example: examples("diskette wiki list", "diskette wiki show coding/home"),
 		Long:    "The pages are the Markdown files under docs/wiki. PAGE is a file's path under that folder with / and without .md, such as coding/home. Files and folders whose names start with a dot are not pages. The names home, sidebar and footer at the top of docs/wiki are reserved for the wiki's home page, sidebar and footer.",
-		Args:    args(0, "wiki list|show|write|rename|delete|resolve"),
+		Args:    args(0, "wiki list|show|write|rename|delete|resolve|backlinks"),
 		RunE:    func(c *cobra.Command, _ []string) error { return c.Help() },
 	}
-	wiki.AddCommand(a.wikiListCmd(), a.wikiShowCmd(), a.wikiWriteCmd(), a.wikiRenameCmd(), a.wikiDeleteCmd(), a.wikiResolveCmd())
+	wiki.AddCommand(a.wikiListCmd(), a.wikiShowCmd(), a.wikiWriteCmd(), a.wikiRenameCmd(), a.wikiDeleteCmd(), a.wikiResolveCmd(), a.wikiBacklinksCmd())
 	return wiki
+}
+
+func (a *app) wikiBacklinksCmd() *cobra.Command {
+	return &cobra.Command{
+		Use:     "backlinks PAGE",
+		Short:   "List the pages and tickets that link to a wiki page",
+		Example: examples("diskette wiki backlinks coding/home", "diskette wiki backlinks coding/home --json"),
+		Long:    "Lists the pages, then the tickets, that hold a relative link or a double-bracket link to the page. A ticket's description, comments and documents count. PAGE is the path diskette wiki list prints.",
+		Args:    args(1, "wiki backlinks PAGE"),
+
+		ValidArgsFunction: positional(completePage),
+		RunE: func(_ *cobra.Command, argv []string) error {
+			s, err := a.fresh()
+			if err != nil {
+				return err
+			}
+			defer s.Close()
+			backlinks, err := s.Backlinks(argv[0])
+			if err != nil {
+				return err
+			}
+			if a.json {
+				return a.printJSON(backlinks)
+			}
+			if len(backlinks) == 0 {
+				a.info("No pages or tickets link here")
+				return nil
+			}
+			rows := [][]string{{"TYPE", "REF", "TITLE"}}
+			for _, b := range backlinks {
+				rows = append(rows, []string{b.Kind, cmp.Or(b.Page, b.Code), b.Title})
+			}
+			return writeRows(a.stdout, rows, nil)
+		},
+	}
 }
 
 func (a *app) wikiListCmd() *cobra.Command {

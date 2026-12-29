@@ -261,9 +261,8 @@ func (s *Service) planRename(from, to string, paths []string, old fs.FileInfo, o
 	return rewrites, lookup
 }
 
-// linkFiles lists the Markdown files under the tickets folder and the pages of the wiki, each once, also when one of
-// the two folders reaches the other through a symlink. It adds to out each folder of the two that it cannot read, and
-// each symlink under the tickets folder that reaches the page being renamed, whose file is renamed.
+// linkFiles lists the files whose links a rename may change. It adds to out each folder that it cannot read, and each
+// symlink under the tickets folder that reaches the page being renamed, whose file is renamed.
 func (s *Service) linkFiles(renamed fs.FileInfo, out *api.WikiRename) ([]linkFile, error) {
 	listed := map[string]bool{}
 	failed := func(name, why string) {
@@ -272,6 +271,23 @@ func (s *Service) linkFiles(renamed fs.FileInfo, out *api.WikiRename) ([]linkFil
 			out.Failed = append(out.Failed, api.LinkFailure{Path: path, Error: why})
 		}
 	}
+	return s.markdownFiles(failed, func(name string, d fs.DirEntry) bool {
+		if d.Type()&fs.ModeSymlink == 0 {
+			return false
+		}
+		info, err := os.Stat(name)
+		if err != nil || !os.SameFile(info, renamed) {
+			return false
+		}
+		failed(name, "is a symlink to the renamed page")
+		return true
+	})
+}
+
+// markdownFiles lists the Markdown files under the tickets folder and the pages of the wiki, each once, also when one of
+// the two folders reaches the other through a symlink. It calls failed for each folder of the two that it cannot read,
+// and leaves out what skip answers true for under the tickets folder.
+func (s *Service) markdownFiles(failed func(name, why string), skip func(name string, d fs.DirEntry) bool) ([]linkFile, error) {
 	// walk calls each for what is under root, whose folders are listed as folders of shown.
 	walk := func(root, shown string, each func(name string, d fs.DirEntry) error) error {
 		return filepath.WalkDir(root, func(name string, d fs.DirEntry, err error) error {
@@ -287,13 +303,7 @@ func (s *Service) linkFiles(renamed fs.FileInfo, out *api.WikiRename) ([]linkFil
 	}
 	var tickets []string
 	err := walk(s.cfg.TicketsDir(), s.cfg.TicketsDir(), func(name string, d fs.DirEntry) error {
-		if d.Type()&fs.ModeSymlink != 0 {
-			if info, err := os.Stat(name); err == nil && os.SameFile(info, renamed) {
-				failed(name, "is a symlink to the renamed page")
-				return nil
-			}
-		}
-		if !d.IsDir() && strings.HasSuffix(name, ".md") {
+		if !skip(name, d) && !d.IsDir() && strings.HasSuffix(name, ".md") {
 			tickets = append(tickets, name)
 		}
 		return nil

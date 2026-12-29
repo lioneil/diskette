@@ -242,7 +242,7 @@ func TestTheToolsAreTheseAndNoneDeletesATicket(t *testing.T) {
 		names = append(names, tool.Name)
 	}
 	slices.Sort(names)
-	want := []string{"comment_delete", "comment_edit", "doc_get", "doc_write", "settings_update", "sprint_add", "sprint_complete", "sprint_current", "sprint_edit", "sprint_get", "sprint_list", "sprint_new", "sprint_remove", "sprint_start", "team_list", "ticket_attach", "ticket_comment", "ticket_create", "ticket_get", "ticket_link", "ticket_move", "ticket_search", "ticket_update", "wiki_get", "wiki_list", "wiki_rename", "wiki_resolve", "wiki_write"}
+	want := []string{"comment_delete", "comment_edit", "doc_get", "doc_write", "settings_update", "sprint_add", "sprint_complete", "sprint_current", "sprint_edit", "sprint_get", "sprint_list", "sprint_new", "sprint_remove", "sprint_start", "team_list", "ticket_attach", "ticket_comment", "ticket_create", "ticket_get", "ticket_link", "ticket_move", "ticket_search", "ticket_update", "wiki_backlinks", "wiki_get", "wiki_list", "wiki_rename", "wiki_resolve", "wiki_write"}
 	if !slices.Equal(names, want) {
 		t.Errorf("tools %v", names)
 	}

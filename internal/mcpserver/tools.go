@@ -315,6 +315,10 @@ func (h *handlers) wikiGet(_ context.Context, _ *mcp.CallToolRequest, in pageInp
 	return h.call(func() (any, error) { return h.svc.WikiPage(in.Page) })
 }
 
+func (h *handlers) wikiBacklinks(_ context.Context, _ *mcp.CallToolRequest, in pageInput) (*mcp.CallToolResult, any, error) {
+	return h.call(func() (any, error) { return h.svc.Backlinks(in.Page) })
+}
+
 func (h *handlers) wikiResolve(_ context.Context, _ *mcp.CallToolRequest, in resolveInput) (*mcp.CallToolResult, any, error) {
 	return h.call(func() (any, error) { return h.svc.ResolveWikiLink(in.Name, in.From) })
 }

@@ -313,7 +313,11 @@ diskette wiki rename work/onboarding team/onboarding
 diskette wiki delete work/onboarding
 ```
 
-`wiki rename` moves a page and rewrites the links to it, as [Linking pages](linking.md) explains.
+```bash
+diskette wiki backlinks coding/home
+```
+
+`wiki rename` moves a page and rewrites the links to it, and `wiki backlinks` lists the pages and tickets that link to a page, as [Linking pages](linking.md) explains.
 
 `wiki write` reads the page from standard input when `--file` is left out. It creates a new page, and replaces one only with the hash that `diskette wiki show PAGE --json` prints, sent as `--expected-hash`. `wiki delete` asks before it removes the file, and refuses `home`, `sidebar` and `footer`.
 

@@ -248,6 +248,16 @@ type WikiContent struct {
 	Links   []WikiLink `json:"links,omitzero"`
 }
 
+// Backlink is a page or a ticket that links to a wiki page: its kind, page or ticket, its title, and the page's path or
+// the ticket's code and type.
+type Backlink struct {
+	Kind       string `json:"kind"`
+	Page       string `json:"page,omitempty"`
+	Code       string `json:"code,omitempty"`
+	TicketType string `json:"ticket_type,omitempty"`
+	Title      string `json:"title"`
+}
+
 // WikiRename is the result of renaming the page From: the page at its new path, the number of links rewritten, the
 // files they are in, the files that could not be rewritten and the double-bracket links that now open something else.
 // The paths of files are relative to the project folder.

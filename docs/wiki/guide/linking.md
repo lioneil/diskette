@@ -33,6 +33,14 @@ To check what a link opens, run `diskette wiki resolve`, with `--from` for the p
 diskette wiki resolve "Components#Props" --from coding/home
 ```
 
+## Backlinks
+
+A page lists the pages and tickets that link to it under Backlinks. The command line gives the same list:
+
+```
+diskette wiki backlinks coding/components
+```
+
 ## Renaming a page
 
 Renaming a page rewrites the links to it. Relative Markdown links follow every rename and move. A double-bracket link changes only when the file's name changes, and diskette lists any link that then opens another page. Rename in diskette: a rename made with Git or a file manager rewrites nothing.
