@@ -1,6 +1,8 @@
 package domain
 
 import (
+	"slices"
+
 	"github.com/lioneil/diskette/internal/api"
 	"github.com/lioneil/diskette/internal/wikilink"
 )
@@ -47,5 +49,9 @@ func (s *Service) resolveLink(l wikilink.Link, from string, paths []string) (api
 	}
 	out.Page, out.Ticket = r.Page, r.Ticket
 	out.Found = r.Page != "" || r.Ticket != ""
+	// A heading alone answers with the page it is asked from, which may not be a page.
+	if r.Kind == wikilink.KindHeading {
+		out.Found = slices.Contains(paths, from)
+	}
 	return out, nil
 }
