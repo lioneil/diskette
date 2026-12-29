@@ -259,10 +259,10 @@ func wikiLinks(text, source string, names map[string]string, paths []string) str
 				address += "/" + published
 			}
 			if l.Anchor != "" {
-				address += "#" + l.Anchor
+				address += "#" + githubAnchor(heading)
 			}
 		} else if r.Kind == wikilink.KindHeading {
-			address = "#" + l.Anchor
+			address = "#" + githubAnchor(heading)
 		}
 		if address != "" {
 			words = "[" + words + "](" + address + ")"
@@ -273,4 +273,18 @@ func wikiLinks(text, source string, names map[string]string, paths []string) str
 	}
 	b.WriteString(text[last:])
 	return b.String()
+}
+
+// githubAnchor is the address GitHub gives a heading. Unlike wikilink.Slug, it keeps one - for each space, so
+// "Tips & tricks" is tips--tricks.
+func githubAnchor(heading string) string {
+	return strings.Map(func(r rune) rune {
+		switch {
+		case r == ' ':
+			return '-'
+		case unicode.IsLetter(r) || unicode.IsNumber(r) || r == '_' || r == '-':
+			return r
+		}
+		return -1
+	}, strings.ToLower(strings.TrimSpace(heading)))
 }
