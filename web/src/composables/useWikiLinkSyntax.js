@@ -30,34 +30,48 @@ const parse = (inner) => {
   return { name: name.trim(), heading: heading.trim(), anchor: slug(heading), label: label.trim() };
 };
 
-// A span that holds the link's source as text, until the link is drawn in its place.
-/** @type {import('marked').TokenizerAndRendererExtension[]} */
-const markedWikiLinks = [
-  {
-    name: 'wikiLink',
-    level: 'inline',
-    start: (src) => src.search(START),
-    tokenizer(src) {
-      const m = LINK.exec(src);
-      if (!m) return;
-      if (m[1]) return { type: 'wikiLink', raw: m[0] };
-      const { name, anchor } = parse(m[2]);
-      if (name.includes('/') || !(name || anchor)) return;
-      return { type: 'wikiLink', raw: m[0], text: m[2] };
+// Takes the links out of tokens, which leaves their brackets as text.
+const unlink = (tokens) => {
+  for (const token of tokens) {
+    if (token.type === 'wikiLink') delete token.text;
+    else if (token.tokens) unlink(token.tokens);
+  }
+};
+
+// A span that holds the link's source as text, until the link is drawn in its place. In a Markdown link's text or an
+// image's description the brackets are only text.
+/** @type {import('marked').MarkedExtension} */
+const markedWikiLinks = {
+  extensions: [
+    {
+      name: 'wikiLink',
+      level: 'inline',
+      start: (src) => src.search(START),
+      tokenizer(src) {
+        const m = LINK.exec(src);
+        if (!m) return;
+        if (m[1]) return { type: 'wikiLink', raw: m[0] };
+        const { name, anchor } = parse(m[2]);
+        if (name.includes('/') || !(name || anchor)) return;
+        return { type: 'wikiLink', raw: m[0], text: m[2] };
+      },
+      // The backslash of an escaped ! is Markdown's, so it is left out of the text.
+      renderer: ({ raw, text }) =>
+        text
+          ? `<span data-wiki-link="${escapeHtml(text)}">${escapeHtml(raw)}</span>`
+          : escapeHtml(raw.replace(/^\\/, '')),
     },
-    // The backslash of an escaped ! is Markdown's, so it is left out of the text.
-    renderer: ({ raw, text }) =>
-      text
-        ? `<span data-wiki-link="${escapeHtml(text)}">${escapeHtml(raw)}</span>`
-        : escapeHtml(raw.replace(/^\\/, '')),
+  ],
+  walkTokens: (token) => {
+    if (token.type === 'link' || token.type === 'image') unlink(token.tokens);
   },
-];
+};
 
 /**
  * Provides what reading a double-bracket link needs.
  *
  * @returns {{
- *   markedWikiLinks: import('marked').TokenizerAndRendererExtension[],
+ *   markedWikiLinks: import('marked').MarkedExtension,
  *   parse: (inner: string) => { name: string, heading: string, anchor: string, label: string },
  *   slug: (text: string) => string,
  * }} The marked extension that renders each link as a span with its source in `data-wiki-link`, the function that reads

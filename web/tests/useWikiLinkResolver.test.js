@@ -8,7 +8,7 @@ import cases from '../../internal/wikilink/testdata/cases.json';
 
 const { markedWikiLinks, parse } = useWikiLinkSyntax();
 const { resolve } = useWikiLinkResolver();
-const markdown = new Marked({ gfm: true, async: false }, { extensions: markedWikiLinks });
+const markdown = new Marked({ gfm: true, async: false }, markedWikiLinks);
 
 // The text between the brackets of each link the board would draw.
 const linksIn = (text) => {
@@ -22,6 +22,13 @@ const linksIn = (text) => {
 describe('double-bracket links', () => {
   it.each(cases.find)('finds the links of $text', ({ text, links }) => {
     expect(linksIn(text)).toEqual(links);
+  });
+
+  it('keeps brackets as text in a link that leads nowhere and in an image description', () => {
+    const host = document.createElement('div');
+    host.innerHTML = /** @type {string} */ (markdown.parse('[see [[one]]](gone.md) ![alt [[two]]](x.png) [[three]]'));
+    expect([...host.querySelectorAll('[data-wiki-link]')].map((span) => span.textContent)).toEqual(['[[three]]']);
+    expect(host.querySelector('img').getAttribute('alt')).toBe('alt [[two]]');
   });
 
   it.each(cases.resolve)('resolves $inner from "$from"', ({ inner, from, pages, tickets, keys, want }) => {

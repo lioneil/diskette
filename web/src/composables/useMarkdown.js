@@ -19,10 +19,7 @@ const { markedWikiLinks, parse, slug } = useWikiLinkSyntax();
 
 // marked with the hint extensions, so a template's comments and placeholders render as greyed hints, and with the one
 // that marks each double-bracket link.
-const markdown = new Marked(
-  { gfm: true, async: false },
-  { extensions: [...useHints().markedHints, ...markedWikiLinks] },
-);
+const markdown = new Marked({ gfm: true, async: false }, { extensions: useHints().markedHints }, markedWikiLinks);
 
 // What draws the double-bracket links, shared by every text and fetched for the first one that holds a link.
 /** @type {import('vue').ShallowRef<ReturnType<typeof import('./useWikiLinkRender.js').useWikiLinkRender> | null>} */
