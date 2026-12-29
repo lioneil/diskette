@@ -241,6 +241,12 @@ func relink(root string, p page, names map[string]string, paths []string) (strin
 	return wikiLinks(b.String(), p.source, names, paths), nil
 }
 
+// inline escapes what Markdown would read in the words of a link, which the board shows as written. A bare | would also
+// end a cell of a table row.
+var inline = strings.NewReplacer(
+	`\`, `\\`, "`", "\\`", `*`, `\*`, `_`, `\_`, `~`, `\~`, `<`, `\<`, `>`, `\>`, `&`, `\&`, `|`, `\|`,
+)
+
 // wikiLinks replaces each double-bracket link of the text of the page at source, which GitHub would show as text, with a
 // Markdown link when it opens a published page or a heading, and with its words otherwise.
 func wikiLinks(text, source string, names map[string]string, paths []string) string {
@@ -251,7 +257,7 @@ func wikiLinks(text, source string, names map[string]string, paths []string) str
 		// Ticket links have nowhere to go outside the board, so no code is looked up.
 		r := wikilink.Resolve(l.Name, from, paths, nil, func(string) bool { return false })
 		_, heading, _ := strings.Cut(l.Target, "#")
-		words := cmp.Or(l.Label, l.Name, strings.TrimSpace(heading))
+		words := inline.Replace(cmp.Or(l.Label, l.Name, strings.TrimSpace(heading)))
 		address := ""
 		if published, ok := names["docs/wiki/"+r.Page+".md"]; r.Kind == wikilink.KindPage && ok {
 			address = wikiURL
