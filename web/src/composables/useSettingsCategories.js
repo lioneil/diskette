@@ -3,8 +3,10 @@ import IconColumns3 from '@/components/icons/IconColumns3.vue';
 import IconFolder from '@/components/icons/IconFolder.vue';
 import IconInfo from '@/components/icons/IconInfo.vue';
 import IconServer from '@/components/icons/IconServer.vue';
+import IconSparkles from '@/components/icons/IconSparkles.vue';
 import IconSun from '@/components/icons/IconSun.vue';
 import { useMediaQuery } from '@/composables/useMediaQuery.js';
+import { useNewVersion } from '@/composables/useNewVersion.js';
 import { useSettingsModal } from '@/composables/useSettingsModal.js';
 
 const CATEGORIES = [
@@ -20,17 +22,34 @@ const chosen = ref(CATEGORIES[0].key);
 const isListShown = ref(false);
 // The dialog's title on a phone, where the header names what is on screen.
 const heading = computed(() =>
-  isListShown.value ? 'Settings' : CATEGORIES.find((category) => category.key === chosen.value)?.title,
+  isListShown.value ? 'Settings' : categories.value.find((category) => category.key === chosen.value)?.title,
 );
 
 /** @type {import('vue').EffectScope | undefined} */
 let scope;
 /** @type {import('vue').Ref<boolean>} */
 let isPhone;
+// The fixed categories, and New version after them while a newer release is known.
+/** @type {import('vue').ComputedRef<{ key: string, title: string, icon: import('vue').Component, unread?: boolean }[]>} */
+let categories;
 
-/** Watches the window's width and each opening of Settings, once, inside the detached scope. */
+/** Watches the window's width, each opening of Settings and the newer release, once, inside the detached scope. */
 const wire = () => {
   isPhone = useMediaQuery('(max-width: 760px)');
+  const { newerVersion, isUnread } = useNewVersion();
+  categories = computed(() =>
+    newerVersion.value
+      ? [...CATEGORIES, { key: 'news', title: 'New version', icon: IconSparkles, unread: isUnread.value }]
+      : CATEGORIES,
+  );
+  // The category goes with the news, and About, which says what is running, takes its place.
+  watch(
+    newerVersion,
+    (newer) => {
+      if (!newer && chosen.value === 'news') chosen.value = 'about';
+    },
+    { flush: 'sync' },
+  );
   // A window that grows shows the chosen category, and keeps showing it when it narrows again.
   watch(isPhone, (narrow) => {
     if (!narrow) isListShown.value = false;
@@ -59,13 +78,13 @@ const showList = () => {
 
 /** Moves to the previous or next category on Up and Down, going round at the ends, or to either end on Home and End. */
 const onKeydown = (e) => {
-  const count = CATEGORIES.length;
-  const at = CATEGORIES.findIndex((category) => category.key === chosen.value);
+  const count = categories.value.length;
+  const at = categories.value.findIndex((category) => category.key === chosen.value);
   const to = { ArrowDown: (at + 1) % count, ArrowUp: (at + count - 1) % count, Home: 0, End: count - 1 }[e.key];
   if (to === undefined) return;
   e.preventDefault();
   e.stopPropagation();
-  choose(CATEGORIES[to].key);
+  choose(categories.value[to].key);
 };
 
 /**
@@ -73,7 +92,7 @@ const onKeydown = (e) => {
  * screen.
  *
  * @returns {{
- *   categories: { key: string, title: string, icon: import('vue').Component }[],
+ *   categories: import('vue').ComputedRef<{ key: string, title: string, icon: import('vue').Component, unread?: boolean }[]>,
  *   chosen: import('vue').Ref<string>,
  *   isPhone: import('vue').Ref<boolean>,
  *   isListShown: import('vue').Ref<boolean>,
@@ -90,5 +109,5 @@ export const useSettingsCategories = () => {
     scope = effectScope(true);
     scope.run(wire);
   }
-  return { categories: CATEGORIES, chosen, isPhone, isListShown, heading, choose, showList, onKeydown };
+  return { categories, chosen, isPhone, isListShown, heading, choose, showList, onKeydown };
 };

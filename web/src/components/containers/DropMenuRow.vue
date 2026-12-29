@@ -20,10 +20,11 @@ import { useKeyShortcuts } from '@/composables/useKeyShortcuts.js';
 // component, and the lead slot draws any other. A checkbox row starts with a display only native box that follows the
 // row's checked state, mixed included; the row is the menuitemcheckbox, so the box takes no pointer or focus. The row
 // ends in a chevron when it opens a submenu, and in a tick column when its role is a radio. The panel listens for the
-// row's click and pointer events on the row itself. A row with kbd ends in that shortcut's key caps. A row with href is an
-// anchor that opens the address in a new tab, and ends in an external link icon after a hidden note for a screen reader.
+// row's click and pointer events on the row itself. An unread row has an accent dot after its note. A row with kbd ends
+// in that shortcut's key caps. A row with href is an anchor that opens the address in a new tab, and ends in an external
+// link icon after a hidden note for a screen reader.
 const props = defineProps({
-  /** The item the row draws: `{ key, label, checked, handle, nobody, type, prio, dot, icon, danger, disabled, back, indent, hint, badge, note, kbd, href, bulk, submenu }`. */
+  /** The item the row draws: `{ key, label, checked, handle, nobody, type, prio, dot, icon, danger, disabled, back, indent, hint, badge, note, unread, kbd, href, bulk, submenu }`. */
   row: { type: Object, required: true },
   /** The label of the row. */
   title: { type: String, default: '' },
@@ -108,6 +109,7 @@ const { title: tooltip, measure } = useCutTitle(
         ></Flex
       ><VisuallyHidden v-if="row.href"> (opens in a new tab)</VisuallyHidden>
       <Block v-if="row.note" class="drop-menu-row-note" tag="span">{{ row.note }}</Block>
+      <StatusDot v-if="row.unread" bg-color="var(--accent)" class="drop-menu-row-unread" />
       <KeyCombo v-if="row.kbd" :keys="row.kbd" aria-hidden="true" class="drop-menu-row-keys" />
       <IconExternalLink v-if="row.href" class="drop-menu-row-external" size="default" />
       <IconChevronRight v-if="row.submenu" class="drop-menu-row-chevron" size="default" />
