@@ -3,6 +3,7 @@ import { computed } from 'vue';
 import Block from '@/components/containers/Block.vue';
 import MarkdownEditor from '@/components/document/MarkdownEditor.vue';
 import ConflictNotice from '@/components/ticket/ConflictNotice.vue';
+import { useWikiEditing } from '@/composables/useWikiEditing.js';
 import { useWikiPageEditor } from '@/composables/useWikiPageEditor.js';
 
 /**
@@ -11,6 +12,7 @@ import { useWikiPageEditor } from '@/composables/useWikiPageEditor.js';
  */
 const { names, state, base, theirs, isSaving, attach, save, discard, drop, keep, take, copy, reload } =
   useWikiPageEditor();
+const { target } = useWikiEditing();
 
 const isBlocked = computed(() => ['conflict', 'deleted'].includes(state.value));
 </script>
@@ -31,6 +33,7 @@ const isBlocked = computed(() => ['conflict', 'deleted'].includes(state.value));
         <ConflictNotice
           :code="names.said"
           :keep-disabled="notice.isSending"
+          :path="`docs/wiki/${target}.md`"
           :state="state"
           :theirs="theirs"
           inset
