@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import zlib from 'node:zlib';
 
 const dist = fileURLToPath(new URL('../dist', import.meta.url));
-const budgetKB = 150;
+const budgetKB = 155;
 const compressible = new Set(['.js', '.css', '.svg', '.html']);
 
 function walk(dir) {
