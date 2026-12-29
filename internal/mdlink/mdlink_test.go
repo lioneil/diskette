@@ -53,6 +53,31 @@ func TestRewriteFollowsMovesBothWays(t *testing.T) {
 	}
 }
 
+func TestRewriteKeepsSpacedTargetsAsLinks(t *testing.T) {
+	dir := filepath.FromSlash("/w")
+	moves := Moves{
+		filepath.Join(dir, "onboarding.md"): filepath.Join(dir, "first week.md"),
+		filepath.Join(dir, "day one.md"):    filepath.Join(dir, "day two.md"),
+	}
+	for text, want := range map[string]string{
+		"[a](onboarding.md)":                     "[a](<first week.md>)",
+		"[b](<onboarding.md>)":                   "[b](<first week.md>)",
+		"[c](onboarding.md#setup \"The start\")": "[c](<first week.md#setup> \"The start\")",
+		"[d](day%20one.md#setup 'The start')":    "[d](day%20two.md#setup 'The start')",
+		"[e](<day%20one.md>)":                    "[e](<day%20two.md>)",
+		"[f](<day one.md>)":                      "[f](<day two.md>)",
+		// A target that is not mapped is left as it is encoded.
+		"[g](caf%C3%A9%23.md)": "[g](caf%C3%A9%23.md)",
+	} {
+		if got, _ := Rewrite(text, dir, dir, moves.Map); got != want {
+			t.Errorf("%s: got %s", text, got)
+		}
+	}
+	if got, _ := Rewrite("[g](caf%C3%A9%23.md)", dir, filepath.Join(dir, "team"), moves.Map); got != "[g](../caf%C3%A9%23.md)" {
+		t.Errorf("from another folder: got %s", got)
+	}
+}
+
 func TestMovesMapFilesInsideAMovedFolder(t *testing.T) {
 	m := Moves{filepath.FromSlash("/a/old"): filepath.FromSlash("/a/new"), filepath.FromSlash("/a/old/x.md"): filepath.FromSlash("/a/new/y.md")}
 	for from, want := range map[string]string{"/a/old/z.md": "/a/new/z.md", "/a/old/x.md": "/a/new/y.md", "/a/old": "/a/new"} {

@@ -212,12 +212,14 @@ type Settings struct {
 
 // Event is one live update of a ticket, a sprint file or a wiki page: Kind is added, updated, removed or moved, and
 // Hash is empty for removed, for every sprint and for a page that cannot be read. A page event names its page path in
-// Page and has an empty Code, and other events leave page out.
+// Page and has an empty Code, and other events leave page out. To is the new path of a removed page that the server
+// renamed.
 type Event struct {
 	Kind string `json:"kind"`
 	Code string `json:"code"`
 	Hash string `json:"hash"`
 	Page string `json:"page,omitempty"`
+	To   string `json:"to,omitempty"`
 }
 
 // DocContent is a ticket's document with its text and the hash of its bytes, which a write of it sends back.
@@ -244,6 +246,32 @@ type WikiContent struct {
 	Hash    string     `json:"hash"`
 	Content string     `json:"content"`
 	Links   []WikiLink `json:"links,omitzero"`
+}
+
+// WikiRename is the result of renaming the page From: the page at its new path, the number of links rewritten, the
+// files they are in, the files that could not be rewritten and the double-bracket links that now open something else.
+// The paths of files are relative to the project folder.
+type WikiRename struct {
+	From       string        `json:"from"`
+	Page       WikiContent   `json:"page"`
+	Links      int           `json:"links"`
+	Updated    []string      `json:"updated"`
+	Failed     []LinkFailure `json:"failed"`
+	Retargeted []Retarget    `json:"retargeted"`
+}
+
+// LinkFailure is a file whose links could not be rewritten, and why.
+type LinkFailure struct {
+	Path  string `json:"path"`
+	Error string `json:"error"`
+}
+
+// Retarget is a double-bracket link, as written, that now opens another page or a ticket: Opens is its page path or
+// code.
+type Retarget struct {
+	Path  string `json:"path"`
+	Link  string `json:"link"`
+	Opens string `json:"opens"`
 }
 
 // WikiLink is what a double-bracket link opens. Target is its name with the #heading as written, Anchor that heading's

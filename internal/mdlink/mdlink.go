@@ -5,6 +5,7 @@ package mdlink
 import (
 	"errors"
 	"io/fs"
+	"net/url"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -322,7 +323,9 @@ func inside(ranges [][2]int, i int) bool {
 
 // Rewrite rewrites the relative link targets of text, a file that moved from oldDir to newDir (the same folder when
 // it stayed). Each target is resolved against oldDir, passed to mapPath, and written relative to newDir with its
-// anchor kept. A target mapPath does not map keeps pointing at the same path. It reports whether anything changed.
+// anchor kept. A target mapPath does not map keeps pointing at the same path. A percent-encoded target that maps only
+// once decoded is mapped as the path it names. A new target with a space is written with %20 when the old one was
+// percent-encoded, and else between < and >, so it stays a link. It reports whether anything changed.
 func Rewrite(text, oldDir, newDir string, mapPath func(string) (string, bool)) (string, bool) {
 	var b strings.Builder
 	last, changed := 0, false
@@ -336,6 +339,14 @@ func Rewrite(text, oldDir, newDir string, mapPath func(string) (string, bool)) (
 		}
 		old := filepath.Join(oldDir, filepath.FromSlash(p))
 		dest, ok := mapPath(old)
+		plain, err := url.PathUnescape(p)
+		encoded, decoded := err == nil && plain != p, false
+		// The path as written is tried first, so a file whose name holds such an escape is still found.
+		if !ok && encoded {
+			if to, found := mapPath(filepath.Join(oldDir, filepath.FromSlash(plain))); found {
+				dest, ok, p, decoded = to, true, plain, true
+			}
+		}
 		if !ok {
 			dest = old
 		}
@@ -350,8 +361,17 @@ func Rewrite(text, oldDir, newDir string, mapPath func(string) (string, bool)) (
 		if strings.HasSuffix(p, "/") {
 			rel += "/"
 		}
+		target := rel + anchor
+		angled := l.Start > 0 && text[l.Start-1] == '<'
+		switch {
+		// Between < and > a space is allowed, so a target there that needed no decoding keeps its spaces.
+		case encoded && (decoded || !angled):
+			target = strings.ReplaceAll(rel, " ", "%20") + anchor
+		case !angled && strings.Contains(rel, " "):
+			target = "<" + target + ">"
+		}
 		b.WriteString(text[last:l.Start])
-		b.WriteString(rel + anchor)
+		b.WriteString(target)
 		last, changed = l.End, true
 	}
 	if !changed {
