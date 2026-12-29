@@ -90,7 +90,7 @@
 | Story | Criteria | VP | Task or test |
 |---|---|---|---|
 | US-1 | AC-1 to AC-7, AC-28 to AC-31 | VP-1, VP-3 | Task 1, Task 3, `internal/domain/wiki_test.go` |
-| US-2 | AC-8 to AC-13, AC-27 | VP-1, VP-4, VP-6 | Task 1, Task 4 |
+| US-2 | AC-8 to AC-13, AC-27, AC-47 | VP-1, VP-4, VP-6 | Task 1, Task 4 |
 | US-3 | AC-14 | VP-4 | Task 4 |
 | US-4 | AC-15, AC-16, AC-17 | VP-4 | Task 3, Task 4 |
 | US-5 | AC-18 to AC-21, AC-27 | VP-1, VP-5, VP-6 | Task 1, Task 4 |
@@ -98,7 +98,7 @@
 | US-7 | AC-23, AC-28 to AC-34 | VP-1, VP-2 | Task 1, Task 2 |
 | US-8 | AC-23, AC-28 to AC-31, AC-35, AC-36 | VP-1, VP-2 | Task 1, Task 2, `internal/mcpserver/server_test.go` |
 | US-9 | AC-37, AC-38, AC-39 | VP-7 | Task 1, Task 3, Task 4 |
-| US-12 | AC-40 to AC-44 | VP-8 | Task 5, `web/tests/useEditorKit.test.js` |
+| US-12 | AC-40 to AC-46 | VP-8 | Task 5, `web/tests/useEditorKit.test.js` |
 
 ## Phase 1: pages are written from the server, the terminal and MCP
 
@@ -279,10 +279,10 @@ The two tasks share files, so they are built one after the other.
 - Consumes: `useEditSession(source): { state, base, theirs, start, save, settled, keepMine, takeTheirs, copyMine, confirmDiscard, reload, finish }`, `useEditGuard(session, changed)`, `useWikiFile(path): { page, state, reload }`, `send(method, url, body)`
 - Produces: `writePage(path: string, content: string, hash?: string): Promise<WikiPage & { hash: string, content: string }>`, `deletePage(path: string): Promise<null>`, `useWikiEditing(): { target: Ref<string>, edit: (path: string) => Promise<void>, leave: () => Promise<boolean>, register }`, where `leave` resolves whether the edit is closed or may be dropped
 
-- [ ] **Step 1: Add the API calls, the icon and the shortcut group.** The rows are `{ keys: ['E'], label: 'Edit the page', key: 'e', action: 'edit', write: true }` and `{ keys: ['N'], label: 'New page', key: 'n', action: 'newPage', write: true }`.
-- [ ] **Step 2: Pin the editor's bottom.** With `stickyFooter`, `MarkdownEditor` wraps its notice slot, its failure banner and its footer in one block with `position: sticky; bottom: 0`, the editor's surface color and a `z-index` under the toolbar's. The block keeps the frame's bottom corners. Without the prop the markup and the look are today's.
-- [ ] **Step 3: Add the `deleted` state to `ConflictNotice`:** the error banner with the title `${code} was deleted on disk` and the buttons Copy mine, Discard mine and Keep mine, which send `copy`, `discard` and `keep`.
-- [ ] **Step 4: Build `useWikiEdit`.** It runs one `useEditSession` for `target`, whose source reads the page that `useWikiFile(target)` holds, or an empty text with an empty hash for a sidebar or footer that does not exist. Opening follows `useBodyEditor.js`: import `useEditorKit.js` first, start the session, show the editor, focus it, and restore the scroll position. A sidebar or footer opens at the top.
+- [x] **Step 1: Add the API calls, the icon and the shortcut group.** The rows are `{ keys: ['E'], label: 'Edit the page', key: 'e', action: 'edit', write: true }` and `{ keys: ['N'], label: 'New page', key: 'n', action: 'newPage', write: true }`.
+- [x] **Step 2: Pin the editor's bottom.** With `stickyFooter`, `MarkdownEditor` wraps its notice slot, its failure banner and its footer in one block with `position: sticky; bottom: 0`, the editor's surface color and a `z-index` under the toolbar's. The block keeps the frame's bottom corners. Without the prop the markup and the look are today's.
+- [x] **Step 3: Add the `deleted` state to `ConflictNotice`:** the error banner with the title `${code} was deleted on disk` and the buttons Copy mine, Discard mine and Keep mine, which send `copy`, `discard` and `keep`.
+- [x] **Step 4: Build `useWikiEdit`.** It runs one `useEditSession` for `target`, whose source reads the page that `useWikiFile(target)` holds, or an empty text with an empty hash for a sidebar or footer that does not exist. Opening follows `useBodyEditor.js`: import `useEditorKit.js` first, start the session, show the editor, focus it, and restore the scroll position. A sidebar or footer opens at the top.
 
   The file's state sets the session's, in one watcher over the file's `state` and `hash`:
 
@@ -297,12 +297,12 @@ The two tasks share files, so they are built one after the other.
   ```
 
   A refused save whose error has an empty `hash` means the page is gone, so the state becomes `deleted`. Keep mine in that state saves with an empty hash, which creates the page. Discard mine closes the edit.
-- [ ] **Step 5: Close an edit.** After a save, `useWikiFile`'s `show` puts the saved page on screen before the editor closes, so the old text never appears for a moment. The toast is `Saved work/onboarding`, or `Created sidebar` for a page that did not exist. The focus goes to the page's heading through `focusHeading`. A refused save returns the cursor to the text, as `send` in `useBodyEditor.js` does. Moving to another page closes an unchanged edit, and `useEditGuard` asks about a changed one.
-- [ ] **Step 6: Put the editor in `WikiPage.vue`.** While an edit is open, the column shows `WikiPageEditor` in place of `WikiPageArticle` whatever `view` says, so a page deleted on disk keeps its editor. The outline is hidden and the footer page stays. The editor's `aria-label` is "Page", "Sidebar" or "Footer", and `ConflictNotice` gets the code "This page", "The sidebar" or "The footer".
-- [ ] **Step 7: Build `WikiPageActions`** at the top right of the article, floated as `.body-editor-edit` is, so a long heading wraps beside it. The pencil has the accessible name "Edit the page" and the title "Edit the page (E)". The menu, "More actions", lists Copy link, Copy file path, a divider, Edit sidebar and Edit footer. Nothing of it is drawn for a viewer without write access.
-- [ ] **Step 8: Run the E key** in `useWikiShortcuts`, which `WikiMainWindow.vue` calls. It is quiet with Ctrl, Cmd or Alt held, on a repeated key, while something is typed, while a dialog, a menu, the palette or the Pages sheet is open, and while a ticket is open over the page.
-- [ ] **Step 9: Check in Chrome** at 1440 px and 390 px, in Light, Dark, Retro Light and Retro Dark: hover, focus and the open menu; a page longer than the window, scrolled from top to end; the link box and the list of mentions over the pinned bar; every notice with Show changes open; E while the ticket drawer, the palette and the Pages sheet are open; no sideways scroll.
-- [ ] **Step 10: Run the frontend checks.**
+- [x] **Step 5: Close an edit.** After a save, `useWikiFile`'s `show` puts the saved page on screen before the editor closes, so the old text never appears for a moment. The toast is `Saved work/onboarding`, or `Created sidebar` for a page that did not exist. The focus goes to the page's heading through `focusHeading`. A refused save returns the cursor to the text, as `send` in `useBodyEditor.js` does. Moving to another page closes an unchanged edit, and `useEditGuard` asks about a changed one.
+- [x] **Step 6: Put the editor in `WikiPage.vue`.** While an edit is open, the column shows `WikiPageEditor` in place of `WikiPageArticle` whatever `view` says, so a page deleted on disk keeps its editor. The outline is hidden and the footer page stays. The editor's `aria-label` is "Page", "Sidebar" or "Footer", and `ConflictNotice` gets the code "This page", "The sidebar" or "The footer".
+- [x] **Step 7: Build `WikiPageActions`** at the top right of the article, floated as `.body-editor-edit` is, so a long heading wraps beside it. The pencil has the accessible name "Edit the page" and the title "Edit the page (E)". The menu, "More actions", lists Copy link, Copy file path, a divider, Edit sidebar and Edit footer. Nothing of it is drawn for a viewer without write access.
+- [x] **Step 8: Run the E key** in `useWikiShortcuts`, which `WikiMainWindow.vue` calls. It is quiet with Ctrl, Cmd or Alt held, on a repeated key, while something is typed, while a dialog, a menu, the palette or the Pages sheet is open, and while a ticket is open over the page.
+- [x] **Step 9: Check in Chrome** at 1440 px and 390 px, in Light, Dark, Retro Light and Retro Dark: hover, focus and the open menu; a page longer than the window, scrolled from top to end; the link box and the list of mentions over the pinned bar; every notice with Show changes open; E while the ticket drawer, the palette and the Pages sheet are open; no sideways scroll.
+- [x] **Step 10: Run the frontend checks.**
 
   ```
   npm --prefix web run lint
@@ -312,7 +312,7 @@ The two tasks share files, so they are built one after the other.
   npm --prefix web test
   ```
 
-- [ ] **Step 11: Commit:** `feat(web): edit wiki pages on the board`
+- [x] **Step 11: Commit:** `feat(web): edit wiki pages on the board`
 
 ### Task 4: Create and delete pages
 
@@ -332,14 +332,14 @@ The two tasks share files, so they are built one after the other.
 - Consumes: `writePage(path: string, content: string, hash?: string)`, `deletePage(path: string)`, `useWikiEditing(): { target, edit, leave }`, `useWikiPages(): { pages, load, routeFor }`, `ask(options): Promise<boolean>`
 - Produces: `useWikiPageName(): { problem: (name: string, pages: WikiPage[]) => string, tidy: (name: string) => string, headingOf: (path: string) => string, folderOf: (path: string) => string }`, `useWikiNewPage(): { isOpen, name, error, isBusy, open, close, submit }`, and `create(path: string): Promise<boolean>` and `remove(path: string): Promise<void>` from `useWikiWrites`
 
-- [ ] **Step 1: Add the name's rules** with the server's messages in the server's order: "Page name is required", "Page name has an empty folder name", "Page name has a character that is not allowed: ?", "Leave out .md", "Page already exists". The allowed characters are `/[\p{L}\p{M}\p{N} _.\-/]/u`. `headingOf('work/release-notes')` is "Release notes".
-- [ ] **Step 2: Create a page.** `create` writes `# ${headingOf(path)}` with no hash, waits for `load` of the page list, goes to the page's address, opens the editor on it and shows the toast `Created work/onboarding`. It resolves false on a refusal, which the dialog shows in its field and the other callers show as a toast.
-- [ ] **Step 3: Build the dialog and its button.** The title is "New page", the field "Name", required, with `hint` "Use / for folders, such as work/onboarding". It opens with the open page's folder, such as `work/`, and the cursor after it; on "Page not found" it takes the folder of the missing address. The first message appears once the user types or presses Create. The button is a plus icon with the accessible name "New page" at 760 px and narrower, and shows `N` in wider windows.
-- [ ] **Step 4: Add the other ways in.** "Page not found" gets a primary button "Create this page" before "Back to the wiki home". "No home page yet" and "No wiki pages yet" get "Create home page". A viewer without write access sees none.
-- [ ] **Step 5: Delete a page.** `remove` first asks about an unsaved edit of the same page through `leave`. It then asks with the title `Delete work/onboarding?`, the message `The file docs/wiki/work/onboarding.md is removed. Links to it stop working.`, the action "Delete" and `actionColor: 'error'`. Afterwards it shows the toast `Deleted work/onboarding`. When the page was the open one it goes to the wiki home and focuses its heading; otherwise the board stays, with the focus on the open page's heading.
-- [ ] **Step 6: Complete the menus.** A row's menu becomes Edit, Copy link, Copy file path, a divider and Delete, with `IconPencil`, `IconTrash2` and `danger: true`. The page's own menu ends with a divider and "Delete page". Neither offers it for `home`. On a phone, picking an item closes the Pages sheet first. The N key opens the dialog under the same conditions as E.
-- [ ] **Step 7: Check in Chrome** at 1440 px and 390 px, in Light, Dark, Retro Light and Retro Dark: the dialog empty, refused and busy; the focus after each dialog closes, by Escape, Cancel, Create and Delete; the row's menu by right click, by Shift+F10 and in the Pages sheet; N while the ticket drawer, the palette and the Pages sheet are open; a wiki with no pages and one with no home; a very long name; no sideways scroll.
-- [ ] **Step 8: Run the frontend checks.**
+- [x] **Step 1: Add the name's rules** with the server's messages in the server's order: "Page name is required", "Page name has an empty folder name", "Page name has a character that is not allowed: ?", "Leave out .md", "Page already exists". The allowed characters are `/[\p{L}\p{M}\p{N} _.\-/]/u`. `headingOf('work/release-notes')` is "Release notes".
+- [x] **Step 2: Create a page.** `create` writes `# ${headingOf(path)}` with no hash, waits for `load` of the page list, goes to the page's address, opens the editor on it and shows the toast `Created work/onboarding`. It resolves false on a refusal, which the dialog shows in its field and the other callers show as a toast.
+- [x] **Step 3: Build the dialog and its button.** The title is "New page", the field "Name", required, with `hint` "Use / for folders, such as work/onboarding". It opens with the open page's folder, such as `work/`, and the cursor after it; on "Page not found" it takes the folder of the missing address. The first message appears once the user types or presses Create. The button is a plus icon with the accessible name "New page" at 760 px and narrower, and shows `N` in wider windows.
+- [x] **Step 4: Add the other ways in.** "Page not found" gets a primary button "Create this page" before "Back to the wiki home". "No home page yet" and "No wiki pages yet" get "Create home page". A viewer without write access sees none.
+- [x] **Step 5: Delete a page.** `remove` first asks about an unsaved edit of the same page through `leave`. It then asks with the title `Delete work/onboarding?`, the message `The file docs/wiki/work/onboarding.md is removed. Links to it stop working.`, the action "Delete" and `actionColor: 'error'`. Afterwards it shows the toast `Deleted work/onboarding`. When the page was the open one it goes to the wiki home and focuses its heading; otherwise the board stays, with the focus on the open page's heading.
+- [x] **Step 6: Complete the menus.** A row's menu becomes Edit, Copy link, Copy file path, a divider and Delete, with `IconPencil`, `IconTrash2` and `danger: true`. The page's own menu ends with a divider and "Delete page". Neither offers it for `home`. On a phone, picking an item closes the Pages sheet first. The N key opens the dialog under the same conditions as E.
+- [x] **Step 7: Check in Chrome** at 1440 px and 390 px, in Light, Dark, Retro Light and Retro Dark: the dialog empty, refused and busy; the focus after each dialog closes, by Escape, Cancel, Create and Delete; the row's menu by right click, by Shift+F10 and in the Pages sheet; N while the ticket drawer, the palette and the Pages sheet are open; a wiki with no pages and one with no home; a very long name; no sideways scroll.
+- [x] **Step 8: Run the frontend checks.**
 
   ```
   npm --prefix web run lint
@@ -349,7 +349,7 @@ The two tasks share files, so they are built one after the other.
   npm --prefix web test
   ```
 
-- [ ] **Step 9: Commit:** `feat(web): create and delete wiki pages on the board`
+- [x] **Step 9: Commit:** `feat(web): create and delete wiki pages on the board`
 
 ### Testing
 

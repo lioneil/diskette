@@ -89,7 +89,7 @@ The user chose the first five in the mockup.
 
 ### Files
 
-- AC-28: The server shall end every page it writes with exactly one newline. (US-1, US-7, US-8)
+- AC-28: The server shall end every page it writes with exactly one line ending, which is the Windows one when the page's own lines end that way. (US-1, US-7, US-8)
 - AC-29: If a write holds the text that the file already has, then the server shall leave the file untouched. (US-1, US-7, US-8)
 - AC-30: If a page's file is not valid UTF-8, then the server shall refuse to replace it. (US-1, US-7, US-8)
 - AC-31: If a page's path leads outside the wiki folder, through a symlink or otherwise, then the server shall refuse to write or delete it. (US-1, US-7, US-8)
@@ -117,6 +117,9 @@ A block is a top-level part of the text, such as a heading, a paragraph, a table
 - AC-42: When a block that holds a linked image, an alert such as `[!WARNING]`, a code span or a list item with code is edited, the editor shall keep them. (US-12)
 - AC-43: If editing a block on the Visual tab would lose or change content that the writer did not edit, then the editor shall open the text on the Markdown tab. (US-12)
 - AC-44: The editor shall open every page of this project's `docs/wiki/` on the Visual tab. (US-12)
+- AC-45: When the writer presses Backspace or Delete beside front matter or an HTML tag on the Visual tab, the editor shall keep it, and it shall take no text above front matter. (US-12)
+- AC-46: While a save is running, the editor shall take no typing. (US-1, US-12)
+- AC-47: When a new page's name has a folder that exists with other letter case, the server shall use the folder that exists. (US-2, US-7, US-8)
 
 ## Design
 
@@ -175,7 +178,7 @@ The delete dialog has the title "Delete work/onboarding?", the text "The file do
 | Three dots on the page | Copy link, Copy file path, divider, Edit sidebar, Edit footer, divider, Delete page |
 | A row of the tree | Edit, Copy link, Copy file path, divider, Delete |
 
-Delete is left out for `home`. A folder's row has the items when the folder has a README. A viewer without write access keeps Copy link and Copy file path in a row's menu.
+Delete is left out for `home`, `sidebar` and `footer`. A folder's row has the items when the folder has a README. A viewer without write access keeps Copy link and Copy file path in a row's menu.
 
 The Keyboard shortcuts dialog gets the group "On a wiki page" with E, "Edit the page", and N, "New page". Both keys are quiet while something is typed, while a dialog, a menu or the Pages sheet is open, and while a ticket is open over the page.
 
@@ -193,7 +196,7 @@ Go tests cover what could lose or misplace a file: a stale hash, a page that is 
 
 ## Verification Plan
 
-### VP-1: Files are safe (covers AC-9, AC-19, AC-21, AC-23, AC-26, AC-28, AC-29, AC-30, AC-31)
+### VP-1: Files are safe (covers AC-9, AC-19, AC-21, AC-23, AC-26, AC-28, AC-29, AC-30, AC-31, AC-47)
 
 - **Preconditions:** a scratch project with a wiki, a symlinked folder that leaves the wiki and a page that is not UTF-8.
 - **Expectations:** the server writes only what was asked, only inside the wiki, and never over a change it was not told about.
@@ -235,7 +238,7 @@ Go tests cover what could lose or misplace a file: a stale hash, a page that is 
 - **Expectations:** the wiki reads as it did before this feature.
 - **Verified when:** no control or key offers a change, the Keyboard shortcuts dialog lists neither key, and `PUT` and `DELETE` answer 403 with the new message.
 
-### VP-8: The Visual tab (covers AC-40, AC-41, AC-42, AC-43, AC-44)
+### VP-8: The Visual tab (covers AC-40, AC-41, AC-42, AC-43, AC-44, AC-45, AC-46)
 
 - **Preconditions:** the pages of `docs/wiki/` and the ticket files of this project, read only.
 - **Expectations:** a save from the Visual tab changes the edited block and nothing else.
@@ -247,3 +250,4 @@ Go tests cover what could lose or misplace a file: a stale hash, a page that is 
 - 2026-12-29, implementation: the Design of `WritePage` changed from refusing a symlinked folder that leaves the wiki or is dotted to refusing every symlinked folder in a new page's name. The list of pages enters no symlinked folder, so a page created in one would never appear.
 - 2026-12-29, the user: US-12, AC-40 to AC-44 and VP-8 added. The fixes to the Visual tab join this ticket.
 - 2026-12-29, implementation: the Design of the Visual tab says that an edited list may lose the blank lines between its items, that text on the line of an HTML tag is edited on the Markdown tab, and that a text with footnotes opens there.
+- 2026-12-29, review: AC-28 changed from "exactly one newline" to one line ending in the page's own style. AC-45, AC-46 and AC-47 added, because one Backspace could remove front matter without a sign, text typed during a save was lost, and a second folder that differs only in case cannot exist on macOS or Windows. Delete is left out for the sidebar and the footer too.
