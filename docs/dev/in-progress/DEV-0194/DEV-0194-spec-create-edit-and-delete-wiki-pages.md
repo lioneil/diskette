@@ -110,7 +110,7 @@ The user chose the first five in the mockup.
 
 `WritePage(page, content, expectedHash)` and `DeletePage(page)` in `internal/domain/wiki.go` take the project lock through `s.mutate`, as `WriteDoc` does.
 
-Without a hash, `WritePage` creates. It trims the spaces around each part of the name, checks the naming rules, compares the name with every page while ignoring case, makes the missing folders and writes the file. Before it makes a folder it follows the symlinks of the nearest folder that exists, and refuses when that is outside the wiki or is a dotted folder. A name that ends in `.md` is refused with "Leave out .md", a name with an empty part such as `work//plan` with "Page name has an empty folder name", and a name the disk cannot hold with "Page name is too long".
+Without a hash, `WritePage` creates. It trims the spaces around each part of the name, checks the naming rules, compares the name with every page while ignoring case, makes the missing folders and writes the file. It refuses a name with a symlinked folder in it, wherever the link leads, because the list of pages enters no symlinked folder and the new page would never appear. Every refusal comes before the first folder is made. A name that ends in `.md` is refused with "Leave out .md", a name with an empty part such as `work//plan` with "Page name has an empty folder name", and a name the disk cannot hold with "Page name is too long".
 
 With a hash, `WritePage` replaces. The page must be one that `WikiPages` lists. A page that is gone, and a file whose hash differs, are conflicts. When the new bytes equal the old ones it returns the page without writing.
 
@@ -216,3 +216,4 @@ Go tests cover what could lose or misplace a file: a stale hash, a page that is 
 ## Amendments
 
 - 2026-12-29, planning: the Documentation section no longer names the guide's list of keys, because the guide has none.
+- 2026-12-29, implementation: the Design of `WritePage` changed from refusing a symlinked folder that leaves the wiki or is dotted to refusing every symlinked folder in a new page's name. The list of pages enters no symlinked folder, so a page created in one would never appear.

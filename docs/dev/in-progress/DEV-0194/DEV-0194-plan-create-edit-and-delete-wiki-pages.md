@@ -115,7 +115,7 @@ This slice is complete without the board: a script or an agent can keep the wiki
 - Consumes: `func (s *Service) mutate(fn func() error) error`, `func store.Write(path string, data []byte, expectedHash string) (string, error)`, `func (s *Server) writeOver(w http.ResponseWriter, file func() []byte, fn func() (int, any, error))`
 - Produces: `func (s *Service) WritePage(page, content, expectedHash string) (api.WikiContent, error)`, `func (s *Service) DeletePage(page string) error`, `PUT` and `DELETE /api/v1/wiki/pages/{path...}`
 
-- [ ] **Step 1: Create a page.** With no hash, `WritePage` runs these checks in this order inside `s.mutate`, and creates nothing until all have passed:
+- [x] **Step 1: Create a page.** With no hash, `WritePage` runs these checks in this order inside `s.mutate`, and creates nothing until all have passed:
 
   1. Split the name at `/` and trim the spaces around each part. An empty last part is "Page name is required", any other empty part "Page name has an empty folder name".
   2. The first character that is no letter, mark, digit, space, `-`, `_`, `.` or `/` (`unicode.IsLetter`, `IsMark`, `IsNumber`) is "Page name has a character that is not allowed: ?", with that character. A part that starts with a dot gives the same message with `.`.
@@ -127,24 +127,24 @@ This slice is complete without the board: a script or an agent can keep the wiki
 
   Then the missing folders are made and the file is written with `store.Write` and no hash. A name the disk cannot hold (`syscall.ENAMETOOLONG`, or a name Windows refuses, which `unreachable` recognizes) is "Page name is too long".
 
-- [ ] **Step 2: Replace a page.** With a hash, the page is found as `WikiPage` finds it. One that is not there is a conflict, "Page no longer exists: work/onboarding", with the hint to send no hash. A file whose hash differs is the conflict `store.Write` gives. A file that is not valid UTF-8 (`utf8.Valid`) is refused with "Page is not valid UTF-8, so it cannot be edited here", after the hash was checked. When the new bytes equal the file's, the page is returned and nothing is written.
-- [ ] **Step 3: Prepare the content for both.** It must be valid UTF-8, and is written as `strings.TrimRight(content, "\n") + "\n"`.
-- [ ] **Step 4: Delete a page.** `home`, `sidebar` and `footer` are refused with "Home, sidebar and footer cannot be deleted". A page `WikiPage` does not find gives its not found error. The file removed is the wiki's own entry, the root joined with the page's path and `.md`, never the path its symlink leads to.
-- [ ] **Step 5: Add the handlers.** `writePage` takes `{content, expected_hash}` with `content` as a pointer, and answers 422 "content is required" without it, 201 for a new page and 200 for a replaced one. On a conflict `writeOver` gets the bytes of the page now on disk, or nil when it is gone. `removePage` answers 204. In `ServeHTTP`, the rule that hands an unclean page path straight to `wikiPage` covers `PUT` and `DELETE` with their handlers. The 403 message becomes "only the machine serving this board can change its tickets and wiki pages", in the two tests that quote it too.
-- [ ] **Step 6: Add the domain tests** to `internal/domain/wiki_test.go`:
+- [x] **Step 2: Replace a page.** With a hash, the page is found as `WikiPage` finds it. One that is not there is a conflict, "Page no longer exists: work/onboarding", with the hint to send no hash. A file whose hash differs is the conflict `store.Write` gives. A file that is not valid UTF-8 (`utf8.Valid`) is refused with "Page is not valid UTF-8, so it cannot be edited here", after the hash was checked. When the new bytes equal the file's, the page is returned and nothing is written.
+- [x] **Step 3: Prepare the content for both.** It must be valid UTF-8, and is written as `strings.TrimRight(content, "\n") + "\n"`.
+- [x] **Step 4: Delete a page.** `home`, `sidebar` and `footer` are refused with "Home, sidebar and footer cannot be deleted". A page `WikiPage` does not find gives its not found error. The file removed is the wiki's own entry, the root joined with the page's path and `.md`, never the path its symlink leads to.
+- [x] **Step 5: Add the handlers.** `writePage` takes `{content, expected_hash}` with `content` as a pointer, and answers 422 "content is required" without it, 201 for a new page and 200 for a replaced one. On a conflict `writeOver` gets the bytes of the page now on disk, or nil when it is gone. `removePage` answers 204. In `ServeHTTP`, the rule that hands an unclean page path straight to `wikiPage` covers `PUT` and `DELETE` with their handlers. The 403 message becomes "only the machine serving this board can change its tickets and wiki pages", in the two tests that quote it too.
+- [x] **Step 6: Add the domain tests** to `internal/domain/wiki_test.go`:
 
   - `TestWritePageNeverOverwritesAChange`: a create over an existing page and one that differs only in case are conflicts; a stale hash is a conflict and leaves the file as it was; a hash for a page that is gone is a conflict.
   - `TestWritePageStaysInTheWiki`: `../secret`, `.hidden`, `a/.b`, `a//b` and a name in a symlinked folder are refused, and the folder outside the wiki stays empty.
   - `TestWritePageLeavesAnUnchangedFile`: the same text with its hash keeps the file's modification time, which the test sets to an old date first; a file that is not UTF-8 is refused and keeps its bytes.
   - `TestDeletePageRemovesOnlyThePage`: `home` is refused, and a symlinked page loses its link while its target stays.
 
-- [ ] **Step 7: Run the tests of the two packages.**
+- [x] **Step 7: Run the tests of the two packages.**
 
   ```
   go test ./internal/domain/ ./internal/httpserver/
   ```
 
-- [ ] **Step 8: Commit:** `feat: write and delete wiki pages through the API`
+- [x] **Step 8: Commit:** `feat: write and delete wiki pages through the API`
 
 ### Task 2: The commands and the MCP tool
 
@@ -164,29 +164,29 @@ This slice is complete without the board: a script or an agent can keep the wiki
 - Consumes: `func (s *Service) WritePage(page, content, expectedHash string) (api.WikiContent, error)`, `func (s *Service) DeletePage(page string) error`
 - Produces: `diskette wiki write PAGE [--file FILE] [--expected-hash HASH]`, `diskette wiki delete PAGE [--yes]`, the MCP tool `wiki_write` with `page`, `content` and `expected_hash`
 
-- [ ] **Step 1: Add `wiki write`.** It prints the page's path, a tab and the file's path, or the page with `--json`. A file it cannot read is a validation error, as in `editCmd`. When the domain says the page exists and no hash was given, the hint names the option: "read it with diskette wiki show work/onboarding --json and send its hash with --expected-hash".
-- [ ] **Step 2: Add `wiki delete`.** It checks that the page exists and is not reserved before it asks "Delete page work/onboarding? [y/N]", and prints `deleted work/onboarding` or `kept work/onboarding`. With `--json` it prints `{"deleted": "work/onboarding"}`.
-- [ ] **Step 3: Update the help.** The short text of `wiki` becomes "Read, write and delete the wiki pages under docs/wiki", and its usage line `wiki list|show|write|delete`.
-- [ ] **Step 4: Add `wiki_write`** with the description "Write a wiki page. Replacing one needs the hash wiki_get returned; a new one needs none." The instructions say: "The project's wiki pages are listed by wiki_list, read by wiki_get and written by wiki_write, which needs the hash wiki_get returns to replace a page. Nothing here deletes a page." The description of `wiki_get` says that `wiki_write` needs its hash. The test's list of names gains the tool.
-- [ ] **Step 5: Update the documents.** The README's sentence that says pages can only be edited as files goes, and its planned item keeps the history and the search. `docs/wiki/guide/ai-agents-and-mcp.md` gains a row for the tool. The commands page is generated:
+- [x] **Step 1: Add `wiki write`.** It prints the page's path, a tab and the file's path, or the page with `--json`. A file it cannot read is a validation error, as in `editCmd`. When the domain says the page exists and no hash was given, the hint names the option: "read it with diskette wiki show work/onboarding --json and send its hash with --expected-hash".
+- [x] **Step 2: Add `wiki delete`.** It checks that the page exists and is not reserved before it asks "Delete page work/onboarding? [y/N]", and prints `deleted work/onboarding` or `kept work/onboarding`. With `--json` it prints `{"deleted": "work/onboarding"}`.
+- [x] **Step 3: Update the help.** The short text of `wiki` becomes "Read, write and delete the wiki pages under docs/wiki", and its usage line `wiki list|show|write|delete`.
+- [x] **Step 4: Add `wiki_write`** with the description "Write a wiki page. Replacing one needs the hash wiki_get returned; a new one needs none." The instructions say: "The project's wiki pages are listed by wiki_list, read by wiki_get and written by wiki_write, which needs the hash wiki_get returns to replace a page. Nothing here deletes a page." The description of `wiki_get` says that `wiki_write` needs its hash. The test's list of names gains the tool.
+- [x] **Step 5: Update the documents.** The README's sentence that says pages can only be edited as files goes, and its planned item keeps the history and the search. `docs/wiki/guide/ai-agents-and-mcp.md` gains a row for the tool. The commands page is generated:
 
   ```
   go run ./scripts/commandpage
   ```
 
-- [ ] **Step 6: Run the tests of the two packages.**
+- [x] **Step 6: Run the tests of the two packages.**
 
   ```
   go test ./internal/cli/ ./internal/mcpserver/
   ```
 
-- [ ] **Step 7: Commit:** `feat: add wiki write and wiki delete, and wiki_write for agents`
+- [x] **Step 7: Commit:** `feat: add wiki write and wiki delete, and wiki_write for agents`
 
 ### Testing
 
-- [ ] **Unit** · `internal/domain/wiki_test.go`, with the four tests of Task 1.
-- [ ] **Feature** · `internal/httpserver` and `internal/mcpserver` stay green with the new message and the new tool.
-- [ ] **Verification** · Spec VP-1 and VP-2.
+- [x] **Unit** · `internal/domain/wiki_test.go`, with the four tests of Task 1.
+- [x] **Feature** · `internal/httpserver` and `internal/mcpserver` stay green with the new message and the new tool.
+- [x] **Verification** · Spec VP-1 and VP-2. Both passed on 2026-12-29, with the Manual run on a scratch project. The refusal of a viewer without write access was not sent by hand; the tests of that guard in `internal/httpserver/writes_test.go` cover it.
 
 ##### Manual *(covers VP-1, VP-2)*
 
