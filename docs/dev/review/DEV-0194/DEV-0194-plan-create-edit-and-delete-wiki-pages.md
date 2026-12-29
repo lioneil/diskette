@@ -353,9 +353,9 @@ The two tasks share files, so they are built one after the other.
 
 ### Testing
 
-- [ ] **Unit** · N/A: the project adds frontend tests only for tricky logic, and the server repeats every check. The existing suites stay green.
-- [ ] **Feature** · N/A: no browser test suite exists; the Manual covers the board.
-- [ ] **Verification** · Spec VP-3, VP-4, VP-5, VP-6 and VP-7.
+- [x] **Unit** · N/A: the project adds frontend tests only for tricky logic, and the server repeats every check. The existing suites stay green.
+- [x] **Feature** · N/A: no browser test suite exists; the Manual covers the board.
+- [x] **Verification** · Spec VP-3, VP-4, VP-5, VP-6 and VP-7. Passed on 2026-12-29 in headless Chrome, VP-7 with a viewer from another address. The final review's 16 findings and three of its second round were fixed and tested again.
 
 ##### Manual *(covers VP-3, VP-4, VP-5, VP-6, VP-7)*
 
@@ -374,11 +374,12 @@ The agent runs this with headless Chrome on a scratch project, on port 7794, wit
 
 ## User Testing Guide
 
+*Rehearsed 2026-12-29: driven once, 1 step corrected and re-driven.*
 *Needs you: nothing.*
 
 ### Setup
 
-1. The agent leaves a demo board running at http://127.0.0.1:7798/wiki, on the repository's own `./diskette`, with the wiki that the mockup shows.
+1. The agent leaves a demo board running at http://127.0.0.1:7798/wiki on the project `/tmp/diskette-demo`, with the build of this work installed as `diskette`. The demo is shared by all the wiki tickets of this sprint.
 
 ### Walkthrough *(covers VP-2, VP-3, VP-4, VP-5, VP-6)*
 
@@ -397,15 +398,15 @@ The agent runs this with headless Chrome on a scratch project, on port 7794, wit
 13. Add a line and press Save. Expect the page you came from, and your line in the sidebar.
 14. Right-click Glossary of terms in the tree and choose Delete. Expect the question that names the file.
 15. Press Delete. Expect the wiki home and the toast "Deleted work/glossary-of-terms".
-16. Open Onboarding, press E and type a word. Then run this in a terminal, in the demo project's folder:
+16. Open Onboarding, press E and type a word. Then run this in a terminal, in any folder:
 
     ```
-    diskette wiki delete work/onboarding --yes
+    diskette -C /tmp/diskette-demo wiki delete work/onboarding --yes
     ```
 
     Expect "This page was deleted on disk", with your text still in the editor.
 17. Press Keep mine. Expect the page again, with your word.
-18. Make the window 390 px wide and press the pencil. Expect the same editor, with Cancel and Save at the bottom.
+18. Press F12, then Ctrl+Shift+M, set the width to 390, and press the pencil. Expect the same editor, with Cancel and Save at the bottom.
 
 Renaming a page is DEV-0196 and its history DEV-0197, so neither can be tried yet.
 

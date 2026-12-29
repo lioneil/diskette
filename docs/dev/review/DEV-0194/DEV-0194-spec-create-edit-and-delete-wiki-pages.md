@@ -251,3 +251,4 @@ Go tests cover what could lose or misplace a file: a stale hash, a page that is 
 - 2026-12-29, the user: US-12, AC-40 to AC-44 and VP-8 added. The fixes to the Visual tab join this ticket.
 - 2026-12-29, implementation: the Design of the Visual tab says that an edited list may lose the blank lines between its items, that text on the line of an HTML tag is edited on the Markdown tab, and that a text with footnotes opens there.
 - 2026-12-29, review: AC-28 changed from "exactly one newline" to one line ending in the page's own style. AC-45, AC-46 and AC-47 added, because one Backspace could remove front matter without a sign, text typed during a save was lost, and a second folder that differs only in case cannot exist on macOS or Windows. Delete is left out for the sidebar and the footer too.
+- 2026-12-29, review: the Name field of New page has the red asterisk that every required field on the board has. The mockup showed none.
