@@ -13,6 +13,7 @@ import WikiRail from '@/components/wiki/WikiRail.vue';
 import { useTicketRoute } from '@/composables/useTicketRoute.js';
 import { useWikiDrawerFocus } from '@/composables/useWikiDrawerFocus.js';
 import { useWikiMainWindow } from '@/composables/useWikiMainWindow.js';
+import { useWikiShortcuts } from '@/composables/useWikiShortcuts.js';
 
 /**
  * The Wiki page: a header over the rail and the page. On a phone the rail is a sheet, opened by a Pages button in the
@@ -25,6 +26,7 @@ const { code, close } = useTicketRoute();
 /** @type {import('vue').Ref<{ focusHeading: () => void, focusTicketLink: (code: string) => void } | null>} */
 const page = useTemplateRef('page');
 useWikiDrawerFocus(page);
+useWikiShortcuts();
 </script>
 
 <template>

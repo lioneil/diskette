@@ -9,12 +9,12 @@ import IconTriangleAlert from '@/components/icons/IconTriangleAlert.vue';
 import { useToggle } from '@/composables/useToggle.js';
 
 // The notice over an open edit (inset when it sits inside the editor's frame): the file changed on disk meanwhile (changed), or the save was refused because it
-// did (conflict). theirs is the version on disk, shown as Markdown when markdown is set. A press on a button keeps
+// did (conflict), or the file is gone (deleted). theirs is the version on disk, shown as Markdown when markdown is set. A press on a button keeps
 // the focus in the edit, so the title's blur does not save it first in browsers that do not focus a clicked button.
 defineProps({
   /** What the notice is about: a ticket's code, or "This comment" for a comment. */
   code: { type: String, required: true },
-  /** `changed` when the file changed on disk, `conflict` when the save was refused; any other state shows nothing. */
+  /** `changed` when the file changed on disk, `conflict` when the save was refused, `deleted` when the file is gone; any other state shows nothing. */
   state: { type: String, required: true },
   /** The version on disk. */
   theirs: { type: String, default: '' },
@@ -27,12 +27,12 @@ defineProps({
 });
 
 /**
- * The events the notice emits: `keep` and `take` pick a side of the conflict, `copy` copies the edit, and `reload`
- * takes the version on disk.
+ * The events the notice emits: `keep` and `take` pick a side of the conflict, `copy` copies the edit, `reload`
+ * takes the version on disk, and `discard` drops the edit of a file that is gone.
  *
- * @type {{(e: 'keep'): void, (e: 'take'): void, (e: 'copy'): void, (e: 'reload'): void}}
+ * @type {{(e: 'keep'): void, (e: 'take'): void, (e: 'copy'): void, (e: 'reload'): void, (e: 'discard'): void}}
  */
-const emit = defineEmits(['keep', 'take', 'copy', 'reload']);
+const emit = defineEmits(['keep', 'take', 'copy', 'reload', 'discard']);
 
 const { isOn: isShowing, toggle } = useToggle();
 </script>
@@ -73,11 +73,11 @@ const { isOn: isShowing, toggle } = useToggle();
     </Flex>
   </Banner>
   <Banner
-    v-else-if="state === 'conflict'"
+    v-else-if="state === 'conflict' || state === 'deleted'"
     :class="['conflict-notice', { 'conflict-notice-inset': inset }]"
     :inset="inset"
     :location="inset ? 'bottom' : 'top'"
-    :title="`${code} changed since you started editing`"
+    :title="state === 'deleted' ? `${code} was deleted on disk` : `${code} changed since you started editing`"
     color="error"
     role="alert"
   >
@@ -86,7 +86,19 @@ const { isOn: isShowing, toggle } = useToggle();
     </template>
     <Flex gap="small" justify="end" wrap>
       <Button color="error" size="x-small" variant="soft" @click="emit('copy')" @mousedown.prevent>Copy mine</Button>
-      <Button color="error" size="x-small" variant="soft" @click="emit('take')" @mousedown.prevent>Take theirs</Button>
+      <Button
+        v-if="state === 'deleted'"
+        color="error"
+        size="x-small"
+        variant="soft"
+        @click="emit('discard')"
+        @mousedown.prevent
+      >
+        Discard mine
+      </Button>
+      <Button v-else color="error" size="x-small" variant="soft" @click="emit('take')" @mousedown.prevent>
+        Take theirs
+      </Button>
       <Button
         :disabled="keepDisabled"
         color="error"
@@ -108,7 +120,9 @@ const { isOn: isShowing, toggle } = useToggle();
 .conflict-notice-inset {
   margin: 0;
 }
+/* A wide line scrolls inside this box, so it never widens the notice past what holds it */
 .conflict-notice-disk {
+  contain: inline-size;
   padding: 8px 10px;
   max-height: 220px;
   overflow-y: auto;

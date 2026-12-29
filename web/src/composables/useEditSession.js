@@ -42,10 +42,11 @@ import { useLiveUpdates } from '@/composables/useLiveUpdates.js';
  *   confirmDiscard: () => Promise<boolean>,
  *   reload: (draft: string) => Promise<string | null>,
  *   finish: () => void,
- * }} The state (idle, editing, changed when the file changed on disk under an open edit, or conflict when the save
- *   was refused), whether one of the session's confirms is open (focus moving into it is not the edit being left), the hash and text the edit began from, the version on disk, the function that starts an edit, the
+ * }} The state (idle, editing, changed when the file changed on disk under an open edit, conflict when the save
+ *   was refused, or deleted when the caller sets it because the file is gone), whether one of the session's confirms is open (focus moving into it is not the edit being left), the hash and text the edit began from, the version on disk, the function that starts an edit, the
  *   function that saves a value and resolves whether it saved (a second call waits on the save in flight), the function
- *   that resolves once the save in flight has settled, the function that saves over the file's newer version, the
+ *   that resolves once the save in flight has settled, the function that saves over the file's newer version (or, in
+ *   the deleted state, writes the file again), the
  *   function that ends the edit and takes the version on disk, the function that ends the edit once it is on the
  *   clipboard and resolves whether it is (the clipboard is out of reach on a page that is not a secure context, and
  *   then the edit stays open), the function that resolves true when the user confirms that the changed edit is to be
@@ -94,8 +95,8 @@ export const useEditSession = (source) => {
     conflict = null;
   };
 
-  const send = async (value, said) => {
-    if (value === base.value.value) {
+  const send = async (value, said, isNew) => {
+    if (!isNew && value === base.value.value) {
       finish();
       return true;
     }
@@ -111,8 +112,8 @@ export const useEditSession = (source) => {
     return false;
   };
 
-  const save = (value, said) => {
-    saving ??= send(value, said).finally(() => {
+  const save = (value, said, isNew = false) => {
+    saving ??= send(value, said, isNew).finally(() => {
       saving = null;
     });
     return saving;
@@ -121,9 +122,12 @@ export const useEditSession = (source) => {
   // Resolves once the save in flight, if there is one, has settled.
   const settled = () => saving ?? Promise.resolve();
 
+  // A file that was removed is written again with no hash, even with the text it had.
   const keepMine = (value, said) => {
-    if (conflict) base.value.hash = conflict.hash;
-    return save(value, said);
+    const isGone = state.value === 'deleted';
+    if (isGone) base.value.hash = '';
+    else if (conflict) base.value.hash = conflict.hash;
+    return save(value, said, isGone);
   };
 
   const takeTheirs = finish;

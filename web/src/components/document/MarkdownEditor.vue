@@ -49,6 +49,10 @@ const props = defineProps({
   },
   /** Whether the toolbar pins to the top of the scroller while the text scrolls by. */
   stickyToolbar: { type: Boolean, default: true },
+  /** Whether the notice and the buttons pin to the bottom of the scroller while the text scrolls by. */
+  stickyFooter: { type: Boolean, default: false },
+  /** Whether the main button and Ctrl+Enter are off while Cancel stays on. */
+  saveDisabled: { type: Boolean, default: false },
 });
 
 /**
@@ -165,24 +169,26 @@ defineExpose({ focus, text, isChanged, fill, keepImages });
     <MarkdownEditorMentions />
     <MarkdownEditorSending v-if="isOffered" />
     <MarkdownEditorImage v-for="image in shownImages" :key="image.key" :image="image" />
-    <slot :is-sending="isSending" name="notice" />
-    <Banner
-      v-if="failure"
-      :body="failure.reason"
-      :title="failure.title"
-      color="error"
-      inset
-      location="bottom"
-      role="status"
-    >
-      <template #icon>
-        <IconTriangleAlert size="large" />
-      </template>
-    </Banner>
-    <Flex class="markdown-editor-footer" gap="small" justify="end">
-      <Button :disabled="disabled" @click="emit('cancel')">Cancel</Button>
-      <Button :disabled="isSaveOff" color="primary" variant="solid" @click="save">{{ action }}</Button>
-    </Flex>
+    <component :is="stickyFooter ? Sheet : Block" :class="{ 'markdown-editor-pinned-bottom': stickyFooter }">
+      <slot :is-sending="isSending" name="notice" />
+      <Banner
+        v-if="failure"
+        :body="failure.reason"
+        :title="failure.title"
+        color="error"
+        inset
+        location="bottom"
+        role="status"
+      >
+        <template #icon>
+          <IconTriangleAlert size="large" />
+        </template>
+      </Banner>
+      <Flex class="markdown-editor-footer" gap="small" justify="end">
+        <Button :disabled="disabled" @click="emit('cancel')">Cancel</Button>
+        <Button :disabled="isSaveOff" color="primary" variant="solid" @click="save">{{ action }}</Button>
+      </Flex>
+    </component>
     <MarkdownEditorPicker v-if="isOffered" />
     <MarkdownEditorDrop v-if="isOffered" />
   </Sheet>
@@ -216,6 +222,13 @@ defineExpose({ focus, text, isChanged, fill, keepImages });
 .markdown-editor-pinned-sticky {
   position: sticky;
   top: calc(-1 * var(--drawer-body-padding-top, 0px));
+}
+/* Under the toolbar's layer, so the link box still draws over it */
+.markdown-editor-pinned-bottom {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  border-radius: 0 0 var(--radius-control) var(--radius-control);
 }
 .markdown-editor-pane[hidden] {
   display: none;

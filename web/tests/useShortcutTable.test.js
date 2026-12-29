@@ -113,7 +113,7 @@ describe('the shortcut table', () => {
   });
 
   it('lists the row for a writer only', () => {
-    expect(visibleGroups(true)[4].rows.map((r) => r.label)).toContain('New ticket in this epic');
+    expect(visibleGroups(true)[5].rows.map((r) => r.label)).toContain('New ticket in this epic');
     expect(visibleGroups(false)[3].rows.map((r) => r.label)).not.toContain('New ticket in this epic');
   });
 
@@ -122,12 +122,13 @@ describe('the shortcut table', () => {
     expect(groups.map((g) => g.title)).toEqual([
       'On the board',
       'Go to',
+      'On a wiki page',
       'Selection',
       'In the ticket drawer',
       'While writing',
     ]);
     expect(groups[1].rows.map((r) => r.label)).toEqual(['Open Tickets', 'Open the board', 'Open the wiki']);
-    expect(groups[3].rows.map((r) => r.label)).not.toContain('Change the sprint');
+    expect(groups[4].rows.map((r) => r.label)).not.toContain('Change the sprint');
   });
 
   it('keeps every row with sprints on or no second argument', () => {
@@ -136,11 +137,12 @@ describe('the shortcut table', () => {
         'On the board',
         'Go to',
         'On the Planning page',
+        'On a wiki page',
         'Selection',
         'In the ticket drawer',
         'While writing',
       ]);
-      expect(groups[4].rows).toHaveLength(17);
+      expect(groups[5].rows).toHaveLength(17);
     }
   });
 
@@ -155,6 +157,7 @@ describe('the shortcut table', () => {
       'On the board',
       'Go to',
       'On the Planning page',
+      'On a wiki page',
       'Selection',
       'In the ticket drawer',
       'While writing',
@@ -162,8 +165,8 @@ describe('the shortcut table', () => {
   });
 
   it('lists the drawer group, and leaves its write rows out for a viewer without write access', () => {
-    expect(visibleGroups(true)[4].rows).toHaveLength(17);
-    expect(visibleGroups(true)[4].rows.map((r) => r.label)).toContain('Change the type');
+    expect(visibleGroups(true)[5].rows).toHaveLength(17);
+    expect(visibleGroups(true)[5].rows.map((r) => r.label)).toContain('Change the type');
     const labels = visibleGroups(false)[3].rows.map((r) => r.label);
     expect(labels).not.toContain('Change the type');
     expect(labels).not.toContain('Edit the description');

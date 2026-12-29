@@ -1,0 +1,49 @@
+import { onScopeDispose, ref } from 'vue';
+
+// The path of the page being edited, empty while none is. One page is edited at a time.
+const target = ref('');
+// The functions of the component that holds the editor.
+let registered = null;
+
+/**
+ * Opens the editor on a page, after asking about a changed edit of another one.
+ *
+ * @param {string} path - The page's path.
+ */
+const edit = async (path) => {
+  await registered?.open(path);
+};
+
+/**
+ * Closes the open edit, asking first when its text changed.
+ *
+ * @returns {Promise<boolean>} Whether no edit is open any more, false when the user keeps it.
+ */
+const leave = async () => registered?.leave() ?? true;
+
+/**
+ * Takes the functions that run an edit, until the caller's scope ends.
+ *
+ * @param {{ open: (path: string) => Promise<void>, leave: () => Promise<boolean> }} editor - What `edit` and `leave`
+ *   call.
+ */
+const register = (editor) => {
+  registered = editor;
+  onScopeDispose(() => {
+    if (registered === editor) registered = null;
+  });
+};
+
+/**
+ * The one way any button, menu or key starts or leaves the edit of a wiki page.
+ *
+ * @returns {{
+ *   target: import('vue').Ref<string>,
+ *   edit: (path: string) => Promise<void>,
+ *   leave: () => Promise<boolean>,
+ *   register: (editor: { open: (path: string) => Promise<void>, leave: () => Promise<boolean> }) => void,
+ * }} The path of the page being edited (empty while none is), the function that opens the editor on a page, the
+ *   function that closes the open edit and resolves false when the user keeps it, and the function through which the
+ *   component holding the editor takes both calls.
+ */
+export const useWikiEditing = () => ({ target, edit, leave, register });

@@ -16,6 +16,8 @@ const trimEnd = (text) => text.replace(/\s+$/, '');
  * @param {string} props.source - The Markdown the editor opens with, read once.
  * @param {string} props.ariaLabel - The name of the text being edited.
  * @param {boolean} props.disabled - Whether saving is off.
+ * @param {boolean} props.saveDisabled - Whether saving alone is off.
+ * @param {boolean} props.stickyFooter - Whether the bottom bar pins, so the cursor is kept clear of it.
  * @param {boolean} props.readonly - Whether the text takes no typing and the toolbar and the link box change nothing.
  * @param {boolean} props.required - Whether saving is off while the text is blank.
  * @param {number} props.sourceHeight - The least height of the Markdown source in px when the editor opens.
@@ -105,12 +107,28 @@ export const useMarkdownEditor = (props, { area, mount }, onSave, onCancel) => {
     const shown = tab.value === 'visual' && written.value !== null ? written.value : draft.value;
     return !shown.replaceAll('&nbsp;', '').trim();
   });
-  const isSaveOff = computed(() => props.disabled || images.isSending.value || (props.required && isBlank.value));
+  const isSaveOff = computed(
+    () => props.disabled || props.saveDisabled || images.isSending.value || (props.required && isBlank.value),
+  );
 
   // Puts the cursor in the text: at `at`, or where it was when that is null. The source field keeps its own.
   const focusText = (/** @type {'start' | null} */ at = 'start') => {
     if (tab.value === 'visual' && editor.value) editor.value.commands.focus(at, { scrollIntoView: false });
     else area.value?.querySelector('textarea')?.focus({ preventScroll: true });
+  };
+
+  // The room the pinned toolbar and the pinned bar take from the top and the bottom of the scroller, read each time the
+  // editor brings the cursor into view, since a notice makes the bar taller.
+  const heightOf = (selector) => (area.value?.querySelector(selector)?.offsetHeight ?? 0) + 5;
+  const pinnedRoom = {
+    left: 0,
+    right: 0,
+    get top() {
+      return heightOf('.markdown-editor-pinned');
+    },
+    get bottom() {
+      return heightOf('.markdown-editor-pinned-bottom');
+    },
   };
 
   const mountEditor = async () => {
@@ -122,6 +140,7 @@ export const useMarkdownEditor = (props, { area, mount }, onSave, onCancel) => {
     const created = kit.createEditor(filled, mount.value, resolveImage, image.mounted, mentions.handles);
     created.setOptions({
       editorProps: {
+        ...(props.stickyFooter && { scrollThreshold: pinnedRoom, scrollMargin: pinnedRoom }),
         handleClickOn: image.onClickOn,
         handleKeyDown: image.onKeyDown,
         attributes: {
