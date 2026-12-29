@@ -193,10 +193,21 @@ func (a *app) serveCmd() *cobra.Command {
 					srv.Watch(ctx)
 					close(watched)
 				}()
-				// Stopping the watcher and waiting for it keeps a refresh from running against a closed service.
+				checked := make(chan struct{})
+				if registry != nil && !releaseCheckOff() {
+					go func() {
+						watchReleases(ctx, registry)
+						close(checked)
+					}()
+				} else {
+					close(checked)
+				}
+				// Stopping the watcher and the release check and waiting for them keeps a refresh from running against a closed
+				// service, and the check from using a closed list of boards.
 				defer func() {
 					stop()
 					<-watched
+					<-checked
 					if registry != nil {
 						registry.RemoveBoard(folder, os.Getpid())
 					}

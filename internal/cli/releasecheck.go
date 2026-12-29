@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"context"
 	"fmt"
 	"net/http"
 	"os"
@@ -15,12 +16,13 @@ import (
 	"github.com/lioneil/diskette/internal/userdb"
 )
 
-// releaseCheckEvery is the least time between two checks for a newer release, and releaseCheckTimeout how long the
-// request of one may take. GitHub redirects the request twice, which takes about 3 seconds on a slow connection. No
-// command waits for it.
+// releaseCheckEvery is the least time between two checks for a newer release, releaseCheckTimeout how long the request
+// of one may take, and releaseTryEvery how often a running board asks whether a check is due. GitHub redirects the
+// request twice, which takes about 3 seconds on a slow connection. No command waits for it.
 const (
 	releaseCheckEvery   = 24 * time.Hour
 	releaseCheckTimeout = 10 * time.Second
+	releaseTryEvery     = time.Hour
 )
 
 // releaseCheckOff reports whether diskette never looks for a newer release: in a build without a release version, in a
@@ -69,25 +71,49 @@ func (a *app) startReleaseCheck(c *cobra.Command) {
 	}
 }
 
-// releaseCheckCmd is the hidden command startReleaseCheck runs: it asks GitHub for the latest release and stores its
-// version. The version comes from the release's checksums.txt, so it is one self-update can install on this platform.
+// storeLatestRelease asks GitHub for the latest release and stores its version in db. The version comes from the
+// release's checksums.txt, so it is one self-update can install on this platform. The request ends with ctx.
+func storeLatestRelease(ctx context.Context, db *userdb.DB) error {
+	client := &http.Client{Timeout: releaseCheckTimeout}
+	sums, err := fetch(ctx, client, releasesURL+"/latest/download/checksums.txt", maxChecksumsSize)
+	if err != nil {
+		return fetchError(err, "")
+	}
+	rel, ok := findRelease(sums, runtime.GOOS, runtime.GOARCH)
+	if !ok || !validRelease(rel.version) {
+		return nil
+	}
+	return db.SetLatestRelease(rel.version)
+}
+
+// watchReleases checks for a newer release until ctx ends, so a board that runs for days hears of one without a command
+// in a terminal. It tries at once and then every releaseTryEvery, and the claim it shares with the commands keeps the
+// machine to one request every releaseCheckEvery.
+func watchReleases(ctx context.Context, db *userdb.DB) {
+	tick := time.NewTicker(releaseTryEvery)
+	defer tick.Stop()
+	for {
+		if due, err := db.ClaimReleaseCheck(time.Now(), releaseCheckEvery); err == nil && due {
+			// The board does not depend on the check, so its error is dropped.
+			_ = storeLatestRelease(ctx, db)
+		}
+		select {
+		case <-ctx.Done():
+			return
+		case <-tick.C:
+		}
+	}
+}
+
+// releaseCheckCmd is the hidden command startReleaseCheck runs to check in a process of its own.
 func (a *app) releaseCheckCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:    "release-check",
 		Short:  "Store the version of the latest release (run by diskette once a day)",
 		Hidden: true,
 		Args:   args(0, "release-check"),
-		RunE: func(_ *cobra.Command, _ []string) error {
+		RunE: func(c *cobra.Command, _ []string) error {
 			if releaseCheckOff() {
-				return nil
-			}
-			client := &http.Client{Timeout: releaseCheckTimeout}
-			sums, err := fetch(client, releasesURL+"/latest/download/checksums.txt", maxChecksumsSize)
-			if err != nil {
-				return fetchError(err, "")
-			}
-			rel, ok := findRelease(sums, runtime.GOOS, runtime.GOARCH)
-			if !ok || !validRelease(rel.version) {
 				return nil
 			}
 			db, _, err := openBoards()
@@ -95,7 +121,7 @@ func (a *app) releaseCheckCmd() *cobra.Command {
 				return err
 			}
 			defer db.Close()
-			return db.SetLatestRelease(rel.version)
+			return storeLatestRelease(c.Context(), db)
 		},
 	}
 }
