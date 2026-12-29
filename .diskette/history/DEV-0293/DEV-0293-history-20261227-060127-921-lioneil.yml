@@ -1,0 +1,12 @@
+at: 2026-12-27T14:01:27.921+08:00
+by: lioneil
+action: create
+state:
+  column: backlog
+  title: Upgrade Mermaid to version 13
+  type: task
+  priority: Medium
+  reporter: lioneil
+  labels: [web]
+  points: 5
+  body: {Additional information: a7881cdf, Approach: bc5004a6, Done when: ce07e8d2, Impact: 96a68f20, Summary: "756662e2"}
