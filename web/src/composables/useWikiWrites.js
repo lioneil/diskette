@@ -1,4 +1,4 @@
-import { nextTick } from 'vue';
+import { nextTick, shallowRef } from 'vue';
 import { useRouter } from 'vue-router';
 import { deletePage, writePage } from '@/api/wiki.js';
 import { useConfirmDialog } from '@/composables/useConfirmDialog.js';
@@ -10,6 +10,9 @@ import { useWikiPages } from '@/composables/useWikiPages.js';
 
 // Whether a page is being created, so a second press does not ask for the same page again.
 let isCreating = false;
+// The open page this board deleted last, which the page on screen stops following.
+/** @type {import('vue').ShallowRef<{ path: string } | null>} */
+const deleted = shallowRef(null);
 
 /**
  * The changes the board makes to wiki pages, each with its toast. It is called from a component's setup, for the router.
@@ -23,11 +26,12 @@ let isCreating = false;
  *   create: (path: string, options?: { onRefusal?: (message: string) => void, onWritten?: () => void }) =>
  *     Promise<boolean>,
  *   remove: (path: string) => Promise<void>,
+ *   deleted: import('vue').ShallowRef<{ path: string } | null>,
  * }} The function that writes a page over the version with that hash, or creates it with an empty one. A conflict is
  *   handed back for the writer to choose what happens next, and any other refusal shows as a toast. `create` writes a
  *   new page with its heading, opens the editor on it and resolves false when nothing was created: `onRefusal` takes
  *   the server's message, a toast when omitted, and `onWritten` is called once the file exists, before the editor
- *   opens. `remove` asks, then deletes a page.
+ *   opens. `remove` asks, then deletes a page, and `deleted` changes once the open one is gone.
  */
 export const useWikiWrites = () => {
   const { toast } = useToast();
@@ -105,9 +109,14 @@ export const useWikiWrites = () => {
       return;
     }
     toast(`Deleted ${path}`);
-    if (wasOpen) await router.push('/wiki');
-    else focusPage();
+    if (wasOpen) {
+      await load();
+      await router.push('/wiki');
+      // On the wiki's own address the push changes nothing, so the page is told to let go of the file.
+      deleted.value = { path };
+    }
+    focusPage();
   };
 
-  return { save, create, remove };
+  return { save, create, remove, deleted };
 };

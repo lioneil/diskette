@@ -1,22 +1,16 @@
 import { computed, onScopeDispose, ref, shallowRef } from 'vue';
 import { useRouter } from 'vue-router';
-import IconCopy from '@/components/icons/IconCopy.vue';
-import IconLink from '@/components/icons/IconLink.vue';
 import IconPencil from '@/components/icons/IconPencil.vue';
 import IconTrash2 from '@/components/icons/IconTrash2.vue';
-import { useClipboard } from '@/composables/useClipboard.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { useWikiAddress } from '@/composables/useWikiAddress.js';
 import { useWikiEditing } from '@/composables/useWikiEditing.js';
+import { useWikiPageCopy } from '@/composables/useWikiPageCopy.js';
 import { useWikiPages } from '@/composables/useWikiPages.js';
 import { useWikiPagesSheetState } from '@/composables/useWikiPagesSheetState.js';
 import { useWikiWrites } from '@/composables/useWikiWrites.js';
 
 const EDIT = { key: 'edit', label: 'Edit', icon: IconPencil };
-const COPY = [
-  { key: 'copy-link', label: 'Copy link', icon: IconLink },
-  { key: 'copy-path', label: 'Copy file path', icon: IconCopy },
-];
 const DELETE = [{ separator: true }, { key: 'delete', label: 'Delete', icon: IconTrash2, danger: true }];
 
 // One menu serves every row: the component that holds it registers its ref, and a row opens it for its page.
@@ -25,7 +19,7 @@ const current = ref({ path: '', name: '' });
 
 /**
  * The one menu of a row of the page tree, opened by a right click, the Menu key or Shift+F10: Copy link and Copy file
- * path, with Edit and Delete around them for a viewer who can write. The home page has no Delete.
+ * path, with Edit and Delete around them for a viewer who can write. A reserved page has no Delete.
  *
  * @param {import('vue').Ref<{
  *   show: (el: globalThis.HTMLElement, from?: globalThis.HTMLElement, at?: { x: number, y: number } | null) => Promise<void>,
@@ -42,17 +36,18 @@ const current = ref({ path: '', name: '' });
  */
 export const useWikiPageMenu = (menu = null) => {
   const router = useRouter();
-  const { routeFor } = useWikiPages();
+  const { pages, routeFor } = useWikiPages();
   const { current: shown } = useWikiAddress();
   const { canWrite } = useMeta();
-  const { copy, copyPath } = useClipboard();
+  const copying = useWikiPageCopy();
   const { edit } = useWikiEditing();
   const { remove } = useWikiWrites();
   const { closeSheet } = useWikiPagesSheetState();
 
   const items = computed(() => {
-    if (!canWrite.value) return COPY;
-    return [EDIT, ...COPY, ...(current.value.path === 'home' ? [] : DELETE)];
+    if (!canWrite.value) return copying.items;
+    const isReserved = !!pages.value.find((page) => page.path === current.value.path)?.reserved;
+    return [EDIT, ...copying.items, ...(isReserved ? [] : DELETE)];
   });
 
   // The editor takes the text's place on the page's own address, so another page is gone to first. A move that is
@@ -65,8 +60,7 @@ export const useWikiPageMenu = (menu = null) => {
 
   const actions = {
     edit: editRow,
-    'copy-link': (path) => copy(`${window.location.origin}${routeFor(path)}`, 'Link copied'),
-    'copy-path': (path) => copyPath(`docs/wiki/${path}.md`),
+    ...copying.actions,
     delete: (path) => {
       // On a phone the question returns the focus to the Pages button, since the row goes with the sheet.
       closeSheet({ restoreFocus: true });

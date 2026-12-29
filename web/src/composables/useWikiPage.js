@@ -28,7 +28,7 @@ export const useWikiPage = (onRetry) => {
   const router = useRouter();
   const { current } = useWikiAddress();
   const { state: list, load } = useWikiPages();
-  const { create } = useWikiWrites();
+  const { create, deleted } = useWikiWrites();
   // The path of the file that is followed. A deleted page leaves the list, so its address no longer resolves, and the
   // path is kept until the address changes or resolves to another page.
   const followed = ref('');
@@ -41,6 +41,10 @@ export const useWikiPage = (onRetry) => {
     { immediate: true },
   );
   const file = useWikiFile(followed);
+  // A page deleted from this board is not kept on screen as one removed from disk is.
+  watch(deleted, () => {
+    followed.value = current.value;
+  });
   // The page before stays loaded for a moment after the address changes.
   const page = computed(() =>
     file.state.value === 'ready' && file.page.value?.path === current.value ? file.page.value : null,
