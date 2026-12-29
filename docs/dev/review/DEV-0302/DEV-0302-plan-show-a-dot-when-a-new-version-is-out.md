@@ -60,7 +60,7 @@
 | Story | Criteria | VP | Task or test |
 |---|---|---|---|
 | US-1 | AC-1, AC-2, AC-3, AC-5 | VP-1, VP-2 | Task 1, Task 2 |
-| US-2 | AC-5, AC-6, AC-7, AC-16, AC-17, AC-18 | VP-2, VP-3, VP-4 | Task 2, guide steps 1, 2 and 11 |
+| US-2 | AC-5, AC-6, AC-7, AC-16, AC-17, AC-18 | VP-2, VP-3, VP-4 | Task 2, guide steps 1, 2 and 12 |
 | US-3 | AC-8, AC-9, AC-10, AC-11, AC-17, AC-18, AC-19 | VP-2, VP-3, VP-4 | Task 2, guide steps 3 to 5 |
 | US-4 | AC-12, AC-13 | VP-3 | Task 2, guide steps 5 to 7 |
 | US-5 | AC-14, AC-15 | VP-3 | Task 2, guide steps 8 to 10 |
@@ -88,19 +88,19 @@ The two tasks change different files, so they can be built at the same time in s
 - Consumes: `func (d *DB) ClaimReleaseCheck(now time.Time, every time.Duration) (bool, error)`, `func (d *DB) SetLatestRelease(version string) error`, `func releaseCheckOff() bool`
 - Produces: `func fetch(ctx context.Context, client *http.Client, url string, limit int64) ([]byte, error)`, `func storeLatestRelease(ctx context.Context, db *userdb.DB) error`, `func watchReleases(ctx context.Context, db *userdb.DB)`, `const releaseTryEvery = time.Hour`
 
-- [ ] **Step 1: Give `fetch` a context** with `http.NewRequestWithContext`, and pass one from its three callers.
-- [ ] **Step 2: Move the request into `storeLatestRelease`.** It keeps the 10 second timeout, the platform check and the `validRelease` check of `releaseCheckCmd`, which now opens the list of boards and calls it.
-- [ ] **Step 3: Add `watchReleases`.** It tries at once and then at every tick of `releaseTryEvery` until the context ends. A try claims the check with `releaseCheckEvery` and calls `storeLatestRelease` only when the claim is granted. Errors are dropped, with a comment that says the board does not depend on the check.
-- [ ] **Step 4: Start it in `serveCmd`** only when `registry` is not nil and `releaseCheckOff()` is false, both read before the goroutine starts. The deferred function that waits for `watched` also waits for this loop, before `registry.Close` runs.
-- [ ] **Step 5: Confirm that no test reaches GitHub.** Every test that sets `Version` to a release and runs `serve` must have `releasesURL` pointed at its local server; `selfupdate_test.go:113-129` does both in one helper.
-- [ ] **Step 6: Update the documents.** Each of the three says that a running board also checks, at most once every 24 hours for the whole machine, and that the board shows a dot on the user menu and a New version row. The sentence "only when you run a command in a terminal" goes. `docs/wiki/guide/installation.md` and the README keep the paragraph on `DISKETTE_NO_UPDATE_CHECK`.
-- [ ] **Step 7: Build and run the Go tests of the package.**
+- [x] **Step 1: Give `fetch` a context** with `http.NewRequestWithContext`, and pass one from its three callers.
+- [x] **Step 2: Move the request into `storeLatestRelease`.** It keeps the 10 second timeout, the platform check and the `validRelease` check of `releaseCheckCmd`, which now opens the list of boards and calls it.
+- [x] **Step 3: Add `watchReleases`.** It tries at once and then at every tick of `releaseTryEvery` until the context ends. A try claims the check with `releaseCheckEvery` and calls `storeLatestRelease` only when the claim is granted. Errors are dropped, with a comment that says the board does not depend on the check.
+- [x] **Step 4: Start it in `serveCmd`** only when `registry` is not nil and `releaseCheckOff()` is false, both read before the goroutine starts. The deferred function that waits for `watched` also waits for this loop, before `registry.Close` runs.
+- [x] **Step 5: Confirm that no test reaches GitHub.** Every test that sets `Version` to a release and runs `serve` must have `releasesURL` pointed at its local server; `selfupdate_test.go:113-129` does both in one helper.
+- [x] **Step 6: Update the documents.** Each of the three says that a running board also checks, at most once every 24 hours for the whole machine, and that the board shows a dot on the user menu and a New version row. The sentence "only when you run a command in a terminal" goes. `docs/wiki/guide/installation.md` and the README keep the paragraph on `DISKETTE_NO_UPDATE_CHECK`.
+- [x] **Step 7: Build and run the Go tests of the package.**
 
   ```
   go test ./internal/cli/
   ```
 
-- [ ] **Step 8: Commit:** `feat(cli): check for a new release from a running board`
+- [x] **Step 8: Commit:** `feat(cli): check for a new release from a running board`
 
 ### Task 2: The dot, the rows and the news
 
@@ -124,9 +124,9 @@ The two tasks change different files, so they can be built at the same time in s
 - Consumes: `useMeta(): { meta, loadMeta(fresh?: boolean), canWrite }`, `useSettingsModal(): { asked, open(category?: string) }`, `useClipboard(): { copy(text, said) }`
 - Produces: `useNewVersion(): { version: ComputedRef<string>, newerVersion: ComputedRef<string>, isUnread: ComputedRef<boolean>, markRead: () => void }`, where `newerVersion` is empty for a viewer without write access
 
-- [ ] **Step 1: Add the storage key, the icon and `useNewVersion.js`.** `isUnread` is true while `newerVersion` is set and differs from the stored version. `markRead` stores `newerVersion`. The scope asks for the description again with `loadMeta(true)` at each hourly tick while the page is visible, and when the page becomes visible an hour or more after the last request. A failed request is ignored.
-- [ ] **Step 2: Add the category.** `useSettingsCategories.js` appends it after About. When the chosen key is `news` and the list no longer has it, `chosen` becomes `about`. On a phone the category then shown is About, with its heading.
-- [ ] **Step 3: Build `SettingsNewVersionSection.vue`** with the section title "New version", the card title "Diskette 0.5.0 is out" and this copy, the versions being the real ones:
+- [x] **Step 1: Add the storage key, the icon and `useNewVersion.js`.** `isUnread` is true while `newerVersion` is set and differs from the stored version. `markRead` stores `newerVersion`. The scope asks for the description again with `loadMeta(true)` at each hourly tick while the page is visible, and when the page becomes visible an hour or more after the last request. A failed request is ignored.
+- [x] **Step 2: Add the category.** `useSettingsCategories.js` appends it after About. When the chosen key is `news` and the list no longer has it, `chosen` becomes `about`. On a phone the category then shown is About, with its heading.
+- [x] **Step 3: Build `SettingsNewVersionSection.vue`** with the section title "New version", the card title "Diskette 0.5.0 is out" and this copy, the versions being the real ones:
 
   ```
   This board runs 0.4.1.
@@ -137,11 +137,11 @@ The two tasks change different files, so they can be built at the same time in s
   ```
 
   The link is `https://github.com/lioneil/diskette/releases/tag/v${newerVersion}`. The copy toast is "Command copied". The commands are `code` in `var(--font-mono)` at `0.92em`, as in `SettingsDetailsSection.vue`. The command box has a 1 px `var(--border)` border, `var(--radius-sm)`, `var(--bg)` and the padding `4px 4px 4px 12px`, from `.mock-command` in the mockup's `mock.css`. `useSettingsNewVersionSection.js` calls `markRead` while the section is on screen, for the first version and for a later one that arrives.
-- [ ] **Step 4: Draw the dots on the category's row** in `SettingsSidebar.vue` and `SettingsList.vue`, at the row's end with `margin-left: auto`, and before the chevron on a phone, which then has no auto margin.
-- [ ] **Step 5: Add `unread` to the menu row,** and the New version row to the user menu: `{ key: 'news', label: 'New version', icon: IconSparkles, note: newerVersion, unread: isUnread }`, after the first separator and above Keyboard shortcuts. The dot follows the note at the row's normal gap.
-- [ ] **Step 6: Draw the dot on the avatar button:** `position: absolute; top: 1px; right: 0; box-shadow: 0 0 0 2px var(--surface); pointer-events: none`. The accessible name becomes `User menu, signed in as ada, new version available`, and `User menu, new version available` with no identity.
-- [ ] **Step 7: Check in Chrome** at 1440 px and 390 px, in Light, Dark, Retro Light and Retro Dark: the dot on the button at rest, on hover, on focus and with the menu open; the row by mouse and by arrow keys; the category by mouse, arrows, Home and End; focus returning to the avatar button when Settings closes; no sideways scroll.
-- [ ] **Step 8: Run the frontend checks.**
+- [x] **Step 4: Draw the dots on the category's row** in `SettingsSidebar.vue` and `SettingsList.vue`, at the row's end with `margin-left: auto`, and before the chevron on a phone, which then has no auto margin.
+- [x] **Step 5: Add `unread` to the menu row,** and the New version row to the user menu: `{ key: 'news', label: 'New version', icon: IconSparkles, note: newerVersion, unread: isUnread }`, after the first separator and above Keyboard shortcuts. The dot follows the note at the row's normal gap.
+- [x] **Step 6: Draw the dot on the avatar button:** `position: absolute; top: 1px; right: 0; box-shadow: 0 0 0 2px var(--surface); pointer-events: none`. The accessible name becomes `User menu, signed in as ada, new version available`, and `User menu, new version available` with no identity.
+- [x] **Step 7: Check in Chrome** at 1440 px and 390 px, in Light, Dark, Retro Light and Retro Dark: the dot on the button at rest, on hover, on focus and with the menu open; the row by mouse and by arrow keys; the category by mouse, arrows, Home and End; focus returning to the avatar button when Settings closes; no sideways scroll.
+- [x] **Step 8: Run the frontend checks.**
 
   ```
   npm --prefix web run lint
@@ -151,7 +151,7 @@ The two tasks change different files, so they can be built at the same time in s
   npm --prefix web test
   ```
 
-- [ ] **Step 9: Commit:** `feat(web): show a dot when a new version is out`
+- [x] **Step 9: Commit:** `feat(web): show a dot when a new version is out`
 
 ### Task 3: Boards remember that the check is off
 
@@ -173,17 +173,17 @@ Added after the review: a tray started at login does not see the shell profile's
 - Consumes: `func releaseCheckOff() bool`, `func watchReleases(ctx context.Context, db *userdb.DB)`, `func newerRelease(db *userdb.DB) string`
 - Produces: `func (d *DB) ReleaseCheckOff() (bool, error)`, `func (d *DB) SetReleaseCheckOff(off bool) error`
 
-- [ ] **Step 1: Store the choice.** `startReleaseCheck` stores whether `DISKETTE_NO_UPDATE_CHECK` is set, before it returns for a check that is off. It keeps its present exclusions: no release version, `CI`, no terminal, hidden commands and `mcp`. It reads first and writes only a change.
-- [ ] **Step 2: Follow it.** `watchReleases` reads the choice before each claim, and skips the try when it is off or unreadable. `newerRelease` returns nothing while it is off or unreadable.
-- [ ] **Step 3: Add one test:** with a due check and the stored choice off, `watchReleases` sends no request to a local server and leaves the claim unused; with the choice on, the same setup sends one.
-- [ ] **Step 4: Document it.** The three documents say that boards follow the variable as the last command in a terminal saw it, so after a change of the profile the user runs any `diskette` command in a new terminal.
-- [ ] **Step 5: Commit:** `fix(cli): keep the release check off in boards started from the tray`
+- [x] **Step 1: Store the choice.** `startReleaseCheck` stores whether `DISKETTE_NO_UPDATE_CHECK` is set, before it returns for a check that is off. It keeps its present exclusions: no release version, `CI`, no terminal, hidden commands and `mcp`. It reads first and writes only a change.
+- [x] **Step 2: Follow it.** `watchReleases` reads the choice before each claim, and skips the try when it is off or unreadable. `newerRelease` returns nothing while it is off or unreadable.
+- [x] **Step 3: Add one test:** with a due check and the stored choice off, `watchReleases` sends no request to a local server and leaves the claim unused; with the choice on, the same setup sends one.
+- [x] **Step 4: Document it.** The three documents say that boards follow the variable as the last command in a terminal saw it, so after a change of the profile the user runs any `diskette` command in a new terminal.
+- [x] **Step 5: Commit:** `fix(cli): keep the release check off in boards started from the tray`
 
 ### Testing
 
-- [ ] **Unit** · The stored choice, in `internal/cli`; the existing suites stay green.
-- [ ] **Feature** · N/A: no other test is added.
-- [ ] **Verification** · Spec VP-1, VP-2, VP-3, VP-4 and VP-5.
+- [x] **Unit** · The stored choice, in `internal/cli`; the existing suites stay green.
+- [x] **Feature** · N/A: no other test is added.
+- [x] **Verification** · Spec VP-1, VP-2, VP-3, VP-4 and VP-5, on 2026-12-29 on a build of the last code commit: AC-1 to AC-22 pass. The hourly try was checked with a copy that tries every 5 seconds, and the page's hourly request with a moved clock.
 
 ##### Manual *(covers VP-1, VP-3, VP-4)*
 
@@ -201,16 +201,24 @@ The agent runs this with a scratch config folder in `XDG_CONFIG_HOME`, a scratch
 
 ## User Testing Guide
 
-*Unrehearsed: the rehearsal runs after the build, before the ticket moves to review.*
+*Rehearsed 2026-12-29: driven once, 0 steps corrected and re-driven. The wording of step 1 and of the last two steps, now 12 to 15, was made clearer afterwards.*
 *Needs you: nothing.*
 
 ### Setup
 
-1. The agent leaves a demo board running at http://127.0.0.1:7798/board. It is stamped as version 0.4.1, and a local server tells it that 0.5.0 is out.
+1. The demo board is already running at http://127.0.0.1:7798/board. It is stamped as version 0.4.1, and a local server on port 7791 tells it that 0.5.0 is out. If the page does not open, start both again, each in a terminal of its own:
+
+   ```
+   python3 /tmp/claude-1000/s/124793120949/scratchpad/dev0302-guide/releases.py
+   ```
+
+   ```
+   sh /tmp/claude-1000/s/124793120949/scratchpad/dev0302-guide/serve.sh
+   ```
 
 ### Walkthrough *(covers VP-2, VP-3)*
 
-1. Open http://127.0.0.1:7798/board. Expect a blue dot at the top right of your avatar.
+1. Open http://127.0.0.1:7798/board. Expect a blue dot at the top right of your avatar (purple in the Retro themes). To repeat the guide later, use a private window, because the browser remembers that you opened the news.
 2. Move the pointer over the avatar. Expect the dot to stay in place.
 3. Press the avatar. Expect New version as the first row, with a sparkles icon, 0.5.0 and the blue dot.
 4. Press Escape, then Ctrl and the comma key. Expect Settings, with New version and a dot under About.
@@ -220,8 +228,16 @@ The agent runs this with a scratch config folder in `XDG_CONFIG_HOME`, a scratch
 8. Close Settings. Expect no dot on the avatar.
 9. Press the avatar. Expect the New version row still there, without a dot.
 10. Reload the page. Expect no dot.
-11. Tell the agent to announce 0.5.1, then reload the page. Expect the dot again.
-12. Make the window 390 px wide, and press the avatar and then New version. Expect the news at once, with "New version" in the header.
+11. Announce a later version from any folder, and expect "The demo board now hears that 0.5.1 is out."
+
+    ```
+    sh /tmp/claude-1000/s/124793120949/scratchpad/dev0302-guide/announce.sh 0.5.1
+    ```
+
+12. Reload the page. Expect the dot again.
+13. Open Chrome's developer tools with F12, press Ctrl, Shift and M for the device toolbar, and set the width to 390.
+14. Press the avatar. Expect New version with 0.5.1 as the first row.
+15. Press New version. Expect the news at once, with "New version" in the header.
 
 ### Cleanup
 
