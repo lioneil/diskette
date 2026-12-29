@@ -54,14 +54,14 @@ The user approved no mockup and asked for the look to follow the wiki mockups al
 
 ### Links
 
-- AC-13: When a page is renamed, the server shall rewrite every relative Markdown link to it in the pages and in the files under the tickets folder, keeping each anchor and title. (US-2)
+- AC-13: When a page is renamed, the server shall rewrite every relative Markdown link to it in the pages and in the files under the tickets folder, keeping each anchor and title, with images and reference definitions such as `[intro]: onboarding.md` included. (US-2)
 - AC-14: When a page moves to another folder, the server shall rewrite the page's own relative links for that folder. (US-2)
 - AC-15: When a rewritten target holds a space, the server shall write it so that it stays a link: between `<` and `>`, or with `%20` where the old target was percent-encoded. (US-2)
 - AC-16: When the page's name changes, the server shall replace the name in every `[[...]]` that resolved to the page, keeping the label, the heading and any `\|`. (US-2)
 - AC-17: When only the folder or the letter case changes, the server shall leave every `[[...]]` as written. (US-2)
 - AC-18: The server shall leave links inside a fenced code block, a code span and an HTML comment as written. (US-2)
 - AC-19: When a `[[...]]` that found a page before the rename would find another page or a ticket after it, the server shall list the file, the link and what it now opens. (US-3)
-- AC-20: If a file cannot be read, cannot be written or changed while the rename ran, then the server shall leave that file as it was and list it with the reason. (US-3)
+- AC-20: If a file cannot be read, cannot be written or changed while the rename ran, or a folder cannot be read, then the server shall leave it as it was and list it with the reason in plain words, such as "permission denied", and rename the page. A symlink under the tickets folder that pointed at the page is listed too. (US-3)
 - AC-21: The result shall name each file whose links were rewritten and the number of links rewritten. (US-3)
 - AC-22: After a rename and a commit of it, `git log --follow` on the new path shall reach the page's earlier commits. (US-1)
 - AC-23: After a rename, each rewritten file that Git tracks shall show as modified in `git status`. (US-2)
@@ -69,10 +69,10 @@ The user approved no mockup and asked for the look to follow the wiki mockups al
 ### Board
 
 - AC-24: When a writer chooses Rename on a tree row, Rename page on a page, or presses F2 on a wiki page, the board shall open the dialog with the full path selected. (US-1)
-- AC-25: While the name is checked and refused, the field shall show the message and keep the focus. (US-1)
+- AC-25: While the name is checked and refused, the field shall show the message and keep the focus. If the dialog was closed before the refusal arrived, then a warning toast shall show the message. (US-1)
 - AC-26: While the rename runs, the Rename button shall show a busy state and send nothing twice. (US-1)
 - AC-27: When a rename leaves nothing to report, the board shall close the dialog and show the toast "Renamed work/onboarding to team/onboarding, 4 links updated", with "1 link updated" for one and no count for none. (US-1)
-- AC-28: When a file could not be updated or a link now opens another page, the board shall show a warning toast and keep the dialog open with the title "Page renamed", the lists and a Close button. (US-3)
+- AC-28: When a file could not be updated or a link now opens another page, the board shall show a warning toast and keep the dialog open with the title "Page renamed", the lists, each file with its reason, and a Close button. (US-3)
 - AC-29: When the renamed page was the open one, the board shall show it at its new address with the focus on its heading, without adding a history entry. (US-1)
 - AC-30: When another page is renamed from the tree, the board shall stay on the open page and focus the renamed page's row. (US-1)
 - AC-31: While the page being renamed has a changed edit in this browser, the board shall ask before it opens the dialog. (US-1)
@@ -97,7 +97,7 @@ The user approved no mockup and asked for the look to follow the wiki mockups al
 
 `RenamePage(from, to)` takes the project lock through `s.mutate`. Every check, AC-5 to AC-12, comes before anything changes. It then computes the new text of every file in memory, moves the page, writes the changed files and removes the emptied folders.
 
-The files are the Markdown files under the tickets folder and the pages of the wiki, the sidebar and footer included. A Markdown file outside these two roots, such as the project's `README.md`, is not rewritten.
+The files are the Markdown files under the tickets folder and the pages of the wiki, the sidebar and footer included. A Markdown file outside these two roots, such as the project's `README.md`, is not rewritten. Neither is a link whose path goes through a symlinked folder of the wiki.
 
 Each file is written once, with both kinds of link rewritten, and only if it still holds the bytes that were read. Ticket files keep their `updated` time, and their history records the change as it does for a ticket move.
 
@@ -184,4 +184,5 @@ Go tests cover what writes and moves files: the rewrite of both link forms with 
 
 ## Amendments
 
-None yet.
+- 2026-12-29, review: AC-13 names images and reference definitions. AC-20 adds folders that cannot be read, symlinks under the tickets folder, and reasons in plain words. AC-25 adds the toast for a refusal that arrives after the dialog was closed. AC-28 shows the reason of each file. The Design names links through a symlinked folder as a limit.
+- 2026-12-29, review: ticket moves, `diskette check` and `diskette doctor` share the code that finds links, so they read reference definitions, titles in parentheses and files with CRLF line endings the same way.
