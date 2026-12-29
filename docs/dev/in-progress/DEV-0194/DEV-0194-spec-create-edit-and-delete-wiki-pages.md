@@ -163,7 +163,7 @@ New code loads with the wiki page or on first use, so the board's first load sta
 
 ### Documentation
 
-`docs/wiki/guide/commands.md`, `ai-agents-and-mcp.md` and `ticket-files.md`, the guide's list of keys, the README's feature line, its command table and its list of planned features.
+`docs/wiki/guide/commands.md`, `ai-agents-and-mcp.md` and `ticket-files.md`, and the README's feature line, its command table and its list of planned features.
 
 ### Tests
 
@@ -215,4 +215,4 @@ Go tests cover what could lose or misplace a file: a stale hash, a page that is 
 
 ## Amendments
 
-None yet.
+- 2026-12-29, planning: the Documentation section no longer names the guide's list of keys, because the guide has none.
