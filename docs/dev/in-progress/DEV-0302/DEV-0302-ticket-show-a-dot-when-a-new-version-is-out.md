@@ -6,7 +6,8 @@ reporter: lioneil
 labels: [web]
 points: 2
 created: 2026-12-29T10:55:12+08:00
-updated: 2026-12-29T10:55:12+08:00
+updated: 2026-12-29T10:57:48+08:00
+sprint: SPRINT-0013
 ---
 
 ### Goal

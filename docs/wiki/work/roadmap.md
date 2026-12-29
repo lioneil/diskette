@@ -58,6 +58,7 @@ DEV-0298 is the release.
 - DEV-0198: search
 - DEV-0294: read a ticket's documents in the ticket's own pane
 - DEV-0297: choose whether a ticket's fields are above its text or at its side
+- DEV-0302: say on the board when a new version is out
 
 DEV-0299 is the release.
 
