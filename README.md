@@ -185,6 +185,8 @@ On Windows, set it in your PowerShell profile:
 $env:DISKETTE_NO_UPDATE_CHECK = "1"
 ```
 
+A tray started at login does not read your shell profile, and neither do the boards it starts. Diskette therefore remembers whether the variable was set for the last command you ran in a terminal, and boards follow that choice. After you change your profile, run a command such as `diskette --version` in a new terminal.
+
 </details>
 
 <details>

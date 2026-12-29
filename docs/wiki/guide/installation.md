@@ -150,6 +150,8 @@ On Windows, add this to your PowerShell profile:
 $env:DISKETTE_NO_UPDATE_CHECK = "1"
 ```
 
+A tray started at login does not read your shell profile, and neither do the boards it starts. Diskette therefore remembers whether the variable was set for the last command you ran in a terminal, and boards follow that choice. After you change your profile, run a command such as `diskette --version` in a new terminal.
+
 ## Build from source
 
 These steps are for Linux and macOS. You need git, make, Go 1.26, and Node.js 22 with npm.
