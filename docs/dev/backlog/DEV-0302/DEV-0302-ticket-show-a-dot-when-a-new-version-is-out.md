@@ -48,7 +48,11 @@ The dot is hidden from a screen reader, and the control that has it says the sam
 - A dot on each step of the way: the user menu's button in the app bar, its Settings row, and the About row of the Settings sidebar. The user asked for the last one. The first two lead to it.
 - `StatusDot.vue` draws the dot, and `newerVersion` in `useAboutDetails.js` says when to show it.
 - The notice in `AboutDetails.vue` stays, with `diskette self-update` as code.
-- A mockup comes first, with the dot's color and its place on each control.
+- A mockup comes first, with the dot's color, its place on each control, and these places for the notice to compare:
+  - (a) The dot on the user menu's button, its Settings row and the About row.
+  - (b) A "New version" row with a sparkle icon, shown only when a newer version is out, which opens the notice in About. It is in the Settings sidebar, and the mockup also tries it in the user menu.
+  - (c) The green radio tower light in the app bar (`LiveStatus.vue`) as a button that opens the notice. The user's concern is that its green could then read as "connected to the internet", when it means that the board receives live updates from its server.
+- The recommendation to start from is (b) with the dot on the user menu's button: the row says what the news is, and the radio tower light keeps its one meaning.
 
 #### Responsive layout
 
