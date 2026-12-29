@@ -14,8 +14,8 @@
 - A viewer without write access sees the wiki exactly as today, and E and N do nothing.
 - The approved look is the mockup in `docs/dev/in-progress/DEV-0194/progress/mockup/` with the first choice in every control. Any other visible difference is a regression, apart from two: New page writes the file on Create, and the image button is gone because the wiki takes no images.
 - The board's first load stays within 155 KB and has about 4 KB left, so new code is imported only by the wiki's own components.
-- Tests are added only for the domain's rules on files. Existing tests stay green.
-- The editor opens a page on its Markdown tab when the Visual tab would rewrite it, and this check stays on for every page. Measured on 2026-12-29 with the pinned editor: 51 of the 55 pages in `docs/wiki/` need the Markdown tab, and saving some of them from the Visual tab would lose content. The causes and their page counts are in `progress/round-trip.md`.
+- Tests are added only for the domain's rules on files and for what the Visual tab keeps. Existing tests stay green.
+- The editor opens a text on its Markdown tab when an edit on the Visual tab would lose content, and this check stays on for every text. Measured on 2026-12-29 before the fixes of Task 5: 51 of the 55 pages in `docs/wiki/` needed the Markdown tab. The causes and their page counts are in `progress/round-trip.md`.
 
 ## Code grounding
 
@@ -37,6 +37,11 @@
 ### Board
 
 - Modify: `web/src/api/wiki.js`: `writePage` and `deletePage` with `send` from `client.js`, on the address `pageUrl` builds.
+- Modify: `web/src/composables/useEditorKit.js`: the source of each block, the front matter and HTML atoms, the fixes to lists, linked images and alerts, and `fidelity`.
+  - **Reuse:** `Hint` and `HintLine` are the model for an atom that shows grey text and saves its source; `imageMarkdown` keeps an image's `raw` in the same way; `HintMarks` is where `getMarkdown` is replaced already.
+  - **Classes:** `editor-hint`, the existing class of a hint, for the new atoms too.
+  - **Shared defaults:** `getMarkdown` and `fidelity` are called by `useMarkdownEditor.js` for descriptions, comments and wiki pages, and keep their signatures.
+  - **Tests:** `web/tests/useEditorKit.test.js`: this logic is tricky and decides whether content is lost. The case "opens a table it would pad on the Markdown tab" changes, because such a table now opens on the Visual tab.
 - Create: `web/src/composables/useWikiPageName.js`: the rules of a new page's name, its heading and its folder.
   - **Reuse:** `folderTitle` in `useWikiTree.js` capitalizes every word, and a heading takes one capital, so it does not fit.
 - Create: `web/src/composables/useWikiEditing.js`: which page is being edited, and the way any button, menu or key starts or leaves an edit.
@@ -93,6 +98,7 @@
 | US-7 | AC-23, AC-28 to AC-34 | VP-1, VP-2 | Task 1, Task 2 |
 | US-8 | AC-23, AC-28 to AC-31, AC-35, AC-36 | VP-1, VP-2 | Task 1, Task 2, `internal/mcpserver/server_test.go` |
 | US-9 | AC-37, AC-38, AC-39 | VP-7 | Task 1, Task 3, Task 4 |
+| US-12 | AC-40 to AC-44 | VP-8 | Task 5, `web/tests/useEditorKit.test.js` |
 
 ## Phase 1: pages are written from the server, the terminal and MCP
 
@@ -200,7 +206,58 @@ The agent runs this in a scratch project with its own `XDG_CONFIG_HOME`, on port
 6. Send `PUT` to a path that holds `..` with `--path-as-is`. Expect 422 and no redirect.
 7. Call `wiki_write` through `diskette mcp`, without a hash and then with the one `wiki_get` returns. Expect a new page and a replaced one, and no delete tool in the list.
 
-## Phase 2: pages are edited on the board
+## Phase 2: the Visual tab keeps what it was given
+
+This slice improves every text the editor opens, ticket descriptions included, and can be tested before the wiki uses the editor. Its task was added after Tasks 3 and 4 were written and is built before them.
+
+### Task 5: Save untouched blocks as they were written
+
+**Kind:** core: it decides whether a save loses content.
+
+**Breaking cases:** a page with front matter, a table and a `<details>` block, where one word is added to the last paragraph, must differ from its source in that paragraph only (targets a block that is rewritten without an edit); a numbered list with two code blocks in one item, where a word is added to that item, must keep both blocks and their indent (targets the four commands that `docs/wiki/work/releases.md` loses today).
+
+**Files:**
+
+- Modify: `web/src/composables/useEditorKit.js`
+- Test: `web/tests/useEditorKit.test.js`
+
+**Interfaces:**
+
+- Consumes: `createEditor(text, element, resolveImage, images, handles): Editor`, TipTap 3.35.3 and marked 18.4.2 as the repository pins them
+- Produces: the same functions with the same signatures: `editor.getMarkdown(): string` and `fidelity(body: string): { serialized: string, isMarkdownNeeded: boolean }`
+
+- [ ] **Step 1: Remember the source of each block.** When a text is read, each top-level node is paired with the exact source it came from and the blank lines after it. `getMarkdown` writes that source for a node that is unchanged, and the writer's Markdown for any other. Between two unchanged neighbors that were neighbors in the source the original gap is kept, and anywhere else one blank line. ProseMirror's nodes are immutable, so an unchanged node can be recognized by identity, or by `eq` after an undo. The source is never read from pasted HTML. An unchanged text comes back byte for byte apart from trailing whitespace.
+- [ ] **Step 2: Keep front matter and HTML.** Front matter at the very start of a text, and each run of HTML tags in a block or in a line, become atoms that show their source with the `editor-hint` class and save it exactly. The Markdown between an opening and a closing tag stays editable. Pasted HTML never becomes such an atom, as `isKept` ensures for hints.
+- [ ] **Step 3: Keep the content of an edited block.** Code and paragraphs in a numbered list item keep their indent and none is dropped; the cause is `contentIndent` in `@tiptap/extension-list`. A linked image keeps its link, `[!NOTE]` and the other four alert markers are not escaped, and a code span keeps a leading space.
+- [ ] **Step 4: Judge fidelity by meaning.** `isMarkdownNeeded` is true when the unchanged text would not come back as it was, or when any block, sent through the writer, means something else than its source. Two texts mean the same when plain GitHub Flavored Markdown renders both to the same HTML, with whitespace between tags and the paragraphs of a loose list left out of the comparison. `serialized` stays the text that a save with no edit would write.
+- [ ] **Step 5: Extend the tests** in `web/tests/useEditorKit.test.js`: one word added to a text with front matter, an unpadded table and `<details>` changes one line; the list with two code blocks, a linked image and an alert keep their content when their own block is edited; undo gives the source back; content the editor cannot hold still needs the Markdown tab.
+- [ ] **Step 6: Measure** every page in `docs/wiki/` and every ticket in `docs/dev/`: which tab each opens on before and after the change, and what one added word changes in each block.
+- [ ] **Step 7: Run the frontend checks.**
+
+  ```
+  npm --prefix web run lint
+  ```
+
+  ```
+  npm --prefix web test
+  ```
+
+- [ ] **Step 8: Commit:** `fix(web): keep the Markdown of blocks the visual editor did not change`
+
+### Testing
+
+- [ ] **Unit** · `web/tests/useEditorKit.test.js`, with the cases of Task 5.
+- [ ] **Feature** · N/A: the Manual measures the real pages.
+- [ ] **Verification** · Spec VP-8.
+
+##### Manual *(covers VP-8)*
+
+1. Run the measurement of Step 6 again on the committed code. Expect all 55 wiki pages on the Visual tab, and no ticket that moved to the Markdown tab.
+2. In a scratch project on port 7794, give a ticket the text of `docs/wiki/work/releases.md` as its description. Open the description's editor, add one word in the first paragraph on the Visual tab and save. Expect the ticket's file to differ in that paragraph only.
+3. Add a word inside the numbered list that holds the four Git commands, and save. Expect all four commands with their indent.
+4. Look at the front matter and a `<details>` tag on the Visual tab in the light and the dark theme. Expect grey text that takes no typing.
+
+## Phase 3: pages are edited on the board
 
 The two tasks share files, so they are built one after the other.
 
@@ -328,7 +385,7 @@ The agent runs this with headless Chrome on a scratch project, on port 7794, wit
 1. Open http://127.0.0.1:7798/wiki/work/onboarding. Expect a pencil and three dots at the top right of the text.
 2. Press E. Expect the editor in place of the text, with Cancel and Save at the bottom of the window.
 3. Scroll to the end of the page. Expect the toolbar and the two buttons to stay in view.
-4. Add a word and press Ctrl and Enter. Expect the page with your word, and the toast "Saved work/onboarding".
+4. Add a word on the Visual tab and press Ctrl and Enter. Expect the page with your word, and the toast "Saved work/onboarding".
 5. Press N. Expect the New page dialog with `work/` in its field.
 6. Type `what?` after it. Expect "Page name has a character that is not allowed: ?".
 7. Replace the name with `work/Reviews`. Expect "Page already exists".

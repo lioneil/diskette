@@ -17,6 +17,8 @@ The user chose the first five in the mockup.
 - **The naming rules apply to new pages only.** A page that an editor created under another name can still be edited and deleted.
 - **A failed save shows a toast and keeps the editor open,** as a ticket's description does. The ticket asked for a banner with Retry; pressing Save again does the same.
 - **MCP has no tool that deletes a page,** as it has none that deletes a ticket's file.
+- **The Visual tab is fixed in this ticket.** 51 of the 55 pages in `docs/wiki/` could only open on the Markdown tab, and some would have lost content if they were saved from the Visual tab. The user chose this over a ticket of its own.
+- **The Visual tab saves a block it did not change exactly as it was written.** Matching every way to write a table, a list or an escape was rejected, because each new style would need a rule of its own.
 
 ## User Stories
 
@@ -41,6 +43,8 @@ The user chose the first five in the mockup.
 **US-10. As a writer who organizes the wiki**, _I want to rename and move pages_, **so that** _the folders stay in order_. Where: sibling: DEV-0196.
 
 **US-11. As a writer who made a mistake**, _I want to see and restore earlier versions_, **so that** _a bad edit is not final_. Where: sibling: DEV-0195. Until then, Git has them.
+
+**US-12. As a writer who edits on the Visual tab**, _I want only what I changed to change in the file_, **so that** _nothing is lost and the diff shows my edit alone_. Where: this ticket.
 
 ## Acceptance Criteria
 
@@ -104,6 +108,16 @@ The user chose the first five in the mockup.
 - AC-38: While the viewer has no write access, the E and N keys shall do nothing on the wiki. (US-9)
 - AC-39: If a client without write access sends a page write or a page deletion, then the server shall answer 403 with "only the machine serving this board can change its tickets and wiki pages". (US-9)
 
+### The Visual tab
+
+A block is a top-level part of the text, such as a heading, a paragraph, a table or a whole list.
+
+- AC-40: When a text is saved from the Visual tab, the editor shall write every block that was not edited, and the blank lines between two such neighbors, exactly as they were. (US-12)
+- AC-41: The Visual tab shall show front matter and HTML tags as grey text that cannot be typed in, and save them exactly as they were written. (US-12)
+- AC-42: When a block that holds a linked image, an alert such as `[!WARNING]`, a code span or a list item with code is edited, the editor shall keep them. (US-12)
+- AC-43: If editing a block on the Visual tab would lose or change content that the writer did not edit, then the editor shall open the text on the Markdown tab. (US-12)
+- AC-44: The editor shall open every page of this project's `docs/wiki/` on the Visual tab. (US-12)
+
 ## Design
 
 ### Writing and deleting a page in the domain
@@ -138,6 +152,14 @@ With a hash, `WritePage` replaces. The page must be one that `WikiPages` lists. 
 
 The editor is `MarkdownEditor`, named "Page", "Sidebar" or "Footer", without images. It gains an option that keeps its notice and its Cancel and Save buttons at the bottom of the scrolling area. The tree stays while a page is edited, and the outline and the page's own actions go. `ConflictNotice` gains the `deleted` state.
 
+### The Visual tab keeps what it was given
+
+The change is in `web/src/composables/useEditorKit.js`, so ticket descriptions and comments get it too. When a text is read, the editor remembers the source of each block and of the blank lines after it. When it is written, a block that is still the one that was read gives its source back, and any other block goes through the Markdown writer.
+
+An edited block may change in style: a table gets padded cells, and a heading a blank line after it. Its content may not change. Front matter and HTML tags are therefore atoms, drawn as the grey hints of a ticket's template are, and the Markdown between two tags stays editable. A linked image keeps its link, an alert's marker is not escaped, and code in a numbered list keeps its indent.
+
+`fidelity` decides which tab opens. It compares what each block means before and after the Markdown writer, and ignores differences in style. A text with Windows line endings still opens on the Markdown tab.
+
 ### New page, Create and Delete
 
 `WikiNewPageModal` has the title "New page", a field "Name" with the hint "Use / for folders, such as work/onboarding", and the buttons Cancel and Create. The field checks the name as it is typed, and the server checks it again. A refusal by the server shows in the field.
@@ -167,7 +189,7 @@ New code loads with the wiki page or on first use, so the board's first load sta
 
 ### Tests
 
-Go tests cover what could lose or misplace a file: a stale hash, a page that is gone, a name that leaves the wiki by a symlink or `..`, a file that is not UTF-8, and a write of the same text. The existing test that lists every MCP tool gains `wiki_write`. The board's parts get no new tests, as the project's testing rule says, and the Verification Plan covers them.
+Go tests cover what could lose or misplace a file: a stale hash, a page that is gone, a name that leaves the wiki by a symlink or `..`, a file that is not UTF-8, and a write of the same text. The existing test that lists every MCP tool gains `wiki_write`. `web/tests/useEditorKit.test.js` gains cases for each kind of content the Visual tab used to lose. The board's other parts get no new tests, as the project's testing rule says, and the Verification Plan covers them.
 
 ## Verification Plan
 
@@ -213,7 +235,14 @@ Go tests cover what could lose or misplace a file: a stale hash, a page that is 
 - **Expectations:** the wiki reads as it did before this feature.
 - **Verified when:** no control or key offers a change, the Keyboard shortcuts dialog lists neither key, and `PUT` and `DELETE` answer 403 with the new message.
 
+### VP-8: The Visual tab (covers AC-40, AC-41, AC-42, AC-43, AC-44)
+
+- **Preconditions:** the pages of `docs/wiki/` and the ticket files of this project, read only.
+- **Expectations:** a save from the Visual tab changes the edited block and nothing else.
+- **Verified when:** every wiki page opens on the Visual tab; one word added to one block of each page gives a file in which only that block differs, and its content is otherwise the same; and no ticket description that opened on the Visual tab before now opens on the Markdown tab.
+
 ## Amendments
 
 - 2026-12-29, planning: the Documentation section no longer names the guide's list of keys, because the guide has none.
 - 2026-12-29, implementation: the Design of `WritePage` changed from refusing a symlinked folder that leaves the wiki or is dotted to refusing every symlinked folder in a new page's name. The list of pages enters no symlinked folder, so a page created in one would never appear.
+- 2026-12-29, the user: US-12, AC-40 to AC-44 and VP-8 added. The fixes to the Visual tab join this ticket.
