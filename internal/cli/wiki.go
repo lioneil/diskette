@@ -92,7 +92,7 @@ func (a *app) wikiWriteCmd() *cobra.Command {
 		Use:     "write PAGE",
 		Short:   "Create or replace a wiki page",
 		Example: examples("diskette wiki write work/onboarding --file onboarding.md", "diskette wiki write work/onboarding --file onboarding.md --expected-hash HASH"),
-		Long:    "Writes the page from the file --file names, or from standard input without it, and ends it with one line ending, the kind its first line has. Without --expected-hash the page is new, and the folders it needs are made. To replace a page, send the hash that diskette wiki show PAGE --json prints, so a change made since you read it is never overwritten.",
+		Long:    "Writes the page from the file --file names, or from standard input without it, and ends it with one line ending: CRLF when every line has one, and LF otherwise. Without --expected-hash the page is new, and the folders it needs are made. To replace a page, send the hash that diskette wiki show PAGE --json prints, so a change made since you read it is never overwritten.",
 		Args:    args(1, "wiki write PAGE [--file FILE] [--expected-hash HASH]"),
 
 		ValidArgsFunction: positional(completePage),

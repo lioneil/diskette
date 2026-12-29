@@ -17,9 +17,10 @@ const PARTS = {
 };
 const PAGE = { name: 'page', label: 'Page', said: 'This page' };
 
-// The text with the line endings of the one it was edited from, since a browser's text field and the visual editor both
-// give LF.
-const withEndingsOf = (from, text) => (from.includes('\r\n') ? text.replace(/\r?\n/g, '\r\n') : text);
+// The text with CRLF line endings when every line of the one it was edited from has them, since a browser's text field
+// and the visual editor both give LF.
+const withEndingsOf = (from, text) =>
+  from.includes('\r\n') && !/(^|[^\r])\n/.test(from) ? text.replace(/\r?\n/g, '\r\n') : text;
 
 /**
  * The edit of one wiki page at a time: opening the Markdown editor on it, the edit session, the choices a change on

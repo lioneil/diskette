@@ -68,6 +68,7 @@ func TestWritePageEndsAFileInItsOwnStyle(t *testing.T) {
 	for name, c := range map[string]struct{ content, want string }{
 		"windows": {"# W\r\n\r\nText\r\n\r\n\r\n", "# W\r\n\r\nText\r\n"},
 		"unix":    {"# U\n\nText\r\n\n\n", "# U\n\nText\n"},
+		"mixed":   {"# M\r\n\r\nOne\r\n\nTwo\n", "# M\r\n\r\nOne\r\n\nTwo\n"},
 	} {
 		page, err := s.WritePage(name, c.content, "")
 		if err != nil || page.Content != c.want {

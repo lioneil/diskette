@@ -88,9 +88,9 @@ func (s *Service) WritePage(page, content, expectedHash string) (api.WikiContent
 	return out, err
 }
 
-// lineEnding is the one the first line of content ends with.
+// lineEnding is CRLF when every line of content ends with it, and LF otherwise.
 func lineEnding(content string) string {
-	if i := strings.IndexByte(content, '\n'); i > 0 && content[i-1] == '\r' {
+	if n := strings.Count(content, "\n"); n > 0 && n == strings.Count(content, "\r\n") {
 		return "\r\n"
 	}
 	return "\n"
