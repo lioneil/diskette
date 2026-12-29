@@ -12,6 +12,7 @@
     { "text": "[see [[x]]](y.md)", "links": [] },
     { "text": "[[x]](y.md)", "links": [] },
     { "text": "![[x]]", "links": [] },
+    { "text": "a \\![[x]] b", "links": [] },
     { "text": "\\[[x]]", "links": [] },
     { "text": "[[a/b]]", "links": [] },
     { "text": "[[]]", "links": [] },

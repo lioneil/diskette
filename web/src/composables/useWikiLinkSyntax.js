@@ -1,8 +1,8 @@
 // The double-bracket links of Markdown text, such as [[Name#heading|label]]: the marked extension that marks each one,
 // and the reading of the text between its brackets.
 
-// The ! is matched so that brackets after an image mark stay text, and before ( they are a Markdown link.
-const LINK = /^(!?)\[\[([^[\]\n]+)\]\](?!\()/;
+// The ! is matched, escaped or not, so that brackets after it stay text, and before ( they are a Markdown link.
+const LINK = /^(\\?!)?\[\[([^[\]\n]+)\]\](?!\()/;
 const START = /!?\[\[/;
 
 const ENTITIES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
@@ -45,8 +45,11 @@ const markedWikiLinks = [
       if (name.includes('/') || !(name || anchor)) return;
       return { type: 'wikiLink', raw: m[0], text: m[2] };
     },
+    // The backslash of an escaped ! is Markdown's, so it is left out of the text.
     renderer: ({ raw, text }) =>
-      text ? `<span data-wiki-link="${escapeHtml(text)}">${escapeHtml(raw)}</span>` : escapeHtml(raw),
+      text
+        ? `<span data-wiki-link="${escapeHtml(text)}">${escapeHtml(raw)}</span>`
+        : escapeHtml(raw.replace(/^\\/, '')),
   },
 ];
 
