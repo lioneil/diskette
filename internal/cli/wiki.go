@@ -18,13 +18,13 @@ import (
 func (a *app) wikiCmd() *cobra.Command {
 	wiki := &cobra.Command{
 		Use:     "wiki",
-		Short:   "Read, write and delete the wiki pages under docs/wiki",
+		Short:   "Read, write, delete and resolve links in the wiki pages under docs/wiki",
 		Example: examples("diskette wiki list", "diskette wiki show coding/home"),
 		Long:    "The pages are the Markdown files under docs/wiki. PAGE is a file's path under that folder with / and without .md, such as coding/home. Files and folders whose names start with a dot are not pages. The names home, sidebar and footer at the top of docs/wiki are reserved for the wiki's home page, sidebar and footer.",
-		Args:    args(0, "wiki list|show|write|delete"),
+		Args:    args(0, "wiki list|show|write|delete|resolve"),
 		RunE:    func(c *cobra.Command, _ []string) error { return c.Help() },
 	}
-	wiki.AddCommand(a.wikiListCmd(), a.wikiShowCmd(), a.wikiWriteCmd(), a.wikiDeleteCmd())
+	wiki.AddCommand(a.wikiListCmd(), a.wikiShowCmd(), a.wikiWriteCmd(), a.wikiDeleteCmd(), a.wikiResolveCmd())
 	return wiki
 }
 
@@ -71,19 +71,61 @@ func (a *app) wikiShowCmd() *cobra.Command {
 
 		ValidArgsFunction: positional(completePage),
 		RunE: func(_ *cobra.Command, argv []string) error {
-			return a.with(func(s *domain.Service) error {
-				page, err := s.WikiPage(argv[0])
-				if err != nil {
-					return err
-				}
-				if a.json {
-					return a.printJSON(page)
-				}
-				_, err = io.WriteString(a.stdout, page.Content)
+			s, err := a.fresh()
+			if err != nil {
 				return err
-			})
+			}
+			defer s.Close()
+			page, err := s.WikiPage(argv[0])
+			if err != nil {
+				return err
+			}
+			if a.json {
+				return a.printJSON(page)
+			}
+			_, err = io.WriteString(a.stdout, page.Content)
+			return err
 		},
 	}
+}
+
+func (a *app) wikiResolveCmd() *cobra.Command {
+	var from string
+	c := &cobra.Command{
+		Use:     "resolve NAME",
+		Short:   "Show what a double-bracket link opens",
+		Example: examples("diskette wiki resolve Components#Props", "diskette wiki resolve Components --from coding/home --json"),
+		Long:    "NAME is what a link holds between its brackets, such as Components or Components#Props. --from is the page the link is on, which wins between pages of one name.",
+		Args:    args(1, "wiki resolve NAME [--from PAGE]"),
+		RunE: func(_ *cobra.Command, argv []string) error {
+			s, err := a.fresh()
+			if err != nil {
+				return err
+			}
+			defer s.Close()
+			link, err := s.ResolveWikiLink(argv[0], from)
+			if err != nil {
+				return err
+			}
+			if a.json {
+				return a.printJSON(link)
+			}
+			switch {
+			case link.Ticket != "":
+				fmt.Fprintln(a.stdout, link.Ticket)
+			case link.Found && link.Anchor != "":
+				fmt.Fprintln(a.stdout, link.Page+"#"+link.Anchor)
+			case link.Found:
+				fmt.Fprintln(a.stdout, link.Page)
+			default:
+				a.info("No page or ticket is named " + argv[0])
+			}
+			return nil
+		},
+	}
+	c.Flags().StringVar(&from, "from", "", "the page the link is on")
+	completeFlag(c, "from", completePage)
+	return c
 }
 
 func (a *app) wikiWriteCmd() *cobra.Command {

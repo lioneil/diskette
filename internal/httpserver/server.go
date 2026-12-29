@@ -98,6 +98,7 @@ func New(svc *domain.Service, assets fs.FS) *Server {
 	s.mux.HandleFunc("POST /api/v1/sprints/{code}/start", s.startSprint)
 	s.mux.HandleFunc("POST /api/v1/sprints/{code}/complete", s.completeSprint)
 	s.mux.HandleFunc("GET /api/v1/wiki/pages", s.wikiPages)
+	s.mux.HandleFunc("GET /api/v1/wiki/resolve", s.resolveWiki)
 	s.mux.HandleFunc("GET /api/v1/wiki/pages/{path...}", s.wikiPage)
 	s.mux.HandleFunc("PUT /api/v1/wiki/pages/{path...}", s.writePage)
 	s.mux.HandleFunc("DELETE /api/v1/wiki/pages/{path...}", s.removePage)

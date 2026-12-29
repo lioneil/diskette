@@ -83,7 +83,8 @@ An argument marked with `?` is optional. Codes look like `DEV-0001`, dates are `
 | `sprint_get` | `sprint` (string) | a sprint with its goal, points, tickets and hash |
 | `team_list` | none | the members of the team |
 | `wiki_list` | none | the wiki pages with their titles |
-| `wiki_get` | `page` (string) | a wiki page with its text and hash. The page is a path such as `coding/home` |
+| `wiki_get` | `page` (string) | a wiki page with its text, hash and double-bracket links. The page is a path such as `coding/home` |
+| `wiki_resolve` | `name` (string), `from?` (string) | what a [double-bracket link](linking.md) opens. `name` is the text between the brackets and `from` the page the link is on |
 
 `query` takes `key=value` terms and free words. The keys are `status` or `column`, `type`, `priority`, `assignee`, `label`, `sprint` and `due`. `assignee=me` is the agent, `sprint=current` the active sprint and `sprint=none` the tickets in no sprint. `due=overdue` is the tickets past their due date and `due=none` the ones with no due date, and `due` also takes a `YYYY-MM-DD` date.
 

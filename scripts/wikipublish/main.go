@@ -5,6 +5,7 @@
 package main
 
 import (
+	"cmp"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -18,6 +19,7 @@ import (
 
 	"github.com/lioneil/diskette/internal/mdlink"
 	"github.com/lioneil/diskette/internal/store"
+	"github.com/lioneil/diskette/internal/wikilink"
 )
 
 const (
@@ -58,7 +60,7 @@ func main() {
 // files it wrote, in order. Every page is read and rewritten before the first file is written, so an error leaves
 // nothing behind.
 func build(root, out string) ([]string, error) {
-	pages, err := read(root)
+	pages, paths, err := read(root)
 	if err != nil {
 		return nil, err
 	}
@@ -74,7 +76,7 @@ func build(root, out string) ([]string, error) {
 	}
 	files := map[string]string{}
 	for _, p := range pages {
-		text, err := relink(root, p, names)
+		text, err := relink(root, p, names, paths)
 		if err != nil {
 			return nil, fmt.Errorf("%s: %w", p.source, err)
 		}
@@ -104,12 +106,14 @@ func build(root, out string) ([]string, error) {
 	return written, nil
 }
 
-// read lists the pages to publish. A page is published only when its front matter says so, which keeps a new page in
-// the repository until someone decides otherwise. A dotted name is not part of the wiki,
-// and a symlink could reach a file outside it, so both are passed over.
-func read(root string) ([]page, error) {
+// read lists the pages to publish, and the path of every page of the wiki, published or not, under docs/wiki without
+// .md. A page is published only when its front matter says so, which keeps a new page in the repository until someone
+// decides otherwise. A dotted name is not part of the wiki, and a symlink could reach a file outside it, so both are
+// passed over.
+func read(root string) ([]page, []string, error) {
 	wiki := filepath.Join(root, "docs", "wiki")
 	var pages []page
+	var paths []string
 	err := filepath.WalkDir(wiki, func(file string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return err
@@ -123,6 +127,11 @@ func read(root string) ([]page, error) {
 		if !d.Type().IsRegular() || !strings.HasSuffix(d.Name(), ".md") {
 			return nil
 		}
+		inWiki, err := filepath.Rel(wiki, file)
+		if err != nil {
+			return err
+		}
+		paths = append(paths, strings.TrimSuffix(filepath.ToSlash(inWiki), ".md"))
 		data, err := os.ReadFile(file)
 		if err != nil {
 			return err
@@ -148,7 +157,7 @@ func read(root string) ([]page, error) {
 		pages = append(pages, p)
 		return nil
 	})
-	return pages, err
+	return pages, paths, err
 }
 
 // name returns the published name of a page and its body without the title, which GitHub draws from the name. The
@@ -183,8 +192,9 @@ func name(source, body string) (string, string, error) {
 }
 
 // relink rewrites the relative links of a page to full addresses, since the published copy is in another repository.
-// names maps the source of each published page to its name.
-func relink(root string, p page, names map[string]string) (string, error) {
+// names maps the source of each published page to its name. Then it rewrites the double-bracket links, resolved
+// against paths, every page of the wiki.
+func relink(root string, p page, names map[string]string, paths []string) (string, error) {
 	var b strings.Builder
 	last := 0
 	for _, l := range mdlink.Find(p.body) {
@@ -228,5 +238,39 @@ func relink(root string, p page, names map[string]string) (string, error) {
 		last = l.End
 	}
 	b.WriteString(p.body[last:])
-	return b.String(), nil
+	return wikiLinks(b.String(), p.source, names, paths), nil
+}
+
+// wikiLinks replaces each double-bracket link of the text of the page at source, which GitHub would show as text, with a
+// Markdown link when it opens a published page or a heading, and with its words otherwise.
+func wikiLinks(text, source string, names map[string]string, paths []string) string {
+	from := strings.TrimSuffix(strings.TrimPrefix(source, "docs/wiki/"), ".md")
+	var b strings.Builder
+	last := 0
+	for _, l := range wikilink.Find(text) {
+		// Ticket links have nowhere to go outside the board, so no code is looked up.
+		r := wikilink.Resolve(l.Name, from, paths, nil, func(string) bool { return false })
+		_, heading, _ := strings.Cut(l.Target, "#")
+		words := cmp.Or(l.Label, l.Name, strings.TrimSpace(heading))
+		address := ""
+		if published, ok := names["docs/wiki/"+r.Page+".md"]; r.Kind == wikilink.KindPage && ok {
+			address = wikiURL
+			if published != "Home" {
+				address += "/" + published
+			}
+			if l.Anchor != "" {
+				address += "#" + l.Anchor
+			}
+		} else if r.Kind == wikilink.KindHeading {
+			address = "#" + l.Anchor
+		}
+		if address != "" {
+			words = "[" + words + "](" + address + ")"
+		}
+		b.WriteString(text[last:l.Start])
+		b.WriteString(words)
+		last = l.End
+	}
+	b.WriteString(text[last:])
+	return b.String()
 }
