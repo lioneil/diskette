@@ -57,6 +57,9 @@ export default defineConfig({
       output: {
         codeSplitting: {
           groups: [
+            // One chunk for what the first load needs. Left to split it by who shares each module, the build makes many
+            // small files of it, which compress worse, and more of them with each part that loads on first use.
+            { name: 'initial', tags: ['$initial'] },
             { name: 'editor', test: /[\\/]node_modules[\\/](@tiptap|prosemirror-[^\\/]+)[\\/]/, maxSize: 1000000 },
           ],
         },
