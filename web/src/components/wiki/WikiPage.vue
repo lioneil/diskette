@@ -3,6 +3,7 @@ import { useTemplateRef } from 'vue';
 import Block from '@/components/containers/Block.vue';
 import Flex from '@/components/containers/Flex.vue';
 import OutlineRail from '@/components/document/OutlineRail.vue';
+import WikiBacklinks from '@/components/wiki/WikiBacklinks.vue';
 import WikiFooter from '@/components/wiki/WikiFooter.vue';
 import WikiPageArticle from '@/components/wiki/WikiPageArticle.vue';
 import WikiPageEditor from '@/components/wiki/WikiPageEditor.vue';
@@ -66,6 +67,11 @@ defineExpose({ focusHeading: edit.focusPage, focusTicketLink: edit.focusLink });
       <Block v-show="view === 'page' || edit.isEditing.value" ref="column" class="wiki-page-column">
         <WikiPageEditor v-if="edit.isEditing.value" :key="target" />
         <WikiPageArticle v-else-if="page" :key="page.path" :page="page" />
+        <WikiBacklinks
+          v-if="view === 'page' && !edit.isEditing.value && page && page.path !== 'sidebar' && page.path !== 'footer'"
+          :key="page.path"
+          :page="page.path"
+        />
         <WikiFooter />
       </Block>
     </Block>

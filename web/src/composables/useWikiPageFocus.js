@@ -2,6 +2,7 @@ import { nextTick, useTemplateRef, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useAnnounce } from '@/composables/useAnnounce.js';
 import { useTicketOf } from '@/composables/useTicketOf.js';
+import { useWikiBacklinkOpener } from '@/composables/useWikiBacklinkOpener.js';
 import { useWikiLinks } from '@/composables/useWikiLinks.js';
 import { useWikiRevisit } from '@/composables/useWikiRevisit.js';
 
@@ -32,6 +33,7 @@ export const useWikiPageFocus = (page, view, isCovered) => {
   const { announce } = useAnnounce();
   const { paths } = useWikiLinks();
   const { revisits } = useWikiRevisit();
+  const { takeOpener } = useWikiBacklinkOpener();
   let isWanted = false;
   let isOpening = false;
   /** @type {{ address: string, href: string | null } | null} The focus that was in the text, to be given back. */
@@ -93,10 +95,11 @@ export const useWikiPageFocus = (page, view, isCovered) => {
     if (route.hash) focusHeading();
   });
 
+  // The backlink row that opened the ticket comes before the page's own link to it.
   const focusTicketLink = (code) => {
-    const link = /** @type {HTMLElement | null} */ (
-      root.value?.$el.querySelector(`a[data-ticket="${CSS.escape(code)}"]`)
-    );
+    const link =
+      takeOpener(code) ??
+      /** @type {HTMLElement | null} */ (root.value?.$el.querySelector(`a[data-ticket="${CSS.escape(code)}"]`));
     if (link) link.focus({ preventScroll: true });
     else focusHeading();
   };

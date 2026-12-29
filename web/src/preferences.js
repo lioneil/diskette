@@ -39,6 +39,8 @@ export const PREFERENCES = Object.freeze({
   ticketsView: 'diskette.tickets.view',
   // the folders collapsed in the wiki's page tree, by project folder
   wikiCollapsed: 'diskette.wiki.collapsed',
+  // whether the Backlinks section under a wiki page is open, by project folder
+  wikiBacklinks: 'diskette.wiki.backlinks',
   // the newest release whose news was opened in Settings
   newsSeen: 'diskette.news.seen',
 });

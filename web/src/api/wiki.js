@@ -32,6 +32,26 @@ export const listPages = () => json('/api/v1/wiki/pages');
 export const getPage = (path) => json(pageUrl(path));
 
 /**
+ * A page or a ticket that links to a wiki page.
+ *
+ * @typedef {object} Backlink
+ * @property {'page' | 'ticket'} kind - Which of the two it is.
+ * @property {string} [page] - The path of a page.
+ * @property {string} [code] - The code of a ticket.
+ * @property {string} [ticket_type] - The type of a ticket.
+ * @property {string} title - The title of the page or the ticket.
+ */
+
+/**
+ * Lists the pages and tickets that link to a page, the pages first.
+ *
+ * @param {string} path - The page's path, with / separators.
+ * @returns {Promise<Backlink[]>} The referrers, each once.
+ * @throws {import('@/api/client.js').ApiError} When the server cannot be reached or has no such page.
+ */
+export const listBacklinks = (path) => json(`/api/v1/wiki/backlinks?page=${encodeURIComponent(path)}`);
+
+/**
  * Writes a page: with no hash it creates the page, and with the hash it was read with it replaces it.
  *
  * @param {string} path - The page's path, with / separators.

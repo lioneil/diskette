@@ -31,10 +31,19 @@ export const useWikiPlace = (scroller, content) => {
   // Where the last move to the kept place ended, and how tall the page was then.
   let moved = 0;
   let height = 0;
+  // How tall the content above and around the list of backlinks was then.
+  let around = 0;
   /** @type {ResizeObserver | null} */
   let resizes = null;
   /** @type {MutationObserver | null} */
   let repaints = null;
+
+  /** The content's height without the list of backlinks under the text, which arrives late. */
+  const heightAround = () => {
+    const element = toValue(content);
+    const list = /** @type {HTMLElement | null} */ (element.querySelector('[data-component="WikiBacklinks"]'));
+    return element.offsetHeight - (list?.offsetHeight ?? 0);
+  };
 
   /** Scrolls to the place being kept, when there is one. */
   const apply = () => {
@@ -47,6 +56,14 @@ export const useWikiPlace = (scroller, content) => {
     }
     moved = element.scrollTop;
     height = element.scrollHeight;
+    around = heightAround();
+  };
+
+  // A heading stays where it is when only the backlinks under it change height, though a page that ends near it could
+  // now scroll further. A scroll position is still made again, since it may be one the list's height lets the page reach.
+  const resized = () => {
+    if (held?.anchor !== undefined && heightAround() === around) height = toValue(scroller).scrollHeight;
+    else apply();
   };
 
   const keep = (place) => {
@@ -71,7 +88,7 @@ export const useWikiPlace = (scroller, content) => {
   onMounted(() => {
     toValue(scroller).addEventListener('scroll', see, { passive: true });
     for (const name of INPUTS) window.addEventListener(name, drop, { capture: true, passive: true });
-    resizes = new ResizeObserver(apply);
+    resizes = new ResizeObserver(resized);
     resizes.observe(toValue(content));
     repaints = new MutationObserver((records) => {
       if (!held && records.some(isRepaint)) keep({ top: last });
