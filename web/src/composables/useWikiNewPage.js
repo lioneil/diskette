@@ -14,6 +14,8 @@ const typed = ref('');
 const isTouched = ref(false);
 const refusal = ref('');
 const isBusy = ref(false);
+// The address of the link that opened the dialog, empty when a button or a key did.
+let openedBy = '';
 
 /**
  * The New page dialog. It opens with the open page's folder, or with the missing page's on an address that has none,
@@ -65,7 +67,17 @@ export const useWikiNewPage = () => {
     typed.value = given || folderOf(address);
     isTouched.value = false;
     refusal.value = '';
+    openedBy = document.activeElement?.getAttribute('href') ?? '';
     overlay.open('wiki-page');
+  };
+
+  // Gives the focus back to the link after a page was created from it and the reader stayed. The link was drawn anew
+  // once the page existed, so it is found by its address.
+  const focusOpener = async () => {
+    await nextTick();
+    if (openedBy) {
+      /** @type {HTMLElement | null} */ (document.querySelector(`a[href="${CSS.escape(openedBy)}"]`))?.focus();
+    }
   };
 
   const close = async () => {
@@ -93,6 +105,7 @@ export const useWikiNewPage = () => {
         onWritten: () => {
           if (isOpen.value) overlay.close({ restore: false });
         },
+        onStayed: focusOpener,
       });
     } finally {
       isBusy.value = false;

@@ -35,12 +35,17 @@ export const useWikiPageFocus = (page, view, isCovered) => {
   /** @type {{ address: string, href: string | null } | null} The focus that was in the text, to be given back. */
   let lost = null;
 
-  /** Focuses the heading, or the message's title, or else the whole page, without moving the page. */
+  /**
+   * Focuses the heading that the address names, else the page's, or the message's title, or else the whole page, without
+   * moving the page.
+   */
   const toHeading = () => {
     const element = root.value?.$el;
+    const named =
+      page.value && route.hash && element?.querySelector(`[data-anchor="${CSS.escape(route.hash.slice(1))}"]`);
     // With no page the footer stays mounted out of sight, and it can have a heading of its own.
     const heading = /** @type {HTMLElement | undefined} */ (
-      element?.querySelector(page.value ? 'h1' : '.empty-state-title') ?? element
+      named || (element?.querySelector(page.value ? 'h1' : '.empty-state-title') ?? element)
     );
     if (!heading) return null;
     heading.tabIndex = -1;

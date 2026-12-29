@@ -6,10 +6,13 @@ import ModalFooter from '@/components/containers/ModalFooter.vue';
 import Button from '@/components/controls/Button.vue';
 import TextField from '@/components/controls/TextField.vue';
 import { useWikiNewPage } from '@/composables/useWikiNewPage.js';
+import { useWikiNewPageLoad } from '@/composables/useWikiNewPageLoad.js';
 
 /** The dialog that creates a wiki page from one name, where / makes folders. Enter in the field creates. */
 
-const { isOpen, name, error, isBusy, close, submit } = useWikiNewPage();
+const { isOpen, name, error, isBusy, open, close, submit } = useWikiNewPage();
+// Opens with the name a link asked for.
+useWikiNewPageLoad(open);
 </script>
 
 <template>

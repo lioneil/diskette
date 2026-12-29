@@ -1,4 +1,4 @@
-import { h, onMounted, onScopeDispose, render, watch } from 'vue';
+import { h, onMounted, onScopeDispose, render, shallowRef, watch } from 'vue';
 import { Marked } from 'marked';
 import DOMPurify from 'dompurify';
 import { NavigationFailureType, isNavigationFailure, useRouter } from 'vue-router';
@@ -10,11 +10,26 @@ import { useMarkdownTables } from '@/composables/useMarkdownTables.js';
 import { useMentions } from '@/composables/useMentions.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { useTheme } from '@/composables/useTheme.js';
+import { useWikiLinkSyntax } from '@/composables/useWikiLinkSyntax.js';
 import { useWikiPages } from '@/composables/useWikiPages.js';
 import { useWikiRevisit } from '@/composables/useWikiRevisit.js';
 
-// marked with the hint extensions, so a template's comments and placeholders render as greyed hints.
-const markdown = new Marked({ gfm: true, async: false }, { extensions: useHints().markedHints });
+const { markedWikiLinks, parse, slug } = useWikiLinkSyntax();
+
+// marked with the hint extensions, so a template's comments and placeholders render as greyed hints, and with the one
+// that marks each double-bracket link.
+const markdown = new Marked(
+  { gfm: true, async: false },
+  { extensions: [...useHints().markedHints, ...markedWikiLinks] },
+);
+
+// What draws the double-bracket links, shared by every text and fetched for the first one that holds a link.
+/** @type {import('vue').ShallowRef<ReturnType<typeof import('./useWikiLinkRender.js').useWikiLinkRender> | null>} */
+const linkRender = shallowRef(null);
+const loadLinkRender = async () => {
+  const { useWikiLinkRender } = await import('@/composables/useWikiLinkRender.js');
+  linkRender.value = useWikiLinkRender();
+};
 
 const SAFE_EXTERNAL = /^(https?:|mailto:)/i;
 // The message of the stub that stands in for the diagram engines the build leaves out (stubs/mermaid-unavailable.js).
@@ -52,12 +67,34 @@ const stripFrontmatter = (text) => {
   return m ? text.slice(m[0].length) : text;
 };
 
-const slug = (text) => {
-  return text
-    .trim()
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}\s_-]/gu, '')
-    .replace(/\s+/g, '-');
+// The words a heading is named by: a link in it counts as its label or name, so the anchor is the same before and after
+// the link is drawn.
+const headingWords = (heading) => {
+  const copy = heading.cloneNode(true);
+  for (const span of copy.querySelectorAll('[data-wiki-link]')) {
+    const link = parse(span.dataset.wikiLink);
+    span.textContent = link.label || link.name || link.heading;
+  }
+  return copy.textContent;
+};
+
+// What finds the element that has the focus again in a text drawn anew: a heading by its anchor, a link by its address
+// and its place among the links to it.
+const focusedIn = (el) => {
+  const held = /** @type {HTMLElement | null} */ (document.activeElement);
+  if (!held || !el.contains(held)) return null;
+  const { anchor } = held.dataset;
+  const href = held.getAttribute('href');
+  if (anchor === undefined && href === null) return null;
+  const selector = anchor === undefined ? `a[href="${CSS.escape(href)}"]` : `[data-anchor="${CSS.escape(anchor)}"]`;
+  return { selector, at: [...el.querySelectorAll(selector)].indexOf(held) };
+};
+
+// Focuses an element without moving the page. A heading takes the focus only once it has a tab index.
+const focusAgain = (element) => {
+  if (!element) return;
+  if (element.dataset.anchor !== undefined) element.tabIndex = -1;
+  element.focus({ preventScroll: true });
 };
 
 const dark = () => {
@@ -111,7 +148,8 @@ const inTurn = (task) => {
  * to a page that is not among them becomes plain text too, and a link to a ticket opens it over the current address. A
  * table wider than its column can be focused and scrolled from the keyboard. With `captions`, an image that has a
  * description shows it underneath, as text. With `mentions`, each `@handle` of a teammate outside code and links is
- * colored.
+ * colored. A double-bracket link shows as its source until what it needs has loaded; a link to a missing page opens the
+ * New page dialog for a writer and does nothing for anyone else.
  *
  * @param {{ source: string, path: string, root: string, pages?: string[] | null, captions?: boolean,
  *   mentions?: boolean }} props - The Markdown text, the path of the file it came from, the tickets root, the paths of
@@ -195,7 +233,7 @@ export const useMarkdown = (props, host) => {
   const anchorHeadings = (frag) => {
     const seen = new Map();
     for (const h of frag.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
-      const base = slug(h.textContent);
+      const base = slug(headingWords(h));
       const n = seen.get(base) || 0;
       seen.set(base, n + 1);
       h.dataset.anchor = n ? `${base}-${n}` : base;
@@ -274,23 +312,64 @@ export const useMarkdown = (props, host) => {
     }
   };
 
-  const paint = () => {
+  // What a double-bracket link points at once it is found.
+  const wikiTargets = {
+    page: (a, path, anchor) => routeTo(a, { path: routeFor(path), hash: anchor ? `#${anchor}` : '' }),
+    ticket: (a, code) => {
+      routeTo(a, ticketLocation({ route: `/board/${code}` }));
+      if (props.pages) a.dataset.ticket = code;
+    },
+    heading: (a, anchor) => {
+      a.setAttribute('href', `#${anchor}`);
+      a.dataset.jump = anchor;
+    },
+  };
+
+  const drawWikiLinks = (frag) => {
+    if (!frag.querySelector('[data-wiki-link]')) return;
+    if (linkRender.value) linkRender.value.draw(frag, props.path, wikiTargets);
+    else loadLinkRender();
+  };
+
+  // The text as it was last drawn, before its captions and diagrams.
+  let drawn = '';
+
+  // With onlyIfChanged, a text that would come out as it is on screen is left alone, with its selection and focus.
+  const paint = ({ onlyIfChanged = false } = {}) => {
     const el = host.value;
     if (!el) return;
-    const mine = ++turn;
     const dirty = /** @type {string} */ (markdown.parse(stripFrontmatter(props.source)));
     const frag = DOMPurify.sanitize(dirty, {
       RETURN_DOM_FRAGMENT: true,
       FORBID_TAGS: ['style', 'form', 'video', 'audio', 'source'],
-      FORBID_ATTR: ['style', 'srcset', 'data-route', 'data-jump', 'data-anchor', 'data-ticket'],
+      FORBID_ATTR: [
+        'style',
+        'srcset',
+        'data-route',
+        'data-jump',
+        'data-anchor',
+        'data-ticket',
+        'data-wiki-new',
+        'data-wiki-inert',
+      ],
     });
     rewriteLinks(frag);
     rewriteImages(frag);
     anchorHeadings(frag);
     wrapTables(frag);
+    drawWikiLinks(frag);
     if (props.mentions) markMentions(frag, handles());
+    const html = Array.from(
+      frag.childNodes,
+      (node) => /** @type {Element} */ (node).outerHTML ?? node.textContent,
+    ).join('');
+    if (onlyIfChanged && html === drawn) return;
+    drawn = html;
+    const mine = ++turn;
+    const focused = onlyIfChanged ? focusedIn(el) : null;
     dropCaptions();
     el.replaceChildren(frag);
+    if (focused) focusAgain(el.querySelectorAll(focused.selector)[focused.at]);
     if (props.captions) captionImages(el);
     tables.observe(el);
     renderDiagrams(el, mine);
@@ -313,13 +392,19 @@ export const useMarkdown = (props, host) => {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const a = e.target.closest?.('a');
     if (!a || !host.value.contains(a)) return;
-    if (a.dataset.route) {
+    const { route, jump, wikiNew, wikiInert } = a.dataset;
+    if (route) {
       e.preventDefault();
       follow(a);
-    } else if (a.dataset.jump !== undefined) {
+    } else if (jump !== undefined) {
       e.preventDefault();
-      const name = CSS.escape(a.dataset.jump);
-      host.value.querySelector(`[data-anchor="${name}"], [id="${name}"]`)?.scrollIntoView({ block: 'start' });
+      const name = CSS.escape(jump);
+      const target = host.value.querySelector(`[data-anchor="${name}"], [id="${name}"]`);
+      target?.scrollIntoView({ block: 'start' });
+      focusAgain(target);
+    } else if (wikiNew !== undefined || wikiInert !== undefined) {
+      e.preventDefault();
+      if (wikiNew !== undefined) linkRender.value.create(wikiNew);
     }
   };
 
@@ -343,7 +428,12 @@ export const useMarkdown = (props, host) => {
   const linked = () => (props.pages ? JSON.stringify([props.pages, router.currentRoute.value.path]) : '');
   // The team is compared as one text too.
   const teammates = () => handles().join();
-  watch([() => props.source, () => props.path, () => props.root, linked, teammates], paint);
+  watch([() => props.source, () => props.path, () => props.root, linked, teammates], () => paint());
+  // What the double-bracket links are drawn from, for a text that holds any.
+  watch(
+    () => (props.source.includes('[[') ? linkRender.value?.signature.value : undefined),
+    () => paint({ onlyIfChanged: true }),
+  );
   watch(theme, repaintDiagrams);
   onScopeDispose(() => {
     turn++;
