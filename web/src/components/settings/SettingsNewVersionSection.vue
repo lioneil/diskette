@@ -56,15 +56,15 @@ const { version, newerVersion, command, notesHref, copyCommand } = useSettingsNe
 }
 
 .settings-new-version-section-steps {
-  padding-left: 20px;
+  padding-left: var(--space-5);
   list-style: decimal;
   font-size: var(--fs-ui);
   line-height: 1.5;
 }
 
 .settings-new-version-section-command {
-  margin-top: 6px;
-  padding: 4px 4px 4px 12px;
+  margin-top: var(--space-1-5);
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3);
 }
 
 .settings-new-version-section-code {

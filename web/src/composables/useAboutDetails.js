@@ -1,5 +1,6 @@
 import { computed } from 'vue';
 import { useMeta } from '@/composables/useMeta.js';
+import { useNewVersion } from '@/composables/useNewVersion.js';
 
 /**
  * Provides the versions About shows, and asks the server for them again each time About comes on screen.
@@ -11,10 +12,11 @@ import { useMeta } from '@/composables/useMeta.js';
  */
 export const useAboutDetails = () => {
   const { meta, loadMeta } = useMeta();
+  const { version } = useNewVersion();
   // A board left open for days learns of a newer release here. A failed fetch keeps what was loaded before.
   loadMeta(true).catch(() => {});
   return {
-    version: computed(() => meta.value?.version ?? ''),
+    version,
     newerVersion: computed(() => meta.value?.newer_version ?? ''),
   };
 };
