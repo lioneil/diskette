@@ -11,6 +11,7 @@ import WikiPageMenu from '@/components/wiki/WikiPageMenu.vue';
 import WikiPagesButton from '@/components/wiki/WikiPagesButton.vue';
 import WikiPagesSheet from '@/components/wiki/WikiPagesSheet.vue';
 import WikiRail from '@/components/wiki/WikiRail.vue';
+import WikiRenameModal from '@/components/wiki/WikiRenameModal.vue';
 import { useTicketRoute } from '@/composables/useTicketRoute.js';
 import { useWikiDrawerFocus } from '@/composables/useWikiDrawerFocus.js';
 import { useWikiMainWindow } from '@/composables/useWikiMainWindow.js';
@@ -43,6 +44,7 @@ useWikiShortcuts();
   </Flex>
 
   <WikiPageMenu />
+  <WikiRenameModal />
   <WikiPagesSheet v-if="isPhone && hasPages" @pick="page?.focusHeading()" />
 
   <Teleport defer to="#overlays">

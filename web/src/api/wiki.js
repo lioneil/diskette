@@ -44,6 +44,24 @@ export const getPage = (path) => json(pageUrl(path));
 export const writePage = (path, content, hash = '') => send('PUT', pageUrl(path), { content, ['expected_hash']: hash });
 
 /**
+ * Renames or moves a page, and rewrites the links to it.
+ *
+ * @param {string} from - The page's path, with / separators.
+ * @param {string} to - The new path.
+ * @returns {Promise<{
+ *   from: string,
+ *   page: WikiPage & { hash: string, content: string },
+ *   links: number,
+ *   updated: string[],
+ *   failed: { path: string, error: string }[],
+ *   retargeted: { path: string, link: string, opens: string }[],
+ * }>} The old path, the page as it is now, the number of links rewritten, the files that were rewritten, those that
+ *   could not be, and the links that now open another page or a ticket.
+ * @throws {import('@/api/client.js').ApiError} When the server cannot be reached or refuses the rename.
+ */
+export const renamePage = (from, to) => send('POST', '/api/v1/wiki/rename', { from, to });
+
+/**
  * Removes a page's file.
  *
  * @param {string} path - The page's path, with / separators.

@@ -12,6 +12,8 @@ import { useWikiEdit } from '@/composables/useWikiEdit.js';
 import { useWikiEditing } from '@/composables/useWikiEditing.js';
 import { useWikiPage } from '@/composables/useWikiPage.js';
 import { useWikiPageFocus } from '@/composables/useWikiPageFocus.js';
+import { useWikiPages } from '@/composables/useWikiPages.js';
+import { useWikiRename } from '@/composables/useWikiRename.js';
 import { useWikiScroll } from '@/composables/useWikiScroll.js';
 import { useWikiTitle } from '@/composables/useWikiTitle.js';
 
@@ -22,9 +24,11 @@ import { useWikiTitle } from '@/composables/useWikiTitle.js';
  */
 
 // A retry is an action on the page, so the page it brings takes the focus.
-const { view, page, isWorking, retry, backHome, createPage } = useWikiPage(() => focusHeading());
-// The editor covers the page and keeps the focus, so a page that loads under it takes none.
-const { focusHeading, focusTicketLink } = useWikiPageFocus(page, view, () => edit.isEditing.value);
+const { view, movedTo, page, isWorking, retry, backHome, createPage } = useWikiPage(() => focusHeading());
+const { routeFor } = useWikiPages();
+const { isOpen: isRenaming } = useWikiRename();
+// The editor or the Rename page dialog covers the page and keeps the focus, so a page that loads under it takes none.
+const { focusHeading, focusTicketLink } = useWikiPageFocus(page, view, () => edit.isEditing.value || isRenaming.value);
 /** @type {import('vue').Ref<{ $el: HTMLElement } | null>} */
 const scrollerBlock = useTemplateRef('scroller');
 const scroller = useComponentElement(scrollerBlock);
@@ -37,7 +41,7 @@ useWikiScroll(
   scroller,
   column,
   () => page.value?.path ?? '',
-  () => view.value === 'deleted' && !edit.isEditing.value,
+  () => (view.value === 'deleted' || view.value === 'moved') && !edit.isEditing.value,
 );
 useWikiTitle(page);
 
@@ -51,6 +55,8 @@ defineExpose({ focusHeading: edit.focusPage, focusTicketLink: edit.focusLink });
       <WikiPageMessage
         v-if="view !== 'page' && !edit.isEditing.value"
         :is-working="isWorking"
+        :moved-route="movedTo ? routeFor(movedTo) : ''"
+        :moved-to="movedTo"
         :view="view"
         @create="createPage"
         @home="backHome"

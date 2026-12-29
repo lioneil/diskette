@@ -7,6 +7,7 @@
  * @property {string} code - The code of the ticket or sprint, empty for a wiki page.
  * @property {string} hash - The hash of the file after the change.
  * @property {string} [page] - The path of the wiki page, which only a wiki page's event has.
+ * @property {string} [to] - The new path of a removed wiki page that the server renamed.
  */
 
 /**
