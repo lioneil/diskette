@@ -311,6 +311,25 @@ func (s *Server) removePage(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+// renameRequest is the body of a page rename: the page's path and its new one.
+type renameRequest struct {
+	From string `json:"from"`
+	To   string `json:"to"`
+}
+
+// renamePage renames or moves a wiki page and rewrites the links to it, as diskette wiki rename does. A conflict is a
+// name that another page has, so no file is answered with it.
+func (s *Server) renamePage(w http.ResponseWriter, r *http.Request) {
+	var in renameRequest
+	if !decodeBody(w, r, &in) {
+		return
+	}
+	s.write(w, "", func() (int, any, error) {
+		out, err := s.svc.RenamePage(in.From, in.To)
+		return http.StatusOK, out, err
+	})
+}
+
 type sprintRequest struct {
 	Name  string `json:"name"`
 	Goal  string `json:"goal"`

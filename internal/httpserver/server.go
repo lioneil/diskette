@@ -102,6 +102,7 @@ func New(svc *domain.Service, assets fs.FS) *Server {
 	s.mux.HandleFunc("GET /api/v1/wiki/pages/{path...}", s.wikiPage)
 	s.mux.HandleFunc("PUT /api/v1/wiki/pages/{path...}", s.writePage)
 	s.mux.HandleFunc("DELETE /api/v1/wiki/pages/{path...}", s.removePage)
+	s.mux.HandleFunc("POST /api/v1/wiki/rename", s.renamePage)
 	s.mux.HandleFunc("PATCH /api/v1/settings", s.settings)
 	s.mux.HandleFunc("GET /api/v1/events", s.events)
 	s.mux.HandleFunc("/api/", s.noRoute)

@@ -33,6 +33,14 @@ To check what a link opens, run `diskette wiki resolve`, with `--from` for the p
 diskette wiki resolve "Components#Props" --from coding/home
 ```
 
+## Renaming a page
+
+Renaming a page rewrites the links to it. Relative Markdown links follow every rename and move. A double-bracket link changes only when the file's name changes, and diskette lists any link that then opens another page. Rename in diskette: a rename made with Git or a file manager rewrites nothing.
+
+```
+diskette wiki rename work/onboarding team/onboarding
+```
+
 ## Tables
 
 A `|` ends a table cell, so in a table the pipe of a link is written `\|`. Without the backslash the link is split over two cells and stays plain text.

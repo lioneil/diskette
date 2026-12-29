@@ -18,13 +18,13 @@ import (
 func (a *app) wikiCmd() *cobra.Command {
 	wiki := &cobra.Command{
 		Use:     "wiki",
-		Short:   "Read, write, delete and resolve links in the wiki pages under docs/wiki",
+		Short:   "Read, write, rename, delete and resolve links in the wiki pages under docs/wiki",
 		Example: examples("diskette wiki list", "diskette wiki show coding/home"),
 		Long:    "The pages are the Markdown files under docs/wiki. PAGE is a file's path under that folder with / and without .md, such as coding/home. Files and folders whose names start with a dot are not pages. The names home, sidebar and footer at the top of docs/wiki are reserved for the wiki's home page, sidebar and footer.",
-		Args:    args(0, "wiki list|show|write|delete|resolve"),
+		Args:    args(0, "wiki list|show|write|rename|delete|resolve"),
 		RunE:    func(c *cobra.Command, _ []string) error { return c.Help() },
 	}
-	wiki.AddCommand(a.wikiListCmd(), a.wikiShowCmd(), a.wikiWriteCmd(), a.wikiDeleteCmd(), a.wikiResolveCmd())
+	wiki.AddCommand(a.wikiListCmd(), a.wikiShowCmd(), a.wikiWriteCmd(), a.wikiRenameCmd(), a.wikiDeleteCmd(), a.wikiResolveCmd())
 	return wiki
 }
 
@@ -169,6 +169,41 @@ func (a *app) wikiWriteCmd() *cobra.Command {
 	c.Flags().StringVar(&expectedHash, "expected-hash", "", "replace the page that has this hash")
 	completeFlag(c, "file", completeFile)
 	return c
+}
+
+func (a *app) wikiRenameCmd() *cobra.Command {
+	return &cobra.Command{
+		Use:     "rename FROM TO",
+		Short:   "Rename or move a wiki page and rewrite the links to it",
+		Example: examples("diskette wiki rename work/onboarding team/onboarding", "diskette wiki rename work/onboarding work/welcome --json"),
+		Long:    "FROM and TO are page paths under docs/wiki without .md. Relative links to the page are rewritten, and double-bracket links when the file's name changes. Git sees the move once you stage it.",
+		Args:    args(2, "wiki rename FROM TO"),
+
+		ValidArgsFunction: positional(completePage),
+		RunE: func(_ *cobra.Command, argv []string) error {
+			return a.with(func(s *domain.Service) error {
+				out, err := s.RenamePage(argv[0], argv[1])
+				if err != nil {
+					return err
+				}
+				if a.json {
+					return a.printJSON(out)
+				}
+				p := paintFor(a.stdout)
+				a.info("renamed " + p.paint(bold, out.From) + " to " + p.paint(bold, out.Page.Path))
+				for _, file := range out.Updated {
+					a.info("updated " + file)
+				}
+				for _, f := range out.Failed {
+					a.warn("could not update " + f.Path + ": " + f.Error)
+				}
+				for _, r := range out.Retargeted {
+					a.warn(r.Link + " in " + r.Path + " now opens " + r.Opens)
+				}
+				return nil
+			})
+		},
+	}
 }
 
 func (a *app) wikiDeleteCmd() *cobra.Command {

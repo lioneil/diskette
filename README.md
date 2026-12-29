@@ -500,7 +500,7 @@ See [Ticket files](https://github.com/lioneil/diskette/wiki/Ticket-files) in the
 | `link` | Record that a ticket blocks, relates to or duplicates another |
 | `unlink` | Remove a link between two tickets |
 | `doc` | Add a document such as a spec or plan to a ticket's folder |
-| `wiki` | Read, write, delete and resolve links in the wiki pages under `docs/wiki` |
+| `wiki` | Read, write, rename, delete and resolve links in the wiki pages under `docs/wiki` |
 | `delete` | Archive a ticket, or remove its folder and history with `--hard` |
 | `renumber` | Give a ticket the next code |
 | `sprint` | Plan, start and complete sprints |
