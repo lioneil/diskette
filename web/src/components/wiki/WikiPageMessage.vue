@@ -6,8 +6,12 @@ import SkeletonLines from '@/components/feedback/SkeletonLines.vue';
 import IllustrationNotFound from '@/components/illustrations/IllustrationNotFound.vue';
 import IllustrationServerError from '@/components/illustrations/IllustrationServerError.vue';
 import IllustrationWiki from '@/components/illustrations/IllustrationWiki.vue';
+import { useMeta } from '@/composables/useMeta.js';
 
-/** What the wiki shows in place of a page: that it is loading, that it failed to load, or why there is none. */
+/**
+ * What the wiki shows in place of a page: that it is loading, that it failed to load, or why there is none. A viewer who
+ * can write is offered to create a missing page or home page.
+ */
 const props = defineProps({
   /** Why there is no page on screen. */
   view: {
@@ -21,14 +25,18 @@ const props = defineProps({
 });
 
 /**
- * `retry` is sent when Retry is pressed, and `home` when the button back to the wiki home is.
+ * `retry` is sent when Retry is pressed, `home` when the button back to the wiki home is, and `create` when a button
+ * that creates the page is.
  *
  * @type {{
  *   (e: 'retry'): void,
  *   (e: 'home'): void,
+ *   (e: 'create'): void,
  * }}
  */
-const emit = defineEmits(['retry', 'home']);
+const emit = defineEmits(['retry', 'home', 'create']);
+
+const { canWrite } = useMeta();
 </script>
 
 <template>
@@ -59,11 +67,17 @@ const emit = defineEmits(['retry', 'home']);
     <template #art>
       <IllustrationWiki class="wiki-page-message-art" />
     </template>
+    <template v-if="canWrite" #actions>
+      <Button color="primary" size="small" variant="solid" @click="emit('create')">Create home page</Button>
+    </template>
   </EmptyState>
 
   <EmptyState v-else-if="props.view === 'no-pages'" text="Add Markdown files to docs/wiki." title="No wiki pages yet">
     <template #art>
       <IllustrationWiki class="wiki-page-message-art" />
+    </template>
+    <template v-if="canWrite" #actions>
+      <Button color="primary" size="small" variant="solid" @click="emit('create')">Create home page</Button>
     </template>
   </EmptyState>
 
@@ -72,6 +86,15 @@ const emit = defineEmits(['retry', 'home']);
       <IllustrationNotFound class="wiki-page-message-art" />
     </template>
     <template #actions>
+      <Button
+        v-if="canWrite && props.view === 'missing'"
+        color="primary"
+        size="small"
+        variant="solid"
+        @click="emit('create')"
+      >
+        Create this page
+      </Button>
       <Button size="small" variant="solid" @click="emit('home')">Back to the wiki home</Button>
     </template>
   </EmptyState>

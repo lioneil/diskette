@@ -176,7 +176,7 @@ export const useWikiEdit = ({ scroller, focusHeading, focusTicketLink }) => {
     }
   };
 
-  register({ open, leave });
+  register({ open, leave, focusPage });
 
   // Sends the edit and closes once it is saved. A refusal returns the cursor to the text: the button that was pressed
   // may be off or gone by then, and a letter typed with the focus on the page or on a button runs a shortcut.

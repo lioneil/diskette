@@ -4,6 +4,7 @@ import { useRetryButton } from '@/composables/useRetryButton.js';
 import { useWikiAddress } from '@/composables/useWikiAddress.js';
 import { useWikiFile } from '@/composables/useWikiFile.js';
 import { useWikiPages } from '@/composables/useWikiPages.js';
+import { useWikiWrites } from '@/composables/useWikiWrites.js';
 
 /**
  * The page the address opens, what there is to show for it, and the ways out of a failed or missing one.
@@ -17,14 +18,17 @@ import { useWikiPages } from '@/composables/useWikiPages.js';
  *   isWorking: import('vue').Ref<boolean>,
  *   retry: () => void,
  *   backHome: () => void,
+ *   createPage: () => Promise<boolean>,
  * }} What to show, the page on screen (null unless the view is `page`), whether Retry is working, the function that
- *   loads whichever failed again, and the function that goes to the wiki home.
+ *   loads whichever failed again, the function that goes to the wiki home, and the function that creates the page the
+ *   view is missing: the one the address names, or else the home page.
  */
 export const useWikiPage = (onRetry) => {
   const route = useRoute();
   const router = useRouter();
   const { current } = useWikiAddress();
   const { state: list, load } = useWikiPages();
+  const { create } = useWikiWrites();
   // The path of the file that is followed. A deleted page leaves the list, so its address no longer resolves, and the
   // path is kept until the address changes or resolves to another page.
   const followed = ref('');
@@ -63,5 +67,8 @@ export const useWikiPage = (onRetry) => {
     router.push('/wiki');
   };
 
-  return { view, page, isWorking, retry, backHome };
+  const createPage = () =>
+    create(view.value === 'missing' ? [route.params.path].flat().filter(Boolean).join('/') : 'home');
+
+  return { view, page, isWorking, retry, backHome, createPage };
 };

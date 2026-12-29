@@ -62,7 +62,10 @@ const GROUPS = [
   {
     scope: 'wiki',
     title: 'On a wiki page',
-    rows: [{ keys: ['E'], label: 'Edit the page', key: 'e', action: 'edit', write: true }],
+    rows: [
+      { keys: ['E'], label: 'Edit the page', key: 'e', action: 'edit', write: true },
+      { keys: ['N'], label: 'New page', key: 'n', action: 'newPage', write: true },
+    ],
   },
   {
     scope: 'selection',

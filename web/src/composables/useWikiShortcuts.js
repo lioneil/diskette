@@ -5,6 +5,7 @@ import { useShortcutTable } from '@/composables/useShortcutTable.js';
 import { useTicketRoute } from '@/composables/useTicketRoute.js';
 import { useWikiAddress } from '@/composables/useWikiAddress.js';
 import { useWikiEditing } from '@/composables/useWikiEditing.js';
+import { useWikiNewPage } from '@/composables/useWikiNewPage.js';
 import { useWikiPagesSheetState } from '@/composables/useWikiPagesSheetState.js';
 
 /**
@@ -20,12 +21,16 @@ export const useWikiShortcuts = () => {
   const { current } = useWikiAddress();
   const { findRow, isTyping } = useShortcutTable();
   const { edit } = useWikiEditing();
+  const { open: newPage } = useWikiNewPage();
 
   // Each returns false when it cannot run, so the key is left alone.
   const actions = {
     edit: () => {
       if (!current.value) return false;
       edit(current.value);
+    },
+    newPage: () => {
+      newPage();
     },
   };
 

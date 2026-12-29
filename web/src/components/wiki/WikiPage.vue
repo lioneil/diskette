@@ -22,8 +22,9 @@ import { useWikiTitle } from '@/composables/useWikiTitle.js';
  */
 
 // A retry is an action on the page, so the page it brings takes the focus.
-const { view, page, isWorking, retry, backHome } = useWikiPage(() => focusHeading());
-const { focusHeading, focusTicketLink } = useWikiPageFocus(page, view);
+const { view, page, isWorking, retry, backHome, createPage } = useWikiPage(() => focusHeading());
+// The editor covers the page and keeps the focus, so a page that loads under it takes none.
+const { focusHeading, focusTicketLink } = useWikiPageFocus(page, view, () => edit.isEditing.value);
 /** @type {import('vue').Ref<{ $el: HTMLElement } | null>} */
 const scrollerBlock = useTemplateRef('scroller');
 const scroller = useComponentElement(scrollerBlock);
@@ -51,6 +52,7 @@ defineExpose({ focusHeading: edit.focusPage, focusTicketLink: edit.focusLink });
         v-if="view !== 'page' && !edit.isEditing.value"
         :is-working="isWorking"
         :view="view"
+        @create="createPage"
         @home="backHome"
         @retry="retry"
       />

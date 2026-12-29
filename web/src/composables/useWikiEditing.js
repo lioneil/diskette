@@ -21,11 +21,17 @@ const edit = async (path) => {
  */
 const leave = async () => registered?.leave() ?? true;
 
+/** Puts the focus on the open page: in the text while it is edited, and on its heading otherwise. */
+const focusPage = () => registered?.focusPage();
+
 /**
  * Takes the functions that run an edit, until the caller's scope ends.
  *
- * @param {{ open: (path: string) => Promise<void>, leave: () => Promise<boolean> }} editor - What `edit` and `leave`
- *   call.
+ * @param {{
+ *   open: (path: string) => Promise<void>,
+ *   leave: () => Promise<boolean>,
+ *   focusPage: () => void,
+ * }} editor - What `edit`, `leave` and `focusPage` call.
  */
 const register = (editor) => {
   registered = editor;
@@ -41,9 +47,14 @@ const register = (editor) => {
  *   target: import('vue').Ref<string>,
  *   edit: (path: string) => Promise<void>,
  *   leave: () => Promise<boolean>,
- *   register: (editor: { open: (path: string) => Promise<void>, leave: () => Promise<boolean> }) => void,
+ *   focusPage: () => void,
+ *   register: (editor: {
+ *     open: (path: string) => Promise<void>,
+ *     leave: () => Promise<boolean>,
+ *     focusPage: () => void,
+ *   }) => void,
  * }} The path of the page being edited (empty while none is), the function that opens the editor on a page, the
- *   function that closes the open edit and resolves false when the user keeps it, and the function through which the
- *   component holding the editor takes both calls.
+ *   function that closes the open edit and resolves false when the user keeps it, the function that focuses the open
+ *   page, and the function through which the component holding the editor takes these calls.
  */
-export const useWikiEditing = () => ({ target, edit, leave, register });
+export const useWikiEditing = () => ({ target, edit, leave, focusPage, register });

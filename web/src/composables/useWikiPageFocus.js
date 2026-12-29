@@ -15,6 +15,7 @@ const WITHOUT_PAGE = new Set(['missing', 'deleted', 'no-home', 'no-pages']);
  *
  * @param {import('vue').ComputedRef<{ title: string, content: string } | null>} page - The page on screen.
  * @param {import('vue').ComputedRef<string>} view - What is shown, `page` when the page is on screen.
+ * @param {() => boolean} isCovered - Whether an editor covers the page, which keeps the focus it has.
  * @returns {{
  *   focusHeading: () => void,
  *   focusTicketLink: (code: string) => void,
@@ -22,7 +23,7 @@ const WITHOUT_PAGE = new Set(['missing', 'deleted', 'no-home', 'no-pages']);
  *   screen, and the function that focuses the page's link to a ticket, or the heading when the page has none. The
  *   component's root must carry the template ref `root`.
  */
-export const useWikiPageFocus = (page, view) => {
+export const useWikiPageFocus = (page, view, isCovered) => {
   /** @type {import('vue').Ref<{ $el: HTMLElement } | null>} */
   const root = useTemplateRef('root');
   const route = useRoute();
@@ -56,6 +57,8 @@ export const useWikiPageFocus = (page, view) => {
     const isAnnounced = isOpening;
     isWanted = false;
     isOpening = false;
+    // Asked here, after the draw, so a move that closes the editor still gets its heading focused.
+    if (isCovered()) return;
     const heading = toHeading();
     if (isAnnounced && heading) announce(page.value?.title ?? heading.textContent.trim());
   };

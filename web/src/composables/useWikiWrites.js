@@ -1,8 +1,18 @@
-import { writePage } from '@/api/wiki.js';
+import { nextTick } from 'vue';
+import { useRouter } from 'vue-router';
+import { deletePage, writePage } from '@/api/wiki.js';
+import { useConfirmDialog } from '@/composables/useConfirmDialog.js';
 import { useToast } from '@/composables/useToast.js';
+import { useWikiAddress } from '@/composables/useWikiAddress.js';
+import { useWikiEditing } from '@/composables/useWikiEditing.js';
+import { useWikiPageName } from '@/composables/useWikiPageName.js';
+import { useWikiPages } from '@/composables/useWikiPages.js';
+
+// Whether a page is being created, so a second press does not ask for the same page again.
+let isCreating = false;
 
 /**
- * The changes the board makes to wiki pages, each with its toast.
+ * The changes the board makes to wiki pages, each with its toast. It is called from a component's setup, for the router.
  *
  * @returns {{
  *   save: (path: string, content: string, hash: string) => Promise<{
@@ -10,11 +20,24 @@ import { useToast } from '@/composables/useToast.js';
  *     conflict?: import('@/api/client.js').ApiError,
  *     error?: import('@/api/client.js').ApiError,
  *   }>,
+ *   create: (path: string, options?: { onRefusal?: (message: string) => void, onWritten?: () => void }) =>
+ *     Promise<boolean>,
+ *   remove: (path: string) => Promise<void>,
  * }} The function that writes a page over the version with that hash, or creates it with an empty one. A conflict is
- *   handed back for the writer to choose what happens next, and any other refusal shows as a toast.
+ *   handed back for the writer to choose what happens next, and any other refusal shows as a toast. `create` writes a
+ *   new page with its heading, opens the editor on it and resolves false when nothing was created: `onRefusal` takes
+ *   the server's message, a toast when omitted, and `onWritten` is called once the file exists, before the editor
+ *   opens. `remove` asks, then deletes a page.
  */
 export const useWikiWrites = () => {
   const { toast } = useToast();
+  const router = useRouter();
+  const { current } = useWikiAddress();
+  const { load, routeFor } = useWikiPages();
+  const { target, edit, leave, focusPage } = useWikiEditing();
+  const { headingOf, tidy } = useWikiPageName();
+  const { ask } = useConfirmDialog();
+  const refused = (message) => toast(message, 'warning');
 
   const save = async (path, content, hash) => {
     try {
@@ -23,10 +46,68 @@ export const useWikiWrites = () => {
       return { saved };
     } catch (e) {
       if (e.status === 409) return { conflict: e };
-      toast(e.message, 'warning');
+      refused(e.message);
       return { error: e };
     }
   };
 
-  return { save };
+  /**
+   * Creates a page.
+   *
+   * @param {string} path - The name of the new page.
+   * @param {{ onRefusal?: (message: string) => void, onWritten?: () => void }} [options] - What the caller takes.
+   * @returns {Promise<boolean>} Whether the page was created.
+   */
+  const create = async (path, { onRefusal = refused, onWritten = undefined } = {}) => {
+    if (isCreating) return false;
+    isCreating = true;
+    try {
+      let page;
+      try {
+        page = await writePage(path, `# ${headingOf(tidy(path))}`);
+      } catch (e) {
+        onRefusal(e.message);
+        return false;
+      }
+      onWritten?.();
+      await load();
+      await router.push(routeFor(page.path));
+      await edit(page.path);
+      toast(`Created ${page.path}`);
+      return true;
+    } finally {
+      isCreating = false;
+    }
+  };
+
+  const remove = async (path) => {
+    // A menu that was picked from closes first, so the question hands the focus back to what opened the menu.
+    await nextTick();
+    const wasOpen = current.value === path;
+    // Leaving the deleted page ends whatever is edited over it, the sidebar or the footer included.
+    if ((wasOpen || target.value === path) && !(await leave())) return;
+    const isConfirmed = await ask({
+      title: `Delete ${path}?`,
+      message: `The file docs/wiki/${path}.md is removed. Links to it stop working.`,
+      action: 'Delete',
+      actionColor: 'error',
+    });
+    if (!isConfirmed) {
+      await nextTick();
+      // The editor's button that had the focus is gone when the question about its edit closed it.
+      if (document.activeElement === document.body) focusPage();
+      return;
+    }
+    try {
+      await deletePage(path);
+    } catch (e) {
+      refused(e.message);
+      return;
+    }
+    toast(`Deleted ${path}`);
+    if (wasOpen) await router.push('/wiki');
+    else focusPage();
+  };
+
+  return { save, create, remove };
 };

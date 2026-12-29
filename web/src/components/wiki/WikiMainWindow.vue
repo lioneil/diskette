@@ -5,6 +5,8 @@ import Flex from '@/components/containers/Flex.vue';
 import Scrim from '@/components/containers/Scrim.vue';
 import PageHeader from '@/components/shells/PageHeader.vue';
 import ItemDetail from '@/components/ticket/ItemDetail.vue';
+import WikiNewPageButton from '@/components/wiki/WikiNewPageButton.vue';
+import WikiNewPageModal from '@/components/wiki/WikiNewPageModal.vue';
 import WikiPage from '@/components/wiki/WikiPage.vue';
 import WikiPageMenu from '@/components/wiki/WikiPageMenu.vue';
 import WikiPagesButton from '@/components/wiki/WikiPagesButton.vue';
@@ -33,6 +35,7 @@ useWikiShortcuts();
   <Flex :inert="sheetOpen" class="wiki-main-window" direction="column" gap="none">
     <PageHeader title="Wiki">
       <WikiPagesButton v-if="isPhone && hasPages" class="wiki-main-window-pages" />
+      <WikiNewPageButton class="wiki-main-window-new" />
     </PageHeader>
     <Flex class="wiki-main-window-body" gap="none">
       <WikiRail v-if="!isPhone && hasPages" @escape="page?.focusHeading()" />
@@ -41,6 +44,7 @@ useWikiShortcuts();
   </Flex>
 
   <WikiPageMenu />
+  <WikiNewPageModal />
   <WikiPagesSheet v-if="isPhone && hasPages" @pick="page?.focusHeading()" />
 
   <Teleport defer to="#overlays">
@@ -57,8 +61,13 @@ useWikiShortcuts();
   min-height: 0;
 }
 
-.wiki-main-window-pages {
+.wiki-main-window-pages,
+.wiki-main-window-new {
   margin-left: auto;
+}
+
+.wiki-main-window-pages ~ .wiki-main-window-new {
+  margin-left: 0;
 }
 
 .wiki-main-window-body {
