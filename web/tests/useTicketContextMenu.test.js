@@ -19,7 +19,7 @@ const api = vi.hoisted(() => ({
 vi.mock('@/api/tickets.js', () => api);
 const ask = vi.hoisted(() => vi.fn(async () => true));
 vi.mock('@/composables/useConfirmDialog.js', () => ({ useConfirmDialog: () => ({ ask }) }));
-const clipboard = vi.hoisted(() => ({ copyTicketLink: vi.fn(), copyPath: vi.fn() }));
+const clipboard = vi.hoisted(() => ({ copy: vi.fn(), copyTicketLink: vi.fn(), copyPath: vi.fn() }));
 vi.mock('@/composables/useClipboard.js', () => ({ useClipboard: () => clipboard }));
 
 const columns = [
@@ -90,6 +90,7 @@ describe('the ticket menu items', () => {
       'priority',
       'assignee',
       'separator',
+      'copy-code',
       'copy-link',
       'copy-path',
       'separator',
@@ -105,8 +106,9 @@ describe('the ticket menu items', () => {
       'IconArrowUpDown.vue',
       'IconSignal.vue',
       'IconUser.vue',
-      'IconLink.vue',
       'IconCopy.vue',
+      'IconLink.vue',
+      'IconFileText.vue',
       'IconArchive.vue',
       'IconTrash2.vue',
     ]);
@@ -118,6 +120,7 @@ describe('the ticket menu items', () => {
       'Move to the bottom of its lane',
       'Priority',
       'Assign to',
+      'Copy code',
       'Copy link',
       'Copy file path',
       'Archive',
@@ -159,7 +162,7 @@ describe('the ticket menu items', () => {
 
   it('lists only Open and the copies for a viewer', async () => {
     const { menu } = await load({ canWrite: false });
-    expect(keys(menu.items('ABC-0002'))).toEqual(['open', 'separator', 'copy-link', 'copy-path']);
+    expect(keys(menu.items('ABC-0002'))).toEqual(['open', 'separator', 'copy-code', 'copy-link', 'copy-path']);
   });
 
   it('gives no items for a code the board lacks', async () => {
@@ -326,7 +329,9 @@ describe('picking an item', () => {
     await vi.waitFor(async () => expect(await toasts()).toContain('ABC-0002 unassigned'));
   });
 
-  it('copies the link and the file path', async () => {
+  it('copies the code, the link and the file path', async () => {
+    await pick('copy-code');
+    expect(clipboard.copy).toHaveBeenCalledWith('ABC-0002', 'Copied ABC-0002');
     await pick('copy-link');
     expect(clipboard.copyTicketLink).toHaveBeenCalledWith('ABC-0002');
     await pick('copy-path');
