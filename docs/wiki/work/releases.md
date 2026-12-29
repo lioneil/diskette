@@ -56,7 +56,7 @@ No job of a release runs on a Mac. GitHub is often short of Mac runners, and a r
 
 ## How users hear about it
 
-An installed diskette reads the latest release's `checksums.txt` after a command in a terminal and from a running board, at most once every 24 hours for the whole machine. It then names the newer version in `diskette --version`, at `diskette serve` startup and in the About modal. The board also shows a blue dot on the user menu's button and a New version row in the user menu and in Settings, which opens the update command. A user therefore hears about a release within about a day while a board is running, or else within a day of their next command in a terminal. GitHub's latest release skips pre-releases, so a candidate is announced to nobody, and a user running one hears about the final release. The check is in `internal/cli/releasecheck.go`.
+An installed diskette reads the latest release's `checksums.txt` after a command in a terminal and from a running board, at most once every 24 hours for the whole machine. It then names the newer version in `diskette --version`, at `diskette serve` startup and in the About modal. The board also shows a dot on the user menu's button and a New version row in the user menu and in Settings, which shows the update command. A user therefore hears about a release within about a day while a board is running, or else within a day of their next command in a terminal. GitHub's latest release skips pre-releases, so a candidate is announced to nobody, and a user running one hears about the final release. The check is in `internal/cli/releasecheck.go`.
 
 ## Pre-releases
 

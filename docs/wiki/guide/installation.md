@@ -136,7 +136,7 @@ diskette up
 
 ## The release check
 
-A released version asks GitHub for a newer release when you run a command in a terminal and while a board is running, at most once every 24 hours for the whole machine. A command does not wait for the answer. When a newer release exists, `diskette --version`, `diskette serve` and the board's About window say so. The board also shows a blue dot on the user menu and a New version row in the menu and in Settings, which opens the update command.
+A released version asks GitHub for a newer release when you run a command in a terminal and while a board is running, at most once every 24 hours for the whole machine. A command does not wait for the answer. When a newer release exists, `diskette --version`, `diskette serve` and the board's About window say so. The board also shows a dot on the user menu and a New version row in the menu and in Settings, which shows the update command.
 
 The check is off in a source build and when the `CI` variable is set. To turn it off yourself on Linux or macOS, add this to your shell profile:
 
