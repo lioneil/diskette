@@ -150,6 +150,8 @@ func (s *Service) createPage(name string, data []byte) (api.WikiContent, error) 
 	if _, err := store.Write(file, data, ""); err != nil {
 		return none, nameError(err)
 	}
+	// Where a page of this name went before says nothing about this one.
+	s.moved.Delete(page)
 	return s.readPage(page)
 }
 

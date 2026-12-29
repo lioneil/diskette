@@ -50,6 +50,21 @@ func (s *Service) MovedTo(page string) (string, bool) {
 	return to.(string), true
 }
 
+// MovesSoFar returns a function that forgets the renames recorded by now. A listing of the pages made after this call
+// shows each of them, so once it has been compared with the one before, they have nothing left to tell.
+func (s *Service) MovesSoFar() func() {
+	moves := map[any]any{}
+	s.moved.Range(func(from, to any) bool {
+		moves[from] = to
+		return true
+	})
+	return func() {
+		for from, to := range moves {
+			s.moved.CompareAndDelete(from, to)
+		}
+	}
+}
+
 func (s *Service) renamePage(from, to string) (api.WikiRename, error) {
 	var none api.WikiRename
 	refused := func(message string) (api.WikiRename, error) { return none, fail.New(fail.Validation, message, "") }
@@ -117,17 +132,20 @@ func (s *Service) renamePage(from, to string) (api.WikiRename, error) {
 	}
 
 	out := api.WikiRename{From: from, Updated: []string{}, Failed: []api.LinkFailure{}, Retargeted: []api.Retarget{}}
-	rewrites, err := s.planRename(from, to, paths, &out)
+	rewrites, err := s.planRename(from, to, paths, oldInfo, &out)
 	if err != nil {
 		return none, err
 	}
-	if err := movePage(root, old, file, recased(from, to)); err != nil {
+	// Planning reads every file, so another program may have made a file of the new name since it was checked.
+	if err := movePage(root, old, file, recased(from, to)); errors.Is(err, fs.ErrExist) {
+		return none, exists
+	} else if err != nil {
 		return none, err
 	}
-	s.moved.Store(from, to)
+	s.recordMove(from, to)
 	for _, r := range rewrites {
 		if _, err := store.Write(r.path, []byte(r.text), r.hash); err != nil {
-			out.Failed = append(out.Failed, api.LinkFailure{Path: s.rel(r.path), Error: err.Error()})
+			out.Failed = append(out.Failed, api.LinkFailure{Path: s.rel(r.path), Error: reason(err)})
 			continue
 		}
 		out.Updated = append(out.Updated, s.rel(r.path))
@@ -138,11 +156,37 @@ func (s *Service) renamePage(from, to string) (api.WikiRename, error) {
 	return out, err
 }
 
-// planRename makes the new text of every file whose links change when the page from becomes to, writing nothing. A path
-// is the one the file has after the move. It adds to out the files it cannot rewrite and the links that open something
-// else afterwards.
-func (s *Service) planRename(from, to string, paths []string, out *api.WikiRename) ([]linkRewrite, error) {
-	files, err := s.linkFiles()
+// recordMove keeps where the page from went until it is announced. An earlier rename to from now ends at to, and one
+// from the name to no longer says where the page of that name is.
+func (s *Service) recordMove(from, to string) {
+	s.moved.Range(func(old, at any) bool {
+		if at == from {
+			s.moved.Store(old, to)
+		}
+		return true
+	})
+	s.moved.Delete(to)
+	s.moved.Store(from, to)
+}
+
+// reason is err in plain words, without the path of the file, which is listed beside it.
+func reason(err error) string {
+	var path *fs.PathError
+	var link *os.LinkError
+	switch {
+	case errors.As(err, &path):
+		return path.Err.Error()
+	case errors.As(err, &link):
+		return link.Err.Error()
+	}
+	return err.Error()
+}
+
+// planRename makes the new text of every file whose links change when the page from, whose file is old, becomes to,
+// writing nothing. A path is the one the file has after the move. It adds to out the files it cannot rewrite, the
+// folders it cannot read and the links that open something else afterwards.
+func (s *Service) planRename(from, to string, paths []string, old fs.FileInfo, out *api.WikiRename) ([]linkRewrite, error) {
+	files, err := s.linkFiles(old, out)
 	if err != nil {
 		return nil, err
 	}
@@ -166,12 +210,16 @@ func (s *Service) planRename(from, to string, paths []string, out *api.WikiRenam
 		if page == from {
 			at, page = newFile, to
 		}
-		failed := func(reason string) {
-			out.Failed = append(out.Failed, api.LinkFailure{Path: s.rel(at), Error: reason})
+		failed := func(why string) {
+			out.Failed = append(out.Failed, api.LinkFailure{Path: s.rel(at), Error: why})
+		}
+		// Reading a pipe would block while the project is locked.
+		if info, err := os.Stat(f.path); err == nil && !info.Mode().IsRegular() {
+			continue
 		}
 		data, err := os.ReadFile(f.path)
 		if err != nil {
-			failed(err.Error())
+			failed(reason(err))
 			continue
 		}
 		moved, _ := mdlink.Rewrite(string(data), filepath.Dir(f.path), filepath.Dir(at), moves.Map)
@@ -208,9 +256,56 @@ func (s *Service) planRename(from, to string, paths []string, out *api.WikiRenam
 }
 
 // linkFiles lists the Markdown files under the tickets folder and the pages of the wiki, each once, also when one of
-// the two folders reaches the other through a symlink.
-func (s *Service) linkFiles() ([]linkFile, error) {
-	tickets, err := mdlink.Files(s.cfg.TicketsDir())
+// the two folders reaches the other through a symlink. It adds to out each folder of the two that it cannot read, and
+// each symlink under the tickets folder that reaches the page being renamed, whose file is renamed.
+func (s *Service) linkFiles(renamed fs.FileInfo, out *api.WikiRename) ([]linkFile, error) {
+	listed := map[string]bool{}
+	failed := func(name, why string) {
+		if path := s.rel(name); !listed[path] {
+			listed[path] = true
+			out.Failed = append(out.Failed, api.LinkFailure{Path: path, Error: why})
+		}
+	}
+	// walk calls each for what is under root, whose folders are listed as folders of shown.
+	walk := func(root, shown string, each func(name string, d fs.DirEntry) error) error {
+		return filepath.WalkDir(root, func(name string, d fs.DirEntry, err error) error {
+			switch {
+			case errors.Is(err, fs.ErrNotExist):
+				return nil
+			case err != nil:
+				failed(shown+strings.TrimPrefix(name, root), reason(err))
+				return nil
+			}
+			return each(name, d)
+		})
+	}
+	var tickets []string
+	err := walk(s.cfg.TicketsDir(), s.cfg.TicketsDir(), func(name string, d fs.DirEntry) error {
+		if d.Type()&fs.ModeSymlink != 0 {
+			if info, err := os.Stat(name); err == nil && os.SameFile(info, renamed) {
+				failed(name, "is a symlink to the renamed page")
+				return nil
+			}
+		}
+		if !d.IsDir() && strings.HasSuffix(name, ".md") {
+			tickets = append(tickets, name)
+		}
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	// The walk that lists the pages passes over a folder it cannot read without saying so.
+	wiki, err := s.wikiRoot()
+	if err != nil {
+		return nil, err
+	}
+	err = walk(wiki, s.cfg.WikiDir(), func(name string, d fs.DirEntry) error {
+		if d.IsDir() && name != wiki && strings.HasPrefix(d.Name(), ".") {
+			return filepath.SkipDir
+		}
+		return nil
+	})
 	if err != nil {
 		return nil, err
 	}
@@ -218,7 +313,7 @@ func (s *Service) linkFiles() ([]linkFile, error) {
 	if err != nil {
 		return nil, err
 	}
-	var out []linkFile
+	var files []linkFile
 	seen := map[string]int{}
 	add := func(f linkFile) {
 		key := f.path
@@ -228,10 +323,10 @@ func (s *Service) linkFiles() ([]linkFile, error) {
 		i, ok := seen[key]
 		switch {
 		case !ok:
-			seen[key] = len(out)
-			out = append(out, f)
+			seen[key] = len(files)
+			files = append(files, f)
 		case f.page != "":
-			out[i] = f
+			files[i] = f
 		}
 	}
 	for _, file := range tickets {
@@ -240,7 +335,7 @@ func (s *Service) linkFiles() ([]linkFile, error) {
 	for _, page := range pages {
 		add(linkFile{path: filepath.Join(s.cfg.WikiDir(), filepath.FromSlash(page)+".md"), page: page})
 	}
-	return out, nil
+	return files, nil
 }
 
 // isOneOf reports whether the file the symlink link reaches is one of files that is no symlink.
@@ -300,12 +395,13 @@ func movePage(root, old, file string, recased bool) error {
 	}
 	removeEmptied(root, filepath.Dir(old))
 	if err := moveInto(root, tmp.Name(), file); err != nil {
-		return errors.Join(err, os.MkdirAll(filepath.Dir(old), 0o755), store.Rename(tmp.Name(), old))
+		return errors.Join(err, os.MkdirAll(filepath.Dir(old), 0o755), store.Move(tmp.Name(), old))
 	}
 	return nil
 }
 
-// moveInto moves from to file, making the folders file needs under root and removing them again when the move fails.
+// moveInto moves from to file, making the folders file needs under root and removing them again when the move fails. A
+// file that has the name already is kept, and the error is fs.ErrExist.
 func moveInto(root, from, file string) error {
 	var missing []string
 	for dir := filepath.Dir(file); dir != root; dir = filepath.Dir(dir) {
@@ -316,7 +412,7 @@ func moveInto(root, from, file string) error {
 	}
 	err := os.MkdirAll(filepath.Dir(file), 0o755)
 	if err == nil {
-		err = store.Rename(from, file)
+		err = store.Move(from, file)
 	}
 	if err != nil {
 		for _, dir := range missing {

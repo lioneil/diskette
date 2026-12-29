@@ -1,6 +1,8 @@
 package domain
 
 import (
+	"errors"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -217,6 +219,56 @@ func TestRenamePageRewritesLinks(t *testing.T) {
 		if len(out.Failed) != 1 || out.Failed[0].Path != "docs/wiki/guide/setup.md" || read("docs/wiki/guide/setup.md") != "[x](../team/welcome.md)\n" {
 			t.Errorf("failed: %+v", out.Failed)
 		}
+	}
+}
+
+// A file another program made at the new path after it was checked.
+func TestMovePageKeepsAFileThatHasTheName(t *testing.T) {
+	for _, recased := range []bool{false, true} {
+		s := setup(t)
+		writeFile(t, s, "docs/wiki/work/a.md", "moving\n")
+		writeFile(t, s, "docs/wiki/team/b.md", "made meanwhile\n")
+		root := s.cfg.WikiDir()
+		err := movePage(root, filepath.Join(root, "work", "a.md"), filepath.Join(root, "team", "b.md"), recased)
+		if !errors.Is(err, fs.ErrExist) {
+			t.Errorf("recased %v: %v", recased, err)
+		}
+		for rel, want := range map[string]string{"docs/wiki/work/a.md": "moving\n", "docs/wiki/team/b.md": "made meanwhile\n"} {
+			if data, err := os.ReadFile(s.abs(rel)); err != nil || string(data) != want {
+				t.Errorf("recased %v: %s: %q %v", recased, rel, data, err)
+			}
+		}
+		if entries, err := os.ReadDir(root); err != nil || len(entries) != 2 {
+			t.Errorf("recased %v: left in the wiki: %v %v", recased, entries, err)
+		}
+	}
+}
+
+func TestRenamePageListsFoldersItCannotRead(t *testing.T) {
+	if os.Geteuid() == 0 || runtime.GOOS == "windows" {
+		t.Skip("every folder can be read")
+	}
+	s := setup(t)
+	writeFile(t, s, "docs/wiki/a.md", "# A\n")
+	want := []string{"docs/dev/locked permission denied", "docs/wiki/locked permission denied"}
+	for _, rel := range []string{"docs/dev/locked", "docs/wiki/locked", "docs/wiki/.hidden"} {
+		writeFile(t, s, rel+"/c.md", "[a](../a.md)\n")
+		dir := s.abs(rel)
+		if err := os.Chmod(dir, 0); err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { os.Chmod(dir, 0o755) })
+	}
+	out, err := s.RenamePage("a", "b")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got []string
+	for _, f := range out.Failed {
+		got = append(got, f.Path+" "+f.Error)
+	}
+	if !slices.Equal(got, want) || out.Page.Path != "b" {
+		t.Errorf("failed: %q, page %q", got, out.Page.Path)
 	}
 }
 

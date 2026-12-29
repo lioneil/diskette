@@ -64,10 +64,13 @@ func (s *Server) refresh() error {
 	lastSprints := s.sprintFolders
 	s.sprintFolders = sprints
 	lastPages := s.pageStamps
+	forgetMoves := s.svc.MovesSoFar()
 	pages, err := s.svc.WikiStamps()
 	if err != nil {
 		// A failed listing says nothing about the pages, so the last one stands and the tickets are still announced.
 		pages = lastPages
+	} else {
+		defer forgetMoves()
 	}
 	s.pageStamps = pages
 	if last == nil || lastSprints == nil {
