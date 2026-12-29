@@ -68,7 +68,8 @@ func (s *Service) WikiPage(page string) (api.WikiContent, error) {
 
 // WritePage writes content, ended with one newline, as a page's file, and returns the page with its new hash. Without
 // expectedHash it creates the page, and with it replaces the page that hash was read from, so a change made since is
-// never overwritten.
+// never overwritten. When a new page's name is taken, the page that has it is returned with the conflict, because its
+// name may differ in case.
 func (s *Service) WritePage(page, content, expectedHash string) (api.WikiContent, error) {
 	if !utf8.ValidString(content) {
 		return api.WikiContent{}, fail.New(fail.Validation, "Page content is not valid UTF-8", "")
@@ -100,8 +101,12 @@ func (s *Service) createPage(name string, data []byte) (api.WikiContent, error) 
 	}
 	// A disk that ignores case would write over a page that differs only in case, so no disk may hold both.
 	exists := fail.New(fail.Conflict, "Page already exists", "read it first and send the hash it returns")
-	if slices.ContainsFunc(paths, func(p string) bool { return strings.EqualFold(p, page) }) {
-		return none, exists
+	if i := slices.IndexFunc(paths, func(p string) bool { return strings.EqualFold(p, page) }); i >= 0 {
+		current, err := s.readPage(paths[i])
+		if err != nil {
+			return none, err
+		}
+		return current, exists
 	}
 	if _, err := os.Lstat(s.cfg.WikiDir()); errors.Is(err, fs.ErrNotExist) {
 		if err := os.MkdirAll(s.cfg.WikiDir(), 0o755); err != nil {
@@ -118,7 +123,13 @@ func (s *Service) createPage(name string, data []byte) (api.WikiContent, error) 
 		return none, err
 	}
 	file := filepath.Join(root, filepath.FromSlash(page)+".md")
-	parts := strings.Split(page, "/")
+	parts := strings.Split(page+".md", "/")
+	// Each part is tried in the wiki's root, so a name the disk cannot hold is refused before any folder is made.
+	for _, part := range parts {
+		if _, err := os.Lstat(filepath.Join(root, part)); err != nil && !errors.Is(err, fs.ErrNotExist) {
+			return none, nameError(err)
+		}
+	}
 	dir := root
 	for _, part := range parts[:len(parts)-1] {
 		dir = filepath.Join(dir, part)

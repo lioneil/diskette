@@ -109,9 +109,9 @@ func (a *app) wikiWriteCmd() *cobra.Command {
 			return a.with(func(s *domain.Service) error {
 				page, err := s.WritePage(argv[0], string(data), expectedHash)
 				if err != nil {
-					// Without a hash, the only conflict is a page that exists already.
-					if f := fail.As(err); f.Kind == fail.Conflict && expectedHash == "" {
-						return fail.New(f.Kind, f.Message, "read it with diskette wiki show "+argv[0]+" --json and send its hash with --expected-hash")
+					// A conflict that comes with a page is a new page's name that this page has already.
+					if f := fail.As(err); f.Kind == fail.Conflict && page.Path != "" {
+						return fail.New(f.Kind, f.Message, "read it with diskette wiki show "+page.Path+" --json and send its hash with --expected-hash")
 					}
 					return err
 				}

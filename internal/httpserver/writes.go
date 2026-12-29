@@ -293,6 +293,9 @@ func (s *Server) writePage(w http.ResponseWriter, r *http.Request) {
 	page := r.PathValue("path")
 	s.writeOver(w, func() []byte { return s.pageFile(page) }, func() (int, any, error) {
 		p, err := s.svc.WritePage(page, *in.Content, in.ExpectedHash)
+		if err != nil && p.Path != "" {
+			page = p.Path
+		}
 		if in.ExpectedHash == "" {
 			return http.StatusCreated, p, err
 		}
