@@ -173,7 +173,7 @@ diskette completion powershell | Out-String | Invoke-Expression
 
 After `diskette self-update`, the tray and the boards in the background restart on the new version. A board started with `diskette serve` and an agent that uses `diskette mcp` keep the old version until you restart them. After an upgrade with `install.sh`, `install.ps1` or `make install`, only the tray restarts. Restart the boards with `diskette down` and `diskette up`.
 
-Diskette checks GitHub for a new release at most once every 24 hours, and only when you run a command in a terminal. It shows a notice in `diskette --version`, in `diskette serve` and in the About window of the board. To turn off the check, set this variable in your shell profile:
+Diskette checks GitHub for a new release when you run a command in a terminal and while a board is running, at most once every 24 hours for the whole machine. It shows a notice in `diskette --version`, in `diskette serve` and in the About window of the board. The board also shows a dot on the user menu and a New version row in the menu and in Settings, which shows the update command. To turn off the check, set this variable in your shell profile:
 
 ```bash
 export DISKETTE_NO_UPDATE_CHECK=1
@@ -184,6 +184,8 @@ On Windows, set it in your PowerShell profile:
 ```powershell
 $env:DISKETTE_NO_UPDATE_CHECK = "1"
 ```
+
+A tray started at login does not read your shell profile, and neither do the boards it starts. Diskette therefore remembers whether the variable was set for the last command you ran in a terminal, and boards follow that choice. After you change your profile, run a command such as `diskette --version` in a new terminal.
 
 </details>
 

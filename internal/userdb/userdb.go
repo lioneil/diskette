@@ -1,7 +1,8 @@
 // Package userdb is this user's own database, diskette.sqlite in the diskette folder of the user's config folder,
 // closed to the machine's other users. It holds the bearer tokens agents send to diskette serve's MCP endpoint, one per
 // project folder and team handle. The database also holds the boards running on this machine, and remembers the folders
-// that were served, and when diskette last looked for a newer release and what it found.
+// that were served, when diskette last looked for a newer release and what it found, and whether the user turned that
+// check off.
 package userdb
 
 import (
@@ -76,6 +77,11 @@ func openWaiting(path string, busy time.Duration) (*DB, error) {
 		return nil, err
 	}
 	if _, err := db.Exec(`CREATE TABLE IF NOT EXISTS release_check (id INTEGER PRIMARY KEY CHECK (id = 1), started INTEGER NOT NULL, latest TEXT NOT NULL)`); err != nil {
+		db.Close()
+		return nil, err
+	}
+	// The table holds one row while the user has the check turned off, and none otherwise.
+	if _, err := db.Exec(`CREATE TABLE IF NOT EXISTS release_check_off (id INTEGER PRIMARY KEY CHECK (id = 1))`); err != nil {
 		db.Close()
 		return nil, err
 	}
@@ -249,6 +255,27 @@ func (d *DB) LatestRelease() (string, error) {
 		return "", nil
 	}
 	return latest, err
+}
+
+// ReleaseCheckOff reports whether the user turned the check for a newer release off.
+func (d *DB) ReleaseCheckOff() (bool, error) {
+	var n int
+	err := d.db.QueryRow(`SELECT COUNT(*) FROM release_check_off`).Scan(&n)
+	return n > 0, err
+}
+
+// SetReleaseCheckOff records whether the user turned the check for a newer release off. It writes only a change.
+func (d *DB) SetReleaseCheckOff(off bool) error {
+	was, err := d.ReleaseCheckOff()
+	if err != nil || was == off {
+		return err
+	}
+	query := `DELETE FROM release_check_off`
+	if off {
+		query = `INSERT OR IGNORE INTO release_check_off (id) VALUES (1)`
+	}
+	_, err = d.db.Exec(query)
+	return err
 }
 
 func (d *DB) Close() error { return d.db.Close() }

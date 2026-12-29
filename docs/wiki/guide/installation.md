@@ -136,7 +136,7 @@ diskette up
 
 ## The release check
 
-A released version asks GitHub for a newer release at most once every 24 hours, when you run a command in a terminal. The command does not wait for the answer. When a newer release exists, `diskette --version`, `diskette serve` and the board's About window say so.
+A released version asks GitHub for a newer release when you run a command in a terminal and while a board is running, at most once every 24 hours for the whole machine. A command does not wait for the answer. When a newer release exists, `diskette --version`, `diskette serve` and the board's About window say so. The board also shows a dot on the user menu and a New version row in the menu and in Settings, which shows the update command.
 
 The check is off in a source build and when the `CI` variable is set. To turn it off yourself on Linux or macOS, add this to your shell profile:
 
@@ -149,6 +149,8 @@ On Windows, add this to your PowerShell profile:
 ```powershell
 $env:DISKETTE_NO_UPDATE_CHECK = "1"
 ```
+
+A tray started at login does not read your shell profile, and neither do the boards it starts. Diskette therefore remembers whether the variable was set for the last command you ran in a terminal, and boards follow that choice. After you change your profile, run a command such as `diskette --version` in a new terminal.
 
 ## Build from source
 

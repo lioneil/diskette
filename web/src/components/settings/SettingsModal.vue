@@ -13,6 +13,7 @@ import SettingsBoardSection from '@/components/settings/SettingsBoardSection.vue
 import SettingsDetailsSection from '@/components/settings/SettingsDetailsSection.vue';
 import SettingsHeader from '@/components/settings/SettingsHeader.vue';
 import SettingsList from '@/components/settings/SettingsList.vue';
+import SettingsNewVersionSection from '@/components/settings/SettingsNewVersionSection.vue';
 import SettingsProjectSection from '@/components/settings/SettingsProjectSection.vue';
 import SettingsSidebar from '@/components/settings/SettingsSidebar.vue';
 import { useSettingsCategories } from '@/composables/useSettingsCategories.js';
@@ -24,6 +25,7 @@ const SECTIONS = {
   project: SettingsProjectSection,
   details: SettingsDetailsSection,
   about: SettingsAboutSection,
+  news: SettingsNewVersionSection,
 };
 
 const { isOpen, close } = useSettingsModal();

@@ -38,6 +38,7 @@ const hasLead = (it) => !!(it.handle || it.nobody || it.glyph || it.type || it.p
  * @property {string} [type] - A ticket type, shown as its icon.
  * @property {string} [prio] - A priority, shown as its icon.
  * @property {string} [dot] - The color of a status dot.
+ * @property {boolean} [unread] - Whether the item ends in a dot that marks news not yet seen.
  * @property {boolean} [danger] - Whether the item is styled as dangerous.
  * @property {string} [hint] - The item's tooltip.
  * @property {string} [badge] - A badge shown after the label.

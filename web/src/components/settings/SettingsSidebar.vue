@@ -3,6 +3,7 @@
 import Flex from '@/components/containers/Flex.vue';
 import NavRow from '@/components/containers/NavRow.vue';
 import Sheet from '@/components/containers/Sheet.vue';
+import StatusDot from '@/components/feedback/StatusDot.vue';
 import { useSettingsCategories } from '@/composables/useSettingsCategories.js';
 
 const { categories, chosen, choose, onKeydown } = useSettingsCategories();
@@ -36,6 +37,9 @@ const { categories, chosen, choose, onKeydown } = useSettingsCategories();
       >
         <template #icon><component :is="category.icon" class="settings-sidebar-icon" size="default" /></template>
         {{ category.title }}
+        <template #append>
+          <StatusDot v-if="category.unread" bg-color="var(--accent)" class="settings-sidebar-dot" />
+        </template>
       </NavRow>
     </Flex>
   </Sheet>
@@ -69,5 +73,9 @@ const { categories, chosen, choose, onKeydown } = useSettingsCategories();
 /* With the row's own gap, the icon is 10px from the label. */
 .settings-sidebar-icon {
   margin-right: var(--space-0-5);
+}
+
+.settings-sidebar-dot {
+  margin-left: auto;
 }
 </style>

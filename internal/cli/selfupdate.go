@@ -5,6 +5,7 @@ import (
 	"archive/zip"
 	"bytes"
 	"compress/gzip"
+	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
@@ -113,7 +114,7 @@ func (a *app) selfUpdate(requested string) error {
 	if requested != "" {
 		sumsURL = releasesURL + "/download/v" + requested + "/checksums.txt"
 	}
-	sums, err := fetch(client, sumsURL, maxChecksumsSize)
+	sums, err := fetch(context.Background(), client, sumsURL, maxChecksumsSize)
 	if err != nil {
 		return fetchError(err, requested)
 	}
@@ -140,7 +141,7 @@ func (a *app) selfUpdate(requested string) error {
 	}
 
 	a.info("Downloading diskette " + rel.version + " for " + runtime.GOOS + "/" + runtime.GOARCH)
-	data, err := fetch(client, releasesURL+"/download/v"+rel.version+"/"+rel.archive, maxArchiveSize)
+	data, err := fetch(context.Background(), client, releasesURL+"/download/v"+rel.version+"/"+rel.archive, maxArchiveSize)
 	if err != nil {
 		return fetchError(err, rel.version)
 	}
@@ -197,9 +198,13 @@ func newUpdateClient() *http.Client {
 }
 
 // fetch returns the body of url, errNoRelease for an HTTP 404, and another error for any other failure, including a
-// body longer than limit bytes.
-func fetch(client *http.Client, url string, limit int64) ([]byte, error) {
-	resp, err := client.Get(url)
+// body longer than limit bytes. The request ends with ctx.
+func fetch(ctx context.Context, client *http.Client, url string, limit int64) ([]byte, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
+	if err != nil {
+		return nil, err
+	}
+	resp, err := client.Do(req)
 	if err != nil {
 		return nil, err
 	}

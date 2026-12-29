@@ -101,7 +101,7 @@ diskette whoami sam
 |---|---|
 | `NO_COLOR` | Any value turns off color, as `--no-color` does |
 | `COLORTERM` | `truecolor` or `24bit` tells Diskette that the terminal shows full color, which it uses for the logo |
-| `DISKETTE_NO_UPDATE_CHECK` | Any value turns off the daily check for a new release |
+| `DISKETTE_NO_UPDATE_CHECK` | Any value turns off the daily check for a new release. Boards follow it as the last command you ran in a terminal saw it |
 | `CI` | Any value also turns off the release check |
 | `HOME` | Your home folder, which the folders below are taken from |
 | `XDG_CONFIG_HOME` | On Linux, the config folder that holds the list of boards and the MCP tokens, in `diskette/diskette.sqlite` |

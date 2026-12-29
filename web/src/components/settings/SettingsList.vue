@@ -2,6 +2,7 @@
 // The categories of the Settings dialog on a phone: a list of buttons that each open one.
 import Flex from '@/components/containers/Flex.vue';
 import NavRow from '@/components/containers/NavRow.vue';
+import StatusDot from '@/components/feedback/StatusDot.vue';
 import IconChevronRight from '@/components/icons/IconChevronRight.vue';
 import { useSettingsCategories } from '@/composables/useSettingsCategories.js';
 
@@ -21,7 +22,10 @@ const { categories, chosen, choose } = useSettingsCategories();
     >
       <template #icon><component :is="category.icon" class="settings-list-icon" size="default" /></template>
       {{ category.title }}
-      <template #append><IconChevronRight class="settings-list-chevron" size="default" /></template>
+      <template #append>
+        <StatusDot v-if="category.unread" bg-color="var(--accent)" class="settings-list-dot" />
+        <IconChevronRight class="settings-list-chevron" size="default" />
+      </template>
     </NavRow>
   </Flex>
 </template>
@@ -49,7 +53,13 @@ const { categories, chosen, choose } = useSettingsCategories();
   margin-right: var(--space-0-5);
 }
 
-.settings-list-chevron {
+.settings-list-chevron,
+.settings-list-dot {
   margin-left: auto;
+}
+
+/* The dot takes the free space, so the chevron follows it at the row's gap. */
+.settings-list-dot + .settings-list-chevron {
+  margin-left: 0;
 }
 </style>
