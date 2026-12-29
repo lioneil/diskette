@@ -200,4 +200,6 @@ One fixture file, `internal/wikilink/testdata/cases.json`, read by a Go test and
 
 ## Amendments
 
-None yet.
+- 2026-12-29, implementation: the published copy of the wiki writes a heading's address as GitHub makes it, with one hyphen for each space, so `[[Page#Tips & tricks]]` becomes `#tips--tricks` there and stays `tips-tricks` on the board.
+- 2026-12-29, implementation: the build puts everything the first load needs in one file. The links alone took the first load to 156 KB, over its budget of 155 KB, and one file compresses it to 146 KB.
+- 2026-12-29, implementation: when the New page dialog cannot be loaded, the board shows the toast "The New page dialog did not load. Reload the page and try again."
