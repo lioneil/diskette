@@ -34,7 +34,8 @@ defineOptions({ inheritAttrs: false });
   >
     <List :aria-label="$attrs['aria-label']">
       <ListItem v-for="row in rows" :key="row.value">
-        <Grid class="confirm-dialog-items-row" gap="small" template="auto minmax(0, 1fr) auto">
+        <!-- A long code, such as a page's path, wraps within its share and leaves the rest to the title. -->
+        <Grid class="confirm-dialog-items-row" gap="small" template="fit-content(45%) minmax(0, 1fr) auto">
           <small class="confirm-dialog-items-code">{{ row.value }}</small>
           <Block class="confirm-dialog-items-title" tag="span">{{ row.title }}</Block>
           <small class="confirm-dialog-items-points">{{ row.raw.points ? `${row.raw.points} pts` : '' }}</small>
@@ -64,6 +65,7 @@ defineOptions({ inheritAttrs: false });
 .confirm-dialog-items-points {
   font-weight: 600;
 }
+.confirm-dialog-items-code,
 .confirm-dialog-items-title {
   overflow-wrap: anywhere;
 }

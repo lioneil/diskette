@@ -49,6 +49,11 @@ const ask = ({
   });
 };
 
+// Adds what arrived after the question was asked, and only to that question: another one may be open by now.
+const amend = (title, patch) => {
+  if (request.value?.title === title) request.value = { ...request.value, ...patch };
+};
+
 const finish = (ok) => {
   const done = settle;
   settle = null;
@@ -69,11 +74,13 @@ const cancel = () => finish(false);
  *   isOpen: import('vue').ComputedRef<boolean>,
  *   ready: import('vue').ComputedRef<boolean>,
  *   ask: (options: { title: string, message: string, action: string, actionColor?: import('@/props/makeColorProps.js').Color, cancel?: string, typed?: string, items?: { code: string, title: string, points?: number }[], art?: import('vue').Component | null, icon?: import('vue').Component | null, subject?: { name: string, badges?: string[], text?: string, facts?: { label: string, value: string, note?: string }[], empty?: string, listLabel?: string } | null }) => Promise<boolean>,
+ *   amend: (title: string, patch: { message?: string, items?: { code: string, title: string, points?: number }[] }) => void,
  *   confirm: () => void,
  *   cancel: () => void,
  * }} The question being asked (null when none), the text typed so far, whether the dialog is open, whether the
  *   confirm button works, the function that shows the dialog and resolves true when the user confirms and false when
- *   they cancel or close it, and the functions that confirm and cancel. In `ask`, `actionColor` is the color of the
+ *   they cancel or close it, the function that changes the open question when it has that title, and the functions that
+ *   confirm and cancel. In `ask`, `actionColor` is the color of the
  *   confirm button (`primary` by default), `typed` is the text to type before
  *   the confirm button works, such as a ticket's code, `items` are tickets the dialog lists under its question, `art`
  *   is an illustration shown above a centered title and message, `icon` is shown before the action label, and
@@ -81,5 +88,5 @@ const cancel = () => finish(false);
  *   accessible name, or the `empty` line when there are none.
  */
 export const useConfirmDialog = () => {
-  return { request, typedText, isOpen, ready, ask, confirm, cancel };
+  return { request, typedText, isOpen, ready, ask, amend, confirm, cancel };
 };

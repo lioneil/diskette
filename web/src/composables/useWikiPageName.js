@@ -32,15 +32,23 @@ const headingOf = (path) => {
 // The folder of a path with its trailing /, empty for a path at the top.
 const folderOf = (path) => path.slice(0, path.lastIndexOf('/') + 1);
 
+// The two pages that frame the others are named for what they are.
+const FRAMES = { sidebar: 'Sidebar', footer: 'Footer' };
+
+// What a list of pages calls one.
+const nameOf = (path, title) => FRAMES[path] ?? title;
+
 /**
- * The rules of a new wiki page's name, its heading and its folder.
+ * The rules of a wiki page's name, its heading and its folder.
  *
  * @returns {{
  *   problem: (name: string, pages: import('@/api/wiki.js').WikiPage[]) => string,
  *   tidy: (name: string) => string,
  *   headingOf: (path: string) => string,
  *   folderOf: (path: string) => string,
+ *   nameOf: (path: string, title: string) => string,
  * }} The function that says why a new page cannot have a name (empty when it can), the one that trims the spaces around
- *   each part of a name, the heading of a new page, and the folder of a path with its trailing / (empty at the top).
+ *   each part of a name, the heading of a new page, the folder of a path with its trailing / (empty at the top), and the
+ *   name a list shows for a page: its title, or "Sidebar" or "Footer" for those two.
  */
-export const useWikiPageName = () => ({ problem, tidy, headingOf, folderOf });
+export const useWikiPageName = () => ({ problem, tidy, headingOf, folderOf, nameOf });

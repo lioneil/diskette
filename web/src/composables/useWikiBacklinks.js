@@ -8,21 +8,21 @@ import { useLiveUpdates } from '@/composables/useLiveUpdates.js';
 import { useMediaQuery } from '@/composables/useMediaQuery.js';
 import { useMeta } from '@/composables/useMeta.js';
 import { useWikiBacklinkOpener } from '@/composables/useWikiBacklinkOpener.js';
+import { useWikiPageName } from '@/composables/useWikiPageName.js';
 import { useWikiPages } from '@/composables/useWikiPages.js';
 import { PREFERENCES } from '@/preferences.js';
-
-// The two pages that frame the others are named for what they are.
-const PARTS = { sidebar: 'Sidebar', footer: 'Footer' };
 
 /**
  * The row of each referrer: what it shows, its accessible name and its address. Pages of one title are told apart by
  * their paths.
  */
 const toRows = (list, ticketRoute, routeFor) => {
-  const nameOf = (item) => PARTS[item.page] ?? item.title;
+  const { nameOf } = useWikiPageName();
   const counts = new Map();
   for (const item of list) {
-    if (item.kind === 'page') counts.set(nameOf(item), (counts.get(nameOf(item)) ?? 0) + 1);
+    if (item.kind !== 'page') continue;
+    const name = nameOf(item.page, item.title);
+    counts.set(name, (counts.get(name) ?? 0) + 1);
   }
   return list.map((item) => {
     if (item.kind === 'ticket') {
@@ -30,7 +30,7 @@ const toRows = (list, ticketRoute, routeFor) => {
       const { code, title, ticket_type: ticketType } = item;
       return { key: code, code, title, ticketType, path: '', label, to: ticketRoute(code) };
     }
-    const title = nameOf(item);
+    const title = nameOf(item.page, item.title);
     const path = counts.get(title) > 1 ? item.page : '';
     const label = path ? `Page ${title}, ${path}` : `Page ${title}`;
     return { key: item.page, code: '', title, ticketType: '', path, label, to: routeFor(item.page) };
