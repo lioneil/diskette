@@ -1,5 +1,7 @@
 // @vitest-environment happy-dom
 import { readFileSync } from 'node:fs';
+import { GapCursor } from '@tiptap/pm/gapcursor';
+import { TextSelection } from '@tiptap/pm/state';
 import { describe, expect, it } from 'vitest';
 import { useEditorKit } from '@/composables/useEditorKit.js';
 
@@ -214,6 +216,117 @@ describe('blocks that were not edited', () => {
     });
     editor.destroy();
     expect(types).not.toContain('markup');
+  });
+
+  const press = (editor, key, ctrlKey = false) =>
+    editor.view.someProp('handleKeyDown', (handle) =>
+      handle(editor.view, new KeyboardEvent('keydown', { key, ctrlKey })),
+    );
+  // Puts the cursor at the start, or the end, of the first textblock with that text.
+  const caret = (editor, text, atEnd = false) => {
+    let at = null;
+    editor.state.doc.descendants((node, pos) => {
+      if (at === null && node.isTextblock && node.textContent === text) at = atEnd ? pos + node.nodeSize - 1 : pos + 1;
+    });
+    editor.commands.setTextSelection(at);
+  };
+  const tagged = '---\na: 1\n---\n\n# Title\n\n<details>\n\nInside\n\n</details>\n\nAfter';
+
+  it('keeps front matter and HTML tags beside the cursor when Backspace or Delete is pressed', () => {
+    for (const [text, atEnd, key, ctrlKey] of [
+      ['Title', false, 'Backspace', false],
+      ['Title', false, 'Backspace', true],
+      ['After', false, 'Backspace', false],
+      ['Title', true, 'Delete', false],
+      ['Inside', true, 'Delete', true],
+    ]) {
+      const editor = createEditor(tagged, document.createElement('div'));
+      caret(editor, text, atEnd);
+      press(editor, key, ctrlKey);
+      expect(editor.getMarkdown(), `${key} at ${text}`).toBe(tagged);
+      editor.destroy();
+    }
+  });
+
+  it('removes an empty line beside an HTML tag, and a tag that is part of a selection', () => {
+    for (const key of ['Backspace', 'Delete']) {
+      const editor = createEditor(tagged, document.createElement('div'));
+      caret(editor, 'After');
+      editor.commands.splitBlock();
+      caret(editor, '');
+      press(editor, key);
+      expect(editor.getMarkdown(), key).toBe(tagged);
+      editor.destroy();
+    }
+    const selected = edited(tagged, 'After', (editor, at) => {
+      caret(editor, 'Inside');
+      editor.commands.setTextSelection({ from: editor.state.selection.from, to: at });
+      editor.commands.deleteSelection();
+    });
+    expect(selected).not.toContain('</details>');
+    // A text set over the whole document, as from the Markdown source, may hold fewer tags.
+    expect(edited(tagged, 'After', (editor) => editor.commands.setContent('Plain', { contentType: 'markdown' }))).toBe(
+      'Plain',
+    );
+  });
+
+  it('keeps an HTML tag in a line when the text beside it is deleted', () => {
+    const editor = createEditor('One<br>two', document.createElement('div'));
+    editor.view.dispatch(editor.state.tr.setSelection(TextSelection.create(editor.state.doc, 5)));
+    editor.view.dispatch(editor.state.tr.delete(4, 5));
+    expect(editor.getMarkdown()).toBe('One<br>two');
+    editor.destroy();
+  });
+
+  it('takes nothing above front matter', () => {
+    const editor = createEditor(tagged, document.createElement('div'));
+    editor.view.dispatch(editor.state.tr.setSelection(new GapCursor(editor.state.doc.resolve(0))));
+    expect(editor.state.selection.from).not.toBe(0);
+    editor.commands.insertContentAt(0, '<p>New</p>');
+    expect(editor.getMarkdown()).toBe(tagged);
+    editor.destroy();
+  });
+
+  it('keeps what was changed in the Markdown source when a later edit gives an earlier text', () => {
+    const later = '| A | B |\n| - | - |\n| 1 | 2 |\n\nOne X\n\nTwo\n\n[ref]: https://x.test';
+    const editor = createEditor('|A|B|\n|-|-|\n|1|2|\n\nOne\n\nTwo', document.createElement('div'));
+    editor.commands.setContent(later, { contentType: 'markdown' });
+    let at = null;
+    editor.state.doc.descendants((node, pos) => {
+      if (node.isText && node.text === 'One X') at = pos + 3;
+    });
+    editor.commands.deleteRange({ from: at, to: at + 2 });
+    expect(editor.getMarkdown()).toBe(later.replace('One X', 'One'));
+    editor.destroy();
+  });
+
+  it('gives a block the later source does not hold the source an earlier one has for it', () => {
+    const editor = createEditor('* first', document.createElement('div'));
+    editor.commands.setContent('Other', { contentType: 'markdown' });
+    editor.commands.insertContentAt(editor.state.doc.content.size, '<ul><li><p>first</p></li></ul>');
+    expect(editor.getMarkdown()).toBe('Other\n\n* first');
+    editor.destroy();
+  });
+
+  it('keeps indented code out of the list it comes to follow', () => {
+    const editor = createEditor('- a\n\nb\n\n    code', document.createElement('div'));
+    let from = null;
+    editor.state.doc.forEach((node, offset) => {
+      if (node.textContent === 'b') from = offset;
+    });
+    editor.commands.deleteRange({ from, to: from + 3 });
+    expect(editor.getMarkdown()).toBe('- a\n\n```\ncode\n```');
+    editor.destroy();
+  });
+
+  it('does not take the words of a definition for the block after it', () => {
+    expect(edited('[Setup]: setup.md\n\nSetup', 'Setup')).toBe('[Setup]: setup.md\n\nSetup more');
+  });
+
+  it('writes a > after bold or code as it was typed', () => {
+    expect(edited('**Settings** > **Board** and `a` > b now', 'now')).toBe(
+      '**Settings** > **Board** and `a` > b now more',
+    );
   });
 });
 

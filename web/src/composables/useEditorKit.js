@@ -7,7 +7,8 @@ import { Table, TableKit, TableView, renderTableToMarkdown } from '@tiptap/exten
 import { TaskItem, TaskList } from '@tiptap/extension-list';
 import { Markdown } from '@tiptap/markdown';
 import { closeHistory, isHistoryTransaction } from '@tiptap/pm/history';
-import { Plugin, PluginKey, TextSelection } from '@tiptap/pm/state';
+import { GapCursor } from '@tiptap/pm/gapcursor';
+import { Plugin, PluginKey, Selection, TextSelection } from '@tiptap/pm/state';
 import { ReplaceStep } from '@tiptap/pm/transform';
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
 import { useHints } from '@/composables/useHints.js';
@@ -131,6 +132,53 @@ const markupNodes = (read) => {
     }),
   ];
 };
+
+const isMarkup = (node) => node?.type.name === 'markup' || node?.type.name === 'markupInline';
+const isFrontMatter = (node) => node?.type.name === 'markup' && node.attrs.raw.startsWith('---');
+
+const markupCount = (doc) => {
+  let count = 0;
+  doc.descendants((node) => {
+    if (isMarkup(node)) count++;
+  });
+  return count;
+};
+
+// Whether a change leaves front matter and HTML tags where they are: a deletion from a cursor removes none of them, and
+// nothing goes above front matter. A selection that holds one is removed with it, since the writer chose it.
+const keepsMarkup = (/** @type {import('@tiptap/pm/state').Transaction} */ tr, state) => {
+  const hasFrontMatter = isFrontMatter(state.doc.firstChild);
+  if (hasFrontMatter && tr.selection instanceof GapCursor && tr.selection.from === 0) return false;
+  if (!tr.docChanged || isHistoryTransaction(tr)) return true;
+  // A text set over the whole document, as from the Markdown source, is no edit beside them.
+  const size = state.doc.content.size;
+  if (tr.steps.some((step) => step instanceof ReplaceStep && step.from === 0 && step.to === size)) return true;
+  if (hasFrontMatter && !isFrontMatter(tr.doc.firstChild) && tr.doc.content.content.some(isFrontMatter)) return false;
+  return !state.selection.empty || markupCount(tr.doc) >= markupCount(state.doc);
+};
+
+// Backspace or Delete on an empty line beside a tag removes the line, where the editor would remove the tag.
+const removeEmptyLine = (/** @type {import('@tiptap/pm/view').EditorView} */ view, event) => {
+  const { $from, empty } = view.state.selection;
+  const step = { Backspace: -1, Delete: 1 }[event.key];
+  if (!step || !empty || $from.parent.type.name !== 'paragraph' || $from.parent.content.size) return false;
+  if ($from.node(-1).maybeChild($from.index(-1) + step)?.type.name !== 'markup') return false;
+  const tr = view.state.tr.delete($from.before(), $from.after());
+  const at = tr.doc.resolve($from.before());
+  const next = Selection.findFrom(at, step, true) ?? Selection.findFrom(at, -step, true);
+  // With no other line to go to, the empty one stays.
+  if (next) view.dispatch(tr.setSelection(next).scrollIntoView());
+  return true;
+};
+
+// Its priority puts its key handler before the editor's own, which would take the tag first.
+const MarkupGuard = Extension.create({
+  name: 'markupGuard',
+  priority: 1000,
+  addProseMirrorPlugins: () => [
+    new Plugin({ filterTransaction: keepsMarkup, props: { handleKeyDown: removeEmptyLine } }),
+  ],
+});
 
 // The index of the bracket that closes the description of an image written as raw, past escaped and nested brackets.
 const labelEnd = (raw) => {
@@ -506,6 +554,15 @@ const withAlert = (quote) => {
 const isSpacedCode = (node) =>
   node.type === 'text' && !!node.marks?.some((mark) => mark.type === 'code') && /^ | $/.test(node.text);
 
+// A copy of the inline nodes with each text that starts a line of the saved text marked, since only there does a >
+// start a quote.
+const withLineStarts = (nodes) =>
+  nodes.map((node, i) => {
+    const before = nodes[i - 1];
+    const isStart = !before || before.type === 'hardBreak' || !!before.text?.endsWith('\n');
+    return node.type === 'text' && isStart ? { ...node, startsLine: true } : node;
+  });
+
 // A copy of the document JSON with each marked atom as a text node, so the writer keeps the marks open across it, and
 // with the other text the writer would change written as it has to be read.
 const writtenAsText = (node) => {
@@ -515,7 +572,8 @@ const writtenAsText = (node) => {
   }
   if (isSpacedCode(node) && node.text.trim()) return spacedCode(node);
   const block = node.type === 'blockquote' ? withAlert(node) : node;
-  return block.content ? { ...block, content: withParsingDelimiters(block.content).map(writtenAsText) } : block;
+  if (!block.content) return block;
+  return { ...block, content: withLineStarts(withParsingDelimiters(block.content).map(writtenAsText)) };
 };
 
 const source = useMarkdownSource();
@@ -529,7 +587,15 @@ const writeBlock = (editor, json, index) => editor.markdown.renderNodeToMarkdown
 // tag and a > that starts no quote.
 const NEEDLESS_AMP = /&amp;(?!(?:#\d+|#x[\da-f]+|[a-z][a-z\d]*);)/gi;
 const NEEDLESS_LT = /&lt;(?![a-z/!?])/gi;
-const NEEDLESS_GT = /(?<!(?:^|\n)[ \t]*)&gt;/g;
+const GT = /&gt;/g;
+
+// The text with each > written plain, except where it would start a quote.
+const plainGreaterThan = (text, startsLine) =>
+  text.replace(GT, (entity, at) => {
+    const before = text.slice(0, at);
+    const isQuote = /\n[ \t]*$/.test(before) || (startsLine && !before.trim());
+    return isQuote ? entity : '>';
+  });
 
 // Keeps the writer from turning an arrow such as -> or an & between words into an entity. Its types keep the method
 // private.
@@ -539,7 +605,8 @@ const writePlainCharacters = (manager) => {
     const encoded = encode(text, node, parent);
     // Code is given back as it is.
     if (encoded === text) return text;
-    return encoded.replace(NEEDLESS_AMP, '&').replace(NEEDLESS_LT, '<').replace(NEEDLESS_GT, '>');
+    const unescaped = encoded.replace(NEEDLESS_AMP, '&').replace(NEEDLESS_LT, '<');
+    return plainGreaterThan(unescaped, /** @type {{ startsLine?: boolean }} */ (node).startsLine);
   };
 };
 
@@ -551,11 +618,23 @@ const blockReader = (manager) =>
 // other one with the writer, whose hints inside bold or italic keep their marks in place of being split around them.
 // It must come after Markdown in the extension list, since both set up in onBeforeCreate and the manager it reads
 // exists only once Markdown has run.
-const hintMarks = (text) =>
-  Extension.create({
+const hintMarks = (text) => {
+  const read = [];
+  let marked = 0;
+  return Extension.create({
     name: 'hintMarks',
+    // Which reading the document was last set from. It is part of the document, so Undo takes it back with the text.
+    addGlobalAttributes: () => [{ types: ['doc'], attributes: { reading: { default: 0, rendered: false } } }],
+    addProseMirrorPlugins: () => [
+      new Plugin({
+        appendTransaction: (transactions, before, state) => {
+          if (marked === read.length - 1) return null;
+          marked = read.length - 1;
+          return state.tr.setDocAttribute('reading', marked);
+        },
+      }),
+    ],
     onBeforeCreate: ({ editor }) => {
-      const read = [];
       versions.set(editor, read);
       writePlainCharacters(editor.markdown);
       editor.markdown.parse = (markdown) => {
@@ -574,6 +653,7 @@ const hintMarks = (text) =>
       };
     },
   });
+};
 
 // Bold that keeps its mark around a hint, such as the role of **As a <specific role>**.
 const HintBold = Bold.extend({
@@ -687,6 +767,7 @@ const extensions = (text, resolveImage, images, handles) => [
   HintLine,
   Checkbox,
   ...markupNodes(new Set()),
+  MarkupGuard,
   HintText,
   Markdown,
   hintMarks(text),

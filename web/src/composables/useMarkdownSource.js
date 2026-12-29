@@ -47,9 +47,10 @@ const read = (manager, schema, markdown) => {
       const json = manager.parseTokens([token]);
       const isFootnote = token.type !== 'code' && FOOTNOTE.test(source);
       if (isFootnote || start < 0 || (!json.length && meaning(source))) isComplete = false;
-      if (start < 0 || !json.length) continue;
-      blocks.push({ json, start, source });
+      if (start < 0) continue;
+      // Past what makes no node too, such as a definition, whose words the next block may repeat.
       cursor = start + source.length;
+      if (json.length) blocks.push({ json, start, source });
     }
   } finally {
     manager.activeParseLexer = previousLexer;
@@ -113,37 +114,48 @@ const pair = (read, nodes) => {
 
 const isEmptyParagraph = (node) => node.type.name === 'paragraph' && !node.childCount;
 
-// The Markdown of the document: the source of each block that is as one of the versions read it, and writeBlock's for
-// any other. Two blocks that followed each other in the source keep their gap, and others get one blank line.
+const INDENTED = /^(?: {4}| {0,3}\t)/;
+
+// Whether the code block at i would be read as part of a list it did not follow in the source, being indented.
+const joinsList = (nodes, i, source) =>
+  nodes[i].type.name === 'codeBlock' &&
+  INDENTED.test(source) &&
+  !!nodes
+    .slice(0, i)
+    .findLast((node) => !isEmptyParagraph(node))
+    ?.type.name.endsWith('List');
+
+// The Markdown of the document: the source of each block that is as it was read, and writeBlock's for any other. The
+// reading the document was set from comes first, and a block it does not know takes its source from another reading.
+// Two blocks that followed each other in the source keep their gap, and others get one blank line.
 const write = (versions, doc, writeBlock) => {
   const nodes = [];
   doc.forEach((node) => nodes.push(node));
   while (nodes.length && isEmptyParagraph(nodes.at(-1))) nodes.pop();
 
-  // The version that knows the most blocks, the latest of equals, so that undoing past a new reading of the text gives
-  // the older source back.
-  let best = null;
-  for (const version of versions) {
-    const entries = version.records.flatMap((record, index) =>
-      record.nodes.map((node, offset) => ({ node, record, index, offset })),
-    );
-    const found = pair(
-      entries.map((entry) => entry.node),
-      nodes,
-    );
-    const known = found.filter((k) => k >= 0).length;
-    if (!best || known >= best.known) best = { version, entries, found, known };
-  }
-  const { version, entries, found } = best;
+  const version = versions[doc.attrs.reading];
+  const entries = version.records.flatMap((record, index) =>
+    record.nodes.map((node, offset) => ({ node, record, index, offset })),
+  );
+  const found = pair(
+    entries.map((entry) => entry.node),
+    nodes,
+  );
+  const others = versions.toReversed().flatMap((other) => other.records);
 
   const parts = [];
   for (let i = 0; i < nodes.length; i++) {
     const entry = entries[found[i]];
     const isWhole =
       entry?.offset === 0 && entry.record.nodes.every((node, offset) => found[i + offset] === found[i] + offset);
-    if (isWhole) {
-      parts.push({ text: entry.record.source, index: entry.index });
-      i += entry.record.nodes.length - 1;
+    const record = isWhole
+      ? entry.record
+      : others.find((other) => other.source && other.nodes.every((node, offset) => nodes[i + offset]?.eq(node)));
+    const index = isWhole ? entry.index : null;
+    const isNeighbor = index !== null && parts.at(-1)?.index === index - 1;
+    if (record && (isNeighbor || !joinsList(nodes, i, record.source))) {
+      parts.push({ text: record.source, index });
+      i += record.nodes.length - 1;
     } else parts.push({ text: writeBlock(i), index: null });
   }
 
