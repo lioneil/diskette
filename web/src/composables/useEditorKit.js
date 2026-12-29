@@ -12,6 +12,7 @@ import { ReplaceStep } from '@tiptap/pm/transform';
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
 import { useHints } from '@/composables/useHints.js';
 import { useImageAlt } from '@/composables/useImageAlt.js';
+import { useMarkdownSource } from '@/composables/useMarkdownSource.js';
 import { useMentions } from '@/composables/useMentions.js';
 
 const { HINT, LINE, hintStart, lineStart, hintText } = useHints();
@@ -63,6 +64,73 @@ const HintLine = Extension.create({
   },
   parseMarkdown: (token) => ({ type: 'paragraph', content: [{ type: 'hint', attrs: { raw: token.text } }] }),
 });
+
+// A numbered list item that holds a checkbox written as text, which the reader takes off the item's text.
+const Checkbox = Extension.create({
+  name: 'checkbox',
+  markdownTokenName: 'checkbox',
+  parseMarkdown: (token) => [
+    { type: 'hint', attrs: { raw: token.raw.trim() } },
+    { type: 'text', text: ' ' },
+  ],
+});
+
+// A run of HTML tags in a line. An address in angle brackets is none, since no colon or @ follows a tag's name.
+const ATTRIBUTE = `\\s+[a-z_:][\\w:.-]*(?:\\s*=\\s*(?:"[^"]*"|'[^']*'|[^\\s"'=<>\`]+))?`;
+const TAG_RUN = new RegExp(`^(?:</?[a-z][a-z0-9-]*(?:${ATTRIBUTE})*\\s*/?>)+`, 'i');
+
+// The atoms that show HTML tags and front matter as their dimmed source and save exactly that: one in a line and one that
+// is a block. Markdown between an opening and a closing tag is read as usual, so it stays editable. read holds the
+// sources the editor has read from Markdown, and only those come back from HTML, so copy and paste within the editor
+// keeps an atom while pasted markup never makes a new one.
+const markupNodes = (read) => {
+  const shared = {
+    atom: true,
+    addAttributes: () => ({ raw: { default: '', parseHTML: (el) => el.dataset.markup } }),
+    renderMarkdown: (node) => node.attrs.raw,
+  };
+  const rule = (tag) => [{ tag, priority: 60, getAttrs: (el) => (read.has(el.dataset.markup) ? {} : false) }];
+  // The source keeps its line breaks, such as those of front matter.
+  /** @returns {[string, Record<string, string>, string]} The element that shows raw. */
+  const drawn = (tag, raw) => [tag, { class: 'editor-hint', 'data-markup': raw, style: 'white-space: pre-wrap' }, raw];
+  const made = (type, raw) => {
+    read.add(raw);
+    return { type, attrs: { raw } };
+  };
+
+  return [
+    Node.create({
+      ...shared,
+      name: 'markupInline',
+      group: 'inline',
+      inline: true,
+      parseHTML: () => rule('span[data-markup]'),
+      renderHTML: ({ node }) => drawn('span', node.attrs.raw),
+      markdownTokenizer: {
+        name: 'markupInline',
+        level: 'inline',
+        start: (src) => src.search(/<\/?[a-z]/i),
+        tokenize(src) {
+          // A placeholder of a template is a hint.
+          const m = !KEPT.test(src) && TAG_RUN.exec(src);
+          if (m) return { type: 'markupInline', raw: m[0] };
+        },
+      },
+      parseMarkdown: (token) => made('markupInline', token.raw),
+    }),
+    // Never selected, so the cursor does not open on front matter, where typing would replace it.
+    Node.create({
+      ...shared,
+      name: 'markup',
+      group: 'block',
+      selectable: false,
+      parseHTML: () => rule('p[data-markup]'),
+      renderHTML: ({ node }) => drawn('p', node.attrs.raw),
+      markdownTokenName: 'html',
+      parseMarkdown: (token) => made('markup', token.raw.replace(/\s+$/, '')),
+    }),
+  ];
+};
 
 // The index of the bracket that closes the description of an image written as raw, past escaped and nested brackets.
 const labelEnd = (raw) => {
@@ -364,7 +432,7 @@ const withImageInLine = (paragraph) =>
   });
 
 // The inline atoms the Markdown writer would split a mark around.
-const ATOMS = ['hint', 'image'];
+const ATOMS = ['hint', 'image', 'markupInline'];
 
 // A copy of the parsed nodes with the mark on each text, hint and image. The Markdown reader marks text alone, so an
 // atom inside bold or italic would lose the mark and the writer would close the mark before it.
@@ -383,7 +451,7 @@ const HintText = Mark.create({ name: 'hintText', code: true });
 
 const WORD = /[\p{L}\p{N}]/u;
 const italicOf = (node) => node.marks?.find((mark) => mark.type === 'italic');
-const textOf = (node) => (node.type === 'hint' ? node.attrs.raw : node.text || '');
+const textOf = (node) => node.attrs?.raw ?? (node.text || '');
 
 // A copy of the inline nodes with each underscore italic run that touches a letter or digit given asterisks, since
 // Markdown does not let an underscore open or close emphasis inside a word.
@@ -403,25 +471,109 @@ const withParsingDelimiters = (nodes) =>
     };
   });
 
-// A copy of the document JSON with each marked atom as a text node, so the writer keeps the marks open across it.
+// The shortest run of backticks, at least `least` long, that the text of a code span or block does not hold.
+const fenceFor = (text, least) => {
+  const runs = new Set(text.match(/`+/g)?.map((run) => run.length));
+  let length = least;
+  while (runs.has(length)) length++;
+  return '`'.repeat(length);
+};
+
+// A code span that starts or ends with a space, written whole, since the writer would move the space out of it.
+const spacedCode = (node) => {
+  const { text } = node;
+  const isPadded = /^`|`$/.test(text) || (text.startsWith(' ') && text.endsWith(' '));
+  const pad = isPadded ? ' ' : '';
+  const fence = fenceFor(text, 1);
+  const marks = [...node.marks.filter((mark) => mark.type !== 'code'), { type: 'hintText' }];
+  return { type: 'text', text: `${fence}${pad}${text}${pad}${fence}`, marks };
+};
+
+const ALERT = /^\[!(?:NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]/i;
+
+// A blockquote whose alert marker, such as [!NOTE], is a text node of its own that the writer does not escape.
+const withAlert = (quote) => {
+  const [first, ...rest] = quote.content ?? [];
+  const [start, ...others] = first?.content ?? [];
+  const marker = first?.type === 'paragraph' && !start?.marks?.length && ALERT.exec(start?.text ?? '')?.[0];
+  if (!marker) return quote;
+  const after = start.text.slice(marker.length);
+  const content = [{ type: 'text', text: marker, marks: [{ type: 'hintText' }] }];
+  if (after) content.push({ ...start, text: after });
+  return { ...quote, content: [{ ...first, content: [...content, ...others] }, ...rest] };
+};
+
+const isSpacedCode = (node) =>
+  node.type === 'text' && !!node.marks?.some((mark) => mark.type === 'code') && /^ | $/.test(node.text);
+
+// A copy of the document JSON with each marked atom as a text node, so the writer keeps the marks open across it, and
+// with the other text the writer would change written as it has to be read.
 const writtenAsText = (node) => {
   if (ATOMS.includes(node.type) && node.marks?.length) {
     const text = node.type === 'image' ? imageMarkdown(node.attrs) : node.attrs.raw;
     return { type: 'text', text, marks: [...node.marks, { type: 'hintText' }] };
   }
-  return node.content ? { ...node, content: withParsingDelimiters(node.content).map(writtenAsText) } : node;
+  if (isSpacedCode(node) && node.text.trim()) return spacedCode(node);
+  const block = node.type === 'blockquote' ? withAlert(node) : node;
+  return block.content ? { ...block, content: withParsingDelimiters(block.content).map(writtenAsText) } : block;
 };
 
-// Writes the Markdown of a document whose hints inside bold or italic keep their marks, in place of the writer's own
-// handling of an atom, which splits the marks around it.
+const source = useMarkdownSource();
+// The readings of each editor's texts, the one it opened with first.
+const versions = new WeakMap();
+
+// The Markdown the writer makes of the top-level node at index of a document's JSON.
+const writeBlock = (editor, json, index) => editor.markdown.renderNodeToMarkdown(json.content[index], json, index);
+
+// An entity the writer made of a character that reads the same as itself: an & that starts no entity, a < that opens no
+// tag and a > that starts no quote.
+const NEEDLESS_AMP = /&amp;(?!(?:#\d+|#x[\da-f]+|[a-z][a-z\d]*);)/gi;
+const NEEDLESS_LT = /&lt;(?![a-z/!?])/gi;
+const NEEDLESS_GT = /(?<!(?:^|\n)[ \t]*)&gt;/g;
+
+// Keeps the writer from turning an arrow such as -> or an & between words into an entity. Its types keep the method
+// private.
+const writePlainCharacters = (manager) => {
+  const encode = manager.encodeTextForMarkdown.bind(manager);
+  manager.encodeTextForMarkdown = (text, node, parent) => {
+    const encoded = encode(text, node, parent);
+    // Code is given back as it is.
+    if (encoded === text) return text;
+    return encoded.replace(NEEDLESS_AMP, '&').replace(NEEDLESS_LT, '<').replace(NEEDLESS_GT, '>');
+  };
+};
+
+// The manager as the reader of blocks takes it.
+const blockReader = (manager) =>
+  /** @type {import('@/composables/useMarkdownSource.js').BlockReader} */ (/** @type {unknown} */ (manager));
+
+// Keeps the source of each block of the texts the editor reads, and writes each unchanged block as that source and each
+// other one with the writer, whose hints inside bold or italic keep their marks in place of being split around them.
 // It must come after Markdown in the extension list, since both set up in onBeforeCreate and the manager it reads
 // exists only once Markdown has run.
-const HintMarks = Extension.create({
-  name: 'hintMarks',
-  onBeforeCreate: ({ editor }) => {
-    editor.getMarkdown = () => editor.markdown.serialize(writtenAsText(editor.getJSON()));
-  },
-});
+const hintMarks = (text) =>
+  Extension.create({
+    name: 'hintMarks',
+    onBeforeCreate: ({ editor }) => {
+      const read = [];
+      versions.set(editor, read);
+      writePlainCharacters(editor.markdown);
+      editor.markdown.parse = (markdown) => {
+        const version = source.read(blockReader(editor.markdown), editor.schema, markdown);
+        read.push(version);
+        return version.json;
+      };
+      const json = editor.markdown.parse(text);
+      editor.options.content = json.content.length ? json : '';
+      editor.getMarkdown = () => {
+        let written = null;
+        return source.write(read, editor.state.doc, (index) => {
+          written ??= writtenAsText(editor.getJSON());
+          return writeBlock(editor, written, index);
+        });
+      };
+    },
+  });
 
 // Bold that keeps its mark around a hint, such as the role of **As a <specific role>**.
 const HintBold = Bold.extend({
@@ -439,14 +591,66 @@ const HintItalic = Italic.extend({
   renderMarkdown: (node, h) => `${node.attrs.delimiter}${h.renderChildren(node)}${node.attrs.delimiter}`,
 });
 
-// The extensions of StarterKit with its Bold and Italic swapped in place for the ones that keep a hint, since the order
-// of the marks decides how the writer nests them, such as **`code`**, and its paragraph for one that keeps an image.
-const starterKit = () =>
-  StarterKit.config.addExtensions.call({ options: { link: { openOnClick: false } } }).map((extension) => {
-    if (extension.name === 'paragraph') return withImageInLine(extension);
-    if (extension.name === 'bold') return HintBold;
-    return extension.name === 'italic' ? HintItalic : extension;
+// A link that keeps its mark around an image, such as a badge that links to its page.
+const withLinkedImage = (link) =>
+  link.extend({
+    parseMarkdown: (token, helpers) =>
+      markTextAndAtoms('link', helpers.parseInline(token.tokens || []), {
+        href: token.href,
+        title: token.title || null,
+      }),
   });
+
+// marked puts the checkbox of a tight item beside the item's text. It belongs at the start of that text.
+const withCheckboxInLine = (item) => {
+  const [box, line, ...rest] = item.tokens;
+  if (box?.type !== 'checkbox' || !line?.tokens) return item;
+  return { ...item, tokens: [{ ...line, tokens: [box, ...line.tokens] }, ...rest] };
+};
+
+// Tiptap reads a numbered list with its own tokenizer, which takes too few spaces off the lines of an item, so code in it
+// gains a space and a second code block is lost. marked reads the numbered ones itself, and Tiptap's tokenizer is left
+// with the lettered ones. Each item is read as a bulleted list's is.
+const withNumberedList = (list) => {
+  const tokenizer = list.config.markdownTokenizer;
+  return list.extend({
+    markdownTokenizer: {
+      ...tokenizer,
+      tokenize: (src, tokens, lexer) => (/^ *\d/.test(src) ? undefined : tokenizer.tokenize(src, tokens, lexer)),
+    },
+    parseMarkdown: (token, helpers) => {
+      if (token.type !== 'list' || !token.ordered) return [];
+      const attrs = { start: token.start || 1, type: token.typeMarker || null };
+      return { type: 'orderedList', attrs, content: helpers.parseChildren(token.items.map(withCheckboxInLine)) };
+    },
+  });
+};
+
+// A code block fenced by more backticks than the code holds in a row, so code that shows a fence stays in its block.
+const withLongFence = (codeBlock) =>
+  codeBlock.extend({
+    renderMarkdown: (node, helpers) => {
+      const code = node.content ? helpers.renderChildren(node.content) : '';
+      const fence = fenceFor(code, 3);
+      return `${fence}${node.attrs?.language || ''}\n${code}\n${fence}`;
+    },
+  });
+
+// The extensions of StarterKit that are swapped in place for one that keeps more of a text. Bold and Italic keep a hint,
+// and stay in place since the order of the marks decides how the writer nests them, such as **`code`**.
+const SWAPPED = {
+  paragraph: withImageInLine,
+  bold: () => HintBold,
+  italic: () => HintItalic,
+  link: withLinkedImage,
+  orderedList: withNumberedList,
+  codeBlock: withLongFence,
+};
+
+const starterKit = () =>
+  StarterKit.config.addExtensions
+    .call({ options: { link: { openOnClick: false } } })
+    .map((extension) => SWAPPED[extension.name]?.(extension) ?? extension);
 
 // Tiptap's table view, whose wrapper scrolls a wide table sideways. A browser makes such a wrapper a Tab stop, which
 // would come between the text and the buttons after it. Tiptap calls it with new, which an arrow function refuses.
@@ -470,7 +674,7 @@ const TrimmedTable = Table.extend({
   },
 });
 
-const extensions = (resolveImage, images, handles) => [
+const extensions = (text, resolveImage, images, handles) => [
   ...starterKit(),
   imageNode(resolveImage, images),
   SendingImage,
@@ -481,9 +685,11 @@ const extensions = (resolveImage, images, handles) => [
   TaskItem.configure({ nested: true }),
   Hint,
   HintLine,
+  Checkbox,
+  ...markupNodes(new Set()),
   HintText,
   Markdown,
-  HintMarks,
+  hintMarks(text),
 ];
 
 const trimEnd = (text) => text.replace(/\s+$/, '');
@@ -494,19 +700,38 @@ const trimEnd = (text) => text.replace(/\s+$/, '');
 const createEditor = (text, element = null, resolveImage = (src) => src, images = undefined, handles = () => []) => {
   return new Editor({
     element,
-    extensions: extensions(resolveImage, images, handles),
+    extensions: extensions(text, resolveImage, images, handles),
     content: text,
     contentType: 'markdown',
   });
 };
 
-// What the visual editor makes of body: the Markdown it would save if nothing were typed, and whether that differs
-// from body once trailing whitespace is trimmed from both, which opens the body on the Markdown tab.
+// Whether every node holds what the schema allows it, so that editing it cannot drop a part of it. Node.check would
+// also refuse the bold or linked code a text may hold, which editing keeps.
+const isValid = (doc) => {
+  let isAllowed = doc.type.validContent(doc.content);
+  doc.descendants((node) => {
+    isAllowed &&= node.type.validContent(node.content);
+  });
+  return isAllowed;
+};
+
+// What the visual editor makes of body: the Markdown it would save if nothing were typed, and whether the body opens on
+// the Markdown tab. It does when that Markdown differs from body once trailing whitespace is trimmed from both, or when
+// writing a block anew would change what the text means.
 const fidelity = (body) => {
   const editor = createEditor(body);
   const serialized = editor.getMarkdown();
+  const writeNodes = (nodes) => {
+    const json = writtenAsText({ type: 'doc', content: nodes.map((node) => node.toJSON()) });
+    return json.content.map((_, index) => writeBlock(editor, json, index)).join('\n\n');
+  };
+  const isMarkdownNeeded =
+    trimEnd(serialized) !== trimEnd(body) ||
+    !isValid(editor.state.doc) ||
+    !source.isKept(versions.get(editor)[0], writeNodes);
   editor.destroy();
-  return { serialized, isMarkdownNeeded: trimEnd(serialized) !== trimEnd(body) };
+  return { serialized, isMarkdownNeeded };
 };
 
 const SCHEME = /^[a-z][a-z0-9+.-]*:/i;
@@ -527,9 +752,9 @@ const linkAddress = (typed) => {
 const endStep = (editor) => editor.view.dispatch(closeHistory(editor.state.tr));
 
 /**
- * Provides the visual editor of a Markdown text: TipTap, reading and writing Markdown. Only the Markdown editor and the
- * description load this file, and only through import(), so TipTap is built as a chunk of its own that the board's first load leaves
- * out.
+ * Provides the visual editor of a Markdown text: TipTap, reading and writing Markdown. A block that was not edited is
+ * written as it was read. Only the Markdown editor and the description load this file, and only through import(), so
+ * TipTap is built as a chunk of its own that the board's first load leaves out.
  *
  * @returns {{
  *   createEditor: (
@@ -546,10 +771,11 @@ const endStep = (editor) => editor.view.dispatch(closeHistory(editor.state.tr));
  *   showing each image from the URL resolveImage gives for its source, keeping in images the ones it draws and coloring
  *   the mentions of the handles handles gives, the
  *   function that gives what the visual editor makes of a body (the Markdown it would save if nothing were typed, and
- *   whether that differs from the body once trailing whitespace is trimmed from both, which opens the body on the
- *   Markdown tab), the function that gives the address to link to for what was typed, or null when it is not a web
- *   or email address (only http, https and mailto addresses and relative ones pass, so a script address never reaches
- *   the file, and an address without a scheme, a root, an anchor or a dot is a web address), and the function that ends
+ *   whether the body opens on the Markdown tab, since that differs from it once trailing whitespace is trimmed from both
+ *   or writing a block anew would change what it means), the function that gives the address to link to for what was
+ *   typed, or null when it is not a web or email address (only http, https and mailto addresses and relative ones pass,
+ *   so a script address never reaches the file, and an address without a scheme, a root, an anchor or a dot is a web
+ *   address), and the function that ends
  *   the editor's step of the undo history, so the next change is a step of its own.
  */
 export const useEditorKit = () => {

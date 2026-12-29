@@ -24,10 +24,10 @@ describe('fidelity', () => {
     });
   }
 
-  it('opens a table it would pad on the Markdown tab', () => {
-    expect(fidelity(read('./fixtures/table.md')).isMarkdownNeeded).toBe(true);
+  it('opens a table it would pad on the Visual tab and gives it back as written', () => {
+    const body = read('./fixtures/table.md');
+    expect(fidelity(body)).toEqual({ serialized: body.trimEnd(), isMarkdownNeeded: false });
   });
-
   it('ignores trailing whitespace', () => {
     expect(fidelity('One line.\n\n\n').isMarkdownNeeded).toBe(false);
   });
@@ -107,6 +107,116 @@ describe('fidelity', () => {
   });
 });
 
+describe('blocks that were not edited', () => {
+  // A mounted editor has the undo history. edit gets it, and the position at the end of the first textblock that holds
+  // find, or is one.
+  const edited = (body, find, edit = (editor, at) => editor.commands.insertContentAt(at, ' more')) => {
+    const editor = createEditor(body, document.createElement('div'));
+    let end = null;
+    editor.state.doc.descendants((node, pos) => {
+      if (end === null && node.isTextblock && node.textContent.includes(find)) end = pos + node.nodeSize - 1;
+    });
+    edit(editor, end);
+    const saved = editor.getMarkdown();
+    editor.destroy();
+    return saved;
+  };
+
+  const page = [
+    '---\npublish: true\n---',
+    '# Title\nText right under it.',
+    '|A|B|\n|---|---|\n|one|2|',
+    '<details><summary>Bad</summary>\n\n* starred\n\n</details>',
+    'The last paragraph',
+  ].join('\n\n');
+
+  it('writes a word added to one block and leaves every other line as it was', () => {
+    expect(edited(page, 'last')).toBe(`${page} more`);
+    expect(edited(page, 'Title')).toBe(page.replace('# Title\n', '# Title more\n\n'));
+  });
+
+  it('gives the source back after an undo', () => {
+    const saved = edited(page, 'one', (editor, at) => {
+      editor.commands.insertContentAt(at, ' more');
+      editor.commands.undo();
+    });
+    expect(saved).toBe(page);
+  });
+
+  it('keeps the blank lines, a definition and the way each block was written', () => {
+    const body = '***\n\n\n\n* a [link][r]\n\n[r]: https://x.test\n\n_Last_';
+    expect(edited(body, 'Last')).toBe('***\n\n\n\n* a [link][r]\n\n[r]: https://x.test\n\n_Last more_');
+  });
+
+  it('gives the source of a text set later, and of the one before it after an undo', () => {
+    const fill = (editor) => editor.commands.setContent('* other', { contentType: 'markdown' });
+    expect(edited('* first', 'first', fill)).toBe('* other');
+    const back = edited('* first', 'first', (editor) => {
+      fill(editor);
+      editor.commands.undo();
+    });
+    expect(back).toBe('* first');
+  });
+
+  it('keeps every code block of a numbered list item and its indent', () => {
+    const body = '1. Tag it:\n\n   ```sh\n   git pull\n   ```\n\n   ```sh\n   git push\n   ```';
+    expect(edited(body, 'Tag')).toBe('1. Tag it: more\n   ```sh\n   git pull\n   ```\n   ```sh\n   git push\n   ```');
+  });
+
+  for (const [name, body, saved] of [
+    ['a linked image', 'See [![b](i.svg)](page) here', 'See [![b](i.svg)](page) here more'],
+    ['an alert', '> [!WARNING]\n> Careful', '> [!WARNING]\n> Careful more'],
+    ['a code span that starts with a space', 'A ` *` line', 'A ` *` line more'],
+    ['HTML in a line', 'Press <kbd>Esc</kbd> now', 'Press <kbd>Esc</kbd> now more'],
+    ['the checkbox of a numbered list', '1. [ ] **Given** a ticket', '1. [ ] **Given** a ticket more'],
+    ['code that shows a fence', 'Text\n\n````md\n```\nx\n```\n````', 'Text more\n\n````md\n```\nx\n```\n````'],
+    ['an arrow and an ampersand', 'A -> B <- C & D < E now', 'A -> B <- C & D < E now more'],
+  ]) {
+    it(`keeps ${name} when its own block is edited`, () => {
+      expect(fidelity(body).isMarkdownNeeded).toBe(false);
+      expect(
+        edited(body, name === 'code that shows a fence' ? 'Text' : body.match(/here|Careful|line|now|ticket/)[0]),
+      ).toBe(saved);
+    });
+  }
+
+  it('writes a code block anew with a fence longer than the one it shows', () => {
+    expect(edited('````md\n```\nx\n```\n````', '```')).toBe('````md\n```\nx\n``` more\n````');
+  });
+
+  for (const [name, body] of [
+    ['a footnote', 'Text[^1].\n\n[^1]: The note.'],
+    ['an entity the writer would replace', 'Fish &copy; chips'],
+    ['Windows line endings', 'One\r\n\r\nTwo\r\n'],
+  ]) {
+    it(`opens ${name} on the Markdown tab`, () => {
+      expect(fidelity(body).isMarkdownNeeded).toBe(true);
+    });
+  }
+
+  it('holds front matter as one atom and leaves a divider at the start a divider', () => {
+    const first = (body) => {
+      const editor = createEditor(body);
+      const { type, attrs } = editor.state.doc.firstChild;
+      editor.destroy();
+      return [type.name, attrs.raw];
+    };
+    expect(first(page)).toEqual(['markup', '---\npublish: true\n---']);
+    expect(first('---\n\nText\n\n---\n')[0]).toBe('horizontalRule');
+  });
+
+  it('takes front matter and HTML from Markdown only', () => {
+    const editor = createEditor('a\n');
+    editor.commands.setContent('<p data-markup="<script>">x</p>', { contentType: 'html' });
+    const types = [];
+    editor.state.doc.descendants((node) => {
+      types.push(node.type.name);
+    });
+    editor.destroy();
+    expect(types).not.toContain('markup');
+  });
+});
+
 describe('hints', () => {
   it('holds each comment and placeholder of the feature template as a hint', () => {
     const editor = createEditor(read('../../internal/domain/templates/feature.md'));
@@ -156,8 +266,9 @@ describe('real HTML', () => {
     }
   });
 
-  it('flags HTML the editor cannot give back unchanged', () => {
-    expect(fidelity('<details>\n<summary>More</summary>\n\nText\n\n</details>\n').isMarkdownNeeded).toBe(true);
+  it('gives HTML around Markdown back unchanged', () => {
+    const body = '<details>\n<summary>More</summary>\n\nText with <kbd>Esc</kbd>\n\n</details>\n';
+    expect(fidelity(body)).toEqual({ serialized: body.trimEnd(), isMarkdownNeeded: false });
   });
 
   it('does not parse pasted markup claiming to be a hint unless it is one hint', () => {
