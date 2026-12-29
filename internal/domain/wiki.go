@@ -44,7 +44,7 @@ func (s *Service) WikiPages() ([]api.WikiPage, error) {
 	return out, nil
 }
 
-// WikiPage reads one page with its text and the hash of its bytes.
+// WikiPage reads one page with its text, the hash of its bytes and its double-bracket links.
 func (s *Service) WikiPage(page string) (api.WikiContent, error) {
 	p, err := s.readPage(page)
 	if err != nil && !errors.Is(err, fs.ErrNotExist) {
@@ -57,7 +57,8 @@ func (s *Service) WikiPage(page string) (api.WikiContent, error) {
 	// A disk that ignores case opens home.md for HOME, and a symlinked folder gives its pages a second path. Only the
 	// path the walk finds names the page, so each page has one.
 	if err == nil && slices.Contains(paths, page) {
-		return p, nil
+		p.Links, err = s.wikiLinks(page, p.Content, paths)
+		return p, err
 	}
 	hint := fail.Suggest(page, paths)
 	if hint == "" {
@@ -246,6 +247,8 @@ func (s *Service) replacePage(page string, data []byte, expectedHash string) (ap
 			return api.WikiContent{}, fail.New(fail.Validation, "Page is not valid UTF-8, so it cannot be edited here", "")
 		}
 		if current.Content == string(data) {
+			// A written page has no list of links, changed or not.
+			current.Links = nil
 			return current, nil
 		}
 	}

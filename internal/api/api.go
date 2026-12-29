@@ -237,11 +237,24 @@ type WikiPage struct {
 	Reserved bool   `json:"reserved"`
 }
 
-// WikiContent is a wiki page with its text and the hash of its bytes.
+// WikiContent is a wiki page with its text and the hash of its bytes. Links are its double-bracket links, and a page
+// that was just written has none listed.
 type WikiContent struct {
 	WikiPage
-	Hash    string `json:"hash"`
-	Content string `json:"content"`
+	Hash    string     `json:"hash"`
+	Content string     `json:"content"`
+	Links   []WikiLink `json:"links,omitzero"`
+}
+
+// WikiLink is what a double-bracket link opens. Target is its name with the #heading as written, Anchor that heading's
+// slug and Label the words shown in the link's place. Page or Ticket is set when something was found.
+type WikiLink struct {
+	Target string `json:"target"`
+	Label  string `json:"label,omitempty"`
+	Page   string `json:"page,omitempty"`
+	Ticket string `json:"ticket,omitempty"`
+	Anchor string `json:"anchor,omitempty"`
+	Found  bool   `json:"found"`
 }
 
 // Token is the bearer token that acts as Handle on diskette serve's MCP endpoint.
