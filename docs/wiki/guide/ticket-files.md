@@ -291,7 +291,7 @@ The index in `.diskette/state.sqlite` is a cache. The files remain the record, a
 
 ## Wiki folder
 
-The markdown files in `docs/wiki/` are the wiki of the project. The board shows them on its Wiki page, and these commands read, write and delete them:
+The markdown files in `docs/wiki/` are the wiki of the project. The board shows them on its Wiki page, and these commands read, write, rename and delete them:
 
 ```bash
 diskette wiki list
@@ -306,8 +306,14 @@ diskette wiki write work/onboarding --file onboarding.md
 ```
 
 ```bash
+diskette wiki rename work/onboarding team/onboarding
+```
+
+```bash
 diskette wiki delete work/onboarding
 ```
+
+`wiki rename` moves a page and rewrites the links to it, as [Linking pages](linking.md) explains.
 
 `wiki write` reads the page from standard input when `--file` is left out. It creates a new page, and replaces one only with the hash that `diskette wiki show PAGE --json` prints, sent as `--expected-hash`. `wiki delete` asks before it removes the file, and refuses `home`, `sidebar` and `footer`.
 
