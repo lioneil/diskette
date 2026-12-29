@@ -77,9 +77,10 @@ const Checkbox = Extension.create({
   ],
 });
 
-// A double-bracket link with the ! and backslashes before it, which decide whether it is one. Before ( it is a
-// Markdown link.
-const WIKI_LINK = /[\\!]*\[\[[^[\]\n]+\]\](?!\()/;
+// A double-bracket link with the ! and backslashes before it, which decide whether it is one, or brackets the writer
+// escaped in any mix, such as \[\[Name\]\]. Before ( it is a Markdown link, and before [ escaped brackets can be the
+// text of a reference link, as in [\[1\]][1].
+const WIKI_LINK = /[\\!]*(?:\[\[[^[\]\n]+\]\](?!\()|\[\\?\[[^[\]\n]+\]\\?\](?!\(|\[(?!\[)))/;
 const WIKI_LINK_AHEAD = new RegExp(`^${WIKI_LINK.source}`);
 // The ] after a link stay unescaped with it: in [see [[Name]]](x.md), an escaped one would make [[Name]\](x.md) a link
 // to x.md.

@@ -358,6 +358,7 @@ describe('blocks that were not edited', () => {
     ['the text of a paragraph with an escaped pipe', '[[a\\|b]] end'],
     ['brackets after a backslash, an ! or in brackets', '\\[[a]] ![[b]] \\[see [[c]]](y.md) end'],
     ['a Markdown link that shows one', '[\\[\\[a\\]\\]](y.md) end'],
+    ['escaped brackets beside a link', '\\[\\[a\\]\\] [\\[b\\]\\] \\[\\[c]] [\\[d]\\] \\[[e\\]\\] \\![[f]] [[g]] end'],
   ]) {
     it(`keeps every double-bracket link of ${name} when a word is added`, () => {
       expect(fidelity(body).isMarkdownNeeded).toBe(false);
