@@ -3,6 +3,8 @@ import Flex from '@/components/containers/Flex.vue';
 import Sheet from '@/components/containers/Sheet.vue';
 import Button from '@/components/controls/Button.vue';
 import TextField from '@/components/controls/TextField.vue';
+import IconCheck from '@/components/icons/IconCheck.vue';
+import IconLinkOff from '@/components/icons/IconLinkOff.vue';
 import { useMarkdownEditorLink } from '@/composables/useMarkdownEditorLink.js';
 
 // The Markdown editor's link box, under the toolbar while it is open: the address, and applying or removing it.
@@ -36,8 +38,8 @@ const { isOpen, href, error, hasLink, close, apply, remove } = useMarkdownEditor
     >
       <template #append>
         <Flex gap="small">
-          <Button :disabled="!hasLink" @click="remove">Remove link</Button>
-          <Button color="primary" variant="solid" @click="apply">Apply</Button>
+          <Button :disabled="!hasLink" aria-label="Remove link" icon @click="remove"><IconLinkOff /></Button>
+          <Button aria-label="Apply" color="primary" icon variant="solid" @click="apply"><IconCheck /></Button>
         </Flex>
       </template>
     </TextField>
