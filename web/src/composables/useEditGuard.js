@@ -11,8 +11,10 @@ import { useTicketOf } from '@/composables/useTicketOf.js';
  *
  * @param {ReturnType<typeof import('@/composables/useEditSession.js').useEditSession>} session - The edit session.
  * @param {() => boolean} changed - Returns whether the edit holds changes.
+ * @param {boolean} [isUnderDrawer] - Whether the edited text is the wiki page's own, which a ticket opened or closed
+ *   over it leaves in place, false when omitted.
  */
-export const useEditGuard = (session, changed) => {
+export const useEditGuard = (session, changed, isUnderDrawer = false) => {
   const mayLeave = async () => {
     await session.settled();
     return !changed() || session.confirmDiscard();
@@ -21,7 +23,8 @@ export const useEditGuard = (session, changed) => {
   const { isWiki, ticketOf } = useTicketOf();
   onBeforeRouteUpdate((to, from) => {
     const isNewPage = isWiki(to) && isWiki(from) && to.path !== from.path;
-    return (!isNewPage && ticketOf(to) === ticketOf(from)) || mayLeave();
+    const isStaying = isUnderDrawer ? isWiki(to) : ticketOf(to) === ticketOf(from);
+    return (!isNewPage && isStaying) || mayLeave();
   });
   onBeforeRouteLeave(mayLeave);
 

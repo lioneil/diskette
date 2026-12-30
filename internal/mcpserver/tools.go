@@ -140,6 +140,12 @@ type docWriteInput struct {
 	ExpectedHash string `json:"expected_hash,omitempty" jsonschema:"the hash doc_get returned, needed to replace a document and left out to write a new one"`
 }
 
+type wikiWriteInput struct {
+	Page         string `json:"page" jsonschema:"the page's path under docs/wiki without .md, such as coding/home"`
+	Content      string `json:"content" jsonschema:"the whole page in Markdown"`
+	ExpectedHash string `json:"expected_hash,omitempty" jsonschema:"the hash wiki_get returned, needed to replace a page and left out to write a new one"`
+}
+
 type attachInput struct {
 	Code string `json:"code" jsonschema:"the ticket's code, such as ABC-0001"`
 	Name string `json:"name,omitempty" jsonschema:"the image's file name, such as login.png, which names the file; the name of file when left out"`
@@ -297,6 +303,10 @@ func (h *handlers) wikiList(_ context.Context, _ *mcp.CallToolRequest, _ none) (
 
 func (h *handlers) wikiGet(_ context.Context, _ *mcp.CallToolRequest, in pageInput) (*mcp.CallToolResult, any, error) {
 	return h.call(func() (any, error) { return h.svc.WikiPage(in.Page) })
+}
+
+func (h *handlers) wikiWrite(_ context.Context, _ *mcp.CallToolRequest, in wikiWriteInput) (*mcp.CallToolResult, any, error) {
+	return h.call(func() (any, error) { return h.svc.WritePage(in.Page, in.Content, in.ExpectedHash) })
 }
 
 func (h *handlers) sprintList(_ context.Context, _ *mcp.CallToolRequest, _ none) (*mcp.CallToolResult, any, error) {

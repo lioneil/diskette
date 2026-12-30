@@ -12,13 +12,13 @@ const { meta, canWrite } = useMeta();
 <template>
   <Sheet
     v-if="meta && !canWrite"
-    aria-label="Read-only: only the machine serving this board can change tickets"
+    aria-label="Read-only: only the machine serving this board can change its tickets and wiki pages"
     class="read-only-badge"
     color="warning"
     role="img"
     rounded="pill"
     tag="span"
-    title="Only the machine serving this board can change tickets"
+    title="Only the machine serving this board can change its tickets and wiki pages"
     variant="soft"
   >
     <Flex align="center" class="read-only-badge-content" gap="x-small" tag="span">

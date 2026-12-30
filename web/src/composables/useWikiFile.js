@@ -1,6 +1,14 @@
-import { ref, toValue, watch } from 'vue';
+import { ref, shallowRef, toValue, watch } from 'vue';
 import { getPage } from '@/api/wiki.js';
 import { useLiveUpdates } from '@/composables/useLiveUpdates.js';
+
+// The page this board saved last, which every follower of its path shows without waiting for the live event.
+const saved = shallowRef(null);
+
+/** Puts a saved page on screen wherever its path is followed. */
+const show = (page) => {
+  saved.value = page;
+};
 
 /**
  * One wiki page with its text. It loads when the path changes and again in place when the page changes on disk or after
@@ -12,13 +20,17 @@ import { useLiveUpdates } from '@/composables/useLiveUpdates.js';
  *   page: import('vue').Ref<Awaited<ReturnType<typeof getPage>> | null>,
  *   state: import('vue').Ref<'idle' | 'loading' | 'ready' | 'missing' | 'deleted' | 'error'>,
  *   reload: () => Promise<void>,
- * }} The page once loaded, what there is to show, and the function that loads the page from the start again.
+ *   show: (page: Awaited<ReturnType<typeof getPage>>) => void,
+ *   error: import('vue').Ref<string>,
+ * }} The page once loaded, what there is to show, the function that loads the page from the start again, the
+ *   function that puts a saved page on screen wherever its path is followed, and the message of the last failed load.
  */
 export const useWikiFile = (path) => {
   /** @type {import('vue').Ref<Awaited<ReturnType<typeof getPage>> | null>} */
   const page = ref(null);
   /** @type {import('vue').Ref<'idle' | 'loading' | 'ready' | 'missing' | 'deleted' | 'error'>} */
   const state = ref('idle');
+  const error = ref('');
   let turn = 0;
 
   /** Fetches the page, from the start or in place, and drops an answer that a newer turn overtook. */
@@ -37,6 +49,7 @@ export const useWikiFile = (path) => {
       state.value = 'ready';
     } catch (e) {
       if (mine !== turn) return;
+      error.value = e.message;
       // A fetch in place can overtake the first one, so the state says whether anything has answered yet.
       if (state.value === 'loading') {
         const isAbsent = e.status === 404 || e.status === 422;
@@ -70,8 +83,17 @@ export const useWikiFile = (path) => {
     { flush: 'sync' },
   );
   watch(reloaded, () => load(true));
+  watch(
+    saved,
+    (next) => {
+      if (next.path !== toValue(path)) return;
+      page.value = next;
+      state.value = 'ready';
+    },
+    { flush: 'sync' },
+  );
 
   const reload = () => load(false);
 
-  return { page, state, reload };
+  return { page, state, reload, show, error };
 };

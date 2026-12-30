@@ -1,0 +1,47 @@
+<script setup>
+import { computed } from 'vue';
+import Block from '@/components/containers/Block.vue';
+import MarkdownEditor from '@/components/document/MarkdownEditor.vue';
+import ConflictNotice from '@/components/ticket/ConflictNotice.vue';
+import { useWikiPageEditor } from '@/composables/useWikiPageEditor.js';
+
+/**
+ * The Markdown editor in place of a wiki page's text, with a notice in it when its file changed or went away
+ * meanwhile. Its notice and its buttons stay at the bottom of the window.
+ */
+const { names, state, base, theirs, isSaving, attach, save, discard, drop, keep, take, copy, reload } =
+  useWikiPageEditor();
+
+const isBlocked = computed(() => ['conflict', 'deleted'].includes(state.value));
+</script>
+
+<template>
+  <Block data-component="WikiPageEditor">
+    <MarkdownEditor
+      :ref="attach"
+      :aria-label="names.label"
+      :readonly="isSaving"
+      :save-disabled="isBlocked"
+      :source="base.value"
+      sticky-footer
+      @cancel="discard"
+      @save="save"
+    >
+      <template #notice="notice">
+        <ConflictNotice
+          :code="names.said"
+          :keep-disabled="notice.isSending"
+          :state="state"
+          :theirs="theirs"
+          inset
+          markdown
+          @copy="copy"
+          @discard="drop"
+          @keep="keep"
+          @reload="reload"
+          @take="take"
+        />
+      </template>
+    </MarkdownEditor>
+  </Block>
+</template>

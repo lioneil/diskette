@@ -69,7 +69,8 @@
     "langium",
     "prosemirror",
     "textblock",
-    "activedescendant"
+    "activedescendant",
+    "gapcursor"
   ],
   "flagWords": [
     "colour",
