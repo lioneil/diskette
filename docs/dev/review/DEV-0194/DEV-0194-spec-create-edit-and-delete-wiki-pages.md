@@ -256,3 +256,4 @@ Go tests cover what could lose or misplace a file: a stale hash, a page that is 
 - 2026-12-30, review: a file such as `Home.md` at the top of the wiki is the home page when there is no `home.md`, and the sidebar and footer follow the same rule. A new page named `Home`, `Sidebar` or `Footer` takes the lower-case name.
 - 2026-12-30, review: an address written alone, bare or in angle brackets, is saved alone after an edit, and its target follows its text. Keep mine writes the edit even when it was typed back to the text it started from.
 - 2026-12-30, review: Remove link and Apply in the link box show only their icons, `link-off` and `check`, and keep their names as labels.
+- 2026-12-30, review: the link box keeps a path such as `work/onboarding.md` as it was typed. Only an address that starts with a domain gets `https://`, and an address that was not changed is kept.
