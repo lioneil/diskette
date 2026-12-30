@@ -1,0 +1,15 @@
+at: 2026-12-30T10:19:19.980+08:00
+by: lioneil
+via: cli
+action: create
+state:
+  column: backlog
+  title: Silence npm's install script warning
+  type: bug
+  priority: Low
+  assignee: lioneil
+  reporter: lioneil
+  labels: [web]
+  points: 1
+  sprint: SPRINT-0013
+  body: {Additional information: ce87d12f, Current result: fd70a567, Description: 1bc54e1e, Expected result: 7e28d4ea, Steps to reproduce: a7d3afdc}

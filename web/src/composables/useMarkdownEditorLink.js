@@ -48,7 +48,9 @@ export const useMarkdownEditorLink = (editor, toAddress, isReadonly) => {
 
   const apply = () => {
     if (isReadonly() || !href.value.trim()) return;
-    const address = toAddress(href.value);
+    // An address the link has already is kept, since a file such as config.yml reads as a domain.
+    const isUnchanged = hasLink.value && href.value === editor.value.getAttributes('link').href;
+    const address = isUnchanged ? href.value : toAddress(href.value);
     if (!address) {
       error.value = 'Use a web or email address';
       return;

@@ -73,9 +73,9 @@ export const useWikiEdit = ({ scroller, focusHeading, focusTicketLink }) => {
       const page = file.page.value;
       return page ? { hash: page.hash, value: page.content } : { hash: '', value: '' };
     },
-    save: async (content, hash) => {
+    save: async (content, hash, _said, isRestore) => {
       const path = target.value;
-      const result = await writes.save(path, withEndingsOf(session.base.value.value, content), hash);
+      const result = await writes.save(path, withEndingsOf(session.base.value.value, content), hash, isRestore);
       isGone = result.conflict?.hash === '';
       if (result.saved) {
         // A page that the list does not hold yet has no address to show it under.

@@ -12,7 +12,7 @@ import { useToggle } from '@/composables/useToggle.js';
 // did (conflict), or the file is gone (deleted). theirs is the version on disk, shown as Markdown when markdown is set. A press on a button keeps
 // the focus in the edit, so the title's blur does not save it first in browsers that do not focus a clicked button.
 defineProps({
-  /** What the notice is about: a ticket's code, or "This comment" for a comment. */
+  /** What the notice is about, which starts its title: a ticket's or a sprint's code, or words such as "This comment" or "The sidebar". */
   code: { type: String, required: true },
   /** `changed` when the file changed on disk, `conflict` when the save was refused, `deleted` when the file is gone; any other state shows nothing. */
   state: { type: String, required: true },

@@ -1,7 +1,7 @@
 // The source of the Markdown the visual editor reads. The editor's writer has its own style, so a block that was not
 // edited is written back as the text it was read from, and only an edited one goes through the writer.
 
-import { Marked } from 'marked';
+import { Lexer, Marked } from 'marked';
 
 // Front matter, which is YAML between two lines of dashes at the very start of a text. A blank line after the first one
 // makes it a divider.
@@ -24,6 +24,9 @@ const meaning = (text) =>
     .split(PRE)
     .map((part, i) => (i % 2 ? part : part.trim().replace(BLOCK_TAG, '$1').replace(LOOSE, '<li>$1')))
     .join('');
+
+// The inline tokens plain Markdown reads in a text, such as the link of a bare address.
+const inlineTokens = (text) => Lexer.lexInline(text, plain.defaults);
 
 // Reads a text into the document JSON and the source of each of its blocks. The manager is TipTap's MarkdownManager,
 // whose lexer and token parser are used one block at a time. A block's gap is what follows it up to the next one: blank
@@ -232,13 +235,16 @@ const isKept = ({ records, lead, isComplete }, writeNodes) => {
  *     writeBlock: (index: number) => string,
  *   ) => string,
  *   isKept: (version: MarkdownVersion, writeNodes: (nodes: import('@tiptap/pm/model').Node[]) => string) => boolean,
+ *   meaning: (text: string) => string,
+ *   inlineTokens: (text: string) => import('marked').Token[],
  * }} The function that reads a text with TipTap's MarkdownManager into its document JSON and the source of each block,
  *   the function that gives the Markdown of a document, taking the source of each block that is unchanged from one of
  *   the versions read and writeBlock's for any other (by its index in the document), and the function that says whether
- *   writing any one block of a version with writeNodes keeps what the text means to GitHub Flavored Markdown.
+ *   writing any one block of a version with writeNodes keeps what the text means to GitHub Flavored Markdown, the
+ *   function that gives that meaning as HTML, and the one that gives the inline tokens of a text.
  */
 export const useMarkdownSource = () => {
-  return { read, write, isKept };
+  return { read, write, isKept, meaning, inlineTokens };
 };
 
 /**
