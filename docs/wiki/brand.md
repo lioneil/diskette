@@ -74,9 +74,11 @@ The ICO lists `16x16`, `32x32` and `48x48`, and the PNG `180x180 srgb` with no a
 
 ## Tray icons
 
-The Linux tray icon, the notification icon and the favicon are the hand-drawn mark with a cream fill, a black outline `#020202` and a white label in place of the seven bands, drawn at 16, 22, 24, 32 and 48 px. The macOS templates are the same mark's outline and label in black `#000000`, with no fill, at 16 and 32 px. Every pixel of a template is black and only its alpha varies, so macOS tints it for the menu bar.
+The Linux tray icon, the notification icon and the favicon are the hand-drawn mark with a cream fill, a black outline `#020202` and a white label in place of the seven bands, drawn at 16, 22, 24, 32 and 48 px. The macOS templates are the mark as a solid disk in black `#000000`, at 16 and 32 px, with the shutter's outline, its slot and the label cut out as transparent holes. Every pixel of a template is black and only its alpha varies, so macOS tints it for the menu bar.
 
-`assets/tray/source/mark-16.svg`, `mark-22.svg`, `mark-24.svg`, `mark-32.svg` and `mark-48.svg` are the label and the outline of `assets/app/diskette.svg`, without its cream polygon. `template-16.svg` and `template-32.svg` are the same two shapes in black. Each master is one SVG with a nested viewport at the margin: 1 px, or 2 px from 32 px. The nested viewport clips the drawing to its box, so the margin is fully transparent. The label is one white rectangle in place of the bands. The outline is stroked half a pixel heavier than the mark as drawn, so it reads about 1 px: the stroke is `0.5 * 164 / (size - 2 * margin)` units of the 164 unit view box.
+`assets/tray/source/mark-16.svg`, `mark-22.svg`, `mark-24.svg`, `mark-32.svg` and `mark-48.svg` are the label and the outline of `assets/app/diskette.svg`, without its cream polygon. Each of these masters is one SVG with a nested viewport at the margin: 1 px, or 2 px from 32 px. The nested viewport clips the drawing to its box, so the margin is fully transparent. The label is one white rectangle in place of the bands. The outline is stroked half a pixel heavier than the mark as drawn, so it reads about 1 px: the stroke is `0.5 * 164 / (size - 2 * margin)` units of the 164 unit view box.
+
+`template-16.svg` and `template-32.svg` are one drawing in a 32 unit view box. The body is the outer edge of the mark's outline, filled, in the same nested viewport with a 2 unit margin. The holes are drawn on even coordinates, so their edges are on whole pixels at both sizes: the shutter's two lines are 2 units wide and run through the top edge, the slot is 2 units inside the left one, and the label ends 2 units above the bottom edge. A change edits both files.
 
 The cream fill is made by `assets/tray/source/render.html`, in headless Chrome. It floods the area outside the outline from the border, with a bridge, the line `M16.5,4.5L7,10` at stroke width 6, closing the hand-drawn outline where it is open at the top left corner. It grows the reached area by 3 units, 12 px at the 656 px mask, so the fill ends under the middle of the stroke, and draws the mask in `#f2e9cf` into the master's box, then draws the master over it. The cream shows in the gap at the top left corner, where the outline is open. Run the command from `assets/tray/source`. It renders the five Linux PNGs and the two templates into `assets/tray`, and stops with a message when a master does not load:
 
@@ -92,7 +94,7 @@ The masters are `assets/tray/source/tray-16.svg`, `tray-20.svg`, `tray-24.svg`, 
 
 | File | Sizes | Color |
 |---|---|---|
-| `trayTemplate.png`, `trayTemplate@2x.png` | 16, 32 | the mark's outline and label, black `#000000` with alpha |
+| `trayTemplate.png`, `trayTemplate@2x.png` | 16, 32 | the mark as a solid disk with its details cut out, black `#000000` with alpha |
 | `tray-light.ico` | 16, 20, 24, 32 | ink `#020202` |
 | `tray-dark.ico` | 16, 20, 24, 32 | cream `#f2e9cf` |
 | `tray-16.png`, `tray-22.png`, `tray-24.png`, `tray-32.png`, `tray-48.png` | 16, 22, 24, 32, 48 | the mark: cream fill, ink outline, white label |
