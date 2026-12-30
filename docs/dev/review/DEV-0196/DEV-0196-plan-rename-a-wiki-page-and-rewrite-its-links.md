@@ -298,7 +298,7 @@ The scratch project of Phase 1, in headless Chrome with two browser contexts.
 
 - [x] **Unit** · `TestRenamePageRewritesLinks`.
 - [x] **Feature** · N/A: no browser test suite; the Manual covers the board.
-- [ ] **Verification** · Spec VP-7.
+- [x] **Verification** · Spec VP-7.
 
 ##### Manual *(covers VP-7)*
 
@@ -307,6 +307,9 @@ The scratch project of Phase 1, in headless Chrome with two browser contexts.
 3. Do the walkthrough below in Chrome, at 1440 px and 390 px, light and dark.
 
 ## User Testing Guide
+
+*Rehearsed 2026-12-31: driven once, 0 steps corrected.*
+*Needs you: nothing.*
 
 ### Setup
 
