@@ -255,3 +255,4 @@ Go tests cover what could lose or misplace a file: a stale hash, a page that is 
 - 2026-12-30, review: the `PUT` that writes a page takes `restore`, which Keep mine sends for a page that was removed. With no `expected_hash` it writes the page back at its own path without the naming rules of a new page. Every path check stays, and a page that exists again is a conflict.
 - 2026-12-30, review: a file such as `Home.md` at the top of the wiki is the home page when there is no `home.md`, and the sidebar and footer follow the same rule. A new page named `Home`, `Sidebar` or `Footer` takes the lower-case name.
 - 2026-12-30, review: an address written alone, bare or in angle brackets, is saved alone after an edit, and its target follows its text. Keep mine writes the edit even when it was typed back to the text it started from.
+- 2026-12-30, review: Remove link and Apply in the link box show only their icons, `link-off` and `check`, and keep their names as labels.
