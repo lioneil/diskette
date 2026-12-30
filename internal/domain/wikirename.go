@@ -339,7 +339,11 @@ func (s *Service) linkFiles(renamed fs.FileInfo, out *api.WikiRename) ([]linkFil
 		add(linkFile{path: file})
 	}
 	for _, page := range pages {
-		add(linkFile{path: filepath.Join(s.cfg.WikiDir(), filepath.FromSlash(page)+".md"), page: page})
+		file := filepath.Join(s.cfg.WikiDir(), filepath.FromSlash(page)+".md")
+		if _, err := os.Lstat(file); errors.Is(err, fs.ErrNotExist) && reserved(page) {
+			file = filepath.Join(s.cfg.WikiDir(), otherSpelling(wiki, page+".md"))
+		}
+		add(linkFile{path: file, page: page})
 	}
 	return files, nil
 }
