@@ -8,7 +8,8 @@ labels: [cli]
 points: 2
 sprint: SPRINT-0013
 created: 2026-12-30T09:06:24+08:00
-updated: 2026-12-30T09:07:10+08:00
+updated: 2026-12-30T09:46:19+08:00
+resolved: 2026-12-30T09:46:19+08:00
 ---
 
 ### Goal
@@ -25,10 +26,10 @@ The tray is how a macOS user opens, starts and stops boards, so its icon has to 
 
 ### Acceptance Criteria
 
-1. **When** the tray runs on macOS, **then** the menu bar shows the drawing picked in the mockup, with a solid disk body and its details cut out.
-2. **Then** the icon is readable on a light and a dark menu bar, on a Retina and a standard screen.
-3. **Then** every pixel of `trayTemplate.png` and `trayTemplate@2x.png` is black and only its alpha varies, so macOS still tints it.
-4. **Then** the Linux and Windows tray icons and the favicon are unchanged.
+1. [x] **When** the tray runs on macOS, **then** the menu bar shows the drawing picked in the mockup, with a solid disk body and its details cut out.
+2. [x] **Then** the icon is readable on a light and a dark menu bar, on a Retina and a standard screen.
+3. [x] **Then** every pixel of `trayTemplate.png` and `trayTemplate@2x.png` is black and only its alpha varies, so macOS still tints it.
+4. [x] **Then** the Linux and Windows tray icons and the favicon are unchanged.
 
 ### Feature checklist
 
@@ -93,4 +94,5 @@ N/A
 - Source: the user's request and menu bar screenshot in the session of 2026-12-30.
 - Design: `progress/mockup/index.html` in this ticket's folder.
 - Related: DEV-0204 (the first tray icons), DEV-0259 (the outline template).
-- Open questions: which drawing to build.
+- Decision: the user picked (f) in the mockup on 2026-12-30: today's hand-drawn body filled, the shutter lines cut through the top edge, and a thin bottom edge under the label.
+- Open questions: none.
