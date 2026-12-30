@@ -22,14 +22,13 @@ const problem = (name, pages) => {
   return pages.some((other) => other.path.toLowerCase() === lower) ? 'Page already exists' : '';
 };
 
-// The words of a name or a title, with one space between them.
-const wordsOf = (text) => text.replace(/[-_ ]+/g, ' ').trim();
+// The words of a name or a title, with one space between them, or the text itself when it holds none.
+const wordsOf = (text) => text.replace(/[-_ ]+/g, ' ').trim() || text;
 
 // The heading a new page starts with: the last part of its path, in words, with a capital first letter.
 const headingOf = (path) => {
-  const last = path.split('/').at(-1);
-  const words = wordsOf(last) || last;
-  return words.charAt(0).toUpperCase() + words.slice(1);
+  const [first, ...rest] = wordsOf(path.split('/').at(-1));
+  return first.toUpperCase() + rest.join('');
 };
 
 // Whether a page's title is its file name in words, ignoring case.

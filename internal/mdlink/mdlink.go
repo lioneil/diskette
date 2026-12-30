@@ -53,25 +53,46 @@ func Split(target string) (string, string) {
 // Markdown kept and without a closing run of #. A heading with no text is passed over, and a text with no other has no
 // title.
 func Title(text string) string {
-	title, _ := findTitle(text)
-	return title
+	for _, h := range headings(text) {
+		if h.level == 1 {
+			return h.text
+		}
+	}
+	return ""
 }
 
 // Retitle replaces the title of text, as Title finds it, and keeps everything else as written. A text with no title is
 // returned as it is.
 func Retitle(text, title string) string {
-	old, at := findTitle(text)
-	if old == "" {
-		return text
+	for _, h := range headings(text) {
+		if h.level != 1 {
+			continue
+		}
+		lines := strings.SplitAfter(text, "\n")
+		mark := strings.Index(lines[h.line], "#") + 1
+		lines[h.line] = lines[h.line][:mark] + strings.Replace(lines[h.line][mark:], h.text, title, 1)
+		return strings.Join(lines, "")
 	}
-	lines := strings.SplitAfter(text, "\n")
-	mark := strings.Index(lines[at], "#") + 1
-	lines[at] = lines[at][:mark] + strings.Replace(lines[at][mark:], old, title, 1)
-	return strings.Join(lines, "")
+	return text
 }
 
-// findTitle returns the title of text and the index of its line, or an empty title when there is none.
-func findTitle(text string) (string, int) {
+// Headings lists the text of each heading of any level, found as Title finds the title.
+func Headings(text string) []string {
+	var out []string
+	for _, h := range headings(text) {
+		out = append(out, h.text)
+	}
+	return out
+}
+
+// heading is a heading written with #: its text, its level and the index of its line.
+type heading struct {
+	text        string
+	level, line int
+}
+
+// headings lists the headings of text that have a text, outside frontmatter, code and HTML comments.
+func headings(text string) []heading {
 	text = strings.ReplaceAll(strings.TrimPrefix(text, "\ufeff"), "\r\n", "\n")
 	lines := strings.Count(text, "\n")
 	if d, err := store.Parse([]byte(text)); err == nil {
@@ -80,16 +101,18 @@ func findTitle(text string) (string, int) {
 	// The frontmatter's lines come before those of the body.
 	before := lines - strings.Count(text, "\n")
 	code := CodeRanges(text)
+	var out []heading
 	start := 0
 	for i, line := range strings.SplitAfter(text, "\n") {
 		at := start
 		start += len(line)
-		heading := strings.TrimLeft(line, " ")
-		if len(line)-len(heading) > 3 || inside(code, at) {
+		marked := strings.TrimLeft(line, " ")
+		rest := strings.TrimLeft(marked, "#")
+		level := len(marked) - len(rest)
+		if len(line)-len(marked) > 3 || level < 1 || level > 6 || inside(code, at) {
 			continue
 		}
-		rest, ok := strings.CutPrefix(heading, "#")
-		if !ok || rest == "" || (rest[0] != ' ' && rest[0] != '\t') {
+		if rest == "" || (rest[0] != ' ' && rest[0] != '\t') {
 			continue
 		}
 		rest = strings.TrimRight(rest, " \t\n")
@@ -97,11 +120,11 @@ func findTitle(text string) (string, int) {
 		if open := strings.TrimRight(rest, "#"); strings.HasSuffix(open, " ") || strings.HasSuffix(open, "\t") {
 			rest = open
 		}
-		if title := strings.TrimSpace(rest); title != "" {
-			return title, before + i
+		if name := strings.TrimSpace(rest); name != "" {
+			out = append(out, heading{name, level, before + i})
 		}
 	}
-	return "", 0
+	return out
 }
 
 // Section is the text under a heading, from the heading's line to the next heading. Name is the heading's text, empty

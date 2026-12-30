@@ -30,9 +30,9 @@ type linkRewrite struct {
 }
 
 // RenamePage renames or moves the page from to the page path to, and rewrites the links to it in the pages and in the
-// files under the tickets folder. A heading that is the old name in words becomes the new name. A name the wiki cannot take is refused before anything changes. A file that cannot be
-// rewritten is left as it is and listed in Failed, and a double-bracket link that now opens something else is listed in
-// Retargeted.
+// files under the tickets folder. A heading that is the old name in words becomes the new name. A name the wiki cannot
+// take is refused before anything changes. A file that cannot be rewritten is left as it is and listed in Failed, and a
+// double-bracket link that now opens something else is listed in Retargeted.
 func (s *Service) RenamePage(from, to string) (api.WikiRename, error) {
 	var out api.WikiRename
 	err := s.mutate(func() error {
@@ -190,10 +190,19 @@ func reason(err error) string {
 }
 
 // retitled is the text of a page renamed from the file name from to the file name to. Its heading follows the name when it
-// is the old name in words, ignoring case. A README keeps its heading, which names the folder.
+// is the old name in words, ignoring case. A README keeps its heading, which names the folder. So does a page with a
+// section named like the old or the new heading, whose anchor would move to the other of the two.
 func retitled(text, from, to string) string {
-	title := headingOf(to)
-	if to == "README" || title == headingOf(from) || !strings.EqualFold(headingOf(mdlink.Title(text)), headingOf(from)) {
+	old, title := mdlink.Title(text), headingOf(to)
+	if to == "README" || title == headingOf(from) || !strings.EqualFold(headingOf(old), headingOf(from)) {
+		return text
+	}
+	oldSlug, slug := wikilink.Slug(old), wikilink.Slug(title)
+	named := map[string]int{}
+	for _, h := range mdlink.Headings(text) {
+		named[wikilink.Slug(h)]++
+	}
+	if slug != oldSlug && (named[slug] > 0 || named[oldSlug] > 1) {
 		return text
 	}
 	return mdlink.Retitle(text, title)

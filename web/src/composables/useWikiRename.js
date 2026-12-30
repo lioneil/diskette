@@ -67,8 +67,8 @@ const warningOf = ({ failed, retargeted }) => {
  *   open: (path: string) => Promise<void>,
  *   close: () => Promise<void>,
  *   submit: () => Promise<void>,
- * }} Whether the dialog is open, the typed name, the message under it, the help text under it, which also
- *   names a title that will not change, whether the page is being renamed, the answer that has something to report
+ * }} Whether the dialog is open, the typed name, the error under the field, the hint, which also names a
+ *   title that will not change, whether the page is being renamed, the answer that has something to report
  *   (null before), the line that says what was renamed, the old path of the page being renamed (empty while none is),
  *   the function that opens the dialog after asking about a changed edit, the function that closes it, and the function
  *   that renames the page.
