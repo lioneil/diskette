@@ -8,7 +8,7 @@ labels: [cli]
 points: 2
 sprint: SPRINT-0013
 created: 2026-12-30T09:06:24+08:00
-updated: 2026-12-30T09:07:10+08:00
+updated: 2026-12-30T09:39:49+08:00
 ---
 
 ### Goal
@@ -93,4 +93,5 @@ N/A
 - Source: the user's request and menu bar screenshot in the session of 2026-12-30.
 - Design: `progress/mockup/index.html` in this ticket's folder.
 - Related: DEV-0204 (the first tray icons), DEV-0259 (the outline template).
-- Open questions: which drawing to build.
+- Decision: the user picked (f) in the mockup on 2026-12-30: today's hand-drawn body filled, the shutter lines cut through the top edge, and a thin bottom edge under the label.
+- Open questions: none.
