@@ -2,6 +2,7 @@
 import Block from '@/components/containers/Block.vue';
 import RelativeTime from '@/components/controls/RelativeTime.vue';
 import Markdown from '@/components/document/Markdown.vue';
+import WikiPageActions from '@/components/wiki/WikiPageActions.vue';
 import { useWikiLinks } from '@/composables/useWikiLinks.js';
 import { useWikiPageArticle } from '@/composables/useWikiPageArticle.js';
 
@@ -23,6 +24,7 @@ const { hasHeading, slot } = useWikiPageArticle();
 
 <template>
   <Block ref="article" data-component="WikiPageArticle" tag="article">
+    <WikiPageActions :path="props.page.path" />
     <Block v-if="!hasHeading" class="wiki-page-article-title" tabindex="-1" tag="h1">{{ props.page.title }}</Block>
     <Teleport :disabled="!slot" :to="slot ?? 'body'">
       <Block class="wiki-page-article-updated">Updated <RelativeTime :iso="props.page.updated" /></Block>

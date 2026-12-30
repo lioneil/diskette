@@ -3,9 +3,10 @@ import { useRoute } from 'vue-router';
 import { useAnnounce } from '@/composables/useAnnounce.js';
 import { useTicketOf } from '@/composables/useTicketOf.js';
 import { useWikiLinks } from '@/composables/useWikiLinks.js';
+import { useWikiRevisit } from '@/composables/useWikiRevisit.js';
 
 // The views that stay as they are with no page on screen, so their message can take the focus.
-const WITHOUT_PAGE = new Set(['missing', 'deleted', 'no-home', 'no-pages']);
+const WITHOUT_PAGE = new Set(['missing', 'deleted', 'moved', 'no-home', 'no-pages']);
 
 /**
  * The focus on the wiki page. A page that opens by an action in the wiki takes it on its heading and is announced, and
@@ -15,6 +16,7 @@ const WITHOUT_PAGE = new Set(['missing', 'deleted', 'no-home', 'no-pages']);
  *
  * @param {import('vue').ComputedRef<{ title: string, content: string } | null>} page - The page on screen.
  * @param {import('vue').ComputedRef<string>} view - What is shown, `page` when the page is on screen.
+ * @param {() => boolean} isCovered - Whether an editor or a dialog covers the page, which keeps the focus it has.
  * @returns {{
  *   focusHeading: () => void,
  *   focusTicketLink: (code: string) => void,
@@ -22,24 +24,30 @@ const WITHOUT_PAGE = new Set(['missing', 'deleted', 'no-home', 'no-pages']);
  *   screen, and the function that focuses the page's link to a ticket, or the heading when the page has none. The
  *   component's root must carry the template ref `root`.
  */
-export const useWikiPageFocus = (page, view) => {
+export const useWikiPageFocus = (page, view, isCovered) => {
   /** @type {import('vue').Ref<{ $el: HTMLElement } | null>} */
   const root = useTemplateRef('root');
   const route = useRoute();
   const { isWiki } = useTicketOf();
   const { announce } = useAnnounce();
   const { paths } = useWikiLinks();
+  const { revisits } = useWikiRevisit();
   let isWanted = false;
   let isOpening = false;
   /** @type {{ address: string, href: string | null } | null} The focus that was in the text, to be given back. */
   let lost = null;
 
-  /** Focuses the heading, or the message's title, or else the whole page, without moving the page. */
+  /**
+   * Focuses the heading that the address names, else the page's, or the message's title, or else the whole page, without
+   * moving the page.
+   */
   const toHeading = () => {
     const element = root.value?.$el;
+    const named =
+      page.value && route.hash && element?.querySelector(`[data-anchor="${CSS.escape(route.hash.slice(1))}"]`);
     // With no page the footer stays mounted out of sight, and it can have a heading of its own.
     const heading = /** @type {HTMLElement | undefined} */ (
-      element?.querySelector(page.value ? 'h1' : '.empty-state-title') ?? element
+      named || (element?.querySelector(page.value ? 'h1' : '.empty-state-title') ?? element)
     );
     if (!heading) return null;
     heading.tabIndex = -1;
@@ -56,6 +64,8 @@ export const useWikiPageFocus = (page, view) => {
     const isAnnounced = isOpening;
     isWanted = false;
     isOpening = false;
+    // Asked here, after the draw, so a move that closes the editor still gets its heading focused.
+    if (isCovered()) return;
     const heading = toHeading();
     if (isAnnounced && heading) announce(page.value?.title ?? heading.textContent.trim());
   };
@@ -77,6 +87,11 @@ export const useWikiPageFocus = (page, view) => {
       focusHeading();
     },
   );
+
+  // A followed link to a heading of the open page. Back and Forward follow no link, so they move no focus here.
+  watch(revisits, () => {
+    if (route.hash) focusHeading();
+  });
 
   const focusTicketLink = (code) => {
     const link = /** @type {HTMLElement | null} */ (

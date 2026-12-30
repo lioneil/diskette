@@ -129,12 +129,13 @@ const wire = () => {
  *     key: string, parent: string, name: string, level: number, isFolder: boolean, isExpanded: boolean, path: string,
  *     setsize: number, posinset: number,
  *   }>,
+ *   reveal: (path: string) => void,
  *   showPage: (path: string) => void,
  *   toggle: (row: { key: string, isExpanded: boolean }) => void,
  * }} The open page's path, the key of the row last focused, the key of the row that takes Tab, the visible rows in
  *   order, the visible rows under a row (the top level for an empty key), where the path of a folder with no README is
- *   empty, the function that marks a page as open and expands the folders above it, and the function that expands or
- *   collapses a folder's row.
+ *   empty, the function that expands the folders above a page, the function that marks a page as open and expands them,
+ *   and the function that expands or collapses a folder's row.
  */
 export const useWikiTree = () => {
   if (!scope) {
@@ -144,12 +145,16 @@ export const useWikiTree = () => {
 
   const childrenOf = (key) => rows.value.filter((r) => r.parent === key);
 
-  const showPage = (path) => {
-    current.value = path;
+  const reveal = (path) => {
     const parts = path.split('/');
     // A README's row is its folder, so only the folders above that one open.
     if (parts.pop() === 'README') parts.pop();
     for (const at of parts.keys()) revealed.add(parts.slice(0, at + 1).join('/'));
+  };
+
+  const showPage = (path) => {
+    current.value = path;
+    reveal(path);
   };
 
   const toggle = (row) => {
@@ -162,5 +167,5 @@ export const useWikiTree = () => {
     }
   };
 
-  return { current, focused, tabKey, rows, childrenOf, showPage, toggle };
+  return { current, focused, tabKey, rows, childrenOf, reveal, showPage, toggle };
 };

@@ -29,6 +29,11 @@ type pageInput struct {
 	Page string `json:"page" jsonschema:"the page's path as wiki_list gives it, such as coding/home"`
 }
 
+type resolveInput struct {
+	Name string `json:"name" jsonschema:"the text between the brackets"`
+	From string `json:"from,omitempty" jsonschema:"the path of the page the link is on"`
+}
+
 type docInput struct {
 	Code string `json:"code" jsonschema:"the ticket's code, such as ABC-0001"`
 	Kind string `json:"kind" jsonschema:"the document's kind, one lowercase word such as spec or plan"`
@@ -138,6 +143,17 @@ type docWriteInput struct {
 	Kind         string `json:"kind" jsonschema:"the document's kind, one lowercase word such as spec or plan"`
 	Content      string `json:"content" jsonschema:"the whole document in Markdown"`
 	ExpectedHash string `json:"expected_hash,omitempty" jsonschema:"the hash doc_get returned, needed to replace a document and left out to write a new one"`
+}
+
+type wikiWriteInput struct {
+	Page         string `json:"page" jsonschema:"the page's path under docs/wiki without .md, such as coding/home"`
+	Content      string `json:"content" jsonschema:"the whole page in Markdown"`
+	ExpectedHash string `json:"expected_hash,omitempty" jsonschema:"the hash wiki_get returned, needed to replace a page and left out to write a new one"`
+}
+
+type wikiRenameInput struct {
+	From string `json:"from" jsonschema:"the page's path as wiki_list gives it, such as coding/home"`
+	To   string `json:"to" jsonschema:"the page's new path under docs/wiki without .md, such as team/home-page"`
 }
 
 type attachInput struct {
@@ -297,6 +313,18 @@ func (h *handlers) wikiList(_ context.Context, _ *mcp.CallToolRequest, _ none) (
 
 func (h *handlers) wikiGet(_ context.Context, _ *mcp.CallToolRequest, in pageInput) (*mcp.CallToolResult, any, error) {
 	return h.call(func() (any, error) { return h.svc.WikiPage(in.Page) })
+}
+
+func (h *handlers) wikiResolve(_ context.Context, _ *mcp.CallToolRequest, in resolveInput) (*mcp.CallToolResult, any, error) {
+	return h.call(func() (any, error) { return h.svc.ResolveWikiLink(in.Name, in.From) })
+}
+
+func (h *handlers) wikiWrite(_ context.Context, _ *mcp.CallToolRequest, in wikiWriteInput) (*mcp.CallToolResult, any, error) {
+	return h.call(func() (any, error) { return h.svc.WritePage(in.Page, in.Content, in.ExpectedHash) })
+}
+
+func (h *handlers) wikiRename(_ context.Context, _ *mcp.CallToolRequest, in wikiRenameInput) (*mcp.CallToolResult, any, error) {
+	return h.call(func() (any, error) { return h.svc.RenamePage(in.From, in.To) })
 }
 
 func (h *handlers) sprintList(_ context.Context, _ *mcp.CallToolRequest, _ none) (*mcp.CallToolResult, any, error) {

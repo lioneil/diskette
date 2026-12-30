@@ -1,7 +1,7 @@
 // Every keyboard shortcut on the board, as data. The Keyboard shortcuts modal lists them from here and the key handlers
 // look them up here, so the list always says what the keys do. Each group has a scope and a title. Each row has the
 // keys the modal shows ('Mod' is Ctrl, or the Command key on a Mac; 'to' is a word between two keys), its label, and
-// write: true when it changes tickets, so a board without write access leaves it out, and sprint: true when it
+// write: true when it changes tickets or wiki pages, so a board without write access leaves it out, and sprint: true when it
 // belongs to sprints, so a project that uses no sprints leaves it out (a group with sprint: true is left out with all
 // its rows). A row with offLabel shows that label while sprints are off. A row that a handler runs also has key, the
 // KeyboardEvent.key that runs it (lowercase in a chord with Mod), mod and shift for a chord (shift on a row without
@@ -57,6 +57,15 @@ const GROUPS = [
       { keys: ['Alt', '↑', '↓'], label: 'Move the focused ticket within its group', write: true },
       // Escape runs with a listener the drag adds on the window, so it has no action here.
       { keys: ['Esc'], label: 'Cancel a drag', write: true },
+    ],
+  },
+  {
+    scope: 'wiki',
+    title: 'On a wiki page',
+    rows: [
+      { keys: ['E'], label: 'Edit the page', key: 'e', action: 'edit', write: true },
+      { keys: ['N'], label: 'New page', key: 'n', action: 'newPage', write: true },
+      { keys: ['F2'], label: 'Rename page', key: 'F2', action: 'rename', write: true },
     ],
   },
   {

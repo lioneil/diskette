@@ -64,10 +64,13 @@ func (s *Server) refresh() error {
 	lastSprints := s.sprintFolders
 	s.sprintFolders = sprints
 	lastPages := s.pageStamps
+	forgetMoves := s.svc.MovesSoFar()
 	pages, err := s.svc.WikiStamps()
 	if err != nil {
 		// A failed listing says nothing about the pages, so the last one stands and the tickets are still announced.
 		pages = lastPages
+	} else {
+		defer forgetMoves()
 	}
 	s.pageStamps = pages
 	if last == nil || lastSprints == nil {
@@ -164,8 +167,8 @@ func (s *Server) announceSprints(before, now map[string]folder) {
 }
 
 // announcePages publishes each wiki page that was added, changed or removed between two refreshes, with the hash of a
-// page that can be read. A nil before means no listing has succeeded yet, so there is nothing to compare with. The
-// caller holds mu.
+// page that can be read, and with the new path of a removed page that this server renamed. A nil before means no listing
+// has succeeded yet, so there is nothing to compare with. The caller holds mu.
 func (s *Server) announcePages(before, now map[string]domain.PageStamp) {
 	if before == nil {
 		return
@@ -193,6 +196,11 @@ func (s *Server) announcePages(before, now map[string]domain.PageStamp) {
 		if e.Kind != "removed" {
 			if p, err := s.svc.WikiPage(page); err == nil {
 				e.Hash = p.Hash
+			}
+		} else if to, ok := s.svc.MovedTo(page); ok {
+			// The new page may be gone again by now.
+			if _, there := now[to]; there {
+				e.To = to
 			}
 		}
 		s.publish(e)

@@ -10,12 +10,15 @@ import { useLiveUpdates } from '@/composables/useLiveUpdates.js';
  * @property {string} name - What is edited, for the confirms, such as "description".
  * @property {string} [discardMessage] - What the question before the text is dropped says, for a source whose text
  *   was never saved.
+ * @property {string} [replaceMessage] - What the question before Reload drops the edit says, for a source that is not a
+ *   field.
  * @property {() => { hash: string, value: string }} read - What the board shows now.
- * @property {(value: string, hash: string, said: string) => Promise<{
+ * @property {(value: string, hash: string, said: string, isGone: boolean) => Promise<{
  *   saved?: object,
  *   conflict?: import('@/api/client.js').ApiError,
  *   error?: import('@/api/client.js').ApiError,
- * }>} save - Saves the value over the version with that hash, and reports `said` when it saved.
+ * }>} save - Saves the value over the version with that hash, and reports `said` when it saved. `isGone` says that
+ *   the value writes back a file that was removed.
  * @property {string} [code] - The ticket whose live events mark the edit as changed on disk. A source without one is not
  *   watched.
  * @property {(code: string, hash: string) => Promise<boolean>} [isOwn] - Whether this board wrote that version of the
@@ -36,16 +39,18 @@ import { useLiveUpdates } from '@/composables/useLiveUpdates.js';
  *   start: () => void,
  *   save: (value: string, said: string) => Promise<boolean>,
  *   settled: () => Promise<unknown>,
+ *   isSaving: import('vue').Ref<boolean>,
  *   keepMine: (value: string, said: string) => Promise<boolean>,
  *   takeTheirs: () => void,
  *   copyMine: (value: string) => Promise<boolean>,
  *   confirmDiscard: () => Promise<boolean>,
  *   reload: (draft: string) => Promise<string | null>,
  *   finish: () => void,
- * }} The state (idle, editing, changed when the file changed on disk under an open edit, or conflict when the save
- *   was refused), whether one of the session's confirms is open (focus moving into it is not the edit being left), the hash and text the edit began from, the version on disk, the function that starts an edit, the
+ * }} The state (idle, editing, changed when the file changed on disk under an open edit, conflict when the save
+ *   was refused, or deleted when the caller sets it because the file is gone), whether one of the session's confirms is open (focus moving into it is not the edit being left), the hash and text the edit began from, the version on disk, the function that starts an edit, the
  *   function that saves a value and resolves whether it saved (a second call waits on the save in flight), the function
- *   that resolves once the save in flight has settled, the function that saves over the file's newer version, the
+ *   that resolves once the save in flight has settled, whether one is in flight, the function that saves over the file's newer version (or, in
+ *   the deleted state, writes the file again), the
  *   function that ends the edit and takes the version on disk, the function that ends the edit once it is on the
  *   clipboard and resolves whether it is (the clipboard is out of reach on a page that is not a secure context, and
  *   then the edit stays open), the function that resolves true when the user confirms that the changed edit is to be
@@ -63,6 +68,7 @@ export const useEditSession = (source) => {
   let conflict = null;
   // The save in flight, which a second Save, Enter or blur waits on instead of sending the same edit again.
   let saving = null;
+  const isSaving = ref(false);
 
   // The version on disk, which the drawer shows once it has fetched the ticket again.
   const theirs = computed(() => source.read().value);
@@ -94,12 +100,12 @@ export const useEditSession = (source) => {
     conflict = null;
   };
 
-  const send = async (value, said) => {
-    if (value === base.value.value) {
+  const send = async (value, said, isForced, isGone) => {
+    if (!isForced && value === base.value.value) {
       finish();
       return true;
     }
-    const result = await source.save(value, base.value.hash, said);
+    const result = await source.save(value, base.value.hash, said, isGone);
     if (result.saved) {
       finish();
       return true;
@@ -111,9 +117,11 @@ export const useEditSession = (source) => {
     return false;
   };
 
-  const save = (value, said) => {
-    saving ??= send(value, said).finally(() => {
+  const save = (value, said, isForced = false, isGone = false) => {
+    isSaving.value = true;
+    saving ??= send(value, said, isForced, isGone).finally(() => {
       saving = null;
+      isSaving.value = false;
     });
     return saving;
   };
@@ -121,9 +129,13 @@ export const useEditSession = (source) => {
   // Resolves once the save in flight, if there is one, has settled.
   const settled = () => saving ?? Promise.resolve();
 
+  // Keep mine always writes, since the file can differ from an edit typed back to its starting text. A file that was
+  // removed is written again with no hash.
   const keepMine = (value, said) => {
-    if (conflict) base.value.hash = conflict.hash;
-    return save(value, said);
+    const isGone = state.value === 'deleted';
+    if (isGone) base.value.hash = '';
+    else if (conflict) base.value.hash = conflict.hash;
+    return save(value, said, true, isGone);
   };
 
   const takeTheirs = finish;
@@ -162,7 +174,7 @@ export const useEditSession = (source) => {
     if (draft !== base.value.value) {
       const ok = await confirm({
         title: 'Replace your edit with the version on disk?',
-        message: 'Your changes to this field are lost.',
+        message: source.replaceMessage ?? 'Your changes to this field are lost.',
         action: 'Replace',
       });
       if (!ok) return null;
@@ -179,6 +191,7 @@ export const useEditSession = (source) => {
     start,
     save,
     settled,
+    isSaving,
     keepMine,
     takeTheirs,
     copyMine,

@@ -438,7 +438,7 @@ func TestOnlyThisMachineWritesUntilWritesAreAllowed(t *testing.T) {
 		return meta["can_write"]
 	}
 	w := request(h, lan, "POST", "/api/v1/tickets", `{"title":"From the phone"}`)
-	if w.Code != http.StatusForbidden || w.Body.String() != `{"error":{"code":"forbidden","message":"only the machine serving this board can change its tickets","hint":"restart diskette serve with --allow-writes"}}`+"\n" {
+	if w.Code != http.StatusForbidden || w.Body.String() != `{"error":{"code":"forbidden","message":"only the machine serving this board can change its tickets and wiki pages","hint":"restart diskette serve with --allow-writes"}}`+"\n" {
 		t.Errorf("another device: %d %s", w.Code, w.Body)
 	}
 	if got := canWrite(lan); got != false {
@@ -617,7 +617,7 @@ func TestOnlyThisMachineWritesSprintsUntilWritesAreAllowed(t *testing.T) {
 		t.Fatal(err)
 	}
 	h.AllowHosts("192.168.1.20")
-	forbidden := `{"error":{"code":"forbidden","message":"only the machine serving this board can change its tickets","hint":"restart diskette serve with --allow-writes"}}` + "\n"
+	forbidden := `{"error":{"code":"forbidden","message":"only the machine serving this board can change its tickets and wiki pages","hint":"restart diskette serve with --allow-writes"}}` + "\n"
 	for _, c := range []struct{ method, target, body string }{
 		{"POST", "/api/v1/sprints", `{"name":"From the phone"}`},
 		{"PATCH", "/api/v1/sprints/SPRINT-0001", `{"name":"From the phone","expected_hash":"x"}`},

@@ -26,6 +26,7 @@
     "keycap",
     "keycaps",
     "posinset",
+    "retargeted",
     "setsize",
     "selectednode",
     "diskette",
@@ -69,7 +70,8 @@
     "langium",
     "prosemirror",
     "textblock",
-    "activedescendant"
+    "activedescendant",
+    "gapcursor"
   ],
   "flagWords": [
     "colour",

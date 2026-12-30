@@ -551,7 +551,7 @@ Flags:
 ## diskette serve
 
 ```text
-Serves the web board and its JSON API on 127.0.0.1 until interrupted. --port 0 takes a free port. Without --port it listens on serve.port from .diskette/config.yml, else 7700, or on the next free port up to 19 above it when that port is taken. The board has no login: --host 0.0.0.0, :: or a LAN address opens it to your network and prints a warning, and --http is short for --host 0.0.0.0. Only this machine can change tickets unless --http is given, or --host with --allow-writes, and then other devices change them as this clone's handle. --open opens the board in the default browser. /mcp serves the MCP tools over HTTP to an agent that sends a token from diskette mcp token.
+Serves the web board and its JSON API on 127.0.0.1 until interrupted. --port 0 takes a free port. Without --port it listens on serve.port from .diskette/config.yml, else 7700, or on the next free port up to 19 above it when that port is taken. The board has no login: --host 0.0.0.0, :: or a LAN address opens it to your network and prints a warning, and --http is short for --host 0.0.0.0. Only this machine can change tickets and wiki pages unless --http is given, or --host with --allow-writes. Then other devices change tickets as this clone's handle, and create, edit and delete wiki pages. --open opens the board in the default browser. /mcp serves the MCP tools over HTTP to an agent that sends a token from diskette mcp token.
 
 Usage:
   diskette serve [flags]
@@ -562,7 +562,7 @@ Examples:
   diskette serve --port 8080
 
 Flags:
-      --allow-writes   let other devices on the network change tickets, with --host
+      --allow-writes   let other devices on the network change tickets and wiki pages, with --host
       --host string    the address to listen on, 0.0.0.0 for every interface (default "127.0.0.1")
       --http           listen on every interface, the same as --host 0.0.0.0
       --open           open the board in the default browser
@@ -849,7 +849,7 @@ Examples:
 
 Flags:
       --all            start the board of every project served before
-      --allow-writes   let other devices on the network change tickets, with --host
+      --allow-writes   let other devices on the network change tickets and wiki pages, with --host
       --host string    the address to listen on, 0.0.0.0 for every interface (default "127.0.0.1")
       --http           listen on every interface, the same as --host 0.0.0.0
       --no-tray        do not start the system tray
@@ -884,10 +884,30 @@ Examples:
   diskette wiki show coding/home
 
 Available Commands:
+  delete      Remove a wiki page
   list        List the wiki pages
+  rename      Rename or move a wiki page and rewrite the links to it
+  resolve     Show what a double-bracket link opens
   show        Print a wiki page's text
+  write       Create or replace a wiki page
 
 Use "diskette wiki [command] --help" for more information about a command.
+```
+
+### diskette wiki delete
+
+```text
+Removes the page's file after asking. The home page, sidebar and footer cannot be deleted.
+
+Usage:
+  diskette wiki delete PAGE [flags]
+
+Examples:
+  diskette wiki delete work/onboarding
+  diskette wiki delete work/onboarding --yes
+
+Flags:
+      --yes   skip the confirmation
 ```
 
 ### diskette wiki list
@@ -903,6 +923,35 @@ Examples:
   diskette wiki list --json
 ```
 
+### diskette wiki rename
+
+```text
+FROM and TO are page paths under docs/wiki without .md. Relative links to the page are rewritten, and double-bracket links when the file's name changes. Git sees the move once you stage it.
+
+Usage:
+  diskette wiki rename FROM TO [flags]
+
+Examples:
+  diskette wiki rename work/onboarding team/onboarding
+  diskette wiki rename work/onboarding work/welcome --json
+```
+
+### diskette wiki resolve
+
+```text
+NAME is what a link holds between its brackets, such as Components or Components#Props. --from is the page the link is on, which wins between pages of one name.
+
+Usage:
+  diskette wiki resolve NAME [flags]
+
+Examples:
+  diskette wiki resolve Components#Props
+  diskette wiki resolve Components --from coding/home --json
+
+Flags:
+      --from string   the page the link is on
+```
+
 ### diskette wiki show
 
 ```text
@@ -914,4 +963,21 @@ Usage:
 Examples:
   diskette wiki show home
   diskette wiki show coding/home --json
+```
+
+### diskette wiki write
+
+```text
+Writes the page from the file --file names, or from standard input without it, and ends it with one line ending: CRLF when every line has one, and LF otherwise. Without --expected-hash the page is new, and the folders it needs are made. To replace a page, send the hash that diskette wiki show PAGE --json prints, so a change made since you read it is never overwritten.
+
+Usage:
+  diskette wiki write PAGE [flags]
+
+Examples:
+  diskette wiki write work/onboarding --file onboarding.md
+  diskette wiki write work/onboarding --file onboarding.md --expected-hash HASH
+
+Flags:
+      --expected-hash string   replace the page that has this hash
+      --file string            read the page from a file
 ```

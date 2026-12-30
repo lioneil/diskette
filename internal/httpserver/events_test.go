@@ -3,10 +3,12 @@ package httpserver_test
 import (
 	"bufio"
 	"context"
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"testing/fstest"
@@ -171,6 +173,108 @@ func TestEventsAnnounceEditsCommentsAndOtherWriters(t *testing.T) {
 	if !pinged {
 		t.Error("no ping")
 	}
+}
+
+func TestEventsNameWhereARenamedPageWent(t *testing.T) {
+	svc, h := open(t, fstest.MapFS{})
+	ts := httptest.NewServer(h)
+	defer ts.Close()
+
+	client := &http.Client{Timeout: 3 * time.Second}
+	read := func() {
+		t.Helper()
+		resp, err := client.Get(ts.URL + "/api/v1/meta")
+		if err != nil {
+			t.Fatal(err)
+		}
+		resp.Body.Close()
+		resp, err = client.Get(ts.URL + "/api/v1/tickets")
+		if err != nil {
+			t.Fatal(err)
+		}
+		resp.Body.Close()
+	}
+	write := func(page string) {
+		t.Helper()
+		if _, err := svc.WritePage(page, "# "+page, ""); err != nil {
+			t.Fatal(err)
+		}
+	}
+	rename := func(from, to string) {
+		t.Helper()
+		if _, err := svc.RenamePage(from, to); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, page := range []string{"a", "x", "m", "q", "s"} {
+		write(page)
+	}
+	read()
+	// Two boards, each with its own stream.
+	var streams []*bufio.Reader
+	for range 2 {
+		resp, err := client.Get(ts.URL + "/api/v1/events")
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer resp.Body.Close()
+		streams = append(streams, bufio.NewReader(resp.Body))
+	}
+	removed := func(want ...string) {
+		t.Helper()
+		for _, stream := range streams {
+			var got []string
+			for len(got) < len(want) {
+				line, err := stream.ReadString('\n')
+				if err != nil {
+					t.Fatalf("stream: %v, got %q", err, got)
+				}
+				var e struct{ Kind, Page, To string }
+				if data, ok := strings.CutPrefix(line, "data: "); ok && json.Unmarshal([]byte(data), &e) == nil && e.Kind == "removed" {
+					got = append(got, e.Page+" to "+e.To)
+				}
+			}
+			if !slices.Equal(got, want) {
+				t.Errorf("removed: %q", got)
+			}
+		}
+	}
+
+	// Renamed twice between two refreshes.
+	rename("a", "b")
+	rename("b", "c")
+	read()
+	removed("a to c")
+
+	// A new page takes the old name, and is deleted later.
+	rename("x", "y")
+	if err := os.WriteFile(filepath.Join(svc.Config().WikiDir(), "x.md"), []byte("# x\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	read()
+	if err := svc.DeletePage("x"); err != nil {
+		t.Fatal(err)
+	}
+	read()
+	removed("x to ")
+
+	// The same before any refresh.
+	rename("m", "n")
+	write("m")
+	if err := svc.DeletePage("m"); err != nil {
+		t.Fatal(err)
+	}
+	read()
+	removed("m to ")
+
+	// Another page is renamed to a name that was renamed away, and is then deleted.
+	rename("q", "r")
+	rename("s", "q")
+	if err := svc.DeletePage("q"); err != nil {
+		t.Fatal(err)
+	}
+	read()
+	removed("q to ", "s to ")
 }
 
 func TestEventsAnnounceSprintFileChanges(t *testing.T) {

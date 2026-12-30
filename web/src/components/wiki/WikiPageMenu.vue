@@ -13,7 +13,7 @@ const { items, current, pick } = useWikiPageMenu(menu);
   <DropMenu
     ref="menu"
     :aria-label="current.name || undefined"
-    :items="[...items]"
+    :items="items"
     :keep-open="false"
     role="menuitem"
     @pick="pick"

@@ -1,16 +1,16 @@
 import { ref } from 'vue';
 
-// How many times a link to the address already open has been followed. Such a link changes no route, so this is what
-// tells the page and the Pages sheet about it.
+// How many times a link to the address already open, or to a heading of the open page, has been followed. The first
+// changes no route and the second no path, so this is what tells the page and the Pages sheet about them.
 const revisits = ref(0);
 
-/** Records that a link to the open address was followed. */
+/** Records that a link to the open address, or to a heading of the open page, was followed. */
 const revisit = () => {
   revisits.value++;
 };
 
 /**
- * The follows of a link to the wiki address that is already open.
+ * The follows of a link that stays on the wiki page that is open.
  *
  * @returns {{
  *   revisits: import('vue').Ref<number>,

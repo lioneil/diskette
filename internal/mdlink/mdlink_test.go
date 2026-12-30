@@ -28,6 +28,27 @@ func TestFindSkipsCodeAndReadsEveryForm(t *testing.T) {
 	}
 }
 
+func TestFindReadsDefinitionsTitlesAndBrokenLines(t *testing.T) {
+	text := "[one]: a.md\n   [two]: <b c.md> \"Title\"\n[three]: d.md\n  'On the next line'\n[four]:\n  e.md (title)\n" +
+		"\n[web]: https://example.com\n[here]: #anchor\n\n" +
+		"[t](f.md (title)) [n](\n  g.md\n) [m](h.md\n  \"title\")\n" +
+		"\n[^1]: footnote.md\n\n`[code]: i.md`\n\n```\n[fenced]: j.md\n```\n[five]: k.md\n" +
+		"A paragraph\n[not]: l.md\n\n[words]: more than a target.md\n\n    [indented]: m.md\n"
+	want := []string{"a.md", "b c.md", "d.md", "e.md", "https://example.com", "#anchor", "f.md", "g.md", "h.md", "k.md"}
+	for _, text := range []string{text, strings.ReplaceAll(text, "\n", "\r\n")} {
+		if got := targets(text); !slices.Equal(got, want) {
+			t.Errorf("got %q", got)
+		}
+	}
+	// A backtick alone in one paragraph pairs with none of the next, with either line ending.
+	stray := "A ` alone.\n\n[a](b.md)\n\nAnother ` alone.\n"
+	for _, text := range []string{stray, strings.ReplaceAll(stray, "\n", "\r\n")} {
+		if got := targets(text); !slices.Equal(got, []string{"b.md"}) {
+			t.Errorf("%q: got %q", text, got)
+		}
+	}
+}
+
 func TestRewriteFollowsMovesBothWays(t *testing.T) {
 	root := filepath.FromSlash("/p/docs/dev")
 	moves := Moves{filepath.Join(root, "backlog", "ABC-0001"): filepath.Join(root, "done", "ABC-0001")}
@@ -50,6 +71,53 @@ func TestRewriteFollowsMovesBothWays(t *testing.T) {
 
 	if _, changed := Rewrite("[c](../ABC-0003/x.md)\n", dir, dir, moves.Map); changed {
 		t.Error("a link outside the moves changed")
+	}
+}
+
+func TestRewriteKeepsSpacedTargetsAsLinks(t *testing.T) {
+	dir := filepath.FromSlash("/w")
+	moves := Moves{
+		filepath.Join(dir, "onboarding.md"): filepath.Join(dir, "first week.md"),
+		filepath.Join(dir, "day one.md"):    filepath.Join(dir, "day two.md"),
+	}
+	for text, want := range map[string]string{
+		"[a](onboarding.md)":                     "[a](<first week.md>)",
+		"[b](<onboarding.md>)":                   "[b](<first week.md>)",
+		"[c](onboarding.md#setup \"The start\")": "[c](<first week.md#setup> \"The start\")",
+		"[d](day%20one.md#setup 'The start')":    "[d](day%20two.md#setup 'The start')",
+		"[e](<day%20one.md>)":                    "[e](<day%20two.md>)",
+		"[f](<day one.md>)":                      "[f](<day two.md>)",
+		// A target that is not mapped is left as it is encoded.
+		"[g](caf%C3%A9%23.md)": "[g](caf%C3%A9%23.md)",
+	} {
+		if got, _ := Rewrite(text, dir, dir, moves.Map); got != want {
+			t.Errorf("%s: got %s", text, got)
+		}
+	}
+	if got, _ := Rewrite("[g](caf%C3%A9%23.md)", dir, filepath.Join(dir, "team"), moves.Map); got != "[g](../caf%C3%A9%23.md)" {
+		t.Errorf("from another folder: got %s", got)
+	}
+}
+
+func TestRewriteEncodesNamesThatWouldCutALink(t *testing.T) {
+	root := filepath.FromSlash("/w")
+	for _, folder := range []string{"C#", "what?", "50%25", "a(b", "a<b>c"} {
+		from, to := filepath.Join(root, folder), filepath.Join(root, "team")
+		encoded := escapes.Replace(folder)
+		// The page's own link, and then a link to a page that moved into the folder.
+		if got, _ := Rewrite("[p](plan.md#goal)", from, to, Moves{}.Map); got != "[p](../"+encoded+"/plan.md#goal)" {
+			t.Errorf("%s: its own link: %s", folder, got)
+		}
+		moves := Moves{filepath.Join(root, "on.md"): filepath.Join(from, "on.md")}
+		got, _ := Rewrite("[o](on.md)", root, root, moves.Map)
+		if got != "[o]("+encoded+"/on.md)" {
+			t.Errorf("%s: a link into it: %s", folder, got)
+		}
+		// The encoded link is followed when the page moves again.
+		back := Moves{filepath.Join(from, "on.md"): filepath.Join(root, "on.md")}
+		if got, _ := Rewrite(got, root, root, back.Map); got != "[o](on.md)" {
+			t.Errorf("%s: moved back: %s", folder, got)
+		}
 	}
 }
 

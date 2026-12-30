@@ -83,7 +83,8 @@ An argument marked with `?` is optional. Codes look like `DEV-0001`, dates are `
 | `sprint_get` | `sprint` (string) | a sprint with its goal, points, tickets and hash |
 | `team_list` | none | the members of the team |
 | `wiki_list` | none | the wiki pages with their titles |
-| `wiki_get` | `page` (string) | a wiki page with its text and hash. The page is a path such as `coding/home` |
+| `wiki_get` | `page` (string) | a wiki page with its text, hash and double-bracket links. The page is a path such as `coding/home` |
+| `wiki_resolve` | `name` (string), `from?` (string) | what a [double-bracket link](linking.md) opens. `name` is the text between the brackets and `from` the page the link is on |
 
 `query` takes `key=value` terms and free words. The keys are `status` or `column`, `type`, `priority`, `assignee`, `label`, `sprint` and `due`. `assignee=me` is the agent, `sprint=current` the active sprint and `sprint=none` the tickets in no sprint. `due=overdue` is the tickets past their due date and `due=none` the ones with no due date, and `due` also takes a `YYYY-MM-DD` date.
 
@@ -100,10 +101,14 @@ An argument marked with `?` is optional. Codes look like `DEV-0001`, dates are `
 | `ticket_link` | `code` (string), `kind` (`blocks`, `relates` or `duplicates`), `target` (string), `remove?` (boolean) |
 | `doc_write` | `code` (string), `kind` (string), `content` (string), `expected_hash?` (string) |
 | `ticket_attach` | `code` (string), `name?` (string), `data?` (string), `file?` (string) |
+| `wiki_write` | `page` (string), `content` (string), `expected_hash?` (string) |
+| `wiki_rename` | `from` (string), `to` (string) |
 
 `ticket_create` uses `feature` and `Medium` when `type` and `priority` are left out, and the first column when `column` is. `ticket_update` keeps every field you leave out. An empty string clears `assignee`, `due`, `parent` or `sprint`, and `labels` replaces the whole list. A `position` counts from 0.
 
 `ticket_attach` adds an image to the folder of a ticket. It takes the bytes of the image in base64 as `data`, or the path of a file as `file`, and only one of the two. `file` works over stdio only, so an agent that connects over HTTP sends `data`. The result holds `markdown` for the ticket and `comment_markdown` for a comment. The words between the brackets describe the image, and the board shows them under it. A new image has none. [Ticket files](ticket-files.md) lists the types and the size limit.
+
+`wiki_rename` renames or moves a page and [rewrites the links to it](linking.md#renaming-a-page). Its result lists the files that could not be updated in `failed` and the links that now open something else in `retargeted`.
 
 `comment_edit` and `comment_delete` change only comments the agent wrote. `ticket_get` returns the ID and hash of each comment.
 
@@ -130,11 +135,11 @@ An argument marked with `?` is optional. Codes look like `DEV-0001`, dates are `
 
 `expected_hash` stops an agent from overwriting a change it has not seen. The hash identifies the content of a file at the time it was read.
 
-1. The agent calls `ticket_get`, `doc_get` or `sprint_get` and keeps the hash.
+1. The agent calls `ticket_get`, `doc_get`, `sprint_get` or `wiki_get` and keeps the hash.
 2. It sends that hash as `expected_hash` with its change.
 3. If the file has changed in between, the call fails with a `conflict` error. The agent reads the file again and retries.
 
-`ticket_update`, `sprint_edit` and `comment_edit` refuse a call without the hash, even though the tool schema lists it as optional. `comment_edit` takes the hash of the comment, which `ticket_get` returns with each comment. `doc_write` needs it to replace a document, and takes none for a new one.
+`ticket_update`, `sprint_edit` and `comment_edit` refuse a call without the hash, even though the tool schema lists it as optional. `comment_edit` takes the hash of the comment, which `ticket_get` returns with each comment. `doc_write` needs it to replace a document, and takes none for a new one. `wiki_write` does the same for a wiki page.
 
 An error comes back as JSON with a `code`, a `message` and often a `hint`:
 
@@ -149,7 +154,7 @@ Through MCP, an agent has no tool to do any of these:
 - Delete a ticket folder. It can only move a ticket to `archived`.
 - Add or change team members, or change which handle a clone acts as.
 - Edit or delete a comment someone else wrote.
-- Write a wiki page.
+- Delete a wiki page.
 - Create a project, repair files or renumber a ticket.
 - Change any setting other than `sprints`.
 
