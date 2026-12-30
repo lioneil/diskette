@@ -916,16 +916,18 @@ const fidelity = (body) => {
 
 const SCHEME = /^[a-z][a-z0-9+.-]*:/i;
 const SAFE = /^(https?|mailto):/i;
-const RELATIVE = /^[/#.]/;
+// A domain at the start of an address, such as example.com/guide. A page's file, such as home.md, looks like one.
+const DOMAIN = /^[^/?#]+\.\p{L}{2,}(?=[/?#]|$)/u;
+const PAGE_FILE = /^[^/?#]+\.md(?=[?#]|$)/i;
 
 // The address to link to for what was typed, or null when it is not a web or email address. Only http, https and
-// mailto addresses and relative ones pass, so a script address never reaches the file. An address without a scheme,
-// a root, an anchor or a dot is a web address.
+// mailto addresses and relative ones pass, so a script address never reaches the file. An address without a scheme is
+// a web address when it starts with a domain, and otherwise a path from the file, such as work/onboarding.md.
 const linkAddress = (typed) => {
   const href = typed.trim();
   if (!href) return null;
   if (SCHEME.test(href)) return SAFE.test(href) ? href : null;
-  return RELATIVE.test(href) ? href : `https://${href}`;
+  return DOMAIN.test(href) && !PAGE_FILE.test(href) ? `https://${href}` : href;
 };
 
 // Ends the step of the undo history, so the next change is a step of its own.
@@ -954,8 +956,8 @@ const endStep = (editor) => editor.view.dispatch(closeHistory(editor.state.tr));
  *   whether the body opens on the Markdown tab, since that differs from it once trailing whitespace is trimmed from both
  *   or writing a block anew would change what it means), the function that gives the address to link to for what was
  *   typed, or null when it is not a web or email address (only http, https and mailto addresses and relative ones pass,
- *   so a script address never reaches the file, and an address without a scheme, a root, an anchor or a dot is a web
- *   address), and the function that ends
+ *   so a script address never reaches the file, and an address without a scheme is a web address only when it starts
+ *   with a domain), and the function that ends
  *   the editor's step of the undo history, so the next change is a step of its own.
  */
 export const useEditorKit = () => {

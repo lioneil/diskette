@@ -479,9 +479,17 @@ describe('linkAddress', () => {
     });
   }
 
-  it('makes a bare domain a web address', () => {
-    expect(linkAddress('example.com')).toBe('https://example.com');
-  });
+  for (const path of ['work/Onboarding.md', 'onboarding.md', 'Home.md#day-1', '../a/b.md', 'v1.2/notes.md', 'README']) {
+    it(`keeps the path ${path}`, () => {
+      expect(linkAddress(path)).toBe(path);
+    });
+  }
+
+  for (const domain of ['example.com', 'www.example.com/a.md', 'example.com?q=1']) {
+    it(`makes ${domain} a web address`, () => {
+      expect(linkAddress(domain)).toBe(`https://${domain}`);
+    });
+  }
 
   it('trims the address', () => {
     expect(linkAddress('  /docs ')).toBe('/docs');
