@@ -6,7 +6,7 @@ assignee: lioneil
 reporter: lioneil
 points: 1
 created: 2026-12-30T10:31:29+08:00
-updated: 2026-12-30T10:32:00+08:00
+updated: 2026-12-30T17:57:13+08:00
 sprint: SPRINT-0013
 ---
 
@@ -38,11 +38,16 @@ Each change of a ticket writes a new file to `.diskette/history/`. `git commit -
 
 ### Done when
 
-- [ ] A commit of any file also includes the new files in `.diskette/history/`.
-- [ ] A commit in a clone with no new history file includes only what was staged.
-- [ ] `git push` with an uncommitted history file exits 1, names the file and prints the commands that commit it.
-- [ ] `git push` with no uncommitted history file passes that check.
-- [ ] The comment at the top of each hook says what it does.
+- [x] A commit of any file also includes the new files in `.diskette/history/`.
+- [x] A commit in a clone with no new history file includes only what was staged.
+- [x] `git push` with an uncommitted history file exits 1, names the file and prints the commands that commit it.
+- [x] `git push` with no uncommitted history file passes that check.
+- [x] The comment at the top of each hook says what it does.
+
+### Amendments
+
+- 2026-12-30, build: a third hook, `.githooks/post-commit`, resets `.diskette/history/` in the index to the new commit. `git commit FILE` commits through a temporary index, so the entry that pre-commit adds was committed but stayed out of the real index. Git then showed it as deleted and untracked, and the pre-push check would have refused the next push.
+- 2026-12-30, build: the pre-push check passes `--untracked-files=all` to `git status`, which otherwise names only the folder of a ticket's first entry.
 
 ### Out of scope
 

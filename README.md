@@ -663,7 +663,7 @@ Build the binary:
 make build
 ```
 
-Run `make hooks` once per clone. Before each push, the hook checks the ticket files and lints the web board. It allows a direct push to `main` only for `docs/`, `.diskette/` and the Markdown files at the root. Everything else needs a pull request.
+Run `make hooks` once per clone. Each commit then includes the new files in `.diskette/history/`. Before each push, a hook checks that none of them is uncommitted, checks the ticket files and lints the web board. It allows a direct push to `main` only for `docs/`, `.diskette/` and the Markdown files at the root. Everything else needs a pull request.
 
 Dependabot opens its updates weekly, with the minor and patch updates of the web packages in one pull request and those of the Go modules in another. Both merge automatically once the checks pass. A pull request must be up to date with `main`, so one that has fallen behind needs this comment:
 
