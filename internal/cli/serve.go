@@ -66,7 +66,7 @@ func (f *serveFlags) register(c *cobra.Command) {
 	c.Flags().IntVar(&f.port, "port", 0, "the port to listen on, 0 for any free one; without it, serve.port from .diskette/config.yml or 7700, or the next free port up to 19 above it")
 	c.Flags().BoolVar(&f.network, "http", false, "listen on every interface, the same as --host 0.0.0.0")
 	c.Flags().BoolVar(&f.browse, "open", false, "open the board in the default browser")
-	c.Flags().BoolVar(&f.allowWrites, "allow-writes", false, "let other devices on the network change tickets, with --host")
+	c.Flags().BoolVar(&f.allowWrites, "allow-writes", false, "let other devices on the network change tickets and wiki pages, with --host")
 }
 
 func (a *app) serveCmd() *cobra.Command {
@@ -75,7 +75,7 @@ func (a *app) serveCmd() *cobra.Command {
 		Use:     "serve",
 		Short:   "Serve the web board on this machine",
 		Example: examples("diskette serve", "diskette serve --open", "diskette serve --port 8080"),
-		Long:    "Serves the web board and its JSON API on 127.0.0.1 until interrupted. --port 0 takes a free port. Without --port it listens on serve.port from .diskette/config.yml, else 7700, or on the next free port up to 19 above it when that port is taken. The board has no login: --host 0.0.0.0, :: or a LAN address opens it to your network and prints a warning, and --http is short for --host 0.0.0.0. Only this machine can change tickets unless --http is given, or --host with --allow-writes, and then other devices change them as this clone's handle. --open opens the board in the default browser. /mcp serves the MCP tools over HTTP to an agent that sends a token from diskette mcp token.",
+		Long:    "Serves the web board and its JSON API on 127.0.0.1 until interrupted. --port 0 takes a free port. Without --port it listens on serve.port from .diskette/config.yml, else 7700, or on the next free port up to 19 above it when that port is taken. The board has no login: --host 0.0.0.0, :: or a LAN address opens it to your network and prints a warning, and --http is short for --host 0.0.0.0. Only this machine can change tickets and wiki pages unless --http is given, or --host with --allow-writes. Then other devices change tickets as this clone's handle, and create, edit and delete wiki pages. --open opens the board in the default browser. /mcp serves the MCP tools over HTTP to an agent that sends a token from diskette mcp token.",
 		Args:    args(0, "serve [--host H [--allow-writes] | --http] [--port N] [--open]"),
 		RunE: func(c *cobra.Command, _ []string) error {
 			host, err := checkServeFlags(c, f.network, f.host, f.port)
@@ -255,16 +255,16 @@ func checkServeFlags(c *cobra.Command, network bool, host string, port int) (str
 	return host, nil
 }
 
-const openWarning = "the board has no login, and anyone on your network can read every ticket"
+const openWarning = "the board has no login, and anyone on your network can read every ticket and wiki page"
 
-// editWarning is the warning that other devices can change tickets, as the handle this clone acts as. With no handle,
-// the tickets they create have no reporter.
+// editWarning is the warning that other devices can change tickets, as the handle this clone acts as, and wiki pages.
+// With no handle, the tickets they create have no reporter.
 func editWarning(s *domain.Service) string {
 	me, err := s.Me()
 	if err != nil {
-		return "devices on your network can edit tickets, and the tickets they create have no reporter"
+		return "devices on your network can edit tickets and wiki pages, and the tickets they create have no reporter"
 	}
-	return "devices on your network can edit tickets as " + me.Handle
+	return "devices on your network can edit tickets as " + me.Handle + ", and edit and delete wiki pages"
 }
 
 // addressInUse reports whether err says the address is taken. Winsock reports WSAEADDRINUSE (10048), and Go's
