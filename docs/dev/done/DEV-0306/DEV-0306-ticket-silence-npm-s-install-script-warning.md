@@ -8,7 +8,8 @@ labels: [web]
 points: 1
 sprint: SPRINT-0013
 created: 2026-12-30T10:19:19+08:00
-updated: 2026-12-30T10:19:20+08:00
+updated: 2026-12-30T10:23:03+08:00
+resolved: 2026-12-30T10:23:03+08:00
 ---
 
 ### Description
