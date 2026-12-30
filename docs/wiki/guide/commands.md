@@ -886,6 +886,7 @@ Examples:
 Available Commands:
   delete      Remove a wiki page
   list        List the wiki pages
+  rename      Rename or move a wiki page and rewrite the links to it
   resolve     Show what a double-bracket link opens
   show        Print a wiki page's text
   write       Create or replace a wiki page
@@ -920,6 +921,19 @@ Usage:
 Examples:
   diskette wiki list
   diskette wiki list --json
+```
+
+### diskette wiki rename
+
+```text
+FROM and TO are page paths under docs/wiki without .md. Relative links to the page are rewritten, and double-bracket links when the file's name changes. Git sees the move once you stage it.
+
+Usage:
+  diskette wiki rename FROM TO [flags]
+
+Examples:
+  diskette wiki rename work/onboarding team/onboarding
+  diskette wiki rename work/onboarding work/welcome --json
 ```
 
 ### diskette wiki resolve

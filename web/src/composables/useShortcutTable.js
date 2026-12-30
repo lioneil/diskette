@@ -65,6 +65,7 @@ const GROUPS = [
     rows: [
       { keys: ['E'], label: 'Edit the page', key: 'e', action: 'edit', write: true },
       { keys: ['N'], label: 'New page', key: 'n', action: 'newPage', write: true },
+      { keys: ['F2'], label: 'Rename page', key: 'F2', action: 'rename', write: true },
     ],
   },
   {

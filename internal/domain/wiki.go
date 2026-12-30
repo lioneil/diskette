@@ -158,29 +158,9 @@ func (s *Service) createPage(name string, data []byte, isRestore bool) (api.Wiki
 	if err != nil {
 		return none, err
 	}
-	page = spelledAsFolders(root, page)
-	file := filepath.Join(root, filepath.FromSlash(page)+".md")
-	parts := strings.Split(page+".md", "/")
-	// Each part is tried in the wiki's root, so a name the disk cannot hold is refused before any folder is made.
-	for _, part := range parts {
-		if _, err := os.Lstat(filepath.Join(root, part)); err != nil && !errors.Is(err, fs.ErrNotExist) {
-			return none, nameError(err)
-		}
-	}
-	dir := root
-	for _, part := range parts[:len(parts)-1] {
-		dir = filepath.Join(dir, part)
-		info, err := os.Lstat(dir)
-		if errors.Is(err, fs.ErrNotExist) {
-			break
-		}
-		if err != nil {
-			return none, nameError(err)
-		}
-		// The walk that lists the pages enters no symlinked folder, so a page in one would never be listed.
-		if !info.IsDir() {
-			return none, refusedPage()
-		}
+	page, file, err := pageTarget(root, page, "")
+	if err != nil {
+		return none, err
 	}
 	if _, err := os.Lstat(file); err == nil {
 		return none, exists
@@ -193,6 +173,8 @@ func (s *Service) createPage(name string, data []byte, isRestore bool) (api.Wiki
 	if _, err := store.Write(file, data, ""); err != nil {
 		return none, nameError(err)
 	}
+	// Where a page of this name went before says nothing about this one.
+	s.moved.Delete(page)
 	return s.readPage(page)
 }
 
@@ -223,9 +205,40 @@ func newPageName(name string) (string, error) {
 	return page, nil
 }
 
+// pageTarget spells page as the folders under root do and returns it with the file it would be, once the disk can hold
+// each part of its name and nothing but folders is on the way. moving is the file of the page being renamed, empty for
+// a new page.
+func pageTarget(root, page, moving string) (string, string, error) {
+	page = spelledAsFolders(root, page, moving)
+	parts := strings.Split(page+".md", "/")
+	// Each part is tried in the wiki's root, so a name the disk cannot hold is refused before any folder is made.
+	for _, part := range parts {
+		if _, err := os.Lstat(filepath.Join(root, part)); err != nil && !errors.Is(err, fs.ErrNotExist) {
+			return "", "", nameError(err)
+		}
+	}
+	dir := root
+	for _, part := range parts[:len(parts)-1] {
+		dir = filepath.Join(dir, part)
+		info, err := os.Lstat(dir)
+		if errors.Is(err, fs.ErrNotExist) {
+			break
+		}
+		if err != nil {
+			return "", "", nameError(err)
+		}
+		// The walk that lists the pages enters no symlinked folder, so a page in one would never be listed.
+		if !info.IsDir() {
+			return "", "", refusedPage()
+		}
+	}
+	return page, filepath.Join(root, filepath.FromSlash(page)+".md"), nil
+}
+
 // spelledAsFolders is page with each folder that exists under root in another letter case spelled as it is there, since
-// a disk that ignores case cannot hold both. A folder that cannot be read leaves the rest as typed.
-func spelledAsFolders(root, page string) string {
+// a disk that ignores case cannot hold both. A folder that holds nothing but the file moving is renamed with it, so it
+// keeps the spelling of page. A folder that cannot be read leaves the rest as typed.
+func spelledAsFolders(root, page, moving string) string {
 	parts := strings.Split(page, "/")
 	dir := root
 	for i, part := range parts[:len(parts)-1] {
@@ -233,17 +246,34 @@ func spelledAsFolders(root, page string) string {
 		if err != nil {
 			break
 		}
+		name := part
 		if !slices.ContainsFunc(entries, func(e fs.DirEntry) bool { return e.Name() == part }) {
 			other := slices.IndexFunc(entries, func(e fs.DirEntry) bool {
 				return (e.IsDir() || e.Type()&fs.ModeSymlink != 0) && strings.EqualFold(e.Name(), part)
 			})
 			if other >= 0 {
-				parts[i] = entries[other].Name()
+				name = entries[other].Name()
+				if !holdsOnly(filepath.Join(dir, name), moving) {
+					parts[i] = name
+				}
 			}
 		}
-		dir = filepath.Join(dir, parts[i])
+		dir = filepath.Join(dir, name)
 	}
 	return strings.Join(parts, "/")
+}
+
+// holdsOnly reports whether folder holds file and, apart from the folders that lead to it, nothing else.
+func holdsOnly(folder, file string) bool {
+	if !strings.HasPrefix(file, folder+string(filepath.Separator)) {
+		return false
+	}
+	return filepath.WalkDir(folder, func(name string, _ fs.DirEntry, err error) error {
+		if err == nil && name != folder && name != file && !strings.HasPrefix(file, name+string(filepath.Separator)) {
+			return fs.ErrExist
+		}
+		return err
+	}) == nil
 }
 
 // nameError is err, or the refusal of a page's name when err says the disk cannot hold it.

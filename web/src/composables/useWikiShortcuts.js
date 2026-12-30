@@ -6,7 +6,9 @@ import { useTicketRoute } from '@/composables/useTicketRoute.js';
 import { useWikiAddress } from '@/composables/useWikiAddress.js';
 import { useWikiEditing } from '@/composables/useWikiEditing.js';
 import { useWikiNewPage } from '@/composables/useWikiNewPage.js';
+import { useWikiPages } from '@/composables/useWikiPages.js';
 import { useWikiPagesSheetState } from '@/composables/useWikiPagesSheetState.js';
+import { useWikiRename } from '@/composables/useWikiRename.js';
 
 /**
  * The keys of a wiki page, looked up in the wiki group of the shared shortcut table. A key runs only with no Ctrl, Cmd
@@ -22,6 +24,8 @@ export const useWikiShortcuts = () => {
   const { findRow, isTyping } = useShortcutTable();
   const { edit } = useWikiEditing();
   const { open: newPage } = useWikiNewPage();
+  const { pages } = useWikiPages();
+  const { open: rename } = useWikiRename();
 
   // Each returns false when it cannot run, so the key is left alone.
   const actions = {
@@ -31,6 +35,10 @@ export const useWikiShortcuts = () => {
     },
     newPage: () => {
       newPage();
+    },
+    rename: () => {
+      if (!current.value || pages.value.find((page) => page.path === current.value)?.reserved) return false;
+      rename(current.value);
     },
   };
 

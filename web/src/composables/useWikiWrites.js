@@ -42,7 +42,7 @@ export const useWikiWrites = () => {
   const { toast } = useToast();
   const router = useRouter();
   const { current } = useWikiAddress();
-  const { load, routeFor } = useWikiPages();
+  const { load, put, routeFor } = useWikiPages();
   const { target, edit, leave, focusPage } = useWikiEditing();
   const { headingOf, tidy } = useWikiPageName();
   const { ask } = useConfirmDialog();
@@ -81,6 +81,7 @@ export const useWikiWrites = () => {
       }
       onWritten?.();
       await load();
+      put(page);
       const failure = await router.push(routeFor(page.path));
       // An edit elsewhere can refuse the move, which leaves the reader where they were.
       const isStaying = isNavigationFailure(failure, NavigationFailureType.aborted);

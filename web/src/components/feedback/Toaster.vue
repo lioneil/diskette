@@ -62,10 +62,12 @@ const { toasts, pause, resume, perform } = useToast();
   color: var(--color);
 }
 
+/* A long path has no space to break at */
 .toaster-message {
   flex: 1;
   font-size: var(--fs-md);
   line-height: 1.4;
+  overflow-wrap: anywhere;
 }
 
 .toaster-action {

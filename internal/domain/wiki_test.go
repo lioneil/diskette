@@ -1,9 +1,13 @@
 package domain
 
 import (
+	"errors"
+	"io/fs"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -204,6 +208,218 @@ func TestDeletePageRemovesOnlyThePage(t *testing.T) {
 	}
 	if _, err := os.Stat(target); err != nil {
 		t.Errorf("the file the link points to: %v", err)
+	}
+}
+
+func TestRenamePageRewritesLinks(t *testing.T) {
+	s := setup(t)
+	body := "[by path](../../../wiki/work/onboarding.md) and [[Onboarding]]"
+	ticket, err := s.Create(NewTicket{Title: "A", Body: body})
+	if err != nil {
+		t.Fatal(err)
+	}
+	writeFile(t, s, "docs/wiki/work/onboarding.md", "# Onboarding\n\n[plan](plan.md) [self](onboarding.md)\n")
+	writeFile(t, s, "docs/wiki/work/plan.md", "[steps](onboarding.md) [[Onboarding|the intro]]\n")
+	writeFile(t, s, "docs/wiki/guide/welcome.md", "# Welcome\n")
+	writeFile(t, s, "docs/wiki/guide/setup.md", "[[Onboarding]]\n")
+
+	// The new name is taken by a page in another folder, so links by name now open that one there.
+	out, err := s.RenamePage("work/onboarding", "team/welcome")
+	if err != nil {
+		t.Fatal(err)
+	}
+	read := func(rel string) string {
+		t.Helper()
+		data, err := os.ReadFile(s.abs(rel))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return string(data)
+	}
+	for rel, want := range map[string]string{
+		"docs/wiki/team/welcome.md": "# Onboarding\n\n[plan](../work/plan.md) [self](welcome.md)\n",
+		"docs/wiki/work/plan.md":    "[steps](../team/welcome.md) [[welcome|the intro]]\n",
+		"docs/wiki/guide/setup.md":  "[[welcome]]\n",
+	} {
+		if got := read(rel); got != want {
+			t.Errorf("%s: %q", rel, got)
+		}
+	}
+	if got := read(ticket.Path); !strings.Contains(got, "[by path](../../../wiki/team/welcome.md) and [[welcome]]") {
+		t.Errorf("ticket: %q", got)
+	}
+	opened := []string{}
+	for _, r := range out.Retargeted {
+		opened = append(opened, r.Path+" "+r.Link+" "+r.Opens)
+	}
+	slices.Sort(opened)
+	// The ticket has no folder, and guide/welcome is first in path order.
+	want := []string{ticket.Path + " [[Onboarding]] guide/welcome", "docs/wiki/guide/setup.md [[Onboarding]] guide/welcome", "docs/wiki/work/plan.md [[Onboarding|the intro]] guide/welcome"}
+	slices.Sort(want)
+	if !slices.Equal(opened, want) {
+		t.Errorf("retargeted: %q", opened)
+	}
+	if out.From != "work/onboarding" || out.Page.Path != "team/welcome" || out.Links != 7 || len(out.Updated) != 4 || len(out.Failed) != 0 {
+		t.Errorf("result: %+v", out)
+	}
+	if after, err := s.Get(ticket.Code); err != nil || after.Updated != ticket.Updated {
+		t.Errorf("the ticket's updated time: %q %v", after.Updated, err)
+	}
+
+	// A move that keeps the name keeps the double brackets, and a file that cannot be written does not stop the rest.
+	guide := filepath.Join(s.cfg.WikiDir(), "guide")
+	if err := os.Chmod(guide, 0o555); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { os.Chmod(guide, 0o755) })
+	writeFile(t, s, "docs/wiki/work/plan.md", "[steps](../team/welcome.md) [[welcome]]\n")
+	writeFile(t, s, "docs/wiki/guide/setup.md", "[x](../team/welcome.md)\n")
+	out, err = s.RenamePage("team/welcome", "work/deep/welcome")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := read("docs/wiki/work/plan.md"); got != "[steps](deep/welcome.md) [[welcome]]\n" {
+		t.Errorf("moved: %q", got)
+	}
+	if _, err := os.Stat(filepath.Join(s.cfg.WikiDir(), "team")); !os.IsNotExist(err) {
+		t.Errorf("the emptied folder: %v", err)
+	}
+	// The administrator writes into a read-only folder all the same.
+	if os.Geteuid() != 0 && runtime.GOOS != "windows" {
+		if len(out.Failed) != 1 || out.Failed[0].Path != "docs/wiki/guide/setup.md" || read("docs/wiki/guide/setup.md") != "[x](../team/welcome.md)\n" {
+			t.Errorf("failed: %+v", out.Failed)
+		}
+	}
+}
+
+// A file another program made at the new path after it was checked.
+func TestMovePageKeepsAFileThatHasTheName(t *testing.T) {
+	for _, recased := range []bool{false, true} {
+		s := setup(t)
+		writeFile(t, s, "docs/wiki/work/a.md", "moving\n")
+		writeFile(t, s, "docs/wiki/team/b.md", "made meanwhile\n")
+		root := s.cfg.WikiDir()
+		err := movePage(root, filepath.Join(root, "work", "a.md"), filepath.Join(root, "team", "b.md"), recased)
+		if !errors.Is(err, fs.ErrExist) {
+			t.Errorf("recased %v: %v", recased, err)
+		}
+		for rel, want := range map[string]string{"docs/wiki/work/a.md": "moving\n", "docs/wiki/team/b.md": "made meanwhile\n"} {
+			if data, err := os.ReadFile(s.abs(rel)); err != nil || string(data) != want {
+				t.Errorf("recased %v: %s: %q %v", recased, rel, data, err)
+			}
+		}
+		if entries, err := os.ReadDir(root); err != nil || len(entries) != 2 {
+			t.Errorf("recased %v: left in the wiki: %v %v", recased, entries, err)
+		}
+	}
+}
+
+func TestRenamePageListsFoldersItCannotRead(t *testing.T) {
+	if os.Geteuid() == 0 || runtime.GOOS == "windows" {
+		t.Skip("every folder can be read")
+	}
+	s := setup(t)
+	writeFile(t, s, "docs/wiki/a.md", "# A\n")
+	want := []string{"docs/dev/locked permission denied", "docs/wiki/locked permission denied"}
+	for _, rel := range []string{"docs/dev/locked", "docs/wiki/locked", "docs/wiki/.hidden"} {
+		writeFile(t, s, rel+"/c.md", "[a](../a.md)\n")
+		dir := s.abs(rel)
+		if err := os.Chmod(dir, 0); err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { os.Chmod(dir, 0o755) })
+	}
+	out, err := s.RenamePage("a", "b")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got []string
+	for _, f := range out.Failed {
+		got = append(got, f.Path+" "+f.Error)
+	}
+	if !slices.Equal(got, want) || out.Page.Path != "b" {
+		t.Errorf("failed: %q, page %q", got, out.Page.Path)
+	}
+}
+
+func TestRenamePageRefusalsChangeNothing(t *testing.T) {
+	s := setup(t)
+	files := map[string]string{
+		"docs/wiki/home.md":         "[a](work/a.md)\n",
+		"docs/wiki/work/a.md":       "# A\n",
+		"docs/wiki/work/b.md":       "# B\n",
+		"docs/wiki/work/target.md":  "# Target\n",
+		"docs/wiki/guide/other.md":  "[[a]]\n",
+		"docs/wiki/guide/.draft.md": "draft\n",
+	}
+	for rel, text := range files {
+		writeFile(t, s, rel, text)
+	}
+	cases := []struct {
+		from, to string
+		kind     fail.Kind
+		message  string
+	}{
+		{"home", "start", fail.Validation, "Home, sidebar and footer cannot be renamed"},
+		{"work/a", "Sidebar", fail.Validation, "The names home, sidebar and footer are reserved"},
+		{"work/a", "Work/B", fail.Conflict, "Page already exists"},
+		{"work/a", "../a", fail.Validation, "Page name has a character that is not allowed: ."},
+		{"work/a", " work / a ", fail.Validation, "The new name is the same as the old one"},
+		{"work/a", "Work/a", fail.Validation, "The new name is the same as the old one"},
+		{"work/gone", "work/c", fail.NotFound, "Page not found: work/gone"},
+	}
+	link := filepath.Join(s.cfg.WikiDir(), "work", "alias.md")
+	if err := os.Symlink("target.md", link); err != nil {
+		t.Logf("symlinks unavailable: %v", err)
+	} else {
+		cases = append(cases, []struct {
+			from, to string
+			kind     fail.Kind
+			message  string
+		}{
+			{"work/alias", "work/c", fail.Validation, "A symlinked page cannot be renamed"},
+			{"work/target", "work/c", fail.Validation, "Page work/alias is a symlink to work/target, so it cannot be renamed"},
+		}...)
+	}
+	for _, c := range cases {
+		_, err := s.RenamePage(c.from, c.to)
+		if err == nil || fail.As(err).Kind != c.kind || fail.As(err).Message != c.message {
+			t.Errorf("%s to %s: %v", c.from, c.to, err)
+		}
+	}
+	for rel, want := range files {
+		if data, err := os.ReadFile(s.abs(rel)); err != nil || string(data) != want {
+			t.Errorf("%s: %q %v", rel, data, err)
+		}
+	}
+}
+
+func TestRenamePageChangesLetterCase(t *testing.T) {
+	s := setup(t)
+	writeFile(t, s, "docs/wiki/work/onboarding.md", "# O\n\n[self](onboarding.md) [[onboarding]]\n")
+	out, err := s.RenamePage("work/onboarding", "Work/Onboarding")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if out.Page.Path != "Work/Onboarding" || out.Page.Content != "# O\n\n[self](Onboarding.md) [[onboarding]]\n" {
+		t.Errorf("page: %q %q", out.Page.Path, out.Page.Content)
+	}
+	if !slices.Equal(out.Updated, []string{"docs/wiki/Work/Onboarding.md"}) {
+		t.Errorf("updated: %q", out.Updated)
+	}
+	if paths, err := s.pagePaths(); err != nil || !slices.Equal(paths, []string{"Work/Onboarding"}) {
+		t.Errorf("pages: %q %v", paths, err)
+	}
+	entries, err := os.ReadDir(s.cfg.WikiDir())
+	if err != nil || len(entries) != 1 || entries[0].Name() != "Work" {
+		t.Errorf("folders: %v %v", entries, err)
+	}
+
+	// A folder that holds another file keeps its spelling.
+	writeFile(t, s, "docs/wiki/Work/.notes", "")
+	out, err = s.RenamePage("Work/Onboarding", "work/welcome")
+	if err != nil || out.Page.Path != "Work/welcome" {
+		t.Errorf("into a folder that exists: %q %v", out.Page.Path, err)
 	}
 }
 

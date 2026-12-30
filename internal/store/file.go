@@ -1,7 +1,9 @@
 package store
 
 import (
+	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -67,10 +69,41 @@ func Write(path string, data []byte, expectedHash string) (string, error) {
 
 // Rename moves a file or folder. Windows refuses while a file inside is open, so there it retries for up to 2 s.
 func Rename(from, to string) error {
-	err := os.Rename(from, to)
+	return retry(func() error { return os.Rename(from, to) })
+}
+
+// Move moves the file from to the name to, and refuses with fs.ErrExist when another file has it, so nothing is
+// overwritten. A disk with no hard links is asked whether the name is free directly before the move.
+func Move(from, to string) error {
+	// A link refuses a taken name in the same step that takes it, which a rename does not.
+	linked := os.Link(from, to)
+	if linked == nil {
+		if err := retry(func() error { return os.Remove(from) }); err != nil {
+			_ = os.Remove(to)
+			return err
+		}
+		return nil
+	}
+	taken, err := os.Lstat(to)
+	if errors.Is(err, fs.ErrNotExist) {
+		return Rename(from, to)
+	}
+	if err != nil {
+		return err
+	}
+	// A disk that reads two spellings as one name finds the file itself at to.
+	if own, err := os.Lstat(from); err == nil && os.SameFile(own, taken) {
+		return Rename(from, to)
+	}
+	return &os.LinkError{Op: "rename", Old: from, New: to, Err: fs.ErrExist}
+}
+
+// retry runs change, and on Windows again for up to 2 s while it fails.
+func retry(change func() error) error {
+	err := change()
 	for i := 0; err != nil && runtime.GOOS == "windows" && i < 20; i++ {
 		time.Sleep(100 * time.Millisecond)
-		err = os.Rename(from, to)
+		err = change()
 	}
 	return err
 }

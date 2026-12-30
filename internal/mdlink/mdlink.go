@@ -5,6 +5,7 @@ package mdlink
 import (
 	"errors"
 	"io/fs"
+	"net/url"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -14,10 +15,12 @@ import (
 	"github.com/lioneil/diskette/internal/store"
 )
 
-// Link is the target of an inline link or image, [text](target) or ![alt](target). Start and End are the byte
-// offsets of the target in the text, inside any <> around it, so text[Start:End] == Target. Open and Close are the
-// offsets of the whole link, from its [ (or the ! of an image) to just after its ), and Text is what is between the
-// brackets; Open is -1 when no [ opens the link in the same paragraph.
+// Link is the target of an inline link or image, [text](target) or ![alt](target), or of a reference definition,
+// [label]: target. Start and End are the byte offsets of the target in the text, inside any <> around it, so
+// text[Start:End] == Target. Open and Close are the offsets of the whole link, from its [ (or the ! of an image) to
+// just after its ), and Text is what is between the brackets; Open is -1 when no [ opens the link in the same
+// paragraph. A definition has no words of its own to stand for it, so its Open is -1, its Text is empty and its Close
+// is just after its target.
 type Link struct {
 	Start, End  int
 	Open, Close int
@@ -26,6 +29,12 @@ type Link struct {
 }
 
 var scheme = regexp.MustCompile(`^[A-Za-z][A-Za-z0-9+.-]*:`)
+
+// definition is the start of a reference definition, whose label is not that of a footnote, such as [^1].
+var definition = regexp.MustCompile(`(?m)^ {0,3}(\[)(?:[^\[\]\\\n^]|\\.)(?:[^\[\]\\\n]|\\.)*\]:`)
+
+// The characters of a path that would be read as its end, as an escape or as the end of the link.
+var escapes = strings.NewReplacer("%", "%25", "#", "%23", "?", "%3F", "(", "%28", ")", "%29", "<", "%3C", ">", "%3E")
 
 // IsRelative reports whether a target names a path relative to the file: no URL scheme, and no leading / or #.
 func IsRelative(target string) bool {
@@ -148,14 +157,128 @@ func Find(text string) []Link {
 			out = append(out, l)
 		}
 	}
+	out = append(out, definitions(text, code)...)
+	sort.Slice(out, func(i, j int) bool { return out[i].Start < out[j].Start })
 	return out
+}
+
+// definitions lists the targets of the reference definitions of text outside code. A definition cannot interrupt a
+// paragraph, so a line in the middle of one is none.
+func definitions(text string, code [][2]int) []Link {
+	var out []Link
+	// The offset of the line after the last definition.
+	follows := 0
+	for _, m := range definition.FindAllStringSubmatchIndex(text, -1) {
+		start := m[0]
+		if inside(code, m[2]) {
+			continue
+		}
+		if start > 0 && start != follows {
+			before := strings.LastIndexByte(text[:start-1], '\n') + 1
+			line := strings.TrimSpace(text[before:start])
+			if line != "" && line != "---" && !strings.HasPrefix(line, "#") && !strings.HasSuffix(line, "-->") && !inside(code, before) {
+				continue
+			}
+		}
+		l, end, ok := defined(text, m[1])
+		// A target holding ]( is read as the inline link inside it, so that no two targets overlap.
+		if !ok || strings.Contains(l.Target, "](") {
+			continue
+		}
+		out = append(out, l)
+		follows = len(text)
+		if i := strings.IndexByte(text[end:], '\n'); i >= 0 {
+			follows = end + i + 1
+		}
+	}
+	return out
+}
+
+// defined reads what follows the colon of a definition at i: the target, then perhaps a title, then the end of the line.
+// It also returns where the definition ends.
+func defined(text string, i int) (Link, int, bool) {
+	l := Link{Open: -1, Start: space(text, i)}
+	end := l.Start
+	if end < len(text) && text[end] == '<' {
+		close := strings.IndexAny(text[end+1:], ">\n")
+		if close < 0 || text[end+1+close] != '>' {
+			return l, 0, false
+		}
+		l.Start, l.End = end+1, end+1+close
+		end = l.End + 1
+	} else {
+		for end < len(text) && !strings.ContainsRune(" \t\r\n", rune(text[end])) {
+			end++
+		}
+		l.End = end
+	}
+	if l.End == l.Start {
+		return l, 0, false
+	}
+	l.Target, l.Close = text[l.Start:l.End], end
+	// The title may be on the next line. Text there that is no whole title belongs to what follows.
+	if next := space(text, end); next > end {
+		if after, ok := title(text, next); ok && endsLine(text, after) {
+			return l, after, true
+		}
+	}
+	return l, end, endsLine(text, end)
+}
+
+// endsLine reports whether only spaces are left on the line from i.
+func endsLine(text string, i int) bool {
+	rest, _, _ := strings.Cut(text[i:], "\n")
+	return strings.TrimSpace(rest) == ""
+}
+
+// space returns where the next thing starts after i: past spaces, tabs and at most one line ending.
+func space(text string, i int) int {
+	broken := false
+	for i < len(text) {
+		switch {
+		case text[i] == ' ' || text[i] == '\t' || strings.HasPrefix(text[i:], "\r\n"):
+		case text[i] == '\n' && !broken:
+			broken = true
+		default:
+			return i
+		}
+		i++
+	}
+	return i
+}
+
+// title reads the title that starts at i, between quotes or parentheses with no blank line in it, and returns where it
+// ends.
+func title(text string, i int) (int, bool) {
+	if i >= len(text) || !strings.ContainsRune(`"'(`, rune(text[i])) {
+		return 0, false
+	}
+	mark := text[i]
+	if mark == '(' {
+		mark = ')'
+	}
+	n := strings.IndexByte(text[i+1:], mark)
+	if n < 0 {
+		return 0, false
+	}
+	for j := i; j < i+1+n; j++ {
+		if blankLine(text[j:]) {
+			return 0, false
+		}
+	}
+	return i + n + 2, true
+}
+
+// blankLine reports whether text starts with the line ending of one line and then a blank one, which ends a paragraph.
+func blankLine(text string) bool {
+	return strings.HasPrefix(text, "\n\n") || strings.HasPrefix(text, "\n\r\n")
 }
 
 // opening finds the [ that the ] at close ends, nested brackets counted, within the paragraph, and steps back onto the
 // ! of an image. It returns -1 when there is none.
 func opening(text string, close int) int {
 	depth := 0
-	for j := close - 1; j >= 0 && !strings.HasPrefix(text[j:], "\n\n"); j-- {
+	for j := close - 1; j >= 0 && !blankLine(text[j:]); j-- {
 		switch text[j] {
 		case ']':
 			depth++
@@ -175,9 +298,7 @@ func opening(text string, close int) int {
 
 // destination reads the link destination that starts at i, just after "](", up to the closing ")".
 func destination(text string, i int) (Link, bool) {
-	for i < len(text) && text[i] == ' ' {
-		i++
-	}
+	i = space(text, i)
 	var l Link
 	end := i
 	if i < len(text) && text[i] == '<' {
@@ -189,7 +310,7 @@ func destination(text string, i int) (Link, bool) {
 		end = i + close + 2
 	} else {
 		depth := 0
-		for end < len(text) && !strings.ContainsRune(" \t\n", rune(text[end])) {
+		for end < len(text) && !strings.ContainsRune(" \t\r\n", rune(text[end])) {
 			if text[end] == '(' {
 				depth++
 			} else if text[end] == ')' {
@@ -202,18 +323,15 @@ func destination(text string, i int) (Link, bool) {
 		}
 		l = Link{Start: i, End: end}
 	}
-	for end < len(text) && text[end] == ' ' {
-		end++
-	}
-	if end < len(text) && (text[end] == '"' || text[end] == '\'') {
-		close := strings.IndexByte(text[end+1:], text[end])
-		if close < 0 {
+	gap := end
+	end = space(text, end)
+	// A title in parentheses needs a space before it, or it would be part of the target.
+	if end < len(text) && (text[end] == '"' || text[end] == '\'' || text[end] == '(' && end > gap) {
+		close, ok := title(text, end)
+		if !ok {
 			return l, false
 		}
-		end += close + 2
-		for end < len(text) && text[end] == ' ' {
-			end++
-		}
+		end = space(text, close)
 	}
 	if end >= len(text) || text[end] != ')' || l.End == l.Start {
 		return l, false
@@ -281,7 +399,7 @@ func spans(text string, from, to int) [][2]int {
 		}
 		n := runLength(text[i:to], '`')
 		end := -1
-		for j := i + n; j < to && !strings.HasPrefix(text[j:], "\n\n"); {
+		for j := i + n; j < to && !blankLine(text[j:]); {
 			if text[j] != '`' {
 				j++
 				continue
@@ -322,7 +440,10 @@ func inside(ranges [][2]int, i int) bool {
 
 // Rewrite rewrites the relative link targets of text, a file that moved from oldDir to newDir (the same folder when
 // it stayed). Each target is resolved against oldDir, passed to mapPath, and written relative to newDir with its
-// anchor kept. A target mapPath does not map keeps pointing at the same path. It reports whether anything changed.
+// anchor kept. A target mapPath does not map keeps pointing at the same path. A percent-encoded target that maps only
+// once decoded is mapped as the path it names. A new target with a space is written with %20 when the old one was
+// percent-encoded, and else between < and >, so it stays a link. A #, ?, %, parenthesis, < or > that a folder or file
+// name adds to a target is percent-encoded. It reports whether anything changed.
 func Rewrite(text, oldDir, newDir string, mapPath func(string) (string, bool)) (string, bool) {
 	var b strings.Builder
 	last, changed := 0, false
@@ -336,13 +457,26 @@ func Rewrite(text, oldDir, newDir string, mapPath func(string) (string, bool)) (
 		}
 		old := filepath.Join(oldDir, filepath.FromSlash(p))
 		dest, ok := mapPath(old)
+		plain, err := url.PathUnescape(p)
+		encoded, decoded := err == nil && plain != p, false
+		// The path as written is tried first, so a file whose name holds such an escape is still found.
+		if !ok && encoded {
+			if to, found := mapPath(filepath.Join(oldDir, filepath.FromSlash(plain))); found {
+				dest, ok, p, decoded = to, true, plain, true
+			}
+		}
 		if !ok {
 			dest = old
 		}
 		if dest == filepath.Join(newDir, filepath.FromSlash(p)) {
 			continue
 		}
-		rel, err := filepath.Rel(newDir, dest)
+		// The names read from the disk are encoded, and a path kept from the target stays as it was written.
+		named := escapes.Replace(dest)
+		if !ok {
+			named = filepath.Join(escapes.Replace(oldDir), filepath.FromSlash(p))
+		}
+		rel, err := filepath.Rel(escapes.Replace(newDir), named)
 		if err != nil {
 			continue
 		}
@@ -350,8 +484,17 @@ func Rewrite(text, oldDir, newDir string, mapPath func(string) (string, bool)) (
 		if strings.HasSuffix(p, "/") {
 			rel += "/"
 		}
+		target := rel + anchor
+		angled := l.Start > 0 && text[l.Start-1] == '<'
+		switch {
+		// Between < and > a space is allowed, so a target there that needed no decoding keeps its spaces.
+		case encoded && (decoded || !angled):
+			target = strings.ReplaceAll(rel, " ", "%20") + anchor
+		case !angled && strings.Contains(rel, " "):
+			target = "<" + target + ">"
+		}
 		b.WriteString(text[last:l.Start])
-		b.WriteString(rel + anchor)
+		b.WriteString(target)
 		last, changed = l.End, true
 	}
 	if !changed {
@@ -460,8 +603,9 @@ func (m Moves) To() []string {
 }
 
 // Sources lists the files among files that link into one of targets: a relative link whose path, resolved against the
-// file's folder, is a target or lies inside a target folder. Links are not indexed, so it reads the files on every
-// call and the files stay the only source of truth. Every link rewrite finds the files to rewrite through it.
+// file's folder as it is written or percent-decoded, is a target or lies inside a target folder. Links are not indexed,
+// so it reads the files on every call and the files stay the only source of truth. Moves of tickets, repairs and
+// imports find the files to rewrite through it.
 func Sources(files, targets []string) ([]string, error) {
 	var out []string
 	for _, file := range files {
@@ -482,10 +626,16 @@ func linksInto(text, dir string, targets []string) bool {
 		if !IsRelative(l.Target) || p == "" {
 			continue
 		}
-		path := filepath.Join(dir, filepath.FromSlash(p))
-		for _, t := range targets {
-			if path == t || strings.HasPrefix(path, t+string(filepath.Separator)) {
-				return true
+		paths := []string{p}
+		if plain, err := url.PathUnescape(p); err == nil && plain != p {
+			paths = append(paths, plain)
+		}
+		for _, written := range paths {
+			path := filepath.Join(dir, filepath.FromSlash(written))
+			for _, t := range targets {
+				if path == t || strings.HasPrefix(path, t+string(filepath.Separator)) {
+					return true
+				}
 			}
 		}
 	}

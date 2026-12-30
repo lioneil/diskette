@@ -1,6 +1,7 @@
 import { computed, onScopeDispose, ref, shallowRef } from 'vue';
 import { useRouter } from 'vue-router';
 import IconPencil from '@/components/icons/IconPencil.vue';
+import IconPencilLine from '@/components/icons/IconPencilLine.vue';
 import IconTrash2 from '@/components/icons/IconTrash2.vue';
 import { useMeta } from '@/composables/useMeta.js';
 import { useWikiAddress } from '@/composables/useWikiAddress.js';
@@ -8,9 +9,11 @@ import { useWikiEditing } from '@/composables/useWikiEditing.js';
 import { useWikiPageCopy } from '@/composables/useWikiPageCopy.js';
 import { useWikiPages } from '@/composables/useWikiPages.js';
 import { useWikiPagesSheetState } from '@/composables/useWikiPagesSheetState.js';
+import { useWikiRename } from '@/composables/useWikiRename.js';
 import { useWikiWrites } from '@/composables/useWikiWrites.js';
 
 const EDIT = { key: 'edit', label: 'Edit', icon: IconPencil };
+const RENAME = { key: 'rename', label: 'Rename', icon: IconPencilLine };
 const DELETE = [{ separator: true }, { key: 'delete', label: 'Delete', icon: IconTrash2, danger: true }];
 
 // One menu serves every row: the component that holds it registers its ref, and a row opens it for its page.
@@ -19,7 +22,8 @@ const current = ref({ path: '', name: '' });
 
 /**
  * The one menu of a row of the page tree, opened by a right click, the Menu key or Shift+F10: Copy link and Copy file
- * path, with Edit and Delete around them for a viewer who can write. A reserved page has no Delete.
+ * path, with Edit, Rename and Delete around them for a viewer who can write. A reserved page has no Rename and no
+ * Delete.
  *
  * @param {import('vue').Ref<{
  *   show: (el: globalThis.HTMLElement, from?: globalThis.HTMLElement, at?: { x: number, y: number } | null) => Promise<void>,
@@ -43,11 +47,12 @@ export const useWikiPageMenu = (menu = null) => {
   const { edit } = useWikiEditing();
   const { remove } = useWikiWrites();
   const { closeSheet } = useWikiPagesSheetState();
+  const { open: rename } = useWikiRename();
 
   const items = computed(() => {
     if (!canWrite.value) return copying.items;
     const isReserved = !!pages.value.find((page) => page.path === current.value.path)?.reserved;
-    return [EDIT, ...copying.items, ...(isReserved ? [] : DELETE)];
+    return [EDIT, ...(isReserved ? [] : [RENAME]), ...copying.items, ...(isReserved ? [] : DELETE)];
   });
 
   // The editor takes the text's place on the page's own address, so another page is gone to first. A move that is
@@ -61,6 +66,11 @@ export const useWikiPageMenu = (menu = null) => {
   const actions = {
     edit: editRow,
     ...copying.actions,
+    rename: (path) => {
+      // On a phone the dialog returns the focus to the Pages button, since the row goes with the sheet.
+      closeSheet({ restoreFocus: true });
+      return rename(path);
+    },
     delete: (path) => {
       // On a phone the question returns the focus to the Pages button, since the row goes with the sheet.
       closeSheet({ restoreFocus: true });

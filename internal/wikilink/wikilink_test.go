@@ -8,6 +8,23 @@ import (
 	"testing"
 )
 
+func TestRenameReplacesOnlyTheName(t *testing.T) {
+	text := "---\ntitle: \"[[Onboarding]]\"\n---\r\n" +
+		"[[Onboarding]] [[ onboarding |the intro]] [[Onboarding#Set up]] [[Onboarding#Set up|x]]\r\n" +
+		"| [[Onboarding\\|the intro]] |\r\n" +
+		"`[[Onboarding]]` <!-- [[Onboarding]] --> [[a/Onboarding]] [[Other]]\r\n" +
+		"```\r\n[[Onboarding]]\r\n```\r\n"
+	want := "---\ntitle: \"[[Onboarding]]\"\n---\r\n" +
+		"[[welcome]] [[ welcome |the intro]] [[welcome#Set up]] [[welcome#Set up|x]]\r\n" +
+		"| [[welcome\\|the intro]] |\r\n" +
+		"`[[Onboarding]]` <!-- [[Onboarding]] --> [[a/Onboarding]] [[Other]]\r\n" +
+		"```\r\n[[Onboarding]]\r\n```\r\n"
+	got, n := Rename(text, func(l Link) (string, bool) { return "welcome", Key(l.Name) == "onboarding" })
+	if got != want || n != 5 {
+		t.Errorf("%d names:\n%q", n, got)
+	}
+}
+
 // The cases are shared with the board's resolver, so both give the same answers.
 func TestCases(t *testing.T) {
 	data, err := os.ReadFile("testdata/cases.json")

@@ -77,6 +77,35 @@ func Find(text string) []Link {
 	return out
 }
 
+// Rename replaces the name of each link of text for which name answers, keeping the spaces around it, the #heading and
+// the label. It returns the new text and the number of names replaced.
+func Rename(text string, name func(Link) (string, bool)) (string, int) {
+	var b strings.Builder
+	last, n := 0, 0
+	for _, l := range Find(text) {
+		to, ok := name(l)
+		if !ok {
+			continue
+		}
+		from := l.Start + len("[[")
+		part := text[from : l.End-len("]]")]
+		if i := strings.IndexAny(part, "#|"); i >= 0 {
+			// In a table the pipe is written \|.
+			if part[i] == '|' {
+				part = strings.TrimSuffix(part[:i], `\`)
+			} else {
+				part = part[:i]
+			}
+		}
+		from += len(part) - len(strings.TrimLeftFunc(part, unicode.IsSpace))
+		b.WriteString(text[last:from])
+		b.WriteString(to)
+		last, n = from+len(strings.TrimSpace(part)), n+1
+	}
+	b.WriteString(text[last:])
+	return b.String(), n
+}
+
 // escaped reports whether the text before a link ends with ! or with an odd number of \.
 func escaped(before string) bool {
 	return strings.HasSuffix(before, "!") || (len(before)-len(strings.TrimRight(before, `\`)))%2 == 1
@@ -104,7 +133,7 @@ func Resolve(name, from string, pages, keys []string, isTicket func(code string)
 	}
 	var found []string
 	for _, page := range pages {
-		if nameKey(path.Base(page)) == nameKey(name) {
+		if Key(path.Base(page)) == Key(name) {
 			found = append(found, page)
 		}
 	}
@@ -128,8 +157,8 @@ func Resolve(name, from string, pages, keys []string, isTicket func(code string)
 	return Result{Kind: KindMissingPage}
 }
 
-// nameKey is what two names of one page share.
-func nameKey(name string) string { return strings.ReplaceAll(strings.ToLower(name), " ", "-") }
+// Key is what two names of one page share: the name in lower case with each space as a hyphen.
+func Key(name string) string { return strings.ReplaceAll(strings.ToLower(name), " ", "-") }
 
 // Slug is the anchor of a heading: lower case, with only its letters, numbers, _ and -, and a - for each run of spaces.
 func Slug(heading string) string {

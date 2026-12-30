@@ -15,11 +15,15 @@ import { useMeta } from '@/composables/useMeta.js';
 const props = defineProps({
   /** Why there is no page on screen. */
   view: {
-    type: /** @type {import('vue').PropType<'loading' | 'no-home' | 'no-pages' | 'missing' | 'deleted' | 'error'>} */ (
+    type: /** @type {import('vue').PropType<'loading' | 'no-home' | 'no-pages' | 'missing' | 'deleted' | 'moved' | 'error'>} */ (
       String
     ),
     required: true,
   },
+  /** The new path of a renamed page, shown by the `moved` view. */
+  movedTo: { type: String, default: '' },
+  /** The address of the renamed page. */
+  movedRoute: { type: String, default: '' },
   /** Whether Retry is working. */
   isWorking: { type: Boolean, default: false },
 });
@@ -81,6 +85,18 @@ const { canWrite } = useMeta();
     </template>
   </EmptyState>
 
+  <EmptyState v-else-if="props.view === 'moved'" :title="`This page was moved to ${props.movedTo}`">
+    <template #art>
+      <IllustrationNotFound class="wiki-page-message-art" />
+    </template>
+    <template #actions>
+      <Button :to="props.movedRoute" class="wiki-page-message-open" color="primary" size="small" variant="solid">
+        Open {{ props.movedTo }}
+      </Button>
+      <Button size="small" variant="solid" @click="emit('home')">Back to the wiki home</Button>
+    </template>
+  </EmptyState>
+
   <EmptyState v-else :title="props.view === 'deleted' ? 'This page was deleted' : 'Page not found'">
     <template #art>
       <IllustrationNotFound class="wiki-page-message-art" />
@@ -118,6 +134,15 @@ const { canWrite } = useMeta();
 
 .wiki-page-message-art-error {
   --illustration-tint: var(--error);
+}
+
+/* A long path has no space to break at, and its lines need room between them */
+.wiki-page-message-open {
+  max-width: 100%;
+  padding-block: var(--space-1);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  white-space: normal;
 }
 
 @media (max-width: 760px) {

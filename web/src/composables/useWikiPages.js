@@ -35,6 +35,13 @@ const load = async () => {
 // Whether the list holds a page of that path.
 const has = (path) => pages.value.some((page) => page.path === path);
 
+// A reload that failed, or was overtaken by a newer one, resolves with the list still lacking the page just written.
+const put = (page, from = '') => {
+  if (has(page.path)) return;
+  const others = pages.value.filter((other) => other.path !== from);
+  pages.value = [...others, page].sort((a, b) => (a.path < b.path ? -1 : 1));
+};
+
 // The pages whose paths are always in lower case, however their files are spelled.
 const RESERVED = ['home', 'sidebar', 'footer'];
 
@@ -79,16 +86,17 @@ const wire = () => {
  *   pages: import('vue').Ref<import('@/api/wiki.js').WikiPage[]>,
  *   state: import('vue').ComputedRef<'loading' | 'error' | 'empty' | 'ready'>,
  *   load: () => Promise<void>,
+ *   put: (page: import('@/api/wiki.js').WikiPage, from?: string) => void,
  *   resolve: (address: string) => string,
  *   routeFor: (path: string) => string,
  * }} The pages, whether the list is loading, failed to load, is empty or is ready, the function that fetches it, the
- *   function that returns the path of the page an address under /wiki opens (empty when there is none), and the
- *   function that returns the address of a page.
+ *   function that adds a page the list lacks, in place of the one at `from`, the function that returns the path of the
+ *   page an address under /wiki opens (empty when there is none), and the function that returns the address of a page.
  */
 export const useWikiPages = () => {
   if (!scope) {
     scope = effectScope(true);
     scope.run(wire);
   }
-  return { pages, state, load, resolve, routeFor };
+  return { pages, state, load, put, resolve, routeFor };
 };

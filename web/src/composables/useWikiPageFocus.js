@@ -6,7 +6,7 @@ import { useWikiLinks } from '@/composables/useWikiLinks.js';
 import { useWikiRevisit } from '@/composables/useWikiRevisit.js';
 
 // The views that stay as they are with no page on screen, so their message can take the focus.
-const WITHOUT_PAGE = new Set(['missing', 'deleted', 'no-home', 'no-pages']);
+const WITHOUT_PAGE = new Set(['missing', 'deleted', 'moved', 'no-home', 'no-pages']);
 
 /**
  * The focus on the wiki page. A page that opens by an action in the wiki takes it on its heading and is announced, and
@@ -16,7 +16,7 @@ const WITHOUT_PAGE = new Set(['missing', 'deleted', 'no-home', 'no-pages']);
  *
  * @param {import('vue').ComputedRef<{ title: string, content: string } | null>} page - The page on screen.
  * @param {import('vue').ComputedRef<string>} view - What is shown, `page` when the page is on screen.
- * @param {() => boolean} isCovered - Whether an editor covers the page, which keeps the focus it has.
+ * @param {() => boolean} isCovered - Whether an editor or a dialog covers the page, which keeps the focus it has.
  * @returns {{
  *   focusHeading: () => void,
  *   focusTicketLink: (code: string) => void,

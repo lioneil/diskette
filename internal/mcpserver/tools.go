@@ -151,6 +151,11 @@ type wikiWriteInput struct {
 	ExpectedHash string `json:"expected_hash,omitempty" jsonschema:"the hash wiki_get returned, needed to replace a page and left out to write a new one"`
 }
 
+type wikiRenameInput struct {
+	From string `json:"from" jsonschema:"the page's path as wiki_list gives it, such as coding/home"`
+	To   string `json:"to" jsonschema:"the page's new path under docs/wiki without .md, such as team/home-page"`
+}
+
 type attachInput struct {
 	Code string `json:"code" jsonschema:"the ticket's code, such as ABC-0001"`
 	Name string `json:"name,omitempty" jsonschema:"the image's file name, such as login.png, which names the file; the name of file when left out"`
@@ -316,6 +321,10 @@ func (h *handlers) wikiResolve(_ context.Context, _ *mcp.CallToolRequest, in res
 
 func (h *handlers) wikiWrite(_ context.Context, _ *mcp.CallToolRequest, in wikiWriteInput) (*mcp.CallToolResult, any, error) {
 	return h.call(func() (any, error) { return h.svc.WritePage(in.Page, in.Content, in.ExpectedHash) })
+}
+
+func (h *handlers) wikiRename(_ context.Context, _ *mcp.CallToolRequest, in wikiRenameInput) (*mcp.CallToolResult, any, error) {
+	return h.call(func() (any, error) { return h.svc.RenamePage(in.From, in.To) })
 }
 
 func (h *handlers) sprintList(_ context.Context, _ *mcp.CallToolRequest, _ none) (*mcp.CallToolResult, any, error) {
