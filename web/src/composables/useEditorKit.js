@@ -565,9 +565,68 @@ const withLineStarts = (nodes) =>
     return node.type === 'text' && isStart ? { ...node, startsLine: true } : node;
   });
 
+const linkOf = (node) => node?.marks?.find((mark) => mark.type === 'link');
+const PUNCTUATION = /[.,:;!?'"]+$/;
+
+// The address of that autolink that text starts with, or an empty string. What is typed at the end of a link becomes
+// part of it, so words and punctuation may follow the address.
+const addressIn = (text, form, prefix, target) => {
+  const [chunk] = /^\S*/.exec(text);
+  const isAngle = form === 'angle';
+  let address = chunk;
+  if (!isAngle) address = source.inlineTokens(chunk)[0]?.raw ?? '';
+  else if (prefix + chunk !== target) address = chunk.replace(PUNCTUATION, '');
+  const written = isAngle ? `<${address}>` : address;
+  const [token, ...rest] = source.inlineTokens(written);
+  const isSame = !rest.length && token?.type === 'link' && token.raw === written && token.href === prefix + address;
+  return isSame ? address : '';
+};
+
+// The nodes of one link that was read from an address alone, with its target following the address in its text and the
+// text after the address taken out of the link. With isAlone, an address that is one piece of text is written as it was
+// read. A link whose text is no longer such an address, or whose target was set anew, is left as it is.
+const autolinked = (nodes, isAlone) => {
+  const { attrs } = linkOf(nodes[0]);
+  if (!attrs.autolink || attrs.title || nodes.some((node) => node.type !== 'text')) return nodes;
+  const [form, prefix, target] = attrs.autolink.split(' ');
+  const address = addressIn(nodes.map((node) => node.text).join(''), form, prefix, target);
+  if (!address || ![target, prefix + address].includes(attrs.href)) return nodes;
+  let left = address.length;
+  return nodes.flatMap((node) => {
+    const head = node.text.slice(0, left);
+    const tail = node.text.slice(left);
+    left -= head.length;
+    const others = node.marks.filter((mark) => mark.type !== 'link');
+    const parts = [];
+    if (head === address && isAlone && !others.some((mark) => mark.type === 'code')) {
+      const text = form === 'angle' ? `<${head}>` : head;
+      parts.push({ ...node, text, marks: [...others, { type: 'hintText' }] });
+    } else if (head) {
+      const link = { type: 'link', attrs: { ...attrs, href: prefix + address } };
+      parts.push({ ...node, text: head, marks: node.marks.map((mark) => (mark.type === 'link' ? link : mark)) });
+    }
+    if (tail) parts.push({ ...node, text: tail, marks: others });
+    return parts;
+  });
+};
+
+// A copy of the inline nodes with each link that was read from an address alone brought up to date with its text.
+const withAutolinks = (nodes, isAlone) => {
+  const runs = [];
+  let previous;
+  for (const node of nodes) {
+    const link = linkOf(node);
+    const key = link && JSON.stringify(link.attrs);
+    if (key && key === previous) runs.at(-1).push(node);
+    else runs.push([node]);
+    previous = key;
+  }
+  return runs.flatMap((run) => (linkOf(run[0]) ? autolinked(run, isAlone) : run));
+};
+
 // A copy of the document JSON with each marked atom as a text node, so the writer keeps the marks open across it, and
 // with the other text the writer would change written as it has to be read.
-const writtenAsText = (node) => {
+const writtenAsText = (node, isAlone) => {
   if (ATOMS.includes(node.type) && node.marks?.length) {
     const text = node.type === 'image' ? imageMarkdown(node.attrs) : node.attrs.raw;
     return { type: 'text', text, marks: [...node.marks, { type: 'hintText' }] };
@@ -575,15 +634,31 @@ const writtenAsText = (node) => {
   if (isSpacedCode(node) && node.text.trim()) return spacedCode(node);
   const block = node.type === 'blockquote' ? withAlert(node) : node;
   if (!block.content) return block;
-  return { ...block, content: withLineStarts(withParsingDelimiters(block.content).map(writtenAsText)) };
+  const content = withParsingDelimiters(withAutolinks(block.content, isAlone));
+  return { ...block, content: withLineStarts(content.map((child) => writtenAsText(child, isAlone))) };
 };
 
 const source = useMarkdownSource();
 // The readings of each editor's texts, the one it opened with first.
 const versions = new WeakMap();
 
-// The Markdown the writer makes of the top-level node at index of a document's JSON.
-const writeBlock = (editor, json, index) => editor.markdown.renderNodeToMarkdown(json.content[index], json, index);
+// The writer puts a full link outside bold, italic and strikethrough, where an address alone is inside them. Both
+// show the same, so the meaning of a text is compared with the marks outside.
+const MARKS_IN_LINK = /(<a [^>]*>)((?:<(?:strong|em|del)>)+)([^<]*)((?:<\/(?:strong|em|del)>)+)<\/a>/g;
+const linkedMeaning = (text) => source.meaning(text).replace(MARKS_IN_LINK, '$2$1$3</a>$4');
+
+// The Markdown the writer makes of the top-level nodes of a document's JSON, one at a time by index. An address is
+// written alone only where the block then means what it does with the address as a full link, since a letter typed
+// against it would become part of it.
+const blockWriter = (editor, json) => {
+  const [alone, linked] = [true, false].map((isAlone) => writtenAsText(json, isAlone));
+  const render = (doc, index) => editor.markdown.renderNodeToMarkdown(doc.content[index], doc, index);
+  return (index) => {
+    const short = render(alone, index);
+    const long = render(linked, index);
+    return short === long || linkedMeaning(short) === linkedMeaning(long) ? short : long;
+  };
+};
 
 // An entity the writer made of a character that reads the same as itself: an & that starts no entity, a < that opens no
 // tag and a > that starts no quote.
@@ -647,10 +722,10 @@ const hintMarks = (text) => {
       const json = editor.markdown.parse(text);
       editor.options.content = json.content.length ? json : '';
       editor.getMarkdown = () => {
-        let written = null;
+        let writeBlock = null;
         return source.write(read, editor.state.doc, (index) => {
-          written ??= writtenAsText(editor.getJSON());
-          return writeBlock(editor, written, index);
+          writeBlock ??= blockWriter(editor, editor.getJSON());
+          return writeBlock(index);
         });
       };
     },
@@ -673,13 +748,35 @@ const HintItalic = Italic.extend({
   renderMarkdown: (node, h) => `${node.attrs.delimiter}${h.renderChildren(node)}${node.attrs.delimiter}`,
 });
 
-// A link that keeps its mark around an image, such as a badge that links to its page.
+// How a link read from a bare or angle-bracket address was written: the form, what its target puts before the text,
+// such as mailto:, and the target itself, with spaces between, which none of them holds. Null for any other link.
+const autolinkOf = ({ raw, text, href }) =>
+  raw.startsWith('[') || !href.endsWith(text)
+    ? null
+    : `${raw.startsWith('<') ? 'angle' : 'bare'} ${href.slice(0, href.length - text.length)} ${href}`;
+
+// A link that keeps its mark around an image, such as a badge that links to its page, and remembers that it was written
+// as an address alone.
 const withLinkedImage = (link) =>
   link.extend({
+    addGlobalAttributes: () => [
+      {
+        types: ['link'],
+        attributes: {
+          // Kept in the HTML, so an address cut and pasted within the editor is still written as one.
+          autolink: {
+            default: null,
+            parseHTML: (el) => el.dataset.autolink ?? null,
+            renderHTML: ({ autolink }) => (autolink ? { 'data-autolink': autolink } : {}),
+          },
+        },
+      },
+    ],
     parseMarkdown: (token, helpers) =>
       markTextAndAtoms('link', helpers.parseInline(token.tokens || []), {
         href: token.href,
         title: token.title || null,
+        autolink: autolinkOf(token),
       }),
   });
 
@@ -806,8 +903,8 @@ const fidelity = (body) => {
   const editor = createEditor(body);
   const serialized = editor.getMarkdown();
   const writeNodes = (nodes) => {
-    const json = writtenAsText({ type: 'doc', content: nodes.map((node) => node.toJSON()) });
-    return json.content.map((_, index) => writeBlock(editor, json, index)).join('\n\n');
+    const writeBlock = blockWriter(editor, { type: 'doc', content: nodes.map((node) => node.toJSON()) });
+    return nodes.map((_, index) => writeBlock(index)).join('\n\n');
   };
   const isMarkdownNeeded =
     trimEnd(serialized) !== trimEnd(body) ||
