@@ -18,7 +18,7 @@ const deleted = shallowRef(null);
  * The changes the board makes to wiki pages, each with its toast. It is called from a component's setup, for the router.
  *
  * @returns {{
- *   save: (path: string, content: string, hash: string) => Promise<{
+ *   save: (path: string, content: string, hash: string, isRestore?: boolean) => Promise<{
  *     saved?: Awaited<ReturnType<typeof writePage>>,
  *     conflict?: import('@/api/client.js').ApiError,
  *     error?: import('@/api/client.js').ApiError,
@@ -27,7 +27,8 @@ const deleted = shallowRef(null);
  *     Promise<boolean>,
  *   remove: (path: string) => Promise<void>,
  *   deleted: import('vue').ShallowRef<{ path: string } | null>,
- * }} The function that writes a page over the version with that hash, or creates it with an empty one. A conflict is
+ * }} The function that writes a page over the version with that hash, or creates it with an empty one (writing back a
+ *   removed page at its own path when `isRestore` is set). A conflict is
  *   handed back for the writer to choose what happens next, and any other refusal shows as a toast. `create` writes a
  *   new page with its heading, opens the editor on it and resolves false when nothing was created: `onRefusal` takes
  *   the server's message, a toast when omitted, and `onWritten` is called once the file exists, before the editor
@@ -43,9 +44,9 @@ export const useWikiWrites = () => {
   const { ask } = useConfirmDialog();
   const refused = (message) => toast(message, 'warning');
 
-  const save = async (path, content, hash) => {
+  const save = async (path, content, hash, isRestore = false) => {
     try {
-      const saved = await writePage(path, content, hash);
+      const saved = await writePage(path, content, hash, isRestore);
       toast(hash ? `Saved ${path}` : `Created ${path}`);
       return { saved };
     } catch (e) {

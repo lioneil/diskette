@@ -35,9 +35,14 @@ const load = async () => {
 // Whether the list holds a page of that path.
 const has = (path) => pages.value.some((page) => page.path === path);
 
-// A folder's address opens its README, and the wiki's own address opens the home page.
+// The pages whose paths are always in lower case, however their files are spelled.
+const RESERVED = ['home', 'sidebar', 'footer'];
+
+// A folder's address opens its README, and the wiki's own address opens the home page. A link to Home.md opens it too.
 const resolve = (address) => {
+  const lower = address.toLowerCase();
   const candidates = address ? [address, `${address}/README`] : ['home', 'README'];
+  if (RESERVED.includes(lower)) candidates.push(lower);
   return candidates.find(has) ?? '';
 };
 

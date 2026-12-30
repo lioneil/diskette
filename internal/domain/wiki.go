@@ -71,6 +71,22 @@ func (s *Service) WikiPage(page string) (api.WikiContent, error) {
 // made since is never overwritten. When a new page's name is taken, the page that has it is returned with the conflict,
 // because its name may differ in case. A new page goes into the folders that exist, however its name spells them.
 func (s *Service) WritePage(page, content, expectedHash string) (api.WikiContent, error) {
+	return s.writePage(content, func(data []byte) (api.WikiContent, error) {
+		if expectedHash == "" {
+			return s.createPage(page, data, false)
+		}
+		return s.replacePage(page, data, expectedHash)
+	})
+}
+
+// RestorePage writes content back as the file of a page that was removed, at the path it had, even one that a new page
+// could not be given. A page that has the path again is returned with the conflict and left as it is.
+func (s *Service) RestorePage(page, content string) (api.WikiContent, error) {
+	return s.writePage(content, func(data []byte) (api.WikiContent, error) { return s.createPage(page, data, true) })
+}
+
+// writePage runs write, holding the lock, with the bytes a page's file takes for content.
+func (s *Service) writePage(content string, write func([]byte) (api.WikiContent, error)) (api.WikiContent, error) {
 	if !utf8.ValidString(content) {
 		return api.WikiContent{}, fail.New(fail.Validation, "Page content is not valid UTF-8", "")
 	}
@@ -78,11 +94,7 @@ func (s *Service) WritePage(page, content, expectedHash string) (api.WikiContent
 	var out api.WikiContent
 	err := s.mutate(func() error {
 		var err error
-		if expectedHash == "" {
-			out, err = s.createPage(page, data)
-		} else {
-			out, err = s.replacePage(page, data, expectedHash)
-		}
+		out, err = write(data)
 		return err
 	})
 	return out, err
@@ -96,12 +108,23 @@ func lineEnding(content string) string {
 	return "\n"
 }
 
-// createPage writes data as a new page. No folder of the name is made until the name has passed every check.
-func (s *Service) createPage(name string, data []byte) (api.WikiContent, error) {
+// createPage writes data as a page that has no file. The name of a new page has to pass the naming rules, and the path of
+// a restored one only has to be a plain path inside the wiki. No folder is made until the name has passed every check.
+func (s *Service) createPage(name string, data []byte, isRestore bool) (api.WikiContent, error) {
 	var none api.WikiContent
-	page, err := newPageName(name)
+	page := name
+	var err error
+	if isRestore {
+		_, err = localPage(page)
+	} else {
+		page, err = newPageName(name)
+	}
 	if err != nil {
 		return none, err
+	}
+	// The home page, sidebar and footer have lower-case paths, so any spelling of one makes that page.
+	if lower := strings.ToLower(page); reserved(lower) {
+		page = lower
 	}
 	paths, err := s.pagePaths()
 	if err != nil {
@@ -354,6 +377,13 @@ func (s *Service) pagePaths() ([]string, error) {
 		out = append(out, strings.TrimSuffix(filepath.ToSlash(rel), ".md"))
 		return nil
 	})
+	// A wiki made elsewhere may spell its home page Home.md, so another spelling of a reserved name is that page while no
+	// file has the lower-case one.
+	for i, page := range out {
+		if lower := strings.ToLower(page); reserved(lower) && !slices.Contains(out, lower) {
+			out[i] = lower
+		}
+	}
 	// The walk is in file path order, where a-b.md comes before a.md.
 	slices.Sort(out)
 	return out, err
@@ -389,15 +419,18 @@ func (s *Service) readPage(page string) (api.WikiContent, error) {
 // wiki, and a symlink that leaves the wiki or reaches a dotted file or folder. Its error is fs.ErrNotExist when there
 // is no regular file for the page.
 func (s *Service) wikiFile(page string) (string, fs.FileInfo, error) {
-	local, err := filepath.Localize(page)
-	if err != nil || strings.Contains(page, `\`) || dotted(page) {
-		return "", nil, refusedPage()
+	local, err := localPage(page)
+	if err != nil {
+		return "", nil, err
 	}
 	wiki, err := s.wikiRoot()
 	if err != nil {
 		return "", nil, err
 	}
 	file, info, err := resolve(filepath.Join(wiki, local+".md"))
+	if errors.Is(err, fs.ErrNotExist) && reserved(page) {
+		file, info, err = resolve(filepath.Join(wiki, otherSpelling(wiki, local+".md")))
+	}
 	if err != nil {
 		return "", nil, err
 	}
@@ -410,6 +443,29 @@ func (s *Service) wikiFile(page string) (string, fs.FileInfo, error) {
 		return "", nil, fs.ErrNotExist
 	}
 	return file, info, nil
+}
+
+// otherSpelling is the first name in dir that differs from name only in letter case, or name when there is none. A disk
+// that tells case apart needs it to find the Home.md that pagePaths lists as home.
+func otherSpelling(dir, name string) string {
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		return name
+	}
+	if i := slices.IndexFunc(entries, func(e fs.DirEntry) bool { return e.Name() != name && strings.EqualFold(e.Name(), name) }); i >= 0 {
+		return entries[i].Name()
+	}
+	return name
+}
+
+// localPage is page as a file path under the wiki, without .md. It refuses one that is not a plain path or has a dotted
+// part.
+func localPage(page string) (string, error) {
+	local, err := filepath.Localize(page)
+	if err != nil || strings.Contains(page, `\`) || dotted(page) {
+		return "", refusedPage()
+	}
+	return local, nil
 }
 
 // refusedPage is the refusal of a page path that leads where no page can be.
