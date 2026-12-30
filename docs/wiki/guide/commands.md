@@ -926,7 +926,7 @@ Examples:
 ### diskette wiki rename
 
 ```text
-FROM and TO are page paths under docs/wiki without .md. Relative links to the page are rewritten, and double-bracket links when the file's name changes. Git sees the move once you stage it.
+FROM and TO are page paths under docs/wiki without .md. Relative links to the page are rewritten, and double-bracket links when the file's name changes. A heading that is the old name in words changes to the new name. Git sees the move once you stage it.
 
 Usage:
   diskette wiki rename FROM TO [flags]

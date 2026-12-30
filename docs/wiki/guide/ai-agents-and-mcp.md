@@ -108,7 +108,7 @@ An argument marked with `?` is optional. Codes look like `DEV-0001`, dates are `
 
 `ticket_attach` adds an image to the folder of a ticket. It takes the bytes of the image in base64 as `data`, or the path of a file as `file`, and only one of the two. `file` works over stdio only, so an agent that connects over HTTP sends `data`. The result holds `markdown` for the ticket and `comment_markdown` for a comment. The words between the brackets describe the image, and the board shows them under it. A new image has none. [Ticket files](ticket-files.md) lists the types and the size limit.
 
-`wiki_rename` renames or moves a page and [rewrites the links to it](linking.md#renaming-a-page). Its result lists the files that could not be updated in `failed` and the links that now open something else in `retargeted`.
+`wiki_rename` renames or moves a page and [rewrites the links to it](linking.md#renaming-a-page). A heading that is the old name in words changes to the new name. Its result lists the files that could not be updated in `failed` and the links that now open something else in `retargeted`.
 
 `comment_edit` and `comment_delete` change only comments the agent wrote. `ticket_get` returns the ID and hash of each comment.
 

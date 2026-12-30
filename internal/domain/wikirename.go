@@ -9,6 +9,8 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 
 	"github.com/lioneil/diskette/internal/api"
 	"github.com/lioneil/diskette/internal/fail"
@@ -28,7 +30,7 @@ type linkRewrite struct {
 }
 
 // RenamePage renames or moves the page from to the page path to, and rewrites the links to it in the pages and in the
-// files under the tickets folder. A name the wiki cannot take is refused before anything changes. A file that cannot be
+// files under the tickets folder. A heading that is the old name in words becomes the new name. A name the wiki cannot take is refused before anything changes. A file that cannot be
 // rewritten is left as it is and listed in Failed, and a double-bracket link that now opens something else is listed in
 // Retargeted.
 func (s *Service) RenamePage(from, to string) (api.WikiRename, error) {
@@ -150,8 +152,11 @@ func (s *Service) renamePage(from, to string) (api.WikiRename, error) {
 			out.Failed = append(out.Failed, api.LinkFailure{Path: s.rel(r.path), Error: reason(err)})
 			continue
 		}
-		out.Updated = append(out.Updated, s.rel(r.path))
-		out.Links += r.links
+		// The page itself can have a new heading and no changed link.
+		if r.links > 0 {
+			out.Updated = append(out.Updated, s.rel(r.path))
+			out.Links += r.links
+		}
 	}
 	removeEmptied(root, filepath.Dir(old))
 	out.Page, err = s.readPage(to)
@@ -184,7 +189,24 @@ func reason(err error) string {
 	return err.Error()
 }
 
-// planRename makes the new text of every file whose links change when the page from, whose file is old, becomes to,
+// retitled is the text of a page renamed from the file name from to the file name to. Its heading follows the name when it
+// is the old name in words, ignoring case. A README keeps its heading, which names the folder.
+func retitled(text, from, to string) string {
+	title := headingOf(to)
+	if to == "README" || title == headingOf(from) || !strings.EqualFold(headingOf(mdlink.Title(text)), headingOf(from)) {
+		return text
+	}
+	return mdlink.Retitle(text, title)
+}
+
+// headingOf is the heading a new page of this file name starts with: the name in words, with a capital first letter.
+func headingOf(name string) string {
+	words := strings.Join(strings.FieldsFunc(name, func(r rune) bool { return r == '-' || r == '_' || r == ' ' }), " ")
+	first, size := utf8.DecodeRuneInString(cmp.Or(words, name))
+	return string(unicode.ToUpper(first)) + cmp.Or(words, name)[size:]
+}
+
+// planRename makes the new text of every file that changes when the page from, whose file is old, becomes to,
 // writing nothing. A path is the one the file has after the move. It adds to out the files it cannot rewrite, the
 // folders it cannot read and the links that open something else afterwards.
 func (s *Service) planRename(from, to string, paths []string, old fs.FileInfo, out *api.WikiRename) ([]linkRewrite, error) {
@@ -246,6 +268,9 @@ func (s *Service) planRename(from, to string, paths []string, old fs.FileInfo, o
 			}
 			return name, name != l.Name
 		})
+		if page == to {
+			text = retitled(text, path.Base(from), path.Base(to))
+		}
 		if text == string(data) {
 			continue
 		}

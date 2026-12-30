@@ -15,6 +15,8 @@ const RESERVED = ['home', 'sidebar', 'footer'];
 // The dialog's state is shared by the menus, the F2 key, the dialog and the page under it.
 const from = ref('');
 const typed = ref('');
+// The page's title when a rename leaves it as it is, else empty.
+const keptTitle = ref('');
 // A message shows once the name is typed in or Rename is pressed.
 const isTouched = ref(false);
 const refusal = ref('');
@@ -57,6 +59,7 @@ const warningOf = ({ failed, retargeted }) => {
  *   isOpen: import('vue').ComputedRef<boolean>,
  *   name: import('vue').WritableComputedRef<string>,
  *   error: import('vue').ComputedRef<string>,
+ *   hint: import('vue').ComputedRef<string>,
  *   isBusy: import('vue').Ref<boolean>,
  *   result: import('vue').ShallowRef<Awaited<ReturnType<typeof renamePage>> | null>,
  *   summary: import('vue').ComputedRef<string>,
@@ -64,10 +67,11 @@ const warningOf = ({ failed, retargeted }) => {
  *   open: (path: string) => Promise<void>,
  *   close: () => Promise<void>,
  *   submit: () => Promise<void>,
- * }} Whether the dialog is open, the typed name, the message under it, whether the page is being renamed, the answer
- *   that has something to report (null before), the line that says what was renamed, the old path of the page being
- *   renamed (empty while none is), the function that opens the dialog after asking about a changed edit, the function
- *   that closes it, and the function that renames the page.
+ * }} Whether the dialog is open, the typed name, the message under it, the help text under it, which also
+ *   names a title that will not change, whether the page is being renamed, the answer that has something to report
+ *   (null before), the line that says what was renamed, the old path of the page being renamed (empty while none is),
+ *   the function that opens the dialog after asking about a changed edit, the function that closes it, and the function
+ *   that renames the page.
  */
 export const useWikiRename = () => {
   const { canWrite } = useMeta();
@@ -77,7 +81,7 @@ export const useWikiRename = () => {
   const { current } = useWikiAddress();
   const { pages, load, put, routeFor } = useWikiPages();
   const { target, leave, focusPage } = useWikiEditing();
-  const { problem, tidy } = useWikiPageName();
+  const { problem, tidy, isNamedAfter } = useWikiPageName();
   const { reveal } = useWikiTree();
   const { toast } = useToast();
 
@@ -106,11 +110,17 @@ export const useWikiRename = () => {
     if (!isTouched.value || isBusy.value) return '';
     return refusal.value || check(typed.value);
   });
+  const hint = computed(() => {
+    const help = 'Use / for folders, such as work/onboarding';
+    return keptTitle.value ? `${help}. The title "${keptTitle.value}" will not change.` : help;
+  });
   const summary = computed(() => (result.value ? summaryOf(result.value) : ''));
+
+  const find = (path) => pages.value.find((page) => page.path === path);
 
   const open = async (path) => {
     if (!canWrite.value || overlay.isAnyOpen.value || isBusy.value) return;
-    if (pages.value.find((page) => page.path === path)?.reserved) return;
+    if (find(path)?.reserved) return;
     // A menu that was picked from closes first, so the dialog hands the focus back to what opened the menu.
     await nextTick();
     // The sidebar or the footer can be edited over the open page.
@@ -118,6 +128,9 @@ export const useWikiRename = () => {
     await nextTick();
     from.value = path;
     typed.value = path;
+    const title = find(path)?.title ?? '';
+    // The server gives the page a new heading only when its title is the old name in words.
+    keptTitle.value = isNamedAfter(title, path) ? '' : title;
     isTouched.value = false;
     refusal.value = '';
     result.value = null;
@@ -221,5 +234,5 @@ export const useWikiRename = () => {
     if (refusal.value) await focusField();
   };
 
-  return { isOpen, name, error, isBusy, result, summary, renaming, open, close, submit };
+  return { isOpen, name, error, hint, isBusy, result, summary, renaming, open, close, submit };
 };

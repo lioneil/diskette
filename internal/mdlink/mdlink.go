@@ -53,13 +53,35 @@ func Split(target string) (string, string) {
 // Markdown kept and without a closing run of #. A heading with no text is passed over, and a text with no other has no
 // title.
 func Title(text string) string {
+	title, _ := findTitle(text)
+	return title
+}
+
+// Retitle replaces the title of text, as Title finds it, and keeps everything else as written. A text with no title is
+// returned as it is.
+func Retitle(text, title string) string {
+	old, at := findTitle(text)
+	if old == "" {
+		return text
+	}
+	lines := strings.SplitAfter(text, "\n")
+	mark := strings.Index(lines[at], "#") + 1
+	lines[at] = lines[at][:mark] + strings.Replace(lines[at][mark:], old, title, 1)
+	return strings.Join(lines, "")
+}
+
+// findTitle returns the title of text and the index of its line, or an empty title when there is none.
+func findTitle(text string) (string, int) {
 	text = strings.ReplaceAll(strings.TrimPrefix(text, "\ufeff"), "\r\n", "\n")
+	lines := strings.Count(text, "\n")
 	if d, err := store.Parse([]byte(text)); err == nil {
 		text = d.Body
 	}
+	// The frontmatter's lines come before those of the body.
+	before := lines - strings.Count(text, "\n")
 	code := CodeRanges(text)
 	start := 0
-	for _, line := range strings.SplitAfter(text, "\n") {
+	for i, line := range strings.SplitAfter(text, "\n") {
 		at := start
 		start += len(line)
 		heading := strings.TrimLeft(line, " ")
@@ -76,10 +98,10 @@ func Title(text string) string {
 			rest = open
 		}
 		if title := strings.TrimSpace(rest); title != "" {
-			return title
+			return title, before + i
 		}
 	}
-	return ""
+	return "", 0
 }
 
 // Section is the text under a heading, from the heading's line to the next heading. Name is the heading's text, empty

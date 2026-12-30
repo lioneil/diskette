@@ -13,7 +13,7 @@ import { useWikiRenameModal } from '@/composables/useWikiRenameModal.js';
  * at, it stays open with the report of the rename.
  */
 
-const { isOpen, name, error, isBusy, result, close, submit } = useWikiRenameModal();
+const { isOpen, name, error, hint, isBusy, result, close, submit } = useWikiRenameModal();
 </script>
 
 <template>
@@ -25,10 +25,10 @@ const { isOpen, name, error, isBusy, result, close, submit } = useWikiRenameModa
             <TextField
               v-model="name"
               :error-messages="error"
+              :hint="hint"
               autocomplete="off"
               autofocus="select"
               data-wiki-rename-name
-              hint="Use / for folders, such as work/onboarding"
               label="Name"
               required
               spellcheck="false"
