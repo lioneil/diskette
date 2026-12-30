@@ -57,8 +57,8 @@ The user approved no mockup and asked for the look to follow the wiki mockups al
 ### Heading
 
 - AC-44: When the page's name changes and its heading is the old file name in words, ignoring case and with hyphens, underscores and spaces treated alike, the server shall replace the heading with the new file name in words and a capital first letter, as New page writes it. (US-1)
-- AC-45: When the heading has other words, the page has no heading, the old and new names give the same heading, or the new name is `README`, the server shall leave the heading as written. (US-1)
-- AC-46: While the page's title is not its file name in words, the dialog's hint shall end with `The title "Getting started" will not change.`, with the page's title. (US-1)
+- AC-45: When the heading has other words, the page has no heading written with `#`, the old and new names give the same heading, the new name is `README`, or another heading of the page has the anchor of the old or the new heading, the server shall leave the heading as written. (US-1)
+- AC-46: While the page's title is not its file name in words, the dialog's hint shall end with `The title "Getting started" will not change.`, with the page's title. The other cases of AC-45 are not announced. (US-1)
 
 ### Links
 
@@ -126,7 +126,7 @@ A rename can therefore change what an unchanged link opens, in two ways. A moved
 
 ### The heading
 
-The heading is the title the board shows: the first `#` heading outside front matter, code and comments. It is written with the page's own links, in one write, and does not count as a rewritten link. A link to the old heading's anchor opens the top of the page, where the heading is, so it is left as written.
+The heading is the title the board shows: the first `#` heading outside front matter, code and comments. It is written with the page's own links, in one write, and does not count as a rewritten link. A link to the old heading's anchor opens the top of the page, where the heading is, so it is left as written. A section named like the old or the new heading would trade anchors with it, and links to the section would open the wrong place, so such a page keeps its heading.
 
 ### API, command line and MCP
 
@@ -206,3 +206,4 @@ Go tests cover what writes and moves files: the rewrite of both link forms with 
 - 2026-12-29, review: ticket moves, `diskette check` and `diskette doctor` share the code that finds links, so they read reference definitions, titles in parentheses and files with CRLF line endings the same way.
 - 2026-12-29, verification: AC-43 added, since a page in a read-only folder showed the system's own error with the full path. AC-20 says when a read-only file is still rewritten.
 - 2026-12-31, review: AC-44, AC-45 and AC-46 added, with VP-7. A rename showed no visible change on the board, because the page and the tree show the heading, which stayed the same.
+- 2026-12-31, AI review: AC-45 adds a page with a section named like the old or the new heading, since the new heading took the section's anchor and links to the section opened the title. It also names underlined headings as a limit, and AC-46 says which cases the dialog does not announce.

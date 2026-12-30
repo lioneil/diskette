@@ -278,7 +278,7 @@ The scratch project of Phase 1, in headless Chrome with two browser contexts.
 
 **Files:**
 
-- Modify: `internal/mdlink/mdlink.go`: `Retitle` beside `Title`, both on `findTitle`.
+- Modify: `internal/mdlink/mdlink.go`: `Retitle` and `Headings` beside `Title`, all on `headings`.
   - **Reuse:** the scan that `Title` had, so the heading replaced is the one the board shows.
 - Modify: `internal/domain/wikirename.go`: `retitled` and `headingOf`, called in `planRename` so the page is written once.
   - **Reuse:** nothing in Go makes a heading of a name; the rule mirrors `headingOf` in `useWikiPageName.js`, which New page uses.
@@ -287,7 +287,7 @@ The scratch project of Phase 1, in headless Chrome with two browser contexts.
   - **Shared defaults:** `headingOf` now also writes several spaces as one, which `useWikiWrites.js` gets for a new page.
 - Modify: `web/src/composables/useWikiRename.js` and `web/src/components/wiki/WikiRenameModal.vue`: `hint`.
   - **Props:** `hint` of `TextField` comes from `makeHintProps`.
-- Modify: the help text in `internal/cli/wiki.go`, `docs/wiki/guide/commands.md` (generated), `linking.md` and `ai-agents-and-mcp.md`.
+- Modify: the help text in `internal/cli/wiki.go`, `docs/wiki/guide/commands.md` (generated), `linking.md` and `ai-agents-and-mcp.md`, and the tool's description in `internal/mcpserver/server.go`.
 - Unchanged layers: the API and the MCP tool call `RenamePage`, and their answer already holds the page with its title.
 
 - [x] **Step 1:** Replace the heading on the server.
@@ -303,61 +303,32 @@ The scratch project of Phase 1, in headless Chrome with two browser contexts.
 ##### Manual *(covers VP-7)*
 
 1. In a scratch project, rename a page whose heading is its name, with front matter, Windows line endings, and the heading's words in a comment and a code block. Expect only the heading and the page's own links to change.
-2. Rename pages with another heading, with none, from `api` to `API`, from `release-notes` to `release_notes`, and to `README`. Expect only `API` to get a new heading.
+2. Rename pages with another heading, with none, from `api` to `API`, from `release-notes` to `release_notes`, and to `README`. Expect only `API` to get a new heading. Rename `plan`, with a section `## Review`, to `review`. Expect the heading to stay.
 3. Do the walkthrough below in Chrome, at 1440 px and 390 px, light and dark.
 
 ## User Testing Guide
 
 ### Setup
 
-1. In the folder of this branch, build diskette:
-
-   ```
-   npm --prefix web ci
-   npm --prefix web run build
-   go build -o /tmp/diskette-heading ./cmd/diskette
-   ```
-
-2. Make a demo project:
-
-   ```
-   mkdir /tmp/heading-demo
-   cd /tmp/heading-demo
-   git init -q
-   /tmp/diskette-heading init --key ABC --name Demo
-   mkdir -p docs/wiki/work
-   printf '# Home\n\n[[Onboarding]] and [[Intro]]\n' > docs/wiki/home.md
-   printf '# Onboarding\n\nYour first day.\n' > docs/wiki/work/onboarding.md
-   printf '# Getting started\n\nRead this first.\n' > docs/wiki/work/intro.md
-   ```
-
-3. Start the board, and leave it running:
-
-   ```
-   /tmp/diskette-heading serve --port 7798
-   ```
+Done by the agent: the build of this branch is `/Users/lioneil/Code/lioneil/diskette-DEV-0196/diskette`, and it serves the demo project `/tmp/heading-demo` at http://127.0.0.1:7798.
 
 ### Walkthrough *(covers VP-7)*
 
-1. Open http://127.0.0.1:7798/wiki/work/onboarding and press F2. Expect the hint "Use / for folders, such as work/onboarding", with nothing after it.
-2. Type `work/first-week` and press Enter. Expect the heading "First week" on the page, "First week" in the tree under Work, and the toast "Renamed work/onboarding to work/first-week, 1 link updated".
-3. Open http://127.0.0.1:7798/wiki/work/intro and press F2. Expect the hint to end with `The title "Getting started" will not change.`
-4. Type `work/start` and press Enter. Expect the address `/wiki/work/start`, and "Getting started" on the page and in the tree.
-5. In a second terminal, in `/tmp/heading-demo`, run:
+1. Open http://127.0.0.1:7798/wiki/work/onboarding. Expect the page "Onboarding".
+2. Press F2. Expect the "Rename page" dialog with the hint "Use / for folders, such as work/onboarding" and nothing after it.
+3. Type `work/first-week` and press Enter. Expect the heading "First week" on the page and in the tree under Work, and the toast "Renamed work/onboarding to work/first-week, 1 link updated".
+4. Open http://127.0.0.1:7798/wiki/work/intro. Expect the page "Getting started".
+5. Press F2. Expect the hint to end with `The title "Getting started" will not change.`
+6. Type `work/start` and press Enter. Expect the address `/wiki/work/start`, with "Getting started" still on the page and in the tree.
+7. In a terminal, run:
 
    ```
-   /tmp/diskette-heading wiki rename work/first-week team/first-month
-   head -1 docs/wiki/team/first-month.md
+   /Users/lioneil/Code/lioneil/diskette-DEV-0196/diskette -C /tmp/heading-demo wiki rename work/first-week team/first-month
    ```
 
-   Expect `# First month`.
+   Expect `renamed work/first-week to team/first-month`, then `updated docs/wiki/home.md`.
+8. Open http://127.0.0.1:7798/wiki/team/first-month. Expect the page "First month".
 
 ### Cleanup
 
-1. Press Ctrl+C in the board's terminal, then run:
-
-   ```
-   cd /tmp
-   /tmp/diskette-heading forget /tmp/heading-demo
-   rm -rf /tmp/heading-demo /tmp/diskette-heading
-   ```
+The agent stops the board, runs `diskette forget` on the demo and deletes it after the review.
