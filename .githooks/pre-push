@@ -1,7 +1,8 @@
 #!/bin/sh
 # Refuses a direct push to main that changes anything outside docs/, .diskette/ and the Markdown files at the root,
-# since every other change goes through a pull request, where CI checks it. Refuses any push while diskette check
-# finds a problem in the ticket files, the web board fails its lint, or the lint rules fail their specs.
+# since every other change goes through a pull request, where CI checks it. Refuses any push while a file in
+# .diskette/history/ is uncommitted, diskette check finds a problem in the ticket files, the web board fails its lint,
+# or the lint rules fail their specs.
 # Enable it once per clone with `make hooks`; skip it for one push with `git push --no-verify`.
 set -e
 
@@ -23,6 +24,17 @@ while read -r local_ref local_sha remote_ref remote_sha; do
     exit 1
   fi
 done
+
+# Without --untracked-files=all git names only the folder of a ticket's first entry.
+history="$(git -C "$root" status --porcelain --untracked-files=all -- .diskette/history)"
+if [ -n "$history" ]; then
+  echo "pre-push: the ticket history has uncommitted files:" >&2
+  echo "$history" | sed 's/^/  /' >&2
+  echo "pre-push: commit them and push again:" >&2
+  echo "  git add .diskette/history" >&2
+  echo "  git commit -m \"docs: record the ticket history\"" >&2
+  exit 1
+fi
 
 if ! (cd "$root" && go run ./cmd/diskette check); then
   echo "pre-push: run 'diskette doctor --fix', commit the result, and push again" >&2
