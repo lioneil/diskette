@@ -8,7 +8,8 @@ labels: [cli]
 points: 2
 sprint: SPRINT-0013
 created: 2026-12-30T09:06:24+08:00
-updated: 2026-12-30T09:39:49+08:00
+updated: 2026-12-30T09:46:19+08:00
+resolved: 2026-12-30T09:46:19+08:00
 ---
 
 ### Goal
@@ -25,10 +26,10 @@ The tray is how a macOS user opens, starts and stops boards, so its icon has to 
 
 ### Acceptance Criteria
 
-1. **When** the tray runs on macOS, **then** the menu bar shows the drawing picked in the mockup, with a solid disk body and its details cut out.
-2. **Then** the icon is readable on a light and a dark menu bar, on a Retina and a standard screen.
-3. **Then** every pixel of `trayTemplate.png` and `trayTemplate@2x.png` is black and only its alpha varies, so macOS still tints it.
-4. **Then** the Linux and Windows tray icons and the favicon are unchanged.
+1. [x] **When** the tray runs on macOS, **then** the menu bar shows the drawing picked in the mockup, with a solid disk body and its details cut out.
+2. [x] **Then** the icon is readable on a light and a dark menu bar, on a Retina and a standard screen.
+3. [x] **Then** every pixel of `trayTemplate.png` and `trayTemplate@2x.png` is black and only its alpha varies, so macOS still tints it.
+4. [x] **Then** the Linux and Windows tray icons and the favicon are unchanged.
 
 ### Feature checklist
 
