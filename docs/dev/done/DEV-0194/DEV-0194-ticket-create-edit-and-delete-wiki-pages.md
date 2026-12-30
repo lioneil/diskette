@@ -8,10 +8,11 @@ labels: [v1, wiki]
 points: 13
 parent: DEV-0005
 created: 2026-11-26T19:24:14+08:00
-updated: 2026-12-29T18:20:11+08:00
+updated: 2026-12-30T13:31:52+08:00
 links: {blocks: [DEV-0195]}
 rank: 178176
 sprint: SPRINT-0013
+resolved: 2026-12-30T13:31:52+08:00
 ---
 
 ### Goal
@@ -28,14 +29,14 @@ The wiki is editable by everyone and everything that edits tickets, with the sam
 
 ### Acceptance Criteria
 
-1. [ ] **Given** a writer on a wiki page, **when** they press E or choose Edit, **then** the page's Markdown opens in the same editor the ticket description uses, Ctrl+Enter or Save writes the file, and Escape or Cancel discards the edit.
-2. [ ] **Given** a writer, **when** they choose New page and enter a name such as `work/onboarding`, **then** the file `docs/wiki/work/onboarding.md` is created (folders are made as needed) with `# Onboarding` as its content, and the editor opens on it.
-3. [ ] A page name is required, may hold letters, digits, spaces, hyphens, underscores and `/` between folders, may not start a segment with a dot or contain `\ : * ? " < > |`, and may not duplicate an existing page ignoring case. Each refusal shows its own message in the field.
-4. [ ] **Given** a page deleted in the browser, **when** the writer confirms, **then** the file is removed, the page list updates, and the toast says "Deleted work/onboarding". `home`, `sidebar` and `footer` can be edited and created but not deleted.
-5. [ ] **Given** a page changed on disk while it is open for editing, **when** the writer saves, **then** the server refuses with a conflict carrying the current hash and content, and `ConflictNotice` offers Keep mine, Take theirs and Copy my edit.
-6. [ ] `diskette wiki write PAGE` (content from `--file` or standard input, `--expected-hash` to replace) and `diskette wiki delete PAGE` (asks to confirm, or `--yes`) change the same files, and `wiki_write` over MCP writes a page.
-7. [ ] Writing the same content again changes no file and sends no event. Every write ends the file with one newline and is atomic (`store.Write`).
-8. [ ] MCP cannot delete a page, as it cannot hard-delete a ticket.
+1. [x] **Given** a writer on a wiki page, **when** they press E or choose Edit, **then** the page's Markdown opens in the same editor the ticket description uses, Ctrl+Enter or Save writes the file, and Escape or Cancel discards the edit.
+2. [x] **Given** a writer, **when** they choose New page and enter a name such as `work/onboarding`, **then** the file `docs/wiki/work/onboarding.md` is created (folders are made as needed) with `# Onboarding` as its content, and the editor opens on it.
+3. [x] A page name is required, may hold letters, digits, spaces, hyphens, underscores and `/` between folders, may not start a segment with a dot or contain `\ : * ? " < > |`, and may not duplicate an existing page ignoring case. Each refusal shows its own message in the field.
+4. [x] **Given** a page deleted in the browser, **when** the writer confirms, **then** the file is removed, the page list updates, and the toast says "Deleted work/onboarding". `home`, `sidebar` and `footer` can be edited and created but not deleted.
+5. [x] **Given** a page changed on disk while it is open for editing, **when** the writer saves, **then** the server refuses with a conflict carrying the current hash and content, and `ConflictNotice` offers Keep mine, Take theirs and Copy my edit.
+6. [x] `diskette wiki write PAGE` (content from `--file` or standard input, `--expected-hash` to replace) and `diskette wiki delete PAGE` (asks to confirm, or `--yes`) change the same files, and `wiki_write` over MCP writes a page.
+7. [x] Writing the same content again changes no file and sends no event. Every write ends the file with one newline and is atomic (`store.Write`).
+8. [x] MCP cannot delete a page, as it cannot hard-delete a ticket.
 
 ### Feature checklist
 

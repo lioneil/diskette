@@ -354,7 +354,7 @@ See [Boards and the system tray](https://github.com/lioneil/diskette/wiki/Boards
 ### Sharing the board
 
 > [!WARNING]
-> **Do not host the board on the internet.** Diskette has no login. Anyone who can reach the board can read every ticket, and may be able to change them under your name. Share it only on a network you trust, such as your home or office network or a private VPN.
+> **Do not host the board on the internet.** Diskette has no login. Anyone who can reach the board can read every ticket and wiki page. They may also be able to change tickets under your name, and to edit and delete wiki pages. Share it only on a network you trust, such as your home or office network or a private VPN.
 
 By default, only your machine can open the board. A team does not need a shared board, because each member can run one from their own clone.
 
@@ -364,7 +364,7 @@ To let other devices on your network read the board:
 diskette serve --host 0.0.0.0
 ```
 
-To let them change tickets as well, use `--http`. Diskette records their changes under your name:
+To let them change tickets and wiki pages as well, use `--http`. Diskette records their ticket changes under your name:
 
 ```bash
 diskette serve --http

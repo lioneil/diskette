@@ -21,8 +21,8 @@ The board stays up until you press Ctrl+C. If the project already has a running 
 | `--open` | Open the board in your browser |
 | `--port N` | Listen on this port only. `0` takes any free port |
 | `--host ADDRESS` | Listen on another address |
-| `--http` | Listen on every address and let other devices change tickets |
-| `--allow-writes` | With `--host`, let other devices change tickets |
+| `--http` | Listen on every address and let other devices change tickets and wiki pages |
+| `--allow-writes` | With `--host`, let other devices change tickets and wiki pages |
 
 ## Ports
 
@@ -166,7 +166,7 @@ The entry holds the full path of the program. If you move the program, turn Star
 ## Share a board on your network
 
 > [!WARNING]
-> **Do not host the board on the internet.** Diskette has no login. Anyone who can reach the board can read every ticket, and may be able to change them under your name. Share it only on a network you trust, such as your home or office network or a private VPN.
+> **Do not host the board on the internet.** Diskette has no login. Anyone who can reach the board can read every ticket and wiki page. They may also be able to change tickets under your name, and to edit and delete wiki pages. Share it only on a network you trust, such as your home or office network or a private VPN.
 
 By default only your machine can open a board. A team does not need a shared one, because each member can run a board from their own clone.
 
@@ -179,19 +179,19 @@ diskette serve --host 0.0.0.0
 The command prints an address to open on the other device, and this warning:
 
 ```
-warning: the board has no login, and anyone on your network can read every ticket
+warning: the board has no login, and anyone on your network can read every ticket and wiki page
 ```
 
-To let them change tickets as well:
+To let them change tickets and wiki pages as well:
 
 ```bash
 diskette serve --http
 ```
 
-A second warning then names the handle their changes are recorded under:
+A second warning then names the handle their ticket changes are recorded under:
 
 ```
-warning: devices on your network can edit tickets as ada
+warning: devices on your network can edit tickets as ada, and edit and delete wiki pages
 ```
 
 Other devices must use the machine's IP address or hostname. The board refuses other names. The same flags work with `diskette up`, except together with `--all`. Stop a board that is already running before you start it with other flags.

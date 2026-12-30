@@ -182,6 +182,52 @@ describe('blocks that were not edited', () => {
     });
   }
 
+  // Puts text in place of the first find, typed as in the editor.
+  const retyped = (body, find, text) =>
+    edited(body, find, (editor) => {
+      let from = null;
+      editor.state.doc.descendants((node, pos) => {
+        if (from === null && node.isText && node.text.includes(find)) from = pos + node.text.indexOf(find);
+      });
+      editor.view.dispatch(editor.state.tr.insertText(text, from, from + find.length));
+    });
+
+  for (const written of [
+    'https://old.test/a_b?c=*d',
+    '<https://old.test/guide>',
+    'www.old.test',
+    'team@old.test',
+    '<team@old.test>',
+    '**https://old.test**',
+    '**see <https://old.test> now**',
+  ]) {
+    it(`keeps the address ${written} an address whose target follows its text`, () => {
+      const body = `See ${written} for more.`;
+      expect(fidelity(body).isMarkdownNeeded).toBe(false);
+      expect(retyped(body, 'old', 'new')).toBe(body.replace('old', 'new'));
+      expect(retyped(body, 'more', 'less')).toBe(body.replace('more', 'less'));
+    });
+  }
+
+  it('keeps the target of an address whose text is no longer one, or is written apart from it', () => {
+    const body = 'See www.old.test now';
+    expect(retyped(body, 'www.old.test', 'the guide')).toBe('See [the guide](http://www.old.test) now');
+    expect(retyped('[old.test](https://other.test)', 'old', 'new')).toBe('[new.test](https://other.test)');
+    expect(retyped(body, 'www.old.test', 'www.old.test, then')).toBe('See www.old.test, then now');
+    const linked = edited(body, 'now', (editor) =>
+      editor.chain().setTextSelection(8).extendMarkRange('link').setLink({ href: 'https://other.test' }).run(),
+    );
+    expect(linked).toBe('See [www.old.test](https://other.test) now');
+  });
+
+  it('writes an address in full where the text around it would become part of it, or a mark is inside it', () => {
+    expect(retyped('See https://old.test now', 'See ', 'See x')).toBe('See x[https://old.test](https://old.test) now');
+    const bold = edited('https://old.test', 'old', (editor) =>
+      editor.chain().setTextSelection({ from: 9, to: 12 }).toggleBold().run(),
+    );
+    expect(bold).toBe('[https://**old**.test](https://old.test)');
+  });
+
   it('writes a code block anew with a fence longer than the one it shows', () => {
     expect(edited('````md\n```\nx\n```\n````', '```')).toBe('````md\n```\nx\n``` more\n````');
   });
@@ -472,9 +518,17 @@ describe('linkAddress', () => {
     });
   }
 
-  it('makes a bare domain a web address', () => {
-    expect(linkAddress('example.com')).toBe('https://example.com');
-  });
+  for (const path of ['work/Onboarding.md', 'onboarding.md', 'Home.md#day-1', '../a/b.md', 'v1.2/notes.md', 'README']) {
+    it(`keeps the path ${path}`, () => {
+      expect(linkAddress(path)).toBe(path);
+    });
+  }
+
+  for (const domain of ['example.com', 'www.example.com/a.md', 'example.com?q=1']) {
+    it(`makes ${domain} a web address`, () => {
+      expect(linkAddress(domain)).toBe(`https://${domain}`);
+    });
+  }
 
   it('trims the address', () => {
     expect(linkAddress('  /docs ')).toBe('/docs');

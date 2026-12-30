@@ -1,0 +1,16 @@
+at: 2026-12-29T23:34:43.560+08:00
+by: lioneil
+via: cli
+action: create
+state:
+  column: backlog
+  title: Suggest pages and tickets after double brackets
+  type: feature
+  priority: Medium
+  assignee: lioneil
+  reporter: lioneil
+  labels: [v1, wiki]
+  points: 5
+  parent: DEV-0005
+  sprint: SPRINT-0013
+  body: {Additional information: c3fa3409, Business Value: af71a50a, Feature checklist: 9b30f06f, Goal: 1c18043b, Need / Pain / Gain: 1f546bd6, Out of Scope: 8a376da2}

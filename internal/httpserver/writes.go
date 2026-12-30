@@ -273,14 +273,16 @@ func (s *Server) removeComment(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// pageRequest is the body of a page write. Content is a pointer, so a request without it never empties a page.
+// pageRequest is the body of a page write. Content is a pointer, so a request without it never empties a page. Restore
+// says that a request with no hash writes back a removed page, and does not name a new one.
 type pageRequest struct {
 	Content      *string `json:"content"`
 	ExpectedHash string  `json:"expected_hash"`
+	Restore      bool    `json:"restore"`
 }
 
-// writePage creates a wiki page, or with expected_hash replaces one, as diskette wiki write does. A conflict is answered
-// with the page's file.
+// writePage creates a wiki page, or with expected_hash replaces one, as diskette wiki write does, or with restore writes
+// back a removed one. A conflict is answered with the page's file.
 func (s *Server) writePage(w http.ResponseWriter, r *http.Request) {
 	var in pageRequest
 	if !decodeBody(w, r, &in) {
@@ -292,7 +294,13 @@ func (s *Server) writePage(w http.ResponseWriter, r *http.Request) {
 	}
 	page := r.PathValue("path")
 	s.writeOver(w, func() []byte { return s.pageFile(page) }, func() (int, any, error) {
-		p, err := s.svc.WritePage(page, *in.Content, in.ExpectedHash)
+		var p api.WikiContent
+		var err error
+		if in.ExpectedHash == "" && in.Restore {
+			p, err = s.svc.RestorePage(page, *in.Content)
+		} else {
+			p, err = s.svc.WritePage(page, *in.Content, in.ExpectedHash)
+		}
 		if err != nil && p.Path != "" {
 			page = p.Path
 		}

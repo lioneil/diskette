@@ -262,7 +262,7 @@ func TestServeWarningsKeepTheirOrderWhenPiped(t *testing.T) {
 	openWith(t, errors.New("no browser"))
 	line, stderr := serveHost(t, "0.0.0.0", "serve", "--http", "--open", "--port", "0")
 	want := "warning: " + openWarning + "\n" +
-		"warning: devices on your network can edit tickets as ada\n" +
+		"warning: devices on your network can edit tickets as ada, and edit and delete wiki pages\n" +
 		"warning: could not open a browser: no browser\n"
 	if stderr.String() != want || !strings.HasPrefix(line, "serving Shop at http://") {
 		t.Errorf("line %q\nstderr %q\nwant   %q", line, stderr, want)

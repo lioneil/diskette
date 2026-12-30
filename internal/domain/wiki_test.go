@@ -45,6 +45,67 @@ func TestWritePageNeverOverwritesAChange(t *testing.T) {
 	}
 }
 
+func TestRestorePageKeepsItsPathAndNeverOverwrites(t *testing.T) {
+	s := setup(t)
+	if _, err := s.WritePage("Q&A", "# Mine", ""); err == nil || fail.As(err).Kind != fail.Validation {
+		t.Errorf("a plain create of Q&A: %v", err)
+	}
+	names := []string{"Q&A", "work/notes (old)"}
+	for _, name := range names {
+		if page, err := s.RestorePage(name, "# Mine"); err != nil || page.Path != name {
+			t.Errorf("restore %s: %q %v", name, page.Path, err)
+		}
+	}
+	writeFile(t, s, "docs/wiki/Q&A.md", "# Theirs\n")
+	for _, name := range []string{"Q&A", "q&a"} {
+		page, err := s.RestorePage(name, "# Mine")
+		if err == nil || fail.As(err).Kind != fail.Conflict || page.Content != "# Theirs\n" {
+			t.Errorf("restore %s over a page: %q %v", name, page.Content, err)
+		}
+	}
+	if data, err := os.ReadFile(filepath.Join(s.cfg.WikiDir(), "Q&A.md")); err != nil || string(data) != "# Theirs\n" {
+		t.Errorf("after a refused restore: %q %v", data, err)
+	}
+}
+
+func TestWritePageSpellsAReservedNameInLowerCase(t *testing.T) {
+	s := setup(t)
+	for name, want := range map[string]string{"Home": "home", " SideBar ": "sidebar", "FOOTER": "footer", "work/Home": "work/Home"} {
+		page, err := s.WritePage(name, "# Page", "")
+		if err != nil || page.Path != want || page.Reserved != (want != "work/Home") {
+			t.Errorf("%q: %q %t %v", name, page.Path, page.Reserved, err)
+		}
+	}
+}
+
+func TestAnotherSpellingOfAReservedNameIsThatPage(t *testing.T) {
+	s := setup(t)
+	writeFile(t, s, "docs/wiki/Home.md", "# Welcome\n")
+	pages, err := s.WikiPages()
+	if err != nil || len(pages) != 1 || pages[0].Path != "home" || !pages[0].Reserved {
+		t.Fatalf("pages: %+v %v", pages, err)
+	}
+	home, err := s.WikiPage("home")
+	if err != nil || home.Content != "# Welcome\n" {
+		t.Fatalf("home: %q %v", home.Content, err)
+	}
+	if _, err := s.WritePage("home", "# Changed", home.Hash); err != nil {
+		t.Fatal(err)
+	}
+	if data, err := os.ReadFile(filepath.Join(s.cfg.WikiDir(), "Home.md")); err != nil || string(data) != "# Changed\n" {
+		t.Errorf("Home.md: %q %v", data, err)
+	}
+	if stamps, err := s.WikiStamps(); err != nil || len(stamps) != 1 || stamps["home"] == (PageStamp{}) {
+		t.Errorf("stamps: %v %v", stamps, err)
+	}
+	if err := s.DeletePage("home"); err == nil {
+		t.Error("home was deleted")
+	}
+	if entries, err := os.ReadDir(s.cfg.WikiDir()); err != nil || len(entries) != 1 {
+		t.Errorf("files: %v %v", entries, err)
+	}
+}
+
 func TestWritePageStaysInTheWiki(t *testing.T) {
 	s := setup(t)
 	outside := t.TempDir()
@@ -61,9 +122,18 @@ func TestWritePageStaysInTheWiki(t *testing.T) {
 		if _, err := s.WritePage(name, "# private", ""); err == nil || fail.As(err).Kind != fail.Validation {
 			t.Errorf("%q: %v", name, err)
 		}
+		if _, err := s.RestorePage(name, "# private"); err == nil || fail.As(err).Kind != fail.Validation {
+			t.Errorf("restore %q: %v", name, err)
+		}
 	}
 	if entries, err := os.ReadDir(outside); err != nil || len(entries) != 0 {
 		t.Errorf("outside the wiki: %v %v", entries, err)
+	}
+	// The refusal has to come before the write, so no file is left behind.
+	for _, name := range []string{"../secret.md", ".hidden.md", "a/.b.md"} {
+		if _, err := os.Lstat(filepath.Join(s.cfg.WikiDir(), name)); !os.IsNotExist(err) {
+			t.Errorf("%s was written: %v", name, err)
+		}
 	}
 }
 

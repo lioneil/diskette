@@ -32,16 +32,20 @@ export const listPages = () => json('/api/v1/wiki/pages');
 export const getPage = (path) => json(pageUrl(path));
 
 /**
- * Writes a page: with no hash it creates the page, and with the hash it was read with it replaces it.
+ * Writes a page: with no hash it creates the page, or writes back a removed one, and with the hash it was read with it
+ * replaces it.
  *
  * @param {string} path - The page's path, with / separators.
  * @param {string} content - The page's whole text.
- * @param {string} [hash] - The hash of the file the text was read from, empty or left out for a new page.
+ * @param {string} [hash] - The hash of the file the text was read from, empty or left out for a page with no file.
+ * @param {boolean} [isRestore] - Whether the page had a file that was removed, so its path is kept even if a new page
+ *   could not have it.
  * @returns {Promise<WikiPage & { hash: string, content: string }>} The page as it was written.
  * @throws {import('@/api/client.js').ApiError} When the server cannot be reached or refuses the write. A conflict
  *   carries the file's hash and content, and an empty hash when the page is gone.
  */
-export const writePage = (path, content, hash = '') => send('PUT', pageUrl(path), { content, ['expected_hash']: hash });
+export const writePage = (path, content, hash = '', isRestore = false) =>
+  send('PUT', pageUrl(path), { content, ['expected_hash']: hash, ...(isRestore && { restore: true }) });
 
 /**
  * Renames or moves a page, and rewrites the links to it.

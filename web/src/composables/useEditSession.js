@@ -13,11 +13,12 @@ import { useLiveUpdates } from '@/composables/useLiveUpdates.js';
  * @property {string} [replaceMessage] - What the question before Reload drops the edit says, for a source that is not a
  *   field.
  * @property {() => { hash: string, value: string }} read - What the board shows now.
- * @property {(value: string, hash: string, said: string) => Promise<{
+ * @property {(value: string, hash: string, said: string, isGone: boolean) => Promise<{
  *   saved?: object,
  *   conflict?: import('@/api/client.js').ApiError,
  *   error?: import('@/api/client.js').ApiError,
- * }>} save - Saves the value over the version with that hash, and reports `said` when it saved.
+ * }>} save - Saves the value over the version with that hash, and reports `said` when it saved. `isGone` says that
+ *   the value writes back a file that was removed.
  * @property {string} [code] - The ticket whose live events mark the edit as changed on disk. A source without one is not
  *   watched.
  * @property {(code: string, hash: string) => Promise<boolean>} [isOwn] - Whether this board wrote that version of the
@@ -99,12 +100,12 @@ export const useEditSession = (source) => {
     conflict = null;
   };
 
-  const send = async (value, said, isNew) => {
-    if (!isNew && value === base.value.value) {
+  const send = async (value, said, isForced, isGone) => {
+    if (!isForced && value === base.value.value) {
       finish();
       return true;
     }
-    const result = await source.save(value, base.value.hash, said);
+    const result = await source.save(value, base.value.hash, said, isGone);
     if (result.saved) {
       finish();
       return true;
@@ -116,9 +117,9 @@ export const useEditSession = (source) => {
     return false;
   };
 
-  const save = (value, said, isNew = false) => {
+  const save = (value, said, isForced = false, isGone = false) => {
     isSaving.value = true;
-    saving ??= send(value, said, isNew).finally(() => {
+    saving ??= send(value, said, isForced, isGone).finally(() => {
       saving = null;
       isSaving.value = false;
     });
@@ -128,12 +129,13 @@ export const useEditSession = (source) => {
   // Resolves once the save in flight, if there is one, has settled.
   const settled = () => saving ?? Promise.resolve();
 
-  // A file that was removed is written again with no hash, even with the text it had.
+  // Keep mine always writes, since the file can differ from an edit typed back to its starting text. A file that was
+  // removed is written again with no hash.
   const keepMine = (value, said) => {
     const isGone = state.value === 'deleted';
     if (isGone) base.value.hash = '';
     else if (conflict) base.value.hash = conflict.hash;
-    return save(value, said, isGone);
+    return save(value, said, true, isGone);
   };
 
   const takeTheirs = finish;

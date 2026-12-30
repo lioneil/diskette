@@ -551,7 +551,7 @@ Flags:
 ## diskette serve
 
 ```text
-Serves the web board and its JSON API on 127.0.0.1 until interrupted. --port 0 takes a free port. Without --port it listens on serve.port from .diskette/config.yml, else 7700, or on the next free port up to 19 above it when that port is taken. The board has no login: --host 0.0.0.0, :: or a LAN address opens it to your network and prints a warning, and --http is short for --host 0.0.0.0. Only this machine can change tickets unless --http is given, or --host with --allow-writes, and then other devices change them as this clone's handle. --open opens the board in the default browser. /mcp serves the MCP tools over HTTP to an agent that sends a token from diskette mcp token.
+Serves the web board and its JSON API on 127.0.0.1 until interrupted. --port 0 takes a free port. Without --port it listens on serve.port from .diskette/config.yml, else 7700, or on the next free port up to 19 above it when that port is taken. The board has no login: --host 0.0.0.0, :: or a LAN address opens it to your network and prints a warning, and --http is short for --host 0.0.0.0. Only this machine can change tickets and wiki pages unless --http is given, or --host with --allow-writes. Then other devices change tickets as this clone's handle, and create, edit and delete wiki pages. --open opens the board in the default browser. /mcp serves the MCP tools over HTTP to an agent that sends a token from diskette mcp token.
 
 Usage:
   diskette serve [flags]
@@ -562,7 +562,7 @@ Examples:
   diskette serve --port 8080
 
 Flags:
-      --allow-writes   let other devices on the network change tickets, with --host
+      --allow-writes   let other devices on the network change tickets and wiki pages, with --host
       --host string    the address to listen on, 0.0.0.0 for every interface (default "127.0.0.1")
       --http           listen on every interface, the same as --host 0.0.0.0
       --open           open the board in the default browser
@@ -849,7 +849,7 @@ Examples:
 
 Flags:
       --all            start the board of every project served before
-      --allow-writes   let other devices on the network change tickets, with --host
+      --allow-writes   let other devices on the network change tickets and wiki pages, with --host
       --host string    the address to listen on, 0.0.0.0 for every interface (default "127.0.0.1")
       --http           listen on every interface, the same as --host 0.0.0.0
       --no-tray        do not start the system tray
