@@ -7,6 +7,7 @@ publish: true
 - [Getting started](guide/getting-started.md)
 - [Boards and the system tray](guide/boards-and-tray.md)
 - [Ticket files](guide/ticket-files.md)
+- [Linking pages](guide/linking.md)
 - [Ticket and document types](guide/ticket-and-document-types.md)
 - [Spec-driven development](guide/spec-driven-development.md)
 - [Sprints](guide/sprints.md)

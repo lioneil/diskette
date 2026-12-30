@@ -88,6 +88,12 @@ func (s *Server) wikiPage(w http.ResponseWriter, r *http.Request) {
 	s.read(w, func() (any, error) { return s.svc.WikiPage(page) })
 }
 
+// resolveWiki tells what a double-bracket link opens, as diskette wiki resolve --json does.
+func (s *Server) resolveWiki(w http.ResponseWriter, r *http.Request) {
+	q := r.URL.Query()
+	s.read(w, func() (any, error) { return s.svc.ResolveWikiLink(q.Get("name"), q.Get("from")) })
+}
+
 // noRoute answers an /api/ path no route takes.
 func (s *Server) noRoute(w http.ResponseWriter, r *http.Request) {
 	writeError(w, fail.New(fail.NotFound, "no route "+r.Method+" "+r.URL.Path, ""))

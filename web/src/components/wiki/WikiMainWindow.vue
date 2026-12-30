@@ -6,7 +6,6 @@ import Scrim from '@/components/containers/Scrim.vue';
 import PageHeader from '@/components/shells/PageHeader.vue';
 import ItemDetail from '@/components/ticket/ItemDetail.vue';
 import WikiNewPageButton from '@/components/wiki/WikiNewPageButton.vue';
-import WikiNewPageModal from '@/components/wiki/WikiNewPageModal.vue';
 import WikiPage from '@/components/wiki/WikiPage.vue';
 import WikiPageMenu from '@/components/wiki/WikiPageMenu.vue';
 import WikiPagesButton from '@/components/wiki/WikiPagesButton.vue';
@@ -44,7 +43,6 @@ useWikiShortcuts();
   </Flex>
 
   <WikiPageMenu />
-  <WikiNewPageModal />
   <WikiPagesSheet v-if="isPhone && hasPages" @pick="page?.focusHeading()" />
 
   <Teleport defer to="#overlays">

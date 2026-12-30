@@ -48,7 +48,7 @@ func Title(text string) string {
 	if d, err := store.Parse([]byte(text)); err == nil {
 		text = d.Body
 	}
-	code := codeRanges(text)
+	code := CodeRanges(text)
 	start := 0
 	for _, line := range strings.SplitAfter(text, "\n") {
 		at := start
@@ -80,7 +80,7 @@ type Section struct{ Name, Text string }
 // Sections cuts text before each heading of level 1 to 3 written with #, outside code and HTML comments. A section
 // with no text before the first heading is left out.
 func Sections(text string) []Section {
-	code := codeRanges(text)
+	code := CodeRanges(text)
 	var out []Section
 	name, from, at := "", 0, 0
 	cut := func(to int) {
@@ -113,7 +113,7 @@ func Sections(text string) []Section {
 
 // Conflicted reports whether text holds the markers git writes around a merge conflict, outside code.
 func Conflicted(text string) bool {
-	code := codeRanges(text)
+	code := CodeRanges(text)
 	open, at := false, 0
 	for _, line := range strings.SplitAfter(text, "\n") {
 		start := at
@@ -131,7 +131,7 @@ func Conflicted(text string) bool {
 
 // Find lists the link targets in text, in order, leaving out fenced code blocks and inline code spans.
 func Find(text string) []Link {
-	code := codeRanges(text)
+	code := CodeRanges(text)
 	var out []Link
 	for i := 0; i+1 < len(text); i++ {
 		if text[i] != ']' || text[i+1] != '(' || inside(code, i) {
@@ -222,10 +222,10 @@ func destination(text string, i int) (Link, bool) {
 	return l, true
 }
 
-// codeRanges lists the byte ranges of fenced code blocks, inline code spans and HTML comments, the text that holds no
+// CodeRanges lists the byte ranges of fenced code blocks, inline code spans and HTML comments, the text that holds no
 // links. A fence is a line that starts, after any indentation, with three or more backticks or tildes, and it closes
 // at a line holding only a run of the same character at least as long; an unclosed fence runs to the end of the text.
-func codeRanges(text string) [][2]int {
+func CodeRanges(text string) [][2]int {
 	var out [][2]int
 	fence, fenceLen, fenceStart, prose := byte(0), 0, 0, 0
 	for lineStart := 0; lineStart < len(text); {

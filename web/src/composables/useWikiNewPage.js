@@ -14,6 +14,15 @@ const typed = ref('');
 const isTouched = ref(false);
 const refusal = ref('');
 const isBusy = ref(false);
+// The address of the link that opened the dialog, empty when a button or a key did, with the text that held the link
+// and the link's place among the links of that text to the same address.
+let openedBy = '';
+/** @type {Element | null | undefined} */
+let openedIn = null;
+let openedAt = 0;
+
+// The links of the opener's text to its address.
+const openerLinks = () => [...(openedIn?.querySelectorAll(`a[href="${CSS.escape(openedBy)}"]`) ?? [])];
 
 /**
  * The New page dialog. It opens with the open page's folder, or with the missing page's on an address that has none,
@@ -65,17 +74,31 @@ export const useWikiNewPage = () => {
     typed.value = given || folderOf(address);
     isTouched.value = false;
     refusal.value = '';
+    const held = /** @type {HTMLElement} */ (document.activeElement);
+    openedBy = held?.getAttribute('href') ?? '';
+    openedIn = openedBy ? held.closest('.markdown') : null;
+    openedAt = openerLinks().indexOf(held);
     overlay.open('wiki-page');
+  };
+
+  // Gives the focus back to the link after a page was created from it and the reader stayed. The link was drawn anew
+  // once the page existed, so it is found by its address.
+  const focusOpener = async () => {
+    await nextTick();
+    if (openedBy) {
+      /** @type {HTMLElement | null} */ (document.querySelector(`a[href="${CSS.escape(openedBy)}"]`))?.focus();
+    }
   };
 
   const close = async () => {
     overlay.close();
     await nextTick();
-    // What opened the dialog can be gone, as the button of an editor that closed for it. The focus is then on the page,
-    // or still in the dialog as it fades out.
+    // What opened the dialog can be gone, as the button of an editor that closed for it, or a link whose text was drawn
+    // anew. The focus is then on the page, or still in the dialog as it fades out.
     const at = document.activeElement;
     if (at === document.body || at?.closest('[role="dialog"]')) {
-      /** @type {HTMLElement | null} */ (document.querySelector('[data-wiki-new-page]'))?.focus();
+      const link = openedIn?.isConnected ? openerLinks()[openedAt] : undefined;
+      /** @type {HTMLElement | null} */ (link ?? document.querySelector('[data-wiki-new-page]'))?.focus();
     }
   };
 
@@ -93,6 +116,7 @@ export const useWikiNewPage = () => {
         onWritten: () => {
           if (isOpen.value) overlay.close({ restore: false });
         },
+        onStayed: focusOpener,
       });
     } finally {
       isBusy.value = false;

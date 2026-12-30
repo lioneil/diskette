@@ -4,14 +4,18 @@ import { onScopeDispose, ref } from 'vue';
 const target = ref('');
 // The functions of the component that holds the editor.
 let registered = null;
+// The path asked for while no editor was mounted, which the next one opens.
+let waiting = '';
 
 /**
- * Opens the editor on a page, after asking about a changed edit of another one.
+ * Opens the editor on a page, after asking about a changed edit of another one. With no editor mounted, as before the
+ * wiki is on screen, the next one to mount opens the page.
  *
  * @param {string} path - The page's path.
  */
 const edit = async (path) => {
-  await registered?.open(path);
+  if (registered) await registered.open(path);
+  else waiting = path;
 };
 
 /**
@@ -38,6 +42,11 @@ const register = (editor) => {
   onScopeDispose(() => {
     if (registered === editor) registered = null;
   });
+  if (waiting) {
+    const path = waiting;
+    waiting = '';
+    editor.open(path);
+  }
 };
 
 /**

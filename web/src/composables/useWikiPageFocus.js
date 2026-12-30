@@ -3,6 +3,7 @@ import { useRoute } from 'vue-router';
 import { useAnnounce } from '@/composables/useAnnounce.js';
 import { useTicketOf } from '@/composables/useTicketOf.js';
 import { useWikiLinks } from '@/composables/useWikiLinks.js';
+import { useWikiRevisit } from '@/composables/useWikiRevisit.js';
 
 // The views that stay as they are with no page on screen, so their message can take the focus.
 const WITHOUT_PAGE = new Set(['missing', 'deleted', 'no-home', 'no-pages']);
@@ -30,17 +31,23 @@ export const useWikiPageFocus = (page, view, isCovered) => {
   const { isWiki } = useTicketOf();
   const { announce } = useAnnounce();
   const { paths } = useWikiLinks();
+  const { revisits } = useWikiRevisit();
   let isWanted = false;
   let isOpening = false;
   /** @type {{ address: string, href: string | null } | null} The focus that was in the text, to be given back. */
   let lost = null;
 
-  /** Focuses the heading, or the message's title, or else the whole page, without moving the page. */
+  /**
+   * Focuses the heading that the address names, else the page's, or the message's title, or else the whole page, without
+   * moving the page.
+   */
   const toHeading = () => {
     const element = root.value?.$el;
+    const named =
+      page.value && route.hash && element?.querySelector(`[data-anchor="${CSS.escape(route.hash.slice(1))}"]`);
     // With no page the footer stays mounted out of sight, and it can have a heading of its own.
     const heading = /** @type {HTMLElement | undefined} */ (
-      element?.querySelector(page.value ? 'h1' : '.empty-state-title') ?? element
+      named || (element?.querySelector(page.value ? 'h1' : '.empty-state-title') ?? element)
     );
     if (!heading) return null;
     heading.tabIndex = -1;
@@ -80,6 +87,11 @@ export const useWikiPageFocus = (page, view, isCovered) => {
       focusHeading();
     },
   );
+
+  // A followed link to a heading of the open page. Back and Forward follow no link, so they move no focus here.
+  watch(revisits, () => {
+    if (route.hash) focusHeading();
+  });
 
   const focusTicketLink = (code) => {
     const link = /** @type {HTMLElement | null} */ (

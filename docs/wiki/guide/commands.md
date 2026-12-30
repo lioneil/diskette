@@ -886,6 +886,7 @@ Examples:
 Available Commands:
   delete      Remove a wiki page
   list        List the wiki pages
+  resolve     Show what a double-bracket link opens
   show        Print a wiki page's text
   write       Create or replace a wiki page
 
@@ -919,6 +920,22 @@ Usage:
 Examples:
   diskette wiki list
   diskette wiki list --json
+```
+
+### diskette wiki resolve
+
+```text
+NAME is what a link holds between its brackets, such as Components or Components#Props. --from is the page the link is on, which wins between pages of one name.
+
+Usage:
+  diskette wiki resolve NAME [flags]
+
+Examples:
+  diskette wiki resolve Components#Props
+  diskette wiki resolve Components --from coding/home --json
+
+Flags:
+      --from string   the page the link is on
 ```
 
 ### diskette wiki show

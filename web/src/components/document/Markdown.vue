@@ -137,6 +137,10 @@ const { onClick } = useMarkdown(props, host);
 .markdown :deep(.markdown-mention) {
   color: var(--accent);
 }
+.markdown :deep(.markdown-wiki-link-missing) {
+  color: var(--error);
+  text-decoration: underline dashed;
+}
 .markdown :deep(blockquote) {
   padding: 1px 0 1px 12px;
   border-left: 3px solid var(--border-strong);

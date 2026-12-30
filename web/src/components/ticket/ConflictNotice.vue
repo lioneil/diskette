@@ -20,6 +20,8 @@ defineProps({
   theirs: { type: String, default: '' },
   /** Whether the version on disk is Markdown text, shown rendered. */
   markdown: { type: Boolean, default: false },
+  /** The project-relative path of the file on disk, which its links resolve against. */
+  path: { type: String, default: '' },
   /** Whether the notice sits inside the editor's frame, with no margin around it. */
   inset: { type: Boolean, default: false },
   /** Whether Keep mine is off, as while the edit's image is still being sent. */
@@ -52,7 +54,7 @@ const { isOn: isShowing, toggle } = useToggle();
     </template>
     <Flex direction="column" gap="small">
       <Sheet v-if="isShowing" class="conflict-notice-disk" color="warning" rounded="small" variant="soft">
-        <Markdown v-if="markdown" :source="theirs" captions mentions />
+        <Markdown v-if="markdown" :path="path" :source="theirs" captions mentions />
         <template v-else>
           The title on disk is <strong>{{ theirs }}</strong>.
         </template>

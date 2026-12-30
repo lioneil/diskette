@@ -29,6 +29,11 @@ type pageInput struct {
 	Page string `json:"page" jsonschema:"the page's path as wiki_list gives it, such as coding/home"`
 }
 
+type resolveInput struct {
+	Name string `json:"name" jsonschema:"the text between the brackets"`
+	From string `json:"from,omitempty" jsonschema:"the path of the page the link is on"`
+}
+
 type docInput struct {
 	Code string `json:"code" jsonschema:"the ticket's code, such as ABC-0001"`
 	Kind string `json:"kind" jsonschema:"the document's kind, one lowercase word such as spec or plan"`
@@ -303,6 +308,10 @@ func (h *handlers) wikiList(_ context.Context, _ *mcp.CallToolRequest, _ none) (
 
 func (h *handlers) wikiGet(_ context.Context, _ *mcp.CallToolRequest, in pageInput) (*mcp.CallToolResult, any, error) {
 	return h.call(func() (any, error) { return h.svc.WikiPage(in.Page) })
+}
+
+func (h *handlers) wikiResolve(_ context.Context, _ *mcp.CallToolRequest, in resolveInput) (*mcp.CallToolResult, any, error) {
+	return h.call(func() (any, error) { return h.svc.ResolveWikiLink(in.Name, in.From) })
 }
 
 func (h *handlers) wikiWrite(_ context.Context, _ *mcp.CallToolRequest, in wikiWriteInput) (*mcp.CallToolResult, any, error) {

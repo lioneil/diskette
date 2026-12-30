@@ -1,0 +1,52 @@
+---
+publish: true
+---
+
+# Linking pages
+
+A page or a ticket can be linked by its name, inside double brackets. These links work in wiki pages, the sidebar and the footer, and in a ticket's description, comments and documents. A page is found by its file name, so the link keeps working after the page moves to another folder.
+
+## Forms
+
+| Link | What it shows and opens |
+|---|---|
+| `[[Name]]` | the page whose file is `Name.md`, shown as `Name` |
+| `[[Name\|label]]` | the same page, shown as `label` |
+| `[[Name#heading]]` | the page, at that heading |
+| `[[#heading]]` | that heading in the same text |
+| `[[ABC-0001]]` | the ticket, shown as its code and title, and opened in the drawer |
+
+A label works with every form. `[[...]]` stays plain text inside code, an HTML comment or the text of a Markdown link, and after `!` or `\`.
+
+## How a name is found
+
+- The case of a name does not matter, and a space matches a hyphen: `[[Release notes]]` finds `release-notes.md`.
+- Underscores and `.md` are part of the name.
+- A link holds a file name without folders, so `[[folder/name]]` stays plain text. A folder's name does not find its `README.md`.
+- When several pages have the name, the one in the folder of the linking page wins, then the one with the fewest folders, then the first in path order. A link from a ticket has no folder.
+- A ticket's code opens that ticket, even when a page has the same name.
+- A heading is written as it reads on the page. When two headings are the same, `#heading-1` reaches the second.
+
+To check what a link opens, run `diskette wiki resolve`, with `--from` for the page the link is on:
+
+```
+diskette wiki resolve "Components#Props" --from coding/home
+```
+
+## Tables
+
+A `|` ends a table cell, so in a table the pipe of a link is written `\|`. Without the backslash the link is split over two cells and stays plain text.
+
+```
+| Topic | Page |
+|---|---|
+| Buttons | [[Components\|the components]] |
+```
+
+## Missing links
+
+A link to a page that does not exist is shown in red with a dashed underline. If you can write to the board, pressing it opens the New page dialog with the name filled in. A code of one of the project's keys that no ticket has is marked the same way, and pressing it does nothing.
+
+## Other editors
+
+Markdown links are the portable form: GitHub and VS Code show double brackets as text. The published copy of this wiki turns each link to a published page into a Markdown link.

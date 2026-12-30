@@ -11,9 +11,11 @@ import LiveRegion from '@/components/shells/LiveRegion.vue';
 import Toaster from '@/components/feedback/Toaster.vue';
 import { useBootstrap } from '@/composables/useBootstrap.js';
 import { useSettingsModalLoad } from '@/composables/useSettingsModalLoad.js';
+import { useWikiNewPageLoad } from '@/composables/useWikiNewPageLoad.js';
 
 useBootstrap();
 const { SettingsModal, isWanted: isSettingsWanted } = useSettingsModalLoad();
+const { WikiNewPageModal, isWanted: isNewPageWanted } = useWikiNewPageLoad();
 </script>
 
 <template>
@@ -25,6 +27,7 @@ const { SettingsModal, isWanted: isSettingsWanted } = useSettingsModalLoad();
   <NewTicketModal />
   <AddDocumentModal />
   <SprintDialog />
+  <WikiNewPageModal v-if="isNewPageWanted" />
   <ShortcutsModal />
   <AboutModal />
   <Toaster />

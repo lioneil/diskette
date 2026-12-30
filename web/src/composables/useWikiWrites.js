@@ -1,5 +1,5 @@
 import { nextTick, shallowRef } from 'vue';
-import { useRouter } from 'vue-router';
+import { NavigationFailureType, isNavigationFailure, useRouter } from 'vue-router';
 import { deletePage, writePage } from '@/api/wiki.js';
 import { useConfirmDialog } from '@/composables/useConfirmDialog.js';
 import { useToast } from '@/composables/useToast.js';
@@ -23,8 +23,11 @@ const deleted = shallowRef(null);
  *     conflict?: import('@/api/client.js').ApiError,
  *     error?: import('@/api/client.js').ApiError,
  *   }>,
- *   create: (path: string, options?: { onRefusal?: (message: string) => void, onWritten?: () => void }) =>
- *     Promise<boolean>,
+ *   create: (path: string, options?: {
+ *     onRefusal?: (message: string) => void,
+ *     onWritten?: () => void,
+ *     onStayed?: () => unknown,
+ *   }) => Promise<boolean>,
  *   remove: (path: string) => Promise<void>,
  *   deleted: import('vue').ShallowRef<{ path: string } | null>,
  * }} The function that writes a page over the version with that hash, or creates it with an empty one (writing back a
@@ -32,7 +35,8 @@ const deleted = shallowRef(null);
  *   handed back for the writer to choose what happens next, and any other refusal shows as a toast. `create` writes a
  *   new page with its heading, opens the editor on it and resolves false when nothing was created: `onRefusal` takes
  *   the server's message, a toast when omitted, and `onWritten` is called once the file exists, before the editor
- *   opens. `remove` asks, then deletes a page, and `deleted` changes once the open one is gone.
+ *   opens. An edit that is kept can refuse the move to the new page: `onStayed` is then called, with the page created
+ *   and the reader where they were. A reader who goes elsewhere before the move is done gets no editor. `remove` asks, then deletes a page, and `deleted` changes once the open one is gone.
  */
 export const useWikiWrites = () => {
   const { toast } = useToast();
@@ -60,10 +64,11 @@ export const useWikiWrites = () => {
    * Creates a page.
    *
    * @param {string} path - The name of the new page.
-   * @param {{ onRefusal?: (message: string) => void, onWritten?: () => void }} [options] - What the caller takes.
+   * @param {{ onRefusal?: (message: string) => void, onWritten?: () => void, onStayed?: () => unknown }} [options] - What
+   *   the caller takes.
    * @returns {Promise<boolean>} Whether the page was created.
    */
-  const create = async (path, { onRefusal = refused, onWritten = undefined } = {}) => {
+  const create = async (path, { onRefusal = refused, onWritten = undefined, onStayed = undefined } = {}) => {
     if (isCreating) return false;
     isCreating = true;
     try {
@@ -76,9 +81,13 @@ export const useWikiWrites = () => {
       }
       onWritten?.();
       await load();
-      await router.push(routeFor(page.path));
-      await edit(page.path);
+      const failure = await router.push(routeFor(page.path));
+      // An edit elsewhere can refuse the move, which leaves the reader where they were.
+      const isStaying = isNavigationFailure(failure, NavigationFailureType.aborted);
+      // A canceled move means the reader went elsewhere, and no editor waits for them.
+      if (!failure || isNavigationFailure(failure, NavigationFailureType.duplicated)) await edit(page.path);
       toast(`Created ${page.path}`);
+      if (isStaying) await onStayed?.();
       return true;
     } finally {
       isCreating = false;

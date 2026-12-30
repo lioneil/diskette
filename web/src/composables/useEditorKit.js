@@ -1,4 +1,5 @@
 import { shallowReactive } from 'vue';
+import { Marked } from 'marked';
 import { Editor, Extension, Mark, Node } from '@tiptap/core';
 import StarterKit from '@tiptap/starter-kit';
 import Bold from '@tiptap/extension-bold';
@@ -74,6 +75,32 @@ const Checkbox = Extension.create({
     { type: 'hint', attrs: { raw: token.raw.trim() } },
     { type: 'text', text: ' ' },
   ],
+});
+
+// A double-bracket link with the ! and backslashes before it, which decide whether it is one, or brackets the writer
+// escaped in any mix, such as \[\[Name\]\]. Before ( it is a Markdown link, and before [ escaped brackets can be the
+// text of a reference link, as in [\[1\]][1].
+const WIKI_LINK = /[\\!]*(?:\[\[[^[\]\n]+\]\](?!\()|\[\\?\[[^[\]\n]+\]\\?\](?!\(|\[(?!\[)))/;
+const WIKI_LINK_AHEAD = new RegExp(`^${WIKI_LINK.source}`);
+// The ] after a link stay unescaped with it: in [see [[Name]]](x.md), an escaped one would make [[Name]\](x.md) a link
+// to x.md.
+const WIKI_LINKS = new RegExp(`(${WIKI_LINK.source}\\]*)`);
+// A link whose pipe has no backslash, which ends a cell of a table row.
+const SPLIT_LINK = /\[\[[^[\]\n]*(?<!\\)\|[^[\]\n]*\]\]/;
+
+// A double-bracket link read as ordinary text, so its backslashes stay in the document.
+const WikiLinkText = Extension.create({
+  name: 'wikiLinkText',
+  markdownTokenizer: {
+    name: 'wikiLinkText',
+    level: 'inline',
+    start: (src) => src.search(WIKI_LINK),
+    tokenize(src) {
+      const m = WIKI_LINK_AHEAD.exec(src);
+      if (m) return { type: 'wikiLinkText', raw: m[0] };
+    },
+  },
+  parseMarkdown: (token) => ({ type: 'text', text: token.raw }),
 });
 
 // A run of HTML tags in a line. An address in angle brackets is none, since no colon or @ follows a tag's name.
@@ -624,6 +651,20 @@ const withAutolinks = (nodes, isAlone) => {
   return runs.flatMap((run) => (linkOf(run[0]) ? autolinked(run, isAlone) : run));
 };
 
+// The marks of text the writer does not escape, and the link mark, whose text cannot hold two levels of brackets.
+const LEFT_WHOLE = ['code', 'hintText', 'link'];
+
+// The text node cut around each double-bracket link, with the links marked so the writer does not escape them.
+const withLinksKept = (node) => {
+  if (node.type !== 'text' || node.marks?.some((mark) => LEFT_WHOLE.includes(mark.type))) return node;
+  const marks = [...(node.marks ?? []), { type: 'hintText' }];
+  // The links are the parts at the odd indexes.
+  return node.text
+    .split(WIKI_LINKS)
+    .map((text, i) => (i % 2 ? { ...node, text, marks } : { ...node, text }))
+    .filter((part) => part.text);
+};
+
 // A copy of the document JSON with each marked atom as a text node, so the writer keeps the marks open across it, and
 // with the other text the writer would change written as it has to be read.
 const writtenAsText = (node, isAlone) => {
@@ -634,8 +675,10 @@ const writtenAsText = (node, isAlone) => {
   if (isSpacedCode(node) && node.text.trim()) return spacedCode(node);
   const block = node.type === 'blockquote' ? withAlert(node) : node;
   if (!block.content) return block;
-  const content = withParsingDelimiters(withAutolinks(block.content, isAlone));
-  return { ...block, content: withLineStarts(content.map((child) => writtenAsText(child, isAlone))) };
+  const content = withParsingDelimiters(withAutolinks(block.content, isAlone))
+    .map((child) => writtenAsText(child, isAlone))
+    .flatMap(withLinksKept);
+  return { ...block, content: withLineStarts(content) };
 };
 
 const source = useMarkdownSource();
@@ -865,6 +908,7 @@ const extensions = (text, resolveImage, images, handles) => [
   Hint,
   HintLine,
   Checkbox,
+  WikiLinkText,
   ...markupNodes(new Set()),
   MarkupGuard,
   HintText,
@@ -884,6 +928,18 @@ const createEditor = (text, element = null, resolveImage = (src) => src, images 
     content: text,
     contentType: 'markdown',
   });
+};
+
+const plain = new Marked({ gfm: true });
+
+// Whether a table row of body holds a link with a pipe that has no backslash. The two cells it becomes would be written
+// with backslashes added, and the last cell of the row dropped.
+const hasSplitLink = (body) => {
+  let isSplit = false;
+  plain.walkTokens(plain.lexer(body), (token) => {
+    isSplit ||= token.type === 'table' && SPLIT_LINK.test(token.raw);
+  });
+  return isSplit;
 };
 
 // Whether every node holds what the schema allows it, so that editing it cannot drop a part of it. Node.check would
@@ -909,6 +965,7 @@ const fidelity = (body) => {
   const isMarkdownNeeded =
     trimEnd(serialized) !== trimEnd(body) ||
     !isValid(editor.state.doc) ||
+    hasSplitLink(body) ||
     !source.isKept(versions.get(editor)[0], writeNodes);
   editor.destroy();
   return { serialized, isMarkdownNeeded };
