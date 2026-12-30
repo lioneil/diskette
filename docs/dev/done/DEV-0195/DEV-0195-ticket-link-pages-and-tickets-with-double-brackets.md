@@ -8,10 +8,11 @@ labels: [v1, wiki]
 points: 8
 parent: DEV-0005
 created: 2026-11-26T19:24:14+08:00
-updated: 2026-12-29T20:31:57+08:00
+updated: 2026-12-31T00:43:46+08:00
 links: {blocks: [DEV-0196, DEV-0199]}
 rank: 179200
 sprint: SPRINT-0013
+resolved: 2026-12-31T00:43:46+08:00
 ---
 
 ### Goal
@@ -28,14 +29,14 @@ A fast way to connect notes and tickets, and the link syntax the rest of the epi
 
 ### Acceptance Criteria
 
-1. [ ] **Given** a page holds `[[Components]]`, **when** it is shown, **then** the link reads "Components" and opens the page named Components, found by file name ignoring case, with spaces and hyphens treated as the same character.
-2. [ ] `[[Components|the guide]]` reads "the guide", `[[Components#Props]]` opens the page scrolled to the heading whose slug is `props` (the `slug` function in `useMarkdown.js`), and `[[Components#Props|the props]]` does both.
-3. [ ] `[[DEV-0001]]` reads "DEV-0001 and the ticket's title" and opens the ticket in the drawer, and a code that matches no ticket is red.
-4. [ ] **Given** a name that matches no page, **when** the page is shown, **then** the link is red with the title "Page not found, click to create it". For a writer, a press opens the New page modal with that name filled in, and for a reader it only shows the title.
-5. [ ] When two pages share a file name in different folders, the link opens the one in the linking page's folder, else the one with the fewest folders, else the first in path order.
-6. [ ] The same links work in a ticket's description, comments and documents, so a ticket can point at a page.
-7. [ ] `[[...]]` inside a fenced code block or a code span stays literal text, as `mdlink.Find` leaves code alone.
-8. [ ] A Go resolver and a JavaScript resolver give the same answer for every case in one shared fixture file, which both test suites read.
+1. [x] **Given** a page holds `[[Components]]`, **when** it is shown, **then** the link reads "Components" and opens the page named Components, found by file name ignoring case, with spaces and hyphens treated as the same character.
+2. [x] `[[Components|the guide]]` reads "the guide", `[[Components#Props]]` opens the page scrolled to the heading whose slug is `props` (the `slug` function in `useMarkdown.js`), and `[[Components#Props|the props]]` does both.
+3. [x] `[[DEV-0001]]` reads "DEV-0001 and the ticket's title" and opens the ticket in the drawer, and a code that matches no ticket is red.
+4. [x] **Given** a name that matches no page, **when** the page is shown, **then** the link is red with the title "Page not found, click to create it". For a writer, a press opens the New page modal with that name filled in, and for a reader it only shows the title.
+5. [x] When two pages share a file name in different folders, the link opens the one in the linking page's folder, else the one with the fewest folders, else the first in path order.
+6. [x] The same links work in a ticket's description, comments and documents, so a ticket can point at a page.
+7. [x] `[[...]]` inside a fenced code block or a code span stays literal text, as `mdlink.Find` leaves code alone.
+8. [x] A Go resolver and a JavaScript resolver give the same answer for every case in one shared fixture file, which both test suites read.
 
 ### Feature checklist
 
