@@ -8,9 +8,10 @@ labels: [v1, wiki]
 points: 8
 parent: DEV-0005
 created: 2026-11-26T19:24:14+08:00
-updated: 2026-12-29T22:20:53+08:00
+updated: 2026-12-31T13:24:57+08:00
 rank: 180224
 sprint: SPRINT-0013
+resolved: 2026-12-31T13:24:57+08:00
 ---
 
 ### Goal
@@ -27,14 +28,14 @@ Names and folders can change as the wiki grows, with no broken links and a conti
 
 ### Acceptance Criteria
 
-1. [ ] **Given** a writer, **when** they choose Rename on `work/onboarding` and enter `team/onboarding`, **then** the file moves to `docs/wiki/team/onboarding.md`, with folders made as needed and an emptied folder removed.
-2. [ ] Every relative Markdown link to the page, in pages and tickets under the link roots, is rewritten to the new path, and the moved page's own relative links are rewritten for its new folder.
-3. [ ] A `[[...]]` link to the page by name is rewritten only when the name changes: renaming `onboarding` to `welcome` turns `[[onboarding]]` into `[[welcome]]`, `[[onboarding|the intro]]` into `[[welcome|the intro]]` and `[[onboarding#Setup]]` into `[[welcome#Setup]]`. Moving a page to another folder with the same name leaves `[[onboarding]]` unchanged, because the name still resolves.
-4. [ ] A link inside a fenced code block or a code span is left as written.
-5. [ ] Renaming onto an existing page, onto a reserved name, or renaming `home`, `sidebar` or `footer` is refused with a message that names the reason.
-6. [ ] The result lists the files whose links were rewritten, and any file that could not be rewritten is reported and left unchanged, as `rewriteLinks` already warns.
-7. [ ] After a rename the rewritten files show as modified in `git status`, and `git log --follow` on the new path reaches the old commits.
-8. [ ] The CLI `diskette wiki rename FROM TO` and the API `POST /api/v1/wiki/rename` do the same, and MCP offers `wiki_rename`.
+1. [x] **Given** a writer, **when** they choose Rename on `work/onboarding` and enter `team/onboarding`, **then** the file moves to `docs/wiki/team/onboarding.md`, with folders made as needed and an emptied folder removed.
+2. [x] Every relative Markdown link to the page, in pages and tickets under the link roots, is rewritten to the new path, and the moved page's own relative links are rewritten for its new folder.
+3. [x] A `[[...]]` link to the page by name is rewritten only when the name changes: renaming `onboarding` to `welcome` turns `[[onboarding]]` into `[[welcome]]`, `[[onboarding|the intro]]` into `[[welcome|the intro]]` and `[[onboarding#Setup]]` into `[[welcome#Setup]]`. Moving a page to another folder with the same name leaves `[[onboarding]]` unchanged, because the name still resolves.
+4. [x] A link inside a fenced code block or a code span is left as written.
+5. [x] Renaming onto an existing page, onto a reserved name, or renaming `home`, `sidebar` or `footer` is refused with a message that names the reason.
+6. [x] The result lists the files whose links were rewritten, and any file that could not be rewritten is reported and left unchanged, as `rewriteLinks` already warns.
+7. [x] After a rename the rewritten files show as modified in `git status`, and `git log --follow` on the new path reaches the old commits.
+8. [x] The CLI `diskette wiki rename FROM TO` and the API `POST /api/v1/wiki/rename` do the same, and MCP offers `wiki_rename`.
 
 ### Feature checklist
 
