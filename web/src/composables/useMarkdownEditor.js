@@ -90,7 +90,15 @@ export const useMarkdownEditor = (props, { area, mount }, onSave, onCancel) => {
     read: () => text(),
   });
   const mentions = useMarkdownEditorMentions(editor, area, tab, isReadonly);
-  const wikiLinks = useMarkdownEditorWikiLinks(editor, area, tab, isReadonly, () => props.path);
+  // A title can hold an @, so both lists could open on the same letters. The team's goes first.
+  const wikiLinks = useMarkdownEditorWikiLinks(
+    editor,
+    area,
+    tab,
+    isReadonly,
+    () => props.path,
+    () => mentions.isOpen.value,
+  );
   // The text the owner last took, which is what a save writes.
   let taken = '';
   const resolveImage = (src) => (props.images ? props.images.resolve(src) : src);

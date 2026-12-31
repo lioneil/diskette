@@ -29,6 +29,7 @@ const counted = (items) =>
  * @param {import('vue').Ref<string>} [tab] - The open tab: 'visual' or 'markdown'.
  * @param {() => boolean} [isReadonly] - Whether the text takes no typing.
  * @param {() => string} [path] - Gives the project-relative path of the file the text is in.
+ * @param {() => boolean} [isHeldBack] - Whether another list is open, which keeps this one closed.
  * @returns {ReturnType<typeof useMarkdownEditorSuggest<import('@/composables/useWikiLinkSuggestions.js').Item>> & {
  *   groups: import('vue').ComputedRef<{
  *     kind: string,
@@ -38,7 +39,7 @@ const counted = (items) =>
  * }} What a list that opens on typing provides, and the groups that have a match, each item with its index in the
  *   whole list.
  */
-export const useMarkdownEditorWikiLinks = (editor, area, tab, isReadonly, path) => {
+export const useMarkdownEditorWikiLinks = (editor, area, tab, isReadonly, path, isHeldBack) => {
   if (!editor) return useMarkdownEditorParts().wikiLinks;
   const { typedAfterBrackets, find, write } = useWikiLinkSuggestions();
   const { pages, state, load: loadPages } = useWikiPages();
@@ -60,7 +61,7 @@ export const useMarkdownEditorWikiLinks = (editor, area, tab, isReadonly, path) 
       read,
       // A link holds no other link.
       isClosedIn: (marks) => marks.some((mark) => mark.type.name === 'link'),
-      find: (word) => find(word, pages.value, tickets(), path()),
+      find: (word) => (isHeldBack() ? [] : find(word, pages.value, tickets(), path())),
       write: (item, place) => write(item, pages.value, titles.value, path(), place),
       say: counted,
     },

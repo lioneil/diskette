@@ -257,7 +257,10 @@ export const useMarkdownEditorSuggest = (
     [isOpen, list.selected, items],
     () => {
       if (!isOpen.value) {
-        for (const name of ATTRIBUTES) named?.removeAttribute(name);
+        // Another list may have named itself on the text since.
+        if (named?.getAttribute('aria-controls') === id) {
+          for (const name of ATTRIBUTES) named.removeAttribute(name);
+        }
         named = null;
         return;
       }
