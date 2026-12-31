@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { useMarkdownLinks } from '@/composables/useMarkdownLinks.js';
+import { useTextMatches } from '@/composables/useTextMatches.js';
 import { useWikiLinkSuggestions } from '@/composables/useWikiLinkSuggestions.js';
 
 const { typedAfterBrackets, keyOf, find, write } = useWikiLinkSuggestions();
@@ -27,6 +28,7 @@ describe('what opens the list', () => {
   it.each([
     ['[[', ''],
     ['a [[b c', 'b c'],
+    ['[[\u0130stanbul', 'istanbul'],
     ['![[', null],
     ['\\[[', null],
     ['[[a]]', null],
@@ -67,6 +69,26 @@ describe('matching and order', () => {
   it('orders every page but the sidebar and the footer by path when no letter is typed', () => {
     const want = PAGES.slice(0, 7).map((p) => p.path);
     expect(details(find('', PAGES, new Map(), HOOKS))).toEqual(want);
+  });
+
+  it('takes a match behind anything but a letter, a mark or a digit as the start of a word', () => {
+    const titles = [
+      'Decompose',
+      'xcomp and (comp)',
+      'The `compose` file',
+      'My "compose" file',
+      'Cafe\u0301comp',
+      'R2comp',
+    ];
+    const tickets = new Map(titles.map((title, i) => [`ABC-000${i + 1}`, title]));
+    const want = ['ABC-0004', 'ABC-0003', 'ABC-0002', 'ABC-0006', 'ABC-0005', 'ABC-0001'];
+    expect(details(find('comp', [], tickets, FORMS))).toEqual(want);
+  });
+
+  it('finds a title with a dotted capital I by the letters as typed', () => {
+    const word = typedAfterBrackets('[[\u0130stanbul').toLowerCase();
+    expect(details(find(word, [page('p/city', '\u0130stanbul')], new Map(), FORMS))).toEqual(['p/city']);
+    expect(useTextMatches().parts('\u0130stanbul', word, keyOf)).toEqual([{ text: '\u0130stanbul', mark: true }]);
   });
 
   it.each(['pull requests', 'pull-requests', 'writing-comp', 'Writing Comp'])('finds a page by %j', (word) => {
@@ -155,6 +177,32 @@ describe('the text of a pick', () => {
 
   it('writes every pipe of a label in a table row with a backslash', () => {
     expect(pick('guide/pipes', FORMS, { before: '| ' })).toEqual({ text: '[[pipes\\|A \\| B]]' });
+  });
+
+  it('escapes what Markdown reads in the title of a Markdown link', () => {
+    const item = { code: 'page:g/x', kind: /** @type {const} */ ('page'), title: 'A &amp; ~~B~~', detail: 'g/x' };
+    const { text } = write(item, [], tickets, FORMS, { isSource: true, before: '', after: '' });
+    expect(text).toBe('[A \\&amp; \\~\\~B\\~\\~](../../g/x.md)');
+  });
+
+  it('keeps a pipe that already has a backslash in a table row', () => {
+    const list = [page('guide/or', 'A \\| B | C')];
+    const item = {
+      code: 'page:guide/or',
+      kind: /** @type {const} */ ('page'),
+      title: list[0].title,
+      detail: 'guide/or',
+    };
+    const { text } = write(item, list, tickets, FORMS, { isSource: true, before: '| ', after: '' });
+    expect(text).toBe('[[or\\|A \\| B \\| C]]');
+  });
+
+  it('takes a name shaped like a ticket code as taken until the titles have loaded', () => {
+    const item = { code: 'page:g/A-1', kind: /** @type {const} */ ('page'), title: 'A-1', detail: 'g/A-1' };
+    const place = { isSource: true, before: '', after: '' };
+    const list = [page('g/A-1', 'A-1')];
+    expect(write(item, list, null, FORMS, place)).toEqual({ text: '[A-1](../../g/A-1.md)' });
+    expect(write(item, list, new Map(), FORMS, place)).toEqual({ text: '[[A-1]]' });
   });
 
   it('leaves the pipe and the Markdown link to the writer of the Visual tab', () => {
