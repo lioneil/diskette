@@ -21,7 +21,8 @@ const { parse } = useWikiLinkSyntax();
 const { resolve } = useWikiLinkResolver();
 const { folderOf } = useWikiPageName();
 
-const typedAfterBrackets = (before) => TYPED.exec(before)?.[1] ?? null;
+// The dotted capital I is typed as i here: lowered, it takes two characters, and would match no key.
+const typedAfterBrackets = (before) => TYPED.exec(before)?.[1].replaceAll('\u0130', 'i') ?? null;
 
 // Each character keeps its place, so a match in the key marks the same letters of the text. The dotted capital I is the
 // one letter whose lower case is longer.
@@ -130,8 +131,8 @@ const write = (item, pages, tickets, path, { isSource, before, after }) => {
  *     Item[],
  *   write: (item: Item, pages: import('@/api/wiki.js').WikiPage[], tickets: Map<string, string>, path: string,
  *     place: { isSource: boolean, before: string, after: string }) => { text: string, href?: string },
- * }} The function that gives the letters typed after [[ at the end of the text before the cursor, or null when the list
- *   does not open there; the function that gives the form a text is compared in, as long as the text; the function that
+ * }} The function that gives the letters typed after [[ at the end of the text before the cursor, with a dotted capital
+ *   I as i, or null when the list does not open there; the function that gives the form a text is compared in, as long as the text; the function that
  *   gives the pages and then the tickets that match a word; and the function that gives the text a pick writes, with the
  *   address it links to on the Visual tab when it is a Markdown link. `tickets` holds every ticket's title by its code,
  *   `path` is the project-relative path of the file being written, and `place` says whether the text is written as
