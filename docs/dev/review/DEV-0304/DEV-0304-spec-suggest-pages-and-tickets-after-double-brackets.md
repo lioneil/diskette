@@ -73,12 +73,14 @@ Someone who writes on the board types `[[` and picks a wiki page or a ticket fro
 - AC-23: When the user types `]`, `#` or `|`, or nothing matches, the list shall close and leave the text. (US-5)
 - AC-24: When the cursor leaves the letters after `[[`, the text loses the focus, or the line scrolls out of view, the list shall close. (US-5)
 - AC-25: When the user presses Ctrl+Enter with the list open, the board shall save the text as typed. (US-5)
+- AC-36: While the `@` list is open, the list of pages and tickets shall stay closed. (US-5)
 
 ### Data
 
 - AC-26: When the pages and the tickets finish loading while the cursor is still behind the `[[` just typed, the board shall open the list. (US-1)
 - AC-27: If the pages or the tickets cannot be loaded, then the list shall show the ones that did load, and typing shall go on. (US-1)
 - AC-28: When a page or a ticket is added, renamed or removed while the list is open, the list shall change with it. (US-8)
+- AC-35: While the user has not moved the highlight since the last letter typed, when items are added to the open list, the list shall highlight its first item. (US-3)
 
 ### Reach
 
@@ -125,15 +127,15 @@ The server, the CLI, MCP and the API do not change.
 - **Expectations:** each pick writes the form its criterion names, and one Undo brings back what was typed.
 - **Verified when:** the saved files hold the expected text from both tabs, a table row included, and each saved link opens the page or the ticket that was picked.
 
-### VP-3: Leave the list (covers AC-22, AC-23, AC-24, AC-25)
+### VP-3: Leave the list (covers AC-22, AC-23, AC-24, AC-25, AC-36)
 - **Preconditions:** an open edit with the list open.
 - **Expectations:** the list closes and nothing typed is lost.
 - **Verified when:** one Escape keeps the edit open and a second one cancels it, `[[Name#heading|label]]` can be typed to its end by hand, and Ctrl+Enter saves the text as typed.
 
-### VP-4: Data (covers AC-26, AC-27, AC-28)
+### VP-4: Data (covers AC-26, AC-27, AC-28, AC-35)
 - **Preconditions:** the same board, with the requests for pages and tickets slowed or refused in the browser, and a second terminal.
 - **Expectations:** the list opens late or in part, and follows changes on disk.
-- **Verified when:** a slowed load opens the list with no further key, a refused one leaves typing alone, and a page or a ticket made and removed in the terminal appears in the open list and goes away.
+- **Verified when:** a slowed load opens the list with no further key, pages that arrive after the tickets leave the highlight on the first page, a refused one leaves typing alone, and a page or a ticket made and removed in the terminal appears in the open list and goes away.
 
 ### VP-5: Reach (covers AC-29, AC-30, AC-31, AC-32, AC-33, AC-34)
 - **Preconditions:** the same board at 1440 px and at 390 px in the four themes, with the visible window shortened as a phone's keyboard does, and a team of several members.
@@ -142,4 +144,5 @@ The server, the CLI, MCP and the API do not change.
 
 ## Amendments
 
-None yet.
+- 2026-12-31, review: AC-35 added. When the tickets loaded before the pages, the highlight stayed on a ticket in the middle of the list, and Enter picked it.
+- 2026-12-31, review: AC-36 added. Typing `[[@` could open both lists at one place, and closing one took the names for assistive technology off the other.
