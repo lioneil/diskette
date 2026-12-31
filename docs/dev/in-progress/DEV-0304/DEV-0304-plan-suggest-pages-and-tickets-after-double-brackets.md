@@ -35,7 +35,11 @@
 - Create: `web/src/composables/useMarkdownEditorWikiLinks.js`: per editor, mirrors `useMarkdownEditorMentions.js`: made with arguments by `useMarkdownEditor`, and read by its part with none.
 - Create: `web/src/components/document/MarkdownEditorWikiLinks.vue`: the list.
   - Tier and composition: molecule of `Sheet`, `Block` (`role="group"`) and `MarkdownEditorWikiLink` in a `Teleport`, as `MarkdownEditorMentions.vue`.
-  - Classes: `markdown-editor-wiki-links`, `markdown-editor-wiki-links-heading`; none exists in `web/src`.
+  - Classes: `markdown-editor-wiki-links`; it does not exist in `web/src`.
+- Create: `web/src/components/document/MarkdownEditorWikiLinksGroup.vue`: a heading over the rows of one kind.
+  - Props: `title`, own to the group. The rows go in the default slot.
+  - Tier and composition: molecule of two `Block`s, the outer one with `role="group"` and `aria-labelledby` from `useId`.
+  - Classes: `markdown-editor-wiki-links-group-heading`; it does not exist in `web/src`.
 - Create: `web/src/components/document/MarkdownEditorWikiLink.vue`: one row.
   - Props: `item`, `word` and `selected`, own to the row, as `MarkdownEditorMention.vue` has.
   - Tier and composition: `Button` (`unstyled`, `role="option"`), `Flex` with its `gap` given, `HighlightedText`, `IconFileText`, `IconTicket`.
@@ -63,9 +67,9 @@
 |---|---|---|---|
 | US-1 | AC-1 to AC-5, AC-11, AC-26, AC-27, AC-34 | VP-1, VP-4, VP-5 | Tasks 1 to 3, `web/tests/useWikiLinkSuggestions.test.js` |
 | US-2 | AC-6 to AC-10 | VP-1 | Task 2, `web/tests/useWikiLinkSuggestions.test.js` |
-| US-3 | AC-12 to AC-14, AC-20, AC-21 | VP-2 | Tasks 1 and 3 |
+| US-3 | AC-12 to AC-14, AC-20, AC-21, AC-35 | VP-2, VP-4 | Tasks 1 and 3 |
 | US-4 | AC-15 to AC-19 | VP-2 | Task 2, `web/tests/useWikiLinkSuggestions.test.js` |
-| US-5 | AC-22 to AC-25 | VP-3 | Tasks 1 and 3 |
+| US-5 | AC-22 to AC-25, AC-36 | VP-3 | Tasks 1 and 3 |
 | US-6 | AC-29, AC-30 | VP-5 | Task 3 |
 | US-7 | AC-31 | VP-5 | Task 3 |
 | US-8 | AC-28 | VP-4 | Tasks 2 and 3 |
@@ -209,8 +213,7 @@ One slice: the shared part has no use to anyone until the second list is there.
   ```
   Teleport (to="body")
     Sheet (role="listbox", aria-label="Pages and tickets") .markdown-editor-wiki-links
-      Block (role="group", aria-labelledby=<heading id>)            one per group
-        Block (id) .markdown-editor-wiki-links-heading              "Pages" or "Tickets"
+      MarkdownEditorWikiLinksGroup (title)                          one per group, role="group" named by its heading
         MarkdownEditorWikiLink (item, word, selected)               one per item
   ```
 
