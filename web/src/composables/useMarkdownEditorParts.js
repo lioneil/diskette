@@ -3,7 +3,7 @@ import { inject, provide } from 'vue';
 const KEY = Symbol('markdown-editor-parts');
 
 /**
- * What the Markdown editor shares with its toolbar, tabs, link box and list of mentions.
+ * What the Markdown editor shares with its toolbar, tabs, link box and the lists that open on typing.
  *
  * @typedef {object} MarkdownEditorParts
  * @property {import('vue').ShallowRef<import('@tiptap/core').Editor | null>} editor - TipTap, once it is mounted.
@@ -19,6 +19,8 @@ const KEY = Symbol('markdown-editor-parts');
  *   The adding of images.
  * @property {ReturnType<typeof import('@/composables/useMarkdownEditorMentions.js').useMarkdownEditorMentions>}
  *   mentions - The list of the team that opens on `@`.
+ * @property {ReturnType<typeof import('@/composables/useMarkdownEditorWikiLinks.js').useMarkdownEditorWikiLinks>}
+ *   wikiLinks - The list of pages and tickets that opens on `[[`.
  */
 
 /**

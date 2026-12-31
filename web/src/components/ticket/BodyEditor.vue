@@ -55,6 +55,7 @@ const conflicted = computed(() => session.state.value === 'conflict');
       ref="editor"
       :disabled="conflicted"
       :images="images"
+      :path="images.path()"
       :readonly="session.isSaving.value"
       :source="session.base.value.value ?? ''"
       :source-height="sourceHeight"

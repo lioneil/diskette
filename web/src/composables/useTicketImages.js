@@ -10,7 +10,8 @@ import { useMarkdownLinks } from '@/composables/useMarkdownLinks.js';
  * @param {import('@/api/tickets.js').Comment | null} [props.comment] - The comment being edited, or null for a new one.
  * @param {string} [props.ticketPath] - The ticket file's path, for a new comment.
  * @param {string} props.root - The tickets root.
- * @returns {import('@/composables/useMarkdownEditorImages.js').EditorImages} The editor's images.
+ * @returns {import('@/composables/useMarkdownEditorImages.js').EditorImages & { path: () => string }} The editor's
+ *   images, and the function that gives the project-relative path of the file the text is in.
  */
 export const useTicketImages = (props) => {
   const { imageSource } = useMarkdownLinks();
@@ -29,5 +30,5 @@ export const useTicketImages = (props) => {
     return { name: image.name, src: markdown.slice(end + 2, -1) };
   };
 
-  return { code, resolve, send, remove: removeImage };
+  return { code, path, resolve, send, remove: removeImage };
 };

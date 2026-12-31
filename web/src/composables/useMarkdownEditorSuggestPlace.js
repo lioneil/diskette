@@ -1,6 +1,5 @@
 import { onScopeDispose, ref } from 'vue';
 
-const HEIGHT = 232;
 // Two rows: with less room than this on its side, the list takes the other side.
 const LEAST_HEIGHT = 96;
 const GAP = 6;
@@ -64,14 +63,16 @@ const shownBetween = (text, pinned) => {
 };
 
 /**
- * Provides where the list of mentions stands: under the line of the `@`, or above it without room, following the line as
- * the page scrolls or the window changes size.
+ * Provides where a list that opens on typing stands: under the line of what opened it, or above it without room,
+ * following the line as the page scrolls or the window changes size.
  *
  * @param {string} id - The list's id.
+ * @param {number} height - The list's greatest height, in pixels.
  * @param {import('vue').ShallowRef<import('@tiptap/core').Editor | null>} editor - TipTap, once it is mounted.
  * @param {import('vue').ComputedRef<globalThis.HTMLElement | undefined>} area - The editor's root element.
  * @param {import('vue').Ref<string>} tab - The open tab: 'visual' or 'markdown'.
- * @param {import('vue').ShallowRef<{ at: number } | null>} match - Where the @ being typed is, or null away from one.
+ * @param {import('vue').ShallowRef<{ at: number } | null>} match - Where what opened the list is, or null away from
+ *   it.
  * @param {() => void} close - Closes the list, for a line that no longer shows.
  * @returns {{
  *   position: import('vue').Ref<Record<string, string>>,
@@ -80,7 +81,7 @@ const shownBetween = (text, pinned) => {
  * }} The list's place as a style, the function that places the list, and the function that lets the next list choose
  *   its side again.
  */
-export const useMarkdownEditorMentionPlace = (id, editor, area, tab, match, close) => {
+export const useMarkdownEditorSuggestPlace = (id, height, editor, area, tab, match, close) => {
   const position = ref({});
   // The side of the line the open list is on.
   let side = '';
@@ -101,19 +102,19 @@ export const useMarkdownEditorMentionPlace = (id, editor, area, tab, match, clos
       return;
     }
     const view = window.visualViewport;
-    const [left, top, width, height] = view
+    const [left, top, width, shownHeight] = view
       ? [view.offsetLeft, view.offsetTop, view.width, view.height]
       : [0, 0, window.innerWidth, window.innerHeight];
     // The list's full height, its borders included.
-    const full = Math.min(list.scrollHeight + list.offsetHeight - list.clientHeight, HEIGHT);
+    const full = Math.min(list.scrollHeight + list.offsetHeight - list.clientHeight, height);
     // Where the list would start below the line and end above it, kept inside what shows.
     const start = Math.max(top + EDGE, line.bottom + GAP);
-    const end = Math.min(top + height - EDGE, line.top - GAP);
-    const room = { below: top + height - EDGE - start, above: end - top - EDGE };
+    const end = Math.min(top + shownHeight - EDGE, line.top - GAP);
+    const room = { below: top + shownHeight - EDGE - start, above: end - top - EDGE };
     side ||= full <= room.below || room.below >= room.above ? 'below' : 'above';
     const other = side === 'below' ? 'above' : 'below';
     if (room[side] < Math.min(full, LEAST_HEIGHT) && room[other] > room[side]) side = other;
-    const tallest = Math.max(0, Math.min(HEIGHT, room[side]));
+    const tallest = Math.max(0, Math.min(height, room[side]));
     const x = Math.max(left + EDGE, Math.min(line.left - GAP, left + width - list.offsetWidth - EDGE));
     const y = side === 'below' ? start : end - Math.min(full, tallest);
     position.value = { left: `${x}px`, top: `${y}px`, maxHeight: `${tallest}px` };

@@ -51,6 +51,7 @@ defineExpose({ focus });
     :aria-label="comment ? 'Edit the comment' : 'New comment'"
     :disabled="isConflicted"
     :images="images"
+    :path="images.path()"
     :placeholder="comment ? '' : 'Add a comment'"
     :readonly="isSending"
     :source="comment?.body ?? ''"

@@ -22,6 +22,7 @@ const isBlocked = computed(() => ['conflict', 'deleted'].includes(state.value));
     <MarkdownEditor
       :ref="attach"
       :aria-label="names.label"
+      :path="`docs/wiki/${target}.md`"
       :readonly="isSaving"
       :save-disabled="isBlocked"
       :source="base.value"

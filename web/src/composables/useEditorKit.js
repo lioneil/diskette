@@ -459,8 +459,8 @@ const typedText = (transaction) => {
     .join('');
 };
 
-// The color of a teammate's mention, a decoration so it is never part of the saved text, and the commands of the list
-// that writes one.
+// The color of a teammate's mention, a decoration so it is never part of the saved text, and the commands of the lists
+// that write at the cursor.
 const mentionsExtension = (handles) =>
   Extension.create({
     name: 'mentions',
@@ -480,11 +480,20 @@ const mentionsExtension = (handles) =>
       /** @type {Partial<import('@tiptap/core').RawCommands>} */ (
         /** @type {unknown} */ ({
           // A step of its own, so Undo brings back what was typed.
-          insertMention:
-            (range, text) =>
-            ({ tr }) =>
-              !!closeHistory(tr).insertText(text, range.from, range.to).scrollIntoView(),
-          endMentionStep:
+          insertSuggestion:
+            (range, text, href) =>
+            ({ tr, state }) => {
+              closeHistory(tr);
+              if (!href) return !!tr.insertText(text, range.from, range.to).scrollIntoView();
+              const { link } = state.schema.marks;
+              const across = tr.doc.resolve(range.from).marksAcross(tr.doc.resolve(range.to));
+              const marks = link.removeFromSet(across ?? []);
+              tr.replaceWith(range.from, range.to, state.schema.text(text, link.create({ href }).addToSet(marks)));
+              tr.setSelection(TextSelection.create(tr.doc, range.from + text.length));
+              // A link mark takes what is typed at its end, so the next letter is given the marks without it.
+              return !!tr.setStoredMarks(marks).scrollIntoView();
+            },
+          endSuggestionStep:
             () =>
             ({ tr }) =>
               !!closeHistory(tr),
