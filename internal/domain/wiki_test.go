@@ -237,7 +237,7 @@ func TestRenamePageRewritesLinks(t *testing.T) {
 		return string(data)
 	}
 	for rel, want := range map[string]string{
-		"docs/wiki/team/welcome.md": "# Onboarding\n\n[plan](../work/plan.md) [self](welcome.md)\n",
+		"docs/wiki/team/welcome.md": "# Welcome\n\n[plan](../work/plan.md) [self](welcome.md)\n",
 		"docs/wiki/work/plan.md":    "[steps](../team/welcome.md) [[welcome|the intro]]\n",
 		"docs/wiki/guide/setup.md":  "[[welcome]]\n",
 	} {

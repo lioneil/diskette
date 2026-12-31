@@ -35,7 +35,11 @@ diskette wiki resolve "Components#Props" --from coding/home
 
 ## Renaming a page
 
-Renaming a page rewrites the links to it. Relative Markdown links follow every rename and move. A double-bracket link changes only when the file's name changes, and diskette lists any link that then opens another page. Rename in diskette: a rename made with Git or a file manager rewrites nothing.
+Renaming a page rewrites the links to it. Relative Markdown links follow every rename and move. A double-bracket link changes only when the file's name changes, and diskette lists any link that then opens another page.
+
+The page's heading follows the new name when it is the old name in words: renaming `work/first-week` to `work/first-month` turns `# First week` into `# First month`. Any other heading stays as written. The heading also stays when the page becomes a `README`, when a section of the page has the old or the new heading as its own, and when it is underlined with `===`. A link to the old heading, such as `[[First month#First week]]`, then opens the top of the page.
+
+Rename in diskette: a rename made with Git or a file manager rewrites nothing.
 
 ```
 diskette wiki rename work/onboarding team/onboarding

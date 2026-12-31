@@ -15,6 +15,7 @@ The user approved no mockup and asked for the look to follow the wiki mockups al
 - **A symlinked page is not renamed,** and neither is a page that another page is a symlink to. Moving a link would change what it points at.
 - **The result stays in the dialog only when something needs attention.** A clean rename closes the dialog and shows a toast.
 - **The toast is the announcement.** The toaster is already a live region, so a second announcement of the same words was rejected.
+- **The page's heading follows the name when it is the old name in words.** The board shows the heading in the page and in the tree, so a rename that kept `# Onboarding` looked as if nothing had happened. A heading with other words was written on purpose, so it stays and the dialog says so. The user approved this on 2026-12-31.
 
 ## User Stories
 
@@ -52,6 +53,12 @@ The user approved no mockup and asked for the look to follow the wiki mockups al
 - AC-11: If the page is a symlink, then the server shall refuse with "A symlinked page cannot be renamed". (US-1)
 - AC-12: If another page is a symlink to the page, then the server shall refuse with "Page alias is a symlink to work/onboarding, so it cannot be renamed", with the two paths. (US-1)
 - AC-43: If the page's file cannot be moved for lack of permission, then the server shall refuse with "The page cannot be moved: permission denied" and write nothing. (US-1)
+
+### Heading
+
+- AC-44: When the page's name changes and its heading is the old file name in words, ignoring case and with hyphens, underscores and spaces treated alike, the server shall replace the heading with the new file name in words and a capital first letter, as New page writes it. (US-1)
+- AC-45: When the heading has other words, the page has no heading written with `#`, the old and new names give the same heading, the new name is `README`, or another heading of the page has the anchor of the old or the new heading, the server shall leave the heading as written. (US-1)
+- AC-46: While the page's title is not its file name in words, the dialog's hint shall end with `The title "Getting started" will not change.`, with the page's title. The other cases of AC-45 are not announced. (US-1)
 
 ### Links
 
@@ -117,6 +124,10 @@ A link is judged twice with the same resolver: before, from the file's old folde
 
 A rename can therefore change what an unchanged link opens, in two ways. A moved page is nearer to or farther from the pages that link by name. A page renamed to a name another page has can win or lose the tie. Both are listed under AC-19, the moved page's own links included. A missing link that finds the page afterwards is not listed.
 
+### The heading
+
+The heading is the title the board shows: the first `#` heading outside front matter, code and comments. It is written with the page's own links, in one write, and does not count as a rewritten link. A link to the old heading's anchor opens the top of the page, where the heading is, so it is left as written. A section named like the old or the new heading would trade anchors with it, and links to the section would open the wrong place, so such a page keeps its heading.
+
 ### API, command line and MCP
 
 The answer is `{from, page, links, updated, failed, retargeted}`. `failed` holds `{path, error}` and `retargeted` holds `{path, link, opens}`, where `link` is the source as written and `opens` is a page path or a ticket code. All three lists are present when empty.
@@ -133,7 +144,7 @@ A removed event for a moved page names the new path, and the reader's view turns
 
 ### Git
 
-Diskette moves the file and stages nothing. Until the move is staged, Git shows the old path as deleted and the new one as untracked. `git log --follow` reaches the old commits once the move is committed. A short page whose own links are most of its text may be too changed for Git to pair the two files.
+Diskette moves the file and stages nothing. Until the move is staged, Git shows the old path as deleted and the new one as untracked. `git log --follow` reaches the old commits once the move is committed. A short page may be too changed, by its heading and its own links, for Git to pair the two files.
 
 On a disk that ignores case, Git does not see a change of letter case made outside `git mv`.
 
@@ -183,8 +194,16 @@ Go tests cover what writes and moves files: the rewrite of both link forms with 
 - **Expectations:** neither loses text or is left on a silent old page.
 - **Verified when:** the reader sees the moved message and follows it, the editor keeps its text, and nothing is written to the old path until Keep mine is pressed.
 
+### VP-7: The heading (covers AC-44, AC-45, AC-46)
+
+- **Preconditions:** a scratch project with a page whose heading is its name, one with another heading, one with none, and one with front matter and Windows line endings.
+- **Expectations:** only a heading that is the old name changes, and nothing else in the file does.
+- **Verified when:** each file holds the expected bytes after a rename, and in Chrome the page and the tree show the new title and the hint names a title that stays.
+
 ## Amendments
 
 - 2026-12-29, review: AC-13 names images and reference definitions. AC-20 adds folders that cannot be read, symlinks under the tickets folder, and reasons in plain words. AC-25 adds the toast for a refusal that arrives after the dialog was closed. AC-28 shows the reason of each file. The Design names links through a symlinked folder as a limit.
 - 2026-12-29, review: ticket moves, `diskette check` and `diskette doctor` share the code that finds links, so they read reference definitions, titles in parentheses and files with CRLF line endings the same way.
 - 2026-12-29, verification: AC-43 added, since a page in a read-only folder showed the system's own error with the full path. AC-20 says when a read-only file is still rewritten.
+- 2026-12-31, review: AC-44, AC-45 and AC-46 added, with VP-7. A rename showed no visible change on the board, because the page and the tree show the heading, which stayed the same.
+- 2026-12-31, AI review: AC-45 adds a page with a section named like the old or the new heading, since the new heading took the section's anchor and links to the section opened the title. It also names underlined headings as a limit, and AC-46 says which cases the dialog does not announce.

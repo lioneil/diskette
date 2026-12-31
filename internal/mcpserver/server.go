@@ -42,7 +42,7 @@ func New(svc *domain.Service, mu sync.Locker, version string, localFiles bool) *
 	mcp.AddTool(s, &mcp.Tool{Name: "wiki_get", Description: "Read a wiki page with its text and the hash of its bytes, which wiki_write needs.", Annotations: read}, h.wikiGet)
 	mcp.AddTool(s, &mcp.Tool{Name: "wiki_resolve", Description: "Show what a double-bracket link such as [[Components]] or [[ABC-0001]] opens.", Annotations: read}, h.wikiResolve)
 	mcp.AddTool(s, &mcp.Tool{Name: "wiki_write", Description: "Write a wiki page. Replacing one needs the hash wiki_get returned; a new one needs none."}, h.wikiWrite)
-	mcp.AddTool(s, &mcp.Tool{Name: "wiki_rename", Description: "Rename or move a wiki page and rewrite the links to it."}, h.wikiRename)
+	mcp.AddTool(s, &mcp.Tool{Name: "wiki_rename", Description: "Rename or move a wiki page and rewrite the links to it. A heading that is the old name in words changes to the new name."}, h.wikiRename)
 	mcp.AddTool(s, &mcp.Tool{Name: "ticket_create", Description: "Create a ticket under the default key, or the one key names, in the first column, or the one column names, with you as its reporter."}, h.ticketCreate)
 	mcp.AddTool(s, &mcp.Tool{Name: "ticket_update", Description: "Change a ticket's fields or body; a field left out is kept. Send the hash ticket_get returned as expected_hash. Send position to place the ticket at a 0-based place in its sprint, or in the backlog when it has none."}, h.ticketUpdate)
 	mcp.AddTool(s, &mcp.Tool{Name: "ticket_move", Description: "Move a ticket to a column, optionally to a 0-based place among the column's tickets. Moving it to archived is how a ticket is deleted."}, h.ticketMove)

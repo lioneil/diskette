@@ -176,7 +176,7 @@ func (a *app) wikiRenameCmd() *cobra.Command {
 		Use:     "rename FROM TO",
 		Short:   "Rename or move a wiki page and rewrite the links to it",
 		Example: examples("diskette wiki rename work/onboarding team/onboarding", "diskette wiki rename work/onboarding work/welcome --json"),
-		Long:    "FROM and TO are page paths under docs/wiki without .md. Relative links to the page are rewritten, and double-bracket links when the file's name changes. Git sees the move once you stage it.",
+		Long:    "FROM and TO are page paths under docs/wiki without .md. Relative links to the page are rewritten, and double-bracket links when the file's name changes. A heading that is the old name in words changes to the new name. Git sees the move once you stage it.",
 		Args:    args(2, "wiki rename FROM TO"),
 
 		ValidArgsFunction: positional(completePage),
