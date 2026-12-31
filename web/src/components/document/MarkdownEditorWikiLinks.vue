@@ -1,7 +1,7 @@
 <script setup>
-import Block from '@/components/containers/Block.vue';
 import Sheet from '@/components/containers/Sheet.vue';
 import MarkdownEditorWikiLink from '@/components/document/MarkdownEditorWikiLink.vue';
+import MarkdownEditorWikiLinksGroup from '@/components/document/MarkdownEditorWikiLinksGroup.vue';
 import { useMarkdownEditorWikiLinks } from '@/composables/useMarkdownEditorWikiLinks.js';
 
 // The list of pages and tickets that opens on [[ in the Markdown editor, at the cursor. The focus stays in the text, so
@@ -25,8 +25,7 @@ const { id, isOpen, groups, word, selected, position, select, pick } = useMarkdo
       rounded="float"
       @mousedown.prevent
     >
-      <Block v-for="group in groups" :key="group.kind" :aria-labelledby="`${id}-${group.kind}`" role="group">
-        <Block :id="`${id}-${group.kind}`" class="markdown-editor-wiki-links-heading">{{ group.title }}</Block>
+      <MarkdownEditorWikiLinksGroup v-for="group in groups" :key="group.kind" :title="group.title">
         <MarkdownEditorWikiLink
           v-for="{ item, index } in group.items"
           :id="`${id}-o-${index}`"
@@ -37,7 +36,7 @@ const { id, isOpen, groups, word, selected, position, select, pick } = useMarkdo
           @pick="pick(index)"
           @select="select(index)"
         />
-      </Block>
+      </MarkdownEditorWikiLinksGroup>
     </Sheet>
   </Teleport>
 </template>
@@ -52,16 +51,5 @@ const { id, isOpen, groups, word, selected, position, select, pick } = useMarkdo
   padding: var(--space-1);
   overflow: hidden auto;
   overscroll-behavior: contain;
-}
-.markdown-editor-wiki-links-heading {
-  padding: 6px 10px 3px;
-  font-size: var(--fs-2xs);
-  font-weight: 600;
-  line-height: 16px;
-  color: var(--text-dim);
-}
-/* Scrolling to the first item of a group shows the heading above it too. */
-.markdown-editor-wiki-links-heading + * {
-  scroll-margin-top: 25px;
 }
 </style>
