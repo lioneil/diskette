@@ -110,6 +110,8 @@ export const useMarkdownEditorSuggest = (
   let replaced = null;
   // The element that names the list to assistive technology.
   let named = null;
+  // Whether the writer moved the highlight since the last letter was typed.
+  let isMoved = false;
 
   const word = computed(() => match.value?.word.toLowerCase() ?? '');
   const items = computed(() => (match.value ? find(word.value) : []));
@@ -156,7 +158,9 @@ export const useMarkdownEditorSuggest = (
     if (!found || found.at === dismissed) return close();
     if (!isTyped && match.value?.at !== found.at) return close();
     const isSame = match.value?.end === found.end && match.value.word === found.word && match.value.at === found.at;
-    if (!isSame) match.value = found;
+    if (isSame) return;
+    isMoved = false;
+    match.value = found;
   };
 
   // The text of the block around the range on the Visual tab.
@@ -201,12 +205,25 @@ export const useMarkdownEditorSuggest = (
     [word],
   );
 
+  // Items that arrive can push the highlighted one down, so the highlight starts again at the first unless the writer
+  // chose it. Declared after the list's own watcher, which keeps the highlighted item, so that this one has the last word.
+  watch(items, () => {
+    if (!isMoved) list.select(0);
+  });
+
+  const select = (i) => {
+    isMoved = true;
+    list.select(i);
+  };
+
   const onKeydown = (e) => {
     // An input method takes its own keys while it composes.
     if (!isOpen.value || e.isComposing || e.keyCode === 229) return false;
     if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return false;
-    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') list.onKeydown(e);
-    else if (e.key === 'Enter' || e.key === 'Tab') pick(list.selected.value);
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      isMoved = true;
+      list.onKeydown(e);
+    } else if (e.key === 'Enter' || e.key === 'Tab') pick(list.selected.value);
     else if (e.key === 'Escape') {
       dismissed = match.value.at;
       dismissedIn = tab.value === 'visual' ? '' : field().value;
@@ -336,7 +353,7 @@ export const useMarkdownEditorSuggest = (
     word,
     selected: list.selected,
     position,
-    select: list.select,
+    select,
     pick,
     close,
     onKeydown,
