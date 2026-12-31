@@ -32,7 +32,7 @@ N/A
 
 #### Keyboard shortcut
 
-N/A: typing `[[` opens the list.
+N/A: typing `[[` opens the list, and the Keyboard shortcuts window has a row for it under While writing.
 
 #### Context menu entry
 
@@ -86,8 +86,8 @@ The linking page of the guide, `docs/wiki/guide/linking.md`, says that typing `[
 ### Additional information
 
 - Source: testing the demo of DEV-0194, DEV-0195 and DEV-0196 on 2026-12-29: "[[text]]" does not have dropdown suggestions in the editor.
-- Design: mockup needed.
+- Design: the mockup was approved on 2026-12-31.
 - Related: DEV-0195 is needed first, because this ticket uses its links and its code. The `@` list came with DEV-0289.
 - Where: `web/src/composables/useMarkdownEditorMentions.js` (`typed`, which finds the `@` being typed on both tabs, and `pick`, which inserts the choice).
-- The list opens on both the Visual and the Markdown tab, in every editor that shows these links: wiki pages, ticket descriptions, comments and documents. It stays closed inside code.
-- Open questions: a link names a page by its file name, so what to insert when two pages in different folders share one, since the link may open the other page; whether pages and tickets are in one list or in two groups.
+- The list opens on both the Visual and the Markdown tab, in every editor that shows these links: wiki pages, ticket descriptions and comments. The board has no editor for documents. It stays closed inside code.
+- Decided on 2026-12-31: pages and tickets are two groups in one list, and a page that its file name cannot reach gets a relative Markdown link. The spec has the rest.
