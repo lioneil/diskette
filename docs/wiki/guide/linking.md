@@ -18,6 +18,12 @@ A page or a ticket can be linked by its name, inside double brackets. These link
 
 A label works with every form. `[[...]]` stays plain text inside code, an HTML comment or the text of a Markdown link, and after `!` or `\`.
 
+## Finding a page or a ticket
+
+Typing `[[` in an editor of the board opens a list of pages and tickets. The letters typed after it narrow the list by title, path or code. The arrow keys move through the list, Enter or Tab picks, and Escape closes it.
+
+A picked ticket is written as `[[ABC-0001]]`. A picked page is linked by its name, with its title as the label when the two differ. When another page has the same file name and `[[name]]` would open that one, the pick is a Markdown link.
+
 ## How a name is found
 
 - The case of a name does not matter, and a space matches a hyphen: `[[Release notes]]` finds `release-notes.md`.
