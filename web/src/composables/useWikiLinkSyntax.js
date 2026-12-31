@@ -4,6 +4,8 @@
 // The ! is matched, escaped or not, so that brackets after it stay text, and before ( they are a Markdown link.
 const LINK = /^(\\?!)?\[\[([^[\]\n]+)\]\](?!\()/;
 const START = /!?\[\[/;
+// A name that can be a ticket's code, which only the list of tickets can answer.
+const CODE_SHAPED = /^[A-Za-z][A-Za-z0-9]*-\d+$/;
 
 const ENTITIES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
 const escapeHtml = (text) => text.replace(/[&<>"]/g, (c) => ENTITIES[c]);
@@ -29,6 +31,8 @@ const parse = (inner) => {
   const [name, heading] = cut(target, '#');
   return { name: name.trim(), heading: heading.trim(), anchor: slug(heading), label: label.trim() };
 };
+
+const isCodeShaped = (name) => CODE_SHAPED.test(name);
 
 // Takes the links out of tokens, which leaves their brackets as text.
 const unlink = (tokens) => {
@@ -74,8 +78,10 @@ const markedWikiLinks = {
  *   markedWikiLinks: import('marked').MarkedExtension,
  *   parse: (inner: string) => { name: string, heading: string, anchor: string, label: string },
  *   slug: (text: string) => string,
+ *   isCodeShaped: (name: string) => boolean,
  * }} The marked extension that renders each link as a span with its source in `data-wiki-link`, the function that reads
  *   the text between the brackets into the name, the heading as written, the heading's anchor and the label (each empty
- *   when not there), and the function that gives the anchor of a heading.
+ *   when not there), the function that gives the anchor of a heading, and the function that tells whether a name has
+ *   the shape of a ticket's code.
  */
-export const useWikiLinkSyntax = () => ({ markedWikiLinks, parse, slug });
+export const useWikiLinkSyntax = () => ({ markedWikiLinks, parse, slug, isCodeShaped });

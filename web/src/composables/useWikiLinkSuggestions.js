@@ -17,7 +17,7 @@ const IN_A_WORD = /[\p{L}\p{M}\p{N}]$/u;
 // The rank of a text that does not match.
 const NO_MATCH = 3;
 
-const { parse } = useWikiLinkSyntax();
+const { parse, isCodeShaped } = useWikiLinkSyntax();
 const { resolve } = useWikiLinkResolver();
 const { folderOf } = useWikiPageName();
 
@@ -90,7 +90,9 @@ const write = (item, pages, tickets, path, { isSource, before, after }) => {
   const paths = pages.map((page) => page.path);
   const opens = (name) => {
     if (NOT_IN_A_NAME.test(name) || parse(name).name !== name) return false;
-    const found = resolve(name, pageOf(path), paths, [], (code) => tickets.has(code));
+    // Until the titles load, a name shaped like a code may be a ticket's, which would win over the page.
+    const isTicket = (code) => (tickets ? tickets.has(code) : isCodeShaped(code));
+    const found = resolve(name, pageOf(path), paths, [], isTicket);
     return found.kind === 'page' && found.page === detail;
   };
   if (opens(title)) return { text: `[[${title}]]` };
@@ -129,13 +131,13 @@ const write = (item, pages, tickets, path, { isSource, before, after }) => {
  *   keyOf: (text: string) => string,
  *   find: (word: string, pages: import('@/api/wiki.js').WikiPage[], tickets: Map<string, string>, path: string) =>
  *     Item[],
- *   write: (item: Item, pages: import('@/api/wiki.js').WikiPage[], tickets: Map<string, string>, path: string,
+ *   write: (item: Item, pages: import('@/api/wiki.js').WikiPage[], tickets: Map<string, string> | null, path: string,
  *     place: { isSource: boolean, before: string, after: string }) => { text: string, href?: string },
  * }} The function that gives the letters typed after [[ at the end of the text before the cursor, with a dotted capital
  *   I as i, or null when the list does not open there; the function that gives the form a text is compared in, as long as the text; the function that
  *   gives the pages and then the tickets that match a word; and the function that gives the text a pick writes, with the
- *   address it links to on the Visual tab when it is a Markdown link. `tickets` holds every ticket's title by its code,
- *   `path` is the project-relative path of the file being written, and `place` says whether the text is written as
+ *   address it links to on the Visual tab when it is a Markdown link. `tickets` holds every ticket's title by its code
+ *   (null, for a pick, until they have loaded), `path` is the project-relative path of the file being written, and `place` says whether the text is written as
  *   Markdown source and what is on each side of what the pick replaces.
  */
 export const useWikiLinkSuggestions = () => ({ typedAfterBrackets, keyOf, find, write });

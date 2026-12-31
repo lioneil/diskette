@@ -61,7 +61,7 @@ export const useMarkdownEditorWikiLinks = (editor, area, tab, isReadonly, path) 
       // A link holds no other link.
       isClosedIn: (marks) => marks.some((mark) => mark.type.name === 'link'),
       find: (word) => find(word, pages.value, tickets(), path()),
-      write: (item, place) => write(item, pages.value, tickets(), path(), place),
+      write: (item, place) => write(item, pages.value, titles.value, path(), place),
       say: counted,
     },
   );

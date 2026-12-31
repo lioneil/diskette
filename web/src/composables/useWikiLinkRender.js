@@ -7,10 +7,7 @@ import { useWikiNewPageLoad } from '@/composables/useWikiNewPageLoad.js';
 import { useWikiPageName } from '@/composables/useWikiPageName.js';
 import { useWikiPages } from '@/composables/useWikiPages.js';
 
-// A name that can be a ticket's code, which the list of tickets has to answer.
-const CODE_SHAPED = /^[A-Za-z][A-Za-z0-9]*-\d+$/;
-
-const { parse } = useWikiLinkSyntax();
+const { parse, isCodeShaped } = useWikiLinkSyntax();
 const { resolve } = useWikiLinkResolver();
 const { folderOf } = useWikiPageName();
 const { meta, canWrite } = useMeta();
@@ -55,7 +52,7 @@ const draw = (frag, from, links) => {
 
   for (const span of spans) {
     const { name, heading, anchor, label } = parse(span.dataset.wikiLink);
-    if (CODE_SHAPED.test(name) && !titles.value) {
+    if (isCodeShaped(name) && !titles.value) {
       loadTitles();
       continue;
     }
