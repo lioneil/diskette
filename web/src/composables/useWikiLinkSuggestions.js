@@ -12,6 +12,8 @@ const NOT_IN_A_LABEL = /[[\]\r\n]/;
 const BRACKETED = /\[\[[^[\]\n]*\]\]/g;
 // What would change the text of a Markdown link, or end it.
 const MARKDOWN = /[\\`*_[\]<>|]/g;
+// What a word goes on from: a letter, a mark or a digit at the end of the text before a match.
+const IN_A_WORD = /[\p{L}\p{M}\p{N}]$/u;
 // The rank of a text that does not match.
 const NO_MATCH = 3;
 
@@ -28,9 +30,11 @@ const keyOf = (text) => text.replaceAll('\u0130', 'i').toLowerCase().replaceAll(
 // Where the key is in a text: at its start, at the start of a word, anywhere else, or nowhere.
 const rankIn = (key, text) => {
   const whole = keyOf(text);
-  if (whole.startsWith(key)) return 0;
-  if (whole.includes(`-${key}`) || whole.includes(`/${key}`)) return 1;
-  return whole.includes(key) ? 2 : NO_MATCH;
+  let at = whole.indexOf(key);
+  if (at <= 0) return at < 0 ? NO_MATCH : 0;
+  // An earlier match can be in the middle of a word, so each one is looked at.
+  for (; at >= 0; at = whole.indexOf(key, at + 1)) if (!IN_A_WORD.test(whole.slice(0, at))) return 1;
+  return 2;
 };
 
 // The wiki's page a file is, empty for a file outside the wiki.
