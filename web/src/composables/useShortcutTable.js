@@ -131,6 +131,7 @@ const GROUPS = [
       { keys: ['Mod', 'Enter'], label: 'Save the text or post the comment', write: true },
       { keys: ['Esc'], label: 'Cancel the edit', write: true },
       { keys: ['@'], label: 'Mention a team member', write: true },
+      { keys: ['[['], label: 'Link to a page or a ticket', write: true },
     ],
   },
 ];

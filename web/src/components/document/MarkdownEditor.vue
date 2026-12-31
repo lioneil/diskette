@@ -13,6 +13,7 @@ import MarkdownEditorPicker from '@/components/document/MarkdownEditorPicker.vue
 import MarkdownEditorSending from '@/components/document/MarkdownEditorSending.vue';
 import MarkdownEditorTabs from '@/components/document/MarkdownEditorTabs.vue';
 import MarkdownEditorToolbar from '@/components/document/MarkdownEditorToolbar.vue';
+import MarkdownEditorWikiLinks from '@/components/document/MarkdownEditorWikiLinks.vue';
 import Banner from '@/components/feedback/Banner.vue';
 import IconInfo from '@/components/icons/IconInfo.vue';
 import IconTriangleAlert from '@/components/icons/IconTriangleAlert.vue';
@@ -28,6 +29,8 @@ const props = defineProps({
   source: { type: String, required: true },
   /** The name of the text being edited, which also names the tabs and the source field. */
   ariaLabel: { type: String, required: true },
+  /** The project-relative path of the file the text is in, which a relative link is made from. */
+  path: { type: String, default: '' },
   /** Shown while the text is empty. */
   placeholder: { type: String, default: '' },
   /** The main button's text. */
@@ -167,6 +170,7 @@ defineExpose({ focus, text, isChanged, fill, keepImages });
       />
     </Block>
     <MarkdownEditorMentions />
+    <MarkdownEditorWikiLinks />
     <MarkdownEditorSending v-if="isOffered" />
     <MarkdownEditorImage v-for="image in shownImages" :key="image.key" :image="image" />
     <component :is="stickyFooter ? Sheet : Block" :class="{ 'markdown-editor-pinned-bottom': stickyFooter }">
