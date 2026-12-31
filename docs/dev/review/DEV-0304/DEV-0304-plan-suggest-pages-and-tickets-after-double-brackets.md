@@ -8,7 +8,7 @@
 
 ## Global constraints
 
-- The approved look is the mockup at `/Users/lioneil/Code/lioneil/diskette/docs/dev/in-progress/DEV-0304/progress/mockup/index.html`, with choice (a) in each of the four.
+- The approved look is the mockup at `/Users/lioneil/Code/lioneil/diskette/docs/dev/review/DEV-0304/progress/mockup/index.html`, with choice (a) in each of the four.
 - The strings are exactly: "Pages", "Tickets", "Pages and tickets" (the list's name), "3 pages and 1 ticket" (announced, with "1 page" and "2 tickets" alone when only one kind matches), "Link to a page or a ticket" (the shortcut row).
 - No ticket codes or process words in source, tests or source commits. Commit subjects are imperative Conventional Commits with no body, no trailer and no attribution.
 - No em or en dashes, in code comments too. US spelling.
@@ -238,7 +238,7 @@ One slice: the shared part has no use to anyone until the second list is there.
 
 ##### Manual *(covers VP-1 to VP-5)*
 
-1. Run `bash /Users/lioneil/Code/lioneil/diskette/docs/dev/in-progress/DEV-0304/progress/demo.sh`, which serves the demo on http://localhost:7799.
+1. Run `bash /Users/lioneil/Code/lioneil/diskette/docs/dev/review/DEV-0304/progress/demo.sh`, which serves the demo on http://localhost:7799.
 2. Drive every step of the User Testing Guide's Walkthrough in Chrome.
 3. For VP-4, hold back `/api/v1/wiki/pages` and `/api/v1/tickets` in the browser for 2 seconds, and expect the list to open by itself. Reload the page, refuse both, and expect typing to go on.
 4. For VP-5, read `aria-controls`, `aria-activedescendant`, the group names and the live region while the list is open, and compare the list's box with `visualViewport` at 390 px.
@@ -254,7 +254,7 @@ One slice: the shared part has no use to anyone until the second list is there.
 1. Make and serve the demo project. It has 13 wiki pages, 60 tickets and a team of two:
 
    ```
-   bash /Users/lioneil/Code/lioneil/diskette/docs/dev/in-progress/DEV-0304/progress/demo.sh
+   bash /Users/lioneil/Code/lioneil/diskette/docs/dev/review/DEV-0304/progress/demo.sh
    ```
 
 ### Walkthrough *(covers VP-1 to VP-5)*
