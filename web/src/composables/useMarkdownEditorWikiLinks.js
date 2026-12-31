@@ -70,7 +70,7 @@ export const useMarkdownEditorWikiLinks = (editor, area, tab, isReadonly, path) 
   watch(suggestion.isTyping, (isTyping) => {
     if (!isTyping) return;
     if (state.value !== 'ready' && state.value !== 'empty') loadPages();
-    loadTitles();
+    if (!titles.value) loadTitles();
   });
 
   const groups = computed(() => {
