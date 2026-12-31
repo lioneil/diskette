@@ -102,7 +102,7 @@ const write = (item, pages, tickets, path, { isSource, before, after }) => {
     const line = `${before.slice(before.lastIndexOf('\n') + 1)}${after.split('\n', 1)[0]}`;
     const inner = `${file}|${title}`;
     const isRow = isSource && line.replace(BRACKETED, '').includes('|');
-    return { text: `[[${isRow ? inner.replaceAll('|', '\\|') : inner}]]` };
+    return { text: `[[${isRow ? inner.replace(/(?<!\\)\|/g, '\\|') : inner}]]` };
   }
 
   const text = title.replace(/[\r\n]+/g, ' ');
