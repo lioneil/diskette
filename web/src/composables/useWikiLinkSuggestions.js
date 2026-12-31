@@ -11,7 +11,7 @@ const NOT_IN_A_NAME = /[[\]/\\\r\n]/;
 const NOT_IN_A_LABEL = /[[\]\r\n]/;
 const BRACKETED = /\[\[[^[\]\n]*\]\]/g;
 // What would change the text of a Markdown link, or end it.
-const MARKDOWN = /[\\`*_[\]<>|]/g;
+const MARKDOWN = /[\\`*_[\]<>|&~]/g;
 // What a word goes on from: a letter, a mark or a digit at the end of the text before a match.
 const IN_A_WORD = /[\p{L}\p{M}\p{N}]$/u;
 // The rank of a text that does not match.
