@@ -20,14 +20,15 @@ const headingId = useId();
 
 <style scoped>
 .markdown-editor-wiki-links-group-heading {
-  padding: 6px 10px 3px;
+  padding: var(--space-1-5) calc(var(--space-2) + var(--space-0-5)) var(--space-0-5);
   font-size: var(--fs-2xs);
   font-weight: 600;
   line-height: 16px;
   color: var(--text-dim);
 }
-/* Scrolling to the first row of the group shows the heading above it too. */
+/* Scrolling to the first row of the group shows the heading above it too: --space-6 is the height of the heading, the
+   16px of its line and its padding above and below. */
 .markdown-editor-wiki-links-group-heading + :slotted(*) {
-  scroll-margin-top: 25px;
+  scroll-margin-top: var(--space-6);
 }
 </style>
