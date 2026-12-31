@@ -16,7 +16,7 @@ A page or a ticket can be linked by its name, inside double brackets. These link
 | `[[#heading]]` | that heading in the same text |
 | `[[ABC-0001]]` | the ticket, shown as its code and title, and opened in the drawer |
 
-A label works with every form. `[[...]]` stays plain text inside code, an HTML comment or the text of a Markdown link, and after `!` or `\`.
+A label works with every form. `[[...]]` stays plain text inside code, an HTML comment or the text of a Markdown link, after `!` or `\`, and right before `(`.
 
 ## Finding a page or a ticket
 
